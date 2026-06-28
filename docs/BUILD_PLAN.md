@@ -8,13 +8,19 @@
 
 ## 0. Current State & Timeline Reality
 
+_Last updated: Jun 28, 2026 — end of Day 1._
+
 | Fact | Detail |
 |------|--------|
-| Repo state | **No code yet.** Only PRD docs + this plan exist. No Next.js app, no git, no Supabase project. |
+| Repo state | **Day 1 done.** Next.js 14 app scaffolded, design system + app-shell foundation in place, git initialized (commit `4b6ab14`). `build`/`lint`/`dev` all green. No Supabase/Clerk yet. |
+| Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). Moved off the SMB share `/Volumes/os-projects/...` on D1 — npm/Next were timing out and corrupting `node_modules` over the network mount. The `/Volumes` copy is an abandoned backup. |
+| Progress | S1: ✅ D1 · ⬜ D2–D7. Sprints 2–5 not started. |
 | Paper calendar | Assumes Day 1 = Jun 26. |
-| Actual today | Jun 28 → real starting point is **Day 1 (scaffold)**, ~2 days behind paper. |
+| Actual today | Jun 28 → Day 1 complete, ~2 days behind paper. |
 | Effective runway | ~33 days to the Jul 31 submit. **Buffer days (D6–7, D14, D20–21, D28) are the margin — protect them.** |
 | Hard deadline | **Jul 31** — investor submission. Non-negotiable. |
+
+**Next up:** Day 2 — Supabase + Prisma (the 39-table schema, critical path). Needs your Supabase project + keys to verify (§5.1).
 
 **Golden rule:** if a sprint slips, cut polish (S5) scope, never cut the foundation (S1) or the demo "wow" (bunk calc + AI flashcards + WhatsApp).
 
@@ -160,7 +166,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 > This becomes the in-session tracked task list the moment we start coding.
 
 ### Sprint 1 — Foundation + Auth + Onboarding (D1–7)
-- [ ] **D1** Scaffold: `create-next-app@14` (TS, Tailwind, ESLint, App Router, src-dir), install deps, shadcn/ui init + components, folder structure, MD3 Tailwind tokens, globals.css (Manrope+Inter), util files, root layout providers, Prettier, git init
+- [x] **D1** Scaffold: `create-next-app@14` (TS, Tailwind, ESLint, App Router, src-dir), install deps (Clerk **v6** for Next 14 compat), shadcn/ui + 12 components, folder structure, MD3 Tailwind tokens, globals.css (Manrope+Inter, light/dark), util/lib/store/types, root layout providers (Clerk guarded until keys exist), Prettier, git init. `build`/`lint`/`dev` green. _Note: project moved to local disk; GitHub remote + Vercel deploy deferred._
 - [ ] **D2** Supabase + Prisma: enable pgvector, full 39-table `schema.prisma`, `migrate dev`, Prisma client singleton, RLS policies, `scholr-files` storage bucket, seed 20 universities, verify in Studio  ⟵ **critical path**
 - [ ] **D3** Clerk auth: middleware, sign-in/sign-up pages, auth layout, `user.created/updated/deleted` webhook → Supabase, `use-user` hook, `/api/user/me`, layout guards, root redirect logic
 - [ ] **D4** Onboarding: 4-step flow (mode → university → branch → year), progress UI, `/api/onboarding/complete` → `student_profiles`, redirect to dashboard
