@@ -1,0 +1,30 @@
+import {
+  LayoutDashboard,
+  BookOpen,
+  FileText,
+  CheckSquare,
+  CalendarCheck,
+  Sparkles,
+  Users,
+  Settings,
+  type LucideIcon,
+} from "lucide-react"
+
+export type NavItem = {
+  label: string
+  href: string
+  icon: LucideIcon
+}
+
+// Primary sidebar navigation. Routes are built out across MVP phases M2–M6;
+// links may 404 until their page lands.
+export const navItems: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Subjects", href: "/subjects", icon: BookOpen },
+  { label: "Notes", href: "/notes", icon: FileText },
+  { label: "Tasks", href: "/tasks", icon: CheckSquare },
+  { label: "Attendance", href: "/attendance", icon: CalendarCheck },
+  { label: "AI Tools", href: "/ai", icon: Sparkles },
+  { label: "Community", href: "/community", icon: Users },
+  { label: "Settings", href: "/settings", icon: Settings },
+]

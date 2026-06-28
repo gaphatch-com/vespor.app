@@ -66,7 +66,7 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 | Phase | Scope | Depends on | Status |
 |-------|-------|-----------|--------|
 | **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | ⛔ |
-| **M1 — Onboarding + app shell** | 4-step onboarding (mode→university→branch→year) → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand store wiring | M0 | ☐ |
+| **M1 — Onboarding + app shell** | 4-step onboarding (mode→university→branch→year) → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand store wiring | M0 | 🟡 UI built offline (Sidebar, TopBar w/ theme toggle + user menu, dashboard shell, onboarding wizard, `/api/universities` + `/api/onboarding/complete` guarded). Data-writes verify on M0 keys |
 | **M2 — Dashboard + subjects** | Home dashboard (streak, mastery cards, activity chart, task widget) on real data; subject library CRUD + detail page (tabs: notes/files/attendance/tasks) | M1 | ☐ |
 | **M3 — Notes + files + tasks** | TipTap notes (auto-save, pin, tags, search); Supabase Storage upload (PDF/img/doc, 1GB/10GB); task tracker (due/priority/subject) | M2 | ☐ |
 | **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + threshold + projection (the demo hook) | M2 | ☐ |
