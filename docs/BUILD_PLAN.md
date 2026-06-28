@@ -1,5 +1,5 @@
 # Scholr — Build Plan & Execution Roadmap
-**Companion to the PRDs · How we actually ship Beta V1 by July 31, 2026**
+**Companion to the PRDs · How we actually ship: MVP by July 6, 2026 · Beta V1 by August 3, 2026**
 
 > The PRDs (`Scholr_PRD_BetaV1.md`, `Scholr_Sprint1-5_PRD.md`) define **what** to build.
 > This document defines **how** we build it — sequencing, who does what, service setup, risks, and the live task checklist.
@@ -17,8 +17,8 @@ _Last updated: Jun 28, 2026 — Days 2–3 written offline (schema + Clerk auth)
 | Progress | S1: ✅ D1 · 🟡 D2 (schema offline, migration blocked on keys) · 🟡 D3 (auth offline, verify blocked on Clerk+DB keys) · ⬜ D4–D7. Sprints 2–5 not started. |
 | Paper calendar | Assumes Day 1 = Jun 26. |
 | Actual today | Jun 28 → Day 1 complete, ~2 days behind paper. |
-| Effective runway | ~33 days to the Jul 31 submit. **Buffer days (D6–7, D14, D20–21, D28) are the margin — protect them.** |
-| Hard deadline | **Jul 31** — investor submission. Non-negotiable. |
+| Effective runway | ~8 days to the **Jul 6 MVP**, ~36 days to the **Aug 3 Beta V1**. **Buffer days (D6–7, D14, D20–21, D28) are the margin — protect them.** |
+| Hard deadlines | **Jul 6** — MVP release · **Aug 3** — Beta V1 release. Non-negotiable. |
 
 **Next up:** Finish Day 2 — create the Supabase project + hand me keys (§5.1), then I run `db:migrate` + RLS + storage + seed and verify all 44 tables in Studio. The 44-model schema is already written and validates offline.
 
@@ -295,7 +295,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 | WhatsApp business verification delay | High | Blocks S4 differentiator | **Start Meta app now**; demo with test number if verification lags |
 | Razorpay KYC delay | High | Blocks India billing | **Start KYC now**; Stripe test mode covers the demo if needed |
 | 39-table schema error | Medium | Cascades into every sprint | Extra care D2; verify in Studio; RLS tested before S2 |
-| Timeline slip (already ~2 days) | Medium | Misses Jul 31 | Protect buffer days; cut S5 polish before cutting features |
+| Timeline slip (already ~2 days) | Medium | Misses Jul 6 MVP / Aug 3 Beta | Protect buffer days; cut S5 polish before cutting features |
 | AI JSON parsing flakiness (Claude) | Medium | Flashcard/quiz failures | Strict prompt + JSON validation + retry path |
 | Claude model id drift | Low | Build-time confusion | Use current ids (e.g. `claude-sonnet-4-6`); confirm via claude-api skill at S3 |
 | Solo-founder bandwidth on QA | Medium | Bugs reach demo | Buffer-day E2E checklists are mandatory, not optional |
