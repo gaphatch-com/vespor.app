@@ -8,13 +8,13 @@
 
 ## 0. Current State & Timeline Reality
 
-_Last updated: Jun 28, 2026 — Day 2 schema written (offline), awaiting Supabase keys._
+_Last updated: Jun 28, 2026 — Days 2–3 written offline (schema + Clerk auth), awaiting Supabase + Clerk keys._
 
 | Fact | Detail |
 |------|--------|
 | Repo state | **Day 1 done; Day 2 schema written offline.** Next.js 14 app scaffolded, pushed to GitHub (`devcnisham/scholr`, private) with CI (lint+type-check+build, green). Full 44-model `prisma/schema.prisma`, client singleton, seed (20 universities), RLS + storage SQL all written and `prisma validate`/`build` green. **No Supabase project/keys yet — migration + Studio verify pending.** No Clerk yet. |
 | Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). Moved off the SMB share `/Volumes/os-projects/...` on D1 — npm/Next were timing out and corrupting `node_modules` over the network mount. The `/Volumes` copy is an abandoned backup. |
-| Progress | S1: ✅ D1 · 🟡 D2 (schema offline, migration blocked on keys) · ⬜ D3–D7. Sprints 2–5 not started. |
+| Progress | S1: ✅ D1 · 🟡 D2 (schema offline, migration blocked on keys) · 🟡 D3 (auth offline, verify blocked on Clerk+DB keys) · ⬜ D4–D7. Sprints 2–5 not started. |
 | Paper calendar | Assumes Day 1 = Jun 26. |
 | Actual today | Jun 28 → Day 1 complete, ~2 days behind paper. |
 | Effective runway | ~33 days to the Jul 31 submit. **Buffer days (D6–7, D14, D20–21, D28) are the margin — protect them.** |
@@ -168,7 +168,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 ### Sprint 1 — Foundation + Auth + Onboarding (D1–7)
 - [x] **D1** Scaffold: `create-next-app@14` (TS, Tailwind, ESLint, App Router, src-dir), install deps (Clerk **v6** for Next 14 compat), shadcn/ui + 12 components, folder structure, MD3 Tailwind tokens, globals.css (Manrope+Inter, light/dark), util/lib/store/types, root layout providers (Clerk guarded until keys exist), Prettier, git init. `build`/`lint`/`dev` green. _Note: project moved to local disk; GitHub remote + Vercel deploy deferred._
 - [~] **D2** Supabase + Prisma: full 44-model `schema.prisma` ✅, client singleton ✅, seed (20 universities) ✅, `rls.sql` + `storage.sql` ✅, db scripts via `dotenv -e .env.local` ✅, `prisma validate`/`build` green ✅. **Pending keys:** `db:migrate` (enable pgvector + create tables), apply `rls.sql` + `storage.sql` (`scholr-files` bucket), `db:seed`, verify all 44 tables in Studio  ⟵ **critical path**
-- [ ] **D3** Clerk auth: middleware, sign-in/sign-up pages, auth layout, `user.created/updated/deleted` webhook → Supabase, `use-user` hook, `/api/user/me`, layout guards, root redirect logic
+- [~] **D3** Clerk auth (written offline, guarded so build stays green without keys): `middleware.ts` (protects `/dashboard`,`/onboarding`) ✅, `(auth)` sign-in/sign-up pages + layout ✅, `/api/webhooks/clerk` (svix-verified `user.created/updated/deleted` → Prisma upsert user + FREE subscription) ✅, `use-user` hook + `/api/user/me` ✅, auth-aware root redirect ✅, `svix` dep ✅, `lint`/`build` green ✅. **Pending keys:** Clerk pub/secret keys to test sign-in; webhook needs Supabase DB (D2) + `CLERK_WEBHOOK_SECRET` (set after first deploy) to verify end-to-end
 - [ ] **D4** Onboarding: 4-step flow (mode → university → branch → year), progress UI, `/api/onboarding/complete` → `student_profiles`, redirect to dashboard
 - [ ] **D5** App shell: Sidebar, TopBar, dashboard layout wrapper, Zustand store, TanStack Query provider, shadcn theme vars, TS types
 - [ ] **D6–7** Buffer: E2E auth→onboarding→dashboard test, `tsc --noEmit`, lint, mobile 375px check, Vercel staging + prod deploy

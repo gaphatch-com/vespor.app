@@ -1,9 +1,17 @@
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { auth } from "@clerk/nextjs/server"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 
-// Temporary Sprint 1 Day 1 landing — confirms the design system renders.
-// Replaced by auth-aware redirect logic on Day 3 and the marketing page on Day 29.
-export default function Home() {
+// Auth-aware entry point. Signed-in users go to the dashboard; everyone else sees
+// the landing with sign-in / get-started CTAs. The marketing page replaces this on
+// Day 29. auth() only runs once Clerk keys are configured (keeps offline builds green).
+export default async function Home() {
+  if (process.env.CLERK_SECRET_KEY) {
+    const { userId } = await auth()
+    if (userId) redirect("/dashboard")
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-surface p-6">
       <div className="flex flex-col items-center gap-4 text-center">
@@ -19,28 +27,14 @@ export default function Home() {
         </p>
       </div>
 
-      <Card className="w-full max-w-md">
-        <CardContent className="flex flex-col gap-4 p-6">
-          <p className="text-sm text-muted-foreground">
-            Sprint 1 · Day 1 scaffold is live. Design system check:
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <span className="rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-              Primary
-            </span>
-            <span className="rounded-md bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-              Secondary
-            </span>
-            <span className="rounded-md bg-tertiary px-3 py-1 text-xs font-medium text-tertiary-foreground">
-              Tertiary
-            </span>
-          </div>
-          <div className="flex gap-3">
-            <Button>Primary button</Button>
-            <Button variant="secondary">Secondary</Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex gap-3">
+        <Button asChild>
+          <Link href="/sign-up">Get started</Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/sign-in">Sign in</Link>
+        </Button>
+      </div>
     </main>
   )
 }
