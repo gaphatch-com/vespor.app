@@ -29,7 +29,7 @@
 5. [Feature Scope — Beta V1](#5-feature-scope--beta-v1)
 6. [Pages & Routes](#6-pages--routes)
 7. [Tech Stack](#7-tech-stack--locked)
-8. [Database Schema](#8-database-schema--39-tables)
+8. [Database Schema](#8-database-schema--44-tables)
 9. [Pricing Model](#9-pricing-model)
 10. [Build Plan — 35 Days / 5 Sprints](#10-build-plan--35-days--5-sprints)
 11. [Design System](#11-design-system)
@@ -204,9 +204,9 @@ The following stack is locked for Beta V1. No changes without a decision record.
 
 ---
 
-## 8. Database Schema — 39 Tables
+## 8. Database Schema — 44 Tables
 
-PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enforced on all tables. All tables include `created_at` and `updated_at` unless noted.
+PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enforced on all tables. All tables include `created_at` and `updated_at` unless noted. (Groups below sum to 44: 5 + 27 + 8 + 4.)
 
 ### Core — All Modes (5 tables)
 
