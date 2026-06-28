@@ -3,9 +3,10 @@
 Running checklist of credentials to hand Claude to unblock the build. Setup
 walkthroughs are in [`BUILD_PLAN.md §5`](./BUILD_PLAN.md#5-service-setup-guide-click-by-click-in-the-order-youll-need-them).
 
-> **How to hand them over safely:** paste the values in chat, or put them in
-> `.env.local` yourself (`! open -e .env.local`). `.env.local` is gitignored — secrets
-> are never committed. Template lives in [`.env.example`](../.env.example).
+> **How to hand them over safely:** paste the values in chat, or type
+> `! open -e .env.local` (or `! code .env.local`) to fill them in yourself.
+> `.env.local` is gitignored — secrets are never committed. Template lives in
+> [`.env.example`](../.env.example).
 
 _Last updated: Jun 28, 2026 — paused after Days 2–3 written offline._
 
@@ -13,85 +14,85 @@ _Last updated: Jun 28, 2026 — paused after Days 2–3 written offline._
 
 ## 🔴 Tier 1 — Unblocks Days 2 & 3 right now (get these first)
 
-### Supabase — finishes Day 2 (schema migration)
-Create project `scholr-beta`, region `ap-south-1` (Mumbai), Free tier — see §5.1.
+**Supabase (finishes Day 2 — the schema migration)**
 
-- [ ] `NEXT_PUBLIC_SUPABASE_URL` — Settings → API → Project URL
-- [ ] `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Settings → API → anon public key
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` — Settings → API → service_role key
-- [ ] `DATABASE_URL` — Settings → Database → Connection string → **Pooling** (port 6543)
-- [ ] `DIRECT_URL` — Settings → Database → Connection string → **Direct** (port 5432)
+Create project `scholr-beta`, region `ap-south-1` (Mumbai), Free tier → BUILD_PLAN §5.1. Then give me:
 
-> For both connection strings, swap your DB password into the `[YOUR-PASSWORD]` placeholder before sending.
+```
+┌───────────────────────────────┬───────────────────────────────────────────────────────────────┐
+│              Key              │                       Where to find it                        │
+├───────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ NEXT_PUBLIC_SUPABASE_URL      │ Settings → API → Project URL                                  │
+├───────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ NEXT_PUBLIC_SUPABASE_ANON_KEY │ Settings → API → anon public key                              │
+├───────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ SUPABASE_SERVICE_ROLE_KEY     │ Settings → API → service_role key                             │
+├───────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ DATABASE_URL                  │ Settings → Database → Connection string → Pooling (port 6543) │
+├───────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ DIRECT_URL                    │ Settings → Database → Connection string → Direct (port 5432)  │
+└───────────────────────────────┴───────────────────────────────────────────────────────────────┘
+```
 
-**Once received, Claude runs:** `db:migrate` (creates 44 tables + pgvector) → apply
-`prisma/rls.sql` + `prisma/storage.sql` (`scholr-files` bucket) → `db:seed` (20
-universities) → verify all 44 tables in Prisma Studio. ✅ closes Day 2.
+▎ For the two connection strings, swap your DB password into the `[YOUR-PASSWORD]` placeholder before sending.
 
-### Clerk — verifies Day 3 (sign-in flow)
-Create app `Scholr`, enable **Email + Google** — see §5.2. (Instant, no approval.)
+**Clerk (verifies Day 3 — the sign-in flow)**
 
-- [ ] `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` — API Keys → Publishable key (`pk_test_…`)
-- [ ] `CLERK_SECRET_KEY` — API Keys → Secret key (`sk_test_…`)
+Create app `Scholr`, enable Email + Google → BUILD_PLAN §5.2. Then give me:
 
-**Once received:** sign-in/sign-up pages go live; can test the auth flow locally.
+```
+┌───────────────────────────────────┬────────────────────────────────────────┐
+│                Key                │            Where to find it            │
+├───────────────────────────────────┼────────────────────────────────────────┤
+│ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY │ API Keys → Publishable key (pk_test_…) │
+├───────────────────────────────────┼────────────────────────────────────────┤
+│ CLERK_SECRET_KEY                  │ API Keys → Secret key (sk_test_…)      │
+└───────────────────────────────────┴────────────────────────────────────────┘
+```
 
----
-
-## 🟡 Tier 2 — Needs a Vercel deploy first (around Day 6–7)
-
-- [ ] `CLERK_WEBHOOK_SECRET` (`whsec_…`) — needs a public URL to register the webhook
-      endpoint (`/api/webhooks/clerk`). This is what makes the Clerk → Supabase user
-      sync actually fire. Add Endpoint in Clerk → Webhooks, events
-      `user.created`, `user.updated`, `user.deleted`.
-
----
-
-## ⏰ Tier 3 — Slow approvals: START THE APPLICATIONS NOW (keys come later)
-
-These don't block current work but approval takes **days** and they block Sprint 4.
-
-### WhatsApp Cloud API (Meta) — §5.5
-- [ ] Start: Meta Business app + business verification
-- [ ] `WHATSAPP_ACCESS_TOKEN`
-- [ ] `WHATSAPP_PHONE_NUMBER_ID`
-- [ ] `WHATSAPP_VERIFY_TOKEN` (you invent this string)
-- [ ] `WHATSAPP_APP_SECRET`
-
-### Razorpay — §5.6
-- [ ] Start: sign up + KYC / business verification
-- [ ] `RAZORPAY_KEY_ID` (`rzp_test_…`)
-- [ ] `RAZORPAY_KEY_SECRET`
-- [ ] `RAZORPAY_WEBHOOK_SECRET`
-- [ ] `RAZORPAY_PLAN_MONTHLY` (₹99/mo plan ID)
-- [ ] `RAZORPAY_PLAN_YEARLY` (₹799/yr plan ID)
-- [ ] `NEXT_PUBLIC_RAZORPAY_KEY_ID`
+(Clerk is instant — no approval wait.)
 
 ---
 
-## ⚪ Tier 4 — Not needed until their sprint
+## 🟡 Tier 2 — Comes a bit later, but needs a Vercel deploy first
 
-### Anthropic (Claude) — Sprint 3, §5.4
-- [ ] `ANTHROPIC_API_KEY` (`sk-ant-…`)
+```
+┌────────────────────────────────┬──────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│              Key               │               When               │                                                   Note                                                   │
+├────────────────────────────────┼──────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CLERK_WEBHOOK_SECRET (whsec_…) │ After first Vercel deploy (D6–7) │ Needs a public URL to register the webhook endpoint. This is what makes the Clerk→DB sync actually fire.  │
+└────────────────────────────────┴──────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
 
-### Stripe — Sprint 4, §5.7
-- [ ] `STRIPE_SECRET_KEY` (`sk_test_…`)
-- [ ] `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`)
-- [ ] `STRIPE_PRICE_MONTHLY`
-- [ ] `STRIPE_PRICE_YEARLY`
-- [ ] `STRIPE_WEBHOOK_SECRET` (after deploy)
-
-### Resend — Sprint 5, §5.8
-- [ ] `RESEND_API_KEY`
-- [ ] `EMAIL_FROM` (defaults to `hello@scholr.app`)
-
-### Monitoring — Sprint 5, §5.9
-- [ ] `NEXT_PUBLIC_SENTRY_DSN`
-- [ ] `SENTRY_AUTH_TOKEN`
-- [ ] `NEXT_PUBLIC_POSTHOG_KEY`
-- [ ] `NEXT_PUBLIC_POSTHOG_HOST` (defaults to `https://app.posthog.com`)
+Register in Clerk → Webhooks, endpoint `/api/webhooks/clerk`, events `user.created`, `user.updated`, `user.deleted`.
 
 ---
 
-**To resume the build:** hand over **Tier 1** (Supabase 5 + Clerk 2) and Claude
-finishes Days 2–3.
+## ⏰ Tier 3 — Slow approvals: start the applications now, keys come later
+
+These don't block current work, but their approval takes days and they block Sprint 4. Worth starting the accounts even while paused:
+
+```
+┌───────────────────────────┬───────────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────┐
+│          Service          │                      Action now                       │                                        Keys (later)                                         │
+├───────────────────────────┼───────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┤
+│ WhatsApp Cloud API (§5.5) │ Create Meta Business app, begin business verification │ WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN, WHATSAPP_APP_SECRET  │
+├───────────────────────────┼───────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Razorpay (§5.6)           │ Sign up, start KYC                                    │ RAZORPAY_KEY_ID/SECRET/WEBHOOK_SECRET, plan IDs, NEXT_PUBLIC_RAZORPAY_KEY_ID                 │
+└───────────────────────────┴───────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## ⚪ Tier 4 — Not needed until their sprint (ignore for now)
+
+- Anthropic `ANTHROPIC_API_KEY` — Sprint 3
+- Stripe keys + price IDs — Sprint 4
+- Resend `RESEND_API_KEY` — Sprint 5
+- Sentry / PostHog DSN + keys — Sprint 5
+
+---
+
+**To resume:** just paste me the Tier 1 values (Supabase 5 + Clerk 2). I'll drop them
+into `.env.local`, then run `db:migrate` → RLS → storage → seed → verify 44 tables in
+Studio (closes D2), and we can test the sign-in flow (closes the local half of D3).
