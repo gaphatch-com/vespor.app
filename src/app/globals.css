@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Scholr MD3 palette mapped to shadcn tokens (HSL) */
+    --background: 0 0% 100%;
+    --foreground: 245 30% 8%; /* text primary #0f0e1a */
+
+    --surface: 240 33% 98%; /* page surface #f7f7fb */
+
+    --card: 0 0% 100%;
+    --card-foreground: 245 30% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 245 30% 8%;
+
+    --primary: 247 72% 47%; /* #3525cd */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 26 100% 31%; /* #9d4300 */
+    --secondary-foreground: 0 0% 100%;
+
+    --tertiary: 161 100% 16%; /* #005338 */
+    --tertiary-foreground: 0 0% 100%;
+
+    --muted: 240 33% 97%;
+    --muted-foreground: 243 10% 39%; /* text secondary #5b5a6e */
+
+    --accent: 240 33% 96%;
+    --accent-foreground: 245 30% 8%;
+
+    --destructive: 0 72% 51%; /* #dc2626 */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 245 27% 91%; /* #e4e3ef */
+    --input: 245 27% 91%;
+    --ring: 247 72% 47%;
+
+    --chart-1: 247 72% 47%;
+    --chart-2: 26 100% 31%;
+    --chart-3: 161 100% 16%;
+    --chart-4: 262 60% 50%;
+    --chart-5: 24 75% 40%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 245 30% 8%;
+    --foreground: 0 0% 98%;
+
+    --surface: 245 32% 6%;
+
+    --card: 245 28% 11%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 245 28% 11%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 247 72% 62%;
+    --primary-foreground: 245 30% 8%;
+
+    --secondary: 26 85% 48%;
+    --secondary-foreground: 0 0% 100%;
+
+    --tertiary: 161 55% 38%;
+    --tertiary-foreground: 0 0% 100%;
+
+    --muted: 245 20% 18%;
+    --muted-foreground: 243 12% 70%;
+
+    --accent: 245 20% 20%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 245 20% 22%;
+    --input: 245 20% 22%;
+    --ring: 247 72% 62%;
+
+    --chart-1: 247 72% 62%;
+    --chart-2: 26 85% 55%;
+    --chart-3: 161 55% 45%;
+    --chart-4: 262 60% 65%;
+    --chart-5: 24 75% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-inter), system-ui, sans-serif;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-manrope), system-ui, sans-serif;
+  }
+}
