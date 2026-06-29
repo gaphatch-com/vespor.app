@@ -532,4 +532,4 @@ src/
 
 ---
 
-*Scholr · Sprint 2 PRD · Beta V1 · July 2026 · Tuenx Technologies Pvt. Ltd.*
+*Scholr · Sprint 2 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

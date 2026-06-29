@@ -1,5 +1,5 @@
 # Scholr — Product Requirements Document
-**Beta V1 · June 2026 · Tuenx Technologies Pvt. Ltd.**
+**Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.**
 
 ---
 
@@ -9,7 +9,7 @@
 |-------|-------|
 | Product | Scholr |
 | Version | Beta V1 |
-| Author | Tuenx Technologies Pvt. Ltd. / Tuenx Forge |
+| Author | Gaphatch — digital venture studio (Tuenx Technologies Pvt. Ltd.) |
 | Status | Active — Build Phase |
 | Last updated | June 27, 2026 |
 | Build start | June 26, 2026 |
@@ -458,4 +458,4 @@ The following are explicitly deferred. They must not enter Beta V1 scope.
 
 ---
 
-*Scholr · Product Requirements Document · Beta V1 · June 2026 · Tuenx Technologies Pvt. Ltd.*
+*Scholr · Product Requirements Document · Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

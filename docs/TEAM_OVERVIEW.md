@@ -1,6 +1,6 @@
 # Scholr — Team Overview
 
-**Company:** Tuenx Technologies Pvt. Ltd. · **Product:** Scholr · **Stage:** Active build (pre-launch)
+**Holding co:** Tuenx Technologies Pvt. Ltd. · **Studio (operator):** Gaphatch · **Product:** Scholr · **Stage:** Active build (pre-launch)
 **Audience:** Engineering, design, and product team · **Updated:** June 2026
 
 > This is the get-up-to-speed doc for anyone joining the build. For the business/investor framing see [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md). For full specs see [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + the Sprint PRDs. For the day-by-day plan see [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md) and [`BUILD_PLAN.md`](./BUILD_PLAN.md). Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
@@ -189,5 +189,4 @@ At the **end of every sprint** and **before any production deploy**, run an **Ad
 
 ---
 
-*Scholr · Tuenx Technologies Pvt. Ltd. · Internal — for the build team.*
-</content>
+*Scholr · a Gaphatch venture · Tuenx Technologies Pvt. Ltd. · Internal — for the build team.*

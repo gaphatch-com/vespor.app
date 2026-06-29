@@ -315,4 +315,4 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 
 ---
 
-*Scholr · Build Plan · Companion to Beta V1 PRDs · Tuenx Technologies Pvt. Ltd.*
+*Scholr · Build Plan · Companion to Beta V1 PRDs · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

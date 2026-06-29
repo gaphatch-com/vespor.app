@@ -696,7 +696,7 @@ Create a 1-page PDF:
 - Solution: Notes + attendance + AI + WhatsApp bot in one platform
 - Market: 50M+ Indian college students, ₹99/mo → ₹5B TAM
 - Traction: [waitlist count] signups, Beta V1 live
-- Team: Nisham (founder) + Tuenx Forge
+- Team: Nisham (founder) + Gaphatch
 - Ask: [if raising] / "Looking for early beta users and feedback"
 
 #### 35.4 GitHub Repo
@@ -794,4 +794,4 @@ NEXT_PUBLIC_APP_URL=https://scholr.app
 
 ---
 
-*Scholr · Sprint 5 PRD · Beta V1 · July 2026 · Tuenx Technologies Pvt. Ltd.*
+*Scholr · Sprint 5 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

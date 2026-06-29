@@ -58,6 +58,10 @@ The product ships as **Beta V1** across five sprints, targeting a **July 31, 202
 
 ## Getting started
 
+> 👋 **New teammate? Start with [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/ONBOARDING.md)** — it walks you from the GitHub invite to your first pull request.
+
+> 🧱 **This is a monorepo** (npm workspaces): `frontend/` (Next.js app), `backend/` (API), `database/` (Prisma), `ai/` (AI logic). One `npm install` at the root sets up all of them. See [`docs/CODEBASE_MAP.md`](./docs/CODEBASE_MAP.md).
+
 ### Prerequisites
 
 - Node.js 20+ and npm
@@ -66,14 +70,16 @@ The product ships as **Beta V1** across five sprints, targeting a **July 31, 202
 ### Setup
 
 ```bash
-# 1. Install dependencies
+# 1. Install dependencies (installs all workspaces)
 npm install
 
 # 2. Configure environment
-cp .env.example .env.local   # then fill in keys
+cp frontend/.env.example frontend/.env.local   # then fill in keys
+cp database/.env.example database/.env.local
 
-# 3. Run the dev server
-npm run dev
+# 3. Run the dev server (frontend)
+npm run dev          # → http://localhost:3000
+npm run dev:api      # (optional) backend → http://localhost:4000
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
@@ -94,12 +100,12 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Project structure
 
 ```
-src/
-  app/            (auth)/ (dashboard)/ (onboarding)/ api/ — App Router route groups
-  components/     ui/ (shadcn) · layout/ (providers, Sidebar/TopBar) · shared/
-  hooks/  lib/  store/ (zustand)  styles/  types/
-prisma/           schema + seed
-docs/             PRDs + BUILD_PLAN.md
+frontend/   Next.js app — src/app (routes + api), src/components, hooks, lib, store, types
+backend/    Express API server (scaffold; routes migrate here over time)
+database/   Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql
+ai/         Shared AI logic (@scholr/ai)
+cloud/      Infra notes (Supabase/Vercel)
+docs/       PRDs, plans, business docs, team folders + toolkits
 ```
 
 ## Conventions

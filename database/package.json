@@ -1,0 +1,30 @@
+{
+  "name": "@scholr/database",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:migrate": "dotenv -e .env.local -- prisma migrate dev",
+    "db:deploy": "dotenv -e .env.local -- prisma migrate deploy",
+    "db:push": "dotenv -e .env.local -- prisma db push",
+    "db:studio": "dotenv -e .env.local -- prisma studio",
+    "db:seed": "dotenv -e .env.local -- prisma db seed",
+    "db:reset": "dotenv -e .env.local -- prisma migrate reset",
+    "db:validate": "dotenv -e .env.local -- prisma validate",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "dotenv-cli": "^7.4.4",
+    "prisma": "^6.16.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5"
+  }
+}

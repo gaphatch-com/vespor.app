@@ -578,4 +578,4 @@ tailwind.config.ts
 
 ---
 
-*Scholr · Sprint 1 PRD · Beta V1 · June 2026 · Tuenx Technologies Pvt. Ltd.*
+*Scholr · Sprint 1 PRD · Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -1,6 +1,6 @@
 # Scholr — Investor Overview
 
-**Company:** Tuenx Technologies Pvt. Ltd. · **Product:** Scholr · **Stage:** Active build (pre-launch)
+**Holding co:** Tuenx Technologies Pvt. Ltd. · **Studio (operator):** Gaphatch · **Product:** Scholr · **Stage:** Active build (pre-launch)
 **Prepared:** June 28, 2026
 
 ---
@@ -140,15 +140,31 @@ Full Beta V1 ──────────────▶ August 3, 2026
 
 ---
 
-## 10. The ask / why now
+## 10. Corporate structure & investment
 
+Scholr is the **first venture of Gaphatch**, the validation-first venture studio operated under the **Tuenx Technologies Pvt. Ltd.** holding company.
+
+- **Holding company:** Tuenx Technologies Pvt. Ltd. — owns Gaphatch, provides capital, and sits in the background.
+- **Operator:** Gaphatch — the studio that runs Scholr day-to-day.
+- **IP:** currently held by the holding company under the studio model, transferring to the venture on spin-out per agreement.
+- **Path:** Scholr is being built within the studio toward launch; an independent, holding-company-backed **spin-out** is the studio's default path for a venture that reaches strong product-market fit. *(See [`Gaphatch.md`](./Gaphatch.md).)*
+
+**Status: not raising capital yet.** The current focus is shipping the MVP/Beta and proving live traction. Any future investment terms (and whether into a Scholr spin-out or the studio) would be formalized at that stage. Indicative economics: [`FINANCIALS.md`](./FINANCIALS.md).
+
+> Founder–studio alignment: the founder is CEO of the holding company and head of the studio, so strategic direction, IP, and the venture are tightly aligned — with equity/IP terms formalized at spin-out.
+
+---
+
+## 11. Why now / what we're looking for
+
+**Why Scholr, why now:**
 - **Live, working product** (not slides) — a demo where the bunk calculator opens the conversation and the AI flashcard generator closes the room.
 - **India-first wedge** with a globally scalable model and a clear B2B2C expansion path into teachers and institutions.
 - **Defensible moat** — four features no competitor has bundled, with the AI and ecosystem schema already architected.
 - **Capital-efficient build** — foundation already shipped; the critical path to launch is execution, not invention.
 
+**What we're looking for right now (not a fundraise):** early users and design-partner colleges, product feedback, and introductions into student communities. We'll revisit investment once live traction is in hand.
+
 ---
 
-*Scholr · Tuenx Technologies Pvt. Ltd. · Confidential — for investor review.*
-</content>
-</invoke>
+*Scholr · a Gaphatch venture · Tuenx Technologies Pvt. Ltd. · Confidential — for investor review.*

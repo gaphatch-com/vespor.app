@@ -1,6 +1,6 @@
 # Scholr — Docs Index
 
-All product, planning, and build documentation for **Scholr** (Tuenx Technologies Pvt. Ltd.).
+All product, planning, and build documentation for **Scholr** — a product of **Gaphatch**, the digital venture studio of **Tuenx Technologies Pvt. Ltd.**
 **MVP → July 6, 2026 · Beta V1 → August 3, 2026.**
 
 > New here? Read by role: investors → [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) · team → [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) · scope authority → [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md).
@@ -11,8 +11,38 @@ All product, planning, and build documentation for **Scholr** (Tuenx Technologie
 
 | Doc | For | What's in it |
 |---|---|---|
+| [`ONBOARDING.md`](./ONBOARDING.md) | New teammates (setup) | 🚀 **Start here to get going** — accept the repo invite, install, run the project, find your folder, make your first PR |
+| [`CODEBASE_MAP.md`](./CODEBASE_MAP.md) | The build team | Who works where — the monorepo folders mapped to owners (frontend/backend/database/AI) |
+| [`DEVOPS.md`](./DEVOPS.md) | The build team | CI/CD pipeline, deployment, and the full security posture (+ what to enable in GitHub) |
+| [`PLATFORMS.md`](./PLATFORMS.md) | Product / build team | Cross-platform strategy — one codebase → web + PWA now, native iOS/iPad/Android + Mac/Windows in Phase 2 |
 | [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) | Investors | Pitch, problem, moat, market, business model, traction targets, status |
+| [`TEAM_KICKOFF.md`](./TEAM_KICKOFF.md) | New teammates | ⭐ The big picture — 10-min read: what we're building, why, who owns what, timeline |
+| [`WORK_PLAN.md`](./WORK_PLAN.md) | The build team | How we divide & assign work — swim lanes, per-person task split, workflow, first-week tasks |
+| [`team/`](./team/) | Each teammate | ⭐ One folder per person — playbook + their files ([nisham](./team/nisham/README.md) · [affan](./team/affan/README.md) · [ayham](./team/ayham/README.md) · [sarosh](./team/sarosh/README.md) · [sumayya](./team/sumayya/README.md)) |
+| [`STARTER_TASKS.md`](./STARTER_TASKS.md) | The build team | Ready-to-paste task board — every MVP task as a checkbox with owner + "done when", ordered by dependency |
+| [`team/dev/`](./team/dev/) | Developers | 🧰 Developer toolkit — daily routine, git/PR workflow, PR template, code-review checklist, definition of done, team norms |
+| [`team/sumayya/`](./team/sumayya/) | Sumayya (Operations) | 🧰 Operations toolkit — daily schedule + ready-to-use templates (bug log, test checklist, trackers, standup/reports, emails) |
 | [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) | The build team | Stack, repo structure, conventions, commands, status, blockers, build phases |
+| [`PRODUCT_BRIEF.md`](./PRODUCT_BRIEF.md) | Anyone (product/market) | Research-style brief — problem, market gap, competitive landscape, features, advantages, vision (no code) |
+| [`MARKET_ANALYSIS.md`](./MARKET_ANALYSIS.md) | Investors / strategy | Deep dive — India + global market gaps, why-now, competitor-by-competitor lag analysis, moat over time, risks (no code) |
+| [`WHY_SCHOLR.md`](./WHY_SCHOLR.md) | Anyone | The origin story — the problem, a day-in-the-life, why existing tools failed the student, the founding insight, mission (no code) |
+
+## Business & strategy
+
+| Doc | For | What's in it |
+|---|---|---|
+| [`GO_TO_MARKET.md`](./GO_TO_MARKET.md) | Investors / growth | User-acquisition strategy — growth loops, campus-ambassador playbook, channels, funnel, phased plan to 5,000+ users |
+| [`FINANCIALS.md`](./FINANCIALS.md) | Investors | Pricing, the AI-cost-vs-₹99 margin question, illustrative unit economics + 12-month shape (⚠️ assumption-based — validate) |
+| [`TEAM.md`](./TEAM.md) | Investors | Founder & engineering team — "why us" (some fields TBC) |
+| [`Gaphatch.md`](./Gaphatch.md) | Investors / team | The venture studio behind Scholr — what Gaphatch is, the Tuenx relationship, validation-first process, and Scholr's early validation signal |
+| [`VALIDATION.md`](./VALIDATION.md) | 🔒 Internal | Scholr's validation evidence (problem/solution results, PMF scorecard) — small sample; **kept internal** until reinforced with live data |
+
+## Legal — pre-launch drafts
+
+| Doc | What's in it |
+|---|---|
+| [`legal/PRIVACY_POLICY.md`](./legal/PRIVACY_POLICY.md) | ⚠️ **Draft** privacy policy (student data, DPDP Act) — lawyer review required before publishing |
+| [`legal/TERMS_OF_SERVICE.md`](./legal/TERMS_OF_SERVICE.md) | ⚠️ **Draft** terms of service (billing, IP, AI disclaimer, liability) — lawyer review required before publishing |
 
 ## Source of truth — scope
 
@@ -39,6 +69,7 @@ All product, planning, and build documentation for **Scholr** (Tuenx Technologie
 
 ## Quick facts
 
+- **Company structure:** Tuenx Technologies Pvt. Ltd. (holding company, owns Gaphatch) → Gaphatch (venture studio — runs operations) → Scholr (its first venture). See [`Gaphatch.md`](./Gaphatch.md).
 - **Product:** academic second brain for college students (India-first) — subjects, notes, files, tasks, attendance + bunk calculator, AI study tools, community library, WhatsApp bot
 - **Tiers:** Free · Student Pro (₹99/mo · ₹799/yr)
 - **Stack:** Next.js 14 · Supabase (Postgres + pgvector) · Prisma · Clerk v6 · Claude + OpenAI · Stripe + Razorpay · WhatsApp Cloud API · Vercel
@@ -49,4 +80,4 @@ For working conventions and the build environment, see [`../CLAUDE.md`](../CLAUD
 
 ---
 
-*Scholr · Tuenx Technologies Pvt. Ltd.*
+*Scholr · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -6,14 +6,13 @@ on:
   pull_request:
     branches: [main]
 
-# Cancel in-progress runs for the same ref to save CI minutes
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Lint, type-check & build
+    name: Lint, type-check, validate & build
     runs-on: ubuntu-latest
 
     steps:
@@ -26,14 +25,44 @@ jobs:
           node-version: 20
           cache: npm
 
+      # Installs ALL workspaces; database postinstall runs `prisma generate`.
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
+      - name: Lint (frontend)
         run: npm run lint
 
-      - name: Build (includes type-check)
+      - name: Type-check (frontend)
+        run: cd frontend && npx tsc --noEmit
+
+      - name: Type-check (backend)
+        run: cd backend && npx tsc --noEmit
+
+      - name: Validate Prisma schema
+        run: npx prisma validate --schema database/prisma/schema.prisma
+        env:
+          # Dummy values so `validate` can resolve the env() refs (no real DB needed).
+          DATABASE_URL: postgresql://user:pass@localhost:5432/scholr
+          DIRECT_URL: postgresql://user:pass@localhost:5432/scholr
+
+      - name: Build (frontend, includes type-check)
         run: npm run build
         env:
-          # Build must succeed without real secrets; clients are guarded until keys exist.
           NEXT_TELEMETRY_DISABLED: "1"
+
+  audit:
+    name: Dependency audit (report-only)
+    runs-on: ubuntu-latest
+    # Report-only: surfaces vulnerabilities without blocking PRs. Some current
+    # highs are transitive in Next 14's bundled tooling and only fix on Next 16
+    # (a major upgrade) — tracked in docs/DEVOPS.md, not a merge blocker.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: npm audit (high+)
+        run: npm audit --audit-level=high
