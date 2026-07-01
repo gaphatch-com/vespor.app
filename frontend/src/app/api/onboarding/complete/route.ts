@@ -1,6 +1,6 @@
-import { auth } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
 import type { UserMode } from "@prisma/client"
 
 type Body = {
@@ -21,12 +21,12 @@ const MODE_MAP: Record<string, UserMode> = {
 // Persists onboarding answers to the user + student_profiles, then the client
 // redirects to the dashboard. Requires auth + DB (verified once keys land).
 export async function POST(req: Request) {
-  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!serviceConfigured()) {
     return NextResponse.json({ error: "Service not configured" }, { status: 503 })
   }
 
-  const { userId } = await auth()
-  if (!userId) {
+  const user = await getOrCreateCurrentUser()
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -38,11 +38,6 @@ export async function POST(req: Request) {
   }
 
   const mode = MODE_MAP[(body.mode ?? "student").toLowerCase()] ?? "STUDENT"
-
-  const user = await prisma.user.findUnique({ where: { clerkId: userId } })
-  if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
-  }
 
   await prisma.user.update({ where: { id: user.id }, data: { mode } })
 
