@@ -1,10 +1,12 @@
-import Anthropic from "@anthropic-ai/sdk"
-
-// Cheap, capable model for study-tool generation (cost discipline — see FINANCIALS).
-const MODEL = "claude-haiku-4-5-20251001"
+// AI client for study-tool generation.
+// Provider: NVIDIA NIM (build.nvidia.com) — free tier, OpenAI-compatible.
+// To swap providers (e.g. back to Claude, or Groq/Gemini), change ENDPOINT +
+// MODEL + the auth env var below; the request shape is the OpenAI chat format.
+const ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
+const MODEL = "meta/llama-3.3-70b-instruct"
 
 export function aiConfigured() {
-  return Boolean(process.env.ANTHROPIC_API_KEY)
+  return Boolean(process.env.NVIDIA_API_KEY)
 }
 
 // Pull the first JSON object/array out of a model response (tolerates fences/prose).
@@ -16,23 +18,41 @@ function extractJson(text: string): string {
   return start >= 0 && end > start ? candidate.slice(start, end + 1) : candidate
 }
 
-// Calls Claude and returns parsed JSON of type T + token count. Throws on failure.
+// Calls the model and returns parsed JSON of type T + token count. Throws on failure.
 export async function generateJson<T>(
   system: string,
   user: string,
   maxTokens = 2048
 ): Promise<{ data: T; tokens: number }> {
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-  const res = await client.messages.create({
-    model: MODEL,
-    max_tokens: maxTokens,
-    system,
-    messages: [{ role: "user", content: user }],
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      temperature: 0.4,
+      max_tokens: maxTokens,
+    }),
   })
-  const text = res.content
-    .map((b) => (b.type === "text" ? b.text : ""))
-    .join("")
-  const tokens =
-    (res.usage?.input_tokens ?? 0) + (res.usage?.output_tokens ?? 0)
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "")
+    throw new Error(
+      `AI request failed (${res.status}): ${detail.slice(0, 200)}`
+    )
+  }
+
+  const json = (await res.json()) as {
+    choices?: { message?: { content?: string } }[]
+    usage?: { total_tokens?: number }
+  }
+  const text = json.choices?.[0]?.message?.content ?? ""
+  const tokens = json.usage?.total_tokens ?? 0
   return { data: JSON.parse(extractJson(text)) as T, tokens }
 }
