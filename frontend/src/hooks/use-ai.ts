@@ -167,3 +167,55 @@ export function useSubmitQuiz(id: string) {
     },
   })
 }
+
+// ── Concept explainer ──────────────────────────────────────────────────
+export type Explanation = {
+  title: string
+  summary: string
+  sections: { heading: string; body: string }[]
+  analogy: string
+  keyTerms: { term: string; definition: string }[]
+}
+
+export function useExplain() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: {
+      topic: string
+      level?: "beginner" | "advanced"
+    }): Promise<{ explanation: Explanation }> => {
+      const res = await fetch("/api/ai/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!res.ok) throw new Error(await errorMessage(res, "Generation failed"))
+      return res.json()
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage"] }),
+  })
+}
+
+// ── Mind map ───────────────────────────────────────────────────────────
+export type MindMap = {
+  central: string
+  branches: { label: string; children: string[] }[]
+}
+
+export function useMindMap() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: {
+      topic: string
+    }): Promise<{ mindmap: MindMap }> => {
+      const res = await fetch("/api/ai/mindmap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!res.ok) throw new Error(await errorMessage(res, "Generation failed"))
+      return res.json()
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage"] }),
+  })
+}
