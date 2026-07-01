@@ -57,4 +57,9 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
-Sprint 1 Day 1 complete (scaffold). Next: Day 2 — Supabase + Prisma 39-table schema (needs Supabase keys). Track progress in `docs/BUILD_PLAN.md §4`.
+**Live:** https://frontend-ashen-nu-40.vercel.app (Vercel).
+- ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
+- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
+- ✅ Auth scaffolding (Clerk), onboarding + app shell, **dashboard + subject library (CRUD)** built & deployed.
+- ⏳ **Next / last M0 step: Clerk API keys** (sign-in + data). Then Anthropic (M5), Stripe (M6).
+- Path note: app code is under `frontend/src/…`; DB schema canonical in `database/prisma/schema.prisma` (auto-copied to `frontend/prisma/` for deploy — `npm run sync:schema`). Track progress in `docs/EXECUTION_PLAN.md`.

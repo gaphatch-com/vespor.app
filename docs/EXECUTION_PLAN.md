@@ -42,15 +42,13 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 
 ---
 
-## 2. ⛔ Blocked on keys (do these to unblock everything)
+## 2. 🔑 Keys / connections (mostly done ✅)
 
-See [`KEYS_NEEDED.md`](./KEYS_NEEDED.md) Tier 1.
-
-- [ ] **Supabase** project + 5 keys → finish D2: `db:migrate` (44 tables + pgvector) → apply `rls.sql` + `storage.sql` → `db:seed` → verify in Studio
-- [ ] **Clerk** pub/secret keys → verify D3 sign-in flow locally
-- [ ] **Stripe** (MVP billing) test keys + price IDs → needed for MVP Phase 4
-- [ ] **Anthropic** `ANTHROPIC_API_KEY` → needed for MVP Phase 3 (AI tools)
-- [ ] **Vercel** deploy → then `CLERK_WEBHOOK_SECRET` (makes webhook fire)
+- [x] **Supabase** ✅ connected (project `jhzlyipurjooqclnlijk` · ap-northeast-1): 44 tables + pgvector + **RLS on all 44** + storage + **20 universities** seeded
+- [x] **Vercel** ✅ deployed & live → **https://frontend-ashen-nu-40.vercel.app** (Supabase env wired)
+- [ ] **Clerk** pub/secret keys → sign-in + data access (**the last M0 step**); then `CLERK_WEBHOOK_SECRET` after webhook setup
+- [ ] **Anthropic** `ANTHROPIC_API_KEY` → MVP M5 (AI tools)
+- [ ] **Stripe** test keys + price IDs → MVP M6 (billing)
 
 ---
 
@@ -65,9 +63,9 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 
 | Phase | Scope | Depends on | Status |
 |-------|-------|-----------|--------|
-| **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | ⛔ |
+| **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | 🟡 Supabase ✅ + deployed ✅; **Clerk keys = last step** |
 | **M1 — Onboarding + app shell** | 4-step onboarding (mode→university→branch→year) → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand store wiring | M0 | 🟡 UI built offline (Sidebar, TopBar w/ theme toggle + user menu, dashboard shell, onboarding wizard, `/api/universities` + `/api/onboarding/complete` guarded). Data-writes verify on M0 keys |
-| **M2 — Dashboard + subjects** | Home dashboard (streak, mastery cards, activity chart, task widget) on real data; subject library CRUD + detail page (tabs: notes/files/attendance/tasks) | M1 | ☐ |
+| **M2 — Dashboard + subjects** | Home dashboard (streak, mastery cards, activity chart, task widget) on real data; subject library CRUD + detail page (tabs: notes/files/attendance/tasks) | M1 | 🟡 dashboard + subject library (CRUD) built & deployed; full data verifies once Clerk auth is on |
 | **M3 — Notes + files + tasks** | TipTap notes (auto-save, pin, tags, search); Supabase Storage upload (PDF/img/doc, 1GB/10GB); task tracker (due/priority/subject) | M2 | ☐ |
 | **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + threshold + projection (the demo hook) | M2 | ☐ |
 | **M5 — AI study tools ⭐** | Claude flashcard generator + quiz builder; deck mgmt; flip UI; scoring; free-tier gating (3/day) | M3, Anthropic key | ☐ |
