@@ -5,7 +5,7 @@ import { TopBar } from "@/components/layout/topbar"
 // App shell for all signed-in pages. Route protection is handled by middleware.ts.
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Sidebar />
       <div className="flex min-h-screen flex-col md:pl-64">
         <TopBar />

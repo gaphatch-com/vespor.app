@@ -93,8 +93,12 @@
   * {
     @apply border-border;
   }
+  html {
+    @apply bg-background;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background: transparent;
     font-family: var(--font-inter), system-ui, sans-serif;
   }
   h1,
@@ -104,5 +108,84 @@
   h5,
   h6 {
     font-family: var(--font-manrope), system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  /* Instrument Serif accent for premium headings */
+  .font-serif-accent {
+    font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  }
+  /* Indigo → violet → green gradient text */
+  .text-gradient {
+    background-image: linear-gradient(
+      100deg,
+      hsl(247 72% 62%),
+      hsl(268 72% 70%),
+      hsl(161 60% 46%)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ── Aurora / mesh background (premium ambient look) ───────────────── */
+@keyframes scholr-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -32px, 0) scale(1.08);
+  }
+}
+@keyframes scholr-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -40px, 0);
+  }
+}
+.animate-scholr-float {
+  animation: scholr-float 22s ease-in-out infinite;
+}
+.animate-scholr-drift {
+  animation: scholr-drift 30s ease-in-out infinite alternate;
+}
+.scholr-spotlight {
+  background: radial-gradient(
+    1100px 560px at 50% -12%,
+    hsl(247 72% 62% / 0.18),
+    transparent 70%
+  );
+}
+.scholr-grid-bg {
+  background-image:
+    linear-gradient(to right, hsl(240 20% 60% / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(240 20% 60% / 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    black,
+    transparent 78%
+  );
+  mask-image: radial-gradient(ellipse at center, black, transparent 78%);
+}
+.scholr-mesh-bg {
+  background:
+    radial-gradient(at 20% 25%, hsl(247 72% 60% / 0.12), transparent 45%),
+    radial-gradient(at 80% 20%, hsl(268 72% 66% / 0.1), transparent 45%),
+    radial-gradient(at 60% 85%, hsl(161 60% 46% / 0.08), transparent 45%);
+}
+.scholr-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.035;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-scholr-float,
+  .animate-scholr-drift {
+    animation: none;
   }
 }

@@ -1,9 +1,10 @@
 "use client"
 
-import { BookOpen, CalendarCheck, CheckSquare, Flame } from "lucide-react"
+import { BookOpen, CheckSquare, Flame, Target } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ActivityChart } from "@/components/dashboard/activity-chart"
+import { StatRing } from "@/components/dashboard/stat-ring"
 import { useSubjects } from "@/hooks/use-subjects"
 import { useTasks } from "@/hooks/use-tasks"
 import { useUser } from "@/hooks/use-user"
@@ -13,57 +14,69 @@ export default function DashboardPage() {
   const { data: subjects, isLoading } = useSubjects()
   const { data: tasks } = useTasks()
 
-  const openTasks = (tasks ?? []).filter((t) => !t.completed).length
+  const allTasks = tasks ?? []
+  const doneTasks = allTasks.filter((t) => t.completed).length
+  const tasksPct =
+    allTasks.length > 0 ? Math.round((doneTasks / allTasks.length) * 100) : 0
 
-  const stats = [
+  const subjectList = subjects ?? []
+  const avgMastery =
+    subjectList.length > 0
+      ? Math.round(
+          subjectList.reduce((sum, s) => sum + (s.masteryScore ?? 0), 0) /
+            subjectList.length
+        )
+      : 0
+
+  const streak = user?.streak ?? 0
+
+  const rings = [
+    {
+      label: "Tasks done",
+      percent: tasksPct,
+      display: allTasks.length ? `${doneTasks}/${allTasks.length}` : "—",
+      icon: CheckSquare,
+      color: "hsl(var(--primary))",
+    },
+    {
+      label: "Avg. mastery",
+      percent: avgMastery,
+      display: subjectList.length ? `${avgMastery}%` : "—",
+      icon: Target,
+      color: "hsl(var(--tertiary))",
+    },
     {
       label: "Study streak",
-      value: user
-        ? `${user.streak} ${user.streak === 1 ? "day" : "days"}`
-        : "—",
+      percent: Math.min(100, (streak / 30) * 100),
+      display: user ? `${streak}d` : "—",
       icon: Flame,
+      color: "hsl(var(--secondary))",
     },
     {
       label: "Subjects",
-      value: subjects ? String(subjects.length) : "—",
+      percent: Math.min(100, (subjectList.length / 8) * 100),
+      display: subjects ? String(subjectList.length) : "—",
       icon: BookOpen,
+      color: "hsl(268 72% 66%)",
     },
-    {
-      label: "Tasks due",
-      value: tasks ? String(openTasks) : "—",
-      icon: CheckSquare,
-    },
-    { label: "Avg. attendance", value: "—", icon: CalendarCheck },
   ]
 
-  const topSubjects = (subjects ?? []).slice(0, 5)
+  const topSubjects = subjectList.slice(0, 5)
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          Dashboard
+        <h1 className="font-serif-accent text-3xl italic tracking-tight text-foreground">
+          {user?.name ? `Welcome back, ${user.name}` : "Welcome back"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Your study overview{user?.name ? `, ${user.name}` : ""}.
+          Here&apos;s your study overview.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon }) => (
-          <Card key={label}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {label}
-              </CardTitle>
-              <Icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <span className="font-display text-2xl font-extrabold text-foreground">
-                {value}
-              </span>
-            </CardContent>
-          </Card>
+        {rings.map((r) => (
+          <StatRing key={r.label} {...r} />
         ))}
       </div>
 

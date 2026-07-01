@@ -91,7 +91,7 @@ export default async function Home() {
   ]
 
   return (
-    <main className="flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="flex min-h-screen flex-col text-foreground">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -134,7 +134,10 @@ export default async function Home() {
           <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
             Save everything.
             <br />
-            Attend smarter. <span className="text-primary">Study with AI.</span>
+            Attend smarter.{" "}
+            <span className="font-serif-accent italic text-gradient">
+              Study with AI.
+            </span>
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground">
             Scholr brings your notes, files, deadlines, and attendance into one
