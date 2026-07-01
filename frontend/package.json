@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.109.0",
     "@clerk/nextjs": "^6.33.3",
     "@prisma/client": "^6.16.3",
     "@radix-ui/react-avatar": "^1.2.0",
