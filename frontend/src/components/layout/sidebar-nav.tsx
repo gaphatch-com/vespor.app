@@ -9,11 +9,16 @@ import { cn } from "@/lib/utils"
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
 
+  // Highlight only the most specific matching route (so /ai/chat lights up
+  // "Ask Scholr", not also "AI Tools" at /ai).
+  const activeHref = navItems
+    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
+    .reduce((best, i) => (i.href.length > best.length ? i.href : best), "")
+
   return (
     <nav className="flex flex-col gap-1 px-3">
       {navItems.map((item) => {
-        const active =
-          pathname === item.href || pathname.startsWith(`${item.href}/`)
+        const active = item.href === activeHref
         const Icon = item.icon
         return (
           <Link

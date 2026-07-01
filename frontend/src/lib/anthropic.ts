@@ -56,3 +56,30 @@ export async function generateJson<T>(
   const tokens = json.usage?.total_tokens ?? 0
   return { data: JSON.parse(extractJson(text)) as T, tokens }
 }
+
+export type ChatMessage = {
+  role: "system" | "user" | "assistant"
+  content: string
+}
+
+// Streams a chat completion from NVIDIA (OpenAI-compatible SSE). Returns the
+// raw upstream Response so the caller can transform the token stream.
+export async function streamChat(
+  messages: ChatMessage[],
+  maxTokens = 1024
+): Promise<Response> {
+  return fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages,
+      temperature: 0.6,
+      max_tokens: maxTokens,
+      stream: true,
+    }),
+  })
+}

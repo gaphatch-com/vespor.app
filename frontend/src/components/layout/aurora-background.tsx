@@ -19,7 +19,7 @@ export function AuroraBackground() {
           width: 520,
           height: 520,
           background:
-            "radial-gradient(circle at 30% 30%, hsl(247 72% 60% / 0.35), transparent 60%)",
+            "radial-gradient(circle at 30% 30%, hsl(14 63% 55% / 0.28), transparent 60%)",
           animationDelay: "0s",
         }}
       />
@@ -31,7 +31,7 @@ export function AuroraBackground() {
           width: 460,
           height: 460,
           background:
-            "radial-gradient(circle at 30% 30%, hsl(268 72% 66% / 0.28), transparent 60%)",
+            "radial-gradient(circle at 30% 30%, hsl(30 60% 52% / 0.2), transparent 60%)",
           animationDelay: "-6s",
         }}
       />
@@ -43,7 +43,7 @@ export function AuroraBackground() {
           width: 600,
           height: 600,
           background:
-            "radial-gradient(circle at 30% 30%, hsl(161 60% 46% / 0.18), transparent 60%)",
+            "radial-gradient(circle at 30% 30%, hsl(0 0% 55% / 0.12), transparent 60%)",
           animationDelay: "-12s",
         }}
       />

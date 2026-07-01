@@ -1,0 +1,129 @@
+import { NextResponse } from "next/server"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import { aiConfigured, streamChat, type ChatMessage } from "@/lib/anthropic"
+import { checkChatLimit, logAiUsage } from "@/lib/ai-rate-limit"
+
+type Body = { messages?: ChatMessage[] }
+
+const SYSTEM: ChatMessage = {
+  role: "system",
+  content:
+    "You are Scholr, a warm, encouraging study copilot for Indian college students. " +
+    "Explain concepts clearly and simply with everyday examples. Keep answers concise and well-structured " +
+    "(short paragraphs, bullet points, small numbered steps). Help with understanding topics, summarizing notes, " +
+    "practice questions, exam prep, and study planning. If asked something outside studies, gently steer back. " +
+    "Never invent facts; if unsure, say so.",
+}
+
+// POST /api/ai/chat — streaming study-copilot chat (NVIDIA, OpenAI-compatible SSE).
+export async function POST(req: Request) {
+  if (!serviceConfigured()) {
+    return NextResponse.json(
+      { error: "Service not configured" },
+      { status: 503 }
+    )
+  }
+  if (!aiConfigured()) {
+    return NextResponse.json(
+      { error: "AI isn't set up yet (missing key)." },
+      { status: 503 }
+    )
+  }
+  const user = await getOrCreateCurrentUser()
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  const limit = await checkChatLimit(user.id, user.plan)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        error: `You've hit today's ${limit.limit} free chat messages. Upgrade to Pro for unlimited.`,
+        upgradeRequired: true,
+      },
+      { status: 429 }
+    )
+  }
+
+  let body: Body
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+  }
+
+  // Sanitize + cap history to keep prompts bounded.
+  const history = (body.messages ?? [])
+    .filter(
+      (m) =>
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim().length > 0
+    )
+    .slice(-12)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }))
+
+  if (history.length === 0 || history[history.length - 1].role !== "user") {
+    return NextResponse.json({ error: "Nothing to answer." }, { status: 400 })
+  }
+
+  let upstream: Response
+  try {
+    upstream = await streamChat([SYSTEM, ...history])
+  } catch {
+    return NextResponse.json({ error: "AI request failed." }, { status: 502 })
+  }
+  if (!upstream.ok || !upstream.body) {
+    return NextResponse.json({ error: "AI request failed." }, { status: 502 })
+  }
+
+  // Count this turn against the daily allowance.
+  await logAiUsage(user.id, "chat", 0)
+
+  // Transform NVIDIA SSE (data: {choices:[{delta:{content}}]}) into plain text.
+  const reader = upstream.body.getReader()
+  const decoder = new TextDecoder()
+  const encoder = new TextEncoder()
+  let buffer = ""
+
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const { done, value } = await reader.read()
+      if (done) {
+        controller.close()
+        return
+      }
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split("\n")
+      buffer = lines.pop() ?? ""
+      for (const line of lines) {
+        const trimmed = line.trim()
+        if (!trimmed.startsWith("data:")) continue
+        const data = trimmed.slice(5).trim()
+        if (data === "[DONE]") {
+          controller.close()
+          return
+        }
+        try {
+          const json = JSON.parse(data) as {
+            choices?: { delta?: { content?: string } }[]
+          }
+          const token = json.choices?.[0]?.delta?.content
+          if (token) controller.enqueue(encoder.encode(token))
+        } catch {
+          // ignore keep-alive / partial lines
+        }
+      }
+    },
+    cancel() {
+      reader.cancel()
+    },
+  })
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  })
+}
