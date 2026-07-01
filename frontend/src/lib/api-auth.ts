@@ -23,7 +23,8 @@ export async function getOrCreateCurrentUser() {
   if (!email) return null
 
   const name =
-    [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ") || null
+    [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ") ||
+    null
 
   // upsert guards against a race with the webhook creating the same user.
   return prisma.user.upsert({

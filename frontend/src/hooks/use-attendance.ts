@@ -1,0 +1,87 @@
+"use client"
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE"
+
+export type AttendanceRecord = {
+  id: string
+  subjectId: string
+  status: AttendanceStatus
+  date: string
+  note: string | null
+}
+
+export type AttendanceData = {
+  records: AttendanceRecord[]
+  threshold: number
+}
+
+async function fetchAttendance(subjectId: string): Promise<AttendanceData> {
+  const res = await fetch(`/api/attendance?subjectId=${subjectId}`)
+  if (res.status === 401 || res.status === 404 || res.status === 503) {
+    return { records: [], threshold: 75 }
+  }
+  if (!res.ok) throw new Error("Failed to load attendance")
+  return res.json()
+}
+
+export function useAttendance(subjectId: string | null) {
+  return useQuery({
+    queryKey: ["attendance", subjectId],
+    queryFn: () => fetchAttendance(subjectId as string),
+    enabled: Boolean(subjectId),
+    staleTime: 30 * 1000,
+  })
+}
+
+export function useMarkAttendance() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: {
+      subjectId: string
+      status: AttendanceStatus
+      date?: string
+    }) => {
+      const res = await fetch("/api/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!res.ok) throw new Error("Failed to mark attendance")
+      return res.json()
+    },
+    onSuccess: (_d, vars) =>
+      qc.invalidateQueries({ queryKey: ["attendance", vars.subjectId] }),
+  })
+}
+
+export function useDeleteAttendance(subjectId: string | null) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/attendance/${id}`, { method: "DELETE" })
+      if (!res.ok) throw new Error("Failed to delete record")
+      return res.json()
+    },
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["attendance", subjectId] }),
+  })
+}
+
+export function useSetThreshold() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { subjectId: string; minThreshold: number }) => {
+      const res = await fetch("/api/attendance/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!res.ok) throw new Error("Failed to save threshold")
+      return res.json()
+    },
+    onSuccess: (_d, vars) =>
+      qc.invalidateQueries({ queryKey: ["attendance", vars.subjectId] }),
+  })
+}

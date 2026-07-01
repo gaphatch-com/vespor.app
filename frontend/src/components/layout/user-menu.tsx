@@ -2,7 +2,11 @@
 
 import Link from "next/link"
 import { SignOutButton } from "@clerk/nextjs"
-import { LogOut, Settings as SettingsIcon, User as UserIcon } from "lucide-react"
+import {
+  LogOut,
+  Settings as SettingsIcon,
+  User as UserIcon,
+} from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,18 +39,29 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account menu">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full"
+          aria-label="Account menu"
+        >
           <Avatar className="h-8 w-8">
-            {user?.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={user?.name ?? ""} /> : null}
+            {user?.avatarUrl ? (
+              <AvatarImage src={user.avatarUrl} alt={user?.name ?? ""} />
+            ) : null}
             <AvatarFallback>{initials(user?.name, user?.email)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">{user?.name ?? "Your account"}</span>
+          <span className="text-sm font-medium">
+            {user?.name ?? "Your account"}
+          </span>
           {user?.email ? (
-            <span className="text-xs font-normal text-muted-foreground">{user.email}</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              {user.email}
+            </span>
           ) : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

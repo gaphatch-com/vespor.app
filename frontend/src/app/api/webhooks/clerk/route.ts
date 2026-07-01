@@ -44,13 +44,22 @@ export async function POST(req: Request) {
     switch (evt.type) {
       case "user.created":
       case "user.updated": {
-        const { id, email_addresses, primary_email_address_id, first_name, last_name, image_url } =
-          evt.data
+        const {
+          id,
+          email_addresses,
+          primary_email_address_id,
+          first_name,
+          last_name,
+          image_url,
+        } = evt.data
         const email =
-          email_addresses.find((e) => e.id === primary_email_address_id)?.email_address ??
-          email_addresses[0]?.email_address
+          email_addresses.find((e) => e.id === primary_email_address_id)
+            ?.email_address ?? email_addresses[0]?.email_address
         if (!email) {
-          return NextResponse.json({ error: "No email on user" }, { status: 400 })
+          return NextResponse.json(
+            { error: "No email on user" },
+            { status: 400 }
+          )
         }
         const name = [first_name, last_name].filter(Boolean).join(" ") || null
 

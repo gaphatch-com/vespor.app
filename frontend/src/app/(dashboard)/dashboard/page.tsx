@@ -5,11 +5,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ActivityChart } from "@/components/dashboard/activity-chart"
 import { useSubjects } from "@/hooks/use-subjects"
+import { useTasks } from "@/hooks/use-tasks"
 import { useUser } from "@/hooks/use-user"
 
 export default function DashboardPage() {
   const { data: user } = useUser()
   const { data: subjects, isLoading } = useSubjects()
+  const { data: tasks } = useTasks()
+
+  const openTasks = (tasks ?? []).filter((t) => !t.completed).length
 
   const stats = [
     {
@@ -24,7 +28,11 @@ export default function DashboardPage() {
       value: subjects ? String(subjects.length) : "—",
       icon: BookOpen,
     },
-    { label: "Tasks due", value: "—", icon: CheckSquare },
+    {
+      label: "Tasks due",
+      value: tasks ? String(openTasks) : "—",
+      icon: CheckSquare,
+    },
     { label: "Avg. attendance", value: "—", icon: CalendarCheck },
   ]
 

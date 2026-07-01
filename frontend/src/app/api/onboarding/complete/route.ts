@@ -22,7 +22,10 @@ const MODE_MAP: Record<string, UserMode> = {
 // redirects to the dashboard. Requires auth + DB (verified once keys land).
 export async function POST(req: Request) {
   if (!serviceConfigured()) {
-    return NextResponse.json({ error: "Service not configured" }, { status: 503 })
+    return NextResponse.json(
+      { error: "Service not configured" },
+      { status: 503 }
+    )
   }
 
   const user = await getOrCreateCurrentUser()
