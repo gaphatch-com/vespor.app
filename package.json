@@ -23,6 +23,7 @@
     "db:push": "npm run db:push -w database",
     "db:studio": "npm run db:studio -w database",
     "db:seed": "npm run db:seed -w database",
+    "db:seed:demo": "npm run db:seed:demo -w database",
     "db:reset": "npm run db:reset -w database",
     "db:validate": "npm run db:validate -w database"
   },
