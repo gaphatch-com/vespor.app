@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { Suspense, useState, type ReactNode } from "react"
 import { ClerkProvider } from "@clerk/nextjs"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { ThemeProvider } from "next-themes"
 import { Toaster } from "@/components/ui/sonner"
+import { AnalyticsProvider } from "@/components/layout/analytics-provider"
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -30,6 +31,9 @@ export function Providers({ children }: { children: ReactNode }) {
       >
         {children}
         <Toaster richColors position="top-right" />
+        <Suspense fallback={null}>
+          <AnalyticsProvider />
+        </Suspense>
       </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
