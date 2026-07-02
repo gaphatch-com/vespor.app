@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentUserId,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
+import { canCreateSubject, limitsFor } from "@/lib/plan-gate"
 
 // GET /api/subjects — list the current user's subjects (newest first).
 export async function GET() {
@@ -37,9 +42,22 @@ export async function POST(req: Request) {
       { status: 503 }
     )
   }
-  const userId = await getCurrentUserId()
-  if (!userId) {
+  const user = await getOrCreateCurrentUser()
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+  const userId = user.id
+
+  // Free tier is capped at 5 subjects; Pro is unlimited (plan-gate).
+  const subjectCount = await prisma.subject.count({ where: { userId } })
+  if (!canCreateSubject(user.plan, subjectCount)) {
+    return NextResponse.json(
+      {
+        error: `Free plan is limited to ${limitsFor(user.plan).maxSubjects} subjects. Upgrade to Pro for unlimited.`,
+        code: "PLAN_LIMIT",
+      },
+      { status: 403 }
+    )
   }
 
   let body: SubjectBody
