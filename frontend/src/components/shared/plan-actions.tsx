@@ -6,23 +6,57 @@ import { Sparkles, ExternalLink, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 
-// Plan card actions for Settings. Free users start Stripe checkout; Pro users
-// open the customer portal. Falls back to the pricing page when billing isn't
-// configured yet (the checkout endpoint returns 503 until Stripe keys land).
+// Plan card actions for Settings. Free users start checkout — India-first via
+// Razorpay, falling back to Stripe, then the marketing pricing page when neither
+// gateway is configured (both endpoints 503 until their keys land). Pro users
+// open the Stripe customer portal.
+const CHECKOUT_ENDPOINTS = [
+  "/api/billing/razorpay/checkout",
+  "/api/billing/stripe/checkout",
+]
+
 export function PlanActions({ isPro }: { isPro: boolean }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
 
-  async function go(path: string, body?: unknown) {
+  // Redirect to the first configured checkout gateway; 503 = not configured.
+  async function upgrade() {
     setLoading(true)
     try {
-      const res = await fetch(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined,
-      })
+      for (const path of CHECKOUT_ENDPOINTS) {
+        const res = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ interval: "monthly" }),
+        })
+        if (res.status === 503) continue // gateway not configured — try next
+        const data = (await res.json().catch(() => ({}))) as {
+          url?: string
+          error?: string
+        }
+        if (!res.ok || !data.url) {
+          toast.error(
+            data.error || "Could not start checkout. Please try again."
+          )
+          return
+        }
+        window.location.href = data.url
+        return
+      }
+      // No gateway configured yet.
+      router.push("/pricing")
+    } catch {
+      toast.error("Could not start checkout. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function openPortal() {
+    setLoading(true)
+    try {
+      const res = await fetch("/api/billing/portal", { method: "POST" })
       if (res.status === 503) {
-        // Billing not wired yet — send them to the marketing pricing page.
         router.push("/pricing")
         return
       }
@@ -48,7 +82,7 @@ export function PlanActions({ isPro }: { isPro: boolean }) {
         variant="secondary"
         className="self-start"
         disabled={loading}
-        onClick={() => go("/api/billing/portal")}
+        onClick={openPortal}
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -61,13 +95,7 @@ export function PlanActions({ isPro }: { isPro: boolean }) {
   }
 
   return (
-    <Button
-      className="self-start"
-      disabled={loading}
-      onClick={() =>
-        go("/api/billing/stripe/checkout", { interval: "monthly" })
-      }
-    >
+    <Button className="self-start" disabled={loading} onClick={upgrade}>
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />
       ) : (
