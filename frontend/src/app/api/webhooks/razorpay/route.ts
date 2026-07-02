@@ -1,0 +1,129 @@
+import crypto from "crypto"
+import { NextResponse } from "next/server"
+import type { SubscriptionStatus } from "@prisma/client"
+import { prisma } from "@/lib/prisma"
+
+// Razorpay billing webhook. Configure in Razorpay Dashboard → Webhooks
+// (BUILD_PLAN §5.6) with subscription.* events. Verified via HMAC-SHA256 of the
+// raw body against RAZORPAY_WEBHOOK_SECRET; unverified requests are rejected.
+
+export const runtime = "nodejs"
+
+// Razorpay subscription status → our enum + whether it grants Pro.
+function mapStatus(status: string): {
+  status: SubscriptionStatus
+  pro: boolean
+} {
+  switch (status) {
+    case "active":
+    case "authenticated":
+    case "charged":
+      return { status: "ACTIVE", pro: true }
+    case "pending":
+    case "halted":
+      return { status: "PAST_DUE", pro: false }
+    case "cancelled":
+      return { status: "CANCELED", pro: false }
+    case "completed":
+    case "expired":
+      return { status: "EXPIRED", pro: false }
+    default:
+      return { status: "ACTIVE", pro: false }
+  }
+}
+
+export async function POST(req: Request) {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET
+  if (!secret) {
+    return NextResponse.json(
+      { error: "RAZORPAY_WEBHOOK_SECRET not configured" },
+      { status: 503 }
+    )
+  }
+
+  const signature = req.headers.get("x-razorpay-signature")
+  if (!signature) {
+    return NextResponse.json({ error: "Missing signature" }, { status: 400 })
+  }
+
+  const body = await req.text()
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(body)
+    .digest("hex")
+
+  const sigBuf = Buffer.from(signature)
+  const expBuf = Buffer.from(expected)
+  if (
+    sigBuf.length !== expBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expBuf)
+  ) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 })
+  }
+
+  let event: {
+    event?: string
+    payload?: {
+      subscription?: {
+        entity?: {
+          id?: string
+          status?: string
+          current_end?: number
+          notes?: { userId?: string }
+        }
+      }
+    }
+  }
+  try {
+    event = JSON.parse(body)
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 })
+  }
+
+  const entity = event.payload?.subscription?.entity
+  if (!entity?.id) {
+    return NextResponse.json({ received: true })
+  }
+
+  try {
+    const existing = await prisma.subscription.findFirst({
+      where: { subscriptionRef: entity.id },
+    })
+    const userId = existing?.userId ?? entity.notes?.userId
+    if (!userId) {
+      console.error("Razorpay webhook: no user for subscription", entity.id)
+      return NextResponse.json({ received: true })
+    }
+
+    const { status, pro } = mapStatus(entity.status ?? "")
+    const plan = pro ? "PRO" : "FREE"
+    const currentPeriodEnd = entity.current_end
+      ? new Date(entity.current_end * 1000)
+      : null
+
+    await prisma.subscription.upsert({
+      where: { userId },
+      update: {
+        plan,
+        status,
+        provider: "RAZORPAY",
+        subscriptionRef: entity.id,
+        currentPeriodEnd,
+      },
+      create: {
+        userId,
+        plan,
+        status,
+        provider: "RAZORPAY",
+        subscriptionRef: entity.id,
+        currentPeriodEnd,
+      },
+    })
+    await prisma.user.update({ where: { id: userId }, data: { plan } })
+  } catch (err) {
+    console.error("Razorpay webhook handler error:", err)
+    return NextResponse.json({ error: "Handler failed" }, { status: 500 })
+  }
+
+  return NextResponse.json({ received: true })
+}
