@@ -14,7 +14,7 @@ _Last updated: Jul 2, 2026 — most of the MVP feature set is built & deployed; 
 |------|--------|
 | Repo state | **MVP core built & deployed.** Next.js 14 app on Vercel (`frontend-ashen-nu-40.vercel.app`), CI green. Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built: onboarding, app shell (sidebar/topbar), dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **NVIDIA NIM**), settings, pricing + contact, landing page, **Stripe billing** (checkout/portal/webhook/plan-gate), and a **Capacitor `mobile/` workspace with generated iOS + Android projects**. |
 | Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). The SMB share `/Volumes/os-projects/...` is an abandoned backup — npm/Next corrupt over it. |
-| Progress | S1 ✅ · S2 ✅ (except subject-detail `[id]` page — features shipped as standalone pages instead) · S3 ✅ · S4: 🟡 Stripe ✅, ⬜ community, ⬜ Razorpay, ⬜ WhatsApp, 🟡 profile/settings (no WhatsApp-link/storage sections) · S5: 🟡 landing ✅, ⬜ monitoring, ⬜ emails, ⬜ demo seed, ⬜ final QA. |
+| Progress | S1 ✅ · S2 ✅ (incl. subject-detail `[id]` page) · S3 ✅ · S4 ✅ (community, Stripe + Razorpay, WhatsApp bot, profile/settings — all built & guarded) · S5: 🟡 landing ✅ · monitoring ✅ · emails ✅ · demo seed ✅ · mobile (Capacitor iOS+Android) ✅ · ⬜ perf/Lighthouse pass · ⬜ final E2E QA. **All features built & guarded — blocked on keys + E2E.** |
 | Actual today | Jul 2, 2026 — ~4 days to the Jul 6 MVP target. |
 | Effective runway | ~4 days to **Jul 6 MVP**, ~32 days to **Aug 3 Beta V1**. |
 | Hard deadlines | **Jul 6** — MVP release · **Aug 3** — Beta V1 release. Non-negotiable. |
@@ -177,7 +177,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 ### Sprint 2 — Dashboard + Subjects + Notes + Files (D8–14)
 - [x] **D8** Home dashboard: stats/subjects/tasks/activity, streak, mastery cards, weekly chart, task widget
 - [x] **D9** Subject library: CRUD API, cards, create dialog, filter/sort, empty state, **free-tier 5-subject gate** (enforced in `/api/subjects`, Jul 2)
-- [ ] **D10** Subject detail `[id]` page (header + tabs) — **NOT built.** Notes/files/attendance/tasks shipped as standalone top-level pages instead. Decide: add the detail page, or keep the flat structure and close this item.
+- [x] **D10** Subject detail `[id]` page — built: header (name/code/mastery) + notes/tasks/files sections + attendance link; cards link to it. (Sub-resources also remain as standalone pages.)
 - [x] **D11** File upload: drag-drop, Supabase Storage helper, upload/list/delete API, storage meter, signed-URL download
 - [x] **D12** Notes editor: TipTap, toolbar, debounced auto-save, note CRUD API, list (pin/tags), search
 - [x] **D13** Task tracker: task CRUD API, create sheet, overdue detection, dashboard widget
@@ -196,22 +196,22 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 - [x] **DoD**: attendance saves · bunk math computed · all AI tools call the model & persist · free cap 3/day enforced (Review #3 pending)
 
 ### Sprint 4 — Community + Billing + WhatsApp (D22–28)
-- [ ] **D22** Community: real API (list/upload/verify/download), grid, upload sheet, university filter — **NOT built** (page is a "Coming soon" placeholder)
-- [x] **D23** Stripe (Jul 2): `stripe` dep, checkout API, portal API, webhook handler (signature-verified), `plan-gate.ts`, settings wiring, pricing page. **Pending:** live keys + price IDs + register webhook endpoint
-- [ ] **D24** Razorpay: subscribe API, widget, webhook (HMAC verify), India pricing — **NOT built**
-- [ ] **D25 ⭐** WhatsApp core: webhook, phone/OTP verify, "save note"/"ask ai" commands, send helper — **NOT built**
-- [ ] **D26** WhatsApp extras: "bunk" command, reminders, cron, link/unlink UI — **NOT built**
-- [~] **D27** Profile/settings: account + plan + appearance + sign-out ✅; **missing** WhatsApp-link + storage-usage sections
-- [ ] **D28** Buffer: Stripe + Razorpay + WhatsApp E2E tests, community dedupe — pending the above
-- [~] **D28 ⭐ Adversarial Review #4** — only the **Stripe billing diff** got a `/security-review` (Jul 2, clean). Full payments+webhooks audit still owed once Razorpay + WhatsApp land.
-- [ ] **DoD**: community · Stripe ✅ + Razorpay via webhook · WhatsApp save/ask/bunk · profile complete · Review #4
+- [x] **D22** Community: real API (list/upload/download, university + search filters), grid, upload composer, Pro-gated upload, download counter. Verify (moderation) UI deferred.
+- [x] **D23** Stripe: `stripe` dep, checkout API, portal API, webhook handler (signature-verified), `plan-gate.ts`, settings wiring, pricing page. **Pending:** live keys + price IDs + register webhook endpoint
+- [x] **D24** Razorpay: subscribe API + hosted checkout, HMAC-verified webhook, PlanActions India-first. **Pending:** keys + webhook registration
+- [x] **D25 ⭐** WhatsApp core: signature-verified webhook, phone/OTP link, save/ask commands, `sendWhatsAppMessage`. **Pending:** approval + keys + DB migration (`verifyCode` fields)
+- [x] **D26** WhatsApp extras: "bunk" command (real attendance + bunk-calc), link/unlink UI in Settings. Reminders cron via B6 digest.
+- [x] **D27** Profile/settings: account + plan + appearance + sign-out + **WhatsApp link + storage-usage bar**
+- [~] **D28** Buffer: E2E tests pending Clerk keys; build/lint green across all of the above
+- [~] **D28 ⭐ Adversarial Review #4** — Stripe diff `/security-review` (clean) + a session-wide security review of community/Razorpay/WhatsApp/emails/monitoring (clean; OTP hardened to CSPRNG). Full `/code-review` pass still owed.
+- [x] **DoD**: community ✅ · Stripe ✅ + Razorpay ✅ via webhook · WhatsApp save/ask/bunk ✅ · profile ✅ (Review #4 partial)
 
 ### Sprint 5 — Polish + Landing + Submit (D29–35)
 - [x] **D29** Landing page: auth-aware marketing `page.tsx` (hero, features, differentiators, pricing CTA) — refine copy/testimonials later
 - [~] **D30** Mobile: responsive web ✅ + PWA ✅ + **Capacitor `mobile/` workspace with generated iOS/Android projects** (Jul 2). Bottom-nav/tap-target polish pass still open.
-- [ ] **D31** Perf + monitoring: Sentry + PostHog + Lighthouse ≥85 — **NOT started** (deps not installed)
-- [ ] **D32** Emails (Resend): templates + triggers + cron — **NOT started**
-- [ ] **D33** Seed/demo: `demo@scholr.app` account + `demo-seed.ts` + `WALKTHROUGH.md` — **NOT started**
+- [~] **D31** Perf + monitoring: Sentry + PostHog wired & guarded (init + pageviews + `capture`). Lighthouse/skeleton perf pass still open. **Pending:** DSN/keys
+- [x] **D32** Emails (Resend): welcome/upgrade/task-digest templates + triggers (Clerk + Stripe webhooks) + `/api/cron/task-digest`. **Pending:** key + domain + `vercel.json` cron
+- [x] **D33** Seed/demo: `demo-seed.ts` (Pro demo user: 5 subjects, 15 notes, 10 tasks, ~150 attendance, 10 decks, 10 quizzes, 5 community files) + `db:seed:demo` + `docs/WALKTHROUGH.md`
 - [ ] **D34** Final QA: full checklist, custom domain, prod webhook URLs, env audit, final deploy
 - [!] **D34 ⭐ Adversarial Review #5 (final, pre-deploy)** — not yet run
 - [ ] **D35 🚀** Submit: smoke test, demo video, one-pager, tag, open waitlist

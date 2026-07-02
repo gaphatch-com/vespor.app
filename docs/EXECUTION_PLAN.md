@@ -38,6 +38,16 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] **Landing page**, pricing + contact pages, settings
 - [x] **Mobile** — PWA + Capacitor `mobile/` workspace with generated **iOS + Android** projects
 
+### Beta feature set (built & guarded — merged, pending keys)
+- [x] **Community library** — `/api/community` + page, university/search filters, Pro-gated upload, download counter
+- [x] **Razorpay** (India/UPI) — subscription checkout + HMAC-verified webhook
+- [x] **WhatsApp bot** ⭐ — link (OTP)/help/save/ask/bunk, signature-verified webhook (needs DB migration for `verifyCode` fields)
+- [x] **Profile extras** — WhatsApp link UI + storage bar in Settings
+- [x] **Emails** (Resend) — welcome/upgrade/task-digest + cron, guarded
+- [x] **Monitoring** — Sentry + PostHog wired, guarded
+- [x] **Subject detail `[id]` page** + **demo seed** (`db:seed:demo`) + `docs/WALKTHROUGH.md`
+- [x] Session **security review** (clean; OTP hardened to CSPRNG)
+
 ### Repo / tooling
 - [x] Pushed to GitHub (private): `devcnisham/scholr`
 - [x] CI: lint + type-check + build on every push/PR (green)
@@ -76,12 +86,12 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 |-------|-------|-----------|--------|
 | **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | 🟡 Supabase ✅ + deployed ✅; **Clerk keys = the last blocker** |
 | **M1 — Onboarding + app shell** | Onboarding → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand | M0 | ✅ built & deployed (data-writes verify once Clerk keys are on) |
-| **M2 — Dashboard + subjects** | Home dashboard on real data; subject library CRUD | M1 | ✅ built & deployed. ⚠️ subject **detail `[id]` page not built** — notes/files/attendance/tasks are standalone pages instead |
+| **M2 — Dashboard + subjects** | Home dashboard on real data; subject library CRUD + detail page | M1 | ✅ built & deployed, including the subject **detail `[id]` page** (notes/tasks/files/attendance) |
 | **M3 — Notes + files + tasks** | TipTap notes; Supabase Storage upload; task tracker | M2 | ✅ built |
 | **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + projection | M2 | ✅ built |
 | **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built (runs on **NVIDIA NIM**, needs `NVIDIA_API_KEY`) |
 | **M6 — Billing** | Stripe subscription, webhook → `subscriptions`, free→Pro, AI gating, portal | M0, Stripe keys | ✅ code built & guarded; **pending live keys + webhook registration** |
-| **M7 — Landing + QA** | Landing page; mobile pass; seed demo account; E2E test; deploy | all above | 🟡 landing ✅ + deployed ✅; demo seed ⬜, E2E QA ⬜ (blocked on Clerk), Adversarial Reviews ⬜ |
+| **M7 — Landing + QA** | Landing page; mobile pass; seed demo account; E2E test; deploy | all above | 🟡 landing ✅ + deployed ✅; demo seed ✅ (`db:seed:demo`); E2E QA ⬜ (blocked on Clerk), Adversarial Reviews ⬜ |
 | **🚀 MVP release** | Live URL · demo video · one-pager | M7 | 🟡 app live; demo video + one-pager pending |
 
 ---
@@ -92,15 +102,15 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 
 | Phase | Scope | Depends on | Status |
 |-------|-------|-----------|--------|
-| **B1 — Community library** | File grid by college/branch, upload + verify, downloads, university filter | MVP | ⬜ page is a "Coming soon" placeholder; no API yet |
-| **B2 — Razorpay (India/UPI)** | UPI/netbanking/cards, ₹99/mo + ₹799/yr, webhook → `subscriptions` | Razorpay keys (slow approval — start now) | ⬜ not started |
-| **B3 — WhatsApp bot ⭐** | Cloud API webhook, phone verify, "save note" + "ask AI", reminders, bunk-check | WhatsApp approval (slow — start now) | ⬜ not started |
-| **B4 — Profile + settings** | Account, plan status, WhatsApp link, storage bar, appearance | MVP | 🟡 account/plan/appearance/sign-out ✅; WhatsApp-link + storage bar ⬜ |
+| **B1 — Community library** | File grid by college/branch, upload + verify, downloads, university filter | MVP | ✅ built (`/api/community` + page, upload Pro-gated); verify UI deferred |
+| **B2 — Razorpay (India/UPI)** | UPI/netbanking/cards, ₹99/mo + ₹799/yr, webhook → `subscriptions` | Razorpay keys (slow approval) | ✅ code built & guarded; pending keys + webhook registration |
+| **B3 — WhatsApp bot ⭐** | Cloud API webhook, phone verify, "save note" + "ask AI", reminders, bunk-check | WhatsApp approval (slow) | ✅ built & guarded (link/help/save/ask/bunk). ⚠️ needs DB migration (`verifyCode` fields) + keys |
+| **B4 — Profile + settings** | Account, plan status, WhatsApp link, storage bar, appearance | MVP | ✅ built (WhatsApp link + storage bar added) |
 | **B5 — AI explainer** | Feynman-style concept explainer | AI key | ✅ built (`/api/ai/explain`) |
-| **B6 — Emails** | Resend: welcome, task digest, upgrade confirmation | Resend key | ⬜ not started (dep not installed) |
-| **B7 — Monitoring + perf** | Sentry, PostHog, skeletons, error boundaries, Lighthouse ≥ 85 | Sentry/PostHog keys | ⬜ not started (deps not installed) |
-| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial reviews | all | ⬜ Adversarial Reviews #1–#5 still owed (only the Stripe diff reviewed) |
-| **🚀 Beta V1 release** | Full product live | B1–B8 | ⬜ |
+| **B6 — Emails** | Resend: welcome, task digest, upgrade confirmation | Resend key | ✅ built & guarded (welcome/upgrade/digest + cron); pending key + domain |
+| **B7 — Monitoring + perf** | Sentry, PostHog, skeletons, error boundaries, Lighthouse ≥ 85 | Sentry/PostHog keys | ✅ Sentry + PostHog wired & guarded; perf/Lighthouse pass still open |
+| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial reviews | all | 🟡 session security review done (clean; 1 low fix applied); full E2E QA + custom domain + code-reviews still owed |
+| **🚀 Beta V1 release** | Full product live | B1–B8 | 🟡 all features built; blocked on keys + E2E QA |
 
 > **Phase 2+ (post-Beta, not in scope):** lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Telegram, mind maps, gamification, teacher mode, institution mode. (Tables already exist in the schema.)
 
@@ -108,10 +118,12 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 
 ## 5. ⏭️ Immediate next actions
 
-1. **Hand over Clerk keys** (pub + secret) — the single blocker for verifying sign-in and all real user data end-to-end.
-2. **Set `NVIDIA_API_KEY`** (AI) + **Stripe** secret key/price IDs and **register the Stripe webhook** — turns on the already-built AI + billing.
-3. **Start the slow approvals now:** WhatsApp Cloud API + Razorpay (needed for B2/B3).
-4. **Build the unblocked Beta code** (no external keys needed to write, guarded like Stripe): community library, Razorpay scaffold, WhatsApp bot scaffold, Resend emails, Sentry/PostHog wiring, profile extras, demo seed.
-5. **Run the deferred Adversarial Reviews** (#1–#5) once Clerk keys enable E2E, before the beta deploy.
+All Beta features are now **built & merged** (guarded). What remains is connecting services and verifying:
 
-**The one thing blocking the most:** Clerk keys. The DB is live and the app is deployed; auth is the last gate to real end-to-end use.
+1. **Hand over Clerk keys** (pub + secret) — the single blocker for verifying sign-in and all real user data end-to-end.
+2. **Run the DB migration** — the WhatsApp bot added `verifyCode` / `codeExpiresAt` to `WhatsappAccount`; run `npm run db:migrate` before that feature works live.
+3. **Set the remaining keys:** `NVIDIA_API_KEY` (AI); Stripe secret + price IDs + register webhook; Razorpay + WhatsApp approvals + keys + webhooks; Resend key + domain; Sentry/PostHog DSNs; `CRON_SECRET` + `vercel.json` cron.
+4. **Run the deferred Adversarial Reviews** (`/code-review` #1–#3) once Clerk keys enable E2E, before the beta deploy. (Session security review is done — clean.)
+5. **Seed the demo** (`npm run db:seed:demo`), run full E2E QA, record the demo video + one-pager.
+
+**The one thing blocking the most:** Clerk keys. The DB is live, the app is deployed, and every feature is built — auth is the last gate to real end-to-end use.
