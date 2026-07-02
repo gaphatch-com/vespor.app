@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Sparkles, ExternalLink, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { capture } from "@/lib/analytics"
 
 // Plan card actions for Settings. Free users start checkout — India-first via
 // Razorpay, falling back to Stripe, then the marketing pricing page when neither
@@ -22,6 +23,7 @@ export function PlanActions({ isPro }: { isPro: boolean }) {
   // Redirect to the first configured checkout gateway; 503 = not configured.
   async function upgrade() {
     setLoading(true)
+    capture("upgrade_started")
     try {
       for (const path of CHECKOUT_ENDPOINTS) {
         const res = await fetch(path, {
