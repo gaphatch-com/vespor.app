@@ -27,6 +27,6 @@
     "db:validate": "npm run db:validate -w database"
   },
   "devDependencies": {
-    "prettier": "^3.3.3"
+    "prettier": "^3.9.4"
   }
 }
