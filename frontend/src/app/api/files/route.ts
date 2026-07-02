@@ -67,6 +67,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No file provided" }, { status: 400 })
   }
 
+  // A file may only be attached to one of the uploader's own subjects.
+  if (subjectId) {
+    const owned = await prisma.subject.findFirst({
+      where: { id: subjectId, userId: user.id },
+      select: { id: true },
+    })
+    if (!owned) {
+      return NextResponse.json({ error: "Subject not found" }, { status: 404 })
+    }
+  }
+
   const limit = LIMIT_BYTES[user.plan]
   const used = await usedBytes(user.id)
   if (used + file.size > limit) {
