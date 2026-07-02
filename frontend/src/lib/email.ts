@@ -1,0 +1,87 @@
+import { Resend } from "resend"
+
+// Transactional email via Resend. Guarded so the app builds/runs before the
+// domain is verified (BUILD_PLAN §5.8). Env: RESEND_API_KEY, EMAIL_FROM.
+
+export function emailConfigured() {
+  return Boolean(process.env.RESEND_API_KEY)
+}
+
+const FROM = process.env.EMAIL_FROM || "Scholr <hello@scholr.app>"
+
+let client: Resend | null = null
+function getResend(): Resend {
+  if (!process.env.RESEND_API_KEY)
+    throw new Error("RESEND_API_KEY not configured")
+  if (!client) client = new Resend(process.env.RESEND_API_KEY)
+  return client
+}
+
+// Send an email. No-op (logs) when unconfigured so callers stay safe.
+export async function sendEmail(opts: {
+  to: string
+  subject: string
+  html: string
+}) {
+  if (!emailConfigured()) {
+    console.warn("Resend not configured — skipping email to", opts.to)
+    return
+  }
+  try {
+    await getResend().emails.send({ from: FROM, ...opts })
+  } catch (err) {
+    console.error("Email send failed:", err)
+  }
+}
+
+// ── Templates ──────────────────────────────────────────────────────────────
+
+function shell(title: string, body: string) {
+  return `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111">
+    <div style="font-weight:800;font-size:20px;color:#3525cd;margin-bottom:16px">Scholr</div>
+    <h1 style="font-size:20px;margin:0 0 12px">${title}</h1>
+    ${body}
+    <p style="color:#888;font-size:12px;margin-top:24px">You're receiving this because you have a Scholr account.</p>
+  </div>`
+}
+
+export function welcomeEmail(name?: string | null) {
+  return {
+    subject: "Welcome to Scholr 🎓",
+    html: shell(
+      `Welcome${name ? `, ${name}` : ""}!`,
+      `<p>Your academic second brain is ready. Add your subjects, save your notes and files, track attendance with the bunk calculator, and study with AI.</p>
+       <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://scholr.app"}/dashboard" style="color:#3525cd">Open your dashboard →</a></p>`
+    ),
+  }
+}
+
+export function upgradeEmail(name?: string | null) {
+  return {
+    subject: "You're on Student Pro ⭐",
+    html: shell(
+      "Welcome to Student Pro",
+      `<p>Thanks${name ? `, ${name}` : ""}! You now have unlimited AI, 10 GB storage, community uploads, and the WhatsApp bot.</p>
+       <p>Happy studying.</p>`
+    ),
+  }
+}
+
+export function taskDigestEmail(
+  name: string | null,
+  tasks: { title: string; due: string }[]
+) {
+  const items = tasks
+    .map(
+      (t) => `<li>${t.title} <span style="color:#888">— ${t.due}</span></li>`
+    )
+    .join("")
+  return {
+    subject: `Your upcoming deadlines (${tasks.length})`,
+    html: shell(
+      "Upcoming deadlines",
+      `<p>Hi${name ? `, ${name}` : ""} — here's what's due soon:</p>
+       <ul>${items}</ul>`
+    ),
+  }
+}
