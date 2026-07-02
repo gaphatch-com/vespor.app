@@ -53,10 +53,6 @@ jobs:
   audit:
     name: Dependency audit (report-only)
     runs-on: ubuntu-latest
-    # Report-only: surfaces vulnerabilities without blocking PRs. Some current
-    # highs are transitive in Next 14's bundled tooling and only fix on Next 16
-    # (a major upgrade) — tracked in docs/DEVOPS.md, not a merge blocker.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,3 +62,9 @@ jobs:
       - run: npm ci
       - name: npm audit (high+)
         run: npm audit --audit-level=high
+        # Report-only: surfaces vulnerabilities without blocking PRs. Some current
+        # highs are transitive in Next 14's bundled tooling and only fix on Next 16
+        # (a major upgrade) — tracked in docs/DEVOPS.md, not a merge blocker.
+        # Step-level so the check itself reports green (job-level only kept the
+        # workflow green while the check still showed as failed).
+        continue-on-error: true
