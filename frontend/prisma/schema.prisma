@@ -1,6 +1,3 @@
-// ⚠️ AUTO-COPY for Vercel deploy — canonical schema is database/prisma/schema.prisma.
-// After editing the schema, re-copy it:  npm run sync:schema
-
 // Scholr — Prisma schema (Beta V1)
 // 44 models across Core (5) + Student (27) + Teacher/Phase 2 (8) + Institution/Phase 3 (4).
 // Postgres on Supabase with pgvector. RLS is enabled separately via prisma/rls.sql.
@@ -472,13 +469,15 @@ model CommunityFile {
 }
 
 model WhatsappAccount {
-  id        String    @id @default(cuid())
-  userId    String    @map("user_id")
-  phone     String    @unique
-  verified  Boolean   @default(false)
-  linkedAt  DateTime? @map("linked_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  phone         String    @unique
+  verified      Boolean   @default(false)
+  verifyCode    String?   @map("verify_code")
+  codeExpiresAt DateTime? @map("code_expires_at")
+  linkedAt      DateTime? @map("linked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
