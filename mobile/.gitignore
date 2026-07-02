@@ -1,19 +1,13 @@
 # Dependencies
 node_modules/
 
-# Local web bundle copied/exported for Capacitor
-www/
-dist/
-
-# Generated native platform projects — regenerated with `cap add ios|android`.
-# Keep the mobile/ workspace lean; each dev generates these locally with the
-# native SDKs (Xcode / Android Studio) installed. Commit them later only if the
-# team decides to check native projects into the repo.
-ios/
-android/
-
 # Capacitor
 .capacitor/
 
 # macOS
 .DS_Store
+
+# Note: the generated native projects (ios/ and android/) and the fallback web
+# bundle (www/) ARE committed. Their build artifacts (Pods, build/, .gradle,
+# xcuserdata, local.properties, …) are excluded by Capacitor's own .gitignore
+# files inside ios/ and android/.
