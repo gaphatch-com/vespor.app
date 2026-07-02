@@ -6,7 +6,8 @@
     "frontend",
     "backend",
     "database",
-    "ai"
+    "ai",
+    "mobile"
   ],
   "scripts": {
     "dev": "npm run dev -w frontend",
