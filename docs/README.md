@@ -65,6 +65,19 @@ All product, planning, and build documentation for **Scholr** — a product of *
 | [`scholr_roadmaps.md`](./scholr_roadmaps.md) | Two roadmap views — 9-day MVP sprint + 35-day Beta V1 plan |
 | [`KEYS_NEEDED.md`](./KEYS_NEEDED.md) | Prioritized credential checklist — the keys that unblock the build |
 
+## Lifecycle documentation
+
+Full document set organized by product lifecycle phase — problem → build → launch → after. Narrative "why / what / how / after" layer that links back to the PRD as scope authority.
+
+| Doc | What's in it |
+|---|---|
+| [`lifecycle/README.md`](./lifecycle/README.md) | ⭐ **Master index** — all 5 phases mapped, cross-linked |
+| [`lifecycle/01-before-building/`](./lifecycle/01-before-building/) | Problem statement · vision & goals · personas & journeys · requirements spec · architecture design |
+| [`lifecycle/02-after-building/`](./lifecycle/02-after-building/) | Architecture (as-built) · API reference · data model · testing & QA · security & privacy |
+| [`lifecycle/03-before-launch/`](./lifecycle/03-before-launch/) | Launch-readiness checklist · release & deployment · GTM launch · legal & compliance |
+| [`lifecycle/04-during-launch/`](./lifecycle/04-during-launch/) | Launch-day runbook · incident response & rollback · comms plan |
+| [`lifecycle/05-after-launch/`](./lifecycle/05-after-launch/) | Post-launch retro · metrics & KPIs · roadmap · feedback & support |
+
 ---
 
 ## Quick facts
