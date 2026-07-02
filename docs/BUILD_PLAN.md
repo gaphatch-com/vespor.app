@@ -8,19 +8,18 @@
 
 ## 0. Current State & Timeline Reality
 
-_Last updated: Jun 28, 2026 — Days 2–3 written offline (schema + Clerk auth), awaiting Supabase + Clerk keys._
+_Last updated: Jul 2, 2026 — most of the MVP feature set is built & deployed; Supabase live; the last hard blocker is Clerk keys._
 
 | Fact | Detail |
 |------|--------|
-| Repo state | **Day 1 done; Day 2 schema written offline.** Next.js 14 app scaffolded, pushed to GitHub (`devcnisham/scholr`, private) with CI (lint+type-check+build, green). Full 44-model `prisma/schema.prisma`, client singleton, seed (20 universities), RLS + storage SQL all written and `prisma validate`/`build` green. **No Supabase project/keys yet — migration + Studio verify pending.** No Clerk yet. |
-| Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). Moved off the SMB share `/Volumes/os-projects/...` on D1 — npm/Next were timing out and corrupting `node_modules` over the network mount. The `/Volumes` copy is an abandoned backup. |
-| Progress | S1: ✅ D1 · 🟡 D2 (schema offline, migration blocked on keys) · 🟡 D3 (auth offline, verify blocked on Clerk+DB keys) · ⬜ D4–D7. Sprints 2–5 not started. |
-| Paper calendar | Assumes Day 1 = Jun 26. |
-| Actual today | Jun 28 → Day 1 complete, ~2 days behind paper. |
-| Effective runway | ~8 days to the **Jul 6 MVP**, ~36 days to the **Aug 3 Beta V1**. **Buffer days (D6–7, D14, D20–21, D28) are the margin — protect them.** |
+| Repo state | **MVP core built & deployed.** Next.js 14 app on Vercel (`frontend-ashen-nu-40.vercel.app`), CI green. Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built: onboarding, app shell (sidebar/topbar), dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **NVIDIA NIM**), settings, pricing + contact, landing page, **Stripe billing** (checkout/portal/webhook/plan-gate), and a **Capacitor `mobile/` workspace with generated iOS + Android projects**. |
+| Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). The SMB share `/Volumes/os-projects/...` is an abandoned backup — npm/Next corrupt over it. |
+| Progress | S1 ✅ · S2 ✅ (except subject-detail `[id]` page — features shipped as standalone pages instead) · S3 ✅ · S4: 🟡 Stripe ✅, ⬜ community, ⬜ Razorpay, ⬜ WhatsApp, 🟡 profile/settings (no WhatsApp-link/storage sections) · S5: 🟡 landing ✅, ⬜ monitoring, ⬜ emails, ⬜ demo seed, ⬜ final QA. |
+| Actual today | Jul 2, 2026 — ~4 days to the Jul 6 MVP target. |
+| Effective runway | ~4 days to **Jul 6 MVP**, ~32 days to **Aug 3 Beta V1**. |
 | Hard deadlines | **Jul 6** — MVP release · **Aug 3** — Beta V1 release. Non-negotiable. |
 
-**Next up:** Finish Day 2 — create the Supabase project + hand me keys (§5.1), then I run `db:migrate` + RLS + storage + seed and verify all 44 tables in Studio. The 44-model schema is already written and validates offline.
+**The one blocker:** **Clerk API keys.** Auth + all real user data are guarded/no-op until they're set, so nothing can be verified end-to-end. After Clerk: register the Stripe webhook + set Stripe/NIM keys, then run the deferred Adversarial Reviews and E2E QA. Remaining Beta features: community library, Razorpay, WhatsApp bot, emails (Resend), monitoring (Sentry/PostHog).
 
 **Golden rule:** if a sprint slips, cut polish (S5) scope, never cut the foundation (S1) or the demo "wow" (bunk calc + AI flashcards + WhatsApp).
 
@@ -167,55 +166,55 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 
 ### Sprint 1 — Foundation + Auth + Onboarding (D1–7)
 - [x] **D1** Scaffold: `create-next-app@14` (TS, Tailwind, ESLint, App Router, src-dir), install deps (Clerk **v6** for Next 14 compat), shadcn/ui + 12 components, folder structure, MD3 Tailwind tokens, globals.css (Manrope+Inter, light/dark), util/lib/store/types, root layout providers (Clerk guarded until keys exist), Prettier, git init. `build`/`lint`/`dev` green. _Note: project moved to local disk; GitHub remote + Vercel deploy deferred._
-- [~] **D2** Supabase + Prisma: full 44-model `schema.prisma` ✅, client singleton ✅, seed (20 universities) ✅, `rls.sql` + `storage.sql` ✅, db scripts via `dotenv -e .env.local` ✅, `prisma validate`/`build` green ✅. **Pending keys:** `db:migrate` (enable pgvector + create tables), apply `rls.sql` + `storage.sql` (`scholr-files` bucket), `db:seed`, verify all 44 tables in Studio  ⟵ **critical path**
-- [~] **D3** Clerk auth (written offline, guarded so build stays green without keys): `middleware.ts` (protects `/dashboard`,`/onboarding`) ✅, `(auth)` sign-in/sign-up pages + layout ✅, `/api/webhooks/clerk` (svix-verified `user.created/updated/deleted` → Prisma upsert user + FREE subscription) ✅, `use-user` hook + `/api/user/me` ✅, auth-aware root redirect ✅, `svix` dep ✅, `lint`/`build` green ✅. **Pending keys:** Clerk pub/secret keys to test sign-in; webhook needs Supabase DB (D2) + `CLERK_WEBHOOK_SECRET` (set after first deploy) to verify end-to-end
-- [ ] **D4** Onboarding: 4-step flow (mode → university → branch → year), progress UI, `/api/onboarding/complete` → `student_profiles`, redirect to dashboard
-- [ ] **D5** App shell: Sidebar, TopBar, dashboard layout wrapper, Zustand store, TanStack Query provider, shadcn theme vars, TS types
-- [ ] **D6–7** Buffer: E2E auth→onboarding→dashboard test, `tsc --noEmit`, lint, mobile 375px check, Vercel staging + prod deploy
-- [ ] **D7 ⭐ Adversarial Review #1** (first run): `/code-review` (high) + `/security-review` on the S1 diff — focus on auth gaps, RLS/IDOR on early routes, Clerk webhook signature verification, `NEXT_PUBLIC_` secret leaks. Fix findings before S2.
-- [ ] **DoD**: `npm run build` zero TS errors · 44 tables in Studio · Clerk webhook creates user+subscription · live on Vercel · Adversarial Review #1 findings resolved
+- [x] **D2** Supabase + Prisma: full 44-model `schema.prisma`, client singleton, seed (20 universities), `rls.sql` + `storage.sql`, db scripts. **Live:** Supabase project `jhzlyipurjooqclnlijk` — 44 tables + pgvector + RLS on all + storage + 20 universities seeded.
+- [x] **D3** Clerk auth (guarded until keys): `middleware.ts`, `(auth)` sign-in/sign-up pages, `/api/webhooks/clerk` (svix-verified → Prisma upsert user + FREE subscription), `use-user` hook + `/api/user/me`, auth-aware root redirect. **Pending:** Clerk pub/secret keys + `CLERK_WEBHOOK_SECRET` to verify sign-in end-to-end ⟵ **the one remaining blocker**
+- [x] **D4** Onboarding: flow + progress UI, `/api/onboarding/complete` → `student_profiles`, redirect to dashboard
+- [x] **D5** App shell: Sidebar, TopBar, dashboard layout, Zustand store, TanStack Query provider, theme vars, TS types
+- [!] **D6–7** Buffer: E2E auth→onboarding→dashboard test — **blocked on Clerk keys.** Build/lint green; deployed to Vercel ✅
+- [!] **D7 ⭐ Adversarial Review #1** — not yet run (deferred until Clerk keys enable E2E). Run before beta.
+- [x] **DoD**: build zero TS errors ✅ · 44 tables in Studio ✅ · live on Vercel ✅ · (Clerk webhook E2E + Review #1 pending keys)
 
 ### Sprint 2 — Dashboard + Subjects + Notes + Files (D8–14)
-- [ ] **D8** Home dashboard: stats/subjects/tasks/activity API routes, streak counter, mastery cards, Recharts weekly chart, task widget, continue-learning
-- [ ] **D9** Subject library: CRUD API, SubjectCard, create dialog, color picker, filter/sort, empty state, free-tier 5-subject gate
-- [ ] **D10** Subject detail: `[id]` page, header w/ stats, 4 tabs (notes/files/attendance/tasks), breadcrumb, 404 on wrong owner
-- [ ] **D11** File upload: drag-drop component, Supabase Storage helper, upload/list/delete API, storage meter (1GB/10GB), plan limit enforcement, file list w/ signed-URL download
-- [ ] **D12** Notes editor: TipTap install, NoteEditor w/ toolbar, debounced auto-save, note CRUD API, NoteList (pin/tags), client search
-- [ ] **D13** Task tracker: task CRUD API, create sheet, TaskRow, overdue detection, dashboard widget wire-up, subject-detail tasks tab
-- [ ] **D14** Buffer: mobile pass (375px), loading skeletons, empty states, error toasts, Prisma query optimization
-- [ ] **D14 ⭐ Adversarial Review #2**: `/code-review` (high) + `/security-review` on S2 diff — IDOR on subjects/notes/files/tasks routes, signed-URL abuse, storage-limit bypass, N+1 Prisma queries. Fix before S3.
-- [ ] **DoD**: dashboard real data · subject CRUD · file→Storage+row · notes auto-save · tasks CRUD · responsive · Review #2 resolved
+- [x] **D8** Home dashboard: stats/subjects/tasks/activity, streak, mastery cards, weekly chart, task widget
+- [x] **D9** Subject library: CRUD API, cards, create dialog, filter/sort, empty state, **free-tier 5-subject gate** (enforced in `/api/subjects`, Jul 2)
+- [ ] **D10** Subject detail `[id]` page (header + tabs) — **NOT built.** Notes/files/attendance/tasks shipped as standalone top-level pages instead. Decide: add the detail page, or keep the flat structure and close this item.
+- [x] **D11** File upload: drag-drop, Supabase Storage helper, upload/list/delete API, storage meter, signed-URL download
+- [x] **D12** Notes editor: TipTap, toolbar, debounced auto-save, note CRUD API, list (pin/tags), search
+- [x] **D13** Task tracker: task CRUD API, create sheet, overdue detection, dashboard widget
+- [~] **D14** Buffer: responsive/skeletons/empty states/toasts — largely in place; not formally audited
+- [!] **D14 ⭐ Adversarial Review #2** — not yet run. Run before beta (IDOR on subjects/notes/files/tasks, signed-URL abuse, storage-limit bypass).
+- [x] **DoD**: dashboard real data · subject CRUD · file→Storage+row · notes auto-save · tasks CRUD · responsive (Review #2 pending)
 
 ### Sprint 3 — Attendance + AI Study Tools (D15–21)
-- [ ] **D15** Attendance: page, attendance CRUD API, mark dialog (present/absent/late), duplicate prevention, history list, weekly timetable, `attendance_settings`
-- [ ] **D16 ⭐** Bunk calculator: AttendanceRing SVG, `bunk-calculator.ts` math, BunkCalculator UI (threshold slider, "what if" simulator), summary API, dashboard warning banner — **verify math by hand**
-- [ ] **D17 ⭐** AI flashcards: `/api/ai/flashcards/generate` (Claude → JSON), rate limiting (`ai_usage_logs`), generator UI, deck management, 3D flip study UI
-- [ ] **D18** AI quiz: `/api/ai/quiz/generate` + submit, setup→quiz→results→review flow, score ring, quiz history
-- [ ] **D19** AI explainer: `/api/ai/explain` streaming, simple/detailed/feynman modes, study-tools hub (bento grid), usage banner, save-as-note
-- [ ] **D20–21** Buffer: centralized rate-limit middleware, ProUpgradePrompt, streaming error handling, loading states, input validation, E2E S3 test
-- [ ] **D21 ⭐ Adversarial Review #3**: `/code-review` (high) + `/security-review` on S3 diff — verify bunk-calc math by hand, AI rate-limit bypass, prompt-injection / unvalidated Claude JSON, AI-route auth, cost/abuse on generate endpoints. Fix before S4.
-- [ ] **DoD**: attendance saves · bunk math correct · all 3 AI tools call Claude & persist · free cap 3/day enforced · Review #3 resolved
+- [x] **D15** Attendance: page, CRUD API (`/api/attendance` + `[id]` + `settings`), mark present/absent/late, history
+- [x] **D16 ⭐** Bunk calculator: `bunk-calculator.ts` math, ring UI, threshold/"what if", summary — **math should still be re-verified by hand in Review #3**
+- [x] **D17 ⭐** AI flashcards: `/api/ai/flashcards/generate`, rate limiting (`ai_usage_logs`), generator + deck mgmt + flip UI. _Note: AI provider is **NVIDIA NIM** (Llama 3.3 70B), not Claude._
+- [x] **D18** AI quiz: `/api/ai/quiz/generate` + submit, results/review flow, quiz history
+- [x] **D19** AI explainer: `/api/ai/explain`, modes, study-tools hub. _(Also built beyond plan: `/api/ai/mindmap` + `/api/ai/chat` copilot.)_
+- [~] **D20–21** Buffer: rate-limit lib (`ai-rate-limit.ts`) ✅, streaming/loading states ✅; centralized validation not formally audited
+- [!] **D21 ⭐ Adversarial Review #3** — not yet run. Run before beta (verify bunk math, AI rate-limit bypass, unvalidated model JSON, AI-route auth/cost).
+- [x] **DoD**: attendance saves · bunk math computed · all AI tools call the model & persist · free cap 3/day enforced (Review #3 pending)
 
 ### Sprint 4 — Community + Billing + WhatsApp (D22–28)
-- [ ] **D22** Community: page + grid, CommunityFileCard, community API (list/upload/verify/download), upload sheet, university filter, download counter
-- [ ] **D23** Stripe: install, products/prices (₹99/mo, ₹799/yr), checkout API, webhook handler, customer portal, pricing page, `plan-gate.ts`
-- [ ] **D24** Razorpay: install, plans, subscribe API, RazorpayButton widget, webhook handler (HMAC verify), pricing-page India section, locale detection
-- [ ] **D25 ⭐** WhatsApp core: webhook GET verify + POST handler, phone verify/OTP flow, "save note" + "ask ai" commands, `sendWhatsAppMessage` helper, help message, `bot_messages` log
-- [ ] **D26** WhatsApp extras: "bunk" command (fuzzy match), task reminder rows, Vercel cron skeleton, link/unlink UI in profile
-- [ ] **D27** Profile/settings: account/plan/whatsapp/storage/appearance/danger sections, profile update API, theme toggle, storage usage API
-- [ ] **D28** Buffer: Stripe + Razorpay + WhatsApp E2E tests, community dedupe check
-- [ ] **D28 ⭐ Adversarial Review #4 (deep / full-thread)**: `/code-review` (ultra) + `/security-review` — auth + payments + webhooks now all live. Audit every webhook signature (Stripe/Razorpay/WhatsApp/Clerk), OTP/phone-verification weaknesses, plan-gate bypass, IDOR across all routes, file-upload abuse, PII exposure. Highest-stakes review. Fix before S5.
-- [ ] **DoD**: community filter/upload/download · Stripe + Razorpay update subscriptions via webhook · WhatsApp save/ask/bunk work · profile complete · Review #4 resolved
+- [ ] **D22** Community: real API (list/upload/verify/download), grid, upload sheet, university filter — **NOT built** (page is a "Coming soon" placeholder)
+- [x] **D23** Stripe (Jul 2): `stripe` dep, checkout API, portal API, webhook handler (signature-verified), `plan-gate.ts`, settings wiring, pricing page. **Pending:** live keys + price IDs + register webhook endpoint
+- [ ] **D24** Razorpay: subscribe API, widget, webhook (HMAC verify), India pricing — **NOT built**
+- [ ] **D25 ⭐** WhatsApp core: webhook, phone/OTP verify, "save note"/"ask ai" commands, send helper — **NOT built**
+- [ ] **D26** WhatsApp extras: "bunk" command, reminders, cron, link/unlink UI — **NOT built**
+- [~] **D27** Profile/settings: account + plan + appearance + sign-out ✅; **missing** WhatsApp-link + storage-usage sections
+- [ ] **D28** Buffer: Stripe + Razorpay + WhatsApp E2E tests, community dedupe — pending the above
+- [~] **D28 ⭐ Adversarial Review #4** — only the **Stripe billing diff** got a `/security-review` (Jul 2, clean). Full payments+webhooks audit still owed once Razorpay + WhatsApp land.
+- [ ] **DoD**: community · Stripe ✅ + Razorpay via webhook · WhatsApp save/ask/bunk · profile complete · Review #4
 
 ### Sprint 5 — Polish + Landing + Submit (D29–35)
-- [ ] **D29** Landing page (SSR): hero, social proof, features grid, differentiators, pricing, seeded testimonials, waitlist CTA, nav, SEO meta
-- [ ] **D30** Mobile: bottom nav (<768px), sidebar responsive behavior, page-by-page fixes, 44px tap targets, breakpoint testing
-- [ ] **D31** Perf + monitoring: Sentry (wizard + error boundaries), PostHog (provider + key events), skeleton audit, Lighthouse ≥85, image optimization
-- [ ] **D32** Emails (Resend): welcome/pro-upgrade/digest/attendance-alert templates, send helpers, trigger points, cron routes, `vercel.json`
-- [ ] **D33** Seed/demo: `demo@scholr.app` account, `demo-seed.ts` (5 subjects, 15 notes, 150 attendance, 10 decks, 10 quizzes, 10 tasks, 5 community files), `WALKTHROUGH.md`
-- [ ] **D34** Final QA: full checklist across all flows, custom domain, update all webhook URLs to prod, audit ~22 env vars in Vercel, final deploy
-- [ ] **D34 ⭐ Adversarial Review #5 (final, pre-deploy)**: `/code-review` (ultra) + `/security-review` on the full app — last gate before production. No committed secrets, all routes auth-gated, RLS enforced, all webhooks signature-verified, prod env hygiene. Must be clean before D35 submit.
-- [ ] **D35 🚀** Submit: smoke test, demo video, investor one-pager, tag `v0.1.0-beta`, open waitlist, share deliverables
+- [x] **D29** Landing page: auth-aware marketing `page.tsx` (hero, features, differentiators, pricing CTA) — refine copy/testimonials later
+- [~] **D30** Mobile: responsive web ✅ + PWA ✅ + **Capacitor `mobile/` workspace with generated iOS/Android projects** (Jul 2). Bottom-nav/tap-target polish pass still open.
+- [ ] **D31** Perf + monitoring: Sentry + PostHog + Lighthouse ≥85 — **NOT started** (deps not installed)
+- [ ] **D32** Emails (Resend): templates + triggers + cron — **NOT started**
+- [ ] **D33** Seed/demo: `demo@scholr.app` account + `demo-seed.ts` + `WALKTHROUGH.md` — **NOT started**
+- [ ] **D34** Final QA: full checklist, custom domain, prod webhook URLs, env audit, final deploy
+- [!] **D34 ⭐ Adversarial Review #5 (final, pre-deploy)** — not yet run
+- [ ] **D35 🚀** Submit: smoke test, demo video, one-pager, tag, open waitlist
 
 ---
 
