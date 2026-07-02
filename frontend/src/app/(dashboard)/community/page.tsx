@@ -1,67 +1,252 @@
 "use client"
 
-import { Users, BookMarked, Upload, Search } from "lucide-react"
+import { useRef, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import {
+  BookMarked,
+  Download,
+  Search,
+  Upload,
+  BadgeCheck,
+  Loader2,
+  Lock,
+} from "lucide-react"
+import { toast } from "sonner"
 import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { formatBytes } from "@/hooks/use-files"
+import {
+  useCommunity,
+  useUploadCommunity,
+  downloadCommunityFile,
+  type CommunityFile,
+} from "@/hooks/use-community"
 
-const UPCOMING = [
-  {
-    icon: BookMarked,
-    title: "Shared library",
-    body: "Browse notes, cheat-sheets, and papers shared by students at your university.",
-  },
-  {
-    icon: Upload,
-    title: "Contribute",
-    body: "Share your best notes and files — build a reputation and help your batch.",
-  },
-  {
-    icon: Search,
-    title: "Search by subject",
-    body: "Find exactly what you need, filtered by subject, semester, and university.",
-  },
-]
+type University = { id: string; name: string; shortName: string | null }
 
 export default function CommunityPage() {
+  const [universityId, setUniversityId] = useState("")
+  const [search, setSearch] = useState("")
+  const [q, setQ] = useState("")
+
+  const { data, isLoading } = useCommunity({
+    universityId: universityId || undefined,
+    q: q || undefined,
+  })
+  const { data: universities = [] } = useQuery<University[]>({
+    queryKey: ["universities"],
+    queryFn: async () => {
+      const res = await fetch("/api/universities")
+      return res.ok ? res.json() : []
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+  const upload = useUploadCommunity()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [title, setTitle] = useState("")
+
+  const files = data?.files ?? []
+  const canUpload = data?.canUpload ?? false
+
+  async function onDownload(f: CommunityFile) {
+    try {
+      await downloadCommunityFile(f.id)
+    } catch {
+      toast.error("Couldn't open the file.")
+    }
+  }
+
+  async function submitUpload() {
+    if (!pendingFile || !title.trim()) return
+    try {
+      await upload.mutateAsync({
+        file: pendingFile,
+        title: title.trim(),
+        universityId: universityId || undefined,
+      })
+      toast.success("Shared with the community")
+      setPendingFile(null)
+      setTitle("")
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed")
+    }
+  }
+
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <div className="flex items-center gap-3">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          Community
-        </h1>
-        <Badge variant="secondary">Coming soon</Badge>
-      </div>
-
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-            <Users className="h-7 w-7 text-primary" />
-          </span>
-          <h2 className="font-display text-lg font-bold text-foreground">
-            A shared library, built by students
-          </h2>
-          <p className="max-w-md text-sm text-muted-foreground">
-            Soon you&apos;ll be able to discover and share notes and files with
-            students across your university — the collective second brain for
-            your campus.
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
+            Community
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Notes, cheat-sheets, and papers shared by students.
           </p>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {UPCOMING.map((f) => {
-          const Icon = f.icon
-          return (
-            <Card key={f.title}>
-              <CardContent className="flex flex-col gap-2 py-6">
-                <Icon className="h-5 w-5 text-primary" />
-                <p className="font-medium text-foreground">{f.title}</p>
-                <p className="text-sm text-muted-foreground">{f.body}</p>
-              </CardContent>
-            </Card>
-          )
-        })}
+        </div>
+        {canUpload ? (
+          <Button
+            onClick={() => inputRef.current?.click()}
+            disabled={upload.isPending}
+          >
+            {upload.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            Share a file
+          </Button>
+        ) : (
+          <Badge variant="secondary" className="gap-1">
+            <Lock className="h-3 w-3" /> Uploading is Pro
+          </Badge>
+        )}
+        <input
+          ref={inputRef}
+          type="file"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) {
+              setPendingFile(f)
+              setTitle(f.name.replace(/\.[^.]+$/, ""))
+            }
+            e.target.value = ""
+          }}
+        />
       </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
+        <form
+          className="relative flex-1"
+          onSubmit={(e) => {
+            e.preventDefault()
+            setQ(search)
+          }}
+        >
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title…"
+            className="pl-9"
+          />
+        </form>
+        <select
+          value={universityId}
+          onChange={(e) => setUniversityId(e.target.value)}
+          className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+        >
+          <option value="">All universities</option>
+          {universities.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.shortName || u.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Pending upload composer */}
+      {pendingFile ? (
+        <Card>
+          <CardContent className="flex flex-col gap-3 py-4">
+            <p className="text-sm text-muted-foreground">
+              Sharing{" "}
+              <span className="font-medium text-foreground">
+                {pendingFile.name}
+              </span>{" "}
+              ({formatBytes(pendingFile.size)})
+            </p>
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Give it a clear title"
+            />
+            <div className="flex gap-2">
+              <Button
+                onClick={submitUpload}
+                disabled={!title.trim() || upload.isPending}
+              >
+                {upload.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4" />
+                )}
+                Share
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setPendingFile(null)
+                  setTitle("")
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* List */}
+      {isLoading ? (
+        <div className="flex flex-col gap-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-lg" />
+          ))}
+        </div>
+      ) : files.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          {files.map((f) => (
+            <div
+              key={f.id}
+              className="flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-3"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                <BookMarked className="h-5 w-5 text-primary" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1.5 truncate text-sm font-medium text-foreground">
+                  {f.title}
+                  {f.verified ? (
+                    <BadgeCheck className="h-4 w-4 shrink-0 text-tertiary" />
+                  ) : null}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {f.uploader}
+                  {f.university ? ` · ${f.university}` : ""} ·{" "}
+                  {formatBytes(f.size)} · {f.downloads} downloads
+                </p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onDownload(f)}
+                aria-label="Download"
+              >
+                <Download className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <BookMarked className="h-6 w-6 text-primary" />
+            </span>
+            <p className="font-medium text-foreground">Nothing here yet</p>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Be the first to share notes with your campus.
+              {!canUpload ? " Uploading is a Student Pro feature." : ""}
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
