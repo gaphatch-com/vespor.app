@@ -12,6 +12,7 @@ An "academic second brain" web app for college students (India-first): subjects,
 
 - **Source of truth for scope:** `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`.
 - **How we build it (roadmap, agents, skills, service setup, risks, live task checklist):** `docs/BUILD_PLAN.md`. Keep this updated as days complete.
+- **Lifecycle docs (problem → build → launch → after):** `docs/lifecycle/` (index at `docs/lifecycle/README.md`) — narrative "why/what/how/after" layer across 5 phases. Scope authority remains the PRD; keep the as-built/status docs in sync as work lands.
 
 ## Tech stack (locked)
 
@@ -58,6 +59,7 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 ## Status
 
 **Live:** https://frontend-ashen-nu-40.vercel.app (Vercel).
+
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
 - ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
 - ✅ Auth scaffolding (Clerk), onboarding + app shell, **dashboard + subject library (CRUD)** built & deployed.
