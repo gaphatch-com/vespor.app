@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Pencil, Trash2 } from "lucide-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -27,9 +28,12 @@ export function SubjectCard({
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="truncate font-display text-base font-bold text-foreground">
+            <Link
+              href={`/subjects/${subject.id}`}
+              className="block truncate font-display text-base font-bold text-foreground hover:text-primary hover:underline"
+            >
               {subject.name}
-            </h3>
+            </Link>
             {subject.code ? (
               <p className="text-xs text-muted-foreground">{subject.code}</p>
             ) : null}

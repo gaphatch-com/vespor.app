@@ -11,6 +11,28 @@ type SubjectBody = {
   creditHours?: number | null
 }
 
+// GET /api/subjects/[id] — fetch a single subject the current user owns.
+export async function GET(_req: Request, { params }: Params) {
+  if (!serviceConfigured()) {
+    return NextResponse.json(
+      { error: "Service not configured" },
+      { status: 503 }
+    )
+  }
+  const userId = await getCurrentUserId()
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  const subject = await prisma.subject.findFirst({
+    where: { id: params.id, userId },
+  })
+  if (!subject) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
+  return NextResponse.json(subject)
+}
+
 // PUT /api/subjects/[id] — update a subject the current user owns.
 export async function PUT(req: Request, { params }: Params) {
   if (!serviceConfigured()) {
