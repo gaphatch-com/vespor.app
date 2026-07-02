@@ -6,10 +6,12 @@ import { LogOut, Monitor, Moon, Sun } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { PlanActions } from "@/components/shared/plan-actions"
+import { WhatsAppLink } from "@/components/shared/whatsapp-link"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useUser } from "@/hooks/use-user"
+import { useFiles, formatBytes } from "@/hooks/use-files"
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },
@@ -30,8 +32,12 @@ function initials(name?: string | null, email?: string) {
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
   const { data: user, isLoading } = useUser()
+  const { data: filesData } = useFiles()
 
   const isPro = String(user?.plan).toUpperCase() === "PRO"
+  const used = filesData?.used ?? 0
+  const limit = filesData?.limit ?? 1_073_741_824
+  const storagePct = Math.min(100, Math.round((used / limit) * 100))
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
@@ -104,6 +110,42 @@ export default function SettingsPage() {
               : "You're on the Free plan. Upgrade to Student Pro for unlimited AI generations and more."}
           </p>
           <PlanActions isPro={isPro} />
+        </CardContent>
+      </Card>
+
+      {/* Storage */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Storage</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>Used</span>
+            <span>
+              {formatBytes(used)} / {formatBytes(limit)}
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className={`h-full rounded-full ${storagePct > 90 ? "bg-destructive" : "bg-primary"}`}
+              style={{ width: `${storagePct}%` }}
+            />
+          </div>
+          {!isPro ? (
+            <p className="text-xs text-muted-foreground">
+              Free includes 1 GB. Upgrade to Pro for 10 GB.
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {/* WhatsApp */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">WhatsApp bot</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <WhatsAppLink />
         </CardContent>
       </Card>
 
