@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useTheme } from "next-themes"
 import { SignOutButton } from "@clerk/nextjs"
 import { LogOut, Monitor, Moon, Sun } from "lucide-react"
@@ -12,6 +13,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useUser } from "@/hooks/use-user"
 import { useFiles, formatBytes } from "@/hooks/use-files"
+
+// SignOutButton needs ClerkProvider, which providers.tsx only mounts once keys
+// exist — guard so the page builds/prerenders before Clerk is configured.
+const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },
@@ -184,11 +189,19 @@ export default function SettingsPage() {
           <CardTitle className="text-base">Account</CardTitle>
         </CardHeader>
         <CardContent>
-          <SignOutButton>
-            <Button variant="secondary">
-              <LogOut className="h-4 w-4" /> Sign out
+          {hasClerk ? (
+            <SignOutButton>
+              <Button variant="secondary">
+                <LogOut className="h-4 w-4" /> Sign out
+              </Button>
+            </SignOutButton>
+          ) : (
+            <Button variant="secondary" asChild>
+              <Link href="/">
+                <LogOut className="h-4 w-4" /> Sign out
+              </Link>
             </Button>
-          </SignOutButton>
+          )}
         </CardContent>
       </Card>
     </div>
