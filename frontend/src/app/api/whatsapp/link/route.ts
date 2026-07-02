@@ -1,3 +1,4 @@
+import crypto from "crypto"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
@@ -67,7 +68,8 @@ export async function POST(req: Request) {
     )
   }
 
-  const code = String(Math.floor(100000 + Math.random() * 900000))
+  // CSPRNG for the 6-digit verification code.
+  const code = String(crypto.randomInt(100000, 1000000))
   const codeExpiresAt = new Date(Date.now() + 15 * 60 * 1000)
 
   // Remove any prior unverified link for this user, then (re)create for the phone.
