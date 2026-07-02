@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { Webhook } from "svix"
 import type { WebhookEvent } from "@clerk/nextjs/server"
 import { prisma } from "@/lib/prisma"
+import { sendEmail, welcomeEmail } from "@/lib/email"
 
 // Clerk → Supabase user sync. Configure in Clerk → Webhooks with events
 // user.created, user.updated, user.deleted (BUILD_PLAN §5.2). The signing secret
@@ -74,6 +75,11 @@ export async function POST(req: Request) {
             subscription: { create: { plan: "FREE", status: "ACTIVE" } },
           },
         })
+        // Welcome email on first creation only (no-op until Resend is configured).
+        if (evt.type === "user.created") {
+          const { subject, html } = welcomeEmail(name)
+          await sendEmail({ to: email, subject, html })
+        }
         break
       }
       case "user.deleted": {

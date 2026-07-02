@@ -3,6 +3,7 @@ import type Stripe from "stripe"
 import type { SubscriptionStatus } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getStripe } from "@/lib/stripe"
+import { sendEmail, upgradeEmail } from "@/lib/email"
 
 // Stripe billing webhook. Configure the endpoint in Stripe → Developers →
 // Webhooks (BUILD_PLAN §5.7) with events checkout.session.completed,
@@ -115,6 +116,15 @@ export async function POST(req: Request) {
         if (customerId && subId) {
           const sub = await getStripe().subscriptions.retrieve(subId)
           await applySubscription(customerId, sub)
+          // Confirmation email (no-op until Resend is configured).
+          const dbSub = await prisma.subscription.findFirst({
+            where: { customerId },
+            include: { user: { select: { email: true, name: true } } },
+          })
+          if (dbSub?.user?.email) {
+            const { subject, html } = upgradeEmail(dbSub.user.name)
+            await sendEmail({ to: dbSub.user.email, subject, html })
+          }
         }
         break
       }
