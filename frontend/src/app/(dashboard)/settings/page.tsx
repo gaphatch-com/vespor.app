@@ -2,10 +2,10 @@
 
 import { useTheme } from "next-themes"
 import { SignOutButton } from "@clerk/nextjs"
-import { LogOut, Monitor, Moon, Sparkles, Sun } from "lucide-react"
-import Link from "next/link"
+import { LogOut, Monitor, Moon, Sun } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { PlanActions } from "@/components/shared/plan-actions"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -103,13 +103,7 @@ export default function SettingsPage() {
               ? "You're on Student Pro — unlimited AI, larger storage, and priority features."
               : "You're on the Free plan. Upgrade to Student Pro for unlimited AI generations and more."}
           </p>
-          {!isPro ? (
-            <Button asChild className="self-start">
-              <Link href="/pricing">
-                <Sparkles className="h-4 w-4" /> Upgrade to Pro
-              </Link>
-            </Button>
-          ) : null}
+          <PlanActions isPro={isPro} />
         </CardContent>
       </Card>
 
