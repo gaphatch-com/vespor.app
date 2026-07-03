@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatBytes } from "@/hooks/use-files"
+import { useUser } from "@/hooks/use-user"
+import { STREAMS, type StreamValue } from "@/components/shared/stream-picker"
 import {
   useCommunity,
   useUploadCommunity,
@@ -27,14 +29,30 @@ import {
 
 type University = { id: string; name: string; shortName: string | null }
 
+const STREAM_LABELS: Record<string, string> = Object.fromEntries(
+  STREAMS.map((s) => [s.value, s.label])
+)
+
 export default function CommunityPage() {
   const [universityId, setUniversityId] = useState("")
   const [search, setSearch] = useState("")
   const [q, setQ] = useState("")
+  // null = untouched → default to the user's own stream (All for OTHER/unset,
+  // where their content isn't concentrated in one stream).
+  const [streamChoice, setStreamChoice] = useState<StreamValue | "" | null>(
+    null
+  )
+
+  const { data: user } = useUser()
+  const profileStream = user?.studentProfile?.stream
+  const stream =
+    streamChoice ??
+    (profileStream && profileStream !== "OTHER" ? profileStream : "")
 
   const { data, isLoading } = useCommunity({
     universityId: universityId || undefined,
     q: q || undefined,
+    stream: stream || undefined,
   })
   const { data: universities = [] } = useQuery<University[]>({
     queryKey: ["universities"],
@@ -137,6 +155,18 @@ export default function CommunityPage() {
           />
         </form>
         <select
+          value={stream}
+          onChange={(e) => setStreamChoice(e.target.value as StreamValue | "")}
+          className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+        >
+          <option value="">All streams</option>
+          {STREAMS.filter((s) => s.enabled).map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+        <select
           value={universityId}
           onChange={(e) => setUniversityId(e.target.value)}
           className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
@@ -214,6 +244,14 @@ export default function CommunityPage() {
                   {f.title}
                   {f.verified ? (
                     <BadgeCheck className="h-4 w-4 shrink-0 text-tertiary" />
+                  ) : null}
+                  {f.stream ? (
+                    <Badge
+                      variant="secondary"
+                      className="shrink-0 px-1.5 py-0 text-[10px]"
+                    >
+                      {STREAM_LABELS[f.stream] ?? f.stream}
+                    </Badge>
                   ) : null}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
