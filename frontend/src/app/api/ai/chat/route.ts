@@ -80,10 +80,16 @@ export async function POST(req: Request) {
   let upstream: Response
   try {
     upstream = await streamChat([system, ...history])
-  } catch {
+  } catch (err) {
+    console.error("[ai] chat fetch failed:", (err as Error).message)
     return NextResponse.json({ error: "AI request failed." }, { status: 502 })
   }
   if (!upstream.ok || !upstream.body) {
+    const detail = await upstream.text().catch(() => "")
+    console.error(
+      `[ai] chat upstream ${upstream.status}:`,
+      detail.slice(0, 500)
+    )
     return NextResponse.json({ error: "AI request failed." }, { status: 502 })
   }
 

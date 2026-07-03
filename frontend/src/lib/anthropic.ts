@@ -24,25 +24,36 @@ export async function generateJson<T>(
   user: string,
   maxTokens = 2048
 ): Promise<{ data: T; tokens: number }> {
-  const res = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.4,
-      max_tokens: maxTokens,
-    }),
-  })
+  let res: Response
+  try {
+    res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        temperature: 0.4,
+        max_tokens: maxTokens,
+      }),
+    })
+  } catch (err) {
+    // Network-level failure (DNS, timeout, connection refused) — no HTTP status.
+    console.error("[ai] generateJson fetch failed:", (err as Error).message)
+    throw err
+  }
 
   if (!res.ok) {
     const detail = await res.text().catch(() => "")
+    console.error(
+      `[ai] generateJson upstream ${res.status} (${MODEL}):`,
+      detail.slice(0, 500)
+    )
     throw new Error(
       `AI request failed (${res.status}): ${detail.slice(0, 200)}`
     )
