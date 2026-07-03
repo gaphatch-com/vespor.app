@@ -5,6 +5,12 @@
 const ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
 const MODEL = "meta/llama-3.3-70b-instruct"
 
+// Abort a stuck upstream call rather than letting it run to the serverless
+// function limit (~300s). When the provider works, completions return in well
+// under this; when it hangs, we fail fast with a clean 502 instead of a
+// multi-minute spinner + gateway timeout.
+const AI_TIMEOUT_MS = 45_000
+
 export function aiConfigured() {
   return Boolean(process.env.NVIDIA_API_KEY)
 }
@@ -41,9 +47,11 @@ export async function generateJson<T>(
         temperature: 0.4,
         max_tokens: maxTokens,
       }),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     })
   } catch (err) {
-    // Network-level failure (DNS, timeout, connection refused) — no HTTP status.
+    // Network-level failure or timeout abort — no HTTP status. An AbortError
+    // here means the provider didn't respond within AI_TIMEOUT_MS.
     console.error("[ai] generateJson fetch failed:", (err as Error).message)
     throw err
   }
@@ -92,5 +100,6 @@ export async function streamChat(
       max_tokens: maxTokens,
       stream: true,
     }),
+    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
   })
 }
