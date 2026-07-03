@@ -4,6 +4,8 @@ All product, planning, and build documentation for **Scholr** — a product of *
 **MVP → July 6, 2026 · Beta V1 → August 1, 2026.**
 
 > New here? Read by role: investors → [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) · team → [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) · scope authority → [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md).
+>
+> **Tracking the work day-to-day?** → [`project-space/`](./project-space/README.md) — the living hub for features, tasks, bugs, changelog, work log, feedback, and per-area status. Includes the single-page [`master-overview.md`](./project-space/master-overview.md).
 
 ---
 

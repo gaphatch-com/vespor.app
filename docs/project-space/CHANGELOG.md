@@ -1,0 +1,46 @@
+# Changelog
+
+What shipped, newest first. One line per merge to `main`. Dates are merge dates.
+
+_Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
+_Last updated: 2026-07-04._
+
+---
+
+## 2026-07-04
+
+- `feat(ai)`: switch AI provider **NVIDIA → Groq** (`llama-3.3-70b-versatile`, OpenAI-compatible drop-in) — **#43**
+- `fix(ai)`: abort stuck provider calls at 45s (`AbortSignal.timeout`) instead of hanging to the ~300s function limit — **#42**
+- `chore(ai)`: log upstream provider errors (status + body) to diagnose 502s — **#41**
+- `fix(community)`: stream filter falls back to "All" for non-selectable streams (COMMERCE `<select>` fix) — **#40**
+- `docs`: mark the old `frontend` Vercel project as deleted — `7f77d92`
+- `fix(mobile)`: point Capacitor `server.url` at the canonical URL; last Aug 3 → Aug 1 — `aede80e`
+- `docs`: sweep Beta date Aug 3 → Aug 1 and old Vercel URL → canonical (32 files) — `f2678e1`
+- `docs(master-overview)`: full categorized catalog of every `docs/` file — `473446b`
+- `docs`: move `master-overview.md` into `docs/` (later into `docs/project-space/`) — `c9ea430`
+- `feat(admin)`: gate `/admin` with a Clerk email allowlist, drop the shared password — **#39**
+- `docs`: `master-overview.md` — single-file project map — `df12a6b`
+
+## 2026-07-03
+
+- `feat(streams)`: stream-aware AI personas (all 5 AI routes) — PR 4/4 — **#37**
+- `feat(streams)`: community stream stamping + filter + badge — PR 3/4 — **#36**
+- `feat(streams)`: onboarding stream step + settings selector — PR 2/4 — **#38**
+- `feat(streams)`: `StudentStream` enum + profile/community columns + plumbing — PR 1/4 — **#34**
+- `docs`: `scholr-phi-opal.vercel.app` is canonical; Vercel fixes via API — **#33**
+- `feat(admin)`: founder dashboard — waitlist, usage, sales pipeline — **#32**
+- `feat(waitlist)`: pre-launch waitlist page + landing CTA swap — **#30**
+
+## 2026-07-02
+
+- `fix(ci)`: guard `SignOutButton` on `/settings`; audit check report-only — **#29**
+- `docs`: track remaining CI/deploy follow-ups — **#28**
+- `chore`: document `CRON_SECRET` in env templates — **#27**
+- `ci`: grant gitleaks `pull-requests: read` — **#26**
+- `fix(security)`: verify subject ownership on file upload — **#25**
+- `fix(security)`: CSPRNG for WhatsApp OTP + re-sync plan docs — **#24**
+- `feat(demo)`: demo-seed script + walkthrough (D33) — **#23**
+
+---
+
+_Earlier history: `git log` (61 commits from `4b6ab14` "D1: Next.js 14 scaffold"). This changelog starts detailed coverage at the pre-launch cycle (#23+)._

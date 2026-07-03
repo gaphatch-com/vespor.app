@@ -1,0 +1,41 @@
+# Work Log
+
+A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
+
+_Add an entry at the end of each work session._
+_Last updated: 2026-07-04._
+
+---
+
+## 2026-07-04 — Streams stack, admin auth, reviews, AI provider migration
+
+**Shipped the full student-streams feature (4 PRs, merged + live):**
+- #34 schema (`StudentStream` enum + `StudentProfile.stream` + `CommunityFile.stream` + `getCurrentStream`), #38 onboarding stream step + settings selector, #36 community stamping/filter/badge, #37 stream-aware AI personas across all 5 AI routes.
+- Each verified end-to-end against the running app (real Clerk sign-ins via sign-in tokens, real uploads, AI echoing the persona back). Merged the stack in order; handled a GitHub quirk where a squash-merge closed a downstream PR (recreated it as #38).
+
+**Admin auth → Clerk email allowlist (#39):** dropped the shared `ADMIN_SECRET` password (weak, no rate limit) for `ADMIN_EMAILS`; deleted the password login/logout routes. Verified signed-out / non-admin / allowlisted paths on prod; confirmed the founder can log in with `devc.nisham@gmail.com`.
+
+**Reviews:** `/security-review` on the streams diff → **clean**. `/code-review high` → **1 finding** (community COMMERCE `<select>` edge, BUG-002) → fixed in **#40**, verified.
+
+**Docs + infra housekeeping:** swept stale **Aug 3 → Aug 1** Beta date and old Vercel URL → canonical across 32 files; **deleted the deprecated `frontend` Vercel project** (old URL now 404s); fixed the mobile Capacitor `server.url` (BUG-006). Built `master-overview.md` (single-file map) + full doc catalog; later moved it into this `project-space/`.
+
+**Production E2E pass:** drove a fresh user through every flow on prod. **10/11 working** (auth, onboarding, subjects, notes, tasks, attendance, community, settings, stream change — all persisted). **1 blocker found:** AI down (BUG-004).
+
+**AI outage → fixed (NVIDIA → Groq):** diagnosed via added upstream logging (#41) — NVIDIA returned `401` (bad key). Refreshed key → NVIDIA then *hung* on completions (5-min → 504). Added a 45s timeout guard (#42). Swapped provider to **Groq** (#43, drop-in). Verified generating on prod: explainer 200 in ~10s with real content, flashcards created a 3-card deck.
+
+**Dependabot triage:** closed 4 majors incompatible with the pinned stack (Next 16, React 19, Tailwind-merge 3, TS 6); held the minor group + GH-Actions bumps for post-MVP.
+
+**Set up this project-space** tracking hub.
+
+**Next:** production Clerk instance + `CLERK_WEBHOOK_SECRET`; full E2E re-run with AI live; demo video/one-pager; start Razorpay + WhatsApp applications (slow approvals).
+
+## 2026-07-03 — Streams kickoff + founder decisions
+
+- Founder meeting: **India-only** launch; student "modes" = **Engineering (MVP)** + **Medical (Beta)**, Commerce deferred. Positioning: "academic second brain for Indian engineering students."
+- Shipped waitlist page (#30), founder dashboard (#32), canonical Vercel URL (#33).
+- Started the streams stack (#34 schema landed).
+- Confirmed Clerk dev keys + Supabase DB are live in `.env.local`.
+
+---
+
+_Older day-by-day history lives in `../EXECUTION_PLAN.md` and `git log`._

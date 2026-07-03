@@ -2,8 +2,8 @@
 
 **One file that explains everything: what Scholr is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 4, 2026** (streams shipped; `/admin` moved to a Clerk email allowlist)._
-_Deeper detail always lives in `docs/` — this file is the map. Update this file when big things change._
+_Last updated: **July 4, 2026** (streams shipped; `/admin` on Clerk allowlist; AI on Groq; moved into `docs/project-space/`)._
+_Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---
 
@@ -227,7 +227,7 @@ Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaph
 
 ## 11. Document catalog — every doc, by category
 
-All docs live in `docs/` (this file included) unless noted. **Scope authority is always the PRD** (`Scholr_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
+All docs live in `docs/` unless noted (this file now lives in `docs/project-space/`). **Scope authority is always the PRD** (`Scholr_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
 
 > Note: on Jul 4 the docs were swept to the current truth — **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1) — and the deprecated `frontend` Vercel project was deleted (its `frontend-ashen-nu-40` URL now 404s). `scholr` is the sole deployment.
 
@@ -236,7 +236,8 @@ All docs live in `docs/` (this file included) unless noted. **Scope authority is
 | Doc | Summary |
 |---|---|
 | `README.md` | The docs index — a "read by role" table (investor / team / scope) linking every other doc. Start point for the folder. |
-| `master-overview.md` | **This file** — single-source map of status, stack, services/keys, roadmap, team, and this catalog. |
+| `project-space/` | **The living tracking hub** (founder cockpit) — this `master-overview.md` plus `FEATURES.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `WORKLOG.md`, `FEEDBACK.md`, and `areas/{frontend,backend,database,ai,mobile}.md`. Index at `project-space/README.md`. |
+| `project-space/master-overview.md` | **This file** — single-source map of status, stack, services/keys, roadmap, team, and this catalog. |
 | `scholrorg.md` | Standalone project overview — what Scholr is, how it works, how it's built, in one self-contained reference (good for outsiders). |
 | `TEAM_KICKOFF.md` | ~10-min orientation for a new teammate: the problem, the product, how we work, and your part. Read sections 1–4 + 6 if nothing else. |
 | `ONBOARDING.md` | Step-by-step new-teammate setup (~30–45 min): accept repo invite → install → run the project → find your folder → first PR. |
