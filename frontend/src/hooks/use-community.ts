@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { StreamValue } from "@/components/shared/stream-picker"
 
 export type CommunityFile = {
   id: string
@@ -10,6 +11,7 @@ export type CommunityFile = {
   mimeType: string | null
   verified: boolean
   downloads: number
+  stream: StreamValue | null
   createdAt: string
   uploader: string
   university: string | null
@@ -21,10 +23,12 @@ export type CommunityData = { files: CommunityFile[]; canUpload: boolean }
 async function fetchCommunity(params: {
   universityId?: string
   q?: string
+  stream?: StreamValue
 }): Promise<CommunityData> {
   const qs = new URLSearchParams()
   if (params.universityId) qs.set("universityId", params.universityId)
   if (params.q) qs.set("q", params.q)
+  if (params.stream) qs.set("stream", params.stream)
   const res = await fetch(`/api/community?${qs.toString()}`)
   if (res.status === 401 || res.status === 404 || res.status === 503) {
     return { files: [], canUpload: false }
@@ -33,9 +37,18 @@ async function fetchCommunity(params: {
   return res.json()
 }
 
-export function useCommunity(params: { universityId?: string; q?: string }) {
+export function useCommunity(params: {
+  universityId?: string
+  q?: string
+  stream?: StreamValue
+}) {
   return useQuery({
-    queryKey: ["community", params.universityId ?? "", params.q ?? ""],
+    queryKey: [
+      "community",
+      params.universityId ?? "",
+      params.q ?? "",
+      params.stream ?? "",
+    ],
     queryFn: () => fetchCommunity(params),
     staleTime: 30 * 1000,
   })
