@@ -29,7 +29,9 @@ declare
     'teacher_profiles', 'courses', 'course_materials', 'course_enrollments',
     'assignments', 'submissions', 'timetable_slots', 'announcements',
     -- Institution (Phase 3)
-    'institutions', 'departments', 'institution_members', 'institution_analytics'
+    'institutions', 'departments', 'institution_members', 'institution_analytics',
+    -- Waitlist (pre-launch; service-role writes only, no public policies)
+    'waitlist_entries'
   ];
 begin
   foreach t in array tables loop

@@ -1,5 +1,5 @@
 // Scholr — Prisma schema (Beta V1)
-// 44 models across Core (5) + Student (27) + Teacher/Phase 2 (8) + Institution/Phase 3 (4).
+// 45 models across Core (5) + Student (27) + Teacher/Phase 2 (8) + Institution/Phase 3 (4) + Waitlist (1).
 // Postgres on Supabase with pgvector. RLS is enabled separately via prisma/rls.sql.
 // Conventions: PascalCase models -> snake_case tables (@@map); camelCase fields -> snake_case columns (@map).
 
@@ -926,4 +926,19 @@ model InstitutionAnalytics {
   @@unique([institutionId, snapshotDate])
   @@index([institutionId])
   @@map("institution_analytics")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Waitlist (pre-launch)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  stream    String? // "ENGINEERING" | "MEDICAL" | "COMMERCE" | "OTHER" — API-allowlisted string
+  college   String?
+  source    String? // ?ref= attribution
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("waitlist_entries")
 }
