@@ -2,7 +2,7 @@
 
 **One file that explains everything: what Scholr is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 3, 2026** (evening — after the streams feature merged and deployed)._
+_Last updated: **July 4, 2026** (streams shipped; `/admin` moved to a Clerk email allowlist)._
 _Deeper detail always lives in `docs/` — this file is the map. Update this file when big things change._
 
 ---
