@@ -1,9 +1,9 @@
 // AI client for study-tool generation.
-// Provider: NVIDIA NIM (build.nvidia.com) — free tier, OpenAI-compatible.
-// To swap providers (e.g. back to Claude, or Groq/Gemini), change ENDPOINT +
-// MODEL + the auth env var below; the request shape is the OpenAI chat format.
-const ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
-const MODEL = "meta/llama-3.3-70b-instruct"
+// Provider: Groq (api.groq.com) — free tier, OpenAI-compatible, low latency.
+// To swap providers (e.g. NVIDIA, Gemini), change ENDPOINT + MODEL + the auth
+// env var below; the request/response shape is the OpenAI chat format.
+const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
+const MODEL = "llama-3.3-70b-versatile"
 
 // Abort a stuck upstream call rather than letting it run to the serverless
 // function limit (~300s). When the provider works, completions return in well
@@ -12,7 +12,7 @@ const MODEL = "meta/llama-3.3-70b-instruct"
 const AI_TIMEOUT_MS = 45_000
 
 export function aiConfigured() {
-  return Boolean(process.env.NVIDIA_API_KEY)
+  return Boolean(process.env.GROQ_API_KEY)
 }
 
 // Pull the first JSON object/array out of a model response (tolerates fences/prose).
@@ -35,7 +35,7 @@ export async function generateJson<T>(
     res = await fetch(ENDPOINT, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -81,7 +81,7 @@ export type ChatMessage = {
   content: string
 }
 
-// Streams a chat completion from NVIDIA (OpenAI-compatible SSE). Returns the
+// Streams a chat completion from Groq (OpenAI-compatible SSE). Returns the
 // raw upstream Response so the caller can transform the token stream.
 export async function streamChat(
   messages: ChatMessage[],
@@ -90,7 +90,7 @@ export async function streamChat(
   return fetch(ENDPOINT, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

@@ -20,7 +20,7 @@ const SYSTEM: ChatMessage = {
     "Never invent facts; if unsure, say so.",
 }
 
-// POST /api/ai/chat — streaming study-copilot chat (NVIDIA, OpenAI-compatible SSE).
+// POST /api/ai/chat — streaming study-copilot chat (Groq, OpenAI-compatible SSE).
 export async function POST(req: Request) {
   if (!serviceConfigured()) {
     return NextResponse.json(
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
   // Count this turn against the daily allowance.
   await logAiUsage(user.id, "chat", 0)
 
-  // Transform NVIDIA SSE (data: {choices:[{delta:{content}}]}) into plain text.
+  // Transform Groq SSE (data: {choices:[{delta:{content}}]}) into plain text.
   const reader = upstream.body.getReader()
   const decoder = new TextDecoder()
   const encoder = new TextEncoder()
