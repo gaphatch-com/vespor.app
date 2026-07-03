@@ -225,18 +225,106 @@ Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaph
 
 ---
 
-## 11. Doc map — where to read more
+## 11. Document catalog — every doc, by category
 
-| Question                                     | Doc                                                                                                  |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| What exactly is in scope?                    | `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md` (**source of truth for scope**)      |
-| How are we building it / task checklist?     | `docs/BUILD_PLAN.md`                                                                                 |
-| Current milestone status?                    | `docs/EXECUTION_PLAN.md` (and this file)                                                             |
-| What keys are needed & how to get them?      | `docs/KEYS_NEEDED.md`, `docs/REMAINING_SETUP.md`                                                     |
-| Business: market, GTM, financials, investors | `docs/MARKET_ANALYSIS.md`, `docs/GO_TO_MARKET.md`, `docs/FINANCIALS.md`, `docs/INVESTOR_OVERVIEW.md` |
-| Why Scholr / problem narrative               | `docs/WHY_SCHOLR.md`, `docs/PRODUCT_BRIEF.md`, `docs/lifecycle/`                                     |
-| Codebase tour                                | `docs/CODEBASE_MAP.md`, `docs/WALKTHROUGH.md`                                                        |
-| Claude Code session rules                    | `CLAUDE.md`                                                                                          |
+All docs live in `docs/` (this file included) unless noted. **Scope authority is always the PRD** (`Scholr_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
+
+> Note: several docs still say **Beta = Aug 3** and cite the old `frontend-ashen-nu-40` URL. The current truth is **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1). Docs get corrected as they're touched.
+
+### A. Orientation & index
+
+| Doc | Summary |
+|---|---|
+| `README.md` | The docs index — a "read by role" table (investor / team / scope) linking every other doc. Start point for the folder. |
+| `master-overview.md` | **This file** — single-source map of status, stack, services/keys, roadmap, team, and this catalog. |
+| `scholrorg.md` | Standalone project overview — what Scholr is, how it works, how it's built, in one self-contained reference (good for outsiders). |
+| `TEAM_KICKOFF.md` | ~10-min orientation for a new teammate: the problem, the product, how we work, and your part. Read sections 1–4 + 6 if nothing else. |
+| `ONBOARDING.md` | Step-by-step new-teammate setup (~30–45 min): accept repo invite → install → run the project → find your folder → first PR. |
+
+### B. Product & problem (the "why")
+
+| Doc | Summary |
+|---|---|
+| `WHY_SCHOLR.md` | The origin story / problem narrative — students have a "chaos problem," why nobody fixed it, and the founding insight. |
+| `PRODUCT_BRIEF.md` | Research-style product+market summary: what Scholr is, the gap it fills, and the three things it bundles that no competitor does. |
+| `scholr_roadmaps.md` | The two-tab roadmap: Tab 1 = 9-day MVP investor sprint (Jul 6), Tab 2 = Beta. The origin scope for `EXECUTION_PLAN.md`. |
+
+### C. Scope & specs — **source of truth**
+
+| Doc | Summary |
+|---|---|
+| `Scholr_PRD_BetaV1.md` | **The master PRD.** Full Beta V1 requirements — the single authority on scope. "If it's not in the PRD, it's not in Beta V1." |
+| `Scholr_Sprint1_PRD.md` | Sprint 1 spec — Foundation + Auth + Onboarding. |
+| `Scholr_Sprint2_PRD.md` | Sprint 2 spec — Dashboard + Subjects + Notes + Files. |
+| `Scholr_Sprint3_PRD.md` | Sprint 3 spec — Attendance + AI Study Tools. |
+| `Scholr_Sprint4_PRD.md` | Sprint 4 spec — Community + Billing + WhatsApp Bot. |
+| `Scholr_Sprint5_PRD.md` | Sprint 5 spec — Polish + Landing Page + Submit. |
+
+### D. Build & execution
+
+| Doc | Summary |
+|---|---|
+| `BUILD_PLAN.md` | How we build it: execution model, roles, agents/skills, critical path, per-sprint task checklist, and the click-by-click **service setup guide** (§5). |
+| `EXECUTION_PLAN.md` | The live milestone tracker (M0–M7 for MVP, B1–B8 for Beta) — what's done, what's blocked, immediate next actions. Pairs with this file. |
+| `WORK_PLAN.md` | Maps the specs to *people* — how work is divided (swim lanes), who owns what, how the team runs together. |
+| `STARTER_TASKS.md` | Ready-to-paste board tasks (GitHub Issues / Jira `SCHOLV1` / Trello) with `@owner` + "done when" criteria, grouped by milestone. |
+| `CODEBASE_MAP.md` | The monorepo tour — the frontend/backend/database/ai workspaces, who owns each, and the root commands. |
+| `WALKTHROUGH.md` | A 2-minute guided demo tour backed by the demo seed (`db:seed:demo`) — for investor screens and demos. |
+
+### E. Infra, setup & platform
+
+| Doc | Summary |
+|---|---|
+| `KEYS_NEEDED.md` | The credential checklist — every service key, where to get it, tiered by when it's needed. |
+| `REMAINING_SETUP.md` | Outstanding CI/deploy/Vercel follow-ups; records the Jul 3 fix making `scholr-phi-opal` canonical and lists env vars still missing on Vercel. |
+| `DEVOPS.md` | The CI/CD + security posture — what runs on every push (lint, type-check, Prisma validate, build, `npm audit`, CodeQL) and the deploy pipeline. |
+| `PLATFORMS.md` | Cross-platform strategy — web/PWA first for MVP, native shells (Capacitor iOS/Android, desktop) in Phase 2, all from one codebase. |
+
+### F. Business, market & fundraising
+
+| Doc | Summary |
+|---|---|
+| `INVESTOR_OVERVIEW.md` | The investor pitch — one-liner, problem, solution, market, model, team, stage. Entry doc for investors. |
+| `MARKET_ANALYSIS.md` | Market sizing + competitive positioning (India & global). Numbers are directional/approx — verify before fundraising use. |
+| `GO_TO_MARKET.md` | The acquisition strategy — bottom-up, campus-clustered growth: win a few colleges completely, prove the loops, repeat. First 500 → 5k → 50k. |
+| `FINANCIALS.md` | Unit economics + 12-month directional model. Confronts the "can unlimited AI survive ₹99?" margin question. All numbers illustrative. |
+| `VALIDATION.md` | 🔒 **Internal only** — the early (~5-interview) validation signal + process. A credible signal, *not* proven PMF; keep out of investor materials until reinforced with live data. |
+| `Gaphatch.md` | Profile of the venture studio behind Scholr (validation-first, ~70% effort pre-build) and its relationship to Tuenx Technologies. |
+
+### G. Team
+
+| Doc | Summary |
+|---|---|
+| `TEAM.md` | Who's building Scholr and why-us (founder–market fit): founder bio, the 3 developers + ops lead, and how the team works. |
+| `TEAM_OVERVIEW.md` | Get-up-to-speed doc for anyone joining the build — the product in a paragraph, stack, milestones, golden rule (PRD is truth). |
+| `team/` (folder) | Per-person playbooks: `nisham/`, `affan/`, `ayham/`, `sarosh/`, `sumayya/` — each with README (playbook), TASKS, CHEATSHEET, NOTES. Plus shared `team/dev/` (daily routine, git/PR workflow, PR template, code-review checklist, definition of done) and Sumayya's full ops toolkit (bug log, test checklist, trackers, email templates). |
+
+### H. Lifecycle docs (`lifecycle/` — narrative "why→what→how→after")
+
+Five phase folders, indexed by `lifecycle/README.md`. The narrative layer on top of the PRD (which still owns scope):
+
+| Phase folder | Contents |
+|---|---|
+| `01-before-building/` | Problem statement, vision & goals, personas & journeys, requirements spec, architecture design. |
+| `02-after-building/` | The system as-built: architecture, data model, API reference, security & privacy, testing/QA plan. |
+| `03-before-launch/` | Launch-readiness checklist, GTM launch plan, release/deployment plan, legal compliance. |
+| `04-during-launch/` | Launch-day runbook, launch comms plan, incident-response & rollback. |
+| `05-after-launch/` | Metrics & KPIs, feedback & support, post-launch retro, post-launch roadmap. |
+
+### I. Legal (`legal/`)
+
+| Doc | Summary |
+|---|---|
+| `legal/PRIVACY_POLICY.md` | ⚠️ **DRAFT** privacy policy template — needs lawyer review (India DPDP Act 2023, GDPR if abroad). Fill placeholders before publishing. |
+| `legal/TERMS_OF_SERVICE.md` | ⚠️ **DRAFT** terms of service template — needs lawyer review (payment/refund, liability, IP, governing law). Fill placeholders before publishing. |
+
+### Root-level (outside `docs/`)
+
+| File | Summary |
+|---|---|
+| `CLAUDE.md` | Instructions for Claude Code sessions — build location, stack, conventions, quality gates, current status. |
+| `START_HERE.md` | Original repo-root orientation pointer. |
+| `README.md`, `SECURITY.md`, `CONTRIBUTING.md` | Repo readme, security policy, contribution guide. |
 
 ---
 
