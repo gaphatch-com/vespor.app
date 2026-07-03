@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentStream,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import { streamPersona } from "@/lib/stream-persona"
 
 type Body = {
   sourceText?: string
@@ -68,7 +73,8 @@ export async function POST(req: Request) {
   let result
   try {
     result = await generateJson<Generated>(
-      "You are an expert exam setter. You write clear multiple-choice questions with exactly 4 options and one correct answer. Respond with ONLY valid JSON, no prose.",
+      "You are an expert exam setter. You write clear multiple-choice questions with exactly 4 options and one correct answer. Respond with ONLY valid JSON, no prose." +
+        streamPersona(await getCurrentStream(user.id)),
       `Create ${count} multiple-choice questions from the text. Each has 4 options and one correct answer. Return JSON exactly: {"questions":[{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"why it's correct"}]}\n\nText:\n${source}`,
       3000
     )

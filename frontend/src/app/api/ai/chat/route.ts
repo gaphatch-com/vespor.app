@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentStream,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
 import { aiConfigured, streamChat, type ChatMessage } from "@/lib/anthropic"
 import { checkChatLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import { streamPersona } from "@/lib/stream-persona"
 
 type Body = { messages?: ChatMessage[] }
 
@@ -67,9 +72,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Nothing to answer." }, { status: 400 })
   }
 
+  const system: ChatMessage = {
+    role: "system",
+    content: SYSTEM.content + streamPersona(await getCurrentStream(user.id)),
+  }
+
   let upstream: Response
   try {
-    upstream = await streamChat([SYSTEM, ...history])
+    upstream = await streamChat([system, ...history])
   } catch {
     return NextResponse.json({ error: "AI request failed." }, { status: 502 })
   }

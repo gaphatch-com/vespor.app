@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentStream,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import { streamPersona } from "@/lib/stream-persona"
 
 type Body = { topic?: string; level?: string }
 
@@ -63,7 +68,8 @@ export async function POST(req: Request) {
   let result
   try {
     result = await generateJson<Explanation>(
-      "You are a patient tutor who explains concepts to Indian college students in clear, simple language. Respond with ONLY valid JSON, no prose.",
+      "You are a patient tutor who explains concepts to Indian college students in clear, simple language. Respond with ONLY valid JSON, no prose." +
+        streamPersona(await getCurrentStream(user.id)),
       `Explain the following at a ${level} level. Return JSON exactly:
 {"title":"short title","summary":"1-2 sentence TL;DR","sections":[{"heading":"...","body":"2-4 sentences"}],"analogy":"one relatable everyday analogy","keyTerms":[{"term":"...","definition":"one line"}]}
 Use 3-5 sections and 3-6 key terms.
