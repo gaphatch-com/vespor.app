@@ -1,4 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs/server"
+import type { StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 
 // True when the keys needed for authed DB calls are present.
@@ -43,4 +44,16 @@ export async function getOrCreateCurrentUser() {
 export async function getCurrentUserId() {
   const user = await getOrCreateCurrentUser()
   return user?.id ?? null
+}
+
+// The user's student stream (persona), or null if unset/no profile.
+// null is treated everywhere like OTHER: neutral behavior.
+export async function getCurrentStream(
+  userId: string
+): Promise<StudentStream | null> {
+  const profile = await prisma.studentProfile.findUnique({
+    where: { userId },
+    select: { stream: true },
+  })
+  return profile?.stream ?? null
 }

@@ -9,6 +9,7 @@ export type CurrentUser = User & {
     userId: string
     universityId: string | null
     branch: string | null
+    stream: "ENGINEERING" | "MEDICAL" | "COMMERCE" | "OTHER" | null
     year: number | null
     batch: string | null
   } | null

@@ -25,6 +25,16 @@ enum UserMode {
   INSTITUTION_ADMIN
 }
 
+// Student persona ("mode"): tailors branch suggestions, community filters, and
+// AI prompt tone. COMMERCE is reserved (shown disabled in UI until post-Beta).
+// null on StudentProfile = never asked (pre-feature user) — treated as OTHER.
+enum StudentStream {
+  ENGINEERING
+  MEDICAL
+  COMMERCE
+  OTHER
+}
+
 enum Plan {
   FREE
   PRO
@@ -168,11 +178,12 @@ model User {
 model StudentProfile {
   id           String   @id @default(cuid())
   userId       String   @unique @map("user_id")
-  universityId String?  @map("university_id")
+  universityId String?        @map("university_id")
   branch       String?
+  stream       StudentStream?
   year         Int?
   batch        String?
-  rollNumber   String?  @map("roll_number")
+  rollNumber   String?        @map("roll_number")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -447,24 +458,28 @@ model Streak {
 }
 
 model CommunityFile {
-  id           String   @id @default(cuid())
-  uploaderId   String   @map("uploader_id")
-  universityId String?  @map("university_id")
+  id           String         @id @default(cuid())
+  uploaderId   String         @map("uploader_id")
+  universityId String?        @map("university_id")
+  // Stamped from the uploader's profile at upload time (a file's stream is a
+  // property of its content, not the uploader's current profile).
+  stream       StudentStream?
   title        String
   description  String?
-  bucketPath   String   @map("bucket_path")
-  size         BigInt   @default(0)
-  mimeType     String?  @map("mime_type")
-  verified     Boolean  @default(false)
-  downloads    Int      @default(0)
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  bucketPath   String         @map("bucket_path")
+  size         BigInt         @default(0)
+  mimeType     String?        @map("mime_type")
+  verified     Boolean        @default(false)
+  downloads    Int            @default(0)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
 
   uploader   User        @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   university University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
 
   @@index([uploaderId])
   @@index([universityId])
+  @@index([stream])
   @@map("community_files")
 }
 
