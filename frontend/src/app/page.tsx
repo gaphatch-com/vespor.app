@@ -21,6 +21,12 @@ export default async function Home() {
     if (userId) redirect("/dashboard")
   }
 
+  // Pre-launch: primary CTAs point to the waitlist until sign-up goes live.
+  // Flip NEXT_PUBLIC_WAITLIST_MODE=false at launch to restore sign-up CTAs.
+  const waitlistMode = process.env.NEXT_PUBLIC_WAITLIST_MODE !== "false"
+  const ctaHref = waitlistMode ? "/waitlist" : "/sign-up"
+  const ctaLabel = waitlistMode ? "Join the waitlist" : "Get started"
+
   const features = [
     {
       icon: BookOpen,
@@ -119,7 +125,7 @@ export default async function Home() {
               <Link href="/sign-in">Sign in</Link>
             </Button>
             <Button asChild size="sm">
-              <Link href="/sign-up">Get started</Link>
+              <Link href={ctaHref}>{ctaLabel}</Link>
             </Button>
           </div>
         </div>
@@ -146,8 +152,9 @@ export default async function Home() {
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link href="/sign-up">
-                Get started free <ArrowRight className="h-4 w-4" />
+              <Link href={ctaHref}>
+                {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
@@ -155,7 +162,9 @@ export default async function Home() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Free forever plan · No credit card needed
+            {waitlistMode
+              ? "Launching soon · Early access for waitlist members"
+              : "Free forever plan · No credit card needed"}
           </p>
         </div>
       </section>
@@ -221,7 +230,7 @@ export default async function Home() {
                 ))}
               </ul>
               <Button asChild variant="secondary" className="mt-6">
-                <Link href="/sign-up">Get started</Link>
+                <Link href={ctaHref}>{ctaLabel}</Link>
               </Button>
             </div>
             {/* Pro */}
@@ -248,7 +257,9 @@ export default async function Home() {
                 ))}
               </ul>
               <Button asChild className="mt-6">
-                <Link href="/sign-up">Start free, upgrade later</Link>
+                <Link href={ctaHref}>
+                  {waitlistMode ? "Join the waitlist" : "Start free, upgrade later"}
+                </Link>
               </Button>
             </div>
           </div>
@@ -291,8 +302,9 @@ export default async function Home() {
             with AI.
           </p>
           <Button asChild size="lg" className="mt-8">
-            <Link href="/sign-up">
-              Get started free <ArrowRight className="h-4 w-4" />
+            <Link href={ctaHref}>
+              {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </div>
@@ -316,8 +328,8 @@ export default async function Home() {
             <Link href="/sign-in" className="hover:text-foreground">
               Sign in
             </Link>
-            <Link href="/sign-up" className="hover:text-foreground">
-              Get started
+            <Link href={ctaHref} className="hover:text-foreground">
+              {ctaLabel}
             </Link>
           </div>
         </div>

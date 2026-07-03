@@ -1,10 +1,17 @@
 # Scholr — Execution Plan (MVP first, then Beta V1)
 
-> Working plan for shipping in two milestones. **MVP → July 6, 2026**, then **Beta V1 → August 3, 2026.**
+> Working plan for shipping in two milestones. **MVP → July 6, 2026**, then **Beta V1 → August 1, 2026.**
 > Source of scope: [`scholr_roadmaps.md`](./scholr_roadmaps.md) (Tab 1 = MVP, Tab 2 = Beta).
 > Detailed specs: [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + Sprint PRDs. Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
 
-_Last updated: 2026-07-02._
+_Last updated: 2026-07-03._
+
+> **Launch decisions (founder meeting, Jul 3):** India-only launch. Student "modes":
+> **Engineering** (= current product, MVP Jul 6) + **Medical** (minimal persona — stream at
+> onboarding, stream-specific branch chips, community stream filter, AI prompt tone — by Beta
+> Aug 1). Commerce deferred post-Beta. A public **waitlist page** (`/waitlist` +
+> `waitlist_entries` table) is the landing CTA until sign-up goes live
+> (`NEXT_PUBLIC_WAITLIST_MODE=false` restores sign-up CTAs).
 
 ---
 
@@ -16,7 +23,7 @@ The foundation (DB schema + auth) is already written offline — the critical un
 ```
 NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──▶ MVP (Jul 6)
                                                     │
-                                                    └──▶ Beta features ──▶ Beta V1 (Aug 3)
+                                                    └──▶ Beta features ──▶ Beta V1 (Aug 1)
 ```
 
 ---
@@ -96,7 +103,7 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 
 ---
 
-## 4. 🚀 Beta V1 plan → August 3
+## 4. 🚀 Beta V1 plan → August 1
 
 Everything from MVP, **plus** (Sprint 4–5 scope):
 
