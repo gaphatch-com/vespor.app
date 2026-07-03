@@ -58,7 +58,7 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
-**Live:** https://frontend-ashen-nu-40.vercel.app (Vercel).
+**Live:** https://scholr-phi-opal.vercel.app (Vercel `scholr` project — Git auto-deploys from `main`; the old manually-deployed `frontend` project URL frontend-ashen-nu-40.vercel.app is deprecated).
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
 - ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
