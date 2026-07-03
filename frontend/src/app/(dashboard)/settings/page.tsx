@@ -1,12 +1,19 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
+import { useQueryClient } from "@tanstack/react-query"
 import { SignOutButton } from "@clerk/nextjs"
 import { LogOut, Monitor, Moon, Sun } from "lucide-react"
+import { toast } from "sonner"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { PlanActions } from "@/components/shared/plan-actions"
+import {
+  StreamPicker,
+  type StreamValue,
+} from "@/components/shared/stream-picker"
 import { WhatsAppLink } from "@/components/shared/whatsapp-link"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -38,6 +45,29 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
   const { data: user, isLoading } = useUser()
   const { data: filesData } = useFiles()
+  const queryClient = useQueryClient()
+  const [savingStream, setSavingStream] = useState(false)
+
+  const currentStream = user?.studentProfile?.stream ?? null
+
+  async function changeStream(next: StreamValue) {
+    if (savingStream || next === currentStream) return
+    setSavingStream(true)
+    try {
+      const res = await fetch("/api/user/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stream: next }),
+      })
+      if (!res.ok) throw new Error()
+      await queryClient.invalidateQueries({ queryKey: ["user", "me"] })
+      toast.success("Stream updated")
+    } catch {
+      toast.error("Couldn't update stream. Please try again.")
+    } finally {
+      setSavingStream(false)
+    }
+  }
 
   const isPro = String(user?.plan).toUpperCase() === "PRO"
   const used = filesData?.used ?? 0
@@ -97,6 +127,23 @@ export default function SettingsPage() {
               </div>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Stream */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Stream</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
+            Tailors AI study tools and the community library to your course.
+          </p>
+          <StreamPicker
+            value={currentStream}
+            onSelect={changeStream}
+            disabled={savingStream || isLoading}
+          />
         </CardContent>
       </Card>
 
