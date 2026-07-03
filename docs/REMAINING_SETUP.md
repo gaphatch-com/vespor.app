@@ -39,9 +39,10 @@ Still missing (add when those services are connected): Stripe, Razorpay,
 WhatsApp, Resend, Monitoring, `CRON_SECRET`, `CLERK_WEBHOOK_SECRET`.
 
 ### 3. Follow-up
-- [ ] **Delete the old `frontend` project** (`prj_L8TDomppPojAvWxtKXqAsh9FVvJA`)
-      once the new URL is confirmed good — it serves a stale Jun 30 build at
-      frontend-ashen-nu-40.vercel.app and only ever deployed manually.
+- [x] **Deleted the old `frontend` project** (Jul 4) — it served a stale,
+      manually-deployed build at frontend-ashen-nu-40.vercel.app (now 404).
+      `scholr` (scholr-phi-opal.vercel.app, Git auto-deploy from `main`) is the
+      only project.
 
 `NEXT_PUBLIC_*` keys must exist at **build time** (they're inlined into the
 client bundle). Canonical list lives in `.env.example`. Groups:

@@ -39,7 +39,7 @@ An **"academic second brain"** web app for college students, **India-first**:
 | Thing              | URL / value                             | Notes                                                                                                         |
 | ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | **Production app** | https://scholr-phi-opal.vercel.app      | Canonical. Vercel project `scholr`, auto-deploys `main`                                                       |
-| Old deployment     | https://frontend-ashen-nu-40.vercel.app | **Deprecated** (stale Jun 30 build, Vercel project `frontend` — should be deleted)                            |
+| ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `scholr` is the only project. |
 | GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks on every push/PR                                                  |
 | Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/scholr` (local SSD — **never** the `/Volumes/...` SMB share)      |
 | Founder dashboard  | `/admin` on the prod URL                | Clerk email allowlist (`ADMIN_EMAILS`) — sign in with a listed account; shows waitlist, usage, sales pipeline |
@@ -229,7 +229,7 @@ Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaph
 
 All docs live in `docs/` (this file included) unless noted. **Scope authority is always the PRD** (`Scholr_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
 
-> Note: on Jul 4 the docs were swept to the current truth — **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1). The only remaining mentions of the old `frontend-ashen-nu-40` URL are deliberate "this is the deprecated project, delete it" references (here in §3 and in `REMAINING_SETUP.md`).
+> Note: on Jul 4 the docs were swept to the current truth — **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1) — and the deprecated `frontend` Vercel project was deleted (its `frontend-ashen-nu-40` URL now 404s). `scholr` is the sole deployment.
 
 ### A. Orientation & index
 
