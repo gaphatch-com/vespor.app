@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentStream,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import { streamPersona } from "@/lib/stream-persona"
 
 type Body = {
   sourceText?: string
@@ -62,7 +67,8 @@ export async function POST(req: Request) {
   let result
   try {
     result = await generateJson<Cards>(
-      "You are an expert study assistant that writes clear, accurate flashcards. Respond with ONLY valid JSON, no prose.",
+      "You are an expert study assistant that writes clear, accurate flashcards. Respond with ONLY valid JSON, no prose." +
+        streamPersona(await getCurrentStream(user.id)),
       `Create ${count} flashcards from the text. Return JSON exactly: {"cards":[{"front":"question or term","back":"answer or definition"}]}\n\nText:\n${source}`
     )
   } catch {

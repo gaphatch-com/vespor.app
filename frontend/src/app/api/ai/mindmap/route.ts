@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentStream,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import { streamPersona } from "@/lib/stream-persona"
 
 type Body = { topic?: string }
 
@@ -56,7 +61,8 @@ export async function POST(req: Request) {
   let result
   try {
     result = await generateJson<MindMap>(
-      "You organize topics into clear mind maps for studying. Respond with ONLY valid JSON, no prose.",
+      "You organize topics into clear mind maps for studying. Respond with ONLY valid JSON, no prose." +
+        streamPersona(await getCurrentStream(user.id)),
       `Build a mind map from the following. Return JSON exactly:
 {"central":"the core topic","branches":[{"label":"main branch","children":["sub-point","sub-point"]}]}
 Use 4-6 branches, each with 2-5 concise children.
