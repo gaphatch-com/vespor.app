@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation"
+import { auth } from "@clerk/nextjs/server"
+import { SignOutButton } from "@clerk/nextjs"
 import { adminConfigured, isAdminSession } from "@/lib/admin-auth"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 
@@ -9,22 +11,50 @@ export const metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function AdminPanelLayout({
+function Message({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-surface px-4 text-foreground">
+      <div className="max-w-md text-center text-sm text-muted-foreground">
+        {children}
+      </div>
+    </main>
+  )
+}
+
+export default async function AdminPanelLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   if (!adminConfigured()) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-surface px-4 text-foreground">
-        <p className="max-w-md text-center text-sm text-muted-foreground">
-          Admin access is not configured. Set <code>ADMIN_SECRET</code> in the
-          environment to enable this dashboard.
-        </p>
-      </main>
+      <Message>
+        Admin access is not configured. Set <code>ADMIN_EMAILS</code> (a
+        comma-separated allowlist) in the environment to enable this dashboard.
+      </Message>
     )
   }
-  if (!isAdminSession()) redirect("/admin/login")
+
+  const { userId } = await auth()
+  if (!userId) redirect("/sign-in?redirect_url=%2Fadmin")
+
+  // Signed in, but this account isn't on the allowlist.
+  if (!(await isAdminSession())) {
+    return (
+      <Message>
+        <p className="font-medium text-foreground">Not authorized</p>
+        <p className="mt-1">
+          This account isn&apos;t an admin. Sign in with a founder account to
+          access the dashboard.
+        </p>
+        <SignOutButton redirectUrl="/sign-in?redirect_url=%2Fadmin">
+          <button className="mt-4 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+            Sign out &amp; switch account
+          </button>
+        </SignOutButton>
+      </Message>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-surface text-foreground">

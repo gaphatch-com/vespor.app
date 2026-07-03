@@ -1,37 +1,30 @@
-import { createHash, timingSafeEqual } from "crypto"
-import { cookies } from "next/headers"
+import { currentUser } from "@clerk/nextjs/server"
 
-// Founder/admin access, pre-Clerk: a single ADMIN_SECRET env var gates /admin.
-// The session cookie stores sha256(secret) (httpOnly), so the raw secret never
-// leaves the login request. Swap for a Clerk email allowlist once keys land.
+// Founder/admin access to /admin is gated by a Clerk email allowlist:
+// ADMIN_EMAILS is a comma-separated list of emails. A signed-in Clerk user
+// whose verified email is on the list is an admin. No separate password.
 
-export const ADMIN_COOKIE = "scholr_admin"
+export function adminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+}
 
 export function adminConfigured() {
-  return Boolean(process.env.ADMIN_SECRET)
+  return adminEmails().length > 0
 }
 
-export function adminSessionToken() {
-  return createHash("sha256")
-    .update(process.env.ADMIN_SECRET || "")
-    .digest("hex")
-}
-
-function safeEqual(a: string, b: string) {
-  const bufA = Buffer.from(a)
-  const bufB = Buffer.from(b)
-  return bufA.length === bufB.length && timingSafeEqual(bufA, bufB)
-}
-
-export function verifyAdminSecret(secret: string) {
-  if (!adminConfigured() || !secret) return false
-  return safeEqual(secret, process.env.ADMIN_SECRET as string)
-}
-
-// Server components + route handlers: is the admin cookie valid?
-export function isAdminSession() {
+// Server components + route handlers: is the current Clerk user an allowlisted
+// admin? Only verified emails count, so an unverified alias can't grant access.
+export async function isAdminSession() {
   if (!adminConfigured()) return false
-  const token = cookies().get(ADMIN_COOKIE)?.value
-  if (!token) return false
-  return safeEqual(token, adminSessionToken())
+  const user = await currentUser()
+  if (!user) return false
+  const allow = adminEmails()
+  return user.emailAddresses.some(
+    (e) =>
+      e.verification?.status === "verified" &&
+      allow.includes(e.emailAddress.toLowerCase())
+  )
 }
