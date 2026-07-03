@@ -18,7 +18,7 @@ const config: CapacitorConfig = {
     // live-reload development: `cap run ios --live-reload`.
     url:
       process.env.SCHOLR_MOBILE_URL ||
-      "https://frontend-ashen-nu-40.vercel.app",
+      "https://scholr-phi-opal.vercel.app",
     cleartext: false,
   },
   ios: {
