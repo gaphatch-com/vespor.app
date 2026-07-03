@@ -10,7 +10,7 @@ function csvCell(v: string | null) {
 }
 
 export async function GET() {
-  if (!isAdminSession()) {
+  if (!(await isAdminSession())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

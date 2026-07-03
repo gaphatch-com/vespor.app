@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { SignOutButton } from "@clerk/nextjs"
 import {
   ClipboardList,
   ExternalLink,
@@ -68,15 +69,15 @@ export function AdminSidebar() {
             <ExternalLink className="h-[18px] w-[18px]" />
             View site
           </Link>
-          <form action="/api/admin/logout" method="post">
+          <SignOutButton redirectUrl="/">
             <button
-              type="submit"
+              type="button"
               className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <LogOut className="h-[18px] w-[18px]" />
               Sign out
             </button>
-          </form>
+          </SignOutButton>
         </div>
       </aside>
 

@@ -36,14 +36,14 @@ An **"academic second brain"** web app for college students, **India-first**:
 
 ## 3. Live URLs & environments
 
-| Thing              | URL / value                             | Notes                                                                                                    |
-| ------------------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **Production app** | https://scholr-phi-opal.vercel.app      | Canonical. Vercel project `scholr`, auto-deploys `main`                                                  |
-| Old deployment     | https://frontend-ashen-nu-40.vercel.app | **Deprecated** (stale Jun 30 build, Vercel project `frontend` — should be deleted)                       |
-| GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks on every push/PR                                             |
-| Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/scholr` (local SSD — **never** the `/Volumes/...` SMB share) |
-| Founder dashboard  | `/admin` on the prod URL                | Password-gated (`ADMIN_SECRET`); shows waitlist, usage, sales pipeline                                   |
-| Waitlist page      | `/waitlist`                             | Landing CTA while `NEXT_PUBLIC_WAITLIST_MODE=true`; set `false` to restore sign-up                       |
+| Thing              | URL / value                             | Notes                                                                                                         |
+| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Production app** | https://scholr-phi-opal.vercel.app      | Canonical. Vercel project `scholr`, auto-deploys `main`                                                       |
+| Old deployment     | https://frontend-ashen-nu-40.vercel.app | **Deprecated** (stale Jun 30 build, Vercel project `frontend` — should be deleted)                            |
+| GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks on every push/PR                                                  |
+| Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/scholr` (local SSD — **never** the `/Volumes/...` SMB share)      |
+| Founder dashboard  | `/admin` on the prod URL                | Clerk email allowlist (`ADMIN_EMAILS`) — sign in with a listed account; shows waitlist, usage, sales pipeline |
+| Waitlist page      | `/waitlist`                             | Landing CTA while `NEXT_PUBLIC_WAITLIST_MODE=true`; set `false` to restore sign-up                            |
 
 ---
 
@@ -76,12 +76,12 @@ scholr/
 │   │   ├── (onboarding)/    onboarding wizard (5 steps: mode → stream → college → branch → year)
 │   │   ├── (dashboard)/     the app shell: dashboard, subjects, notes, files, tasks,
 │   │   │                    attendance, ai (tools), community, settings
-│   │   ├── admin/           founder dashboard: (panel)/ overview + waitlist + sales, login
+│   │   ├── admin/           founder dashboard: (panel)/ overview + waitlist + sales (Clerk-gated)
 │   │   ├── api/             ~30 route handlers:
 │   │   │                    user/me · onboarding/complete · subjects · notes · files · tasks
 │   │   │                    attendance · ai/{chat,explain,mindmap,flashcards,quiz,usage}
 │   │   │                    community (+ download) · billing/{stripe,razorpay} · webhooks
-│   │   │                    whatsapp · waitlist · admin/{login,logout,waitlist} · cron
+│   │   │                    whatsapp · waitlist · admin/waitlist/export · cron
 │   │   ├── waitlist/ · pricing/ · contact/  public pages
 │   │   └── globals.css      design tokens (light + dark)
 │   │   └── middleware.ts    Clerk route protection (/dashboard, /onboarding)
@@ -135,20 +135,20 @@ npm run db:seed:demo # demo data
 
 **Secrets are never committed.** Local values live in `frontend/.env.local` (gitignored); production values live in Vercel → project `scholr` → Environment Variables. Template: `.env.example`. Checklist doc: `docs/KEYS_NEEDED.md`.
 
-| Service                | Purpose                             | Status                                                                                                                                                               | Env vars (names)                                                                                                                     |
-| ---------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **Supabase**           | DB + storage                        | ✅ **connected** (local + Vercel)                                                                                                                                    | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `DIRECT_URL`               |
-| **Clerk**              | Auth                                | ✅ **connected** (dev instance `sincere-lab-40`, pk_test/sk_test, local + Vercel)                                                                                    | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, sign-in/up URL vars; ⬜ `CLERK_WEBHOOK_SECRET` (register webhook, then add) |
-| **Vercel**             | Hosting                             | ✅ project `scholr`, framework Next.js, root `frontend`, Git auto-deploy from `main`                                                                                 | —                                                                                                                                    |
-| **NVIDIA NIM**         | AI (Llama 3.3 70B)                  | ✅ key set (local + Vercel) — ⚠️ free tier is intermittently slow/times out; watch before launch                                                                     | `NVIDIA_API_KEY`                                                                                                                     |
-| **Admin dashboard**    | Founder-only `/admin`               | ✅ working — password = value of `ADMIN_SECRET` (set by founder Jul 3; in `.env.local` + Vercel). ⚠️ 6-digit + no rate limit → swap to Clerk allowlist before launch | `ADMIN_SECRET`                                                                                                                       |
-| **Anthropic**          | (optional AI provider swap)         | key present locally, unused by code                                                                                                                                  | `ANTHROPIC_API_KEY`                                                                                                                  |
-| **Stripe**             | Global billing                      | ⬜ code built & guarded — needs keys + price IDs + webhook registration                                                                                              | `STRIPE_SECRET_KEY`, price IDs, `STRIPE_WEBHOOK_SECRET`                                                                              |
-| **Razorpay**           | India/UPI billing (₹99/mo, ₹799/yr) | ⬜ code built & guarded — needs account approval (slow — start early) + keys + webhook                                                                               | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, webhook secret                                                                             |
-| **WhatsApp Cloud API** | WhatsApp bot ⭐                     | ⬜ code built & guarded — needs Meta approval (slow) + keys                                                                                                          | `WHATSAPP_*` set                                                                                                                     |
-| **Resend**             | Emails (welcome/upgrade/digest)     | ⬜ code built & guarded — needs key + domain                                                                                                                         | `RESEND_API_KEY`                                                                                                                     |
-| **Sentry / PostHog**   | Errors / analytics                  | ⬜ wired & guarded — needs DSN/keys                                                                                                                                  | `SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`                                                                                              |
-| **Cron**               | Task digest email cron              | ⬜ needs `CRON_SECRET` + `vercel.json` cron entry                                                                                                                    | `CRON_SECRET`                                                                                                                        |
+| Service                | Purpose                             | Status                                                                                                                          | Env vars (names)                                                                                                                     |
+| ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Supabase**           | DB + storage                        | ✅ **connected** (local + Vercel)                                                                                               | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `DIRECT_URL`               |
+| **Clerk**              | Auth                                | ✅ **connected** (dev instance `sincere-lab-40`, pk_test/sk_test, local + Vercel)                                               | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, sign-in/up URL vars; ⬜ `CLERK_WEBHOOK_SECRET` (register webhook, then add) |
+| **Vercel**             | Hosting                             | ✅ project `scholr`, framework Next.js, root `frontend`, Git auto-deploy from `main`                                            | —                                                                                                                                    |
+| **NVIDIA NIM**         | AI (Llama 3.3 70B)                  | ✅ key set (local + Vercel) — ⚠️ free tier is intermittently slow/times out; watch before launch                                | `NVIDIA_API_KEY`                                                                                                                     |
+| **Admin dashboard**    | Founder-only `/admin`               | ✅ working — Clerk email allowlist: sign in with a Clerk account whose verified email is in `ADMIN_EMAILS`. No shared password. | `ADMIN_EMAILS` (comma-separated)                                                                                                     |
+| **Anthropic**          | (optional AI provider swap)         | key present locally, unused by code                                                                                             | `ANTHROPIC_API_KEY`                                                                                                                  |
+| **Stripe**             | Global billing                      | ⬜ code built & guarded — needs keys + price IDs + webhook registration                                                         | `STRIPE_SECRET_KEY`, price IDs, `STRIPE_WEBHOOK_SECRET`                                                                              |
+| **Razorpay**           | India/UPI billing (₹99/mo, ₹799/yr) | ⬜ code built & guarded — needs account approval (slow — start early) + keys + webhook                                          | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, webhook secret                                                                             |
+| **WhatsApp Cloud API** | WhatsApp bot ⭐                     | ⬜ code built & guarded — needs Meta approval (slow) + keys                                                                     | `WHATSAPP_*` set                                                                                                                     |
+| **Resend**             | Emails (welcome/upgrade/digest)     | ⬜ code built & guarded — needs key + domain                                                                                    | `RESEND_API_KEY`                                                                                                                     |
+| **Sentry / PostHog**   | Errors / analytics                  | ⬜ wired & guarded — needs DSN/keys                                                                                             | `SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`                                                                                              |
+| **Cron**               | Task digest email cron              | ⬜ needs `CRON_SECRET` + `vercel.json` cron entry                                                                               | `CRON_SECRET`                                                                                                                        |
 
 > Every provider is written to **no-op or guard gracefully** until its keys exist — that's why the app builds and runs with services missing.
 
@@ -189,7 +189,7 @@ npm run db:seed:demo # demo data
 
 1. **Full E2E QA pass** on production with a real account (sign-up → onboarding → subjects → notes → attendance → AI) — everything is verified piecemeal; one clean run-through is owed
 2. **Adversarial review** (`/code-review` high|ultra + `/security-review`) — required by the quality gates in `docs/BUILD_PLAN.md`; auth/RLS/IDOR/webhooks focus. A big feature stack just merged — do this next.
-3. **Admin auth hardening** — swap the `ADMIN_SECRET` password for a Clerk email allowlist (small PR, keys are live now)
+3. ~~Admin auth hardening~~ ✅ **done** — `/admin` now uses a Clerk email allowlist (`ADMIN_EMAILS`), no shared password
 4. Demo video + one-pager · decide waitlist-vs-open sign-up for launch day (`NEXT_PUBLIC_WAITLIST_MODE`)
 5. Production Clerk instance (currently dev/pk_test keys) + register `CLERK_WEBHOOK_SECRET`
 
