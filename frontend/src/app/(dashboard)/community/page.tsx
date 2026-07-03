@@ -33,6 +33,13 @@ const STREAM_LABELS: Record<string, string> = Object.fromEntries(
   STREAMS.map((s) => [s.value, s.label])
 )
 
+// The streams that actually appear as <select> options (enabled ones). The
+// default filter must be one of these, or the controlled select has no matching
+// option — so a reserved/disabled stream (e.g. COMMERCE) falls back to "All".
+const SELECTABLE_STREAMS = new Set(
+  STREAMS.filter((s) => s.enabled).map((s) => s.value)
+)
+
 export default function CommunityPage() {
   const [universityId, setUniversityId] = useState("")
   const [search, setSearch] = useState("")
@@ -45,9 +52,16 @@ export default function CommunityPage() {
 
   const { data: user } = useUser()
   const profileStream = user?.studentProfile?.stream
-  const stream =
-    streamChoice ??
-    (profileStream && profileStream !== "OTHER" ? profileStream : "")
+  // Default to the user's own stream — but only when it's a selectable option
+  // and not OTHER (OTHER/unset users default to All, since their content isn't
+  // concentrated in one stream).
+  const defaultStream =
+    profileStream &&
+    profileStream !== "OTHER" &&
+    SELECTABLE_STREAMS.has(profileStream)
+      ? profileStream
+      : ""
+  const stream = streamChoice ?? defaultStream
 
   const { data, isLoading } = useCommunity({
     universityId: universityId || undefined,
