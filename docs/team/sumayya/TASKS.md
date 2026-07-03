@@ -22,7 +22,7 @@
 
 ## 🧪 Quality (ongoing)
 - [ ] Re-test fixed bugs and close them
-- [ ] Full test pass before MVP (Jul 6) and before Beta (Aug 3) — use [`TEST_CHECKLIST.md`](./TEST_CHECKLIST.md)
+- [ ] Full test pass before MVP (Jul 6) and before Beta (Aug 1) — use [`TEST_CHECKLIST.md`](./TEST_CHECKLIST.md)
 
 ## 📚 Community content (big launch task)
 - [ ] Gather notes + past papers for 1–2 launch colleges

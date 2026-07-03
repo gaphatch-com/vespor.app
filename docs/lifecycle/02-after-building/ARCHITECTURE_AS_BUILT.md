@@ -17,7 +17,7 @@ _Phase 2 · After building · Owner: Eng · Status: living (update as code chang
 
 ## Deployed URL
 
-`https://frontend-ashen-nu-40.vercel.app` (Vercel).
+`https://scholr-phi-opal.vercel.app` (Vercel).
 
 ## Repo structure (frontend)
 

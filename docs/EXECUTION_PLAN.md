@@ -61,7 +61,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] README, LICENSE (proprietary), SECURITY.md, CONTRIBUTING.md, PR + issue templates
 - [x] `docs/KEYS_NEEDED.md` — credential checklist
 - [x] Release **Beta v0.1** (tag `v0.1.0`, pre-release)
-- [x] Timeline reset across docs → MVP Jul 6 / Beta Aug 3
+- [x] Timeline reset across docs → MVP Jul 6 / Beta Aug 1
 - [x] SMB backup share refreshed
 
 ### Verified gates
@@ -72,7 +72,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 ## 2. 🔑 Keys / connections
 
 - [x] **Supabase** ✅ connected (project `jhzlyipurjooqclnlijk` · ap-northeast-1): 44 tables + pgvector + **RLS on all 44** + storage + **20 universities** seeded
-- [x] **Vercel** ✅ deployed & live → **https://frontend-ashen-nu-40.vercel.app** (Supabase env wired)
+- [x] **Vercel** ✅ deployed & live → **https://scholr-phi-opal.vercel.app** (Supabase env wired)
 - [ ] **Clerk** pub/secret keys → sign-in + data access (**the last remaining blocker**); then `CLERK_WEBHOOK_SECRET` after webhook setup
 - [ ] **NVIDIA NIM** `NVIDIA_API_KEY` → AI tools. _Note: the AI code runs on NVIDIA NIM (Llama 3.3 70B, free tier), not Anthropic._
 - [ ] **Stripe** secret key + price IDs + register webhook → billing go-live (code built, guarded)

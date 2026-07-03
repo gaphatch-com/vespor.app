@@ -33,7 +33,7 @@
 | M6 | Billing | — | ⬜ |
 | M7 | Landing + QA | — | ⬜ |
 | 🚀 **MVP** | Launch | **July 6, 2026** | ⬜ |
-| 🚀 **Beta V1** | Full launch | **August 3, 2026** | ⬜ |
+| 🚀 **Beta V1** | Full launch | **August 1, 2026** | ⬜ |
 
 ---
 

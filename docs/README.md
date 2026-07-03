@@ -1,7 +1,7 @@
 # Scholr — Docs Index
 
 All product, planning, and build documentation for **Scholr** — a product of **Gaphatch**, the digital venture studio of **Tuenx Technologies Pvt. Ltd.**
-**MVP → July 6, 2026 · Beta V1 → August 3, 2026.**
+**MVP → July 6, 2026 · Beta V1 → August 1, 2026.**
 
 > New here? Read by role: investors → [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) · team → [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) · scope authority → [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md).
 

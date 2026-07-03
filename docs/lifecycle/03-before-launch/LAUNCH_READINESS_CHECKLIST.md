@@ -2,7 +2,7 @@
 
 _Phase 3 · Before launching · Owner: Founder/Eng lead · Status: gate_
 
-> Target: **Beta V1 — Aug 3, 2026** (MVP milestone Jul 6, 2026). Nothing marked "launch-blocking" ships red. Sign-offs at the bottom.
+> Target: **Beta V1 — Aug 1, 2026** (MVP milestone Jul 6, 2026). Nothing marked "launch-blocking" ships red. Sign-offs at the bottom.
 
 ## 1. Product completeness
 - [ ] All Beta V1 functional requirements (FR-1…FR-12) demoable.

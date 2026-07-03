@@ -6,7 +6,7 @@ _Phase 1 · Before building · Owner: Eng · Status: baseline (design intent)_
 
 ## Goals & constraints
 
-- Ship Beta V1 by Aug 3, 2026 with a small team.
+- Ship Beta V1 by Aug 1, 2026 with a small team.
 - Mobile-first, India-first, low cost, secure by default (RLS).
 - Serverless-friendly (Vercel) with a managed Postgres (Supabase).
 
@@ -71,7 +71,7 @@ _Phase 1 · Before building · Owner: Eng · Status: baseline (design intent)_
 ## Environments
 
 - **Local:** built on local SSD at `/Users/nishhaamm/projects/scholr` (never the SMB share).
-- **Production:** Vercel (`https://frontend-ashen-nu-40.vercel.app`) + Supabase project `jhzlyipurjooqclnlijk`.
+- **Production:** Vercel (`https://scholr-phi-opal.vercel.app`) + Supabase project `jhzlyipurjooqclnlijk`.
 
 ## Risks & mitigations
 

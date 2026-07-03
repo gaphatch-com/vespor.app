@@ -229,7 +229,7 @@ Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaph
 
 All docs live in `docs/` (this file included) unless noted. **Scope authority is always the PRD** (`Scholr_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
 
-> Note: several docs still say **Beta = Aug 3** and cite the old `frontend-ashen-nu-40` URL. The current truth is **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1). Docs get corrected as they're touched.
+> Note: on Jul 4 the docs were swept to the current truth — **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1). The only remaining mentions of the old `frontend-ashen-nu-40` URL are deliberate "this is the deprecated project, delete it" references (here in §3 and in `REMAINING_SETUP.md`).
 
 ### A. Orientation & index
 

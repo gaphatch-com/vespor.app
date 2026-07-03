@@ -8,7 +8,7 @@ _Phase 3 · Before launching · Owner: Eng · Status: living_
 |-----|------|---------|
 | Local | Local SSD `/Users/nishhaamm/projects/scholr` | Dev (never the SMB share — it corrupts node_modules). |
 | Preview | Vercel preview deploys | Per-PR verification. |
-| Production | Vercel (`frontend-ashen-nu-40.vercel.app`) + Supabase `jhzlyipurjooqclnlijk` | Live. |
+| Production | Vercel (`scholr-phi-opal.vercel.app`) + Supabase `jhzlyipurjooqclnlijk` | Live. |
 
 ## Branch & release strategy
 
