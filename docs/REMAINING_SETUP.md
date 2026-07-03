@@ -60,6 +60,8 @@ Canonical list lives in `.env.example`. Groups:
 - **Monitoring:** `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`,
   `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`
 - **Cron:** `CRON_SECRET`
+- **Admin:** `ADMIN_SECRET` (founder dashboard at `/admin`; long random string)
+- **Waitlist:** `NEXT_PUBLIC_WAITLIST_MODE` (`true` pre-launch; flip to `false` at launch to restore sign-up CTAs)
 
 ### 3. Redeploy & verify
 - [ ] Deployments tab → latest → **⋯ → Redeploy** (uncheck build cache)
