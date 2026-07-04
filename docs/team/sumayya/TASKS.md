@@ -1,44 +1,38 @@
 # Sumayya — My Tasks
 
-**My personal task list** (Operations & Quality). Full context: [`README.md`](./README.md) (my playbook) + my toolkit: [`TOOLKIT.md`](./TOOLKIT.md).
+**My personal task list** (Operations & Quality). Full context: [`README.md`](./README.md) + toolkit: [`TOOLKIT.md`](./TOOLKIT.md).
+The team's live trackers are now **in the repo**: [`../../project-space/`](../../project-space/README.md) — `BUGS.md`, `TASKS.md`, `FEEDBACK.md`, `CHANGELOG.md`. Keep the repo ones current (mirror to your Sheets if you prefer).
 
 **Status:** ⬜ To do · 🔄 Doing · ✅ Done
+_Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 
 ---
 
-## 🛠️ Week 1 — Set up
-- [ ] Make my "Scholr Ops" Google Drive folder
-- [ ] Create my sheets: Bug Log, Progress Tracker, Feedback Log, Community Content (use the templates in my toolkit)
-- [ ] Get access to the team board + the support inbox
-- [ ] Bookmark the Scholr app on desktop + phone
-- [ ] Do a first test pass of sign-up + onboarding; log anything odd
-
-## 🔁 Every day
-- [ ] Post the standup summary (template in [`STANDUP_AND_REPORTS.md`](./STANDUP_AND_REPORTS.md))
-- [ ] Update the board + Progress Tracker
-- [ ] Test any newly-finished feature → log bugs with screenshots
-- [ ] Check & reply to the support inbox
-- [ ] Flag any blockers to Nisham
-
-## 🧪 Quality (ongoing)
-- [ ] Re-test fixed bugs and close them
-- [ ] Full test pass before MVP (Jul 6) and before Beta (Aug 1) — use [`TEST_CHECKLIST.md`](./TEST_CHECKLIST.md)
+## 🔴 Now — before MVP (Jul 6)
+- [ ] **Full authenticated E2E test pass** on prod ([`TEST_CHECKLIST.md`](./TEST_CHECKLIST.md)) — sign-up → onboarding → subjects → notes → files → tasks → attendance → **AI tools** (now live on Groq) → community → settings
+- [ ] Log every issue in [`../../project-space/BUGS.md`](../../project-space/BUGS.md) with the next `BUG-###`, severity, screenshot
+- [ ] Re-test the recently-fixed bugs (BUG-002 community filter, BUG-004/005 AI) and confirm closed
+- [ ] Manage the **waitlist**; draft the launch email ([`EMAIL_TEMPLATES.md`](./EMAIL_TEMPLATES.md))
 
 ## 📚 Community content (big launch task)
-- [ ] Gather notes + past papers for 1–2 launch colleges
-- [ ] Quality-check + organize in the Drive folder ([`COMMUNITY_CONTENT_TRACKER.md`](./COMMUNITY_CONTENT_TRACKER.md))
-- [ ] Reach 100+ verified files
-- [ ] Upload + tag them when the feature is ready
+- [ ] Gather notes + past papers for 1–2 launch colleges ([`COMMUNITY_CONTENT_TRACKER.md`](./COMMUNITY_CONTENT_TRACKER.md))
+- [ ] Quality-check + organize; target 100+ verified files
+- [ ] Upload + tag with the right **stream** (Engineering / Medical) — community stream filter is live
 
-## 📧 Comms & support (ongoing)
-- [ ] Answer early users (templates in [`EMAIL_TEMPLATES.md`](./EMAIL_TEMPLATES.md))
-- [ ] Log feedback into the Feedback sheet; group by theme
-- [ ] Manage the waitlist; send the launch email when we go live
+## 🔁 Ongoing
+- [ ] Daily standup summary ([`STANDUP_AND_REPORTS.md`](./STANDUP_AND_REPORTS.md)); update the trackers
+- [ ] Test each newly-finished feature → log bugs
+- [ ] Support inbox replies ([`EMAIL_TEMPLATES.md`](./EMAIL_TEMPLATES.md)); log feedback in [`../../project-space/FEEDBACK.md`](../../project-space/FEEDBACK.md), group by theme
+- [ ] Friday weekly report
 
-## 📊 Weekly
-- [ ] Friday: post the Weekly Report to the team
-- [ ] Demo account content (with Ayham) before launch
+## 🔵 Before Beta (Aug 1)
+- [ ] Full regression pass (both modes: Engineering + Medical)
+- [ ] Demo account content (with Ayham) · help verify community files
+- [ ] Watch for feedback themes → flag to Nisham
 
 ---
 
-> My daily rhythm is in [`DAILY_SCHEDULE.md`](./DAILY_SCHEDULE.md).
+## ✅ Done
+- [x] First test passes of sign-up + onboarding + core flows (fed the bug list — BUG-001…013)
+
+> Daily rhythm: [`DAILY_SCHEDULE.md`](./DAILY_SCHEDULE.md). Your Bug Log / Feedback / Progress templates in this folder are the *format*; the **repo `project-space/`** files are the shared record now.

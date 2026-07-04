@@ -1,40 +1,33 @@
 # Ayham — My Tasks
 
-**My personal task list** (backend & database). Mirrors the board; tick as you go. Full context: [`README.md`](./README.md).
+**My personal task list** (backend & database). Full context: [`README.md`](./README.md). Live board: [`../../project-space/`](../../project-space/README.md) · your areas: [`areas/backend.md`](../../project-space/areas/backend.md) · [`areas/database.md`](../../project-space/areas/database.md).
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 In review · ✅ Done · ⛔ Blocked
-**Rule:** every query is scoped to the current user — never leak another user's data.
+**Rule:** every query scoped to the current user — never leak another user's data.
+_Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 
 ---
 
-## 🔴 M0 — Database
-- [ ] Review `prisma/schema.prisma` with Sarosh; confirm relations; `npm run db:generate`
+## ✅ Done (shipped)
+- [x] Schema reviewed; 44 tables live + RLS on all + pgvector
+- [x] Onboarding + universities APIs (`/api/onboarding/complete`, `/api/universities`)
+- [x] Subjects API (CRUD, user-scoped) + dashboard data endpoints
+- [x] Notes / Tasks / Files APIs
+- [x] ⭐ Attendance API + `src/lib/bunk-calculator.ts` (canBunk / mustAttend / projected %) + summary + settings
+- [x] Demo seed data (`db:seed:demo`, with Sumayya)
+- [x] **Streams schema** — `StudentStream` enum + `StudentProfile.stream` + `CommunityFile.stream` + index (#34), pushed
+- [x] `PATCH /api/user/me` (stream backfill) · `getCurrentStream` · community stream stamping (#36)
+- [x] Community-library APIs
 
-## 🟡 M1 — Onboarding APIs
-- [ ] Verify `POST /api/onboarding/complete` (writes `student_profiles`)
-- [ ] Verify `GET /api/universities`
+## 🔴 Now — before MVP (Jul 6)
+- [ ] Backend is feature-complete — **support the E2E pass**; fix any data bug that surfaces
+- [ ] Sanity-check all routes still scope to `userId` (no IDOR) after recent changes
 
-## 🟢 M2 — Subjects + dashboard data
-- [ ] Subjects API — `GET/POST /api/subjects`, `PUT/DELETE /api/subjects/[id]` (user-scoped)
-- [ ] Dashboard data endpoints — streak, mastery %, weekly activity
-- [ ] Agree API shapes with Affan (types in `src/types`)
-
-## 🟢 M3 — Notes + tasks + files
-- [ ] Notes API — CRUD + full-text search (store TipTap JSON)
-- [ ] Tasks API — CRUD (due_at, priority, subject_id, completed)
-- [ ] File metadata API — save to `storage_files`
-
-## ⭐ M4 — Attendance + bunk calculator
-- [ ] Attendance API — mark/list/edit/delete; no duplicate per subject+date
-- [ ] `src/lib/bunk-calculator.ts` — canBunk / mustAttend / projectedPercentage (verify by hand)
-- [ ] Attendance summary API — `GET /api/attendance/summary?subjectId=`
-- [ ] Save `attendance_settings` (threshold %)
-
-## 🚀 M7 / Beta
-- [ ] Demo account seed data (with Sumayya) — 5 subjects + notes + attendance + flashcards
-- [ ] Subscriptions table updates from webhooks (with Nisham) — Beta
-- [ ] Community-library APIs — Beta
+## 🔵 Before Beta (Aug 1)
+- [ ] **Subscriptions webhook wiring** — update `subscriptions` from Stripe/Razorpay webhooks (with Nisham) when keys arrive
+- [ ] Confirm WhatsApp `WhatsappAccount.verifyCode` / `codeExpiresAt` fields exist at connect time (should be in the Jul 3 push)
+- [ ] Community verify UI/flow (mark files verified)
 
 ---
 
-> Every route: Clerk `auth()` → validate input → Prisma query **filtered by userId** → JSON. Share response shapes with Affan first.
+> Every route: Clerk `auth()` → validate input → Prisma query **filtered by userId** → JSON. `db:push` only on schema change, then `npm run sync:schema`. Log DB bugs in [`../../project-space/BUGS.md`](../../project-space/BUGS.md).

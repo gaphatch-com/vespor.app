@@ -1,42 +1,35 @@
 # Affan — My Tasks
 
-**My personal task list** (frontend & backend UI). Mirrors the board; tick as you go. Full context: [`README.md`](./README.md).
+**My personal task list** (frontend & backend UI). Full context: [`README.md`](./README.md). Live board: [`../../project-space/`](../../project-space/README.md) · your area: [`areas/frontend.md`](../../project-space/areas/frontend.md).
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 In review · ✅ Done · ⛔ Blocked
-**Tip:** build each screen against **mock data** first, then wire the real API. Don't wait on backend.
+_Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 
 ---
 
-## 🟡 M1 — Onboarding + shell
-- [ ] Finish onboarding wizard (mode→university→branch→year) → `/api/onboarding/complete`
-- [ ] Polish sidebar / topbar / app layout (responsive)
+## ✅ Done (shipped)
+- [x] Onboarding wizard — now **5 steps** (mode → **stream** → college → branch → year)
+- [x] App shell — sidebar / topbar / responsive layout
+- [x] Subjects UI — list, progress cards, create/edit dialog, color picker; **detail page** (Notes/Files/Attendance/Tasks tabs)
+- [x] Dashboard UI — streak, mastery, Recharts activity chart, task widget
+- [x] Notes editor (TipTap) · File upload UI + storage meter · Task tracker (board + calendar)
+- [x] ⭐ Attendance UI + `AttendanceRing` + `BunkCalculator` (safe-to-bunk projection)
+- [x] ⭐ AI study-tools hub + flashcards + quiz + explainer + mindmap UIs + free-usage banner
+- [x] Pricing + landing + settings + waitlist pages
+- [x] Mobile pass (responsive)
+- [x] **Streams UI:** `stream-picker` (shared), settings Stream card, community stream filter + badge
+- [x] Admin panel UI (Clerk-gated)
 
-## 🟢 M2 — Dashboard + subjects
-- [ ] Agree subjects + dashboard API shapes with Ayham (write types in `src/types`)
-- [ ] Subject library UI — list, progress cards, create/edit dialog, color picker, filter/sort
-- [ ] Subject detail page — tabs: Notes / Files / Attendance / Tasks
-- [ ] Dashboard UI — streak, mastery cards, Recharts activity chart, task widget
+## 🔴 Now — before MVP (Jul 6)
+- [ ] **Re-verify all screens** after the production Clerk key swap (sign-in/out, protected routes)
+- [ ] Help with the full authenticated **E2E pass** on prod
+- [ ] Audit loading / empty / error states across pages; confirm no hardcoded colors (design tokens only)
 
-## 🟢 M3 — Notes + files + tasks
-- [ ] Notes editor (TipTap) — rich text, auto-save, pin, tags, search
-- [ ] File upload UI — drag-drop, file list, storage meter
-- [ ] Task tracker UI — create/edit, due, priority, overdue highlights
-
-## ⭐ M4 — Attendance + bunk calculator
-- [ ] Attendance UI — mark present/absent/late, history list
-- [ ] `AttendanceRing` component — SVG ring, color by threshold
-- [ ] `BunkCalculator` UI — "can bunk X" / "attend X more", threshold slider, "what if" simulator
-
-## ⭐ M5 — AI study tools UI
-- [ ] Study-tools hub page (bento grid) + free-usage banner
-- [ ] Flashcards — generator form → preview → flip study UI
-- [ ] Quiz — setup → question flow → results (score ring) → review mode
-
-## 💳 M6 / 🚀 M7
-- [ ] Pricing page (with Nisham)
-- [ ] Landing page (with Nisham)
-- [ ] Mobile pass — every screen at 375px, bottom nav
+## 🔵 Before Beta (Aug 1)
+- [ ] Medical-mode UI polish (copy, branch chips, examples) — streams infra already shipped
+- [ ] Community polish (verify badge/flow) with Ayham
+- [ ] Perf: help hit Lighthouse ≥ 85; cross-browser pass (Chrome/Safari/Firefox, mobile)
 
 ---
 
-> Every screen needs: loading + empty + error states, mobile-friendly, design tokens (no hardcoded colors).
+> Every screen: loading + empty + error states, mobile-friendly (375px), design tokens (no hardcoded hex). Log any bug you find in [`../../project-space/BUGS.md`](../../project-space/BUGS.md).
