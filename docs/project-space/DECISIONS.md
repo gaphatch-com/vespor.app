@@ -1,0 +1,26 @@
+# Decision Log
+
+Key product & technical decisions and **why** — so the reasoning isn't lost. Lightweight ADR (Architecture Decision Record) style. Newest first.
+
+_Format: `DEC-###` · date · decision · why · status (✅ Active · ♻️ Superseded · ⏸ Revisit)._
+_Last updated: 2026-07-04._
+
+---
+
+| ID | Date | Decision | Why | Status |
+|---|---|---|---|---|
+| DEC-010 | 2026-07-04 | **AI provider = Groq** (`llama-3.3-70b-versatile`) | NVIDIA free tier authenticated but hung on completions; Groq is OpenAI-compatible (drop-in), fast, free tier. Client stays provider-swappable. | ✅ Active (supersedes DEC-004) |
+| DEC-009 | 2026-07-04 | **AI client has a 45s upstream timeout + error logging** | A hanging provider ran to Vercel's ~300s limit (5-min spinner). Fail fast + graceful 502; log upstream status so outages are diagnosable. | ✅ Active |
+| DEC-008 | 2026-07-04 | **/admin gated by Clerk email allowlist** (`ADMIN_EMAILS`), not a shared password | A short shared password with no rate limit is weak for a founder dashboard; Clerk is already the auth system. No secret to leak. | ✅ Active (supersedes DEC-007) |
+| DEC-007 | 2026-07-03 | Admin behind a single `ADMIN_SECRET` password (interim) | Ship the founder dashboard before Clerk keys were fully trusted for admin. | ♻️ Superseded by DEC-008 |
+| DEC-006 | 2026-07-03 | **Streams = "minimal persona"** (stream at onboarding + branch chips + community filter + AI prompt tone), not separate apps | Deliver Engineering+Medical differentiation cheaply for Beta without forking the product. | ✅ Active |
+| DEC-005 | 2026-07-03 | **Modes: Engineering (MVP) + Medical (Beta); Commerce deferred**; India-only launch | Focus + founder-market fit; medical carries the bunk calculator (NMC 75% rule). Commerce reserved in the enum, UI disabled. | ✅ Active |
+| DEC-004 | ~Sprint 3 | AI on **NVIDIA NIM** free tier (Llama 3.3 70B) | Free, OpenAI-compatible, avoids per-call cost against the ₹99 price. | ♻️ Superseded by DEC-010 |
+| DEC-003 | pre-launch | **Waitlist gate** pre-launch (`NEXT_PUBLIC_WAITLIST_MODE`) | Capture demand + seed campuses before opening sign-up; one flag flips to open. | ✅ Active |
+| DEC-002 | Sprint 1 | **Clerk v6 pinned** (not v7) | v7 needs Next 15; the app is on Next 14. Revisit during a Next 15 migration. | ⏸ Revisit (post-Beta) |
+| DEC-001 | Sprint 1 | **Stack:** Next.js 14 · Supabase+Prisma · Tailwind 3.4 + shadcn v2 · Vercel · monorepo (npm workspaces) | Fast, typed, one codebase → web + (Capacitor) mobile; managed DB/auth to move fast with a small team. | ✅ Active |
+
+---
+
+## How to add
+Next `DEC-###`, today's date, the decision in one line, the "why," and a status. When a later decision replaces one, mark the old `♻️ Superseded by DEC-###`.

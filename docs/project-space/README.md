@@ -18,12 +18,18 @@ _Started: 2026-07-04 · Keep this updated as work happens._
 | File | What it holds | Update when… |
 |---|---|---|
 | [`master-overview.md`](./master-overview.md) | The whole project in one page — status, stack, services/keys, roadmap, doc catalog | Anything big changes |
+| [`ROADMAP.md`](./ROADMAP.md) | Timeline — phases, milestones, what ships when | Plans/dates shift |
 | [`FEATURES.md`](./FEATURES.md) | Every feature: requested → planned → built → shipped, with dates + PRs | A feature is requested, started, or ships |
 | [`TASKS.md`](./TASKS.md) | Task board (Done / Doing / To-do / Blocked) by milestone | A task starts, moves, or finishes |
 | [`BUGS.md`](./BUGS.md) | Bug log (Open / Fixed) with ID, severity, area, fix ref | A bug appears **or** gets fixed |
 | [`CHANGELOG.md`](./CHANGELOG.md) | What shipped, chronological, by date + PR | Anything merges to `main` |
 | [`WORKLOG.md`](./WORKLOG.md) | Dated journal of work sessions (the update / work log) | End of a work session |
+| [`DECISIONS.md`](./DECISIONS.md) | Decision log (ADR) — key choices + the **why** | A notable product/tech decision is made |
+| [`RISKS.md`](./RISKS.md) | Risk register — likelihood, impact, mitigation | A risk appears or its status changes |
+| [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) | Go/no-go gates for MVP + Beta | Approaching a milestone |
+| [`WIREFRAMES.md`](./WIREFRAMES.md) | Text/ASCII layouts + screen inventory of the app | A screen's layout changes |
 | [`FEEDBACK.md`](./FEEDBACK.md) | User/tester feedback: source, type, theme, action | Any feedback comes in |
+| [`GLOSSARY.md`](./GLOSSARY.md) | Shared vocabulary (stream, mode, bunk calc, guarded…) | A new term needs defining |
 | [`areas/frontend.md`](./areas/frontend.md) | Frontend: built / changed / to-do | Frontend work happens |
 | [`areas/backend.md`](./areas/backend.md) | Backend (API routes, libs) | Backend work happens |
 | [`areas/database.md`](./areas/database.md) | Database (schema, Prisma, RLS) | Schema/DB work happens |

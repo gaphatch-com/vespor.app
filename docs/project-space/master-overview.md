@@ -236,7 +236,7 @@ All docs live in `docs/` unless noted (this file now lives in `docs/project-spac
 | Doc | Summary |
 |---|---|
 | `README.md` | The docs index — a "read by role" table (investor / team / scope) linking every other doc. Start point for the folder. |
-| `project-space/` | **The living tracking hub** (founder cockpit) — this `master-overview.md` plus `FEATURES.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `WORKLOG.md`, `FEEDBACK.md`, and `areas/{frontend,backend,database,ai,mobile}.md`. Index at `project-space/README.md`. |
+| `project-space/` | **The living tracking hub** (founder cockpit) — this `master-overview.md` plus `ROADMAP.md`, `FEATURES.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `WORKLOG.md`, `DECISIONS.md`, `RISKS.md`, `LAUNCH_CHECKLIST.md`, `WIREFRAMES.md`, `FEEDBACK.md`, `GLOSSARY.md`, and `areas/{frontend,backend,database,ai,mobile}.md`. Index at `project-space/README.md`. |
 | `project-space/master-overview.md` | **This file** — single-source map of status, stack, services/keys, roadmap, team, and this catalog. |
 | `scholrorg.md` | Standalone project overview — what Scholr is, how it works, how it's built, in one self-contained reference (good for outsiders). |
 | `TEAM_KICKOFF.md` | ~10-min orientation for a new teammate: the problem, the product, how we work, and your part. Read sections 1–4 + 6 if nothing else. |
