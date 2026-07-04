@@ -40,7 +40,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] **Dashboard** (stats, streak, mastery, weekly chart, task widget)
 - [x] **Subjects** (CRUD + free-tier 5-subject gate) · **Notes** (TipTap) · **Files** (Supabase Storage) · **Tasks**
 - [x] **Attendance + bunk calculator** ⭐
-- [x] **AI suite** (flashcards, quiz, explainer, mindmap, chat copilot) — via **NVIDIA NIM** (Llama 3.3 70B); rate-limited per tier
+- [x] **AI suite** (flashcards, quiz, explainer, mindmap, chat copilot) — via **Groq** (Llama 3.3 70B); rate-limited per tier
 - [x] **Stripe billing** (checkout, portal, signature-verified webhook, `plan-gate`) — guarded until keys
 - [x] **Landing page**, pricing + contact pages, settings
 - [x] **Mobile** — PWA + Capacitor `mobile/` workspace with generated **iOS + Android** projects
@@ -74,7 +74,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] **Supabase** ✅ connected (project `jhzlyipurjooqclnlijk` · ap-northeast-1): 44 tables + pgvector + **RLS on all 44** + storage + **20 universities** seeded
 - [x] **Vercel** ✅ deployed & live → **https://scholr-phi-opal.vercel.app** (Supabase env wired)
 - [ ] **Clerk** pub/secret keys → sign-in + data access (**the last remaining blocker**); then `CLERK_WEBHOOK_SECRET` after webhook setup
-- [ ] **NVIDIA NIM** `NVIDIA_API_KEY` → AI tools. _Note: the AI code runs on NVIDIA NIM (Llama 3.3 70B, free tier), not Anthropic._
+- [ ] **Groq** `GROQ_API_KEY` → AI tools. _Note: the AI code runs on Groq (Llama 3.3 70B, free tier), not Anthropic._
 - [ ] **Stripe** secret key + price IDs + register webhook → billing go-live (code built, guarded)
 - [ ] **Razorpay / WhatsApp / Resend / Sentry / PostHog** → Beta features (see §4)
 
@@ -96,7 +96,7 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 | **M2 — Dashboard + subjects** | Home dashboard on real data; subject library CRUD + detail page | M1 | ✅ built & deployed, including the subject **detail `[id]` page** (notes/tasks/files/attendance) |
 | **M3 — Notes + files + tasks** | TipTap notes; Supabase Storage upload; task tracker | M2 | ✅ built |
 | **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + projection | M2 | ✅ built |
-| **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built (runs on **NVIDIA NIM**, needs `NVIDIA_API_KEY`) |
+| **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built (runs on **Groq**, needs `GROQ_API_KEY`) |
 | **M6 — Billing** | Stripe subscription, webhook → `subscriptions`, free→Pro, AI gating, portal | M0, Stripe keys | ✅ code built & guarded; **pending live keys + webhook registration** |
 | **M7 — Landing + QA** | Landing page; mobile pass; seed demo account; E2E test; deploy | all above | 🟡 landing ✅ + deployed ✅; demo seed ✅ (`db:seed:demo`); E2E QA ⬜ (blocked on Clerk), Adversarial Reviews ⬜ |
 | **🚀 MVP release** | Live URL · demo video · one-pager | M7 | 🟡 app live; demo video + one-pager pending |
@@ -129,7 +129,7 @@ All Beta features are now **built & merged** (guarded). What remains is connecti
 
 1. **Hand over Clerk keys** (pub + secret) — the single blocker for verifying sign-in and all real user data end-to-end.
 2. **Run the DB migration** — the WhatsApp bot added `verifyCode` / `codeExpiresAt` to `WhatsappAccount`; run `npm run db:migrate` before that feature works live.
-3. **Set the remaining keys:** `NVIDIA_API_KEY` (AI); Stripe secret + price IDs + register webhook; Razorpay + WhatsApp approvals + keys + webhooks; Resend key + domain; Sentry/PostHog DSNs; `CRON_SECRET` + `vercel.json` cron.
+3. **Set the remaining keys:** `GROQ_API_KEY` (AI); Stripe secret + price IDs + register webhook; Razorpay + WhatsApp approvals + keys + webhooks; Resend key + domain; Sentry/PostHog DSNs; `CRON_SECRET` + `vercel.json` cron.
 4. **Run the deferred Adversarial Reviews** (`/code-review` #1–#3) once Clerk keys enable E2E, before the beta deploy. (Session security review is done — clean.)
 5. **Seed the demo** (`npm run db:seed:demo`), run full E2E QA, record the demo video + one-pager.
 

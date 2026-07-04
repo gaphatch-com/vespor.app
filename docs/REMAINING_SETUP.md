@@ -32,8 +32,8 @@ The `scholr` project (`prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) is now the
 ### 2. Environment variables — partially done
 Copied to **Preview + Production** on 2026-07-03: Core group, Clerk group
 (except `CLERK_WEBHOOK_SECRET` — register the webhook in Clerk first),
-`NVIDIA_API_KEY`, `ADMIN_SECRET` (freshly generated), and
-`NEXT_PUBLIC_WAITLIST_MODE=true`.
+`GROQ_API_KEY` (AI; NVIDIA retired), `ADMIN_EMAILS` (Clerk admin allowlist;
+replaced `ADMIN_SECRET`), and `NEXT_PUBLIC_WAITLIST_MODE=true`.
 
 Still missing (add when those services are connected): Stripe, Razorpay,
 WhatsApp, Resend, Monitoring, `CRON_SECRET`, `CLERK_WEBHOOK_SECRET`.

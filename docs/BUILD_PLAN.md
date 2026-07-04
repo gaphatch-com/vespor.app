@@ -12,7 +12,7 @@ _Last updated: Jul 2, 2026 — most of the MVP feature set is built & deployed; 
 
 | Fact | Detail |
 |------|--------|
-| Repo state | **MVP core built & deployed.** Next.js 14 app on Vercel (`scholr-phi-opal.vercel.app`), CI green. Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built: onboarding, app shell (sidebar/topbar), dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **NVIDIA NIM**), settings, pricing + contact, landing page, **Stripe billing** (checkout/portal/webhook/plan-gate), and a **Capacitor `mobile/` workspace with generated iOS + Android projects**. |
+| Repo state | **MVP core built & deployed.** Next.js 14 app on Vercel (`scholr-phi-opal.vercel.app`), CI green. Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built: onboarding, app shell (sidebar/topbar), dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **Groq**), settings, pricing + contact, landing page, **Stripe billing** (checkout/portal/webhook/plan-gate), and a **Capacitor `mobile/` workspace with generated iOS + Android projects**. |
 | Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). The SMB share `/Volumes/os-projects/...` is an abandoned backup — npm/Next corrupt over it. |
 | Progress | S1 ✅ · S2 ✅ (incl. subject-detail `[id]` page) · S3 ✅ · S4 ✅ (community, Stripe + Razorpay, WhatsApp bot, profile/settings — all built & guarded) · S5: 🟡 landing ✅ · monitoring ✅ · emails ✅ · demo seed ✅ · mobile (Capacitor iOS+Android) ✅ · ⬜ perf/Lighthouse pass · ⬜ final E2E QA. **All features built & guarded — blocked on keys + E2E.** |
 | Actual today | Jul 2, 2026 — ~4 days to the Jul 6 MVP target. |
@@ -188,7 +188,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 ### Sprint 3 — Attendance + AI Study Tools (D15–21)
 - [x] **D15** Attendance: page, CRUD API (`/api/attendance` + `[id]` + `settings`), mark present/absent/late, history
 - [x] **D16 ⭐** Bunk calculator: `bunk-calculator.ts` math, ring UI, threshold/"what if", summary — **math should still be re-verified by hand in Review #3**
-- [x] **D17 ⭐** AI flashcards: `/api/ai/flashcards/generate`, rate limiting (`ai_usage_logs`), generator + deck mgmt + flip UI. _Note: AI provider is **NVIDIA NIM** (Llama 3.3 70B), not Claude._
+- [x] **D17 ⭐** AI flashcards: `/api/ai/flashcards/generate`, rate limiting (`ai_usage_logs`), generator + deck mgmt + flip UI. _Note: AI provider is **Groq** (Llama 3.3 70B), not Claude._
 - [x] **D18** AI quiz: `/api/ai/quiz/generate` + submit, results/review flow, quiz history
 - [x] **D19** AI explainer: `/api/ai/explain`, modes, study-tools hub. _(Also built beyond plan: `/api/ai/mindmap` + `/api/ai/chat` copilot.)_
 - [~] **D20–21** Buffer: rate-limit lib (`ai-rate-limit.ts`) ✅, streaming/loading states ✅; centralized validation not formally audited

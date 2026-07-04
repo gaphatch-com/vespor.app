@@ -32,4 +32,4 @@ files.
 ## Notes
 
 - Community demo files are metadata-only (fake `bucketPath`) — listing works; downloads need real uploads.
-- AI features need `NVIDIA_API_KEY`; billing/WhatsApp/email need their respective keys (all guarded until set).
+- AI features need `GROQ_API_KEY`; billing/WhatsApp/email need their respective keys (all guarded until set).

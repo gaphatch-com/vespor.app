@@ -20,7 +20,7 @@ _Phase 3 · Before launching · Owner: Founder/Eng lead · Status: gate_
 ## 3. Services connected (keys live)
 - [x] Supabase (`jhzlyipurjooqclnlijk`) — 44 tables, RLS, storage, pgvector.
 - [ ] Clerk API keys (sign-in + user data) — **currently the blocking M0 step**.
-- [x] Anthropic Claude / NVIDIA NIM.
+- [x] Groq (AI provider — Llama 3.3 70B).
 - [ ] Stripe (global cards).
 - [ ] Razorpay (India/UPI) — approval can be slow; confirm live.
 - [ ] WhatsApp Cloud API — approval slow; confirm number + templates approved.
