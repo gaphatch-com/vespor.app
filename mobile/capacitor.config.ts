@@ -20,6 +20,18 @@ const config: CapacitorConfig = {
       process.env.SCHOLR_MOBILE_URL ||
       "https://scholr-in.vercel.app",
     cleartext: false,
+    // Keep cross-domain redirects INSIDE the WebView instead of kicking to
+    // Safari. Clerk's auth handshake redirects to its own domain (dev:
+    // *.clerk.accounts.dev; prod: clerk.<domain>), and its CAPTCHA uses
+    // Cloudflare Turnstile — without these the app WebView goes blank.
+    allowNavigation: [
+      "*.clerk.accounts.dev",
+      "*.clerk.com",
+      "clerk.scholr.ed.co",
+      "*.vercel.app",
+      "challenges.cloudflare.com",
+      "accounts.google.com",
+    ],
   },
   ios: {
     contentInset: "always",
