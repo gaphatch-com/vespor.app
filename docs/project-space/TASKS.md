@@ -33,19 +33,20 @@ _Last updated: 2026-07-04._
 ## 🔴 To do — before MVP (2026-07-06)
 
 - ⛔ **AI: [DONE] Groq live** — was the blocker; now working. _(Monitor free-tier reliability.)_
-- ⬜ **Production Clerk instance** — currently on dev `pk_test` keys; create prod app + swap keys
-- ⬜ **Register `CLERK_WEBHOOK_SECRET`** (set up webhook, add secret to Vercel)
-- ⬜ **Full authenticated E2E re-run** on production (clean pass with AI now working)
+- ✅ **Full authenticated E2E re-run** — 10/10 on prod (Jul 6), AI live
+- ✅ Live on **scholr-in.vercel.app** (dev Clerk — fine for MVP)
 - ⬜ **Demo video + one-pager**
 - ⬜ **Decide waitlist vs open sign-up** for launch day (`NEXT_PUBLIC_WAITLIST_MODE`)
+- ↪ Production Clerk + `CLERK_WEBHOOK_SECRET` → **moved to Beta** (needs custom domain)
 
 ## 🟡 To do — before Beta (2026-08-01)
 
+- ⬜ **Production Clerk instance + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
 - ⬜ **Razorpay** — start account/KYC application (slow approval) → keys + webhook
 - ⬜ **WhatsApp Cloud API** — start Meta Business verification (slow) → keys; confirm DB `verifyCode` fields
 - ⬜ **Resend** — key + verified domain + `CRON_SECRET` + `vercel.json` cron
 - ⬜ **Sentry + PostHog** — DSNs/keys
-- ⬜ Lighthouse ≥ 85 perf pass · cross-browser QA · custom domain
+- ⬜ Lighthouse ≥ 85 perf pass · cross-browser QA
 - ⬜ Medical-mode content polish · pick beachhead college/city (founder decision)
 
 ## 🟢 Backlog — post-Beta (Phase 2+)

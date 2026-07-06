@@ -7,6 +7,13 @@ _Last updated: 2026-07-04._
 
 ---
 
+## 2026-07-06 (MVP day)
+
+- `infra`: primary URL → **scholr-in.vercel.app** (`scholr.vercel.app`/`scholr-app` were taken); `NEXT_PUBLIC_APP_URL` updated + redeployed
+- `infra`: added `scholr.ed.co` to Vercel for the future production domain (DNS + prod Clerk deferred to Beta)
+- ✅ **Full E2E on prod — 10/10** (auth, onboarding, subjects/notes/tasks, attendance, AI/Groq 5.4s, community, settings)
+- `decision`: MVP ships on the **dev Clerk instance**; production Clerk moved to Beta
+
 ## 2026-07-04
 
 - `feat(ai)`: switch AI provider **NVIDIA → Groq** (`llama-3.3-70b-versatile`, OpenAI-compatible drop-in) — **#43**

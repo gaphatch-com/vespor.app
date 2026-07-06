@@ -9,6 +9,8 @@ _Last updated: 2026-07-04._
 
 | ID | Date | Decision | Why | Status |
 |---|---|---|---|---|
+| DEC-012 | 2026-07-06 | **MVP URL = `scholr-in.vercel.app`** (dev Clerk) | `scholr.vercel.app` was taken; `scholr-in` fits India-first. Clean shareable URL without waiting on custom-domain DNS. | ✅ Active |
+| DEC-011 | 2026-07-06 | **MVP ships on the dev Clerk instance; production Clerk → Beta** | Production Clerk requires a domain with controllable DNS (`.vercel.app` can't). Dev instance works (verified 10/10 E2E); ~100-user cap is fine for a soft/investor MVP. Custom domain `scholr.ed.co` + prod Clerk land at Beta. | ✅ Active |
 | DEC-010 | 2026-07-04 | **AI provider = Groq** (`llama-3.3-70b-versatile`) | NVIDIA free tier authenticated but hung on completions; Groq is OpenAI-compatible (drop-in), fast, free tier. Client stays provider-swappable. | ✅ Active (supersedes DEC-004) |
 | DEC-009 | 2026-07-04 | **AI client has a 45s upstream timeout + error logging** | A hanging provider ran to Vercel's ~300s limit (5-min spinner). Fail fast + graceful 502; log upstream status so outages are diagnosable. | ✅ Active |
 | DEC-008 | 2026-07-04 | **/admin gated by Clerk email allowlist** (`ADMIN_EMAILS`), not a shared password | A short shared password with no rate limit is weak for a founder dashboard; Clerk is already the auth system. No secret to leak. | ✅ Active (supersedes DEC-007) |

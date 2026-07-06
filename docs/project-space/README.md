@@ -60,4 +60,4 @@ _Started: 2026-07-04 · Keep this updated as work happens._
 ---
 
 **Milestones:** MVP → **2026-07-06** · Beta V1 → **2026-08-01**.
-**Live:** https://scholr-phi-opal.vercel.app
+**Live:** https://scholr-in.vercel.app (primary; `scholr-phi-opal.vercel.app` also serves)

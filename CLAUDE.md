@@ -58,7 +58,7 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
-**Live:** https://scholr-phi-opal.vercel.app (Vercel `scholr` project — Git auto-deploys from `main`. The old redundant `frontend` project was deleted Jul 4; it's the sole deployment now.).
+**Live:** https://scholr-in.vercel.app (primary MVP URL; `scholr-phi-opal.vercel.app` also serves. Vercel `scholr` project — Git auto-deploys from `main`). Auth is the **dev Clerk instance** for the MVP; production Clerk + custom domain `scholr.ed.co` are deferred to Beta. AI runs on **Groq**. Full state: `docs/project-space/`.
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
 - ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.

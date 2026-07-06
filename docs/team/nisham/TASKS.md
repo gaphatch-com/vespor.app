@@ -23,12 +23,13 @@ _Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 - [x] Set up the `project-space/` tracking hub
 
 ## 🔴 Now — before MVP (Jul 6)
-- [ ] **Production Clerk instance** — create prod app, swap keys on Vercel, register `CLERK_WEBHOOK_SECRET` _(biggest blocker)_
-- [ ] **Full authenticated E2E re-run** on prod (AI now works — get a clean sheet)
+- [x] **Full authenticated E2E re-run** on prod — 10/10, AI live
+- [x] Live on **scholr-in.vercel.app** (dev Clerk — fine for MVP)
 - [ ] **Demo video + one-pager**
 - [ ] **Decide waitlist vs open sign-up** (`NEXT_PUBLIC_WAITLIST_MODE`)
 
 ## 🔵 Before Beta (Aug 1)
+- [ ] **Production Clerk + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, Clerk prod instance, send me `pk_live`/`sk_live`/`whsec` (I do the Vercel wiring)
 - [ ] **Start Razorpay + WhatsApp applications NOW** (slow approvals — the critical path; RISK-01)
 - [ ] Oversee: Resend, Sentry/PostHog, community, custom domain, medical-mode polish
 - [ ] Legal: get Privacy/ToS drafts lawyer-reviewed (`../../legal/`)

@@ -2,14 +2,15 @@
 
 **One file that explains everything: what Scholr is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 4, 2026** (streams shipped; `/admin` on Clerk allowlist; AI on Groq; moved into `docs/project-space/`)._
+_Last updated: **July 6, 2026** (MVP day — live on `scholr-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta)._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---
 
 ## 1. TL;DR — where the app is RIGHT NOW
 
-- **The app is live**: https://scholr-phi-opal.vercel.app (auto-deploys from `main` on GitHub).
+- **The app is live**: **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` still serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
+- **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`scholr.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
 - **Every MVP and Beta feature is built.** Auth (Clerk) and database (Supabase) are **connected and working**; AI runs on **Groq** (swapped from NVIDIA, whose free tier hung — needs `GROQ_API_KEY`). Sign-up is behind a **waitlist** on the landing page until launch.
 - **Today the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
 - **What's actually left before launch**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), run the full end-to-end QA + adversarial security review, record the demo video, flip off waitlist mode.
@@ -38,7 +39,9 @@ An **"academic second brain"** web app for college students, **India-first**:
 
 | Thing              | URL / value                             | Notes                                                                                                         |
 | ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Production app** | https://scholr-phi-opal.vercel.app      | Canonical. Vercel project `scholr`, auto-deploys `main`                                                       |
+| **Production app** | **https://scholr-in.vercel.app**        | Primary MVP URL (`NEXT_PUBLIC_APP_URL`). Vercel project `scholr`, auto-deploys `main`                         |
+| ↳ auto alias       | https://scholr-phi-opal.vercel.app      | Vercel's auto-generated URL — same build, still serves                                                        |
+| Future prod domain | `scholr.ed.co`                          | Added to Vercel; needs DNS `A scholr → 76.76.21.21` + production Clerk. **Deferred to Beta.**                 |
 | ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `scholr` is the only project. |
 | GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks on every push/PR                                                  |
 | Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/scholr` (local SSD — **never** the `/Volumes/...` SMB share)      |
@@ -138,7 +141,7 @@ npm run db:seed:demo # demo data
 | Service                | Purpose                             | Status                                                                                                                          | Env vars (names)                                                                                                                     |
 | ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Supabase**           | DB + storage                        | ✅ **connected** (local + Vercel)                                                                                               | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `DIRECT_URL`               |
-| **Clerk**              | Auth                                | ✅ **connected** (dev instance `sincere-lab-40`, pk_test/sk_test, local + Vercel)                                               | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, sign-in/up URL vars; ⬜ `CLERK_WEBHOOK_SECRET` (register webhook, then add) |
+| **Clerk**              | Auth                                | ✅ **connected — dev instance** `sincere-lab-40` (pk_test/sk_test) for the MVP. ⬜ **Production instance deferred to Beta** (needs `scholr.ed.co` domain + DNS + `pk_live`/`sk_live` + `CLERK_WEBHOOK_SECRET`) | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, sign-in/up URL vars |
 | **Vercel**             | Hosting                             | ✅ project `scholr`, framework Next.js, root `frontend`, Git auto-deploy from `main`                                            | —                                                                                                                                    |
 | **Groq**               | AI (Llama 3.3 70B `versatile`)      | ⬜ code swapped to Groq (NVIDIA free tier hung on completions) — needs a `GROQ_API_KEY` from console.groq.com set local + Vercel | `GROQ_API_KEY`                                                                                                                       |
 | **Admin dashboard**    | Founder-only `/admin`               | ✅ working — Clerk email allowlist: sign in with a Clerk account whose verified email is in `ADMIN_EMAILS`. No shared password. | `ADMIN_EMAILS` (comma-separated)                                                                                                     |
@@ -187,14 +190,15 @@ npm run db:seed:demo # demo data
 
 ### Before MVP (July 6) — launch-critical
 
-1. **Full E2E QA pass** on production with a real account (sign-up → onboarding → subjects → notes → attendance → AI) — everything is verified piecemeal; one clean run-through is owed
-2. **Adversarial review** (`/code-review` high|ultra + `/security-review`) — required by the quality gates in `docs/BUILD_PLAN.md`; auth/RLS/IDOR/webhooks focus. A big feature stack just merged — do this next.
-3. ~~Admin auth hardening~~ ✅ **done** — `/admin` now uses a Clerk email allowlist (`ADMIN_EMAILS`), no shared password
-4. Demo video + one-pager · decide waitlist-vs-open sign-up for launch day (`NEXT_PUBLIC_WAITLIST_MODE`)
-5. Production Clerk instance (currently dev/pk_test keys) + register `CLERK_WEBHOOK_SECRET`
+1. ~~Full E2E QA pass~~ ✅ **done** (Jul 6) — 10/10 on prod incl. AI
+2. ~~Adversarial review~~ ✅ **done** — `/security-review` clean + `/code-review high` (1 finding fixed #40)
+3. ~~Admin auth hardening~~ ✅ **done** — Clerk email allowlist (`ADMIN_EMAILS`)
+4. ⬜ Demo video + one-pager · decide waitlist-vs-open sign-up (`NEXT_PUBLIC_WAITLIST_MODE`)
+   → MVP can **ship now** on the dev Clerk instance at `scholr-in.vercel.app`.
 
 ### Before Beta (August 1)
 
+5. **Production Clerk instance** + custom domain (`scholr.ed.co`) — moved here: `.vercel.app` can't hold prod-Clerk DNS. Needs DNS `A scholr → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
 6. **Stripe** keys + webhook → billing live · **Razorpay** approval + keys (start now — slow)
 7. **WhatsApp** Meta approval + keys (start now — slow) → bot live
 8. **Resend** key + domain → emails + `CRON_SECRET` cron
