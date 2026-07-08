@@ -3,7 +3,7 @@
 The specific gates that must be green to ship — distinct from the general [`TASKS.md`](./TASKS.md) board. A red **blocking** gate = no launch. Complements the fuller `../lifecycle/03-before-launch/LAUNCH_READINESS_CHECKLIST.md`.
 
 **Legend:** ✅ Done · ⬜ Open · 🚫 Blocking (must be ✅ to ship)
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 

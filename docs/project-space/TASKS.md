@@ -3,7 +3,7 @@
 What's done, what's in progress, what's left — grouped by milestone. Detailed feature history is in [`FEATURES.md`](./FEATURES.md); this is the actionable board.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 

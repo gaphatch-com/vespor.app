@@ -3,12 +3,15 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 
 ## 2026-07-06 (MVP day)
 
+- `docs(bugs)`: log **BUG-014** — iOS blank (Clerk handshake kicked to Safari), fixed — `0900086`
+- `fix(mobile)`: allow Clerk/OAuth domains in the Capacitor WebView (`server.allowNavigation`) so the iOS app doesn't go blank — fixes **BUG-014** — `1b2c5d8`
+- `chore(mobile)`: point Capacitor `server.url` at **scholr-in.vercel.app**; iOS build re-verified in the Simulator — `66b41d2`
 - `infra`: primary URL → **scholr-in.vercel.app** (`scholr.vercel.app`/`scholr-app` were taken); `NEXT_PUBLIC_APP_URL` updated + redeployed
 - `infra`: added `scholr.ed.co` to Vercel for the future production domain (DNS + prod Clerk deferred to Beta)
 - ✅ **Full E2E on prod — 10/10** (auth, onboarding, subjects/notes/tasks, attendance, AI/Groq 5.4s, community, settings)

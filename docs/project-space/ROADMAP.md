@@ -2,7 +2,7 @@
 
 The timeline at a glance — phases, milestones, and what ships when. Scope detail lives in the PRDs (`../Scholr_PRD_BetaV1.md` + Sprint PRDs) and the original `../scholr_roadmaps.md`; this is the PM view.
 
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 

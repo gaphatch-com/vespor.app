@@ -3,16 +3,17 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 
-## 2026-07-06 — MVP verification + URL + Clerk decision
+## 2026-07-06 — MVP verification + URL + Clerk decision + mobile fix
 
 - **Full E2E on production → 10/10.** Auth, onboarding (5-step), subjects/notes/tasks (all persisted), attendance+bunk, AI (Groq, explainer 200 in 5.4s with real content), community, settings + stream change. The MVP app is verified launch-ready. Test user cleaned up.
 - **Production Clerk setup started, then scoped down.** Established that production Clerk needs a domain with controllable DNS — a `.vercel.app` can't do it. Added `scholr.ed.co` to Vercel (needs `A scholr → 76.76.21.21` + Clerk prod instance + `pk_live`/`sk_live` + webhook). **Decision: MVP ships on the dev Clerk instance; production Clerk → Beta.**
 - **Cleaner MVP URL.** `scholr.vercel.app` / `scholr-app` taken → claimed **`scholr-in.vercel.app`** (fits India-first). Verified it serves + Clerk auth works on it; set `NEXT_PUBLIC_APP_URL` to it + redeployed.
-- Updated all trackers (master-overview, ROADMAP, TASKS, LAUNCH_CHECKLIST, DECISIONS, RISKS) + team TASKS to reflect the above.
+- **Mobile: repointed + fixed.** Repointed Capacitor `server.url` at the new canonical `scholr-in.vercel.app` (`66b41d2`) and rebuilt for the Simulator — found the iOS app rendering **blank** (**BUG-014**): the WebView only allows in-app navigation to the server host, so it cancelled the Clerk dev-browser handshake's cross-domain redirect (`*.clerk.accounts.dev`) and kicked it to Safari. Fixed with `server.allowNavigation` for Clerk/Turnstile/OAuth domains (`1b2c5d8`); verified rebuilt + relaunched with cleared cookies — renders in-app, Safari no longer launches. See `areas/mobile.md`.
+- Updated all trackers (master-overview, ROADMAP, TASKS, LAUNCH_CHECKLIST, DECISIONS, RISKS, BUGS, CHANGELOG, areas/mobile) + team TASKS to reflect the above.
 - **Open before a full launch:** demo video + one-pager; waitlist-vs-open decision. Neither blocks the app.
 
 ## 2026-07-04 — Streams stack, admin auth, reviews, AI provider migration

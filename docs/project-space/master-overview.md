@@ -12,8 +12,8 @@ _Deeper detail lives in `docs/` — this file is the map. The living trackers (f
 - **The app is live**: **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` still serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
 - **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`scholr.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
 - **Every MVP and Beta feature is built.** Auth (Clerk) and database (Supabase) are **connected and working**; AI runs on **Groq** (swapped from NVIDIA, whose free tier hung — needs `GROQ_API_KEY`). Sign-up is behind a **waitlist** on the landing page until launch.
-- **Today the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
-- **What's actually left before launch**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), run the full end-to-end QA + adversarial security review, record the demo video, flip off waitlist mode.
+- **On Jul 3 the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
+- **What's actually left before Beta**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), production Clerk + custom domain, cross-browser/perf QA, record the demo video, flip off waitlist mode. MVP itself already shipped (Jul 6, 10/10 E2E).
 - **Dates: MVP July 6, 2026 · Beta V1 August 1, 2026.**
 
 ---
@@ -178,11 +178,11 @@ npm run db:seed:demo # demo data
 - Razorpay + WhatsApp bot + Resend emails + Sentry/PostHog — all coded, all guarded awaiting keys
 - Subject detail page, demo seed, session security review (clean)
 
-### Shipped this week (Jul 3)
+### Shipped this week (Jul 3–6)
 
-- **Waitlist** page + landing CTA swap (#30) · **Founder/admin dashboard** (#32) · Vercel project fixed as canonical (#33)
-- **Student streams — the whole feature, merged & live** (#34 schema → #38 onboarding+settings → #36 community stamping/filter → #37 stream-aware AI personas). Every piece was runtime-verified end-to-end (real sign-ins, real uploads, AI echoing the persona back).
-- Clerk keys + DB connected (the long-standing "last blocker" is **gone**)
+- **Jul 3:** Waitlist page + landing CTA swap (#30) · **Founder/admin dashboard** (#32) · Vercel project fixed as canonical (#33) · **Student streams — the whole feature, merged & live** (#34 schema → #38 onboarding+settings → #36 community stamping/filter → #37 stream-aware AI personas), runtime-verified end-to-end · Clerk keys + DB connected (the long-standing "last blocker" is **gone**)
+- **Jul 4:** **Admin auth → Clerk email allowlist** (#39), dropping the shared password · security review (clean) + code review high (1 finding → fixed, #40) · **AI provider migration NVIDIA → Groq** (#41–#43) after NVIDIA's free tier returned 401s then hung · deprecated `frontend` Vercel project deleted · doc sweep (Beta date Aug 3→Aug 1, canonical URL, 32 files) · this `project-space/` tracking hub set up
+- **Jul 6 (MVP day):** primary URL moved to **scholr-in.vercel.app** · full E2E on prod — 10/10 · production Clerk scoped to Beta (decision) · mobile: Capacitor `server.url` repointed + **BUG-014** fixed (iOS WebView was going blank on the Clerk handshake redirect; now stays in-app), iOS build re-verified in the Simulator
 
 ---
 
@@ -204,7 +204,7 @@ npm run db:seed:demo # demo data
 8. **Resend** key + domain → emails + `CRON_SECRET` cron
 9. **Sentry + PostHog** keys → monitoring live · Lighthouse ≥ 85 perf pass
 10. Cross-browser QA, custom domain, medical-mode content polish
-11. Delete the deprecated Vercel `frontend` project · pick the beachhead college/city (open founder decision)
+11. Pick the beachhead college/city (open founder decision). _(Deleting the deprecated Vercel `frontend` project is done — see Jul 4 in §8.)_
 
 ### Post-Beta (Phase 2 — schema already supports these)
 

@@ -4,7 +4,7 @@ What could hurt the launch, how likely, how bad, and what we're doing about it. 
 
 **Likelihood / Impact:** 🟢 Low · 🟡 Med · 🔴 High
 **Status:** 🔵 Watching · 🟠 Mitigating · ✅ Closed
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 

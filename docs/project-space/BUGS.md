@@ -4,7 +4,7 @@ Every bug that shows up goes here. When it's fixed, flip the status and add the 
 
 **Status:** 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened
 **Severity:** 🔴 Blocker · 🟠 Major · 🟡 Minor
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 > **How to add one:** next `BUG-###` ID, today's date, what happened, where, severity, status `🆕 Open`. On fix: status `✅ Fixed` + fix date + PR.
 

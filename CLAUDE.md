@@ -50,7 +50,7 @@ Key files: `src/lib/utils.ts` (`cn()`), `src/lib/supabase.ts` (browser), `src/li
 
 ## Services / keys
 
-Not yet connected. Setup walkthroughs (Supabase, Clerk, Stripe, Razorpay, WhatsApp, Resend, Sentry, PostHog) are in `docs/BUILD_PLAN.md §5`, ordered by the day each is needed. WhatsApp + Razorpay have slow approval — start those early.
+**Connected:** Supabase, Clerk (dev instance), Groq (AI). **Not yet connected:** Stripe, Razorpay, WhatsApp Cloud API, Resend, Sentry, PostHog — code for all of these is built and guarded/no-op until keys land. Setup walkthroughs are in `docs/BUILD_PLAN.md §5`, ordered by the day each is needed. WhatsApp + Razorpay have slow approval — start those early.
 
 ## Quality gates
 
@@ -62,6 +62,6 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
 - ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
-- ✅ Auth scaffolding (Clerk), onboarding + app shell, **dashboard + subject library (CRUD)** built & deployed.
-- ⏳ **Next / last M0 step: Clerk API keys** (sign-in + data). Then Anthropic (M5), Stripe (M6).
-- Path note: app code is under `frontend/src/…`; DB schema canonical in `database/prisma/schema.prisma` (auto-copied to `frontend/prisma/` for deploy — `npm run sync:schema`). Track progress in `docs/EXECUTION_PLAN.md`.
+- ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams, mobile (Capacitor iOS + Android) — all built & deployed.
+- ⏳ **Next: Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys** (all guarded, code-complete), then production Clerk + custom domain for Beta.
+- Path note: app code is under `frontend/src/…`; DB schema canonical in `database/prisma/schema.prisma` (auto-copied to `frontend/prisma/` for deploy — `npm run sync:schema`). Live tracking: `docs/project-space/` (see `master-overview.md`); day-by-day history: `docs/EXECUTION_PLAN.md`.

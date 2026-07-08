@@ -8,18 +8,18 @@
 
 ## 0. Current State & Timeline Reality
 
-_Last updated: Jul 2, 2026 — most of the MVP feature set is built & deployed; Supabase live; the last hard blocker is Clerk keys._
+_Last updated: Jul 6, 2026 — **MVP shipped and live**; the Clerk-keys blocker described below is resolved (Clerk connected since Jul 3). Kept for history; see `docs/project-space/master-overview.md` for current state._
 
 | Fact | Detail |
 |------|--------|
-| Repo state | **MVP core built & deployed.** Next.js 14 app on Vercel (`scholr-phi-opal.vercel.app`), CI green. Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built: onboarding, app shell (sidebar/topbar), dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **Groq**), settings, pricing + contact, landing page, **Stripe billing** (checkout/portal/webhook/plan-gate), and a **Capacitor `mobile/` workspace with generated iOS + Android projects**. |
+| Repo state | **MVP live in production**: **https://scholr-in.vercel.app** (Vercel `scholr` project, auto-deploys from `main`). Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built & verified E2E on prod (10/10, Jul 6): onboarding, app shell, dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **Groq**), student streams, admin dashboard, settings, pricing + contact, landing page, **Stripe billing** (code built & guarded, pending keys), and a **Capacitor `mobile/` workspace with generated iOS + Android projects**, iOS-simulator-verified. |
 | Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). The SMB share `/Volumes/os-projects/...` is an abandoned backup — npm/Next corrupt over it. |
-| Progress | S1 ✅ · S2 ✅ (incl. subject-detail `[id]` page) · S3 ✅ · S4 ✅ (community, Stripe + Razorpay, WhatsApp bot, profile/settings — all built & guarded) · S5: 🟡 landing ✅ · monitoring ✅ · emails ✅ · demo seed ✅ · mobile (Capacitor iOS+Android) ✅ · ⬜ perf/Lighthouse pass · ⬜ final E2E QA. **All features built & guarded — blocked on keys + E2E.** |
-| Actual today | Jul 2, 2026 — ~4 days to the Jul 6 MVP target. |
-| Effective runway | ~4 days to **Jul 6 MVP**, ~32 days to **Aug 1 Beta V1**. |
-| Hard deadlines | **Jul 6** — MVP release · **Aug 1** — Beta V1 release. Non-negotiable. |
+| Progress | S1 ✅ · S2 ✅ (incl. subject-detail `[id]` page) · S3 ✅ · S4 ✅ (community, Stripe + Razorpay, WhatsApp bot, profile/settings — all built & guarded) · S5 ✅ landing · monitoring · emails · demo seed · mobile (Capacitor iOS+Android, verified in Simulator) · full E2E QA (10/10 on prod) · ⬜ perf/Lighthouse pass still open. **MVP shipped Jul 6; remaining Beta work is service keys (Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog) + production Clerk/custom domain.** |
+| Actual today | Jul 6, 2026 — MVP release day, shipped. |
+| Effective runway | Done: **Jul 6 MVP**. ~26 days to **Aug 1 Beta V1**. |
+| Hard deadlines | **Jul 6** — MVP release ✅ done · **Aug 1** — Beta V1 release. |
 
-**The one blocker:** **Clerk API keys.** Auth + all real user data are guarded/no-op until they're set, so nothing can be verified end-to-end. After Clerk: register the Stripe webhook + set Stripe/NIM keys, then run the deferred Adversarial Reviews and E2E QA. Remaining Beta features: community library, Razorpay, WhatsApp bot, emails (Resend), monitoring (Sentry/PostHog).
+**Current gate:** none for MVP — it's live. For Beta: production Clerk instance + custom domain (`scholr.ed.co`), plus Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys (all guarded, code-complete). Full detail: `docs/project-space/TASKS.md`.
 
 **Golden rule:** if a sprint slips, cut polish (S5) scope, never cut the foundation (S1) or the demo "wow" (bunk calc + AI flashcards + WhatsApp).
 
@@ -167,12 +167,12 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 ### Sprint 1 — Foundation + Auth + Onboarding (D1–7)
 - [x] **D1** Scaffold: `create-next-app@14` (TS, Tailwind, ESLint, App Router, src-dir), install deps (Clerk **v6** for Next 14 compat), shadcn/ui + 12 components, folder structure, MD3 Tailwind tokens, globals.css (Manrope+Inter, light/dark), util/lib/store/types, root layout providers (Clerk guarded until keys exist), Prettier, git init. `build`/`lint`/`dev` green. _Note: project moved to local disk; GitHub remote + Vercel deploy deferred._
 - [x] **D2** Supabase + Prisma: full 44-model `schema.prisma`, client singleton, seed (20 universities), `rls.sql` + `storage.sql`, db scripts. **Live:** Supabase project `jhzlyipurjooqclnlijk` — 44 tables + pgvector + RLS on all + storage + 20 universities seeded.
-- [x] **D3** Clerk auth (guarded until keys): `middleware.ts`, `(auth)` sign-in/sign-up pages, `/api/webhooks/clerk` (svix-verified → Prisma upsert user + FREE subscription), `use-user` hook + `/api/user/me`, auth-aware root redirect. **Pending:** Clerk pub/secret keys + `CLERK_WEBHOOK_SECRET` to verify sign-in end-to-end ⟵ **the one remaining blocker**
+- [x] **D3** Clerk auth: `middleware.ts`, `(auth)` sign-in/sign-up pages, `/api/webhooks/clerk` (svix-verified → Prisma upsert user + FREE subscription), `use-user` hook + `/api/user/me`, auth-aware root redirect. Keys connected Jul 3; sign-in verified end-to-end on prod.
 - [x] **D4** Onboarding: flow + progress UI, `/api/onboarding/complete` → `student_profiles`, redirect to dashboard
 - [x] **D5** App shell: Sidebar, TopBar, dashboard layout, Zustand store, TanStack Query provider, theme vars, TS types
-- [!] **D6–7** Buffer: E2E auth→onboarding→dashboard test — **blocked on Clerk keys.** Build/lint green; deployed to Vercel ✅
-- [!] **D7 ⭐ Adversarial Review #1** — not yet run (deferred until Clerk keys enable E2E). Run before beta.
-- [x] **DoD**: build zero TS errors ✅ · 44 tables in Studio ✅ · live on Vercel ✅ · (Clerk webhook E2E + Review #1 pending keys)
+- [x] **D6–7** Buffer: E2E auth→onboarding→dashboard test — done, unblocked once Clerk keys landed Jul 3; re-verified 10/10 on prod Jul 6.
+- [~] **D7 ⭐ Adversarial Review #1** — the formal D7-slot review didn't run standalone; ad-hoc `/security-review` + `/code-review high` ran Jul 4 on the streams diff (clean, 1 finding fixed #40). See `docs/project-space/WORKLOG.md` (2026-07-04).
+- [x] **DoD**: build zero TS errors ✅ · 44 tables in Studio ✅ · live on Vercel ✅ · Clerk webhook E2E ✅ (verified Jul 3+)
 
 ### Sprint 2 — Dashboard + Subjects + Notes + Files (D8–14)
 - [x] **D8** Home dashboard: stats/subjects/tasks/activity, streak, mastery cards, weekly chart, task widget

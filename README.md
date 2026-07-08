@@ -25,10 +25,12 @@ student juggles — subjects, notes, files, deadlines, attendance — into one p
 layers AI study tools and a community library on top. A WhatsApp bot meets students
 where they already are.
 
-The product ships as **Beta V1** across five sprints, targeting a **July 31, 2026** launch.
+**MVP is live:** https://scholr-in.vercel.app. The product ships as **Beta V1** across five
+sprints, targeting an **August 1, 2026** launch.
 
 > 💡 **Scope & roadmap.** Product requirements live in [`docs/`](./docs); the day-by-day
 > build plan, service setup, and risk log live in [`docs/BUILD_PLAN.md`](./docs/BUILD_PLAN.md).
+> Live status: [`docs/project-space/`](./docs/project-space/README.md).
 
 ## Features
 
@@ -104,6 +106,7 @@ frontend/   Next.js app — src/app (routes + api), src/components, hooks, lib, 
 backend/    Express API server (scaffold; routes migrate here over time)
 database/   Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql
 ai/         Shared AI logic (@scholr/ai)
+mobile/     Capacitor wrapper (iOS + Android) around the web app
 cloud/      Infra notes (Supabase/Vercel)
 docs/       PRDs, plans, business docs, team folders + toolkits
 ```

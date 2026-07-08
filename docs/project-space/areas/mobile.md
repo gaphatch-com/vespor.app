@@ -1,28 +1,35 @@
 # Area — Mobile
 
-Cross-platform via **Capacitor** wrapping the web app (one codebase). `mobile/` workspace with generated **iOS + Android** projects. Strategy: web/PWA first (MVP), native shells Phase 2. See `../../PLATFORMS.md`.
+Cross-platform via **Capacitor** wrapping the web app (one codebase). `mobile/` workspace with generated **iOS + Android** projects. Strategy: web/PWA first (MVP), native shells Phase 2 — though the Capacitor scaffold itself landed ahead of schedule. See `../../PLATFORMS.md`.
 
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 
 ## Built (current state)
 
-- `mobile/capacitor.config.ts` — source config. `appId: com.scholr.app`, loads the hosted web app via `server.url` (works with SSR + API routes).
+- `mobile/capacitor.config.ts` — source config. `appId: com.scholr.app`, loads the hosted web app via `server.url` (works with SSR + API routes). Points at **`scholr-in.vercel.app`** (the canonical MVP URL).
+- `server.allowNavigation` whitelists Clerk (dev + prod `clerk.scholr.ed.co`), Cloudflare Turnstile (Clerk CAPTCHA), `*.vercel.app`, and `accounts.google.com` (Google OAuth) — needed so the Clerk dev-browser handshake redirect stays in-app instead of bouncing to Safari.
 - Generated native projects: `mobile/ios/` + `mobile/android/` (their `capacitor.config.json` are **git-ignored** — regenerated from the source `.ts` by `cap sync`).
 - PWA manifest served by the Next app.
+- **iOS build verified running in the Simulator** (iPhone 16 sim), loading the live web app in the native shell with auth working end-to-end.
 
-## Changed this cycle (Jul 4)
+## Changed this cycle (Jul 6)
+
+- **Repointed `server.url`** to the new canonical MVP URL `scholr-in.vercel.app` (commit `66b41d2`); iOS build re-verified in the Simulator.
+- **Fixed BUG-014** (iOS rendered blank): the Capacitor WebView only allows in-app navigation to the server host, so it cancelled the Clerk dev-browser handshake's cross-domain redirect (`*.clerk.accounts.dev`) and kicked it to Safari, leaving the app's own WebView blank. Added `server.allowNavigation` for the Clerk/Turnstile/OAuth domains — handshake + auth now stay in-app (commit `1b2c5d8`). Verified: rebuilt + relaunched with cleared cookies → renders in-app, Safari no longer launches.
+
+## Previous cycle (Jul 4)
 
 - **Fixed `server.url`** (BUG-006): pointed at the deprecated dead deployment (`frontend-ashen-nu-40`) → repointed to `scholr-phi-opal.vercel.app` in the source `.ts` (commit `aede80e`) + the local generated native configs. Without this the native shells would have loaded a stale build.
 - `SCHOLR_MOBILE_URL` env override retained for live-reload dev (`cap run ios --live-reload`).
 
 ## To-do
 
-- ⬜ Run `cap sync` to regenerate native configs from the fixed source (whoever builds the app next).
-- ⬜ Native build + on-device test (iOS + Android) — Phase 2.
-- ⬜ App Store / Play Store submission — Phase 2.
+- ⬜ On-device test (physical iOS + Android hardware) — currently only Simulator-verified.
+- ⬜ App Store / Play Store submission (signing, listings, review) — Phase 2.
 
 ## Watch-outs
 
 - Edit `mobile/capacitor.config.ts` (source), **not** the generated `ios/`/`android/` JSON — those are ignored and overwritten by `cap sync`.
+- Dev Clerk instances do a cross-domain "dev browser handshake" on first load — any new OAuth/auth-adjacent domain needs adding to `server.allowNavigation`, or the WebView will punt it to Safari and the app will render blank (BUG-014).

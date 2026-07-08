@@ -3,7 +3,7 @@
 Key product & technical decisions and **why** — so the reasoning isn't lost. Lightweight ADR (Architecture Decision Record) style. Newest first.
 
 _Format: `DEC-###` · date · decision · why · status (✅ Active · ♻️ Superseded · ⏸ Revisit)._
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-06._
 
 ---
 

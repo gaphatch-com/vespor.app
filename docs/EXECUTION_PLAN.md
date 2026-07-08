@@ -4,7 +4,7 @@
 > Source of scope: [`scholr_roadmaps.md`](./scholr_roadmaps.md) (Tab 1 = MVP, Tab 2 = Beta).
 > Detailed specs: [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + Sprint PRDs. Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
 
-_Last updated: 2026-07-03._
+_Last updated: 2026-07-06 — MVP shipped and live (`scholr-in.vercel.app`); Clerk/Supabase connected since Jul 3. Kept for history; current state lives in `docs/project-space/master-overview.md`._
 
 > **Launch decisions (founder meeting, Jul 3):** India-only launch. Student "modes":
 > **Engineering** (= current product, MVP Jul 6) + **Medical** (minimal persona — stream at
@@ -72,9 +72,9 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 ## 2. 🔑 Keys / connections
 
 - [x] **Supabase** ✅ connected (project `jhzlyipurjooqclnlijk` · ap-northeast-1): 44 tables + pgvector + **RLS on all 44** + storage + **20 universities** seeded
-- [x] **Vercel** ✅ deployed & live → **https://scholr-phi-opal.vercel.app** (Supabase env wired)
-- [ ] **Clerk** pub/secret keys → sign-in + data access (**the last remaining blocker**); then `CLERK_WEBHOOK_SECRET` after webhook setup
-- [ ] **Groq** `GROQ_API_KEY` → AI tools. _Note: the AI code runs on Groq (Llama 3.3 70B, free tier), not Anthropic._
+- [x] **Vercel** ✅ deployed & live → **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` also serves; Supabase env wired)
+- [x] **Clerk** ✅ connected (dev instance, Jul 3) → sign-in + data access verified E2E on prod. Production Clerk instance + `CLERK_WEBHOOK_SECRET` deferred to Beta (needs custom domain)
+- [x] **Groq** ✅ `GROQ_API_KEY` set → AI tools live on prod (swapped from NVIDIA, whose free tier hung — #43)
 - [ ] **Stripe** secret key + price IDs + register webhook → billing go-live (code built, guarded)
 - [ ] **Razorpay / WhatsApp / Resend / Sentry / PostHog** → Beta features (see §4)
 
@@ -91,15 +91,15 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 
 | Phase | Scope | Depends on | Status |
 |-------|-------|-----------|--------|
-| **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | 🟡 Supabase ✅ + deployed ✅; **Clerk keys = the last blocker** |
-| **M1 — Onboarding + app shell** | Onboarding → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand | M0 | ✅ built & deployed (data-writes verify once Clerk keys are on) |
+| **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | ✅ done — Supabase + Clerk both connected (Jul 3), auth E2E verified on prod |
+| **M1 — Onboarding + app shell** | Onboarding → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand | M0 | ✅ built, deployed & verified (data-writes confirmed E2E) |
 | **M2 — Dashboard + subjects** | Home dashboard on real data; subject library CRUD + detail page | M1 | ✅ built & deployed, including the subject **detail `[id]` page** (notes/tasks/files/attendance) |
 | **M3 — Notes + files + tasks** | TipTap notes; Supabase Storage upload; task tracker | M2 | ✅ built |
 | **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + projection | M2 | ✅ built |
-| **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built (runs on **Groq**, needs `GROQ_API_KEY`) |
-| **M6 — Billing** | Stripe subscription, webhook → `subscriptions`, free→Pro, AI gating, portal | M0, Stripe keys | ✅ code built & guarded; **pending live keys + webhook registration** |
-| **M7 — Landing + QA** | Landing page; mobile pass; seed demo account; E2E test; deploy | all above | 🟡 landing ✅ + deployed ✅; demo seed ✅ (`db:seed:demo`); E2E QA ⬜ (blocked on Clerk), Adversarial Reviews ⬜ |
-| **🚀 MVP release** | Live URL · demo video · one-pager | M7 | 🟡 app live; demo video + one-pager pending |
+| **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built & live on **Groq** (`GROQ_API_KEY` set) |
+| **M6 — Billing** | Stripe subscription, webhook → `subscriptions`, free→Pro, AI gating, portal | M0, Stripe keys | ✅ code built & guarded; **pending live keys + webhook registration** (Beta) |
+| **M7 — Landing + QA** | Landing page; mobile pass; seed demo account; E2E test; deploy | all above | ✅ landing live; demo seed ✅ (`db:seed:demo`); **E2E QA ✅ 10/10 on prod (Jul 6)**; ad-hoc adversarial reviews done Jul 4 (clean) |
+| **🚀 MVP release** | Live URL · demo video · one-pager | M7 | ✅ **shipped Jul 6** on `scholr-in.vercel.app`; demo video + one-pager still open (go-to-market, not a blocker) |
 
 ---
 
@@ -116,8 +116,8 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 | **B5 — AI explainer** | Feynman-style concept explainer | AI key | ✅ built (`/api/ai/explain`) |
 | **B6 — Emails** | Resend: welcome, task digest, upgrade confirmation | Resend key | ✅ built & guarded (welcome/upgrade/digest + cron); pending key + domain |
 | **B7 — Monitoring + perf** | Sentry, PostHog, skeletons, error boundaries, Lighthouse ≥ 85 | Sentry/PostHog keys | ✅ Sentry + PostHog wired & guarded; perf/Lighthouse pass still open |
-| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial reviews | all | 🟡 session security review done (clean; 1 low fix applied); full E2E QA + custom domain + code-reviews still owed |
-| **🚀 Beta V1 release** | Full product live | B1–B8 | 🟡 all features built; blocked on keys + E2E QA |
+| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial reviews | all | 🟡 MVP-scope E2E QA ✅ done (10/10, Jul 6) + security/code review clean (Jul 4); custom domain + cross-browser QA + production Clerk still owed for Beta |
+| **🚀 Beta V1 release** | Full product live | B1–B8 | 🟡 MVP already live; Beta blocked on Razorpay/WhatsApp/Resend/Sentry/PostHog keys + production Clerk + custom domain |
 
 > **Phase 2+ (post-Beta, not in scope):** lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Telegram, mind maps, gamification, teacher mode, institution mode. (Tables already exist in the schema.)
 
@@ -125,12 +125,14 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 
 ## 5. ⏭️ Immediate next actions
 
-All Beta features are now **built & merged** (guarded). What remains is connecting services and verifying:
+**MVP is shipped and live** (`scholr-in.vercel.app`, Jul 6, 10/10 E2E). What remains is Beta:
 
-1. **Hand over Clerk keys** (pub + secret) — the single blocker for verifying sign-in and all real user data end-to-end.
+1. **Production Clerk instance + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`.
 2. **Run the DB migration** — the WhatsApp bot added `verifyCode` / `codeExpiresAt` to `WhatsappAccount`; run `npm run db:migrate` before that feature works live.
-3. **Set the remaining keys:** `GROQ_API_KEY` (AI); Stripe secret + price IDs + register webhook; Razorpay + WhatsApp approvals + keys + webhooks; Resend key + domain; Sentry/PostHog DSNs; `CRON_SECRET` + `vercel.json` cron.
-4. **Run the deferred Adversarial Reviews** (`/code-review` #1–#3) once Clerk keys enable E2E, before the beta deploy. (Session security review is done — clean.)
-5. **Seed the demo** (`npm run db:seed:demo`), run full E2E QA, record the demo video + one-pager.
+3. **Set the remaining keys:** Stripe secret + price IDs + register webhook; Razorpay + WhatsApp approvals + keys + webhooks; Resend key + domain; Sentry/PostHog DSNs; `CRON_SECRET` + `vercel.json` cron.
+4. **Demo video + one-pager**, decide waitlist-vs-open sign-up for launch day.
+5. Cross-browser QA + Lighthouse ≥ 85 perf pass; medical-mode content polish; pick beachhead college/city.
+
+Full live tracking (day-to-day) is in `docs/project-space/` — `TASKS.md`, `WORKLOG.md`, `BUGS.md`.
 
 **The one thing blocking the most:** Clerk keys. The DB is live, the app is deployed, and every feature is built — auth is the last gate to real end-to-end use.
