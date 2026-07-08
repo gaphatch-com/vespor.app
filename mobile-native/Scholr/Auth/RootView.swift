@@ -8,10 +8,11 @@ import ClerkKitUI
 struct RootView: View {
   @Environment(Clerk.self) private var clerk
   @State private var authPresented = false
+  @State private var splashTimeout = false
 
   var body: some View {
     Group {
-      if !clerk.isLoaded {
+      if !clerk.isLoaded && !splashTimeout {
         SplashView()
       } else if clerk.user != nil {
         MainTabView()
@@ -28,6 +29,14 @@ struct RootView: View {
       // double-consume the callback and make AuthView's handle throw
       // "You are signed out".
       AuthView()
+    }
+    .task {
+      // If Clerk hasn't loaded after 3 s (slow network, unreachable instance),
+      // show the sign-in screen anyway — the user can retry auth.  Without this
+      // the splash spinner sits forever and the app feels broken.
+      try? await Task.sleep(for: .seconds(3))
+      guard Task.isCancelled == false else { return }
+      splashTimeout = true
     }
   }
 }

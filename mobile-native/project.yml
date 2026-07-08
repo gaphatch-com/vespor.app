@@ -17,7 +17,7 @@ settings:
     # Clerk publishable key (dev instance). Left empty so the project builds
     # out-of-the-box; set it here (or in Xcode build settings) to enable auth.
     # Publishable keys are safe to ship in a client — they are not secrets.
-    CLERK_PUBLISHABLE_KEY: ""
+    CLERK_PUBLISHABLE_KEY: "pk_test_c2luY2VyZS1sYWItNDAuY2xlcmsuYWNjb3VudHMuZGV2JA"
 
 targets:
   Scholr:

@@ -9,7 +9,10 @@ final class DashboardViewModel {
   var state: LoadState<Bool> = .loading
 
   func load() async {
-    state = .loading
+    // Fast path: if we already have data, skip the spinner on tab switches —
+    // just refresh silently in the background.
+    let hasData = !subjects.isEmpty || !tasks.isEmpty
+    if !hasData { state = .loading }
     do {
       async let s: [Subject] = APIClient.shared.get("/api/subjects")
       async let t: [TaskItem] = APIClient.shared.get("/api/tasks")
@@ -17,7 +20,7 @@ final class DashboardViewModel {
       tasks = try await t
       state = .loaded(true)
     } catch {
-      state = .failed(error.localizedDescription)
+      if !hasData { state = .failed(error.localizedDescription) }
     }
   }
 

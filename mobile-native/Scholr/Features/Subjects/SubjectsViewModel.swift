@@ -14,11 +14,14 @@ final class SubjectsViewModel {
   }
 
   func load() async {
-    state = .loading
+    // Fast path: skip the spinner if we already have cached data.
+    if case .loaded = state { /* refresh silently */ }
+    else { state = .loading }
     do {
       let subjects: [Subject] = try await APIClient.shared.get("/api/subjects")
       state = .loaded(subjects)
     } catch {
+      if case .loaded = state { return } // keep stale data
       state = .failed(error.localizedDescription)
     }
   }

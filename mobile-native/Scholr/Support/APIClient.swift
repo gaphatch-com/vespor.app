@@ -9,7 +9,14 @@ struct APIClient {
   static let shared = APIClient()
 
   private let base = Config.apiBaseURL
-  private let session = URLSession(configuration: .default)
+  private let session: URLSession = {
+    let config = URLSessionConfiguration.default
+    config.timeoutIntervalForRequest = 10   // per-request: fast feedback
+    config.timeoutIntervalForResource = 30  // total (with retries): hard cap
+    config.waitsForConnectivity = true      // wait for network instead of failing instantly
+    return URLSession(configuration: config)
+  }()
+  private let tokenCache = TokenCache()
 
   // MARK: Public verbs
 
@@ -59,7 +66,7 @@ struct APIClient {
     request.httpMethod = method
     request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-    if let token = try await sessionToken() {
+    if let token = try await tokenCache.token() {
       request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     }
 
@@ -84,13 +91,6 @@ struct APIClient {
     } catch {
       throw APIError.decoding(error)
     }
-  }
-
-  /// The current Clerk session's JWT, or nil when signed out / unconfigured.
-  @MainActor
-  private func sessionToken() async throws -> String? {
-    guard Config.clerkConfigured, let session = Clerk.shared.session else { return nil }
-    return try await session.getToken()
   }
 
   private static func errorMessage(from data: Data) -> String? {
@@ -131,6 +131,41 @@ struct APIClient {
     f.formatOptions = [.withInternetDateTime]
     return f
   }()
+}
+
+// MARK: - Token cache
+
+/// Caches the Clerk session JWT so rapid-fire API calls (e.g. Dashboard loading
+/// subjects + tasks in parallel) don't each trigger a `getToken()` round-trip.
+/// Clerk.shared is main-actor-bound, so cache misses hop to the main actor
+/// only when a fresh token is actually needed.
+private final class TokenCache {
+  private var cached: String?
+  private var expiresAt = Date.distantPast
+
+  func token() async throws -> String? {
+    guard Config.clerkConfigured else {
+      cached = nil
+      return nil
+    }
+    // Return cached token while it's still fresh (75 % of the typical JWT
+    // lifetime, which is ~60 s — so ~45 s).  Conservative enough that we won't
+    // serve a nearly-expired token that the backend rejects.
+    if let cached, Date() < expiresAt {
+      return cached
+    }
+    // Cache miss — hop to the main actor to get a fresh token from Clerk.
+    let fresh = try await fetchToken()
+    cached = fresh
+    expiresAt = Date().addingTimeInterval(45)
+    return fresh
+  }
+
+  @MainActor
+  private func fetchToken() async throws -> String? {
+    guard let session = Clerk.shared.session else { return nil }
+    return try await session.getToken()
+  }
 }
 
 /// Placeholder for empty request/response bodies.

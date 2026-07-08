@@ -19,11 +19,14 @@ final class TasksViewModel {
   }
 
   func load() async {
-    state = .loading
+    // Fast path: skip the spinner if we already have cached data.
+    if case .loaded = state { /* refresh silently */ }
+    else { state = .loading }
     do {
       let tasks: [TaskItem] = try await APIClient.shared.get("/api/tasks")
       state = .loaded(tasks)
     } catch {
+      if case .loaded = state { return } // keep stale data
       state = .failed(error.localizedDescription)
     }
   }

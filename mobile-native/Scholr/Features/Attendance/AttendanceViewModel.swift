@@ -28,13 +28,16 @@ final class AttendanceViewModel {
   }
 
   func load() async {
-    state = .loading
+    // Fast path: skip the spinner if we already have cached data.
+    if case .loaded = state { /* refresh silently */ }
+    else { state = .loading }
     do {
       let value: AttendanceResponse = try await APIClient.shared.get(
         "/api/attendance", query: ["subjectId": subject.id]
       )
       state = .loaded(value)
     } catch {
+      if case .loaded = state { return } // keep stale data
       state = .failed(error.localizedDescription)
     }
   }

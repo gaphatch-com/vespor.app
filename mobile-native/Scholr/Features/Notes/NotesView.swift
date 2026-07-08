@@ -16,12 +16,15 @@ final class NotesViewModel {
   }
 
   func load() async {
-    state = .loading
+    // Fast path: skip the spinner if we already have cached data.
+    if case .loaded = state { /* refresh silently */ }
+    else { state = .loading }
     do {
       let all: [Note] = try await APIClient.shared.get("/api/notes")
       let filtered = subjectId == nil ? all : all.filter { $0.subjectId == subjectId }
       state = .loaded(filtered)
     } catch {
+      if case .loaded = state { return } // keep stale data
       state = .failed(error.localizedDescription)
     }
   }
