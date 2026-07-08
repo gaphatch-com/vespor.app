@@ -3,9 +3,14 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-06._
+_Last updated: 2026-07-08._
 
 ---
+
+## 2026-07-08
+
+- `docs`: full sync across `CLAUDE.md`/`BUILD_PLAN.md`/`EXECUTION_PLAN.md`/`PLATFORMS.md`/root `README.md` + `project-space/` — purge stale "Clerk keys = the blocker" framing, log the 3 missing mobile/BUG-014 commits, fix stale dates — `664c10e`
+- ✅ **Post-deploy verification**: live site (both Vercel mirrors, 4 routes) + mobile app (fresh iOS Simulator build via `cap sync` + `cap run`) both re-checked healthy; BUG-014 fix confirmed still holding
 
 ## 2026-07-06 (MVP day)
 

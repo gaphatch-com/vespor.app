@@ -2,7 +2,7 @@
 
 Cross-platform via **Capacitor** wrapping the web app (one codebase). `mobile/` workspace with generated **iOS + Android** projects. Strategy: web/PWA first (MVP), native shells Phase 2 — though the Capacitor scaffold itself landed ahead of schedule. See `../../PLATFORMS.md`.
 
-_Last updated: 2026-07-06._
+_Last updated: 2026-07-08._
 
 ---
 
@@ -13,6 +13,10 @@ _Last updated: 2026-07-06._
 - Generated native projects: `mobile/ios/` + `mobile/android/` (their `capacitor.config.json` are **git-ignored** — regenerated from the source `.ts` by `cap sync`).
 - PWA manifest served by the Next app.
 - **iOS build verified running in the Simulator** (iPhone 16 sim), loading the live web app in the native shell with auth working end-to-end.
+
+## Re-verified (Jul 8)
+
+- After an unrelated docs-only push, re-ran `npx cap sync ios` (clean — config, incl. the BUG-014 `allowNavigation` fix, synced to the native project) then `npx cap run ios` against a booted iPhone 16 Simulator. Build + deploy succeeded; a screenshot confirmed the landing page renders in-app (not the BUG-014 blank-screen failure mode); a 5s device-log stream showed no WebKit navigation errors. Didn't re-drive the Clerk sign-in flow this pass — landing-page render + clean logs only.
 
 ## Changed this cycle (Jul 6)
 

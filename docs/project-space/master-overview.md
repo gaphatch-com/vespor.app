@@ -2,7 +2,7 @@
 
 **One file that explains everything: what Scholr is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 6, 2026** (MVP day — live on `scholr-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta)._
+_Last updated: **July 8, 2026** — product status unchanged since MVP day (Jul 6: live on `scholr-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 8 was a docs-hygiene pass + a live/mobile re-verification (both healthy) — see `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---

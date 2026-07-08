@@ -3,9 +3,15 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-06._
+_Last updated: 2026-07-08._
 
 ---
+
+## 2026-07-08 — Doc sync + live/mobile re-verification
+
+- **Full doc sweep.** Scanned the repo against the last 3 unlogged commits (mobile `server.url` repoint, Clerk/OAuth WebView allowlist fixing BUG-014, the BUG-014 log entry) and found several trackers still describing pre-Jul-3 state: `CLAUDE.md`, `BUILD_PLAN.md`, and `EXECUTION_PLAN.md` all still framed **Clerk keys as "the one blocker"** and Supabase as "not yet connected" — stale since Jul 3. `PLATFORMS.md` still called `mobile/` unscaffolded "Phase 2" work despite it being built and Simulator-verified. `CHANGELOG.md`/this file were missing the 3 commits above. Several "Last updated" headers said 2026-07-04 while already containing 07-06 content. Root `README.md` still said "July 31, 2026" (missed the earlier Aug 3→Aug 1 sweep). `master-overview.md` still listed "delete the deprecated Vercel project" as remaining even though it's done. Fixed all of it — 15 files, commit `664c10e`.
+- **Verified the live deploy.** Confirmed via the Vercel API that the deployment for `664c10e` is `READY`/`production`; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` both return 200, spot-checked `/`, `/sign-in`, `/waitlist`, `/pricing`. Expected — the commit was docs-only, touched no app code.
+- **Re-verified the mobile app.** Ran `npx cap sync ios` (config synced cleanly, including the BUG-014 `allowNavigation` fix and the `scholr-in.vercel.app` URL) then `npx cap run ios` against a booted iPhone 16 Simulator — build + deploy succeeded, screenshot confirmed the landing page renders in-app (not the BUG-014 blank-screen failure mode), and a log-stream check turned up no WebKit navigation errors.
 
 ## 2026-07-06 — MVP verification + URL + Clerk decision + mobile fix
 
