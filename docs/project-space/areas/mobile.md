@@ -2,9 +2,24 @@
 
 Cross-platform via **Capacitor** wrapping the web app (one codebase). `mobile/` workspace with generated **iOS + Android** projects. Strategy: web/PWA first (MVP), native shells Phase 2 — though the Capacitor scaffold itself landed ahead of schedule. See `../../PLATFORMS.md`.
 
-_Last updated: 2026-07-08._
+**Three mobile codebases now exist, all pointed at the same `scholr-in.vercel.app` backend:**
+1. `mobile/` — the **Capacitor** WebView wrapper (shipped MVP mobile app; iOS Simulator-verified).
+2. `mobile-native/` — the **native SwiftUI iOS** app (core surface; Clerk iOS SDK).
+3. `android-native/` — the **native Kotlin/Compose Android** app (core surface; Clerk Android SDK) — new Jul 9.
+
+_Last updated: 2026-07-09._
 
 ---
+
+## Native Android app (`android-native/`) — new, Jul 9
+
+Ground-up **native Kotlin + Jetpack Compose (Material 3)** app, the Android counterpart to `mobile-native/` (SwiftUI). Independent workspace — doesn't touch web, Capacitor, or iOS.
+
+- **Core surface at parity with iOS:** Dashboard, Subjects (+detail), Attendance + **bunk calculator** ⭐, Tasks, Notes, Settings. AI/community/billing/WhatsApp remain web-only (architecture extends cleanly).
+- **Auth = official Clerk Android SDK** (`com.clerk:clerk-android-ui:1.0.32`). Session JWT sent as `Authorization: Bearer` on every request → same server-side auth + Supabase RLS, no backend change. Dev Clerk publishable key ships in `gradle.properties` (safe to embed; blank ⇒ setup screen — same "guard until keys exist" convention as web/iOS).
+- **Verified:** `assembleDebug` → `BUILD SUCCESSFUL`; installed + launched on an API-35 emulator → renders the branded signed-out screen; tapping *Sign in* presents Clerk's prebuilt `AuthView` against the **dev** instance ("Development mode", email + Google). Same bar as iOS — completing a real sign-in needs a manual email code / Google tap.
+- **Load-bearing version matrix** (Clerk forces the newer end): **compileSdk 36**, **AGP 8.10.1**, **Kotlin 2.4.0**, Gradle 8.11.1 wrapper, JDK 17–21 for Gradle (system JDK 25 is rejected — use Android Studio's JBR 21). Full detail + next steps in `../../../android-native/HANDOFF.md`.
+- **Watch-outs:** don't downgrade compileSdk/Kotlin to match older tooling — the Clerk SDK won't resolve/compile (AGP "requires compileSdk ≥ 36" / Kotlin "metadata 2.4.0, expected 2.0.0"). Launcher icon + fonts are placeholders.
 
 ## Built (current state)
 

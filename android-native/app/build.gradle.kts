@@ -1,0 +1,89 @@
+plugins {
+  alias(libs.plugins.android.application)
+  alias(libs.plugins.kotlin.android)
+  alias(libs.plugins.kotlin.compose)
+  alias(libs.plugins.kotlin.serialization)
+}
+
+// Read app config from gradle.properties (overridable via -P or local.properties),
+// mirroring mobile-native's Info.plist-driven Config. Publishable keys are safe
+// to embed in a client, so shipping the dev key here is fine — it already ships
+// in the web bundle. Empty key ⇒ the app shows the setup screen (guard convention).
+fun prop(name: String, default: String): String =
+  (project.findProperty(name) as String?)?.trim().takeUnless { it.isNullOrEmpty() } ?: default
+
+val scholrApiBaseUrl = prop("SCHOLR_API_BASE_URL", "https://scholr-in.vercel.app")
+val scholrClerkPublishableKey = prop("SCHOLR_CLERK_PUBLISHABLE_KEY", "")
+
+android {
+  namespace = "com.scholr.android"
+  compileSdk = 36
+
+  defaultConfig {
+    applicationId = "com.scholr.android"
+    minSdk = 24
+    targetSdk = 35
+    versionCode = 1
+    versionName = "0.1.0"
+
+    buildConfigField("String", "API_BASE_URL", "\"$scholrApiBaseUrl\"")
+    buildConfigField("String", "CLERK_PUBLISHABLE_KEY", "\"$scholrClerkPublishableKey\"")
+  }
+
+  buildTypes {
+    release {
+      isMinifyEnabled = false
+      proguardFiles(
+        getDefaultProguardFile("proguard-android-optimize.txt"),
+        "proguard-rules.pro"
+      )
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+  }
+  buildFeatures {
+    compose = true
+    buildConfig = true
+  }
+  packaging {
+    resources {
+      excludes += setOf(
+        "/META-INF/{AL2.0,LGPL2.1}",
+        "/META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+      )
+    }
+  }
+}
+
+kotlin {
+  compilerOptions {
+    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+  }
+}
+
+dependencies {
+  implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.lifecycle.runtime.ktx)
+  implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.navigation.compose)
+
+  implementation(platform(libs.androidx.compose.bom))
+  implementation(libs.androidx.compose.ui)
+  implementation(libs.androidx.compose.ui.graphics)
+  implementation(libs.androidx.compose.ui.tooling.preview)
+  implementation(libs.androidx.compose.material3)
+  implementation(libs.androidx.compose.material.icons.extended)
+
+  implementation(libs.kotlinx.coroutines.android)
+  implementation(libs.kotlinx.serialization.json)
+  implementation(libs.okhttp)
+
+  implementation(libs.clerk.android.ui)
+
+  debugImplementation(libs.androidx.compose.ui.tooling)
+}

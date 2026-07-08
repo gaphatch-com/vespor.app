@@ -3,9 +3,17 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-08._
+_Last updated: 2026-07-09._
 
 ---
+
+## 2026-07-09 — Native Android app built + verified
+
+- **Built `android-native/` — a ground-up native Kotlin + Jetpack Compose (Material 3) Android app**, the Android counterpart to the SwiftUI `mobile-native/` iOS app. Independent workspace; web, Capacitor, and iOS untouched. Ported the iOS app's exact spec: models/DTOs, `ApiClient` (OkHttp + Clerk Bearer token + kotlinx.serialization), MD3 design tokens (light+dark), the bunk-calculator math, and the full core surface — Dashboard, Subjects (+detail), Attendance + **bunk calculator** ⭐, Tasks, Notes, Settings. ~30 Kotlin files.
+- **Auth via the official Clerk Android SDK** (`com.clerk:clerk-android-ui:1.0.32`) — researched the API from the SDK source (`Clerk.initialize`, `Clerk.userFlow`/`isInitialized`, `session.fetchToken().jwt`, `Clerk.auth.signOut()`, prebuilt `AuthView`, `UserButton`). Session JWT → `Authorization: Bearer` on every request, so the same Next.js middleware + Supabase RLS apply with **no backend change**. Dev publishable key ships in `gradle.properties` (safe to embed; blank ⇒ setup screen — mirrors the web/iOS "guard until keys exist" convention).
+- **Compiled + verified on-device.** Set up the toolchain from scratch (installed SDK platforms 35/36 + build-tools, generated the Gradle wrapper, pinned Gradle to the JBR 21 JDK). Iterated the build to green through three forced upgrades — all driven by the Clerk SDK: **compileSdk 35 → 36** (AGP error: deps require ≥ 36), **AGP 8.7.3 → 8.10.1** (8.7 caps compileSdk at 35), **Kotlin 2.0.21 → 2.4.0** (Clerk artifacts carry Kotlin-2.4 metadata an older compiler can't read) + the `kotlinOptions → compilerOptions` DSL migration and a packaging-exclude for a duplicate `MANIFEST.MF`. Final: `assembleDebug` → **BUILD SUCCESSFUL** (`app-debug.apk`, 27 MB). Installed + launched on an API-35 emulator → renders the branded signed-out screen; tapping *Sign in* presents Clerk's prebuilt `AuthView` against the **dev** instance ("Development mode", email + Google). Same verification bar as iOS — a real sign-in still needs a manual email code / Google tap.
+- **Docs:** `android-native/HANDOFF.md` (build/run, the locked version matrix + why each is load-bearing, architecture, next steps) + `README.md`. Synced the trackers (`areas/mobile.md`, CHANGELOG, this file).
+- **Next:** complete a manual sign-in + smoke-test the signed-in tabs on prod; then feature parity (AI/community/billing/WhatsApp) as new `feature/` packages; real fonts + launcher icon; release signing.
 
 ## 2026-07-08 — Doc sync + live/mobile re-verification
 

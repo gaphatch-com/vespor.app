@@ -3,11 +3,13 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-08._
+_Last updated: 2026-07-09._
 
 ---
 
-## 2026-07-08
+## 2026-07-09
+
+- `feat(android-native)`: **new native Kotlin + Jetpack Compose Android app** — Android counterpart to the SwiftUI iOS app, at core-surface parity (Dashboard, Subjects, Attendance + bunk calculator ⭐, Tasks, Notes, Settings). Official Clerk Android SDK (`clerk-android-ui:1.0.32`) → Bearer JWT to the same `scholr-in.vercel.app` backend (shared auth + RLS, no backend change). Verified: `assembleDebug` green, installs + launches on an API-35 emulator, Clerk prebuilt `AuthView` presents against the dev instance. Toolchain: compileSdk 36 / AGP 8.10.1 / Kotlin 2.4.0 / Gradle 8.11.1 (all forced by the Clerk SDK). See `android-native/HANDOFF.md`.
 
 - `docs`: full sync across `CLAUDE.md`/`BUILD_PLAN.md`/`EXECUTION_PLAN.md`/`PLATFORMS.md`/root `README.md` + `project-space/` — purge stale "Clerk keys = the blocker" framing, log the 3 missing mobile/BUG-014 commits, fix stale dates — `664c10e`
 - ✅ **Post-deploy verification**: live site (both Vercel mirrors, 4 routes) + mobile app (fresh iOS Simulator build via `cap sync` + `cap run`) both re-checked healthy; BUG-014 fix confirmed still holding

@@ -2,7 +2,7 @@
 
 **One file that explains everything: what Scholr is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 8, 2026** — product status unchanged since MVP day (Jul 6: live on `scholr-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 8 was a docs-hygiene pass + a live/mobile re-verification (both healthy) — see `WORKLOG.md`._
+_Last updated: **July 9, 2026** — product status unchanged since MVP day (Jul 6: live on `scholr-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---
@@ -65,7 +65,7 @@ An **"academic second brain"** web app for college students, **India-first**:
 | Messaging  | WhatsApp Cloud API bot — built, awaiting Meta approval                                                                                              |
 | Hosting    | **Vercel** (frontend)                                                                                                                               |
 | Monitoring | Sentry + PostHog — wired, awaiting DSNs/keys                                                                                                        |
-| Mobile     | PWA + Capacitor (`mobile/` — generated iOS + Android projects)                                                                                      |
+| Mobile     | PWA + Capacitor (`mobile/`) · **native SwiftUI iOS** (`mobile-native/`) · **native Kotlin/Compose Android** (`android-native/`) — all share the web backend |
 
 ---
 
@@ -102,6 +102,8 @@ scholr/
 ├── backend/           Express scaffold (mostly unused — the app runs on Next.js API routes)
 ├── ai/                AI experiments workspace (thin)
 ├── mobile/            Capacitor PWA wrapper (iOS + Android projects generated)
+├── mobile-native/     native SwiftUI iOS app (core surface; Clerk iOS SDK; shares web backend)
+├── android-native/    native Kotlin/Compose Android app (core surface; Clerk Android SDK; shares web backend)
 ├── cloud/             infra bits
 ├── docs/              all planning docs (see §11 doc map)
 ├── CLAUDE.md          instructions for Claude Code sessions
