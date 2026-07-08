@@ -148,3 +148,18 @@ struct AttendanceResponse: Codable {
   var records: [AttendanceRecord]
   var threshold: Double
 }
+
+/// Single-item summary from GET /api/attendance/summary (batch endpoint).
+struct AttendanceSummary: Codable, Identifiable {
+  let subjectId: String
+  let subjectName: String
+  let percentage: Double
+  let threshold: Double
+  let total: Int
+  let attended: Int
+  let isSafe: Bool
+  let canBunk: Int
+  let mustAttend: Int
+
+  var id: String { subjectId }
+}

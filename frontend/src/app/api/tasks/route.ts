@@ -20,7 +20,9 @@ export async function GET() {
     where: { userId },
     orderBy: [{ completed: "asc" }, { dueAt: "asc" }, { createdAt: "desc" }],
   })
-  return NextResponse.json(tasks)
+  return NextResponse.json(tasks, {
+    headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
+  })
 }
 
 type TaskBody = {

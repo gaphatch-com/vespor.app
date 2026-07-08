@@ -28,7 +28,9 @@ export async function GET() {
       updatedAt: true,
     },
   })
-  return NextResponse.json(notes)
+  return NextResponse.json(notes, {
+    headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
+  })
 }
 
 type NoteBody = {

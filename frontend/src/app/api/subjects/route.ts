@@ -24,7 +24,9 @@ export async function GET() {
     where: { userId },
     orderBy: { createdAt: "desc" },
   })
-  return NextResponse.json(subjects)
+  return NextResponse.json(subjects, {
+    headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
+  })
 }
 
 type SubjectBody = {

@@ -25,7 +25,9 @@ export async function GET() {
   }
 
   // BigInt (storageUsed) isn't JSON-serializable — coerce to number.
-  return NextResponse.json({ ...user, storageUsed: Number(user.storageUsed) })
+  return NextResponse.json({ ...user, storageUsed: Number(user.storageUsed) }, {
+    headers: { "Cache-Control": "private, max-age=120, stale-while-revalidate=300" },
+  })
 }
 
 const STREAM_MAP: Record<string, StudentStream> = {

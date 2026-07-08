@@ -281,6 +281,7 @@ model Subject {
   storageFiles      StorageFile[]
 
   @@index([userId])
+  @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
   @@map("subjects")
 }
 
@@ -301,6 +302,7 @@ model Note {
 
   @@index([userId])
   @@index([subjectId])
+  @@index([userId, pinned, updatedAt]) // composite: list query filters by user + sorts pin/updated
   @@map("notes")
 }
 
@@ -322,6 +324,7 @@ model Task {
 
   @@index([userId])
   @@index([subjectId])
+  @@index([userId, completed, dueAt]) // composite: the hot query filters by user + sorts by completed/due
   @@map("tasks")
 }
 
@@ -340,6 +343,7 @@ model AttendanceRecord {
 
   @@index([userId])
   @@index([subjectId])
+  @@index([userId, subjectId, date]) // composite: the hot query filters by both + sorts by date
   @@map("attendance_records")
 }
 

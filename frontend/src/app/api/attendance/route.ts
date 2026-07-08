@@ -29,7 +29,10 @@ export async function GET(req: Request) {
     prisma.attendanceSetting.findUnique({ where: { subjectId } }),
   ])
 
-  return NextResponse.json({ records, threshold: setting?.minThreshold ?? 75 })
+  return NextResponse.json(
+    { records, threshold: setting?.minThreshold ?? 75 },
+    { headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" } }
+  )
 }
 
 type MarkBody = {

@@ -154,8 +154,33 @@ struct AttendanceDetailView: View {
 
 // MARK: - Attendance tab: list of subjects
 
+// MARK: - Attendance tab (batched — 1 API call, not N)
+
+@MainActor
+@Observable
+final class AttendanceOverviewViewModel {
+  var subjects: [Subject] = []
+  var summaries: [String: AttendanceSummary] = [:] // subjectId → summary
+  var state: LoadState<Bool> = .loading
+
+  func load() async {
+    // Fast path: skip the spinner if we already have cached data.
+    let hasData = !subjects.isEmpty
+    if !hasData { state = .loading }
+    do {
+      async let s: [Subject] = APIClient.shared.get("/api/subjects")
+      async let a: [AttendanceSummary] = APIClient.shared.get("/api/attendance/summary")
+      subjects = try await s
+      summaries = Dictionary(uniqueKeysWithValues: (try await a).map { ($0.subjectId, $0) })
+      state = .loaded(true)
+    } catch {
+      if !hasData { state = .failed(error.localizedDescription) }
+    }
+  }
+}
+
 struct AttendanceOverviewView: View {
-  @State private var vm = SubjectsViewModel()
+  @State private var vm = AttendanceOverviewViewModel()
 
   var body: some View {
     NavigationStack {
@@ -165,8 +190,8 @@ struct AttendanceOverviewView: View {
           ProgressView().tint(.scholrPrimary).frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .failed(message):
           ErrorStateView(message: message) { Task { await vm.load() } }
-        case let .loaded(subjects):
-          if subjects.isEmpty {
+        case .loaded:
+          if vm.subjects.isEmpty {
             EmptyStateView(
               systemImage: "chart.pie",
               title: "No subjects to track",
@@ -175,9 +200,9 @@ struct AttendanceOverviewView: View {
           } else {
             ScrollView {
               LazyVStack(spacing: Metric.gap) {
-                ForEach(subjects) { subject in
+                ForEach(vm.subjects) { subject in
                   NavigationLink(value: subject) {
-                    AttendanceSubjectRow(subject: subject)
+                    AttendanceSubjectRow(subject: subject, summary: vm.summaries[subject.id])
                   }
                   .buttonStyle(.plain)
                 }
@@ -196,31 +221,35 @@ struct AttendanceOverviewView: View {
   }
 }
 
-/// A subject row that lazily loads its own attendance % ring.
+/// A subject row with pre-loaded attendance summary (no lazy fetch needed).
 struct AttendanceSubjectRow: View {
   let subject: Subject
-  @State private var bunk: BunkResult?
+  let summary: AttendanceSummary?
 
   var body: some View {
     ScholrCard {
       HStack(spacing: 14) {
-        if let bunk {
+        if let summary {
           ProgressRing(
-            progress: bunk.percentage / 100,
-            tint: bunk.isSafe ? .scholrTertiary : .scholrDestructive,
+            progress: summary.percentage / 100,
+            tint: summary.isSafe ? .scholrTertiary : .scholrDestructive,
             lineWidth: 6,
             size: 48,
-            label: Fmt.percent(bunk.percentage)
+            label: Fmt.percent(summary.percentage)
           )
         } else {
           ProgressRing(progress: 0, tint: .scholrBorder, lineWidth: 6, size: 48, label: "–")
         }
         VStack(alignment: .leading, spacing: 3) {
           Text(subject.name).font(.scholrHeadline).foregroundStyle(Color.scholrForeground)
-          if let bunk {
-            Text(bunk.total == 0
+          if let summary {
+            Text(summary.total == 0
                  ? "No classes logged yet"
-                 : (bunk.isSafe ? "Can skip \(bunk.canBunk) more" : "Attend \(bunk.mustAttend) more"))
+                 : (summary.isSafe ? "Can skip \(summary.canBunk) more" : "Attend \(summary.mustAttend) more"))
+              .font(.scholrCaption)
+              .foregroundStyle(Color.scholrMutedForeground)
+          } else {
+            Text("Loading…")
               .font(.scholrCaption)
               .foregroundStyle(Color.scholrMutedForeground)
           }
@@ -229,16 +258,6 @@ struct AttendanceSubjectRow: View {
         Image(systemName: "chevron.right")
           .font(.system(size: 13, weight: .semibold))
           .foregroundStyle(Color.scholrMutedForeground)
-      }
-    }
-    .task {
-      if bunk == nil {
-        do {
-          let r: AttendanceResponse = try await APIClient.shared.get(
-            "/api/attendance", query: ["subjectId": subject.id]
-          )
-          bunk = BunkCalculator.from(records: r.records, threshold: r.threshold)
-        } catch { /* leave placeholder ring */ }
       }
     }
   }

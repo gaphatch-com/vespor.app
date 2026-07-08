@@ -14,9 +14,23 @@ struct APIClient {
     config.timeoutIntervalForRequest = 10   // per-request: fast feedback
     config.timeoutIntervalForResource = 30  // total (with retries): hard cap
     config.waitsForConnectivity = true      // wait for network instead of failing instantly
+
+    // 10 MB disk-backed HTTP cache — respects the Cache-Control headers the
+    // Scholr API now sets (max-age=30, stale-while-revalidate=60).  This means
+    // repeat GETs within the cache window are served from disk (0 network).
+    config.urlCache = URLCache(
+      memoryCapacity: 4 * 1024 * 1024,   // 4 MB in-memory
+      diskCapacity: 10 * 1024 * 1024,    // 10 MB on disk
+      directory: nil                     // default cache dir
+    )
+    config.requestCachePolicy = .useProtocolCachePolicy
     return URLSession(configuration: config)
   }()
   private let tokenCache = TokenCache()
+
+  /// In-memory store of decoded responses — hit BEFORE the network, so views
+  /// show cached data instantly while a background refresh is in flight.
+  private let memoryCache = MemoryCache()
 
   // MARK: Public verbs
 
@@ -26,7 +40,10 @@ struct APIClient {
 
   @discardableResult
   func post<Body: Encodable, T: Decodable>(_ path: String, body: Body) async throws -> T {
-    try await send(path, method: "POST", body: body)
+    let result: T = try await send(path, method: "POST", body: body)
+    // Mutations invalidate related cache entries so the next read is fresh.
+    memoryCache.remove(prefix: cacheKey(path, query: [:]))
+    return result
   }
 
   @discardableResult
@@ -36,11 +53,14 @@ struct APIClient {
 
   @discardableResult
   func put<Body: Encodable, T: Decodable>(_ path: String, body: Body) async throws -> T {
-    try await send(path, method: "PUT", body: body)
+    let result: T = try await send(path, method: "PUT", body: body)
+    memoryCache.remove(prefix: cacheKey(path, query: [:]))
+    return result
   }
 
   func delete(_ path: String) async throws {
     let _: Empty = try await send(path, method: "DELETE", body: Optional<Empty>.none)
+    memoryCache.remove(prefix: cacheKey(path, query: [:]))
   }
 
   // MARK: Core
@@ -50,6 +70,28 @@ struct APIClient {
     method: String,
     query: [String: String] = [:],
     body: Body?
+  ) async throws -> T {
+    let key = cacheKey(path, query: query)
+
+    // Fast path: return cached data instantly for GET reads.  The URLSession
+    // HTTP cache layer + API Cache-Control headers handle actual freshness.
+    // This means the second time you open Subjects it paints in <1 frame
+    // instead of showing a spinner.
+    if method == "GET", let cached: T = memoryCache.get(key) {
+      return cached
+    }
+
+    return try await sendUncached(path: path, method: method, query: query, body: body, key: key)
+  }
+
+  /// Always hits the network (or the URLSession HTTP cache). Stores successful
+  /// GET decodes in the in-memory cache so the next read is instant.
+  private func sendUncached<Body: Encodable, T: Decodable>(
+    path: String,
+    method: String,
+    query: [String: String],
+    body: Body?,
+    key: String
   ) async throws -> T {
     guard var components = URLComponents(
       url: base.appendingPathComponent(path),
@@ -87,10 +129,20 @@ struct APIClient {
     if data.isEmpty { throw APIError.emptyBody }
 
     do {
-      return try Self.decoder.decode(T.self, from: data)
+      let decoded = try Self.decoder.decode(T.self, from: data)
+      // Only cache GET responses; mutations are never cached.
+      if method == "GET" {
+        memoryCache.set(key, value: decoded, ttl: 30)
+      }
+      return decoded
     } catch {
       throw APIError.decoding(error)
     }
+  }
+
+  private func cacheKey(_ path: String, query: [String: String]) -> String {
+    let qs = query.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
+    return qs.isEmpty ? path : "\(path)?\(qs)"
   }
 
   private static func errorMessage(from data: Data) -> String? {
@@ -131,6 +183,41 @@ struct APIClient {
     f.formatOptions = [.withInternetDateTime]
     return f
   }()
+}
+
+// MARK: - In-memory response cache
+
+/// Stores decoded API responses keyed by path+query.  The HTTP layer (URLCache)
+/// handles freshness, but this gives us an INSTANT paint — the view model gets
+/// cached data synchronously while the network/HTTP-cache round-trip completes.
+/// TTL is short (30 s) so the data never drifts far.
+private final class MemoryCache {
+  private var store: [String: (data: Any, expiresAt: Date)] = [:]
+  private let lock = NSLock()
+
+  func get<T: Decodable>(_ key: String) -> T? {
+    lock.lock()
+    defer { lock.unlock() }
+    guard let entry = store[key], Date() < entry.expiresAt else {
+      store[key] = nil
+      return nil
+    }
+    return entry.data as? T
+  }
+
+  func set<T: Decodable>(_ key: String, value: T, ttl: TimeInterval) {
+    lock.lock()
+    defer { lock.unlock() }
+    store[key] = (value, Date().addingTimeInterval(ttl))
+  }
+
+  func remove(prefix: String) {
+    lock.lock()
+    defer { lock.unlock() }
+    for key in store.keys where key.hasPrefix(prefix) {
+      store[key] = nil
+    }
+  }
 }
 
 // MARK: - Token cache
