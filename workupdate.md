@@ -23,7 +23,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 > above requests it automatically in renderers that honor it (browser
 > print-to-PDF, VS Code preview, Typora); set it manually otherwise.
 
-> **🗺️ File map**: Project Status Snapshot (where things stand right now) → Open Issues (what's not done yet) → Team → Repo Structure (what's where, and when it was created) → **Work Log — by Date** (the history, main section) → Vercel Deployment History → Appendix (commit-by-commit detail).
+> **🗺️ File map**: Project Status Snapshot (where things stand right now) → Open Issues (what's not done yet) → Bug Registry (all 16) → Feature Registry → Decision Log → Risk Register → Roadmap → Launch Checklist (go/no-go gates) → Feedback Log → Glossary → Team → Repo Structure (what's where, and when it was created) → **Work Log — by Date** (the history, main section) → Vercel Deployment History → Appendix (commit-by-commit detail).
 
 > **📋 For Sumayya — how to use this file**
 > 1. **Each date below is one block.** Copy a whole day's table straight into your Google Sheet — either as its own tab per day, or (recommended) all appended into **one continuous sheet** with the date typed once per row so you can sort/filter across the whole history. The date is the section heading, not a table column, so add it back in when you paste if you go the one-sheet route.
@@ -102,6 +102,189 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 | Rename `counfsAsAttended` typo in `mobile-native/Support/Models.swift` if that file is touched again | Mobile (iOS) — cosmetic, non-urgent |
 
 Full detail + backlog: `docs/project-space/TASKS.md`.
+
+---
+
+## Bug Registry (all 16, open + fixed)
+
+**Full mirror of `docs/project-space/BUGS.md`** — every bug ever logged on this project, not just the 2 still open (those also appear in Open Issues above). Same severity/status legend: 🔴 Blocker · 🟠 Major · 🟡 Minor severity; 🆕 Open · ✅ Fixed status.
+
+| ID | Sev | Status | Found | Bug | Fix |
+|---|---|---|---|---|---|
+| BUG-001 | 🟡 | ✅ Fixed | 2026-07-03 | Phantom TS "cannot find module" errors on 3 files | Not a code bug — stale VS Code tab on a deleted/restructured file; `tsc` was already clean |
+| BUG-002 | 🟡 | ✅ Fixed | 2026-07-04 | Community stream `<select>` renders blank + silently filters to COMMERCE for a COMMERCE profile | Default now only picks a *selectable* stream; else "All" — PR #40 |
+| BUG-003 | 🟠 | ✅ Fixed | 2026-07-04 | Admin dashboard weak auth — short shared password, no lockout/rate limit | Swapped to Clerk email allowlist (`ADMIN_EMAILS`) — PR #39 |
+| BUG-004 | 🔴 | ✅ Fixed | 2026-07-04 | **AI down in production** — upstream NVIDIA `401 Unauthorized` | Refreshed key, then NVIDIA hung → swapped provider to Groq — PR #43 |
+| BUG-005 | 🟠 | ✅ Fixed | 2026-07-04 | AI routes hung to Vercel's ~300s function limit — no upstream timeout | Added `AbortSignal.timeout(45s)` — PR #42 |
+| BUG-006 | 🟠 | ✅ Fixed | 2026-07-04 | Mobile Capacitor `server.url` pointed at a dead deployment | Repointed to canonical URL — `aede80e` |
+| BUG-007 | 🟡 | 🆕 **Open** | 2026-07-04 | `npm run build` corrupts a running dev server's `.next` cache | Tooling, not product. Workaround: kill dev, `rm -rf frontend/.next`, restart |
+| BUG-008 | 🟡 | ✅ Fixed | 2026-07-04 | Docs cited stale Beta date + deprecated Vercel URL across 32 files | Swept Aug 3 → Aug 1 + canonical URL — `f2678e1`, `aede80e` |
+| BUG-009 | 🟡 | 🆕 **Open** | 2026-07-04 | AI (Groq free tier) may be slow/queued under load | Guarded by 45s timeout + graceful 502. Monitoring; swap tier/provider if it recurs |
+| BUG-010 | 🟠 | ✅ Fixed | 2026-06-30 | File could be attached to a subject the uploader didn't own (IDOR) | Ownership check on file upload — PR #25 |
+| BUG-011 | 🟡 | ✅ Fixed | 2026-07-02 | gitleaks CI check failed 403 (missing token permission) | Granted `pull-requests: read` — PR #26 |
+| BUG-012 | 🟡 | ✅ Fixed | 2026-07-02 | `SignOutButton` on `/settings` crashed prerender before Clerk keys existed | Guarded on `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` — PR #29 |
+| BUG-013 | 🟠 | ✅ Fixed | 2026-07-02 | WhatsApp OTP used a weak (non-CSPRNG) random code | Switched to CSPRNG — PR #24 |
+| BUG-014 | 🟠 | ✅ Fixed | 2026-07-06 | iOS app rendered blank — Capacitor WebView cancelled the Clerk cross-domain handshake redirect | Added `server.allowNavigation` for Clerk/OAuth domains — `1b2c5d8` |
+| BUG-015 | 🔴 | ✅ Fixed | 2026-07-10 | **Production build broken for 2+ days, unnoticed** — auth-cache type mismatch | Widened the cache to `{ id, plan: Plan, email, name }` — `0e06aea` |
+| BUG-016 | 🟡 | ✅ Fixed | 2026-07-10 | Dead query inside a "3 parallel queries" `Promise.all` in the batch attendance endpoint | Reworked to fetch settings correctly in parallel — `785359e` |
+
+## Feature Registry
+
+**Condensed mirror of `docs/project-space/FEATURES.md`** — every feature's journey from requested to shipped. Full detail (including the Beta-feature and Phase-2-backlog sections) lives in that file; this is the shipped/built summary.
+
+| ID | Feature | Status | Ref |
+|---|---|---|---|
+| FEAT-001 | Auth + onboarding wizard | 🚀 Shipped | streams added a 5th step (#38) |
+| FEAT-002 | App shell (Sidebar/TopBar/dashboard layout) | 🚀 Shipped | |
+| FEAT-003 | Dashboard (stats, streak, mastery, weekly chart, task widget) | 🚀 Shipped | |
+| FEAT-004 | Subjects — CRUD + free-tier 5-subject gate + detail page | 🚀 Shipped | |
+| FEAT-005 | Notes (TipTap rich editor) | 🚀 Shipped | |
+| FEAT-006 | Files (Supabase Storage upload) | 🚀 Shipped | ownership check #25 |
+| FEAT-007 | Tasks tracker | 🚀 Shipped | |
+| FEAT-008 | ⭐ Attendance + bunk calculator | 🚀 Shipped | |
+| FEAT-009 | ⭐ AI study tools — flashcards, quiz, explainer, mindmap, chat | 🚀 Shipped | provider now Groq (#43) |
+| FEAT-010 | Stripe billing (checkout, portal, webhook, plan-gate) | ✅ Done (guarded) | needs live keys |
+| FEAT-011 | Landing + pricing + contact + settings pages | 🚀 Shipped | |
+| FEAT-012 | Native mobile apps (SwiftUI iOS + Kotlin/Compose Android) | ✅ Done | Capacitor removed Jul 9 |
+| FEAT-013 | Community library (browse, search, university filter, Pro upload) | 🚀 Shipped | streams filter added #36 |
+| FEAT-014 | Razorpay (India/UPI) billing | ✅ Done (guarded) | ⛔ awaiting account approval + keys |
+| FEAT-015 | ⭐ WhatsApp bot (link/help/save/ask/bunk) | ✅ Done (guarded) | ⛔ awaiting Meta approval + keys |
+| FEAT-016 | Resend emails (welcome/upgrade/digest + cron) | ✅ Done (guarded) | needs key + domain + CRON_SECRET |
+| FEAT-017 | Monitoring — Sentry + PostHog | ✅ Done (guarded) | needs DSNs/keys |
+| FEAT-018 | Pre-launch waitlist page + landing CTA swap | 🚀 Shipped | #30 |
+| FEAT-019 | Founder/admin dashboard (waitlist, usage, sales pipeline) | 🚀 Shipped | #32 |
+| FEAT-020 | ⭐ Student streams — Engineering/Medical modes (4-PR stack) | 🚀 Shipped | #34 · #38 · #36 · #37 |
+| FEAT-021 | Admin → Clerk email allowlist (dropped shared password) | 🚀 Shipped | #39 |
+| FEAT-022 | AI provider swap NVIDIA → Groq (+ timeout guard, logging) | 🚀 Shipped | #43 · #42 · #41 |
+| FEAT-023 | Native Android app (Kotlin/Compose, core-surface parity with iOS) | 🚀 Shipped | `ef55ea0` |
+| FEAT-024 | Perf pass: cache headers, auth cache, batch endpoint, DB indexes | 🚀 Shipped | `6d8ef9a` |
+| FEAT-025 | Public About page content + cross-platform design brief | ✅ Done | `66f30a2` |
+| FEAT-026 | Capacitor `mobile/` app removed (superseded by native iOS + Android) | 🚀 Shipped | `8e983e7` |
+| FEAT-100–106 | Backlog (Phase 2+): lecture/Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Commerce mode, Teacher/Institution mode, Telegram + gamification | ⬜ To do | schema already supports these |
+
+## Decision Log
+
+**Full mirror of `docs/project-space/DECISIONS.md`** — key product/technical decisions and the reasoning behind them, ADR-style. Newest first. Status: ✅ Active · ♻️ Superseded · ⏸ Revisit.
+
+| ID | Date | Decision | Why | Status |
+|---|---|---|---|---|
+| DEC-012 | 2026-07-06 | MVP URL = `scholr-in.vercel.app` (dev Clerk) | `scholr.vercel.app` was taken; clean shareable URL without waiting on DNS | ✅ Active |
+| DEC-011 | 2026-07-06 | MVP ships on the dev Clerk instance; production Clerk → Beta | Prod Clerk needs controllable DNS a `.vercel.app` can't provide; dev instance verified 10/10 E2E | ✅ Active |
+| DEC-010 | 2026-07-04 | AI provider = Groq (`llama-3.3-70b-versatile`) | NVIDIA hung on completions; Groq is a genuine OpenAI-compatible drop-in | ✅ Active (supersedes DEC-004) |
+| DEC-009 | 2026-07-04 | AI client gets a 45s upstream timeout + error logging | A hanging provider ran to Vercel's ~300s limit | ✅ Active |
+| DEC-008 | 2026-07-04 | `/admin` gated by Clerk email allowlist, not a shared password | Shared password with no rate limit was weak | ✅ Active (supersedes DEC-007) |
+| DEC-007 | 2026-07-03 | Admin behind a single `ADMIN_SECRET` password (interim) | Ship the founder dashboard before Clerk keys were fully trusted for admin | ♻️ Superseded by DEC-008 |
+| DEC-006 | 2026-07-03 | Streams = "minimal persona," not separate apps | Deliver Engineering+Medical differentiation cheaply without forking the product | ✅ Active |
+| DEC-005 | 2026-07-03 | Modes: Engineering (MVP) + Medical (Beta); Commerce deferred; India-only launch | Focus + founder-market fit; medical carries the bunk calculator (NMC 75% rule) | ✅ Active |
+| DEC-004 | ~Sprint 3 | AI on NVIDIA NIM free tier (Llama 3.3 70B) | Free, OpenAI-compatible, avoids per-call cost | ♻️ Superseded by DEC-010 |
+| DEC-003 | pre-launch | Waitlist gate pre-launch (`NEXT_PUBLIC_WAITLIST_MODE`) | Capture demand + seed campuses before opening sign-up | ✅ Active |
+| DEC-002 | Sprint 1 | Clerk v6 pinned (not v7) | v7 needs Next 15; app is on Next 14 | ⏸ Revisit (post-Beta) |
+| DEC-001 | Sprint 1 | Stack: Next.js 14 · Supabase+Prisma · Tailwind 3.4+shadcn v2 · Vercel · npm-workspaces monorepo | Fast, typed, one codebase → web + native mobile; managed DB/auth for a small team | ✅ Active |
+
+## Risk Register
+
+**Full mirror of `docs/project-space/RISKS.md`** — what could hurt the launch, how likely, how bad, and the mitigation. Likelihood/Impact: 🟢 Low · 🟡 Med · 🔴 High. Status: 🔵 Watching · 🟠 Mitigating · ✅ Closed.
+
+| ID | Risk | Like. | Impact | Mitigation | Status |
+|---|---|---|---|---|---|
+| RISK-01 | Slow approvals block Beta — Razorpay KYC + WhatsApp (Meta) verification take weeks | 🔴 | 🔴 | Start applications now; code already built + guarded | 🟠 Mitigating |
+| RISK-02 | AI provider reliability — free-tier Groq may throttle/queue under load | 🟡 | 🔴 | 45s timeout + graceful 502 + logging (DEC-009); provider-swappable client (BUG-009) | 🔵 Watching |
+| RISK-03 | Clerk prod migration — MVP ships on dev `pk_test` (~100-user cap) | 🟡 | 🟡 | Deferred to Beta (DEC-011); dev instance verified working | 🔵 Watching |
+| RISK-04 | Timeline compression — launch-prep tasks remain close to deadlines | 🟡 | 🟡 | Protect scope (PRD is truth); cut polish before features | 🔵 Watching |
+| RISK-05 | Bus factor — founder is also lead dev; small team | 🟡 | 🟡 | In-repo `project-space/` tracking so state isn't in one head | 🔵 Watching |
+| RISK-06 | Free-tier limits/costs at scale — "unlimited AI" at ₹99 is the margin risk | 🟡 | 🟡 | Per-tier rate limits (3/day free); watch AI cost/user | 🔵 Watching |
+| RISK-07 | Data safety / RLS — one user reading another's data (IDOR) | 🟢 | 🔴 | RLS on all 44 tables; every route scopes to `user.id`; reviews clean | ✅ Closed (re-check per feature) |
+| RISK-08 | Legal not final — Privacy Policy + ToS are drafts (DPDP Act 2023) | 🟡 | 🟡 | Lawyer review before public launch | 🔵 Watching |
+| RISK-09 | Two live deployments confusion — resolved | 🟢 | 🟢 | Deprecated `frontend` Vercel project deleted; one canonical URL | ✅ Closed |
+
+---
+
+## Roadmap
+
+**Full mirror of `docs/project-space/ROADMAP.md`** — the timeline at a glance.
+
+| Milestone | Date | What it means |
+|---|---|---|
+| 🏁 MVP | **2026-07-06** | Investor-ready core, Engineering mode. Live URL, real auth/DB/AI, core flows working. **Shipped.** |
+| 🚀 Beta V1 | **2026-08-01** | Full product — Engineering + Medical modes, community, payments, WhatsApp bot, monitoring. |
+| 🌱 Phase 2+ | post-Beta | Growth features, driven by real metrics + feedback. |
+
+**Strategy anchors** (founder decisions, 2026-07-03): India-only at launch (₹ pricing, Razorpay/UPI, WhatsApp, bunk calculator); modes = Engineering (MVP) + Medical (Beta), Commerce deferred; GTM = bottom-up, campus-clustered (win a few colleges completely, then repeat); positioning = "academic second brain for Indian engineering students."
+
+## Launch Checklist (Go / No-Go)
+
+**Full mirror of `docs/project-space/LAUNCH_CHECKLIST.md`** — the specific gates that must be green to ship, distinct from the general task board above. 🚫 = blocking gate.
+
+### MVP — 2026-07-06 ✅ **Shipped**
+
+| Gate | Status |
+|---|---|
+| Core flows work on prod (auth → onboarding → subjects → notes → files → tasks → attendance) | ✅ Done |
+| AI study tools generate on prod (Groq) | ✅ Done |
+| Mobile-responsive (web/PWA) | ✅ Done |
+| Full authenticated E2E re-run | ✅ 10/10 on prod (Jul 6), AI live |
+| Live on `scholr-in.vercel.app` (dev Clerk — fine for MVP) | ✅ Done |
+| Supabase live (44 tables + RLS + storage) | ✅ Done |
+| Admin dashboard secured (Clerk allowlist) | ✅ Done |
+| Security + code review clean | ✅ Done |
+| No open 🔴 Blocker bugs | ✅ Done (see Bug Registry above) |
+| Demo video + one-pager | ⬜ Open (doesn't block the app) |
+| Decide waitlist vs. open sign-up | ⬜ Open (doesn't block the app) |
+| Landing + pricing pages live | ✅ Done |
+
+**MVP verdict:** technically ready and already shipped — only the two go-to-market items remain, neither blocks the app itself.
+
+### Beta V1 — 2026-08-01 (everything in MVP, plus:)
+
+| Gate | Status |
+|---|---|
+| 🚫 Production Clerk instance + custom domain `scholr.ed.co` | ⬜ Open — needed for scale |
+| 🚫 Razorpay live (approval + keys + webhook) | ⬜ Open — needed for paid |
+| 🚫 WhatsApp bot live (Meta approval + keys) | ⬜ Open — needed for the ⭐ feature |
+| Resend emails (key + domain + `CRON_SECRET`) | ⬜ Open |
+| Sentry + PostHog (DSNs/keys) | ⬜ Open |
+| Medical-mode content polish | ⬜ Open |
+| Perf: Lighthouse ≥ 85 · cross-browser QA | ⬜ Open |
+| Custom domain | ⬜ Open |
+| Legal: Privacy Policy + ToS lawyer-reviewed | ⬜ Open |
+| Beachhead college/city chosen | ⬜ Open (founder decision) |
+
+## Feedback Log
+
+**Full mirror of `docs/project-space/FEEDBACK.md`.** Type: 🐞 Bug · 💡 Feature idea · 😍 Praise · 😟 Complaint · ❓ Question. Status: 🆕 New · 🔁 Actioned · ✅ Closed.
+
+**External feedback:** none captured yet — sign-up is behind the waitlist; real users arrive after launch. First source will be the waitlist + campus seeding.
+
+**Internal / dogfooding observations** (founder-side testing + the Jul 4 production E2E pass):
+
+| Date | Source | Observation | Type | Action | Status |
+|---|---|---|---|---|---|
+| 2026-07-04 | Prod E2E | AI tools failed on production (provider outage) | 🐞 Bug | Logged as BUG-004; swapped to Groq (#43) | ✅ Closed |
+| 2026-07-04 | Prod E2E | AI request hung minutes before failing | 🐞 Bug | Logged as BUG-005; 45s timeout guard (#42) | ✅ Closed |
+| 2026-07-04 | Code review | Community filter breaks for COMMERCE profile | 🐞 Bug | Logged as BUG-002; fixed (#40) | ✅ Closed |
+| 2026-07-04 | Security review | Admin password too weak for a founder dashboard | 😟 Complaint | Logged as BUG-003; Clerk allowlist (#39) | ✅ Closed |
+
+**Theme to watch:** AI reliability — free-tier provider stability (Groq now; keep monitoring, see BUG-009).
+
+## Glossary
+
+**Full mirror of `docs/project-space/GLOSSARY.md`** — shared vocabulary, so every row above means the same thing to everyone reading it.
+
+| Term | Meaning |
+|---|---|
+| **Academic second brain** | Scholr's positioning — one app for a student's whole academic life, made useful by AI. |
+| **Stream** | A student's course family: `ENGINEERING · MEDICAL · COMMERCE (reserved) · OTHER`. Drives branch suggestions, community filter, AI persona. |
+| **Mode** | Product persona variant — Engineering (MVP) + Medical (Beta); Commerce deferred. "Minimal persona" (DEC-006), not separate apps. |
+| **Bunk calculator ⭐** | Attendance feature: "can I safely skip this class and stay above the 75% rule?" The signature differentiator. |
+| **Student Pro** | Paid tier — ₹99/mo. Unlimited AI, 10 GB storage, community upload. |
+| **Community library** | Peer-shared notes/papers, filtered by university + stream; upload is Pro-gated. |
+| **Waitlist mode** | Pre-launch state (`NEXT_PUBLIC_WAITLIST_MODE=true`) — landing CTAs point to `/waitlist` instead of sign-up. |
+| **Guarded** | A service integration written to no-op / return 503 until its keys exist. |
+| **Provider-swappable (AI)** | `lib/anthropic.ts` uses the OpenAI chat format — switching AI vendor is just ENDPOINT + MODEL + auth env var. |
+| **Sync schema** | `npm run sync:schema` — copies the canonical Prisma schema into `frontend/prisma/` for deploys. |
+| **db:push** | Apply schema changes to the live Supabase DB. Not routine — only when the schema changes. |
+| **Gaphatch / Tuenx** | Gaphatch = the venture studio operating Scholr; Tuenx Technologies Pvt. Ltd. = the holding company. |
+| **SCHOLV1** | The Jira project/board for Scholr delivery. |
 
 ---
 
