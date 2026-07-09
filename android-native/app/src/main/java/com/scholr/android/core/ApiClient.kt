@@ -83,7 +83,7 @@ object ApiClient {
     }
 
     client.newCall(builder.build()).execute().use { resp ->
-      val text = resp.body?.string().orEmpty()
+      val text = resp.body.string()
       if (!resp.isSuccessful) throw ApiException(resp.code, errorMessage(text, resp.code))
       text
     }

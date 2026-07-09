@@ -7,6 +7,49 @@ _Last updated: 2026-07-10._
 
 ---
 
+## 2026-07-10 (cont'd, 2) — Checked the mobile apps too
+
+- **Asked to check the mobile apps.** Both toolchains were available locally
+  (Xcode 26.6 + XcodeGen, Android SDK + JDK), so did real builds rather than
+  just a code read: `xcodegen generate` + `xcodebuild` for iOS (Simulator
+  destination), `./gradlew clean :app:assembleDebug --rerun-tasks` for
+  Android — the `clean`/`--rerun-tasks` mattered, since an earlier plain
+  `assembleDebug` came back `UP-TO-DATE` and would have silently skipped
+  recompiling anything that changed.
+- **The specific risk worth checking**: today's backend hardening added
+  `.strict()` Zod schemas to every route, which reject any JSON field not
+  explicitly listed. If either mobile app sent a field the schema didn't
+  know about, that endpoint would start silently 400ing. Cross-checked every
+  mutating request body both apps send (`CreateSubjectBody`, `CreateTaskBody`
+  /`ToggleTaskBody`, `CreateNoteBody`, `MarkAttendanceBody` — Swift structs
+  and Kotlin data classes) against the new schemas field-by-field, including
+  enum casing (`LOW`/`MEDIUM`/`HIGH`, `PRESENT`/`ABSENT`/`LATE`) and null
+  handling (`explicitNulls = false` on Android; standard `Encodable` on iOS —
+  both omit null keys rather than sending `null`, which the schemas'
+  `.nullable().optional()` fields accept regardless). Exact match on both
+  platforms — no breakage.
+- **iOS: clean, zero real warnings** (`** BUILD SUCCEEDED **`; the only build
+  log "warning" was a benign AppIntents-metadata skip note).
+- **Android: found one real (harmless) issue the clean rebuild surfaced** —
+  a Kotlin compiler warning at `core/ApiClient.kt:86`,
+  `resp.body?.string().orEmpty()`, flagged as an unnecessary safe-call since
+  OkHttp's `Response.body` is non-null for any response from `Call.execute()`.
+  This had been silently hidden in every earlier "the Android app builds"
+  check in this project's history, because Gradle kept returning cached
+  `UP-TO-DATE` results instead of actually recompiling — the same class of
+  false-confidence mistake as trusting `npm run build`'s exit code without
+  reading the output, earlier this session. Fixed to `resp.body.string()`;
+  rebuilt clean, zero warnings.
+- **Light security spot-check** (matching the day's theme): no ATS exceptions
+  in iOS `Info.plist` (HTTPS enforced by default); no cleartext-traffic
+  allowance or custom network security config on Android (secure by default
+  at `targetSdk` 35). Re-confirmed two previously-documented, still-true,
+  intentionally-untouched items: the `counfsAsAttended` typo in
+  `mobile-native/Support/Models.swift` (cosmetic, harmless, flagged to rename
+  only if the file is touched for other reasons) and `DataStore.swift` still
+  being unwired dead code.
+- **Docs**: `areas/mobile.md`, `CHANGELOG.md`, this entry.
+
 ## 2026-07-10 (cont'd) — Production had been down 2+ days + full security hardening
 
 - **Asked to "check for bugs right now," ran the build cold, and found it still

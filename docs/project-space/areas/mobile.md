@@ -6,7 +6,7 @@
 1. `mobile-native/` — **native SwiftUI iOS** app (Clerk iOS SDK, full MD3 design).
 2. `android-native/` — **native Kotlin/Compose Android** app (Clerk Android SDK, Material 3).
 
-_Last updated: 2026-07-09._
+_Last updated: 2026-07-10._
 
 ---
 
@@ -33,7 +33,16 @@ Ground-up **native Kotlin + Jetpack Compose (Material 3)** app, the Android coun
 
 The Capacitor WebView wrapper was removed on Jul 9. It served its purpose during MVP development (quick iOS/Android shells from the web codebase), but the native apps now provide a faster, more platform-authentic experience with direct API integration and no WebView overhead. Historical bugs and fixes (BUG-006, BUG-014) are recorded in `BUGS.md` and `CHANGELOG.md`.
 
+## Changed Jul 10 — post-security-pass build check
+
+- **Re-verified both apps build clean** after the backend's Jul 10 rate-limiting + Zod hardening pass (fresh `xcodebuild` for iOS, a *clean* `./gradlew clean assembleDebug` for Android — not just cached `UP-TO-DATE`). Both `** BUILD SUCCEEDED **`.
+- **Cross-checked every mobile request body against the new `.strict()` Zod schemas** (subjects create, tasks create/toggle, notes create, attendance mark — the only mutating endpoints either app calls today) — field names and enum casing (`LOW`/`MEDIUM`/`HIGH`, `PRESENT`/`ABSENT`/`LATE`) match exactly on both platforms. Neither app sends a field the new backend validation would now reject. Both also send `null`s as omitted keys (`explicitNulls = false` on Android, standard `Encodable` behavior on iOS), which the schemas' `.nullable().optional()` fields accept either way.
+- **Found and fixed one real (if harmless) issue**: the clean Android rebuild surfaced a Kotlin compiler warning at `core/ApiClient.kt:86` — `resp.body?.string().orEmpty()` was an unnecessary safe-call, since OkHttp's `Response.body` is non-null on any response from `Call.execute()`. The warning had been silently masked in every prior build check because Gradle was returning cached `UP-TO-DATE` results instead of actually recompiling. Fixed to `resp.body.string()`; rebuilt clean with zero warnings.
+- **Security spot-check**: no ATS exceptions in iOS `Info.plist` (HTTPS enforced by default); no `usesCleartextTraffic`/custom network security config on Android (secure default, `targetSdk` 35 blocks cleartext).
+- Confirmed still true, not yet acted on: `counfsAsAttended` typo in iOS `Models.swift` (cosmetic, documented in `mobile-native/HANDOFF.md`); `DataStore.swift` still unwired dead code.
+
 ## To-do
 
 - ⬜ On-device test (physical iOS + Android hardware) — currently only Simulator/emulator-verified.
 - ⬜ App Store / Play Store submission (signing, listings, review) — Phase 2.
+- ⬜ Bump the Gradle wrapper (KGP 2.4 flags 8.11.1 as deprecated, wants 8.14.4+) — non-urgent.
