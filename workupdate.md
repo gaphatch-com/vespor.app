@@ -23,7 +23,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 > above requests it automatically in renderers that honor it (browser
 > print-to-PDF, VS Code preview, Typora); set it manually otherwise.
 
-> **🗺️ File map**: Project Status Snapshot (where things stand right now) → Open Issues (what's not done yet) → Team → **Work Log — by Date** (the history, main section) → Vercel Deployment History → Appendix (commit-by-commit detail).
+> **🗺️ File map**: Project Status Snapshot (where things stand right now) → Open Issues (what's not done yet) → Team → Repo Structure (what's where, and when it was created) → **Work Log — by Date** (the history, main section) → Vercel Deployment History → Appendix (commit-by-commit detail).
 
 > **📋 For Sumayya — how to use this file**
 > 1. **Each date below is one block.** Copy a whole day's table straight into your Google Sheet — either as its own tab per day, or (recommended) all appended into **one continuous sheet** with the date typed once per row so you can sort/filter across the whole history. The date is the section heading, not a table column, so add it back in when you paste if you go the one-sheet route.
@@ -119,6 +119,43 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 | **Claude Code** | AI pair-programmer — feature builds, verification, reviews, ops (every row in this file was pair-programmed with one of its model versions: Opus 4.8, Fable 5, or Sonnet 5) |
 
 Full bios: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
+
+---
+
+## Repo Structure — What's Where, and When It Was Created
+
+**Plain-English tour of the repo** — one entry per top-level folder/file: what it's for, in a sentence, what's actually inside it, and when it first appeared (pulled from `git log`, first commit to touch that path). For "why it was added," see the matching row in the Work Log above (search this file for the commit hash).
+
+### Folders
+
+| Folder | Created | What it is (one sentence) | What's inside |
+|---|---|---|---|
+| `docs/` | 2026-06-28 (day one) | Every planning, business, and reference document for the project — not code. | The PRD (scope source of truth) + 5 sprint specs, the `project-space/` live tracker hub, team playbooks, business/investor docs, and legal drafts. |
+| `.github/` | 2026-06-28 | GitHub's automation config — what runs on every push/PR. | CI workflows (lint, typecheck, build, CodeQL, gitleaks secret-scan), issue templates, PR template, Dependabot config. |
+| `frontend/` | 2026-06-29 (monorepo restructure) | **The actual product** — the Next.js web app everyone uses. | Every page (dashboard, subjects, notes, attendance+bunk-calculator, AI tools, community, billing, settings), all 39 API routes (`src/app/api/`), UI components, hooks, and shared libs (`src/lib/`). |
+| `backend/` | 2026-06-29 | An Express.js server, scaffolded to eventually take over API routes from `frontend/`. | Almost nothing yet — the app runs entirely on Next.js API routes; this exists for a future migration that hasn't started. |
+| `database/` | 2026-06-29 | The single source of truth for the database schema. | The Prisma schema (44 tables), seed scripts (20 Indian universities + a demo account), and the Row-Level-Security/storage SQL policies. Exported as the `@scholr/database` package so both `frontend/` and `backend/` import the same client. |
+| `ai/` | 2026-06-29 | Meant to hold AI logic shared across services. | Currently thin — most AI code (the Groq client, prompt templates) still lives directly in `frontend/src/lib/anthropic.ts`; this package is a placeholder for when that needs to be shared elsewhere. |
+| `cloud/` | 2026-06-29 | Infra notes only, not code. | How Supabase/Vercel/environments are set up — reference material for whoever manages deployment. |
+| `mobile-native/` | 2026-07-08 | The native iOS app. | A SwiftUI app (Xcode/XcodeGen project) that talks directly to the same backend API using the native Clerk iOS SDK — no WebView. |
+| `android-native/` | 2026-07-09 | The native Android app — the counterpart to `mobile-native/`. | A Kotlin + Jetpack Compose (Material 3) app, same idea: native UI, same backend API, Clerk's Android SDK for auth. |
+| ~~`mobile/`~~ | 2026-07-02 → **removed 2026-07-09** | The *original* mobile approach — no longer exists. | Was a Capacitor WebView wrapper around the web app for iOS + Android; replaced once both native apps above were built and verified, then deleted entirely. |
+
+### Root files
+
+| File | Created | What it's for |
+|---|---|---|
+| `README.md` | 2026-06-28 (day one) | The public-facing repo overview — what Scholr is, tech stack, how to run it locally. |
+| `CLAUDE.md` | 2026-06-28 | Working instructions for Claude Code sessions in this repo — build location, stack, conventions, commands, current status. |
+| `AGENTS.md` | 2026-06-29 | The same kind of instructions as `CLAUDE.md`, written for AI coding agents generally (not Claude-specific). |
+| `package.json` | 2026-06-28 | Root npm-workspaces config — one `npm install` here sets up `frontend/`, `backend/`, `database/`, and `ai/` together. |
+| `.env.example` | 2026-06-28 | Template listing every environment variable the app needs, with no real values filled in — copy to `.env.local` and fill in real keys. |
+| `LICENSE` | 2026-06-28 | Proprietary license — all rights reserved. |
+| `SECURITY.md` | 2026-06-28 | How to report a security vulnerability responsibly. |
+| `CONTRIBUTING.md` | 2026-06-28 | Contribution workflow guide. |
+| `START_HERE.md` | 2026-06-29 | The very first thing a new person joining should read — points to `docs/ONBOARDING.md` next. |
+| `HANDOFF.md` | 2026-07-08 | A forward-looking "pick it up from here" note for whoever opens the repo next — current state, what's in flight, gotchas. Not history (that's this file). |
+| `workupdate.md` | 2026-07-10 (today) | **This file** — the complete, date-ordered work ledger, built for Sumayya's Google Sheet data entry. |
 
 ---
 
