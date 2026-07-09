@@ -23,7 +23,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 > above requests it automatically in renderers that honor it (browser
 > print-to-PDF, VS Code preview, Typora); set it manually otherwise.
 
-> **🗺️ File map**: Project Status Snapshot (where things stand right now) → Open Issues (what's not done yet) → Bug Registry (all 16) → Feature Registry → Decision Log → Risk Register → Roadmap → Launch Checklist (go/no-go gates) → Feedback Log → Glossary → Team → Repo Structure (what's where, and when it was created) → **Work Log — by Date** (the history, main section) → Vercel Deployment History → Appendix (commit-by-commit detail).
+> **🗺️ File map**: Project Status Snapshot (where things stand right now) → Open Issues (what's not done yet) → Bug Registry (all 16) → Feature Registry → Decision Log → Risk Register → Roadmap → Launch Checklist (go/no-go gates) → Testing & Review Checklists (QA script + PR review bar) → Feedback Log → Glossary → Team → Repo Structure (what's where, and when it was created) → **Work Log — by Date** (the history, main section) → Vercel Deployment History → Appendix (commit-by-commit detail).
 
 > **📋 For Sumayya — how to use this file**
 > 1. **Each date below is one block.** Copy a whole day's table straight into your Google Sheet — either as its own tab per day, or (recommended) all appended into **one continuous sheet** with the date typed once per row so you can sort/filter across the whole history. The date is the section heading, not a table column, so add it back in when you paste if you go the one-sheet route.
@@ -248,6 +248,45 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 | Custom domain | ⬜ Open |
 | Legal: Privacy Policy + ToS lawyer-reviewed | ⬜ Open |
 | Beachhead college/city chosen | ⬜ Open (founder decision) |
+
+**A fourth checklist doc, `docs/lifecycle/03-before-launch/LAUNCH_READINESS_CHECKLIST.md`, exists but is a stale/blank gate template** — every box unticked, and it still says "Clerk API keys — currently the blocking M0 step," which was true pre-MVP but is no longer accurate (Clerk's dev instance has been connected and verified since). Don't use it as a status source; the Beta V1 table above is the current one.
+
+## Testing & Review Checklists
+
+**Two more checklists that aren't status trackers — they're step-by-step scripts people run.** Full mirrors below so Sumayya's QA steps and the dev review bar are both in this one file.
+
+### QA Test Checklist (`docs/team/sumayya/TEST_CHECKLIST.md`) — Sumayya's own manual test script
+
+Test on **desktop AND phone** (Chrome); try the "wrong" things too (empty inputs, double-clicks, back button). Log anything broken to `BUG_LOG.md` (mirrored into the Bug Registry above once it's got an ID).
+
+| # | Section | Key checks |
+|---|---|---|
+| 1 | Sign-up & sign-in | Email + Google sign-up, sign-out/in, wrong-password error doesn't crash |
+| 2 | Onboarding | Mode → university → branch → year; can't skip required fields; lands on dashboard |
+| 3 | Dashboard | Streak/mastery/chart/tasks all show real numbers (not blank/"undefined"); fits on phone |
+| 4 | Subjects | Create/edit/delete with confirm; Notes/Files/Attendance/Tasks tabs all open |
+| 5 | Notes | Auto-save, edit/pin/tag, search finds it, persists on reopen |
+| 6 | Files | Upload PDF/image, storage meter updates, download works, oversized file shows a clear limit message |
+| 7 | Tasks | Due date + priority, mark complete, overdue highlighted, shows on dashboard |
+| 8 | Attendance + Bunk ⭐ | Mark Present/Absent/Late saves; % is correct (check by hand); can't double-mark a date; ring color matches %; **bunk-calculator math verified with pen & paper**; "bunk N more" projection is right |
+| 9 | AI flashcards ⭐ | Generate from a note, flip/prev/next works, 4th free-tier use/day is blocked with an upgrade prompt, AI failure shows a friendly retry (no crash) |
+| 10 | AI quiz | Generate, answer through, score + review (correct vs. yours) shown |
+| 11 | Upgrade/billing | Pricing shows Free vs Pro, checkout opens, test payment flips account to Pro, Pro features unlock |
+| 12 | Community *(Beta)* | Browse/filter by university, download works, Pro upload shows verified badge |
+| 13 | Profile & settings | Edit profile fields, plan + storage show correctly, theme toggle sticks after refresh |
+| 14 | WhatsApp bot *(Beta)* | Link via OTP; "save note:", "ask:", "bunk" commands all work |
+| 15 | Mobile pass | Every page fits (nothing cut off), buttons are tappable, bottom nav works |
+
+**Pre-release full pass** (required before both MVP Jul 6 and Beta Aug 1): every section above on desktop *and* phone, all 🔴/🟠 bugs fixed and re-tested, demo account works end-to-end.
+
+### Code Review Checklist (`docs/team/dev/CODE_REVIEW_CHECKLIST.md`) — what a reviewer checks before approving a PR
+
+- **Correctness** — matches the task/PRD, "how to test" steps followed, edge cases (empty input, errors, double-clicks) handled.
+- **Security & data** — every query scoped to the current user (no RLS/IDOR leak), no secrets in code, webhooks verify signatures, nothing sensitive in `NEXT_PUBLIC_` vars.
+- **Quality** — build + lint green, design tokens not hardcoded hex, Prettier style, no dead code, loading/empty/error states present, AI routes enforce the free-tier rate limit.
+- **Size & clarity** — small focused PRs, clear description + screenshots.
+- **Self-review before requesting review** — read your own diff, remove debug logs, `lint` + `build` both pass, PR template filled in.
+- **Before any production deploy** — full Adversarial Review: `/code-review high` + `/security-review` (auth gaps, RLS/IDOR, webhook signatures, secret leaks, AI rate-limit bypass). This is the same gate named in this project's `CLAUDE.md` and is what's been run each sprint-end in this file's own history (see the Jul 10 Security rows above).
 
 ## Feedback Log
 
