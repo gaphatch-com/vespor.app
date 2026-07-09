@@ -254,6 +254,8 @@ All docs live in `docs/` unless noted (this file now lives in `docs/project-spac
 |---|---|
 | `WHY_SCHOLR.md` | The origin story / problem narrative — students have a "chaos problem," why nobody fixed it, and the founding insight. |
 | `PRODUCT_BRIEF.md` | Research-style product+market summary: what Scholr is, the gap it fills, and the three things it bundles that no competitor does. |
+| `ABOUT.md` | Source content for the public "About" page (website-facing) — vision, mission, problem, target users, feature breakdown, differentiators, pricing. Added 2026-07-09. |
+| `DESIGN_BRIEF.md` | Paste-into-Claude (or any AI design tool) design prompt — exact brand tokens (light/dark), typography, full page/screen checklist across marketing site, web app, iOS, Android. Added 2026-07-09. |
 | `scholr_roadmaps.md` | The two-tab roadmap: Tab 1 = 9-day MVP investor sprint (Jul 6), Tab 2 = Beta. The origin scope for `EXECUTION_PLAN.md`. |
 
 ### C. Scope & specs — **source of truth**
@@ -330,6 +332,9 @@ Five phase folders, indexed by `lifecycle/README.md`. The narrative layer on top
 | File | Summary |
 |---|---|
 | `CLAUDE.md` | Instructions for Claude Code sessions — build location, stack, conventions, quality gates, current status. |
+| `AGENTS.md` | Instructions for AI coding agents generally (mirrors `CLAUDE.md`). |
+| `HANDOFF.md` | Forward-looking "pick it up from here" note — where the product is right now, what's in flight, next actions, gotchas. Not history — see `workupdate.md` for that. |
+| `workupdate.md` | **The complete work ledger** — every commit in the project's history, categorized by area, with date/day/time/who/what/where/why. Built for Sumayya to transcribe into the ops Google Sheet (see `docs/team/sumayya/`); update it every time anything is added, changed, or removed. |
 | `START_HERE.md` | Original repo-root orientation pointer. |
 | `README.md`, `SECURITY.md`, `CONTRIBUTING.md` | Repo readme, security policy, contribution guide. |
 

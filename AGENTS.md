@@ -40,9 +40,13 @@ frontend/         🎨 Next.js app — src/app (routes + api), src/components, h
 backend/          🔌 Express API server (scaffold) — routes migrate here from frontend/src/app/api incrementally
 database/         🗄️ Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql; exports @scholr/database
 ai/               🤖 Shared AI logic — @scholr/ai (Claude/OpenAI)
+mobile-native/    📱 Native SwiftUI iOS app (Xcode/XcodeGen project, not an npm workspace)
+android-native/   🤖 Native Kotlin/Compose Android app (Gradle project, not an npm workspace)
 cloud/            ☁️ Infra notes (Supabase/Vercel/env)
 docs/             PRDs, plans, business docs, team folders, toolkits
 ```
+
+> **Mobile is native-only.** The original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `mobile-native/` and `android-native/` — both talk directly to the `frontend/` API with native Clerk SDKs, no backend changes needed. See `docs/PLATFORMS.md`.
 
 One `npm install` at the root installs all workspaces. Full map: `docs/CODEBASE_MAP.md`.
 

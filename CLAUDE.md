@@ -62,6 +62,8 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
 - ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
-- ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams, mobile-native (SwiftUI iOS) — all built & deployed.
+- ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams — all built & deployed.
+- ✅ **Mobile is native-only.** The Capacitor WebView app (`mobile/`) was removed Jul 9 — **native SwiftUI iOS** (`mobile-native/`) and **native Kotlin/Compose Android** (`android-native/`) are the mobile path, both built and committed, core-surface parity (Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings).
+- ✅ **Perf pass (Jul 9):** API `Cache-Control` headers, in-memory auth cache, 4 composite DB indexes, batch `/api/attendance/summary` endpoint, iOS `URLCache` + response cache.
 - ⏳ **Next: Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys** (all guarded, code-complete), then production Clerk + custom domain for Beta.
 - Path note: app code is under `frontend/src/…`; DB schema canonical in `database/prisma/schema.prisma` (auto-copied to `frontend/prisma/` for deploy — `npm run sync:schema`). Live tracking: `docs/project-space/` (see `master-overview.md`); day-by-day history: `docs/EXECUTION_PLAN.md`.

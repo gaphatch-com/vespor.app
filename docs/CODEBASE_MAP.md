@@ -24,9 +24,13 @@ scholr/                      ← repo root (workspace manager)
 ├── ai/                      🤖 Shared AI logic (@scholr/ai) — Sarosh
 │   ├── package.json
 │   └── src/index.ts
+├── mobile-native/           📱 Native SwiftUI iOS app (not an npm workspace)
+├── android-native/          🤖 Native Kotlin/Compose Android app (not an npm workspace)
 ├── cloud/                   ☁️ Infra notes (Supabase/Vercel) — Sarosh
 └── docs/                    all documentation
 ```
+
+> `mobile-native/` and `android-native/` are **independent, self-contained apps** — Xcode/Gradle projects, not npm workspaces, not registered in root `package.json`. Both talk to the same `frontend/` API over HTTPS with native Clerk SDKs; no backend changes needed for either. (The original `mobile/` Capacitor WebView workspace that used to live here was removed 2026-07-09 — see `docs/PLATFORMS.md`.)
 
 ## Who owns what
 

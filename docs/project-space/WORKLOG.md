@@ -3,9 +3,54 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-09._
+_Last updated: 2026-07-10._
 
 ---
+
+## 2026-07-10 — Doc sweep + two real bug fixes
+
+- **Ran the build/lint gates cold** (hadn't been run since the Jul 9 native-app +
+  perf commits) to see what, if anything, had drifted. `npm run lint` failed:
+  `frontend/src/app/api/attendance/summary/route.ts` (new in the Jul 9 perf
+  commit `6d8ef9a`) had an unused `settings` binding. Looking closer, it wasn't
+  just an unused variable — the `Promise.all` it sat in was supposed to be "3
+  queries in parallel" per its own comment, but one of the three
+  (`attendanceSetting.findMany({ subjectId: { in: [] } })`) always returns
+  nothing, and the *actual* settings query ran a second time, sequentially,
+  right after. Reworked it to fetch `subjects` first (needed for the settings
+  query's ids), then `records` + the real settings query together in parallel.
+  Lint and `npm run build` both clean afterward.
+- **Reverted a stray uncommitted edit** found sitting in the working tree:
+  `mobile-native/Scholr/Features/Settings/SettingsView.swift` had its version-
+  string fallback changed from `"0.1.0"` to `"V0.1.0"`, which doesn't match
+  `project.yml`'s `MARKETING_VERSION` or the `v0.1.0` release-tag convention
+  used everywhere else. Reverted.
+- **Full doc sweep**, prompted by the discovery that the Jul 9 work (native
+  Android app, the perf pass, the Capacitor removal, `ABOUT.md`/`DESIGN_BRIEF.md`)
+  hadn't fully propagated into every tracker: root `HANDOFF.md` was still saying
+  `mobile-native/` was uncommitted (false since `a8b066e`, Jul 8) and didn't
+  mention `android-native/` at all — rewrote it. `mobile-native/HANDOFF.md`'s
+  status table and next-steps list had the same "still uncommitted" framing —
+  fixed, and added a note that `Support/DataStore.swift` (added Jul 9, `66f30a2`)
+  is still unwired into any view. `docs/project-space/TASKS.md` (stale since Jul
+  6), `FEATURES.md` (header said Jul 4 while the body already had Jul 9 content —
+  self-inconsistent), and `areas/frontend.md`/`areas/backend.md`/`areas/database.md`
+  (all stale since Jul 4, none mentioning the perf work that touches exactly
+  those three areas) were all brought current. `docs/README.md`'s index and
+  `master-overview.md` §11's catalog had never listed `ABOUT.md` or
+  `DESIGN_BRIEF.md` since they didn't exist when those catalogs were last
+  touched — added. `docs/EXECUTION_PLAN.md` ended on a leftover line ("The one
+  thing blocking the most: Clerk keys") that flatly contradicted the rest of
+  the same document — removed. Root `CLAUDE.md`/`AGENTS.md`/`README.md` status
+  and structure sections updated for `android-native/`, the Capacitor removal,
+  and the perf pass.
+- **New file: `workupdate.md`** (repo root) — a complete, unabridged ledger of
+  every commit in the project's history (77 commits, `4b6ab14` → `8e983e7`)
+  plus this session, each with date/day/time/author/what/where/why — requested
+  explicitly as a single comprehensive record, distinct from the shorter
+  curated views in this file and `CHANGELOG.md`.
+- **Left uncommitted, pending review:** the two code fixes above, plus every
+  doc file touched this session.
 
 ## 2026-07-09 — Native Android app built + verified
 
@@ -14,6 +59,9 @@ _Last updated: 2026-07-09._
 - **Compiled + verified on-device.** Set up the toolchain from scratch (installed SDK platforms 35/36 + build-tools, generated the Gradle wrapper, pinned Gradle to the JBR 21 JDK). Iterated the build to green through three forced upgrades — all driven by the Clerk SDK: **compileSdk 35 → 36** (AGP error: deps require ≥ 36), **AGP 8.7.3 → 8.10.1** (8.7 caps compileSdk at 35), **Kotlin 2.0.21 → 2.4.0** (Clerk artifacts carry Kotlin-2.4 metadata an older compiler can't read) + the `kotlinOptions → compilerOptions` DSL migration and a packaging-exclude for a duplicate `MANIFEST.MF`. Final: `assembleDebug` → **BUILD SUCCESSFUL** (`app-debug.apk`, 27 MB). Installed + launched on an API-35 emulator → renders the branded signed-out screen; tapping *Sign in* presents Clerk's prebuilt `AuthView` against the **dev** instance ("Development mode", email + Google). Same verification bar as iOS — a real sign-in still needs a manual email code / Google tap.
 - **Docs:** `android-native/HANDOFF.md` (build/run, the locked version matrix + why each is load-bearing, architecture, next steps) + `README.md`. Synced the trackers (`areas/mobile.md`, CHANGELOG, this file).
 - **Next:** complete a manual sign-in + smoke-test the signed-in tabs on prod; then feature parity (AI/community/billing/WhatsApp) as new `feature/` packages; real fonts + launcher icon; release signing.
+- **Perf pass** (`6d8ef9a`, later the same day): `Cache-Control` headers on every GET API route; a 5-min in-memory auth cache (clerkId→userId) skipping the DB lookup on ~95% of calls; a new batch endpoint `GET /api/attendance/summary` replacing the N+1 per-subject-call pattern both native apps used; 4 composite DB indexes on hot query paths (`AttendanceRecord`, `Task`, `Subject`, `Note`); iOS got a 10MB `URLCache` + in-memory response cache and switched its attendance overview to the new batch endpoint; frontend got a matching `useAttendanceSummary()` hook.
+- **Docs additions** (`66f30a2`): wrote `docs/ABOUT.md` (public "About" page source content) and `docs/DESIGN_BRIEF.md` (a paste-into-Claude/design-tool prompt with exact brand tokens + a full screen checklist across marketing/web/iOS/Android). Also started `mobile-native/Scholr/Support/DataStore.swift`, a centralized SWR-style data store for the iOS app — written but deliberately not wired into any view yet (a scaffold for a future pass).
+- **Removed the Capacitor `mobile/` app** (`8e983e7`): with both native apps built and verified, deleted the original Capacitor iOS+Android WebView wrapper entirely, dropped it from root `package.json`'s workspaces, and swept every Capacitor reference out of `CLAUDE.md`, `README.md`, `BUILD_PLAN.md`, `PLATFORMS.md`, `EXECUTION_PLAN.md`, and most of `project-space/`.
 
 ## 2026-07-08 — Doc sync + live/mobile re-verification
 

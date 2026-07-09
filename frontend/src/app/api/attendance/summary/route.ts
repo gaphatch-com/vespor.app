@@ -17,26 +17,21 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  // Fetch subjects, records, and settings in parallel (3 queries regardless
-  // of how many subjects the user has).
-  const [subjects, records, settings] = await Promise.all([
-    prisma.subject.findMany({
-      where: { userId },
-      select: { id: true, name: true, code: true, color: true },
-    }),
+  // Subjects first (settings needs their ids), then records + settings in
+  // parallel — 3 queries total regardless of how many subjects the user has.
+  const subjects = await prisma.subject.findMany({
+    where: { userId },
+    select: { id: true, name: true, code: true, color: true },
+  })
+  const [records, allSettings] = await Promise.all([
     prisma.attendanceRecord.findMany({
       where: { userId },
       select: { subjectId: true, status: true, date: true },
     }),
     prisma.attendanceSetting.findMany({
-      where: { subjectId: { in: [] } }, // dummy — we fetch all below
+      where: { subjectId: { in: subjects.map((s) => s.id) } },
     }),
   ])
-
-  // Fetch all settings for subjects the user owns.
-  const allSettings = await prisma.attendanceSetting.findMany({
-    where: { subjectId: { in: subjects.map((s) => s.id) } },
-  })
   const thresholdMap: Record<string, number> = {}
   for (const s of allSettings) {
     thresholdMap[s.subjectId] = s.minThreshold

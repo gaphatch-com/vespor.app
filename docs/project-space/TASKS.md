@@ -3,7 +3,7 @@
 What's done, what's in progress, what's left — grouped by milestone. Detailed feature history is in [`FEATURES.md`](./FEATURES.md); this is the actionable board.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
-_Last updated: 2026-07-06._
+_Last updated: 2026-07-10._
 
 ---
 
@@ -29,6 +29,12 @@ _Last updated: 2026-07-06._
 - ✅ **AI provider NVIDIA → Groq** (#43), verified generating on prod
 - ✅ AI upstream timeout guard (#42) + error logging (#41)
 - ✅ Dependabot triage — 4 incompatible majors closed
+- ✅ **Native SwiftUI iOS app** (`mobile-native/`) committed — Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings
+- ✅ **Native Kotlin/Compose Android app** (`android-native/`) built + committed — parity with iOS
+- ✅ **Capacitor `mobile/` app removed** (Jul 9) — native apps are the mobile path now
+- ✅ **Perf pass**: API cache headers, auth cache, 4 composite DB indexes, batch `/api/attendance/summary` endpoint, iOS URLCache + response cache
+- ✅ `docs/ABOUT.md` (public About page content) + `docs/DESIGN_BRIEF.md` (cross-platform design brief)
+- ✅ Fixed a lint/logic bug in `/api/attendance/summary` (dead parallel query, sequential real query) — reworked to fetch settings correctly in parallel
 
 ## 🔴 To do — before MVP (2026-07-06)
 
@@ -55,6 +61,9 @@ _Last updated: 2026-07-06._
 - ⬜ Commerce stream mode (un-reserve) · Teacher mode · Institution mode
 - ⬜ Telegram bot · gamification
 - ⬜ Housekeeping: rebase + merge Dependabot #13 (minor group) + GH-Actions bumps (#1–#4)
+- ⬜ Wire `mobile-native/Scholr/Support/DataStore.swift` into views, or delete it (currently unused)
+- ⬜ Native mobile feature parity: AI tools, community, billing, WhatsApp on both `mobile-native/` + `android-native/`
+- ⬜ Native mobile store submission (App Store / Play Store) — signing, listings, review
 
 ---
 

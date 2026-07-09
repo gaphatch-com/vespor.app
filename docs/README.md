@@ -28,6 +28,8 @@ All product, planning, and build documentation for **Scholr** — a product of *
 | [`PRODUCT_BRIEF.md`](./PRODUCT_BRIEF.md) | Anyone (product/market) | Research-style brief — problem, market gap, competitive landscape, features, advantages, vision (no code) |
 | [`MARKET_ANALYSIS.md`](./MARKET_ANALYSIS.md) | Investors / strategy | Deep dive — India + global market gaps, why-now, competitor-by-competitor lag analysis, moat over time, risks (no code) |
 | [`WHY_SCHOLR.md`](./WHY_SCHOLR.md) | Anyone | The origin story — the problem, a day-in-the-life, why existing tools failed the student, the founding insight, mission (no code) |
+| [`ABOUT.md`](./ABOUT.md) | Anyone (public-facing) | Source content for the public "About" page — vision, mission, problem, target users, feature breakdown, differentiators, pricing |
+| [`DESIGN_BRIEF.md`](./DESIGN_BRIEF.md) | Design / build team | Paste-into-Claude (or any AI design tool) prompt — exact brand tokens (light/dark), typography, full page/screen checklist across marketing site, web app, iOS, and Android |
 
 ## Business & strategy
 

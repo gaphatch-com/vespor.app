@@ -3,7 +3,7 @@
 Every feature and its journey: **requested → planned → built → shipped**. Scope authority is the PRD; this tracks status + history.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done (built) · 🚀 Shipped (live in prod) · ⛔ Blocked
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-10._
 
 ---
 
@@ -47,6 +47,10 @@ _Last updated: 2026-07-04._
 | FEAT-020d | └ Stream-aware AI personas (all 5 AI routes) | ai | 🚀 Shipped | — | 2026-07-04 | #37 |
 | FEAT-021 | Admin → Clerk email allowlist (dropped shared password) | backend | 🚀 Shipped | 2026-07-04 | 2026-07-04 | #39 |
 | FEAT-022 | AI provider swap NVIDIA → Groq (+ 45s timeout guard, logging) | ai | 🚀 Shipped | 2026-07-04 | 2026-07-04 | #43 · #42 · #41 |
+| FEAT-023 | Native Android app (Kotlin/Compose, core-surface parity with iOS) | android-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `ef55ea0` |
+| FEAT-024 | Perf pass: API cache headers, auth cache, batch attendance endpoint, composite DB indexes, iOS response cache | frontend/backend/mobile-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `6d8ef9a` |
+| FEAT-025 | Public About page content + cross-platform design brief | docs | ✅ Done | 2026-07-09 | 2026-07-09 | `66f30a2` |
+| FEAT-026 | Capacitor `mobile/` app removed (superseded by native iOS + Android) | mobile | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `8e983e7` |
 
 ## Backlog / post-Beta (Phase 2+ — schema already supports)
 

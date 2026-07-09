@@ -1,10 +1,18 @@
 # Handoff — Scholr native iOS app (`mobile-native/`)
 
-Last updated: 2026-07-08
+Last updated: 2026-07-10
 
 This is the engineer's handoff for the **native SwiftUI** iOS app. It captures
 what's built, how to build/run it, current status, known limits, and the next
 steps. For user-facing docs see [`README.md`](./README.md).
+
+> Since this was last written: the app was **committed to git** (`a8b066e`,
+> Jul 8), a perf/UX pass landed (`11027ea`, Jul 9), the sibling
+> `android-native/` app was built to parity (Jul 9), a cross-platform caching
+> pass landed (`6d8ef9a`, Jul 9), and the old Capacitor `mobile/` wrapper this
+> app was originally "parallel to" was **deleted** (`8e983e7`, Jul 9) — this app
+> and `android-native/` are now the only mobile path. See root
+> [`HANDOFF.md`](../HANDOFF.md) §2 for the full rundown.
 
 ---
 
@@ -20,8 +28,10 @@ MVP mobile app and is untouched. This app:
   as `Authorization: Bearer <token>` on every request — so the same server-side
   auth + Supabase RLS rules apply, no new backend needed.
 
-It is a **parallel, independent workspace**: iterate here without affecting web
-or the Capacitor app.
+It is a **parallel, independent workspace**: iterate here without affecting web.
+(The Capacitor `mobile/` app it was originally parallel to no longer exists —
+removed Jul 9, `8e983e7` — now that this app and `android-native/` cover both
+platforms natively.)
 
 ---
 
@@ -33,8 +43,9 @@ or the Capacitor app.
 | Launches | ✅ SignedOutView → Clerk `AuthView` presents |
 | Clerk auth wiring | ✅ Verified — native sign-in sheet renders against the dev Clerk instance |
 | OAuth callback bug | ✅ Fixed (see §6) |
-| Committed to git | ❌ **Untracked** — whole `mobile-native/` is `?? ` (never committed yet) |
+| Committed to git | ✅ Committed `a8b066e` (2026-07-08) — perf follow-up `11027ea` + cache pass `6d8ef9a` landed since |
 | Real end-to-end Google sign-in | ⚠️ Not automated — needs a manual tap (see §7) |
+| `DataStore.swift` (`Support/DataStore.swift`, added `66f30a2`) | ⚠️ **Dead code** — written (SWR caching, optimistic mutations, dedup, prefetch) but not referenced by any view. Either wire it in or remove it. |
 
 Scope delivered = the core surface: **Dashboard, Subjects, Attendance + bunk
 calculator, Tasks, Notes, Settings**. AI tools, community library, billing, and
@@ -195,13 +206,12 @@ real hygiene but was **not** the cause of 6a.)
 ## 8. Next steps
 
 1. **Manually verify** the OAuth fix (§7, first bullet).
-2. **Commit** the workspace — it's currently untracked. Suggested:
-   `feat(mobile-native): native SwiftUI iOS app (core surface, Clerk + shared API)`.
-   `.gitignore` already excludes `Scholr.xcodeproj/`, `.build/`, DerivedData,
-   xcuserdata — so only sources + `project.yml` + docs get tracked (~21 Swift files).
+2. **Wire up or remove `DataStore.swift`** — it's committed but currently dead
+   code (§2); either finish integrating it into the view models or delete it.
 3. **Feature parity** (deferred): AI study tools, community library,
    billing (Stripe/Razorpay), WhatsApp — add as new `Features/` modules reusing
-   `APIClient` + an `@Observable` view model each.
+   `APIClient` + an `@Observable` view model each. (`android-native/` needs the
+   same parity work — build both together where practical.)
 4. **Device build / signing:** `CODE_SIGNING_ALLOWED` is `NO` for Simulator
    builds; set a team + signing to run on a physical device / TestFlight.
 5. **App icon:** `AppIcon.appiconset` is a 1024 placeholder — replace with brand art.
@@ -212,5 +222,5 @@ real hygiene but was **not** the cause of 6a.)
 
 - User docs: [`README.md`](./README.md)
 - Web/backend source of truth: repo root `CLAUDE.md`, `docs/project-space/`
-- Capacitor app (shipped MVP mobile): [`../mobile/`](../mobile)
+- Android counterpart (native Kotlin/Compose): [`../android-native/`](../android-native)
 - Live backend: https://scholr-in.vercel.app (dev Clerk instance)

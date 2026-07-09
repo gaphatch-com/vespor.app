@@ -2,7 +2,7 @@
 
 Next.js 14 App Router (`frontend/src/app`), shadcn/ui + Tailwind 3.4, Zustand + TanStack Query, TipTap.
 
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-10._
 
 ---
 
@@ -22,6 +22,11 @@ _Last updated: 2026-07-04._
 - Community page: **stream filter dropdown** (defaults to the user's own stream) + per-row **stream badge** (#36); fixed the COMMERCE `<select>` fallback (#40, BUG-002).
 - Admin: `(panel)/layout.tsx` now Clerk-gated (signed-out → sign-in; non-admin → "Not authorized"); sidebar sign-out via Clerk `<SignOutButton>` (#39).
 - `use-user` / `use-community`: `stream` added to types + query keys.
+
+## Changed Jul 9 — perf pass (`6d8ef9a`)
+
+- New **`useAttendanceSummary()`** hook (`hooks/use-attendance.ts`) — calls the new batch `GET /api/attendance/summary` endpoint instead of one request per subject.
+- `useSubjects`: `staleTime` reduced to 30s (matches the API's new `Cache-Control` header) + added a 5-min `gcTime` so switching tabs keeps data in memory instead of refetching.
 
 ## To-do
 

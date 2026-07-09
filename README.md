@@ -102,14 +102,17 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Project structure
 
 ```
-frontend/   Next.js app — src/app (routes + api), src/components, hooks, lib, store, types
-backend/    Express API server (scaffold; routes migrate here over time)
-database/   Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql
-ai/         Shared AI logic (@scholr/ai)
+frontend/       Next.js app — src/app (routes + api), src/components, hooks, lib, store, types
+backend/        Express API server (scaffold; routes migrate here over time)
+database/       Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql
+ai/             Shared AI logic (@scholr/ai)
 mobile-native/  Native SwiftUI iOS app
-cloud/      Infra notes (Supabase/Vercel)
-docs/       PRDs, plans, business docs, team folders + toolkits
+android-native/ Native Kotlin/Compose Android app
+cloud/          Infra notes (Supabase/Vercel)
+docs/           PRDs, plans, business docs, team folders + toolkits
 ```
+
+> Mobile is native-only — the original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `mobile-native/` (iOS) and `android-native/` (Android), both built and shipped. See [`docs/PLATFORMS.md`](./docs/PLATFORMS.md).
 
 ## Conventions
 

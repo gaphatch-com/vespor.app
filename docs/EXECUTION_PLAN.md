@@ -135,4 +135,4 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 
 Full live tracking (day-to-day) is in `docs/project-space/` — `TASKS.md`, `WORKLOG.md`, `BUGS.md`.
 
-**The one thing blocking the most:** Clerk keys. The DB is live, the app is deployed, and every feature is built — auth is the last gate to real end-to-end use.
+**Note (2026-07-10):** this document was written pre-MVP and is kept for history; the closing line here used to say "Clerk keys are the one thing blocking the most," which stopped being true Jul 3 and directly contradicted §1–§4 above (MVP shipped Jul 6, Clerk connected since Jul 3). Removed. Current state always lives in `docs/project-space/master-overview.md`.
