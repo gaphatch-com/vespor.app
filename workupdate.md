@@ -35,6 +35,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 > 3. **Who did it?** Not a column, to save width — **virtually every row is Mohammad Nisham (founder) pair-programmed with Claude** (AI pair-programmer; model version varied by session — Opus 4.8, Fable 5, Sonnet 5). Assume that unless a row says otherwise.
 > 4. **Bug rows** carry their severity/status inline in the **What** cell (🔴 Blocker · 🟠 Major · 🟡 Minor / 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened) — same legend as `docs/team/sumayya/BUG_LOG.md` and `docs/project-space/BUGS.md`.
 > 5. **This file must always match reality.** Every time anything is **added, changed, updated, or deleted** — a new row goes under today's date, the same day, before the session ends.
+> 6. **Was it actually deployed, and did the deploy succeed?** Not tracked per-row above — see the **Vercel Deployment History** section (split into healthy / outage / recovery) right before the Appendix.
 
 ---
 
@@ -188,6 +189,60 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 19:35 | Foundation/Setup | **Changed** reset project timeline to MVP Jul 6 / Beta Aug 3 (was Jul 31) | docs (planning) | Founder-stated dates that day (business decision) | `dbc4de3` |
 | 19:49 | Foundation/Setup | **Added** `docs/EXECUTION_PLAN.md` — phased MVP (M0–M7) + Beta (B1–B8) plan | docs | Needed a single live plan to build against | `e38c4fe` |
 | 20:39 | Foundation/Setup | **Added** app shell (Sidebar/TopBar/dashboard layout) + 4-step onboarding wizard, built offline (no service keys yet) | frontend | M1 milestone | `7d6b2d5` |
+
+---
+
+## Vercel Deployment History
+
+**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `146232a` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
+
+**The headline number: 6 consecutive failed production deployments, 2026-07-09 02:21 → 2026-07-10 01:22.** End users never saw an error page — Vercel keeps serving the last successful deployment when a new one fails, so the site quietly ran the Jul 8 build the whole time. Nobody noticed until this session's bug check found it. Full root-cause writeup: `BUGS.md` → BUG-015.
+
+### Section A — Healthy, pre-outage (2026-07-04 → 2026-07-08)
+
+| Date · Time IST | Commit | State | Notes |
+|---|---|---|---|
+| 2026-07-04 00:44 | `151650b` — feat(admin): Clerk email allowlist (#39) | ✅ READY | Redeployed once (env var), final state READY |
+| 2026-07-04 01:05 | `c9ea430` — docs: move master-overview.md into docs/ | ✅ READY | |
+| 2026-07-04 01:08 | `473446b` — docs(master-overview): full doc catalog | ✅ READY | |
+| 2026-07-04 01:11 | `f2678e1` — docs: sweep Beta date + canonical URL (32 files) | ✅ READY | |
+| 2026-07-04 01:14 | `aede80e` — fix(mobile): canonical Capacitor server.url | ✅ READY | |
+| 2026-07-04 01:21 | `7f77d92` — docs: mark old frontend Vercel project deleted | ✅ READY | |
+| 2026-07-04 01:30 | `b606ae0` — fix(community): stream filter fallback (#40, BUG-002) | ✅ READY | |
+| 2026-07-04 01:46 | `dc916aa` — chore(ai): log upstream provider errors (#41) | ✅ READY | Redeployed once, final state READY |
+| 2026-07-04 02:23 | `c8dc2d4` — fix(ai): 45s AI timeout guard (#42) | ✅ READY | |
+| 2026-07-04 03:05 | `d01ed12` — feat(ai): switch provider to Groq (#43) | ✅ READY | |
+| 2026-07-04 03:34 | `6a58889` — docs: project-space tracking hub | ✅ READY | |
+| 2026-07-04 10:41 | `2a0f15a` — docs(project-space): roadmap/wireframes/decisions/risks | ✅ READY | |
+| 2026-07-04 11:10 | `291d5e7` — docs: sweep NVIDIA→Groq across planning docs | ✅ READY | |
+| 2026-07-04 11:16 | `83fb731` — docs(team): update every member's TASKS | ✅ READY | Redeployed once, final state READY |
+| 2026-07-06 10:55 | `4871f5f` — docs: MVP status, scholr-in.vercel.app primary | ✅ READY | |
+| 2026-07-06 11:04 | `66b41d2` — chore(mobile): Capacitor server.url → scholr-in | ✅ READY | |
+| 2026-07-06 11:14 | `1b2c5d8` — fix(mobile): allow Clerk/OAuth domains (BUG-014) | ✅ READY | |
+| 2026-07-06 11:15 | `0900086` — docs(bugs): log BUG-014 fixed | ✅ READY | |
+| 2026-07-08 14:30 | `664c10e` — docs: full doc sync | ✅ READY | |
+| 2026-07-08 14:45 | `12c10a4` — docs(project-space): doc-sync + re-verification | ✅ READY | **Last good deploy before the outage** |
+
+### Section B — 🔴 The outage (2026-07-09 02:21 → 2026-07-10 01:22)
+
+| Date · Time IST | Commit | State | Notes |
+|---|---|---|---|
+| 2026-07-09 02:21 | `6d8ef9a` — perf: cache headers + auth cache + DB indexes | 🔴 ERROR | **Outage begins** — auth-cache type mismatch broke `next build`'s type-check (BUG-015) |
+| 2026-07-09 09:21 | `66f30a2` — docs: About page + design brief; wip DataStore | 🔴 ERROR | Docs-only commit, but the pre-existing build break carries through |
+| 2026-07-09 10:23 | `8e983e7` — chore: remove Capacitor, native mobile only | 🔴 ERROR | |
+| 2026-07-10 00:39 | `785359e` — fix(attendance): dead-query bug + doc sweep | 🔴 ERROR | Fixed a real bug, but not yet the root-cause build break |
+| 2026-07-10 00:43 | `043c17c` — docs(workupdate): commit-by-commit appendix | 🔴 ERROR | |
+| 2026-07-10 00:50 | `cc5f84e` — docs(workupdate): PDF-friendly formatting | 🔴 ERROR | Site silently still serving the Jul 8 build (`12c10a4`) this whole time |
+
+### Section C — Recovery + post-fix (2026-07-10, from the auth-cache fix onward)
+
+| Date · Time IST | Commit | State | Notes |
+|---|---|---|---|
+| 2026-07-10 01:22 | `0e06aea` — fix(auth): widen auth-cache type (BUG-015 fix) | ✅ READY | **Outage ends** — 6 failed deploys, found + fixed same session |
+| 2026-07-10 01:42 | `26645b0` — security: rate limiting + Zod on all 39 routes | ✅ READY | |
+| 2026-07-10 01:52 | `5777d4b` — docs: BUG-015/016 + workupdate.md restructure | ✅ READY | |
+| 2026-07-10 01:59 | `16cd871` — docs: log live-verification session | ✅ READY | |
+| 2026-07-10 02:06 | `146232a` — fix(android-native): Kotlin warning + mobile check | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
 
 ---
 
