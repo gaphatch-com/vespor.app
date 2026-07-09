@@ -72,6 +72,20 @@ _Last updated: 2026-07-10._
 - **Docs**: this entry, plus `BUGS.md` (BUG-015, BUG-016), `CHANGELOG.md`, and
   `areas/backend.md` updated in the same pass, per the standing "always update
   the docs" rule.
+- **Asked "is anything missing — complete it," so verified live rather than
+  leaving the manual-test list as suggestions.** Started `npm run dev`, hit the
+  real dev DB: confirmed `/api/universities` (publicRead, 30/min) returns 200
+  for the first ~28 requests then a clean 429 with `Retry-After` +
+  `X-RateLimit-Limit/Remaining` headers; confirmed `/api/waitlist` rejects an
+  unexpected field (`.strict()` → 400 "Invalid request") and a malformed email
+  (→ 400 "Please enter a valid email address," the original friendly message
+  preserved) while accepting a valid signup (200); confirmed an unauthenticated
+  request to a protected route (`/api/subjects`) still 401s — the rate-limit
+  addition didn't change auth ordering. Cleaned up the one real waitlist row
+  the test created. Stopped the dev server.
+- **Key rotation** — the one item from the original ask I can't perform myself
+  (needs each provider's dashboard). Asked the user; no leak was found in the
+  audit, so decided: no action needed now, revisit as routine hygiene later.
 
 ## 2026-07-10 — Doc sweep + two real bug fixes
 
