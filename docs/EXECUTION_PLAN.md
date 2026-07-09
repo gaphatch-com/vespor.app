@@ -43,7 +43,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] **AI suite** (flashcards, quiz, explainer, mindmap, chat copilot) — via **Groq** (Llama 3.3 70B); rate-limited per tier
 - [x] **Stripe billing** (checkout, portal, signature-verified webhook, `plan-gate`) — guarded until keys
 - [x] **Landing page**, pricing + contact pages, settings
-- [x] **Mobile** — PWA + Capacitor `mobile/` workspace with generated **iOS + Android** projects
+- [x] **Mobile** — native SwiftUI iOS app (`mobile-native/`) + native Kotlin/Compose Android app (`android-native/`)
 
 ### Beta feature set (built & guarded — merged, pending keys)
 - [x] **Community library** — `/api/community` + page, university/search filters, Pro-gated upload, download counter

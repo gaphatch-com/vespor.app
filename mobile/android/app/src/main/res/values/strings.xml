@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Scholr</string>
-    <string name="title_activity_main">Scholr</string>
-    <string name="package_name">com.scholr.app</string>
-    <string name="custom_url_scheme">com.scholr.app</string>
-</resources>

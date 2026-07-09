@@ -65,7 +65,7 @@ An **"academic second brain"** web app for college students, **India-first**:
 | Messaging  | WhatsApp Cloud API bot — built, awaiting Meta approval                                                                                              |
 | Hosting    | **Vercel** (frontend)                                                                                                                               |
 | Monitoring | Sentry + PostHog — wired, awaiting DSNs/keys                                                                                                        |
-| Mobile     | PWA + Capacitor (`mobile/`) · **native SwiftUI iOS** (`mobile-native/`) · **native Kotlin/Compose Android** (`android-native/`) — all share the web backend |
+| Mobile     | PWA · **native SwiftUI iOS** (`mobile-native/`) · **native Kotlin/Compose Android** (`android-native/`) — all share the web backend |
 
 ---
 
@@ -101,7 +101,6 @@ scholr/
 │   └── prisma/schema.prisma   ← edit HERE, then `npm run sync:schema` copies to frontend/
 ├── backend/           Express scaffold (mostly unused — the app runs on Next.js API routes)
 ├── ai/                AI experiments workspace (thin)
-├── mobile/            Capacitor PWA wrapper (iOS + Android projects generated)
 ├── mobile-native/     native SwiftUI iOS app (core surface; Clerk iOS SDK; shares web backend)
 ├── android-native/    native Kotlin/Compose Android app (core surface; Clerk Android SDK; shares web backend)
 ├── cloud/             infra bits
@@ -172,7 +171,7 @@ npm run db:seed:demo # demo data
 - Subjects CRUD (+ free-tier 5-subject gate) · Notes (TipTap) · Files (Supabase Storage) · Tasks
 - **Attendance + bunk calculator** ⭐
 - **AI suite** (flashcards, quiz, explainer, mindmap, chat) with per-tier rate limits (3/day free)
-- Stripe billing code (guarded) · landing/pricing/contact/settings · PWA + Capacitor mobile shells
+- Stripe billing code (guarded) · landing/pricing/contact/settings · native iOS (SwiftUI) + Android (Compose) apps
 
 ### Beta features (all built)
 
@@ -184,7 +183,8 @@ npm run db:seed:demo # demo data
 
 - **Jul 3:** Waitlist page + landing CTA swap (#30) · **Founder/admin dashboard** (#32) · Vercel project fixed as canonical (#33) · **Student streams — the whole feature, merged & live** (#34 schema → #38 onboarding+settings → #36 community stamping/filter → #37 stream-aware AI personas), runtime-verified end-to-end · Clerk keys + DB connected (the long-standing "last blocker" is **gone**)
 - **Jul 4:** **Admin auth → Clerk email allowlist** (#39), dropping the shared password · security review (clean) + code review high (1 finding → fixed, #40) · **AI provider migration NVIDIA → Groq** (#41–#43) after NVIDIA's free tier returned 401s then hung · deprecated `frontend` Vercel project deleted · doc sweep (Beta date Aug 3→Aug 1, canonical URL, 32 files) · this `project-space/` tracking hub set up
-- **Jul 6 (MVP day):** primary URL moved to **scholr-in.vercel.app** · full E2E on prod — 10/10 · production Clerk scoped to Beta (decision) · mobile: Capacitor `server.url` repointed + **BUG-014** fixed (iOS WebView was going blank on the Clerk handshake redirect; now stays in-app), iOS build re-verified in the Simulator
+- **Jul 6 (MVP day):** primary URL moved to **scholr-in.vercel.app** · full E2E on prod — 10/10 · production Clerk scoped to Beta (decision) · iOS build re-verified in the Simulator
+- **Jul 9:** Capacitor WebView `mobile/` removed — native SwiftUI iOS + Kotlin/Compose Android are the mobile path. Native iOS app performance-optimized (URLCache, memory cache, batch endpoints, DB composite indexes).
 
 ---
 
@@ -285,7 +285,7 @@ All docs live in `docs/` unless noted (this file now lives in `docs/project-spac
 | `KEYS_NEEDED.md` | The credential checklist — every service key, where to get it, tiered by when it's needed. |
 | `REMAINING_SETUP.md` | Outstanding CI/deploy/Vercel follow-ups; records the Jul 3 fix making `scholr-phi-opal` canonical and lists env vars still missing on Vercel. |
 | `DEVOPS.md` | The CI/CD + security posture — what runs on every push (lint, type-check, Prisma validate, build, `npm audit`, CodeQL) and the deploy pipeline. |
-| `PLATFORMS.md` | Cross-platform strategy — web/PWA first for MVP, native shells (Capacitor iOS/Android, desktop) in Phase 2, all from one codebase. |
+| `PLATFORMS.md` | Cross-platform strategy — web/PWA first, native SwiftUI iOS + Kotlin/Compose Android apps, desktop (Tauri) in Phase 2. |
 
 ### F. Business, market & fundraising
 

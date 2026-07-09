@@ -20,7 +20,7 @@ _Last updated: 2026-07-06._
 | DEC-004 | ~Sprint 3 | AI on **NVIDIA NIM** free tier (Llama 3.3 70B) | Free, OpenAI-compatible, avoids per-call cost against the ₹99 price. | ♻️ Superseded by DEC-010 |
 | DEC-003 | pre-launch | **Waitlist gate** pre-launch (`NEXT_PUBLIC_WAITLIST_MODE`) | Capture demand + seed campuses before opening sign-up; one flag flips to open. | ✅ Active |
 | DEC-002 | Sprint 1 | **Clerk v6 pinned** (not v7) | v7 needs Next 15; the app is on Next 14. Revisit during a Next 15 migration. | ⏸ Revisit (post-Beta) |
-| DEC-001 | Sprint 1 | **Stack:** Next.js 14 · Supabase+Prisma · Tailwind 3.4 + shadcn v2 · Vercel · monorepo (npm workspaces) | Fast, typed, one codebase → web + (Capacitor) mobile; managed DB/auth to move fast with a small team. | ✅ Active |
+| DEC-001 | Sprint 1 | **Stack:** Next.js 14 · Supabase+Prisma · Tailwind 3.4 + shadcn v2 · Vercel · monorepo (npm workspaces) | Fast, typed, one codebase → web + native mobile (SwiftUI + Compose); managed DB/auth to move fast with a small team. | ✅ Active |
 
 ---
 

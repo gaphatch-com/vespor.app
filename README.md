@@ -106,7 +106,7 @@ frontend/   Next.js app — src/app (routes + api), src/components, hooks, lib, 
 backend/    Express API server (scaffold; routes migrate here over time)
 database/   Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql
 ai/         Shared AI logic (@scholr/ai)
-mobile/     Capacitor wrapper (iOS + Android) around the web app
+mobile-native/  Native SwiftUI iOS app
 cloud/      Infra notes (Supabase/Vercel)
 docs/       PRDs, plans, business docs, team folders + toolkits
 ```

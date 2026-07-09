@@ -34,7 +34,7 @@ _Started: 2026-07-04 · Keep this updated as work happens._
 | [`areas/backend.md`](./areas/backend.md) | Backend (API routes, libs) | Backend work happens |
 | [`areas/database.md`](./areas/database.md) | Database (schema, Prisma, RLS) | Schema/DB work happens |
 | [`areas/ai.md`](./areas/ai.md) | AI (routes, provider, prompts) | AI work happens |
-| [`areas/mobile.md`](./areas/mobile.md) | Mobile (Capacitor, PWA) | Mobile work happens |
+| [`areas/mobile.md`](./areas/mobile.md) | Mobile (native SwiftUI iOS + Compose Android) | Mobile work happens |
 
 ---
 

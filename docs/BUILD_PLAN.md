@@ -12,9 +12,9 @@ _Last updated: Jul 6, 2026 — **MVP shipped and live**; the Clerk-keys blocker 
 
 | Fact | Detail |
 |------|--------|
-| Repo state | **MVP live in production**: **https://scholr-in.vercel.app** (Vercel `scholr` project, auto-deploys from `main`). Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built & verified E2E on prod (10/10, Jul 6): onboarding, app shell, dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **Groq**), student streams, admin dashboard, settings, pricing + contact, landing page, **Stripe billing** (code built & guarded, pending keys), and a **Capacitor `mobile/` workspace with generated iOS + Android projects**, iOS-simulator-verified. |
+| Repo state | **MVP live in production**: **https://scholr-in.vercel.app** (Vercel `scholr` project, auto-deploys from `main`). Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built & verified E2E on prod (10/10, Jul 6): onboarding, app shell, dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **Groq**), student streams, admin dashboard, settings, pricing + contact, landing page, **Stripe billing** (code built & guarded, pending keys), and a **native SwiftUI iOS app (`mobile-native/`)**, iOS-simulator-verified. |
 | Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). The SMB share `/Volumes/os-projects/...` is an abandoned backup — npm/Next corrupt over it. |
-| Progress | S1 ✅ · S2 ✅ (incl. subject-detail `[id]` page) · S3 ✅ · S4 ✅ (community, Stripe + Razorpay, WhatsApp bot, profile/settings — all built & guarded) · S5 ✅ landing · monitoring · emails · demo seed · mobile (Capacitor iOS+Android, verified in Simulator) · full E2E QA (10/10 on prod) · ⬜ perf/Lighthouse pass still open. **MVP shipped Jul 6; remaining Beta work is service keys (Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog) + production Clerk/custom domain.** |
+| Progress | S1 ✅ · S2 ✅ (incl. subject-detail `[id]` page) · S3 ✅ · S4 ✅ (community, Stripe + Razorpay, WhatsApp bot, profile/settings — all built & guarded) · S5 ✅ landing · monitoring · emails · demo seed · native iOS (SwiftUI, verified in Simulator) · full E2E QA (10/10 on prod) · ⬜ perf/Lighthouse pass still open. **MVP shipped Jul 6; remaining Beta work is service keys (Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog) + production Clerk/custom domain.** |
 | Actual today | Jul 6, 2026 — MVP release day, shipped. |
 | Effective runway | Done: **Jul 6 MVP**. ~26 days to **Aug 1 Beta V1**. |
 | Hard deadlines | **Jul 6** — MVP release ✅ done · **Aug 1** — Beta V1 release. |
@@ -208,7 +208,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 
 ### Sprint 5 — Polish + Landing + Submit (D29–35)
 - [x] **D29** Landing page: auth-aware marketing `page.tsx` (hero, features, differentiators, pricing CTA) — refine copy/testimonials later
-- [~] **D30** Mobile: responsive web ✅ + PWA ✅ + **Capacitor `mobile/` workspace with generated iOS/Android projects** (Jul 2). Bottom-nav/tap-target polish pass still open.
+- [x] **D30** Mobile: responsive web ✅ + PWA ✅ + **native SwiftUI iOS app (`mobile-native/`)** (Jul 9). Capacitor WebView wrapper removed — native is the path forward.
 - [~] **D31** Perf + monitoring: Sentry + PostHog wired & guarded (init + pageviews + `capture`). Lighthouse/skeleton perf pass still open. **Pending:** DSN/keys
 - [x] **D32** Emails (Resend): welcome/upgrade/task-digest templates + triggers (Clerk + Stripe webhooks) + `/api/cron/task-digest`. **Pending:** key + domain + `vercel.json` cron
 - [x] **D33** Seed/demo: `demo-seed.ts` (Pro demo user: 5 subjects, 15 notes, 10 tasks, ~150 attendance, 10 decks, 10 quizzes, 5 community files) + `db:seed:demo` + `docs/WALKTHROUGH.md`

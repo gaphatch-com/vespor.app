@@ -22,7 +22,7 @@ _Last updated: 2026-07-04._
 | FEAT-009 | ⭐ AI study tools — flashcards, quiz, explainer, mindmap, chat | frontend/backend/ai | 🚀 Shipped | Sprint 3 | 2026-07-04 | provider now Groq (#43) |
 | FEAT-010 | Stripe billing (checkout, portal, webhook, plan-gate) | backend | ✅ Done (guarded) | Sprint 4 | — | needs live keys |
 | FEAT-011 | Landing + pricing + contact + settings pages | frontend | 🚀 Shipped | Sprint 5 | — | |
-| FEAT-012 | Mobile shells (PWA + Capacitor iOS/Android) | mobile | ✅ Done | Sprint 5 | — | server.url fixed #— |
+| FEAT-012 | Native mobile apps (SwiftUI iOS + Kotlin/Compose Android) | mobile-native | ✅ Done | Sprint 5 | — | Capacitor removed Jul 9 |
 
 ## Beta feature set (target 2026-08-01)
 
