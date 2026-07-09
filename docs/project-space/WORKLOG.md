@@ -7,6 +7,72 @@ _Last updated: 2026-07-10._
 
 ---
 
+## 2026-07-10 (cont'd) — Production had been down 2+ days + full security hardening
+
+- **Asked to "check for bugs right now," ran the build cold, and found it still
+  failing** — with the exact same error the "clean" report from earlier this
+  session had missed (see below). This time I checked the Vercel API directly:
+  **every deployment since `6d8ef9a` (the Jul 9 perf commit) had `state: ERROR`**
+  — `scholr-in.vercel.app` had been silently serving the Jul 8 build (`12c10a4`)
+  for 2+ days, through the entire rest of today's earlier doc-sweep session and
+  every commit/push made during it. Correction owed: the "build is clean" claim
+  reported earlier today was wrong — the exit-code notification was trusted
+  without reading the actual output.
+- **Root-caused and fixed it (BUG-015).** `api-auth.ts`'s in-memory auth cache
+  (added by the perf commit) was typed `{ id: string; plan: string }`; every
+  real caller expects the strict `Plan` enum, and `billing/stripe/checkout`
+  also reads `email`/`name` off the same object. This broke 11 type errors
+  across 8 files (`tsc --noEmit` — Next's build only ever showed the first one).
+  Fixed at the root: widened the cache to `{ id, plan: Plan, email, name }`,
+  updated both `cacheSet` call sites (data was already available, no new
+  query). This also closes a real runtime bug the type error was hiding: on a
+  cache hit, Stripe checkout would have created a customer with `email:
+  undefined`. Verified `tsc --noEmit` (0 errors, was 11), lint, and a full
+  `npm run build` (real route manifest, not just exit code this time).
+  Committed (`0e06aea`) and pushed immediately, ahead of everything else,
+  since production was actively broken.
+- **Then did the requested security hardening pass** — rate limiting on all
+  public endpoints, schema-based input validation, and an API-key audit,
+  OWASP-aligned, following the user's plan-first/incremental process:
+  presented a plan, got clarifying answers (Zod approved as a new dependency;
+  rate-limit state in-memory matching the existing auth-cache pattern), then
+  worked in checkpointed stages.
+  - **Stage 1:** new `frontend/src/lib/rate-limit.ts` — in-memory fixed-window
+    limiter (same Map+TTL shape as the auth cache), 9 named default tiers
+    (`read`/`write`/`autosave`/`upload`/`ai`/`publicForm`/`publicRead`/
+    `webhook`/`cron`). Added `zod` as a dependency.
+  - **Stage 2:** the 8 public/unauthenticated routes (waitlist, universities,
+    the 4 webhooks, cron) — IP-based limiting, ahead of any signature/secret
+    verification (defense-in-depth; the limiter never reads the body, so it
+    can't interfere with webhook signature checks that need the raw body).
+    `waitlist`'s manual validation became a `.strict()` Zod schema.
+  - **Stage 3:** the remaining 31 authenticated routes, worked through in
+    groups (core CRUD → uploads → AI → billing/misc), checkpointing
+    `tsc`+lint after each group. User-id-keyed rate limiting throughout;
+    every JSON-body route got a `.strict()` Zod schema (rejects unknown
+    fields, explicit length/range caps). Upload routes (`files`, `community`)
+    kept manual FormData parsing (Zod doesn't fit multipart) but gained
+    explicit field-length caps and a hard per-upload byte ceiling independent
+    of the plan-based storage quota. `ai/chat`'s existing manual
+    message-array sanitization was left alone — already met the bar.
+    Discovered mid-stream that notes' 700ms-debounced autosave would choke on
+    the default 20/min write limit — added a dedicated `autosave` tier (60/min)
+    rather than loosening `write` globally.
+  - **Key-handling audit:** grepped all source (frontend/backend/database/ai/
+    android-native/mobile-native) for hardcoded secret patterns — none found.
+    The only hardcoded values are Clerk `pk_test_*` publishable keys in the
+    native app configs, which are safe-by-design to embed client-side. Found
+    and fixed one stale leftover: `frontend/.env.example` still listed
+    `ADMIN_SECRET` (the shared-password scheme removed back in `151650b`)
+    instead of `ADMIN_EMAILS`.
+  - **Verified completeness**, not just spot-checked: `grep -L` over all 39
+    `app/api/**/route.ts` files confirmed zero routes without a rate-limit
+    import. Final `tsc --noEmit` + lint + full `npm run build` all clean.
+    Committed (`26645b0`) and pushed.
+- **Docs**: this entry, plus `BUGS.md` (BUG-015, BUG-016), `CHANGELOG.md`, and
+  `areas/backend.md` updated in the same pass, per the standing "always update
+  the docs" rule.
+
 ## 2026-07-10 — Doc sweep + two real bug fixes
 
 - **Ran the build/lint gates cold** (hadn't been run since the Jul 9 native-app +

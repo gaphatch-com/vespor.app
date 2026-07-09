@@ -3,8 +3,7 @@
     @page { size: A4 landscape; margin: 12mm; }
     body { font-size: 9.5pt; }
     h1 { font-size: 16pt; }
-    h2 { font-size: 13pt; page-break-before: always; }
-    h2:first-of-type { page-break-before: avoid; }
+    h2, h3 { font-size: 12pt; page-break-before: auto; }
     table { width: 100%; border-collapse: collapse; table-layout: fixed; page-break-inside: auto; }
     tr { page-break-inside: avoid; page-break-after: auto; }
     th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; font-size: 8.5pt; word-wrap: break-word; overflow-wrap: break-word; white-space: normal; }
@@ -14,258 +13,189 @@
 
 # Scholr — Work Update Log (for the Ops Google Sheet)
 
-**Every unit of work done on this project, categorized by area, with exactly the
-columns Sumayya needs to copy into a Google Sheet** — one tab per section below,
-one row per row. Covers the full history: 2026-06-28 (`4b6ab14`, the very first
-commit) through 2026-07-10 (today).
+**Every unit of work done on this project, organized by date first** — the
+main structure Sumayya asked for, so entries can be worked through
+chronologically instead of jumping between topic tabs. Covers the full
+history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
+(today, still in progress).
 
-> **📄 PDF note:** this file is set up to print/export cleanly — **use landscape
-> orientation** (an embedded print stylesheet above requests it automatically in
-> renderers that honor it; if yours doesn't, set landscape + "fit to page width"
-> manually). Tables are intentionally narrow (5–7 columns, never more) so nothing
-> gets cut off or shrunk to unreadable size.
+> **📄 PDF note:** print/export in landscape — an embedded print stylesheet
+> above requests it automatically in renderers that honor it (browser
+> print-to-PDF, VS Code preview, Typora); set it manually otherwise.
 
 > **📋 For Sumayya — how to use this file**
-> 1. **Recreate each section below as its own tab** in the ops Google Sheet (e.g. "Bugs Found & Fixed," "Web App Features," "Mobile Apps," "Docs & Decisions" …). The table header row under each section is your sheet's header row — copy it exactly.
-> 2. **One row in this file = one row in your sheet.** Copy When/What/Where/Why/Ref straight across. Split **When** into three sheet columns (Date, Day, Time) if you want to sort/filter by them — it's written as `YYYY-MM-DD Weekday HH:MM` in every row, always in that order, so it splits cleanly on spaces.
-> 3. **This file must always match reality.** Every time anything in the project is **added, changed, updated, or deleted** — a feature ships, a bug is found or fixed, a doc changes, a decision is made — a new row goes here *and* into your sheet, the same day. If you ever find this file behind what's actually in the repo, flag it — it means someone forgot to log a change.
-> 4. **Column meaning**, same for every section:
->    - **When** — `YYYY-MM-DD Weekday HH:MM`, local time, the moment it was committed.
->    - **What (Added/Changed/Fixed/Removed)** — the one-line summary; the bold tag tells you which of the four it was.
->    - **Where** — which part of the product/repo (frontend, backend, database, AI, mobile-native, android-native, docs, etc.).
->    - **Why** — the reason it happened (bug found, feature requested, founder decision, security finding, etc.).
->    - **Ref** — the git commit hash (and PR number if one exists) so anyone can look up the exact change with `git show <hash>`.
-> 5. **Who did it?** Not a column here, to save table width — **almost every single row in this entire file is Mohammad Nisham (founder) pair-programmed with Claude** (an AI pair-programmer; the model version varied by session — Opus 4.8, Fable 5, Sonnet 5). Assume that for every row unless the **Appendix** or a specific row's text says otherwise.
-> 6. **Severity/Status columns** (bugs section only) follow the same legend as `docs/team/sumayya/BUG_LOG.md` and `docs/project-space/BUGS.md`: severity 🔴 Blocker · 🟠 Major · 🟡 Minor; status 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened.
-> 7. **Need the exact push/merge status, review status, or the precise files/folders touched for any row?** Every row's **Ref** column has a commit hash — look it up in the **Appendix** at the bottom of this file, which has one row per commit with exactly that detail.
+> 1. **Each date below is one block.** Copy a whole day's table straight into your Google Sheet — either as its own tab per day, or (recommended) all appended into **one continuous sheet** with the date typed once per row so you can sort/filter across the whole history. The date is the section heading, not a table column, so add it back in when you paste if you go the one-sheet route.
+> 2. **Column meaning:**
+>    - **Time** — when that day it happened (24h, local) — or "(this session)" for same-day work logged without a precise clock time.
+>    - **Category** — short tag (Foundation/Setup, Web Feature, AI, Billing, Community, WhatsApp, Email/Monitoring, Admin, Streams, Database, Performance, Mobile (Capacitor/iOS/Android), Bug Fix, CI/DevOps, Docs/Decisions, Security). This is the column to sort/filter by if you want a topic view instead of a date view — Sheets does this better than pre-splitting the file into 17 tabs would.
+>    - **What (Added/Changed/Fixed/Removed)** — the one-line summary; the bold tag says which of the four it was.
+>    - **Where** — which part of the product/repo.
+>    - **Why** — the reason it happened.
+>    - **Ref** — the git commit hash (and PR number if one exists) — look up exact detail (push time, review status, full file list) in the **Appendix** at the bottom by matching this hash.
+> 3. **Who did it?** Not a column, to save width — **virtually every row is Mohammad Nisham (founder) pair-programmed with Claude** (AI pair-programmer; model version varied by session — Opus 4.8, Fable 5, Sonnet 5). Assume that unless a row says otherwise.
+> 4. **Bug rows** carry their severity/status inline in the **What** cell (🔴 Blocker · 🟠 Major · 🟡 Minor / 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened) — same legend as `docs/team/sumayya/BUG_LOG.md` and `docs/project-space/BUGS.md`.
+> 5. **This file must always match reality.** Every time anything is **added, changed, updated, or deleted** — a new row goes under today's date, the same day, before the session ends.
 
 ---
 
-## Section 1 — Foundation, Scaffold & Repo Setup
+## Work Log — by Date
 
-**When (Date Weekday Time) | What (Added/Changed/Fixed/Removed) | Where | Why | Ref**
+One section per calendar day, newest first — the main organizing structure. Each day is a single table with a **Category** column; copy each day's table as one block into your Google Sheet (or paste everything into one continuous sheet with a Date column) and use Sheets' own sort/filter to slice by Category — easier to keep in sync than juggling separate category tabs.
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-06-28 Sun 16:54 | **Added** Next.js 14 scaffold — App Router, TypeScript, `src/` dir, Tailwind, shadcn/ui (12 components) themed to MD3 tokens, Manrope+Inter fonts, light/dark theme vars | frontend (whole app) | Day 1 of the build — every later feature needs this foundation | `4b6ab14` |
-| 2026-06-28 Sun 17:05 | **Added** `CLAUDE.md` (repo guide for AI coding sessions); ticked Day 1 done in `BUILD_PLAN.md` | docs | So every future session has working conventions from day one | `934ff50` |
-| 2026-06-28 Sun 17:24 | **Added** full `README.md`, proprietary `LICENSE`, GitHub Actions CI (lint/typecheck/build), PR + issue templates, `SECURITY.md`, `CONTRIBUTING.md` | repo root, CI | Professional repo hygiene before real feature work | `ea90e30` |
-| 2026-06-28 Sun 17:37 | **Added** full 44-model `schema.prisma` (5 core + 27 student + 8 teacher/Phase-2 + 4 institution), pgvector support, seed of 20 Indian universities, RLS policy file, storage policy file | database | The DB schema everything else depends on | `9713836` |
-| 2026-06-28 Sun 17:43 | **Added** Clerk auth scaffold — middleware, sign-in/up pages, webhook → DB user sync, `use-user` hook | frontend, auth | Auth is needed before any user-owned feature | `2667413` |
-| 2026-06-28 Sun 17:48 | **Added** `docs/KEYS_NEEDED.md` — prioritized credential checklist | docs | So slow-approval services (WhatsApp, Razorpay) get started early | `4c5c3280` |
-| 2026-06-28 Sun 17:50 | **Changed** reformatted `KEYS_NEEDED.md` with clearer tables | docs | Readability only | `f2aa60f` |
-| 2026-06-28 Sun 19:35 | **Changed** reset project timeline to MVP Jul 6 / Beta Aug 3 (was Jul 31) | docs (planning) | Founder-stated dates that day (business decision) | `dbc4de3` |
-| 2026-06-28 Sun 19:49 | **Added** `docs/EXECUTION_PLAN.md` — phased MVP (M0–M7) + Beta (B1–B8) plan | docs | Needed a single live plan to build against | `e38c4fe` |
-| 2026-06-28 Sun 20:39 | **Added** app shell (Sidebar/TopBar/dashboard layout) + 4-step onboarding wizard, built offline (no service keys yet) | frontend | M1 milestone | `7d6b2d5` |
-| 2026-06-29 Mon 00:06 | **Added** `INVESTOR_OVERVIEW.md`, `TEAM_OVERVIEW.md`, docs index `README.md` | docs | Needed investor + team-facing orientation docs | `9261695` |
-| 2026-06-29 Mon 16:45 | **Changed** restructured the whole repo into an npm-workspaces monorepo (`frontend/`, `backend/`, `database/`, `ai/`); rewrote CI for the monorepo; added CodeQL/gitleaks/Dependabot/security headers; set up the PWA; wrote every per-person team doc folder + toolkits; added onboarding/codebase-map/investor/product/market/legal docs | whole repo | Needed to separate concerns before the codebase grew further | `b3c8dd0` |
-| 2026-06-30 Tue 00:49 | **Changed** made `frontend/` deployable standalone on Vercel (schema copy + sync script) | deploy, frontend | First live deploy needed a self-contained build | `98ea11a` |
-| 2026-07-01 Wed 10:27 | **Changed** logged Supabase connected + first deploy live; Clerk keys flagged as next step | docs | Status tracking | `a8a537d` |
+### 2026-07-10 — Friday
 
----
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| (this session) | Bug Fix | **BUG-015 — production build had been failing for 2+ days, unnoticed.** `api-auth.ts`'s new auth cache (from `6d8ef9a`) was typed `{ id, plan: string }`; every caller expects the strict `Plan` enum (Stripe checkout also needs `email`/`name`). Confirmed via the Vercel API that every deploy since `6d8ef9a` had failed — the site was silently serving the Jul 8 build. Widened the cache to `{ id, plan: Plan, email, name }`; also closed a latent runtime bug (Stripe checkout could have sent `email: undefined` on a cache hit) | backend, `frontend/src/lib/api-auth.ts` | Found running `npm run build` cold when asked to check for bugs — this time the output was actually read, unlike an earlier false "clean" report this session | `0e06aea` |
+| (this session) | Security | **Rate limiting + Zod schema validation added to all 39 API routes**, plus an API-key audit. New `frontend/src/lib/rate-limit.ts` (in-memory fixed-window limiter, 9 named tiers, same Map+TTL pattern as the auth cache); every route now calls it — IP-keyed for the 8 public/unauthenticated routes, user-id-keyed for the other 31. `zod` added as a new dependency; every JSON-body route validated through a `.strict()` schema (rejects unknown fields, explicit length/range caps); upload routes got field-length caps + a hard per-upload byte ceiling. Key audit found no hardcoded secrets; fixed a stale `ADMIN_SECRET`→`ADMIN_EMAILS` leftover in `frontend/.env.example` | backend, all of `frontend/src/app/api/**` | Explicit request: OWASP-aligned hardening — rate limiting, input validation/sanitization, secure key handling | `26645b0` |
+| (this session) | Docs/Decisions | **Updated** `BUGS.md` (BUG-015, BUG-016), `CHANGELOG.md`, `WORKLOG.md`, `areas/backend.md`, `docs/DEVOPS.md`'s security-posture table, and this file, to log the critical fix and the security pass | docs | Standing rule: every change gets logged the same session | (docs, uncommitted at time of writing) |
+| (this session) | Bug Fix | 🟡 Minor ✅ Fixed Batch attendance-summary endpoint ran a dead query inside a `Promise.all` (always-empty `subjectId: { in: [] }`) while the real query ran again sequentially — defeated the parallelism, tripped a lint error | backend | Found running `npm run lint` cold, day after the perf commit shipped | `785359e` |
+| (this session) | Bug Fix | 🟡 Minor ✅ Fixed Stray uncommitted edit changed an iOS version-string fallback to an inconsistent format (`"V0.1.0"`) | mobile-native | Found in `git status` at start of session | `785359e` |
+| (this session) | Docs/Decisions | **Changed** rewrote root `HANDOFF.md` (was claiming `mobile-native/` uncommitted — false since Jul 8); **fixed** `mobile-native/HANDOFF.md` status table + next-steps; **updated** `TASKS.md`, `FEATURES.md`, `CHANGELOG.md`, `WORKLOG.md`, `areas/frontend.md`, `areas/backend.md`, `areas/database.md`; **added** `ABOUT.md`/`DESIGN_BRIEF.md` to the doc catalogs in `docs/README.md` + `master-overview.md`; **fixed** a stale contradictory closing line in `EXECUTION_PLAN.md`; **updated** root `CLAUDE.md`, `AGENTS.md`, `README.md`, `docs/CODEBASE_MAP.md` status/structure sections | docs (repo-wide) | The Jul 9 work (Android app, perf pass, Capacitor removal, About/design-brief docs) hadn't fully propagated into every tracker | `785359e` |
+| (this session) | Docs/Decisions | **Added** this file (`workupdate.md`) — the complete categorized work ledger | docs | Requested explicitly, for Sumayya's Google Sheet data entry | `785359e` |
 
-## Section 2 — Web App Core Features (Frontend + Backend)
+### 2026-07-09 — Thursday
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-06-29 Mon 16:55 | **Added** dashboard (live stats, weekly chart, mastery widget) + subject library CRUD | frontend, backend | M2 milestone | `5306a40` |
-| 2026-07-01 Wed 10:39 | **Added** auto-provisioning of the DB user row from Clerk on first access (fallback if the webhook hasn't landed yet) | backend, auth | Fixed a 404-right-after-signup race; also — Clerk keys wired in, auth went live for the first time | `3ac2dbd` |
-| 2026-07-01 Wed 11:03 | **Added** task tracker (CRUD, priority, overdue) **and** attendance + **bunk calculator ⭐** (the flagship feature) | frontend, backend | M3/M4 milestones | `8da0620` |
-| 2026-07-01 Wed 11:08 | **Added** investor-quality landing page (hero, features, pricing, testimonials) | frontend | M7 milestone | `d7ef81c` |
-| 2026-07-01 Wed 11:18 | **Added** notes (TipTap rich editor, autosave) and file upload (Supabase Storage, plan-based size limits) | frontend, backend | M3 milestone | `96a29f2` |
-| 2026-07-01 Wed 15:29 | **Added** Settings, Community placeholder, Pricing, Contact pages (closed two dead nav links); Tasks got List/Board/Calendar views; AI got a concept explainer + mind-map generator | frontend, ai | Found feature gaps benchmarking a competitor | `7d1135c` |
-| 2026-07-01 Wed 15:40 | **Changed** UI "premium makeover" — animated aurora background, dark-by-default theme, circular stat rings, serif accent font | frontend (design) | Visual polish pass | `464c2d1` |
-| 2026-07-02 Thu 12:40 | **Added** subject detail `[id]` page (header, notes, tasks, files, attendance link) | frontend, backend | Closed an M2 scope gap | `a3cb8e3` (#22) |
-| 2026-07-02 Thu 12:42 | **Added** idempotent demo-seed script (Pro demo user: 5 subjects, 15 notes, 10 tasks, ~150 attendance rows, decks, quizzes, community files) + `docs/WALKTHROUGH.md` | database, docs | Needed a realistic demo account for investor/team walkthroughs | `6bcd9ad` (#23) |
-| 2026-07-03 Fri 12:11 | **Added** public waitlist page + landing CTA swap (behind `NEXT_PUBLIC_WAITLIST_MODE`) | frontend, backend | Founder decision (Jul 3): India-only launch, Engineering/Medical modes, Beta moved to Aug 1 — Clerk sign-up wasn't live yet so CTAs point to a waitlist instead | `0794947` (#30) |
-| 2026-07-03 Fri 19:37 | **Changed** marked `scholr-phi-opal.vercel.app` (the Git-connected project) canonical; fixed Vercel framework/root-dir config via API | deploy | The manually-deployed `frontend` project was drifting from the real one | `9021b74` (#33) |
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 00:36 | Mobile (iOS) | **Changed** set the Clerk publishable key (was empty); **added** request timeouts, a 45s JWT cache, a 3s splash timeout, instant-tab-switch caching on all 5 view models | mobile-native | Perf/UX pass right after the first build | `11027ea` |
+| 02:03 | Mobile (Android) | **Added** ground-up native Kotlin + Jetpack Compose (Material 3) Android app — mirrors the iOS app at core-surface parity; official Clerk Android SDK; verified `assembleDebug` green + installs/launches on an API-35 emulator | android-native | Android counterpart to the iOS native app | `ef55ea0` |
+| 02:21 | Performance | **Added** API `Cache-Control` headers on every GET route; a 5-min in-memory auth cache (skips ~95% of DB user lookups); new batch endpoint `GET /api/attendance/summary`; 4 composite DB indexes (`AttendanceRecord`, `Task`, `Subject`, `Note`); iOS `URLCache` (10MB) + in-memory response cache; a matching `useAttendanceSummary()` frontend hook | frontend, backend, database, mobile-native | Both native apps were doing N+1 attendance calls with no caching — this was the fix | `6d8ef9a` |
+| 02:21 | Mobile (iOS) | **Added** `URLCache` (10MB, disk-backed) + in-memory response cache; attendance overview switched to the new batch summary endpoint | mobile-native | Part of the cross-platform perf pass — see Section 11 | `6d8ef9a` |
+| 09:21 | Mobile (iOS) | **Added** `Support/DataStore.swift` — a centralized SwiftUI data store (SWR caching, optimistic mutations, request dedup, prefetch) — **not yet wired into any view** (still true as of Jul 10) | mobile-native | Scaffolded for a future data-layer consolidation pass | `66f30a2` |
+| 09:21 | Docs/Decisions | **Added** `docs/ABOUT.md` (public About-page content) + `docs/DESIGN_BRIEF.md` (design-tool prompt, exact brand tokens + screen checklist) | docs | Needed source content for the public site + a design brief for cross-platform consistency | `66f30a2` |
+| 10:23 | Mobile (Capacitor, removed) | **Removed** the entire Capacitor `mobile/` app (iOS + Android shells) and its npm workspace entry | mobile | Superseded by the native `mobile-native/` (iOS) and `android-native/` (Android) apps, both built and verified | `8e983e7` |
 
----
+### 2026-07-08 — Wednesday
 
-## Section 3 — AI
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 14:30 | Docs/Decisions | **Changed** full doc sync — fixed trackers still describing pre-Jul-3 state ("Clerk keys are the blocker"), missing commits, stale dates — 15 files | docs | Docs had drifted again over a multi-day gap | `664c10e` |
+| 14:45 | Docs/Decisions | **Added** a log entry confirming the doc-sync deploy + a mobile re-verification | docs | Closing the loop on the previous entry | `12c10a4` |
+| 22:07 | Mobile (iOS) | **Added** ground-up native SwiftUI iOS app — Dashboard, Subjects, Attendance+bunk calculator, Tasks, Notes, Settings; native Clerk iOS SDK auth. Along the way, **fixed** an unsigned-build bug where Clerk couldn't write its Keychain token (every sign-in → 401); **removed** a duplicate `onOpenURL` handler | mobile-native | Wanted a fast, native (no-WebView) mobile experience | `a8b066e` |
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-01 Wed 11:28 | **Added** AI flashcards + quiz generation (first provider: Claude Haiku), rate-limited (3/day free) | ai, backend | M5 milestone | `de9dbe0` |
-| 2026-07-01 Wed 11:43 | **Changed** swapped AI provider from Claude SDK to **NVIDIA NIM** (Llama 3.3 70B, free tier) | ai | Cost — NVIDIA's free tier was viable at the time | `e2d0fca` |
-| 2026-07-01 Wed 15:50 | **Added** streaming AI chat copilot (`/ai/chat`, Claude.ai-style UI); **changed** theme to true-black + warm coral accent | ai, frontend | Rounding out the AI suite with a chat interface | `6c8571b` |
-| 2026-07-04 Sat 01:46 | **Changed** added upstream (NVIDIA) error logging to AI routes | ai, backend | Production 502s weren't diagnosable from logs — pre-MVP E2E pass found the outage | `dc916aa` (#41) |
-| 2026-07-04 Sat 02:23 | **Fixed** AI calls had no timeout and could hang ~300s to a 504 — added a 45s abort guard | ai, backend | Bug found during the production AI outage investigation | `c8dc2d4` (#42) |
-| 2026-07-04 Sat 03:05 | **Changed** swapped AI provider a second time, **NVIDIA → Groq** (Llama 3.3 70B `versatile`) — current provider | ai | NVIDIA authenticated but hung on every completion, even after a key refresh; Groq is a genuine drop-in (OpenAI-compatible) | `d01ed12` (#43) |
+### 2026-07-06 — Monday
 
----
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 10:55 | Docs/Decisions | **Changed** logged MVP-day state across 10 files: new primary URL, 10/10 E2E, production Clerk formally deferred to Beta | docs | MVP shipped — needed a full status snapshot | `4871f5f` |
+| 11:04 | Mobile (Capacitor, removed) | **Changed** repointed the WebView at the new primary MVP URL (`scholr-in.vercel.app`) | mobile | URL changed for the MVP launch | `66b41d2` |
+| 11:14 | Mobile (Capacitor, removed) | **Fixed** BUG-014 — app rendered blank because the WebView blocked Clerk's cross-domain auth handshake redirect | mobile | See Section 13 (Bugs Found & Fixed), BUG-014, for full detail | `1b2c5d8` |
+| 11:14 | Bug Fix | 🟠 Major ✅ Fixed Capacitor iOS app rendered **blank** — WebView blocked Clerk's cross-domain auth-handshake redirect and kicked it to Safari → allowed the Clerk/OAuth domains in `server.allowNavigation` | mobile (Capacitor, now removed) | Found rebuilding for the new MVP URL — **BUG-014** | `1b2c5d8` |
+| 11:15 | Docs/Decisions | **Added** BUG-014 log entry | docs | Bug tracking | `0900086` |
 
-## Section 4 — Billing & Monetization
+### 2026-07-04 — Saturday
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-02 Thu 11:29 | **Added** Stripe billing — checkout, customer portal, signature-verified webhook, plan-gate rules; also enforced the previously-unenforced free-tier 5-subject cap | backend, billing | M6 milestone | `9978d6d` (#11) |
-| 2026-07-02 Thu 12:29 | **Added** Razorpay (India/UPI) billing alongside Stripe — HMAC-verified webhook | backend, billing | B2 milestone — India-first payment method | `d1ecb25` (#17) |
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 00:31 | Docs/Decisions | **Added** the first `master-overview.md` — single-file map of status/stack/services/roadmap/team | docs | Needed one place that explains everything | `df12a6b` |
+| 00:44 | Admin | **Changed** replaced the shared admin password with a **Clerk email allowlist** (`ADMIN_EMAILS`) | backend, security | Security review flagged the shared password as weak/brute-forceable | `151650b` (#39) |
+| 01:05 | Docs/Decisions | **Changed** moved `master-overview.md` into `docs/` | docs | Organization | `c9ea430` |
+| 01:08 | Docs/Decisions | **Changed** replaced the terse doc-map with a full categorized catalog of every `docs/` file | docs | Doc folder had grown large enough to need a real index | `473446b` |
+| 01:11 | Docs/Decisions | **Changed** swept the Beta date **Aug 3 → Aug 1** and the old Vercel URL → canonical, across 32 files | docs | Founder-decision date change + deploy consolidation, needed everywhere | `f2678e1` |
+| 01:14 | Mobile (Capacitor, removed) | **Fixed** the WebView was pointed at a deprecated, stale deployment URL | mobile | Repointed to the canonical URL so mobile wasn't showing old code | `aede80e` |
+| 01:21 | Docs/Decisions | **Changed** recorded that the old `frontend` Vercel project was actually deleted | docs, deploy | Consolidating to one deployment | `7f77d92` |
+| 01:30 | Bug Fix | 🟡 Minor ✅ Fixed Community stream filter's default value could be an unreachable/disabled option (`COMMERCE`), rendering a blank controlled `<select>` → default now only picks a selectable stream | frontend | `/code-review high` finding on the streams diff — **BUG-002** | `b606ae0` (#40) |
+| 01:46 | AI | **Changed** added upstream (NVIDIA) error logging to AI routes | ai, backend | Production 502s weren't diagnosable from logs — pre-MVP E2E pass found the outage | `dc916aa` (#41) |
+| 02:23 | AI | **Fixed** AI calls had no timeout and could hang ~300s to a 504 — added a 45s abort guard | ai, backend | Bug found during the production AI outage investigation | `c8dc2d4` (#42) |
+| 03:05 | AI | **Changed** swapped AI provider a second time, **NVIDIA → Groq** (Llama 3.3 70B `versatile`) — current provider | ai | NVIDIA authenticated but hung on every completion, even after a key refresh; Groq is a genuine drop-in (OpenAI-compatible) | `d01ed12` (#43) |
+| 03:34 | Docs/Decisions | **Added** the `docs/project-space/` tracking hub from scratch (`FEATURES.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `WORKLOG.md`, `FEEDBACK.md`, per-area files) | docs | Needed a founder-owned, populated, living tracking system | `6a58889` |
+| 10:41 | Docs/Decisions | **Added** `ROADMAP.md`, `WIREFRAMES.md`, `DECISIONS.md`, `RISKS.md`, `LAUNCH_CHECKLIST.md`, `GLOSSARY.md` | docs | Rounding out the tracking hub with standard PM artifacts | `2a0f15a` |
+| 11:10 | Docs/Decisions | **Changed** swept 8 docs that still named NVIDIA as the AI provider after the Groq swap | docs | Docs drift after the provider change (#43) | `291d5e7` |
+| 11:16 | Docs/Decisions | **Changed** rewrote every team member's `TASKS.md` to reflect actual current state | docs, team | Original sprint plans were all-unchecked even though the work was built | `83fb731` |
 
----
+### 2026-07-03 — Friday
 
-## Section 5 — Community Library
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 12:11 | Web Feature | **Added** public waitlist page + landing CTA swap (behind `NEXT_PUBLIC_WAITLIST_MODE`) | frontend, backend | Founder decision (Jul 3): India-only launch, Engineering/Medical modes, Beta moved to Aug 1 — Clerk sign-up wasn't live yet so CTAs point to a waitlist instead | `0794947` (#30) |
+| 12:17 | Admin | **Added** founder dashboard `/admin` — waitlist stats, product usage, sales pipeline (initially password-gated) | frontend, backend | Founder needed one screen for launch metrics | `3004889` (#32) |
+| 19:37 | Web Feature | **Changed** marked `scholr-phi-opal.vercel.app` (the Git-connected project) canonical; fixed Vercel framework/root-dir config via API | deploy | The manually-deployed `frontend` project was drifting from the real one | `9021b74` (#33) |
+| 23:31 | Streams | **Added** `StudentStream` enum + `StudentProfile.stream` + `CommunityFile.stream` columns (PR 1/4 — schema foundation) | database | Founder decision: Engineering (MVP) + Medical (Beta) student modes | `491d04d` (#34) |
+| 23:33 | Streams | **Added** onboarding stream-picker step + settings stream selector (PR 2/4) | frontend, backend | Users need to declare/change their stream | `22c23e0` (#38) |
+| 23:34 | Streams | **Added** community file stream-stamping + stream filter + badge (PR 3/4) | frontend, backend | Community content should be filterable by stream | `ef4950e` (#36) |
+| 23:35 | Streams | **Added** stream-aware AI personas across all 5 AI routes (PR 4/4) | ai | AI tone/examples should match the student's stream (engineering vs. medical) | `994639c` (#37) |
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-02 Thu 12:29 | **Added** real community library (browse/upload/download, Pro-gated upload, university filter) replacing the "coming soon" placeholder | frontend, backend | B1 milestone | `a9a74f2` (#16) |
+### 2026-07-02 — Thursday
 
----
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 11:29 | Billing | **Added** Stripe billing — checkout, customer portal, signature-verified webhook, plan-gate rules; also enforced the previously-unenforced free-tier 5-subject cap | backend, billing | M6 milestone | `9978d6d` (#11) |
+| 11:36 | Mobile (Capacitor, removed) | **Added** Capacitor workspace scaffold (`mobile/`) for iOS + Android WebView wrappers | mobile | Cheapest way to get a mobile shell around the existing web app | `42af3ce` (#12) |
+| 11:44 | Mobile (Capacitor, removed) | **Added** generated native iOS (Xcode) + Android (Gradle) Capacitor shells | mobile | Needed real native projects to build/run | `668e6ea` (#14) |
+| 12:29 | Billing | **Added** Razorpay (India/UPI) billing alongside Stripe — HMAC-verified webhook | backend, billing | B2 milestone — India-first payment method | `d1ecb25` (#17) |
+| 12:29 | Community | **Added** real community library (browse/upload/download, Pro-gated upload, university filter) replacing the "coming soon" placeholder | frontend, backend | B1 milestone | `a9a74f2` (#16) |
+| 12:29 | WhatsApp | **Added** WhatsApp Cloud API bot — signature-verified webhook, link/help/save/ask/bunk commands | backend, whatsapp | B3 milestone | `ac16468` (#18) |
+| 12:29 | WhatsApp | **Added** WhatsApp link UI + storage-usage bar in Settings | frontend | B4 milestone | `4eb9cf6` (#19) |
+| 12:29 | CI/DevOps | **Added** `docs/lifecycle/` — 21 documents across all 5 product-lifecycle phases + master index | docs | Wanted a narrative why/what/how/after layer on top of the PRD | `3f13424` (#10) |
+| 12:29 | CI/DevOps | **Changed** synced `BUILD_PLAN.md`/`EXECUTION_PLAN.md` to actual reality (were showing day 2 as "next" while much more was built) | docs | Docs had drifted from the real build state | `f935f2f` (#15) |
+| 12:30 | Email/Monitoring | **Added** Resend transactional emails — welcome, upgrade confirmation, task-digest cron | backend, email | B6 milestone | `b0cf1f7` (#20) |
+| 12:36 | Email/Monitoring | **Added** Sentry (errors) + PostHog (analytics), both guarded/no-op until keys exist | backend, frontend, monitoring | B7 milestone | `f1fafde` (#21) |
+| 12:40 | Web Feature | **Added** subject detail `[id]` page (header, notes, tasks, files, attendance link) | frontend, backend | Closed an M2 scope gap | `a3cb8e3` (#22) |
+| 12:42 | Web Feature | **Added** idempotent demo-seed script (Pro demo user: 5 subjects, 15 notes, 10 tasks, ~150 attendance rows, decks, quizzes, community files) + `docs/WALKTHROUGH.md` | database, docs | Needed a realistic demo account for investor/team walkthroughs | `6bcd9ad` (#23) |
+| 12:51 | Bug Fix | 🟠 Major ✅ Fixed WhatsApp OTP used `Math.random()` (not cryptographically secure) → switched to `crypto.randomInt` | backend, whatsapp, security | Security review finding | `3dda86a` (#24) |
+| 22:29 | Bug Fix | 🟠 Major ✅ Fixed File upload didn't verify the uploader owned the target subject (IDOR) → scoped lookup to current user | backend, security | Security review finding — **BUG-010** | `4d02755` (#25) |
+| 22:32 | Bug Fix | 🟡 Minor ✅ Fixed gitleaks CI check failed 403 (missing token permission) → granted `pull-requests: read` | ci | CI red — **BUG-011** | `bbbd730` (#26) |
+| 22:39 | CI/DevOps | **Added** `CRON_SECRET` documentation in env templates | docs, ci | Was missing, needed by the digest cron | `390274a` (#27) |
+| 22:43 | CI/DevOps | **Added** tracking of outstanding CI/deploy follow-ups | docs | Kept a running list of red CI checks + Vercel fixes | `3f80d6c` (#28) |
+| 23:31 | Bug Fix | 🟡 Minor ✅ Fixed `/settings` prerender crashed in CI with no Clerk key (unconditional `SignOutButton`) → guarded it | frontend, ci | CI red — **BUG-012** | `0a9397d` (#29) |
 
-## Section 6 — WhatsApp Bot ⭐
+### 2026-07-01 — Wednesday
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-02 Thu 12:29 | **Added** WhatsApp Cloud API bot — signature-verified webhook, link/help/save/ask/bunk commands | backend, whatsapp | B3 milestone | `ac16468` (#18) |
-| 2026-07-02 Thu 12:29 | **Added** WhatsApp link UI + storage-usage bar in Settings | frontend | B4 milestone | `4eb9cf6` (#19) |
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 10:27 | Foundation/Setup | **Changed** logged Supabase connected + first deploy live; Clerk keys flagged as next step | docs | Status tracking | `a8a537d` |
+| 10:39 | Web Feature | **Added** auto-provisioning of the DB user row from Clerk on first access (fallback if the webhook hasn't landed yet) | backend, auth | Fixed a 404-right-after-signup race; also — Clerk keys wired in, auth went live for the first time | `3ac2dbd` |
+| 11:03 | Web Feature | **Added** task tracker (CRUD, priority, overdue) **and** attendance + **bunk calculator ⭐** (the flagship feature) | frontend, backend | M3/M4 milestones | `8da0620` |
+| 11:08 | Web Feature | **Added** investor-quality landing page (hero, features, pricing, testimonials) | frontend | M7 milestone | `d7ef81c` |
+| 11:18 | Web Feature | **Added** notes (TipTap rich editor, autosave) and file upload (Supabase Storage, plan-based size limits) | frontend, backend | M3 milestone | `96a29f2` |
+| 11:28 | AI | **Added** AI flashcards + quiz generation (first provider: Claude Haiku), rate-limited (3/day free) | ai, backend | M5 milestone | `de9dbe0` |
+| 11:43 | AI | **Changed** swapped AI provider from Claude SDK to **NVIDIA NIM** (Llama 3.3 70B, free tier) | ai | Cost — NVIDIA's free tier was viable at the time | `e2d0fca` |
+| 15:29 | Web Feature | **Added** Settings, Community placeholder, Pricing, Contact pages (closed two dead nav links); Tasks got List/Board/Calendar views; AI got a concept explainer + mind-map generator | frontend, ai | Found feature gaps benchmarking a competitor | `7d1135c` |
+| 15:40 | Web Feature | **Changed** UI "premium makeover" — animated aurora background, dark-by-default theme, circular stat rings, serif accent font | frontend (design) | Visual polish pass | `464c2d1` |
+| 15:50 | AI | **Added** streaming AI chat copilot (`/ai/chat`, Claude.ai-style UI); **changed** theme to true-black + warm coral accent | ai, frontend | Rounding out the AI suite with a chat interface | `6c8571b` |
 
----
+### 2026-06-30 — Tuesday
 
-## Section 7 — Email & Monitoring
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 00:49 | Foundation/Setup | **Changed** made `frontend/` deployable standalone on Vercel (schema copy + sync script) | deploy, frontend | First live deploy needed a self-contained build | `98ea11a` |
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-02 Thu 12:30 | **Added** Resend transactional emails — welcome, upgrade confirmation, task-digest cron | backend, email | B6 milestone | `b0cf1f7` (#20) |
-| 2026-07-02 Thu 12:36 | **Added** Sentry (errors) + PostHog (analytics), both guarded/no-op until keys exist | backend, frontend, monitoring | B7 milestone | `f1fafde` (#21) |
+### 2026-06-29 — Monday
 
----
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 00:06 | Foundation/Setup | **Added** `INVESTOR_OVERVIEW.md`, `TEAM_OVERVIEW.md`, docs index `README.md` | docs | Needed investor + team-facing orientation docs | `9261695` |
+| 16:45 | Foundation/Setup | **Changed** restructured the whole repo into an npm-workspaces monorepo (`frontend/`, `backend/`, `database/`, `ai/`); rewrote CI for the monorepo; added CodeQL/gitleaks/Dependabot/security headers; set up the PWA; wrote every per-person team doc folder + toolkits; added onboarding/codebase-map/investor/product/market/legal docs | whole repo | Needed to separate concerns before the codebase grew further | `b3c8dd0` |
+| 16:55 | Web Feature | **Added** dashboard (live stats, weekly chart, mastery widget) + subject library CRUD | frontend, backend | M2 milestone | `5306a40` |
 
-## Section 8 — Admin Dashboard
+### 2026-06-28 — Sunday
 
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-03 Fri 12:17 | **Added** founder dashboard `/admin` — waitlist stats, product usage, sales pipeline (initially password-gated) | frontend, backend | Founder needed one screen for launch metrics | `3004889` (#32) |
-| 2026-07-04 Sat 00:44 | **Changed** replaced the shared admin password with a **Clerk email allowlist** (`ADMIN_EMAILS`) | backend, security | Security review flagged the shared password as weak/brute-forceable | `151650b` (#39) |
-
----
-
-## Section 9 — Student Streams Feature (Engineering / Medical modes)
-
-*One cohesive 4-PR feature stack, shipped together Jul 3.*
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-03 Fri 23:31 | **Added** `StudentStream` enum + `StudentProfile.stream` + `CommunityFile.stream` columns (PR 1/4 — schema foundation) | database | Founder decision: Engineering (MVP) + Medical (Beta) student modes | `491d04d` (#34) |
-| 2026-07-03 Fri 23:33 | **Added** onboarding stream-picker step + settings stream selector (PR 2/4) | frontend, backend | Users need to declare/change their stream | `22c23e0` (#38) |
-| 2026-07-03 Fri 23:34 | **Added** community file stream-stamping + stream filter + badge (PR 3/4) | frontend, backend | Community content should be filterable by stream | `ef4950e` (#36) |
-| 2026-07-03 Fri 23:35 | **Added** stream-aware AI personas across all 5 AI routes (PR 4/4) | ai | AI tone/examples should match the student's stream (engineering vs. medical) | `994639c` (#37) |
-
----
-
-## Section 10 — Database & Schema Changes (standalone, cross-cutting)
-
-*Feature-specific schema changes are logged in their own section above (e.g. Streams §9, Perf §11). This section is for schema changes not tied to one feature.*
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-06-28 Sun 17:37 | **Added** the original 44-model schema — see Section 1, same commit | database | Foundational | `9713836` |
-
----
-
-## Section 11 — Performance & Infrastructure
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-09 Thu 02:21 | **Added** API `Cache-Control` headers on every GET route; a 5-min in-memory auth cache (skips ~95% of DB user lookups); new batch endpoint `GET /api/attendance/summary`; 4 composite DB indexes (`AttendanceRecord`, `Task`, `Subject`, `Note`); iOS `URLCache` (10MB) + in-memory response cache; a matching `useAttendanceSummary()` frontend hook | frontend, backend, database, mobile-native | Both native apps were doing N+1 attendance calls with no caching — this was the fix | `6d8ef9a` |
-| 2026-07-10 Fri (this session) | **Fixed** a bug in the batch endpoint above: one of its "3 parallel" queries was dead (`subjectId: { in: [] }`, always empty) while the real query ran again sequentially — defeated the parallelism and tripped a lint error | backend | Found while running `npm run lint` cold, a day after the perf commit shipped | `785359e` |
-
----
-
-## Section 12 — Mobile: Capacitor App (historical — removed 2026-07-09)
-
-*This whole app no longer exists. Kept here for history only — do not treat any row below as current state.*
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-02 Thu 11:36 | **Added** Capacitor workspace scaffold (`mobile/`) for iOS + Android WebView wrappers | mobile | Cheapest way to get a mobile shell around the existing web app | `42af3ce` (#12) |
-| 2026-07-02 Thu 11:44 | **Added** generated native iOS (Xcode) + Android (Gradle) Capacitor shells | mobile | Needed real native projects to build/run | `668e6ea` (#14) |
-| 2026-07-04 Sat 01:14 | **Fixed** the WebView was pointed at a deprecated, stale deployment URL | mobile | Repointed to the canonical URL so mobile wasn't showing old code | `aede80e` |
-| 2026-07-06 Mon 11:04 | **Changed** repointed the WebView at the new primary MVP URL (`scholr-in.vercel.app`) | mobile | URL changed for the MVP launch | `66b41d2` |
-| 2026-07-06 Mon 11:14 | **Fixed** BUG-014 — app rendered blank because the WebView blocked Clerk's cross-domain auth handshake redirect | mobile | See Section 13 (Bugs Found & Fixed), BUG-014, for full detail | `1b2c5d8` |
-| 2026-07-09 Thu 10:23 | **Removed** the entire Capacitor `mobile/` app (iOS + Android shells) and its npm workspace entry | mobile | Superseded by the native `mobile-native/` (iOS) and `android-native/` (Android) apps, both built and verified | `8e983e7` |
-
----
-
-## Section 13 — Mobile: Native iOS App (`mobile-native/`)
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-08 Wed 22:07 | **Added** ground-up native SwiftUI iOS app — Dashboard, Subjects, Attendance+bunk calculator, Tasks, Notes, Settings; native Clerk iOS SDK auth. Along the way, **fixed** an unsigned-build bug where Clerk couldn't write its Keychain token (every sign-in → 401); **removed** a duplicate `onOpenURL` handler | mobile-native | Wanted a fast, native (no-WebView) mobile experience | `a8b066e` |
-| 2026-07-09 Thu 00:36 | **Changed** set the Clerk publishable key (was empty); **added** request timeouts, a 45s JWT cache, a 3s splash timeout, instant-tab-switch caching on all 5 view models | mobile-native | Perf/UX pass right after the first build | `11027ea` |
-| 2026-07-09 Thu 09:21 | **Added** `Support/DataStore.swift` — a centralized SwiftUI data store (SWR caching, optimistic mutations, request dedup, prefetch) — **not yet wired into any view** (still true as of Jul 10) | mobile-native | Scaffolded for a future data-layer consolidation pass | `66f30a2` |
-| 2026-07-09 Thu 02:21 | **Added** `URLCache` (10MB, disk-backed) + in-memory response cache; attendance overview switched to the new batch summary endpoint | mobile-native | Part of the cross-platform perf pass — see Section 11 | `6d8ef9a` |
-| 2026-07-10 Fri (this session) | **Fixed** a stray uncommitted edit that changed the Settings "About" version-string fallback from `"0.1.0"` to `"V0.1.0"` (inconsistent with `project.yml` and the release-tag convention) | mobile-native | Found during this session's doc/code sweep — reverted | `785359e` |
-
----
-
-## Section 14 — Mobile: Native Android App (`android-native/`)
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-09 Thu 02:03 | **Added** ground-up native Kotlin + Jetpack Compose (Material 3) Android app — mirrors the iOS app at core-surface parity; official Clerk Android SDK; verified `assembleDebug` green + installs/launches on an API-35 emulator | android-native | Android counterpart to the iOS native app | `ef55ea0` |
-
----
-
-## Section 15 — Bugs Found & Fixed
-
-*Same severity/status legend as `docs/project-space/BUGS.md` — cross-reference the `BUG-###` IDs there.*
-
-| When | What (bug → fix) | Where | Severity | Status | Why / how found | Ref |
-|---|---|---|---|---|---|---|
-| 2026-07-02 Thu 12:51 | WhatsApp OTP used `Math.random()` (not cryptographically secure) → switched to `crypto.randomInt` | backend, whatsapp, security | 🟠 Major | ✅ Fixed | Security review finding | `3dda86a` (#24) |
-| 2026-07-02 Thu 22:29 | File upload didn't verify the uploader owned the target subject (IDOR) → scoped lookup to current user | backend, security | 🟠 Major | ✅ Fixed | Security review finding — **BUG-010** | `4d02755` (#25) |
-| 2026-07-02 Thu 22:32 | gitleaks CI check failed 403 (missing token permission) → granted `pull-requests: read` | ci | 🟡 Minor | ✅ Fixed | CI red — **BUG-011** | `bbbd730` (#26) |
-| 2026-07-02 Thu 23:31 | `/settings` prerender crashed in CI with no Clerk key (unconditional `SignOutButton`) → guarded it | frontend, ci | 🟡 Minor | ✅ Fixed | CI red — **BUG-012** | `0a9397d` (#29) |
-| 2026-07-04 Sat 01:30 | Community stream filter's default value could be an unreachable/disabled option (`COMMERCE`), rendering a blank controlled `<select>` → default now only picks a selectable stream | frontend | 🟡 Minor | ✅ Fixed | `/code-review high` finding on the streams diff — **BUG-002** | `b606ae0` (#40) |
-| 2026-07-06 Mon 11:14 | Capacitor iOS app rendered **blank** — WebView blocked Clerk's cross-domain auth-handshake redirect and kicked it to Safari → allowed the Clerk/OAuth domains in `server.allowNavigation` | mobile (Capacitor, now removed) | 🟠 Major | ✅ Fixed | Found rebuilding for the new MVP URL — **BUG-014** | `1b2c5d8` |
-| 2026-07-10 Fri (this session) | Batch attendance-summary endpoint ran a dead query inside a `Promise.all` (always-empty `subjectId: { in: [] }`) while the real query ran again sequentially — defeated the parallelism, tripped a lint error | backend | 🟡 Minor | ✅ Fixed | Found running `npm run lint` cold, day after the perf commit shipped | `785359e` |
-| 2026-07-10 Fri (this session) | Stray uncommitted edit changed an iOS version-string fallback to an inconsistent format (`"V0.1.0"`) | mobile-native | 🟡 Minor | ✅ Fixed | Found in `git status` at start of session | `785359e` |
-
----
-
-## Section 16 — CI/CD & DevOps
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-02 Thu 12:29 | **Added** `docs/lifecycle/` — 21 documents across all 5 product-lifecycle phases + master index | docs | Wanted a narrative why/what/how/after layer on top of the PRD | `3f13424` (#10) |
-| 2026-07-02 Thu 22:39 | **Added** `CRON_SECRET` documentation in env templates | docs, ci | Was missing, needed by the digest cron | `390274a` (#27) |
-| 2026-07-02 Thu 22:43 | **Added** tracking of outstanding CI/deploy follow-ups | docs | Kept a running list of red CI checks + Vercel fixes | `3f80d6c` (#28) |
-| 2026-07-02 Thu 12:29 | **Changed** synced `BUILD_PLAN.md`/`EXECUTION_PLAN.md` to actual reality (were showing day 2 as "next" while much more was built) | docs | Docs had drifted from the real build state | `f935f2f` (#15) |
-
----
-
-## Section 17 — Documentation, Planning, Team & Business Decisions
-
-| When | What | Where | Why | Ref |
-|---|---|---|---|---|
-| 2026-07-04 Sat 00:31 | **Added** the first `master-overview.md` — single-file map of status/stack/services/roadmap/team | docs | Needed one place that explains everything | `df12a6b` |
-| 2026-07-04 Sat 01:05 | **Changed** moved `master-overview.md` into `docs/` | docs | Organization | `c9ea430` |
-| 2026-07-04 Sat 01:08 | **Changed** replaced the terse doc-map with a full categorized catalog of every `docs/` file | docs | Doc folder had grown large enough to need a real index | `473446b` |
-| 2026-07-04 Sat 01:11 | **Changed** swept the Beta date **Aug 3 → Aug 1** and the old Vercel URL → canonical, across 32 files | docs | Founder-decision date change + deploy consolidation, needed everywhere | `f2678e1` |
-| 2026-07-04 Sat 01:21 | **Changed** recorded that the old `frontend` Vercel project was actually deleted | docs, deploy | Consolidating to one deployment | `7f77d92` |
-| 2026-07-04 Sat 03:34 | **Added** the `docs/project-space/` tracking hub from scratch (`FEATURES.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `WORKLOG.md`, `FEEDBACK.md`, per-area files) | docs | Needed a founder-owned, populated, living tracking system | `6a58889` |
-| 2026-07-04 Sat 10:41 | **Added** `ROADMAP.md`, `WIREFRAMES.md`, `DECISIONS.md`, `RISKS.md`, `LAUNCH_CHECKLIST.md`, `GLOSSARY.md` | docs | Rounding out the tracking hub with standard PM artifacts | `2a0f15a` |
-| 2026-07-04 Sat 11:10 | **Changed** swept 8 docs that still named NVIDIA as the AI provider after the Groq swap | docs | Docs drift after the provider change (#43) | `291d5e7` |
-| 2026-07-04 Sat 11:16 | **Changed** rewrote every team member's `TASKS.md` to reflect actual current state | docs, team | Original sprint plans were all-unchecked even though the work was built | `83fb731` |
-| 2026-07-06 Mon 10:55 | **Changed** logged MVP-day state across 10 files: new primary URL, 10/10 E2E, production Clerk formally deferred to Beta | docs | MVP shipped — needed a full status snapshot | `4871f5f` |
-| 2026-07-06 Mon 11:15 | **Added** BUG-014 log entry | docs | Bug tracking | `0900086` |
-| 2026-07-08 Wed 14:30 | **Changed** full doc sync — fixed trackers still describing pre-Jul-3 state ("Clerk keys are the blocker"), missing commits, stale dates — 15 files | docs | Docs had drifted again over a multi-day gap | `664c10e` |
-| 2026-07-08 Wed 14:45 | **Added** a log entry confirming the doc-sync deploy + a mobile re-verification | docs | Closing the loop on the previous entry | `12c10a4` |
-| 2026-07-09 Thu 09:21 | **Added** `docs/ABOUT.md` (public About-page content) + `docs/DESIGN_BRIEF.md` (design-tool prompt, exact brand tokens + screen checklist) | docs | Needed source content for the public site + a design brief for cross-platform consistency | `66f30a2` |
-| 2026-07-10 Fri (this session) | **Changed** rewrote root `HANDOFF.md` (was claiming `mobile-native/` uncommitted — false since Jul 8); **fixed** `mobile-native/HANDOFF.md` status table + next-steps; **updated** `TASKS.md`, `FEATURES.md`, `CHANGELOG.md`, `WORKLOG.md`, `areas/frontend.md`, `areas/backend.md`, `areas/database.md`; **added** `ABOUT.md`/`DESIGN_BRIEF.md` to the doc catalogs in `docs/README.md` + `master-overview.md`; **fixed** a stale contradictory closing line in `EXECUTION_PLAN.md`; **updated** root `CLAUDE.md`, `AGENTS.md`, `README.md`, `docs/CODEBASE_MAP.md` status/structure sections | docs (repo-wide) | The Jul 9 work (Android app, perf pass, Capacitor removal, About/design-brief docs) hadn't fully propagated into every tracker | `785359e` |
-| 2026-07-10 Fri (this session) | **Added** this file (`workupdate.md`) — the complete categorized work ledger | docs | Requested explicitly, for Sumayya's Google Sheet data entry | `785359e` |
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| 16:54 | Foundation/Setup | **Added** Next.js 14 scaffold — App Router, TypeScript, `src/` dir, Tailwind, shadcn/ui (12 components) themed to MD3 tokens, Manrope+Inter fonts, light/dark theme vars | frontend (whole app) | Day 1 of the build — every later feature needs this foundation | `4b6ab14` |
+| 17:05 | Foundation/Setup | **Added** `CLAUDE.md` (repo guide for AI coding sessions); ticked Day 1 done in `BUILD_PLAN.md` | docs | So every future session has working conventions from day one | `934ff50` |
+| 17:24 | Foundation/Setup | **Added** full `README.md`, proprietary `LICENSE`, GitHub Actions CI (lint/typecheck/build), PR + issue templates, `SECURITY.md`, `CONTRIBUTING.md` | repo root, CI | Professional repo hygiene before real feature work | `ea90e30` |
+| 17:37 | Foundation/Setup | **Added** full 44-model `schema.prisma` (5 core + 27 student + 8 teacher/Phase-2 + 4 institution), pgvector support, seed of 20 Indian universities, RLS policy file, storage policy file | database | The DB schema everything else depends on | `9713836` |
+| 17:37 | Database | **Added** the original 44-model schema — see Section 1, same commit | database | Foundational | `9713836` |
+| 17:43 | Foundation/Setup | **Added** Clerk auth scaffold — middleware, sign-in/up pages, webhook → DB user sync, `use-user` hook | frontend, auth | Auth is needed before any user-owned feature | `2667413` |
+| 17:48 | Foundation/Setup | **Added** `docs/KEYS_NEEDED.md` — prioritized credential checklist | docs | So slow-approval services (WhatsApp, Razorpay) get started early | `4c5c3280` |
+| 17:50 | Foundation/Setup | **Changed** reformatted `KEYS_NEEDED.md` with clearer tables | docs | Readability only | `f2aa60f` |
+| 19:35 | Foundation/Setup | **Changed** reset project timeline to MVP Jul 6 / Beta Aug 3 (was Jul 31) | docs (planning) | Founder-stated dates that day (business decision) | `dbc4de3` |
+| 19:49 | Foundation/Setup | **Added** `docs/EXECUTION_PLAN.md` — phased MVP (M0–M7) + Beta (B1–B8) plan | docs | Needed a single live plan to build against | `e38c4fe` |
+| 20:39 | Foundation/Setup | **Added** app shell (Sidebar/TopBar/dashboard layout) + 4-step onboarding wizard, built offline (no service keys yet) | frontend | M1 milestone | `7d6b2d5` |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**This is the master lookup table** — every commit that has ever landed on `main` (77 build/doc commits + this session's `785359e`), one row each, with exactly when it was committed, when/how it was pushed or merged, whether it went through any review, and every file/folder path it touched. Cross-reference it from any section above via the **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (82 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
-- **"Pushed / Merged to `main`"**: from `2026-07-02` onward (commit `#25` in this list, PR #10) the team used GitHub Pull Requests — that column shows the exact PR number and merge timestamp (pulled from GitHub via `gh pr list`, converted UTC → IST). Everything before that, and a handful of docs-only commits afterward, went straight to `main` with no PR (solo local commit + `git push`) — shown as "Direct push to `main` (no PR)." In both cases the push happened the same session as the commit (this is a single-checkout, single-contributor-plus-AI workflow — there's no meaningful gap between "committed" and "pushed" to report beyond what's already in the Date/Day/Time columns).
-- **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads (approve/request-changes) across all 44 pull requests ever opened on this repo — this project has never used GitHub's review feature. The handful of rows marked "✅ Yes" below went through an **ad-hoc review inside a Claude Code session** instead — `/code-review` and/or `/security-review`, run against the diff directly, not as a GitHub PR review. Everything else is marked "— none," meaning no dedicated review pass ran (per `docs/BUILD_PLAN.md`'s own §4 admission that most of the sprint-end "Adversarial Review" slots were never run standalone).
-  - \* **Streams-diff review** — 2026-07-04: `/security-review` (clean) + `/code-review high` (1 finding) ran once across all four streams PRs (`#34`, `#38`, `#36`, `#37`) together, not once per PR.
-  - † **Sprint-4 security review** — an ad-hoc `/security-review` covering the whole Sprint-4 diff (community, Razorpay, WhatsApp, profile, emails, monitoring); found only the WhatsApp OTP issue.
-- **"Files & Folders Touched"**: condensed to a readable depth (long/generated paths — e.g. inside `mobile/android/`, `node_modules`-adjacent lockfiles — are abbreviated with `…`); the exact full file list for any commit is always `git show --stat <hash>`.
+- **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
+- **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
+  - `*` **Streams-diff review** — 2026-07-04: one `/security-review` + `/code-review high` pass ran once across all four streams PRs together.
+  - † **Sprint-4 security review** — an ad-hoc pass covering the whole Sprint-4 diff; found only the WhatsApp OTP issue.
+- **"Files & Folders Touched"**: condensed to a readable depth; the exact full file list for any commit is always `git show --stat <hash>`.
 
 | # | Committed (Date · Day · Time IST) | Pushed / Merged to `main` | Reviewed? | Files & Folders Touched | Commit |
 |---|---|---|---|---|---|
@@ -306,7 +236,7 @@ commit) through 2026-07-10 (today).
 | 35 | 2026-07-02 · Thursday · 12:36 | PR #21 merged 2026-07-02 12:36 IST | — none | frontend/instrumentation.ts; frontend/next.config.mjs; frontend/package.json; frontend/src/components/layout/…; frontend/src/components/shared/…; frontend/src/lib/analytics.ts; package-lock.json (8 files) | `f1fafde` — feat(monitoring): Sentry + PostHog, guarded (B7) (#21) |
 | 36 | 2026-07-02 · Thursday · 12:40 | PR #22 merged 2026-07-02 12:40 IST | — none | frontend/src/app/(dashboard)/…; frontend/src/app/api/…; frontend/src/components/subjects/… (3 files) | `a3cb8e3` — feat(subjects): subject detail [id] page (closes M2 gap) (#22) |
 | 37 | 2026-07-02 · Thursday · 12:42 | PR #23 merged 2026-07-02 12:42 IST | — none | database/package.json; database/prisma/demo-seed.ts; docs/WALKTHROUGH.md; package.json (4 files) | `6bcd9ad` — feat(demo): demo-seed script + walkthrough (D33) (#23) |
-| 38 | 2026-07-02 · Thursday · 12:51 | PR #24 merged 2026-07-02 12:51 IST | ✅ Yes — Sprint-4 security review† | docs/BUILD_PLAN.md; docs/EXECUTION_PLAN.md; frontend/src/app/api/… (3 files) | `3dda86a` — fix(security): CSPRNG for WhatsApp OTP + re-sync plan docs (#24) |
+| 38 | 2026-07-02 · Thursday · 12:51 | PR #24 merged 2026-07-02 12:51 IST | Yes — Sprint-4 security review† | docs/BUILD_PLAN.md; docs/EXECUTION_PLAN.md; frontend/src/app/api/… (3 files) | `3dda86a` — fix(security): CSPRNG for WhatsApp OTP + re-sync plan docs (#24) |
 | 39 | 2026-07-02 · Thursday · 22:29 | PR #25 merged 2026-07-02 22:29 IST | — none | frontend/src/app/api/… (1 files) | `4d02755` — fix(security): verify subject ownership on file upload (#25) |
 | 40 | 2026-07-02 · Thursday · 22:32 | PR #26 merged 2026-07-02 22:32 IST | — none | .github/workflows/secret-scan.yml (1 files) | `bbbd730` — ci: grant gitleaks pull-requests read permission (#26) |
 | 41 | 2026-07-02 · Thursday · 22:39 | PR #27 merged 2026-07-02 22:39 IST | — none | .env.example; database/.env.example; frontend/.env.example (3 files) | `390274a` — chore: document CRON_SECRET in env templates (#27) |
@@ -315,10 +245,10 @@ commit) through 2026-07-10 (today).
 | 44 | 2026-07-03 · Friday · 12:11 | PR #30 merged 2026-07-03 12:11 IST | — none | .env.example; CLAUDE.md; database/prisma/rls.sql; database/prisma/schema.prisma; docs/EXECUTION_PLAN.md; frontend/.env.example; frontend/prisma/schema.prisma; frontend/src/app/api/…; frontend/src/app/page.tsx; frontend/src/app/waitlist/… … (+1 more) (11 files) | `0794947` — feat(waitlist): pre-launch waitlist page + landing CTA swap (#30) |
 | 45 | 2026-07-03 · Friday · 12:17 | PR #32 merged 2026-07-03 12:17 IST | — none | .env.example; docs/REMAINING_SETUP.md; frontend/.env.example; frontend/src/app/admin/…; frontend/src/app/api/…; frontend/src/components/admin/…; frontend/src/lib/admin-auth.ts; frontend/src/lib/admin-stats.ts (15 files) | `3004889` — feat(admin): founder dashboard — waitlist, usage, sales pipeline (#32) |
 | 46 | 2026-07-03 · Friday · 19:37 | PR #33 merged 2026-07-03 19:37 IST | — none | CLAUDE.md; docs/REMAINING_SETUP.md (2 files) | `9021b74` — docs: scholr-phi-opal.vercel.app is canonical; Vercel fixes applied via API (#33) |
-| 47 | 2026-07-03 · Friday · 23:31 | PR #34 merged 2026-07-03 23:31 IST | ✅ Yes — streams-diff review* | database/prisma/schema.prisma; frontend/prisma/schema.prisma; frontend/src/app/api/…; frontend/src/hooks/use-user.ts; frontend/src/lib/api-auth.ts (5 files) | `491d04d` — feat(streams): StudentStream enum + profile/community columns + plumbing (PR 1/4) (#34) |
-| 48 | 2026-07-03 · Friday · 23:33 | PR #38 merged 2026-07-03 23:33 IST | ✅ Yes — streams-diff review* | frontend/src/app/(dashboard)/…; frontend/src/app/api/…; frontend/src/components/onboarding/…; frontend/src/components/shared/… (4 files) | `22c23e0` — feat(streams): onboarding stream step + settings selector (PR 2/4) (#38) |
-| 49 | 2026-07-03 · Friday · 23:34 | PR #36 merged 2026-07-03 23:34 IST | ✅ Yes — streams-diff review* | frontend/src/app/(dashboard)/…; frontend/src/app/api/…; frontend/src/hooks/use-community.ts (3 files) | `ef4950e` — feat(streams): community stream stamping + filter (PR 3/4) (#36) |
-| 50 | 2026-07-03 · Friday · 23:35 | PR #37 merged 2026-07-03 23:35 IST | ✅ Yes — streams-diff review* | frontend/src/app/api/…; frontend/src/lib/stream-persona.ts (6 files) | `994639c` — feat(streams): stream-aware AI personas (PR 4/4) (#37) |
+| 47 | 2026-07-03 · Friday · 23:31 | PR #34 merged 2026-07-03 23:31 IST | Yes — streams-diff review* | database/prisma/schema.prisma; frontend/prisma/schema.prisma; frontend/src/app/api/…; frontend/src/hooks/use-user.ts; frontend/src/lib/api-auth.ts (5 files) | `491d04d` — feat(streams): StudentStream enum + profile/community columns + plumbing (PR 1/4) (#34) |
+| 48 | 2026-07-03 · Friday · 23:33 | PR #38 merged 2026-07-03 23:33 IST | Yes — streams-diff review* | frontend/src/app/(dashboard)/…; frontend/src/app/api/…; frontend/src/components/onboarding/…; frontend/src/components/shared/… (4 files) | `22c23e0` — feat(streams): onboarding stream step + settings selector (PR 2/4) (#38) |
+| 49 | 2026-07-03 · Friday · 23:34 | PR #36 merged 2026-07-03 23:34 IST | Yes — streams-diff review* | frontend/src/app/(dashboard)/…; frontend/src/app/api/…; frontend/src/hooks/use-community.ts (3 files) | `ef4950e` — feat(streams): community stream stamping + filter (PR 3/4) (#36) |
+| 50 | 2026-07-03 · Friday · 23:35 | PR #37 merged 2026-07-03 23:35 IST | Yes — streams-diff review* | frontend/src/app/api/…; frontend/src/lib/stream-persona.ts (6 files) | `994639c` — feat(streams): stream-aware AI personas (PR 4/4) (#37) |
 | 51 | 2026-07-04 · Saturday · 00:31 | Direct push to `main` (no PR) | — none | master-overview.md (1 files) | `df12a6b` — docs: master-overview.md — single-file project map (status, stack, services, roadmap) |
 | 52 | 2026-07-04 · Saturday · 00:44 | PR #39 merged 2026-07-04 00:44 IST | — none | .env.example; frontend/src/app/admin/…; frontend/src/app/api/…; frontend/src/components/admin/…; frontend/src/lib/admin-auth.ts; master-overview.md (9 files) | `151650b` — feat(admin): gate /admin with a Clerk email allowlist, drop the shared password (#39) |
 | 53 | 2026-07-04 · Saturday · 01:05 | Direct push to `main` (no PR) | — none | docs/master-overview.md (1 files) | `c9ea430` — docs: move master-overview.md into docs/ |
@@ -326,7 +256,7 @@ commit) through 2026-07-10 (today).
 | 55 | 2026-07-04 · Saturday · 01:11 | Direct push to `main` (no PR) | — none | docs/BUILD_PLAN.md; docs/EXECUTION_PLAN.md; docs/INVESTOR_OVERVIEW.md; docs/README.md; docs/STARTER_TASKS.md; docs/Scholr_PRD_BetaV1.md; docs/Scholr_Sprint5_PRD.md; docs/TEAM.md; docs/TEAM_KICKOFF.md; docs/TEAM_OVERVIEW.md … (+22 more) (32 files) | `f2678e1` — docs: sweep Beta date Aug 3 → Aug 1 and old Vercel URL → canonical |
 | 56 | 2026-07-04 · Saturday · 01:14 | Direct push to `main` (no PR) | — none | AGENTS.md; mobile/capacitor.config.ts (2 files) | `aede80e` — fix(mobile): point Capacitor server.url at canonical URL; docs Aug 3 → Aug 1 |
 | 57 | 2026-07-04 · Saturday · 01:21 | Direct push to `main` (no PR) | — none | CLAUDE.md; docs/REMAINING_SETUP.md; docs/master-overview.md (3 files) | `7f77d92` — docs: mark old frontend Vercel project as deleted |
-| 58 | 2026-07-04 · Saturday · 01:30 | PR #40 merged 2026-07-04 01:30 IST | ✅ Yes — this fix *is* that review's 1 finding | frontend/src/app/(dashboard)/… (1 files) | `b606ae0` — fix(community): stream filter falls back to All for non-selectable streams (#40) |
+| 58 | 2026-07-04 · Saturday · 01:30 | PR #40 merged 2026-07-04 01:30 IST | Yes — this fix *is* that review's 1 finding | frontend/src/app/(dashboard)/… (1 files) | `b606ae0` — fix(community): stream filter falls back to All for non-selectable streams (#40) |
 | 59 | 2026-07-04 · Saturday · 01:46 | PR #41 merged 2026-07-04 01:46 IST | — none | frontend/src/app/api/…; frontend/src/lib/anthropic.ts (2 files) | `dc916aa` — chore(ai): log upstream provider errors to diagnose 502s (#41) |
 | 60 | 2026-07-04 · Saturday · 02:23 | PR #42 merged 2026-07-04 02:23 IST | — none | frontend/src/lib/anthropic.ts (1 files) | `c8dc2d4` — fix(ai): abort stuck provider calls at 45s instead of hanging to the function limit (#42) |
 | 61 | 2026-07-04 · Saturday · 03:05 | PR #43 merged 2026-07-04 03:05 IST | — none | .env.example; docs/master-overview.md; frontend/src/app/api/…; frontend/src/lib/anthropic.ts (4 files) | `d01ed12` — feat(ai): switch provider to Groq (drop-in, OpenAI-compatible) (#43) |
@@ -346,25 +276,27 @@ commit) through 2026-07-10 (today).
 | 75 | 2026-07-09 · Thursday · 02:21 | Direct push to `main` (no PR) | — none | database/prisma/schema.prisma; frontend/prisma/schema.prisma; frontend/src/app/api/…; frontend/src/hooks/use-attendance.ts; frontend/src/hooks/use-subjects.ts; frontend/src/lib/api-auth.ts; mobile-native/Scholr/Features/Attendance/…; mobile-native/Scholr/Support/APIClient.swift; mobile-native/Scholr/Support/Models.swift (14 files) | `6d8ef9a` — perf: API cache headers + auth cache + DB indexes + batch attendance + iOS response cache |
 | 76 | 2026-07-09 · Thursday · 09:21 | Direct push to `main` (no PR) | — none | docs/ABOUT.md; docs/DESIGN_BRIEF.md; mobile-native/Scholr/Support/DataStore.swift (3 files) | `66f30a2` — docs: add public About page + cross-platform design brief; wip iOS DataStore |
 | 77 | 2026-07-09 · Thursday · 10:23 | Direct push to `main` (no PR) | — none | CLAUDE.md; README.md; docs/BUILD_PLAN.md; docs/EXECUTION_PLAN.md; docs/PLATFORMS.md; docs/project-space/DECISIONS.md; docs/project-space/FEATURES.md; docs/project-space/README.md; docs/project-space/areas/mobile.md; docs/project-space/master-overview.md … (+26 more) (86 files) | `8e983e7` — chore: remove Capacitor WebView app, replace with native mobile |
-| 78 | 2026-07-10 · Friday · 00:39 | Direct push to `main` (no PR) | — none | AGENTS.md; CLAUDE.md; HANDOFF.md; README.md; docs/CODEBASE_MAP.md; docs/EXECUTION_PLAN.md; docs/README.md; docs/project-space/…; frontend/src/app/api/attendance/summary/route.ts; mobile-native/HANDOFF.md; workupdate.md (18 files) | `785359e` — fix(attendance): dead-parallel-query bug + full doc sweep post-native-apps |
+| 78 | 2026-07-10 · Friday · 00:39 | Direct push to `main` (no PR) | — none | AGENTS.md; CLAUDE.md; HANDOFF.md; README.md; docs/CODEBASE_MAP.md; docs/EXECUTION_PLAN.md; docs/README.md; docs/project-space/CHANGELOG.md; docs/project-space/FEATURES.md; docs/project-space/TASKS.md … (+8 more) (18 files) | `785359e` — fix(attendance): dead-parallel-query bug + full doc sweep post-native-apps |
+| 79 | 2026-07-10 · Friday · 00:43 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `043c17c` — docs(workupdate): add commit-by-commit appendix — pushed/reviewed/files |
+| 80 | 2026-07-10 · Friday · 00:50 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `cc5f84e` — docs(workupdate): make PDF-friendly — narrower tables, print CSS |
+| 81 | 2026-07-10 · Friday · 01:22 | Direct push to `main` (no PR) | — none | frontend/src/lib/api-auth.ts (1 files) | `0e06aea` — fix(auth): widen auth-cache type to Plan + email/name, unbreaks prod build |
+| 82 | 2026-07-10 · Friday · 01:42 | Direct push to `main` (no PR) | — none | frontend/.env.example; frontend/package.json; frontend/src/app/api/…; frontend/src/lib/rate-limit.ts; package-lock.json (43 files) | `26645b0` — security: rate limiting + schema validation on all 39 API routes |
 
 ---
 
 ## Keeping this file alive
 
-This is a **living document** — it is only useful if it stays exactly in sync
-with the repo. The rule, from here on:
+This is a **living document** — useful only if it stays exactly in sync with
+the repo. The rule:
 
 > **Every time anything is added, changed, updated, or removed anywhere in the
-> project — code, a doc, a decision, a bug, a feature — a new row goes in the
-> matching section above, the same day, before the session ends.**
+> project — code, a doc, a decision, a bug, a feature — a new row goes under
+> today's date above, the same day, before the session ends.**
 
-If a change doesn't fit an existing section, add a new section rather than
-mis-filing it — that keeps Sumayya's sheet tabs clean. If you regenerate the
-underlying commit data yourself, this pulls it:
+If you regenerate the underlying commit data yourself:
 
 ```bash
-git log --reverse --date=format:'%Y-%m-%d|%H:%M|%A' --pretty=format:'%H|%ad|%an|%s' 
+git log --reverse --date=format:'%Y-%m-%d|%H:%M|%A' --pretty=format:'%H|%ad|%an|%s'
 ```
 
 Related trackers (shorter, differently-angled views of the same history):

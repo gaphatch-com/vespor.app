@@ -4,7 +4,7 @@ Every bug that shows up goes here. When it's fixed, flip the status and add the 
 
 **Status:** 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened
 **Severity:** 🔴 Blocker · 🟠 Major · 🟡 Minor
-_Last updated: 2026-07-08._
+_Last updated: 2026-07-10._
 
 > **How to add one:** next `BUG-###` ID, today's date, what happened, where, severity, status `🆕 Open`. On fix: status `✅ Fixed` + fix date + PR.
 
@@ -21,6 +21,8 @@ _Last updated: 2026-07-08._
 
 | ID | Sev | Found | Fixed | Bug | Fix |
 |---|---|---|---|---|---|
+| BUG-016 | 🟡 | 2026-07-10 | 2026-07-10 | The new batch `GET /api/attendance/summary` (added in `6d8ef9a`) ran a dead query inside a `Promise.all` it called "3 parallel queries" — `attendanceSetting.findMany({ subjectId: { in: [] } })` always returns nothing — then re-ran the real settings query sequentially right after, defeating the parallelism and tripping `no-unused-vars` in lint. | Reworked to fetch subjects first, then records + the real settings query together in parallel. Commit `785359e`. |
+| BUG-015 | 🔴 | 2026-07-10 | 2026-07-10 | **Production build broken for 2+ days, unnoticed.** The Jul 9 perf commit (`6d8ef9a`) typed the new auth cache as `{ id: string; plan: string }`; every caller expects the strict `Plan` enum (and one, Stripe checkout, also needs `email`/`name`). Every Vercel deploy since `6d8ef9a` failed (`state: ERROR`, confirmed via the Vercel API) — `scholr-in.vercel.app` silently kept serving the Jul 8 build (`12c10a4`). Also a latent runtime bug: on a cache hit, Stripe checkout would have created a customer with no email. | Widened the cache to `{ id, plan: Plan, email, name }`. `tsc --noEmit`/lint/build all verified clean. Commit `0e06aea`, pushed — new deploy should go green. |
 | BUG-014 | 🟠 | 2026-07-06 | 2026-07-06 | iOS app rendered **blank** — Capacitor WebView cancelled the Clerk dev-browser handshake redirect (cross-domain → `*.clerk.accounts.dev`) and kicked it to Safari (`WKNavigation policyAction=2`, WebKit err 102) | Added `server.allowNavigation` for Clerk/Turnstile/OAuth domains so the handshake + auth stay in-app. Commit `1b2c5d8`. Re-verified 2026-07-08 (fresh `cap sync` + Simulator rebuild, still renders in-app). |
 | BUG-001 | 🟡 | 2026-07-03 | 2026-07-03 | Phantom TS "cannot find module" errors on `@/lib/prisma`, `@/lib/admin-auth`, `@/components/ui/button` | Not a code bug — stale VS Code tab on the deleted `admin/page.tsx` (restructured into `admin/(panel)/`). Closed the tab; `tsc` was already clean. |
 | BUG-002 | 🟡 | 2026-07-04 | 2026-07-04 | Community stream `<select>` renders blank + silently filters to COMMERCE for a COMMERCE profile (controlled input, no matching option) | Default now only picks a *selectable* (enabled) stream; else "All". PR **#40** |

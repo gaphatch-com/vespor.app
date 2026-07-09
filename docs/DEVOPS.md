@@ -38,10 +38,10 @@ Set all env vars in **Vercel → Project → Settings → Environment Variables*
 | **Auth** | Clerk; protected routes via middleware |
 | **Data access (RLS/IDOR)** | Row-Level Security on every table; every query scoped to the current user — one student can never read another's data |
 | **Webhooks** | Verify signatures (Clerk/Stripe/Razorpay/WhatsApp) before processing |
-| **Secrets** | Env only; nothing sensitive in `NEXT_PUBLIC_` |
-| **AI** | Rate-limit every AI route (free = 3/day); guard against prompt-injection data exposure |
+| **Secrets** | Env only; nothing sensitive in `NEXT_PUBLIC_`. Audited 2026-07-10 — no hardcoded secrets found anywhere in the repo (native `pk_test_*` Clerk publishable keys are safe-by-design to embed) |
+| **Rate limiting** | **All 39 API routes** (2026-07-10) — `frontend/src/lib/rate-limit.ts`, in-memory fixed-window, IP-keyed for public/unauthenticated routes (waitlist, universities, webhooks, cron), user-id-keyed for authenticated ones. AI routes keep a separate daily plan cap (free = 3/day) plus a per-minute burst guard on top |
+| **Input validation** | **All 39 API routes** (2026-07-10) — every JSON-body route validated through a `zod` `.strict()` schema (rejects unknown fields, explicit length/range limits); upload routes (FormData) get manual field-length caps + a hard per-upload byte ceiling |
 | **HTTP headers** | Baseline security headers set in `frontend/next.config.mjs` (HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy) |
-| **Input** | Validate all API input; never trust client-supplied IDs |
 
 **Adversarial review** at the end of every sprint and before any prod deploy: `/code-review high` + `/security-review` (focus areas above).
 
