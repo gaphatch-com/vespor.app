@@ -1,5 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs/server"
-import type { StudentStream } from "@prisma/client"
+import type { Plan, StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 
 // True when the keys needed for authed DB calls are present.
@@ -21,7 +21,10 @@ interface CacheEntry<T> {
   expiresAt: number
 }
 
-const userCache = new Map<string, CacheEntry<{ id: string; plan: string }>>()
+const userCache = new Map<
+  string,
+  CacheEntry<{ id: string; plan: Plan; email: string; name: string | null }>
+>()
 const CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
 
 function cacheGet<T>(cache: Map<string, CacheEntry<T>>, key: string): T | null {
@@ -47,13 +50,18 @@ export async function getOrCreateCurrentUser() {
   const { userId: clerkId } = await auth()
   if (!clerkId) return null
 
-  // Fast path: cached userId → just the DB id + plan (all most API routes need).
+  // Fast path: cached userId + plan + email/name (everything current callers read).
   const cached = cacheGet(userCache, clerkId)
   if (cached) return cached
 
   const existing = await prisma.user.findUnique({ where: { clerkId } })
   if (existing) {
-    cacheSet(userCache, clerkId, { id: existing.id, plan: existing.plan })
+    cacheSet(userCache, clerkId, {
+      id: existing.id,
+      plan: existing.plan,
+      email: existing.email,
+      name: existing.name,
+    })
     return existing
   }
 
@@ -76,7 +84,12 @@ export async function getOrCreateCurrentUser() {
       avatarUrl: clerkUser?.imageUrl ?? null,
     },
   })
-  cacheSet(userCache, clerkId, { id: user.id, plan: user.plan })
+  cacheSet(userCache, clerkId, {
+    id: user.id,
+    plan: user.plan,
+    email: user.email,
+    name: user.name,
+  })
   return user
 }
 
