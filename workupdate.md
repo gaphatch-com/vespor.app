@@ -186,7 +186,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 00:36 | Mobile (iOS) | **Changed** set the Clerk publishable key (was empty); **added** request timeouts, a 45s JWT cache, a 3s splash timeout, instant-tab-switch caching on all 5 view models | mobile-native | Perf/UX pass right after the first build | `11027ea` |
 | 02:03 | Mobile (Android) | **Added** ground-up native Kotlin + Jetpack Compose (Material 3) Android app — mirrors the iOS app at core-surface parity; official Clerk Android SDK; verified `assembleDebug` green + installs/launches on an API-35 emulator | android-native | Android counterpart to the iOS native app | `ef55ea0` |
 | 02:21 | Performance | **Added** API `Cache-Control` headers on every GET route; a 5-min in-memory auth cache (skips ~95% of DB user lookups); new batch endpoint `GET /api/attendance/summary`; 4 composite DB indexes (`AttendanceRecord`, `Task`, `Subject`, `Note`); iOS `URLCache` (10MB) + in-memory response cache; a matching `useAttendanceSummary()` frontend hook | frontend, backend, database, mobile-native | Both native apps were doing N+1 attendance calls with no caching — this was the fix | `6d8ef9a` |
-| 02:21 | Mobile (iOS) | **Added** `URLCache` (10MB, disk-backed) + in-memory response cache; attendance overview switched to the new batch summary endpoint | mobile-native | Part of the cross-platform perf pass — see Section 11 | `6d8ef9a` |
+| 02:21 | Mobile (iOS) | **Added** `URLCache` (10MB, disk-backed) + in-memory response cache; attendance overview switched to the new batch summary endpoint | mobile-native | Part of the cross-platform perf pass — see the Performance row directly above (same commit) | `6d8ef9a` |
 | 09:21 | Mobile (iOS) | **Added** `Support/DataStore.swift` — a centralized SwiftUI data store (SWR caching, optimistic mutations, request dedup, prefetch) — **not yet wired into any view** (still true as of Jul 10) | mobile-native | Scaffolded for a future data-layer consolidation pass | `66f30a2` |
 | 09:21 | Docs/Decisions | **Added** `docs/ABOUT.md` (public About-page content) + `docs/DESIGN_BRIEF.md` (design-tool prompt, exact brand tokens + screen checklist) | docs | Needed source content for the public site + a design brief for cross-platform consistency | `66f30a2` |
 | 10:23 | Mobile (Capacitor, removed) | **Removed** the entire Capacitor `mobile/` app (iOS + Android shells) and its npm workspace entry | mobile | Superseded by the native `mobile-native/` (iOS) and `android-native/` (Android) apps, both built and verified | `8e983e7` |
@@ -205,7 +205,6 @@ One section per calendar day, newest first — the main organizing structure. Ea
 |---|---|---|---|---|---|
 | 10:55 | Docs/Decisions | **Changed** logged MVP-day state across 10 files: new primary URL, 10/10 E2E, production Clerk formally deferred to Beta | docs | MVP shipped — needed a full status snapshot | `4871f5f` |
 | 11:04 | Mobile (Capacitor, removed) | **Changed** repointed the WebView at the new primary MVP URL (`scholr-in.vercel.app`) | mobile | URL changed for the MVP launch | `66b41d2` |
-| 11:14 | Mobile (Capacitor, removed) | **Fixed** BUG-014 — app rendered blank because the WebView blocked Clerk's cross-domain auth handshake redirect | mobile | See Section 13 (Bugs Found & Fixed), BUG-014, for full detail | `1b2c5d8` |
 | 11:14 | Bug Fix | 🟠 Major ✅ Fixed Capacitor iOS app rendered **blank** — WebView blocked Clerk's cross-domain auth-handshake redirect and kicked it to Safari → allowed the Clerk/OAuth domains in `server.allowNavigation` | mobile (Capacitor, now removed) | Found rebuilding for the new MVP URL — **BUG-014** | `1b2c5d8` |
 | 11:15 | Docs/Decisions | **Added** BUG-014 log entry | docs | Bug tracking | `0900086` |
 
@@ -302,7 +301,6 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 17:05 | Foundation/Setup | **Added** `CLAUDE.md` (repo guide for AI coding sessions); ticked Day 1 done in `BUILD_PLAN.md` | docs | So every future session has working conventions from day one | `934ff50` |
 | 17:24 | Foundation/Setup | **Added** full `README.md`, proprietary `LICENSE`, GitHub Actions CI (lint/typecheck/build), PR + issue templates, `SECURITY.md`, `CONTRIBUTING.md` | repo root, CI | Professional repo hygiene before real feature work | `ea90e30` |
 | 17:37 | Foundation/Setup | **Added** full 44-model `schema.prisma` (5 core + 27 student + 8 teacher/Phase-2 + 4 institution), pgvector support, seed of 20 Indian universities, RLS policy file, storage policy file | database | The DB schema everything else depends on | `9713836` |
-| 17:37 | Database | **Added** the original 44-model schema — see Section 1, same commit | database | Foundational | `9713836` |
 | 17:43 | Foundation/Setup | **Added** Clerk auth scaffold — middleware, sign-in/up pages, webhook → DB user sync, `use-user` hook | frontend, auth | Auth is needed before any user-owned feature | `2667413` |
 | 17:48 | Foundation/Setup | **Added** `docs/KEYS_NEEDED.md` — prioritized credential checklist | docs | So slow-approval services (WhatsApp, Razorpay) get started early | `4c5c3280` |
 | 17:50 | Foundation/Setup | **Changed** reformatted `KEYS_NEEDED.md` with clearer tables | docs | Readability only | `f2aa60f` |
@@ -464,7 +462,6 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 83 | 2026-07-10 · Friday · 01:52 | Direct push to `main` (no PR) | — none | docs/DEVOPS.md; docs/project-space/BUGS.md; docs/project-space/CHANGELOG.md; docs/project-space/WORKLOG.md; docs/project-space/areas/backend.md; workupdate.md (6 files) | `5777d4b` — docs: log BUG-015/016 + security pass, restructure workupdate.md by date |
 | 84 | 2026-07-10 · Friday · 01:59 | Direct push to `main` (no PR) | — none | docs/project-space/WORKLOG.md; workupdate.md (2 files) | `16cd871` — docs: log live verification of rate limiting/validation, close out session |
 | 85 | 2026-07-10 · Friday · 02:06 | Direct push to `main` (no PR) | — none | android-native/app/src/main/…; docs/project-space/CHANGELOG.md; docs/project-space/WORKLOG.md; docs/project-space/areas/mobile.md; workupdate.md (5 files) | `146232a` — fix(android-native): clear a Kotlin warning; verify both mobile apps post-hardening |
-
 
 ---
 
