@@ -23,6 +23,8 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 > above requests it automatically in renderers that honor it (browser
 > print-to-PDF, VS Code preview, Typora); set it manually otherwise.
 
+> **🗺️ File map**: Project Status Snapshot (where things stand right now) → Open Issues (what's not done yet) → Team → **Work Log — by Date** (the history, main section) → Vercel Deployment History → Appendix (commit-by-commit detail).
+
 > **📋 For Sumayya — how to use this file**
 > 1. **Each date below is one block.** Copy a whole day's table straight into your Google Sheet — either as its own tab per day, or (recommended) all appended into **one continuous sheet** with the date typed once per row so you can sort/filter across the whole history. The date is the section heading, not a table column, so add it back in when you paste if you go the one-sheet route.
 > 2. **Column meaning:**
@@ -36,6 +38,87 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 > 4. **Bug rows** carry their severity/status inline in the **What** cell (🔴 Blocker · 🟠 Major · 🟡 Minor / 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened) — same legend as `docs/team/sumayya/BUG_LOG.md` and `docs/project-space/BUGS.md`.
 > 5. **This file must always match reality.** Every time anything is **added, changed, updated, or deleted** — a new row goes under today's date, the same day, before the session ends.
 > 6. **Was it actually deployed, and did the deploy succeed?** Not tracked per-row above — see the **Vercel Deployment History** section (split into healthy / outage / recovery) right before the Appendix.
+
+---
+
+## Project Status Snapshot (as of 2026-07-10)
+
+**A quick-orientation view** — everything below this point is history (what's been done); this section is "where things stand right now," so anyone opening the file cold doesn't have to read the whole ledger first. Update this section's numbers whenever they change, not just add rows below it.
+
+| | |
+|---|---|
+| **Live URL** | https://scholr-in.vercel.app (+ `scholr.ed.co`, `scholr-phi-opal.vercel.app` — same build) |
+| **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
+| **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
+| **Current commit live** | `146232a` (deploy `READY`) |
+| **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `scholr.ed.co` DNS deferred to Beta |
+| **AI provider** | Groq (Llama 3.3 70B `versatile`) |
+
+### Services & keys — connected vs. pending
+
+| Service | Status | What's needed |
+|---|---|---|
+| Supabase (DB + storage) | ✅ Connected | — |
+| Clerk (auth, dev instance) | ✅ Connected | Prod instance + `scholr.ed.co` DNS + `pk_live`/`sk_live` + `CLERK_WEBHOOK_SECRET`, for Beta |
+| Vercel (hosting) | ✅ Connected | — |
+| Groq (AI) | ✅ Connected | — |
+| Admin dashboard | ✅ Working | — |
+| Stripe (global billing) | ⬜ Code built + guarded | Live keys + price IDs + webhook registration |
+| Razorpay (India/UPI billing) | ⬜ Code built + guarded | Account approval (slow — start early) + keys + webhook |
+| WhatsApp Cloud API | ⬜ Code built + guarded | Meta Business approval (slow) + keys |
+| Resend (email) | ⬜ Code built + guarded | Key + verified domain + `CRON_SECRET` |
+| Sentry + PostHog | ⬜ Wired + guarded | DSNs/keys |
+
+Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
+
+---
+
+## Open Issues — Not Yet Done
+
+**The counterpart to everything above** — this file is mostly a "here's what happened" ledger; this section is "here's what hasn't happened yet." Move a row out of here (into the dated log above, as a Bug Fix / Docs row) the day it's resolved.
+
+### Open bugs (from `docs/project-space/BUGS.md`)
+
+| ID | Severity | Bug | Status |
+|---|---|---|---|
+| BUG-007 | 🟡 Minor | `npm run build` corrupts a running dev server's `.next` cache | Tooling issue, not a product bug. Workaround: kill dev server, `rm -rf frontend/.next`, restart |
+| BUG-009 | 🟡 Minor | AI (Groq free tier) may be slow/queued under load | Guarded by a 45s timeout + graceful 502. Monitoring; swap tier/provider if it recurs |
+
+### Remaining before Beta V1 (2026-08-01)
+
+| What | Category |
+|---|---|
+| Production Clerk instance + custom domain `scholr.ed.co` (DNS, `pk_live`/`sk_live`, webhook secret) | Auth |
+| Razorpay account/KYC approval → keys + webhook | Billing |
+| WhatsApp Cloud API Meta Business verification → keys | WhatsApp |
+| Resend key + verified domain + `CRON_SECRET` + `vercel.json` cron entry | Email |
+| Sentry + PostHog DSNs/keys | Monitoring |
+| Lighthouse ≥ 85 perf pass + cross-browser QA | Web Feature |
+| Medical-mode content polish; pick beachhead college/city (founder decision) | Docs/Decisions |
+| Wire `mobile-native/Scholr/Support/DataStore.swift` into views, or delete it | Mobile (iOS) |
+| Native mobile feature parity — AI/community/billing/WhatsApp on both apps | Mobile (iOS), Mobile (Android) |
+| On-device test (physical iOS + Android) + App Store/Play Store submission | Mobile (iOS), Mobile (Android) — Phase 2 |
+| Bump the Android Gradle wrapper (KGP 2.4 flags 8.11.1 as deprecated) | Mobile (Android) |
+| Rename `counfsAsAttended` typo in `mobile-native/Support/Models.swift` if that file is touched again | Mobile (iOS) — cosmetic, non-urgent |
+
+Full detail + backlog: `docs/project-space/TASKS.md`.
+
+---
+
+## Team
+
+**Who's behind this project** — the git author on every commit in the ledger above is the founder (working with an AI pair-programmer), but the wider team exists and does non-code work this file doesn't capture (QA, content, business). Named here so "Nisham + Claude" in every row makes sense in context.
+
+| Person | Role |
+|---|---|
+| **Mohammad Nisham** | Founder, CEO & lead full-stack developer — vision, strategy, product, fundraising, all commits in this ledger |
+| **Affan** | Frontend & backend |
+| **Ayham Mustafa** | Backend & database |
+| **Sarosh** | AI & cloud/infrastructure |
+| **Sumayya Hilal** | Operations & Quality Lead (full-time) — QA, tracking, docs, community, support — **this file exists for her to transcribe into the ops Google Sheet** |
+| **Claude Code** | AI pair-programmer — feature builds, verification, reviews, ops (every row in this file was pair-programmed with one of its model versions: Opus 4.8, Fable 5, or Sonnet 5) |
+
+Full bios: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
 
 ---
 
