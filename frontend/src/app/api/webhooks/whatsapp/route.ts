@@ -2,6 +2,12 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { sendWhatsAppMessage, verifyWhatsAppSignature } from "@/lib/whatsapp"
 import { handleIncoming } from "@/lib/whatsapp-bot"
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
 
 // WhatsApp Cloud API webhook (BUILD_PLAN §5.5).
 // GET  — Meta's verification handshake (hub.challenge).
@@ -38,6 +44,15 @@ type WhatsAppPayload = {
 
 // POST /api/webhooks/whatsapp — inbound messages.
 export async function POST(req: Request) {
+  // IP-based, ahead of signature verification: the signature check is the
+  // real gate, this just caps the compute spent on garbage/volumetric spam.
+  const limit = checkRateLimit(
+    `${getClientIp(req)}:webhooks-whatsapp`,
+    RATE_LIMITS.webhook.limit,
+    RATE_LIMITS.webhook.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const raw = await req.text()
 
   // Reject forged payloads. If no app secret is configured, refuse to process.

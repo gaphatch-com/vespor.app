@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
 import {
@@ -7,6 +8,14 @@ import {
   STRIPE_PRICES,
   type BillingInterval,
 } from "@/lib/stripe"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+
+// .strict() rejects any field not listed here.
+const Body = z
+  .object({
+    interval: z.enum(["monthly", "yearly"]).optional(),
+  })
+  .strict()
 
 function appUrl(req: Request) {
   return (process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin).replace(
@@ -36,10 +45,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${user.id}:billing:checkout`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   let interval: BillingInterval = "monthly"
   try {
-    const body = (await req.json()) as { interval?: string }
-    if (body.interval === "yearly") interval = "yearly"
+    const raw = await req.json()
+    const parsed = Body.safeParse(raw)
+    if (parsed.success && parsed.data.interval === "yearly") interval = "yearly"
   } catch {
     // default to monthly on an empty/invalid body
   }

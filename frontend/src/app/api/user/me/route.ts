@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import type { StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 // Returns the current user's DB record (auto-created on first access if the
 // Clerk webhook hasn't synced yet), with student profile and subscription.
@@ -15,6 +17,13 @@ export async function GET() {
   if (!base) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${base.id}:user-me:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
 
   const user = await prisma.user.findUnique({
     where: { id: base.id },
@@ -49,12 +58,25 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  let body: { stream?: string }
+  const limit = checkRateLimit(
+    `${user.id}:user-me:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  const Body = z.object({ stream: z.string().trim().max(30).optional() }).strict()
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   }
+  const parsed = Body.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+  }
+  const body = parsed.data
 
   const stream = body.stream ? STREAM_MAP[body.stream] : undefined
   if (body.stream && !stream) {

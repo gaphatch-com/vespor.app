@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import {
   getCurrentStream,
   getOrCreateCurrentUser,
@@ -7,8 +8,15 @@ import {
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
 import { streamPersona } from "@/lib/stream-persona"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
-type Body = { topic?: string; level?: string }
+// .strict() rejects any field not listed here.
+const Body = z
+  .object({
+    topic: z.string().trim().min(1).max(8000),
+    level: z.string().max(20).optional(),
+  })
+  .strict()
 
 export type Explanation = {
   title: string
@@ -37,6 +45,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  // Per-minute burst guard, ahead of the (DB-backed) daily plan cap below.
+  const burst = checkRateLimit(
+    `${user.id}:ai:explain`,
+    RATE_LIMITS.ai.limit,
+    RATE_LIMITS.ai.windowMs
+  )
+  if (!burst.allowed) return rateLimitResponse(burst)
+
   const limit = await checkAiLimit(user.id, user.plan)
   if (!limit.allowed) {
     return NextResponse.json(
@@ -48,22 +64,23 @@ export async function POST(req: Request) {
     )
   }
 
-  let body: Body
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
-
-  const topic = body.topic?.trim()
-  if (!topic || topic.length < 3) {
+  const parsed = Body.safeParse(raw)
+  if (!parsed.success || parsed.data.topic.length < 3) {
     return NextResponse.json(
       { error: "Tell me what to explain." },
       { status: 400 }
     )
   }
+  const body = parsed.data
+
   const level = body.level === "advanced" ? "advanced" : "beginner"
-  const source = topic.slice(0, 8000)
+  const source = body.topic
 
   let result
   try {

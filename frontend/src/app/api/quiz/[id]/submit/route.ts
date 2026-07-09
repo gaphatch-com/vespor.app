@@ -1,9 +1,27 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 type Params = { params: { id: string } }
-type Body = { answers?: { questionId: string; selectedIndex: number }[] }
+
+// .strict() rejects any field not listed here.
+const Body = z
+  .object({
+    answers: z
+      .array(
+        z
+          .object({
+            questionId: z.string().trim().min(1).max(100),
+            selectedIndex: z.number(),
+          })
+          .strict()
+      )
+      .max(50)
+      .optional(),
+  })
+  .strict()
 
 // POST /api/quiz/[id]/submit — grade the quiz and store answers.
 export async function POST(req: Request, { params }: Params) {
@@ -18,6 +36,13 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${userId}:quiz:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const session = await prisma.quizSession.findFirst({
     where: { id: params.id, userId },
     include: { questions: true },
@@ -26,12 +51,17 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
 
-  let body: Body
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
+  const parsed = Body.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+  }
+  const body = parsed.data
 
   const answers = new Map(
     (body.answers ?? []).map((a) => [a.questionId, a.selectedIndex])

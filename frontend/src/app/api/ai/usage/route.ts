@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
 import { checkAiLimit } from "@/lib/ai-rate-limit"
 import { aiConfigured } from "@/lib/anthropic"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 // GET /api/ai/usage — today's AI usage + whether AI is configured.
 export async function GET() {
@@ -17,6 +18,14 @@ export async function GET() {
       aiReady: aiConfigured(),
     })
   }
+
+  const rl = checkRateLimit(
+    `${user.id}:ai:usage`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!rl.allowed) return rateLimitResponse(rl)
+
   const limit = await checkAiLimit(user.id, user.plan)
   return NextResponse.json({
     used: limit.used,

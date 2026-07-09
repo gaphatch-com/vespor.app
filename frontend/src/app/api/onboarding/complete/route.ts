@@ -1,17 +1,9 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
 import type { StudentStream, UserMode } from "@prisma/client"
-
-type Body = {
-  mode?: string
-  stream?: string | null
-  universityId?: string | null
-  universityName?: string | null
-  branch?: string | null
-  year?: number | null
-  batch?: string | null
-}
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 const MODE_MAP: Record<string, UserMode> = {
   student: "STUDENT",
@@ -25,6 +17,19 @@ const STREAM_MAP: Record<string, StudentStream> = {
   COMMERCE: "COMMERCE",
   OTHER: "OTHER",
 }
+
+// .strict() rejects any field not listed here.
+const Body = z
+  .object({
+    mode: z.string().trim().max(30).optional(),
+    stream: z.string().trim().max(30).nullable().optional(),
+    universityId: z.string().trim().max(100).nullable().optional(),
+    universityName: z.string().trim().max(200).nullable().optional(),
+    branch: z.string().trim().max(200).nullable().optional(),
+    year: z.number().min(1).max(10).nullable().optional(),
+    batch: z.string().trim().max(50).nullable().optional(),
+  })
+  .strict()
 
 // Persists onboarding answers to the user + student_profiles, then the client
 // redirects to the dashboard. Requires auth + DB (verified once keys land).
@@ -41,12 +46,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  let body: Body
+  const limit = checkRateLimit(
+    `${user.id}:onboarding:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
+  const parsed = Body.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+  }
+  const body = parsed.data
 
   const mode = MODE_MAP[(body.mode ?? "student").toLowerCase()] ?? "STUDENT"
 

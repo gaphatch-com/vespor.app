@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import {
   getCurrentStream,
@@ -8,12 +9,17 @@ import {
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
 import { streamPersona } from "@/lib/stream-persona"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
-type Body = {
-  sourceText?: string
-  questionCount?: number
-  subjectId?: string | null
-}
+// .strict() rejects any field not listed here.
+const Body = z
+  .object({
+    sourceText: z.string().trim().min(1).max(8000),
+    questionCount: z.number().optional(),
+    subjectId: z.string().trim().max(100).nullable().optional(),
+  })
+  .strict()
+
 type Generated = {
   questions: {
     question: string
@@ -42,6 +48,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  // Per-minute burst guard, ahead of the (DB-backed) daily plan cap below.
+  const burst = checkRateLimit(
+    `${user.id}:ai:quiz`,
+    RATE_LIMITS.ai.limit,
+    RATE_LIMITS.ai.windowMs
+  )
+  if (!burst.allowed) return rateLimitResponse(burst)
+
   const limit = await checkAiLimit(user.id, user.plan)
   if (!limit.allowed) {
     return NextResponse.json(
@@ -53,22 +67,23 @@ export async function POST(req: Request) {
     )
   }
 
-  let body: Body
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
-
-  const text = body.sourceText?.trim()
-  if (!text || text.length < 40) {
+  const parsed = Body.safeParse(raw)
+  if (!parsed.success || parsed.data.sourceText.length < 40) {
     return NextResponse.json(
       { error: "Add more text — at least a paragraph." },
       { status: 400 }
     )
   }
+  const body = parsed.data
+
   const count = Math.min(15, Math.max(3, body.questionCount ?? 5))
-  const source = text.slice(0, 8000)
+  const source = body.sourceText
 
   let result
   try {

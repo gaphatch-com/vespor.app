@@ -4,6 +4,12 @@ import type { SubscriptionStatus } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getStripe } from "@/lib/stripe"
 import { sendEmail, upgradeEmail } from "@/lib/email"
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
 
 // Stripe billing webhook. Configure the endpoint in Stripe → Developers →
 // Webhooks (BUILD_PLAN §5.7) with events checkout.session.completed,
@@ -75,6 +81,15 @@ async function applySubscription(customerId: string, sub: Stripe.Subscription) {
 }
 
 export async function POST(req: Request) {
+  // IP-based, ahead of signature verification: the signature check is the
+  // real gate, this just caps the compute spent on garbage/volumetric spam.
+  const limit = checkRateLimit(
+    `${getClientIp(req)}:webhooks-stripe`,
+    RATE_LIMITS.webhook.limit,
+    RATE_LIMITS.webhook.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const secret = process.env.STRIPE_WEBHOOK_SECRET
   if (!secret) {
     return NextResponse.json(

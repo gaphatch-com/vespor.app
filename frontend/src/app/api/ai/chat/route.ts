@@ -7,6 +7,7 @@ import {
 import { aiConfigured, streamChat, type ChatMessage } from "@/lib/anthropic"
 import { checkChatLimit, logAiUsage } from "@/lib/ai-rate-limit"
 import { streamPersona } from "@/lib/stream-persona"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 type Body = { messages?: ChatMessage[] }
 
@@ -38,6 +39,14 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  // Per-minute burst guard, ahead of the (DB-backed) daily plan cap below.
+  const burst = checkRateLimit(
+    `${user.id}:ai:chat`,
+    RATE_LIMITS.ai.limit,
+    RATE_LIMITS.ai.windowMs
+  )
+  if (!burst.allowed) return rateLimitResponse(burst)
 
   const limit = await checkChatLimit(user.id, user.plan)
   if (!limit.allowed) {

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import type { AttendanceStatus } from "@prisma/client"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 // GET /api/attendance?subjectId=xxx — records for a subject + its threshold.
 export async function GET(req: Request) {
@@ -16,8 +17,15 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${userId}:attendance:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const subjectId = new URL(req.url).searchParams.get("subjectId")
-  if (!subjectId) {
+  if (!subjectId || subjectId.length > 100) {
     return NextResponse.json({ error: "subjectId required" }, { status: 400 })
   }
 
@@ -35,12 +43,15 @@ export async function GET(req: Request) {
   )
 }
 
-type MarkBody = {
-  subjectId?: string
-  status?: AttendanceStatus
-  date?: string // yyyy-mm-dd
-  note?: string | null
-}
+// .strict() rejects any field not listed here.
+const MarkBody = z
+  .object({
+    subjectId: z.string().trim().min(1).max(100),
+    status: z.enum(["PRESENT", "ABSENT", "LATE"]),
+    date: z.string().trim().max(30).optional(), // yyyy-mm-dd
+    note: z.string().trim().max(1000).nullable().optional(),
+  })
+  .strict()
 
 // POST /api/attendance — mark attendance for a day (one record per subject+date).
 export async function POST(req: Request) {
@@ -55,19 +66,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  let body: MarkBody
+  const limit = checkRateLimit(
+    `${userId}:attendance:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
-
-  if (!body.subjectId || !body.status) {
+  const parsed = MarkBody.safeParse(raw)
+  if (!parsed.success) {
     return NextResponse.json(
       { error: "subjectId and status required" },
       { status: 400 }
     )
   }
+  const body = parsed.data
 
   // Ownership: the subject must belong to the current user.
   const subject = await prisma.subject.findFirst({

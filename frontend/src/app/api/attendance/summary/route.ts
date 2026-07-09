@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 // GET /api/attendance/summary — attendance % + bunk stats for ALL of the
 // current user's subjects in a single round-trip.  This eliminates the N+1
@@ -16,6 +17,13 @@ export async function GET() {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:attendance:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
 
   // Subjects first (settings needs their ids), then records + settings in
   // parallel — 3 queries total regardless of how many subjects the user has.

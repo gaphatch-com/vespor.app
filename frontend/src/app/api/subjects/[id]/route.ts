@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 type Params = { params: { id: string } }
 
-type SubjectBody = {
-  name?: string
-  code?: string | null
-  color?: string | null
-  creditHours?: number | null
-}
+// .strict() rejects any field not listed here.
+const SubjectBody = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    code: z.string().trim().max(50).nullable().optional(),
+    color: z.string().trim().max(30).nullable().optional(),
+    creditHours: z.number().min(0).max(30).nullable().optional(),
+  })
+  .strict()
 
 // GET /api/subjects/[id] — fetch a single subject the current user owns.
 export async function GET(_req: Request, { params }: Params) {
@@ -23,6 +28,13 @@ export async function GET(_req: Request, { params }: Params) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:subjects:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
 
   const subject = await prisma.subject.findFirst({
     where: { id: params.id, userId },
@@ -46,6 +58,13 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${userId}:subjects:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   // Ownership check — a user can never edit another user's subject.
   const owned = await prisma.subject.findFirst({
     where: { id: params.id, userId },
@@ -55,12 +74,17 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
 
-  let body: SubjectBody
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
+  const parsed = SubjectBody.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+  }
+  const body = parsed.data
 
   const subject = await prisma.subject.update({
     where: { id: params.id },
@@ -86,6 +110,13 @@ export async function DELETE(_req: Request, { params }: Params) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:subjects:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
 
   const owned = await prisma.subject.findFirst({
     where: { id: params.id, userId },
