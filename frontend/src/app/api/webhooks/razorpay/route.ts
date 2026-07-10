@@ -102,7 +102,15 @@ export async function POST(req: Request) {
 
   // Per-delivery event id used for replay/idempotency dedup (BUG-018).
   // Header lookup is case-insensitive, same as x-razorpay-signature above.
+  // Fail CLOSED if it's missing: the HMAC above signs the body only, not
+  // headers, so an attacker replaying a captured body+signature can strip
+  // this header without invalidating the signature. Razorpay always sends it
+  // per its docs, so rejecting its absence costs nothing on genuine traffic
+  // while closing that bypass.
   const eventId = req.headers.get("x-razorpay-event-id")
+  if (!eventId) {
+    return NextResponse.json({ error: "Missing event id" }, { status: 400 })
+  }
 
   try {
     const existing = await prisma.subscription.findFirst({
@@ -137,15 +145,9 @@ export async function POST(req: Request) {
     // back so the event isn't lost to a partial failure and can be reprocessed.
     try {
       await prisma.$transaction(async (tx) => {
-        // Fail OPEN if the header is somehow absent: Razorpay always sends
-        // X-Razorpay-Event-Id per its docs, but we'd rather process a
-        // money-relevant event un-deduped than silently drop it over a missing
-        // optional header. Genuine Razorpay traffic always carries the id.
-        if (eventId) {
-          await tx.processedWebhookEvent.create({
-            data: { provider: "RAZORPAY", eventId },
-          })
-        }
+        await tx.processedWebhookEvent.create({
+          data: { provider: "RAZORPAY", eventId },
+        })
         await tx.subscription.upsert({
           where: { userId },
           update: {
