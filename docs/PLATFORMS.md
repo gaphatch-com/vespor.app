@@ -44,7 +44,7 @@ The native apps (`mobile-native/`, `android-native/`) consume the same API as th
 ## 4. How this fits the monorepo
 The workspace structure is ready to grow into this without restructuring:
 ```
-scholr/
+vespor/
 ├── frontend/     ← the web app (shared by ALL platforms)
 ├── backend/      ← shared API
 ├── database/ · ai/

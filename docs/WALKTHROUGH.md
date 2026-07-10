@@ -7,7 +7,7 @@ A 2-minute guided tour for demos and investor screens, backed by the demo seed.
 1. Ensure `.env.local` has `DATABASE_URL` (the live Supabase DB).
 2. (Optional) point the demo at a real Clerk login so you can sign in as it:
    ```bash
-   export DEMO_EMAIL=demo@scholr.app
+   export DEMO_EMAIL=demo@vespor.app
    export DEMO_CLERK_ID=<clerk user id of your demo login>
    ```
 3. Seed it (idempotent — safe to re-run):

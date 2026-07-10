@@ -1,6 +1,6 @@
 # About Vespor
 
-> Source content for the "About" page on scholr's public website. Pulls from `Vespor_PRD_BetaV1.md` and `PRODUCT_BRIEF.md` — keep in sync if vision, pricing, or feature scope changes there.
+> Source content for the "About" page on vespor's public website. Pulls from `Vespor_PRD_BetaV1.md` and `PRODUCT_BRIEF.md` — keep in sync if vision, pricing, or feature scope changes there.
 
 ---
 

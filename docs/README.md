@@ -66,7 +66,7 @@ All product, planning, and build documentation for **Vespor** — a product of *
 |---|---|
 | [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md) | Working plan: MVP-first strategy, what's done, what's blocked, MVP (M0–M7) + Beta (B1–B8) phases |
 | [`BUILD_PLAN.md`](./BUILD_PLAN.md) | Day-by-day roadmap, service setup, risk log, live task checklist |
-| [`scholr_roadmaps.md`](./scholr_roadmaps.md) | Two roadmap views — 9-day MVP sprint + 35-day Beta V1 plan |
+| [`vespor_roadmaps.md`](./vespor_roadmaps.md) | Two roadmap views — 9-day MVP sprint + 35-day Beta V1 plan |
 | [`KEYS_NEEDED.md`](./KEYS_NEEDED.md) | Prioritized credential checklist — the keys that unblock the build |
 
 ## Lifecycle documentation

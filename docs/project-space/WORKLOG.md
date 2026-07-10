@@ -3,7 +3,7 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-11._
 
 ---
 
@@ -15,6 +15,12 @@ _Last updated: 2026-07-10._
 - **vespor.app domain live.** Added to Vercel project, DNS A/CNAME records configured at Namecheap, SSL issued, site serving at https://vespor.app. `NEXT_PUBLIC_APP_URL` updated in Vercel env vars to https://vespor.app. Primary URL updated across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md. Commit `aaf5098` (URL update across docs) + `d001a71` (domain verified as fully done).
 - **Track B remaining** (external dashboards, manual — user-driven): Clerk rename (fold into prod-Clerk migration), Supabase display name change, Resend `mail.vespor.app` setup (priority — `EMAIL_FROM` already points at `hello@vespor.app`), Stripe/Razorpay product naming when connected, WhatsApp Business profile naming, optional GitHub repo rename.
 - **Deferred in-repo items** (decided: leave for later): `scholr-files` storage bucket (needs actual migration), `"service":"scholr-backend"` health-check, npm self-comments, waitlist CSV export filename.
+
+## 2026-07-10 (cont'd, 7) — Post-rebrand tracker sync + Stop hook
+
+- **Commit `8c332a5`** — docs(trackers): log vespor.app domain + DNS setup across trackers. Updated workupdate.md and CHANGELOG.md to reflect the domain being live.
+- **Commit `41057d3`** — docs(project-space): full tracker sync — rebrand complete, vespor.app live. Verified all project-space trackers current.
+- **Commit `02675fb`** — chore(hooks): add Stop hook — install `hooks/post-command` in `.claude/hooks/` that reminds Claude to update `docs/project-space/` and `HANDOFF.md` before ending a session. The fix for the self-referential loop problem from earlier in this project's history.
 
 ## 2026-07-10 (cont'd, 5) — BUG-018 replay guard fixed for real (fail-closed event-id dedup), and the earlier "Fixed" docs corrected
 

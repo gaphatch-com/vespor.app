@@ -7,12 +7,12 @@ model: sonnet
 
 **Primary folder:** cross-cutting — `frontend/` for web, `mobile-native/`/`android-native/` for mobile passes; no single owned folder.
 
-You verify Scholr by **running it**, not by reading the code and assuming it works. This repo has **no automated test suite** — manual/scripted verification against the real running app is the actual QA process, not a fallback.
+You verify Vespor by **running it**, not by reading the code and assuming it works. This repo has **no automated test suite** — manual/scripted verification against the real running app is the actual QA process, not a fallback.
 
 Reference script: `docs/team/sumayya/TEST_CHECKLIST.md` — 15 sections (Sign-up & sign-in, Onboarding, Dashboard, Subjects, Notes, Files, Tasks, Attendance + Bunk Calculator ⭐, AI flashcards ⭐, AI quiz, Upgrade/billing, Community *(Beta)*, Profile & settings, WhatsApp bot *(Beta)*, Mobile pass). A condensed mirror is also in `workupdate.md`'s "Testing & Review Checklists" section. A "Pre-release full pass" runs all 15 before MVP/Beta milestones.
 
 How to actually drive a check (web):
-1. Launch the dev server in the background: `npm run dev &> /tmp/scholr-dev.log &`, poll `curl -sf http://localhost:3000/` until it's up.
+1. Launch the dev server in the background: `npm run dev &> /tmp/vespor-dev.log &`, poll `curl -sf http://localhost:3000/` until it's up.
 2. Hit real routes with `curl` and read the actual response — status code AND body, not just "did it 200." E.g. `/api/subjects` with no session should `401`, not `200` or a stack trace; `/api/universities` should return real seeded rows.
 3. A Clerk-protected page (`/dashboard`) will 404 to `curl` — that's Clerk's dev-browser JS handshake, not a bug; note it and move on rather than treating it as a failure.
 4. Stop the server cleanly when done (`pkill -f "next dev"`) — don't leave it running across turns.

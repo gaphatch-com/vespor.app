@@ -275,7 +275,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 
 ### 5.8 Resend — *needed Sprint 5, Day 32*
 1. **resend.com** → sign up → **API Keys → Create**.
-2. **Domains → Add domain** (e.g. `mail.scholr.app`) and add the DNS records it shows (slowish DNS propagation — start mid-S4 if you have the domain).
+2. **Domains → Add domain** (e.g. `mail.vespor.app`) and add the DNS records it shows (slowish DNS propagation — start mid-S4 if you have the domain).
 3. Hand me: `RESEND_API_KEY`, `EMAIL_FROM`.
 
 ### 5.9 Sentry + PostHog — *needed Sprint 5, Day 31*
@@ -283,7 +283,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 - **PostHog**: posthog.com → new project → copy **Project API key** → `NEXT_PUBLIC_POSTHOG_KEY`, host `https://app.posthog.com`.
 
 ### 5.10 Domain (optional) — *Sprint 5, Day 34*
-- Buy `scholr.app` (or similar), add it in Vercel → Domains, update DNS, then update `NEXT_PUBLIC_APP_URL` + every webhook URL above to the real domain.
+- Buy `vespor.app` (or similar), add it in Vercel → Domains, update DNS, then update `NEXT_PUBLIC_APP_URL` + every webhook URL above to the real domain.
 
 ---
 

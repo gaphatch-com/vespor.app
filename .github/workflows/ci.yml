@@ -42,8 +42,8 @@ jobs:
         run: npx prisma validate --schema database/prisma/schema.prisma
         env:
           # Dummy values so `validate` can resolve the env() refs (no real DB needed).
-          DATABASE_URL: postgresql://user:pass@localhost:5432/scholr
-          DIRECT_URL: postgresql://user:pass@localhost:5432/scholr
+          DATABASE_URL: postgresql://user:pass@localhost:5432/vespor
+          DIRECT_URL: postgresql://user:pass@localhost:5432/vespor
 
       - name: Build (frontend, includes type-check)
         run: npm run build

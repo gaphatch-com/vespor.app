@@ -3,12 +3,15 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-11._
 
 ---
 
 ## 2026-07-10
 
+- `chore(hooks)`: add Stop hook — remind to update docs/project-space + HANDOFF before session end — commit `02675fb`.
+- `docs(project-space)`: full tracker sync — rebrand complete, vespor.app live — commit `41057d3`.
+- `docs(trackers)`: log vespor.app domain + DNS setup across trackers — commit `8c332a5`.
 - `infra(domain)`: **vespor.app domain live** — added to Vercel project, DNS A/CNAME records configured at Namecheap, SSL issued, site serving at https://vespor.app. NEXT_PUBLIC_APP_URL updated in Vercel env vars. Primary URL updated across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md. Commit `d001a71`.
 - `chore(repo)`: update canonical URL to vespor.app across docs + Vercel env vars. Commit `aaf5098`.
 - `docs(rebrand)`: finalize HANDOFF.md + trackers — all 7 Vespor rebrand phases complete. Commit `0325e67`.

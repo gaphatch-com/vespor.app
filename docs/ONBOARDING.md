@@ -29,7 +29,7 @@ git --version
 In a terminal, go to where you keep projects and run:
 ```bash
 git clone https://github.com/devcnisham/scholr.git
-cd scholr
+cd vespor
 ```
 
 ## Step 4 — Install dependencies

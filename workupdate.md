@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | **Live URL** | https://vespor.app (primary; `scholr-in.vercel.app` is fallback) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `d001a71` (deploy `READY`) |
+| **Current commit live** | `02675fb` (deploy `READY`) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `vespor.app` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -84,7 +84,7 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 | BUG-007 | 🟡 Minor | `npm run build` corrupts a running dev server's `.next` cache | Tooling issue, not a product bug. Workaround: kill dev server, `rm -rf frontend/.next`, restart |
 | BUG-009 | 🟡 Minor | AI (Groq free tier) may be slow/queued under load | Guarded by a 45s timeout + graceful 502. Monitoring; swap tier/provider if it recurs |
 | BUG-017 | 🟡 Minor | CodeQL "Analyze" check fails red on every PR/push | Not a code bug — private-repo plan lacks GitHub Advanced Security (confirmed via API); no branch protection either, so it doesn't block merges. Won't-fix without a plan upgrade or a public repo |
-| BUG-019 | 🟡 Minor | WhatsApp webhook has no replay protection + non-idempotent side effects — no dedup on `messages[].id`; a replayed payload re-inserts `botMessage` rows and re-fires the bot command | Latent — WhatsApp not connected. Fix (dedup on `messages[].id`) in the PR that wires WhatsApp's keys |
+| BUG-019 | 🟡 Minor | WhatsApp webhook had no replay protection + non-idempotent side effects — no dedup on `messages[].id`; a replayed payload would re-insert `botMessage` rows and re-fire the bot command | ✅ Fixed — `isDuplicateMessage()` with in-memory Map+TTL cache, called before side effects in webhook handler (`1c2035e`) |
 
 ### Remaining before Beta V1 (2026-08-01)
 
@@ -132,7 +132,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 | BUG-016 | 🟡 | ✅ Fixed | 2026-07-10 | Dead query inside a "3 parallel queries" `Promise.all` in the batch attendance endpoint | Reworked to fetch settings correctly in parallel — `785359e` |
 | BUG-017 | 🟡 | 🆕 **Open** | 2026-07-10 | CodeQL "Analyze" check fails red on every PR/push — "Code scanning is not enabled for this repository" | Not a code bug — private-repo plan lacks GitHub Advanced Security (403 confirmed via API); no branch protection either. Won't-fix without a plan upgrade or a public repo |
 | BUG-018 | 🟠 | ✅ Fixed | 2026-07-10 | Razorpay webhook had no replay protection — no timestamp/nonce, no dedup on `x-razorpay-event-id`; a captured "subscription active" payload+signature could be replayed after a cancel to flip `plan` back to PRO | Persisted event-id idempotency: fail-closed (400) on a missing `x-razorpay-event-id` header (HMAC signs body only, so the header can't be stripped), marker insert into `ProcessedWebhookEvent` (unique `(provider, event_id)`) as the first statement of the same `$transaction` as the subscription upsert + user update — a replay hits `P2002`, aborts before any mutation, returns a no-op; a genuine downgrade has a distinct event id and is never blocked. Final commit `a9b9593`. Two earlier attempts superseded after review: period-end guard (`1c2035e`) didn't close the exploit, first transaction-dedup pass (`4f907d7`) failed *open* on a missing header |
-| BUG-019 | 🟡 | 🆕 **Open** | 2026-07-10 | WhatsApp webhook has no replay protection + non-idempotent side effects — no dedup on `messages[].id`; a replay re-inserts `botMessage` rows and re-fires the bot command | Latent (WhatsApp not connected). Fix — dedup on `messages[].id` — in the PR that wires WhatsApp's keys. Found by a `principal-security-engineer` review |
+| BUG-019 | 🟡 | ✅ **Fixed** | 2026-07-10 | WhatsApp webhook had no replay protection and its side effects weren't idempotent — no dedup on `messages[].id`, so a replayed valid payload would re-insert `botMessage` rows and re-fire `sendWhatsAppMessage`/`handleIncoming`. | Added `isDuplicateMessage()` with an in-memory Map+TTL cache (10-min window, covers Meta's webhook retry interval), called before any side effects in the webhook handler. Commit `1c2035e`. |
 
 ## Feature Registry
 
@@ -451,6 +451,12 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | ~16:30 | Docs (URL update) | **Updated** canonical URL from `vespor-in.vercel.app` to `vespor.app` across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md | docs | vespor.app domain live — needed everywhere: README, CLAUDE.md, BUILD_PLAN, EXECUTION_PLAN | `aaf5098` |
 | ~23:30 | Infra | **vespor.app domain live.** Added domain to Vercel `scholr` project, updated `NEXT_PUBLIC_APP_URL` env var to `https://vespor.app` (prod + preview), configured DNS A (`@ → 76.76.21.21`) + CNAME (`www → cname.vercel-dns.com`) records at Namecheap, SSL auto-issued, site confirmed serving at `https://vespor.app` (HTTP/2 200). Updated primary URL across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md, HANDOFF.md. `scholr-in.vercel.app` still works as fallback | Vercel, Namecheap, repo docs (5 files) | Domain bought earlier this session; DNS now configured — vespor.app is the canonical production URL, Track B Vercel item complete | `d001a71` |
 
+### 2026-07-11 — Saturday
+
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| (this session) | Docs/Decisions | **Full docs sync** across all trackers, HANDOFF.md, and remaining scholr references — all docs/project-space/*.md, HANDOFF.md, workupdate.md brought current to HEAD `02675fb`. Remaining non-intentionally-preserved "scholr" → "vespor" references fixed across ~20 files. BUG-019 discrepancy corrected in workupdate.md. | docs (repo-wide) | Standing rule: every change is logged same session; BUG-019 status was wrong in workupdate.md | `02675fb` |
+
 ### 2026-07-09 — Thursday
 
 | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
@@ -666,7 +672,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (141 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (144 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -819,7 +825,10 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 139 | 2026-07-10 · Friday · ~16:15 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | HANDOFF.md; docs/project-space/ (6 files: CHANGELOG.md, WORKLOG.md, TASKS.md, DECISIONS.md, FEATURES.md, master-overview.md) | `0325e67` — docs(rebrand): finalize HANDOFF.md + trackers — all 7 Vespor rebrand phases complete |
 | 140 | 2026-07-10 · Friday · ~16:30 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | CLAUDE.md; README.md; docs/BUILD_PLAN.md; docs/EXECUTION_PLAN.md (4 files) | `aaf5098` — chore(repo): update canonical URL to vespor.app across docs + Vercel env |
 | 141 | 2026-07-10 · Friday · ~23:30 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | HANDOFF.md; workupdate.md (2 files) | `d001a71` — docs(handoff): mark Vercel domain as fully done — DNS live, SSL issued |
-| 139 | 2026-07-10 · Friday · ~23:30 | Direct push to `main` (no PR) | — none | CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md, HANDOFF.md, todayworkupdate.md, workupdate.md (7 files) | **vespor.app domain live.** Added domain to Vercel `scholr` project, updated `NEXT_PUBLIC_APP_URL` env var to `https://vespor.app` for production + preview, configured DNS A + CNAME records at Namecheap, Vercel auto-issued SSL, confirmed site serving HTTP/2 200 at `https://vespor.app`. Updated primary production URL across repo docs. Track B Vercel item complete. |
+| 142 | 2026-07-10 · Friday · ~23:30 | Direct push to `main` (no PR) | — none | CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md, HANDOFF.md, todayworkupdate.md, workupdate.md (7 files) | **vespor.app domain live.** Added domain to Vercel `scholr` project, updated `NEXT_PUBLIC_APP_URL` env var to `https://vespor.app` for production + preview, configured DNS A + CNAME records at Namecheap, Vercel auto-issued SSL, confirmed site serving HTTP/2 200 at `https://vespor.app`. Updated primary production URL across repo docs. Track B Vercel item complete. |
+| 143 | 2026-07-10 · Friday · ~23:50 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | todayworkupdate.md; workupdate.md (2 files) | `8c332a5` — docs(trackers): log vespor.app domain + DNS setup across trackers |
+| 144 | 2026-07-10 · Friday · ~23:55 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | docs/project-space/ (6 files: CHANGELOG.md, DECISIONS.md, FEATURES.md, TASKS.md, WORKLOG.md, master-overview.md); workupdate.md (7 files) | `41057d3` — docs(project-space): full tracker sync — rebrand complete, vespor.app live |
+| 145 | 2026-07-10 · Friday · ~23:57 | Direct push to `main` (no PR) | — none (chore — config-only, no code path) | .claude/settings.json (1 file) | `02675fb` — chore(hooks): add Stop hook — remind to update docs/project-space + HANDOFF before session end |
 
 ---
 

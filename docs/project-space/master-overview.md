@@ -2,7 +2,7 @@
 
 **One file that explains everything: what Vespor is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 10, 2026** — product status unchanged since MVP day (Jul 6: live on `vespor-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
+_Last updated: **July 11, 2026** — product status: live on **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback), AI on Groq, 10/10 E2E. Jul 10: Vespor rebrand all 7 phases complete; `vespor.app` custom domain live with DNS + SSL. Production Clerk deferred to Beta. Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---

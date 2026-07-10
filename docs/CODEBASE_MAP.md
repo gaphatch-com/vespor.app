@@ -9,7 +9,7 @@
 ## The structure
 
 ```
-scholr/                      ← repo root (workspace manager)
+vespor/                      ← repo root (workspace manager)
 ├── package.json             workspaces + root commands
 ├── frontend/                🎨 Next.js app (UI)            — Affan
 │   ├── package.json
@@ -19,9 +19,9 @@ scholr/                      ← repo root (workspace manager)
 │   └── src/index.ts
 ├── database/                🗄️ Prisma + schema             — Nisham
 │   ├── package.json
-│   ├── index.ts             → import { prisma } from "@scholr/database"
+│   ├── index.ts             → import { prisma } from "@vespor/database"
 │   └── prisma/  (schema.prisma, seed.ts, rls.sql, storage.sql)
-├── ai/                      🤖 Shared AI logic (@scholr/ai) — Nisham
+├── ai/                      🤖 Shared AI logic (@vespor/ai) — Nisham
 │   ├── package.json
 │   └── src/index.ts
 ├── mobile-native/           📱 Native SwiftUI iOS app (not an npm workspace)
@@ -38,8 +38,8 @@ scholr/                      ← repo root (workspace manager)
 |---|---|---|---|
 | **`frontend/`** | Affan (+ Nisham) | The Next.js web app — all UI | — (the app) |
 | **`backend/`** | Nisham | Express API server | — (the server) |
-| **`database/`** | Nisham | Prisma schema + client | `@scholr/database` |
-| **`ai/`** | Nisham | Claude/OpenAI logic | `@scholr/ai` |
+| **`database/`** | Nisham | Prisma schema + client | `@vespor/database` |
+| **`ai/`** | Nisham | Claude/OpenAI logic | `@vespor/ai` |
 | **`cloud/`** | Nisham | Hosting, deploy, env (notes) | — |
 
 ## Commands (run from the repo root)
@@ -56,7 +56,7 @@ npm run db:seed · db:studio · db:validate · db:generate
 
 ## ⚠️ During the migration — read this
 - **API routes currently live in `frontend/src/app/api/`** (so the app keeps working). The `backend/` server is scaffolded; we move routes there **incrementally**, not all at once.
-- **AI logic** goes in the `ai/` package; the AI **endpoints** stay as Next routes in `frontend/src/app/api/ai/` and import from `@scholr/ai`.
+- **AI logic** goes in the `ai/` package; the AI **endpoints** stay as Next routes in `frontend/src/app/api/ai/` and import from `@vespor/ai`.
 - **Path note for older docs:** anywhere the playbooks/cheatsheets say `src/...`, it now means **`frontend/src/...`**; `prisma/` is now **`database/prisma/`**.
 
 ## How to avoid collisions
