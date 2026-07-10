@@ -25,7 +25,7 @@ student juggles — subjects, notes, files, deadlines, attendance — into one p
 layers AI study tools and a community library on top. A WhatsApp bot meets students
 where they already are.
 
-**MVP is live:** https://scholr-in.vercel.app. The product ships as **Beta V1** across five
+**MVP is live:** https://vespor.app. The product ships as **Beta V1** across five
 sprints, targeting an **August 1, 2026** launch.
 
 > 💡 **Scope & roadmap.** Product requirements live in [`docs/`](./docs); the day-by-day

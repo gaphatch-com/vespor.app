@@ -68,7 +68,7 @@ npm run build
 The in-repo rebrand is complete. Remaining work is all outside this repo and
 needs dashboard access:
 
-- **Vercel:** add `vespor.app` domain + DNS.
+- **Vercel:** ✅ `vespor.app` domain added to project. ⚠️ **DNS pending** — add A record `@ → 76.76.21.21` + CNAME `www → cname.vercel-dns.com` at Namecheap. `NEXT_PUBLIC_APP_URL` updated in Vercel env vars + repo docs.
 - **Clerk:** rename the app — fold into the already-planned prod-Clerk + custom-domain migration, don't do it twice.
 - **Supabase:** rename display name `scholr-beta`→`vespor-beta` (cosmetic).
 - **Resend:** set up `mail.vespor.app` fresh (**priority** — `EMAIL_FROM` in `email.ts` already points at `hello@vespor.app` as of Phase 2/3, so transactional email will silently fail until this domain is verified).

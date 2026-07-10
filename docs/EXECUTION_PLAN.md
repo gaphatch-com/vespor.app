@@ -4,7 +4,7 @@
 > Source of scope: [`scholr_roadmaps.md`](./scholr_roadmaps.md) (Tab 1 = MVP, Tab 2 = Beta).
 > Detailed specs: [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) + Sprint PRDs. Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
 
-_Last updated: 2026-07-06 — MVP shipped and live (`scholr-in.vercel.app`); Clerk/Supabase connected since Jul 3. Kept for history; current state lives in `docs/project-space/master-overview.md`._
+_Last updated: 2026-07-10 — MVP shipped and live (`vespor.app`, also `scholr-in.vercel.app`); Clerk/Supabase connected since Jul 3; Vespor rebrand complete. Kept for history; current state lives in `docs/project-space/master-overview.md`._
 
 > **Launch decisions (founder meeting, Jul 3):** India-only launch. Student "modes":
 > **Engineering** (= current product, MVP Jul 6) + **Medical** (minimal persona — stream at
@@ -125,7 +125,7 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 
 ## 5. ⏭️ Immediate next actions
 
-**MVP is shipped and live** (`scholr-in.vercel.app`, Jul 6, 10/10 E2E). What remains is Beta:
+**MVP is shipped and live** (`vespor.app`, Jul 6, 10/10 E2E). What remains is Beta:
 
 1. **Production Clerk instance + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`.
 2. **Run the DB migration** — the WhatsApp bot added `verifyCode` / `codeExpiresAt` to `WhatsappAccount`; run `npm run db:migrate` before that feature works live.
