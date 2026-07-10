@@ -40,4 +40,4 @@
 
 ---
 
-*Scholr · Definition of Done · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Definition of Done · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

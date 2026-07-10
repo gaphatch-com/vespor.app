@@ -2,7 +2,7 @@
 
 **Owner:** Nisham · **Area:** hosting, database hosting, deployment, environment keys.
 
-> Unlike the other areas, "cloud" isn't app code — it's the **services and config** that run Scholr. This folder holds infra notes and checklists; the live config lives in the dashboards (Supabase, Vercel) and in `.env.local` / Vercel env vars.
+> Unlike the other areas, "cloud" isn't app code — it's the **services and config** that run Vespor. This folder holds infra notes and checklists; the live config lives in the dashboards (Supabase, Vercel) and in `.env.local` / Vercel env vars.
 
 ## What this area covers
 | Thing | Where |

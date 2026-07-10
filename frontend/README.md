@@ -2,7 +2,7 @@
 
 **Owner:** Affan (with Nisham) · **Workspace:** `frontend` · its own `package.json`.
 
-This is the Scholr web app (the UI students use). It's a standalone workspace in the monorepo.
+This is the Vespor web app (the UI students use). It's a standalone workspace in the monorepo.
 
 ## Structure
 ```

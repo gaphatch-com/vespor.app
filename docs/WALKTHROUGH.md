@@ -1,4 +1,4 @@
-# Scholr — Demo Walkthrough
+# Vespor — Demo Walkthrough
 
 A 2-minute guided tour for demos and investor screens, backed by the demo seed.
 

@@ -1,4 +1,4 @@
--- Scholr — Supabase Storage setup
+-- Vespor — Supabase Storage setup
 -- Creates the private `scholr-files` bucket. Run in Supabase SQL Editor, OR create
 -- the bucket via Dashboard → Storage → New bucket (name: scholr-files, Public: OFF).
 -- Safe to re-run: idempotent.

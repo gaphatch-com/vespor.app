@@ -1,6 +1,6 @@
-# About Scholr
+# About Vespor
 
-> Source content for the "About" page on scholr's public website. Pulls from `Scholr_PRD_BetaV1.md` and `PRODUCT_BRIEF.md` — keep in sync if vision, pricing, or feature scope changes there.
+> Source content for the "About" page on scholr's public website. Pulls from `Vespor_PRD_BetaV1.md` and `PRODUCT_BRIEF.md` — keep in sync if vision, pricing, or feature scope changes there.
 
 ---
 
@@ -10,17 +10,17 @@
 
 ---
 
-## What Scholr is
+## What Vespor is
 
-Scholr is an **academic second brain** for college students — one place where a student's entire academic life lives: every subject, note, file, deadline, and attendance record, organized, searchable, and made useful by AI. It meets students where they already are — including a **WhatsApp bot**, so core actions need no app install at all — and starts in India with a price built for students (₹99/month).
+Vespor is an **academic second brain** for college students — one place where a student's entire academic life lives: every subject, note, file, deadline, and attendance record, organized, searchable, and made useful by AI. It meets students where they already are — including a **WhatsApp bot**, so core actions need no app install at all — and starts in India with a price built for students (₹99/month).
 
-Students don't lack tools — they drown in them. Notes live in one app, files in another, deadlines in a third, study aids in a fourth, and most of a student's real academic life happens in chaotic, scrolling-away WhatsApp groups. Scholr collapses that sprawl into a single, organized, intelligent home — then adds three things no single competitor bundles together: a **bunk calculator**, **AI study tools trained on the student's own material**, and a **WhatsApp-native interface**.
+Students don't lack tools — they drown in them. Notes live in one app, files in another, deadlines in a third, study aids in a fourth, and most of a student's real academic life happens in chaotic, scrolling-away WhatsApp groups. Vespor collapses that sprawl into a single, organized, intelligent home — then adds three things no single competitor bundles together: a **bunk calculator**, **AI study tools trained on the student's own material**, and a **WhatsApp-native interface**.
 
 ---
 
 ## Vision
 
-Scholr is the academic second brain for college students globally — and the platform that connects students, teachers, and institutions in one unified academic ecosystem.
+Vespor is the academic second brain for college students globally — and the platform that connects students, teachers, and institutions in one unified academic ecosystem.
 
 Every student deserves a single place where their entire academic life lives — every file, every lecture, every note, every exam — organized, searchable, and made useful by AI. Every teacher deserves a tool that makes course planning, material distribution, and student insight effortless. Every institution deserves an affordable, modern academic platform that their students and teachers actually want to use.
 
@@ -43,13 +43,13 @@ A typical college student manages their academic life across 5–8 disconnected 
 | **Manual, repetitive study** | Making flashcards and quizzes from notes is slow busywork that eats the time meant for actual studying. |
 | **Community isolation** | The notes and papers a student needs already exist — with a senior or a classmate — but there's no organized, college-specific place to find them. |
 
-Each of these is individually tolerated. Together, they're the problem Scholr exists to remove.
+Each of these is individually tolerated. Together, they're the problem Vespor exists to remove.
 
 ---
 
 ## Why nothing today fits
 
-The student productivity space is crowded but fragmented into single-purpose tools not designed for the college workflow. Scholr's wedge is the gap *between* them:
+The student productivity space is crowded but fragmented into single-purpose tools not designed for the college workflow. Vespor's wedge is the gap *between* them:
 
 | Category | Examples | What they do well | Where they leave a gap |
 |---|---|---|---|
@@ -60,13 +60,13 @@ The student productivity space is crowded but fragmented into single-purpose too
 | AI chatbots | ChatGPT, generic assistants | Q&A and generation | No memory of *your* material, no subjects, no deadlines, no attendance, no community. |
 | College LMS | Moodle, institutional portals | Official course delivery | Built for administrators, not students; clunky, not something students *choose* to open. |
 
-**The gap:** there is no single, student-owned, India-priced platform that combines organization + attendance intelligence + AI study tools over your own content + a peer community + a WhatsApp interface. Every competitor solves one slice. Scholr is the connective layer across all of them.
+**The gap:** there is no single, student-owned, India-priced platform that combines organization + attendance intelligence + AI study tools over your own content + a peer community + a WhatsApp interface. Every competitor solves one slice. Vespor is the connective layer across all of them.
 
 ---
 
-## Who Scholr is for
+## Who Vespor is for
 
-- **Primary — Students (17–25, all streams).** The daily user, and the relationship Scholr owns first. Global ambition, launching in India, where the pain — attendance rules, PYQ culture, price sensitivity, WhatsApp ubiquity — is sharpest.
+- **Primary — Students (17–25, all streams).** The daily user, and the relationship Vespor owns first. Global ambition, launching in India, where the pain — attendance rules, PYQ culture, price sensitivity, WhatsApp ubiquity — is sharpest.
 - **Secondary — Teachers (27–55).** Course planning, material distribution, and student insight without a clunky LMS. *(Phase 2.)*
 - **Tertiary — Institutions.** Principals, deans, and HODs — an affordable, modern platform students actually want to use, with analytics. *(Phase 3.)*
 
@@ -108,7 +108,7 @@ The strategy is bottom-up: win students first, then expand into the teachers and
 
 ---
 
-## The differentiators — Scholr's moat
+## The differentiators — Vespor's moat
 
 No competitor has built all four of these together:
 
@@ -148,22 +148,22 @@ Freemium SaaS with a deliberately low, student-friendly entry price.
 
 ## How we measure success
 
-Scholr's North Star metric is **Weekly Active Subjects** — a student interacting with at least one piece of content (a note, file, attendance record, or AI tool) for a given subject within a 7-day window. It measures genuine academic engagement, not just logins.
+Vespor's North Star metric is **Weekly Active Subjects** — a student interacting with at least one piece of content (a note, file, attendance record, or AI tool) for a given subject within a 7-day window. It measures genuine academic engagement, not just logins.
 
 ---
 
 ## Platform & availability
 
-Scholr is a web app (built with Next.js, deployed on Vercel) with native iOS and Android companion apps, so a student's academic life stays in sync across desktop and mobile. It's built India-first — UPI/Razorpay payments, an Indian university directory, and an attendance/PYQ culture fit — with global ambition from day one.
+Vespor is a web app (built with Next.js, deployed on Vercel) with native iOS and Android companion apps, so a student's academic life stays in sync across desktop and mobile. It's built India-first — UPI/Razorpay payments, an Indian university directory, and an attendance/PYQ culture fit — with global ambition from day one.
 
 ---
 
 ## Company
 
-Scholr is built by **Gaphatch**, the digital venture studio of **Tuenx Technologies Pvt. Ltd.**
+Vespor is built by **Gaphatch**, the digital venture studio of **Tuenx Technologies Pvt. Ltd.**
 
 ---
 
 ## In one sentence
 
-> Scholr is the single, organized, intelligent home for a student's entire academic life — built to remove academic chaos, not add another app to it.
+> Vespor is the single, organized, intelligent home for a student's entire academic life — built to remove academic chaos, not add another app to it.

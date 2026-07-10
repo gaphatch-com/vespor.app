@@ -1,6 +1,6 @@
 # Security Policy
 
-We take the security of Scholr and its users' academic data seriously.
+We take the security of Vespor and its users' academic data seriously.
 
 ## Reporting a vulnerability
 

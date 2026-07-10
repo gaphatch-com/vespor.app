@@ -1,15 +1,15 @@
-# Scholr — Go-to-Market Plan
+# Vespor — Go-to-Market Plan
 
 **How we acquire the first 500, then 5,000, then 50,000 students.**
 Studio: Gaphatch (digital venture studio of Tuenx Technologies Pvt. Ltd.) · India-first · Prepared June 2026
 
-> Launch *targets* live in the PRD ([`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) §12). This document is the *strategy to hit them*. Market context: [`MARKET_ANALYSIS.md`](./MARKET_ANALYSIS.md).
+> Launch *targets* live in the PRD ([`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) §12). This document is the *strategy to hit them*. Market context: [`MARKET_ANALYSIS.md`](./MARKET_ANALYSIS.md).
 
 ---
 
 ## 1. GTM thesis
 
-Scholr is a **bottom-up, student-led, campus-clustered** product. We don't buy users at the top of a funnel — we **seed dense pockets within individual colleges** and let the product's natural loops (community library + WhatsApp + the bunk calculator) spread it student-to-student. Density inside a college matters more than reach across colleges, because the community library and shared-notes value only switch on when enough students from the *same campus and branch* are present.
+Vespor is a **bottom-up, student-led, campus-clustered** product. We don't buy users at the top of a funnel — we **seed dense pockets within individual colleges** and let the product's natural loops (community library + WhatsApp + the bunk calculator) spread it student-to-student. Density inside a college matters more than reach across colleges, because the community library and shared-notes value only switch on when enough students from the *same campus and branch* are present.
 
 **Strategy in one line:** win a few colleges completely, prove the loops, then repeat the playbook campus by campus.
 
@@ -20,8 +20,8 @@ Scholr is a **bottom-up, student-led, campus-clustered** product. We don't buy u
 Three growth loops are baked into the product itself — distribution is a feature, not an afterthought:
 
 1. **The bunk calculator (viral hook).** A delightful, screenshot-able, uniquely-student feature that answers a question every student asks weekly. It's the "have you seen this?" moment that drives word-of-mouth and the top-of-funnel.
-2. **The community library (network-effect loop).** Every uploaded note makes Scholr more valuable for the next student at that college → early users pull in classmates to both contribute and consume → per-campus flywheel.
-3. **The WhatsApp bot (distribution loop).** Lives in the app students never close. Shared notes, reminders, and "ask AI" can surface inside existing class WhatsApp groups — Scholr spreads through the channel students already organize in.
+2. **The community library (network-effect loop).** Every uploaded note makes Vespor more valuable for the next student at that college → early users pull in classmates to both contribute and consume → per-campus flywheel.
+3. **The WhatsApp bot (distribution loop).** Lives in the app students never close. Shared notes, reminders, and "ask AI" can surface inside existing class WhatsApp groups — Vespor spreads through the channel students already organize in.
 
 ---
 
@@ -36,7 +36,7 @@ Three growth loops are baked into the product itself — distribution is a featu
 ### Phase 1 — Beachhead (launch → ~500 users): win the first colleges
 - **Campus Ambassador program** — 1–2 students per target college, incentivized (free Pro, swag, leaderboard, certificate, small stipend/credits) to onboard classmates and seed the community library.
 - **Seed the library first.** Pre-load each beachhead college's community with verified notes + PYQs so the first visitor sees value, not an empty shelf. (PRD target: ≥100 verified files at launch.)
-- **Class WhatsApp group entry** — ambassadors share Scholr where students already coordinate.
+- **Class WhatsApp group entry** — ambassadors share Vespor where students already coordinate.
 - **Goal:** hit ~500 signups and ≥3 weekly-active-subjects/user by concentrating, not spraying.
 
 ### Phase 2 — Repeatable engine (~500 → 5,000): scale the playbook
@@ -48,14 +48,14 @@ Three growth loops are baked into the product itself — distribution is a featu
 
 ### Phase 3 — Expansion (5,000+): widen and deepen
 - **Geographic + vernacular expansion** across more states and languages.
-- **Teacher mode** as a top-down complement — a teacher who adopts Scholr pulls in a whole class.
+- **Teacher mode** as a top-down complement — a teacher who adopts Vespor pulls in a whole class.
 - **Institution partnerships** — campus-wide deals layered on existing student love (B2B2C), the opposite of cold LMS sales.
 
 ---
 
 ## 4. Channels — ranked by fit
 
-| Channel | Why it fits Scholr | Priority |
+| Channel | Why it fits Vespor | Priority |
 |---|---|---|
 | **Campus ambassadors** | Trust is local; students adopt what classmates use; seeds per-campus density | 🥇 Primary |
 | **WhatsApp / class groups** | Where academic life already happens; the bot lives here | 🥇 Primary |
@@ -118,4 +118,4 @@ Awareness (bunk calc / Shorts / ambassador)
 
 ---
 
-*Scholr · Go-to-Market Plan · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Go-to-Market Plan · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -1,4 +1,4 @@
-# Test Checklist — How to Test Scholr
+# Test Checklist — How to Test Vespor
 
 **Use this to test the app like a real student.** Go through the flow, and for each step check: *did it do what it should?* If not → log it in the [`BUG_LOG.md`](./BUG_LOG.md).
 
@@ -112,4 +112,4 @@
 
 ---
 
-*Scholr · Test Checklist · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Test Checklist · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

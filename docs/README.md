@@ -1,9 +1,9 @@
-# Scholr — Docs Index
+# Vespor — Docs Index
 
-All product, planning, and build documentation for **Scholr** — a product of **Gaphatch**, the digital venture studio of **Tuenx Technologies Pvt. Ltd.**
+All product, planning, and build documentation for **Vespor** — a product of **Gaphatch**, the digital venture studio of **Tuenx Technologies Pvt. Ltd.**
 **MVP → July 6, 2026 · Beta V1 → August 1, 2026.**
 
-> New here? Read by role: investors → [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) · team → [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) · scope authority → [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md).
+> New here? Read by role: investors → [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) · team → [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) · scope authority → [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md).
 >
 > **Tracking the work day-to-day?** → [`project-space/`](./project-space/README.md) — the living hub for features, tasks, bugs, changelog, work log, feedback, and per-area status. Includes the single-page [`master-overview.md`](./project-space/master-overview.md).
 
@@ -38,8 +38,8 @@ All product, planning, and build documentation for **Scholr** — a product of *
 | [`GO_TO_MARKET.md`](./GO_TO_MARKET.md) | Investors / growth | User-acquisition strategy — growth loops, campus-ambassador playbook, channels, funnel, phased plan to 5,000+ users |
 | [`FINANCIALS.md`](./FINANCIALS.md) | Investors | Pricing, the AI-cost-vs-₹99 margin question, illustrative unit economics + 12-month shape (⚠️ assumption-based — validate) |
 | [`TEAM.md`](./TEAM.md) | Investors | Founder & engineering team — "why us" (some fields TBC) |
-| [`Gaphatch.md`](./Gaphatch.md) | Investors / team | The venture studio behind Scholr — what Gaphatch is, the Tuenx relationship, validation-first process, and Scholr's early validation signal |
-| [`VALIDATION.md`](./VALIDATION.md) | 🔒 Internal | Scholr's validation evidence (problem/solution results, PMF scorecard) — small sample; **kept internal** until reinforced with live data |
+| [`Gaphatch.md`](./Gaphatch.md) | Investors / team | The venture studio behind Vespor — what Gaphatch is, the Tuenx relationship, validation-first process, and Vespor's early validation signal |
+| [`VALIDATION.md`](./VALIDATION.md) | 🔒 Internal | Vespor's validation evidence (problem/solution results, PMF scorecard) — small sample; **kept internal** until reinforced with live data |
 
 ## Legal — pre-launch drafts
 
@@ -52,13 +52,13 @@ All product, planning, and build documentation for **Scholr** — a product of *
 
 | Doc | What's in it |
 |---|---|
-| [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) | **The single source of truth.** Vision, users, features, routes, 44-table schema, pricing, design system, success metrics. *If it's not here, it's not in Beta V1.* |
-| [`Scholr_PRD_BetaV1.pdf`](./Scholr_PRD_BetaV1.pdf) | PDF export of the PRD (for sharing) |
-| [`Scholr_Sprint1_PRD.md`](./Scholr_Sprint1_PRD.md) | Sprint 1 — Foundation + Auth + Onboarding |
-| [`Scholr_Sprint2_PRD.md`](./Scholr_Sprint2_PRD.md) | Sprint 2 — Dashboard + Subjects + Notes + Files |
-| [`Scholr_Sprint3_PRD.md`](./Scholr_Sprint3_PRD.md) | Sprint 3 — Attendance + AI Study Tools |
-| [`Scholr_Sprint4_PRD.md`](./Scholr_Sprint4_PRD.md) | Sprint 4 — Community + Billing + WhatsApp Bot |
-| [`Scholr_Sprint5_PRD.md`](./Scholr_Sprint5_PRD.md) | Sprint 5 — Polish + Landing Page + Submit |
+| [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) | **The single source of truth.** Vision, users, features, routes, 44-table schema, pricing, design system, success metrics. *If it's not here, it's not in Beta V1.* |
+| [`Vespor_PRD_BetaV1.pdf`](./Vespor_PRD_BetaV1.pdf) | PDF export of the PRD (for sharing) |
+| [`Vespor_Sprint1_PRD.md`](./Vespor_Sprint1_PRD.md) | Sprint 1 — Foundation + Auth + Onboarding |
+| [`Vespor_Sprint2_PRD.md`](./Vespor_Sprint2_PRD.md) | Sprint 2 — Dashboard + Subjects + Notes + Files |
+| [`Vespor_Sprint3_PRD.md`](./Vespor_Sprint3_PRD.md) | Sprint 3 — Attendance + AI Study Tools |
+| [`Vespor_Sprint4_PRD.md`](./Vespor_Sprint4_PRD.md) | Sprint 4 — Community + Billing + WhatsApp Bot |
+| [`Vespor_Sprint5_PRD.md`](./Vespor_Sprint5_PRD.md) | Sprint 5 — Polish + Landing Page + Submit |
 
 ## How we build it — planning
 
@@ -86,7 +86,7 @@ Full document set organized by product lifecycle phase — problem → build →
 
 ## Quick facts
 
-- **Company structure:** Tuenx Technologies Pvt. Ltd. (holding company, owns Gaphatch) → Gaphatch (venture studio — runs operations) → Scholr (its first venture). See [`Gaphatch.md`](./Gaphatch.md).
+- **Company structure:** Tuenx Technologies Pvt. Ltd. (holding company, owns Gaphatch) → Gaphatch (venture studio — runs operations) → Vespor (its first venture). See [`Gaphatch.md`](./Gaphatch.md).
 - **Product:** academic second brain for college students (India-first) — subjects, notes, files, tasks, attendance + bunk calculator, AI study tools, community library, WhatsApp bot
 - **Tiers:** Free · Student Pro (₹99/mo · ₹799/yr)
 - **Stack:** Next.js 14 · Supabase (Postgres + pgvector) · Prisma · Clerk v6 · Claude + OpenAI · Stripe + Razorpay · WhatsApp Cloud API · Vercel
@@ -97,4 +97,4 @@ For working conventions and the build environment, see [`../CLAUDE.md`](../CLAUD
 
 ---
 
-*Scholr · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

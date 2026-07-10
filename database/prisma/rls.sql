@@ -1,4 +1,4 @@
--- Scholr — Row Level Security
+-- Vespor — Row Level Security
 -- Run AFTER `prisma migrate dev` (Prisma manages the tables; RLS is applied here).
 -- Safe to re-run: idempotent.
 --

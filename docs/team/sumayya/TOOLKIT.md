@@ -1,6 +1,6 @@
 # Sumayya's Operations Toolkit
 
-**Everything you need to run operations & quality for Scholr — templates, guides, and your daily schedule.**
+**Everything you need to run operations & quality for Vespor — templates, guides, and your daily schedule.**
 
 > This folder is *yours*. Each file is a ready-to-use template — copy it into Google Sheets or Google Docs and start. Your role overview is in [`README.md`](./README.md); read that first, then use these tools.
 
@@ -20,12 +20,12 @@
 | [`EMAIL_TEMPLATES.md`](./EMAIL_TEMPLATES.md) | Ready-to-send emails (support, waitlist, outreach) | Gmail |
 
 ## How to set up (one-time, ~30 min)
-1. Make a Google Drive folder called **"Scholr Ops"**.
+1. Make a Google Drive folder called **"Vespor Ops"**.
 2. Inside it, create these from the templates here:
    - **Sheets:** Bug Log · Progress Tracker · Feedback Log · Community Content
    - **Docs:** Standup & Reports · (keep Test Checklist handy)
 3. Get access to: the **team board** (Jira/GitHub) and the **support inbox**.
-4. Bookmark the Scholr app (you'll test it daily) on **desktop and phone**.
+4. Bookmark the Vespor app (you'll test it daily) on **desktop and phone**.
 
 ## Your weekly rhythm at a glance
 - **Every day:** check board + inbox → post standup summary → test new features → log bugs → update trackers.
@@ -35,4 +35,4 @@
 
 ---
 
-*Scholr · Operations Toolkit · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Operations Toolkit · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

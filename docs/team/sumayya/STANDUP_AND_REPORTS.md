@@ -9,7 +9,7 @@ Copy these into a **Google Doc** (or paste straight into the team chat). They ke
 Fill the blanks from the team chat / board, and post it in the team channel.
 
 ```
-📋 Scholr Standup — [date]
+📋 Vespor Standup — [date]
 
 ✅ Done yesterday
 - Nisham: …
@@ -36,7 +36,7 @@ Fill the blanks from the team chat / board, and post it in the team channel.
 A short summary of the week for Nisham and the team.
 
 ```
-📊 Scholr Weekly Report — week of [date]
+📊 Vespor Weekly Report — week of [date]
 
 ✅ Shipped this week
 - …
@@ -88,4 +88,4 @@ Next meeting: [date]
 
 ---
 
-*Scholr · Standup & Reports · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Standup & Reports · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -18,4 +18,4 @@ Each member has their own **folder** with their playbook (`README.md`) and files
 
 ---
 
-*Scholr · Team Playbooks · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Team Playbooks · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

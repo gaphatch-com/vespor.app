@@ -86,4 +86,4 @@ In the days before launch, your schedule shifts to:
 
 ---
 
-*Scholr · Daily Schedule · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Daily Schedule · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

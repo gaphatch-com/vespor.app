@@ -2,7 +2,7 @@
 
 **Your big launch project: fill the community library with 100+ verified notes & past papers before launch.** Track it in a **Google Sheet**; store the files in a **Drive folder**.
 
-> Why it matters: when the first students open Scholr's community library, it must already be useful. An empty library = no reason to come back. You make it full and trustworthy on day one.
+> Why it matters: when the first students open Vespor's community library, it must already be useful. An empty library = no reason to come back. You make it full and trustworthy on day one.
 
 ---
 
@@ -51,4 +51,4 @@ If any box fails → don't upload it; mark Quality ❌ and note why.
 
 ---
 
-*Scholr · Community Content Tracker · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Community Content Tracker · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

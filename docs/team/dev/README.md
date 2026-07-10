@@ -32,4 +32,4 @@
 
 ---
 
-*Scholr · Developer Toolkit · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Developer Toolkit · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

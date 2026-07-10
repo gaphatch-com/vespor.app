@@ -1,4 +1,4 @@
-# Scholr — Validation Summary
+# Vespor — Validation Summary
 
 **The evidence that the problem is real, the solution resonates, and students will pay.**
 🔒 **INTERNAL — not for external/investor distribution yet.** · A Gaphatch venture · Tuenx Technologies Pvt. Ltd. · Prepared June 2026
@@ -9,7 +9,7 @@
 
 ## 1. How this was validated
 
-Scholr was run through **Gaphatch's validation-first venture process** (problem validation → solution validation → MVP → PMF assessment). Because a working MVP already existed under the studio, validation was **accelerated** — a short sprint combining internal signal (via the holding company's market access) and external student interviews. See [`Gaphatch.md`](./Gaphatch.md) for the framework.
+Vespor was run through **Gaphatch's validation-first venture process** (problem validation → solution validation → MVP → PMF assessment). Because a working MVP already existed under the studio, validation was **accelerated** — a short sprint combining internal signal (via the holding company's market access) and external student interviews. See [`Gaphatch.md`](./Gaphatch.md) for the framework.
 
 ---
 
@@ -29,7 +29,7 @@ Scholr was run through **Gaphatch's validation-first venture process** (problem 
 
 ---
 
-## 3. Solution validation — *does Scholr resonate, and will they pay?*
+## 3. Solution validation — *does Vespor resonate, and will they pay?*
 
 Pitch tested: *"One place for notes/files/slides/deadlines/attendance — organized by subject — with AI on YOUR notes, a bunk calculator, and a WhatsApp bot. ₹99/month."*
 
@@ -88,4 +88,4 @@ The problem is real and painful, the solution resonates, and students say they'l
 
 ---
 
-*Scholr · Validation Summary · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Validation Summary · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

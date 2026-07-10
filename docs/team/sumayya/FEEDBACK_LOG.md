@@ -41,4 +41,4 @@ Every Thursday, group the week's feedback by **Theme** and count:
 
 ---
 
-*Scholr · Feedback Log · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Feedback Log · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

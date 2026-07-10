@@ -1,4 +1,4 @@
-# Scholr — Starter Tasks (Board)
+# Vespor — Starter Tasks (Board)
 
 **Ready-to-paste task list for your board (GitHub Issues / Jira `SCHOLV1` / Trello).**
 

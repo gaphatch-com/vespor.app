@@ -1,15 +1,15 @@
-# Scholr — Team Overview
+# Vespor — Team Overview
 
-**Holding co:** Tuenx Technologies Pvt. Ltd. · **Studio (operator):** Gaphatch · **Product:** Scholr · **Stage:** Active build (pre-launch)
+**Holding co:** Tuenx Technologies Pvt. Ltd. · **Studio (operator):** Gaphatch · **Product:** Vespor · **Stage:** Active build (pre-launch)
 **Audience:** Engineering, design, and product team · **Updated:** June 2026
 
-> This is the get-up-to-speed doc for anyone joining the build. For the business/investor framing see [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md). For full specs see [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + the Sprint PRDs. For the day-by-day plan see [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md) and [`BUILD_PLAN.md`](./BUILD_PLAN.md). Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
+> This is the get-up-to-speed doc for anyone joining the build. For the business/investor framing see [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md). For full specs see [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) + the Sprint PRDs. For the day-by-day plan see [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md) and [`BUILD_PLAN.md`](./BUILD_PLAN.md). Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
 
 ---
 
 ## 1. What we're building (in one paragraph)
 
-Scholr is an "academic second brain" for college students (India-first). One place for **subjects, notes, files, tasks, attendance + a bunk calculator**, plus **AI study tools** (flashcards, quiz, explainer), a **community library**, and a **WhatsApp bot**. Free tier + **Student Pro (₹99/mo)**. We ship in two milestones: **MVP on July 6**, then full **Beta V1 on August 1, 2026**.
+Vespor is an "academic second brain" for college students (India-first). One place for **subjects, notes, files, tasks, attendance + a bunk calculator**, plus **AI study tools** (flashcards, quiz, explainer), a **community library**, and a **WhatsApp bot**. Free tier + **Student Pro (₹99/mo)**. We ship in two milestones: **MVP on July 6**, then full **Beta V1 on August 1, 2026**.
 
 **Golden rule:** the PRD is the single source of truth. *If it's not in the PRD, it's not in Beta V1.*
 
@@ -189,4 +189,4 @@ At the **end of every sprint** and **before any production deploy**, run an **Ad
 
 ---
 
-*Scholr · a Gaphatch venture · Tuenx Technologies Pvt. Ltd. · Internal — for the build team.*
+*Vespor · a Gaphatch venture · Tuenx Technologies Pvt. Ltd. · Internal — for the build team.*

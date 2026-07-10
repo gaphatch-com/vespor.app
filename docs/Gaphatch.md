@@ -1,15 +1,15 @@
 # Gaphatch — Venture Studio Profile
 
-**The studio behind Scholr.**
+**The studio behind Vespor.**
 Gaphatch is the digital venture studio of **Tuenx Technologies Pvt. Ltd.** · Prepared June 2026
 
-> Investor- and team-facing summary of what Gaphatch is and how Scholr fits. The full internal operating playbook (validation scripts, budgets, rhythms, templates) is kept separate and is not part of this public doc set.
+> Investor- and team-facing summary of what Gaphatch is and how Vespor fits. The full internal operating playbook (validation scripts, budgets, rhythms, templates) is kept separate and is not part of this public doc set.
 
 ---
 
 ## 1. What Gaphatch is
 
-Gaphatch is a **validation-first digital venture studio** — it systematically finds painful problems, validates them with real customers, builds MVPs, and then either **scales the winners as spin-outs** or exits them via acquisition. **Gaphatch runs the day-to-day operations** of its ventures; it is a **digital sub-company of Tuenx Technologies Pvt. Ltd.**, the holding company that owns Gaphatch and sits in the background (capital and ownership). Scholr is Gaphatch's **first venture**.
+Gaphatch is a **validation-first digital venture studio** — it systematically finds painful problems, validates them with real customers, builds MVPs, and then either **scales the winners as spin-outs** or exits them via acquisition. **Gaphatch runs the day-to-day operations** of its ventures; it is a **digital sub-company of Tuenx Technologies Pvt. Ltd.**, the holding company that owns Gaphatch and sits in the background (capital and ownership). Vespor is Gaphatch's **first venture**.
 
 **Core differentiator:** ~**70% of effort goes into problem/solution validation *before* building.** The studio's first job is to *kill bad ideas fast* — so the ones that survive into build are de-risked.
 
@@ -20,8 +20,8 @@ Gaphatch is a **validation-first digital venture studio** — it systematically 
 | Layer | Role |
 |---|---|
 | **Tuenx Technologies Pvt. Ltd.** | **Holding company** — owns Gaphatch; provides capital and ownership; operates in the background. |
-| **Gaphatch** | **Operating venture studio** — runs everything day-to-day, including Scholr. |
-| **Scholr** | The **product/venture** built and operated by Gaphatch. |
+| **Gaphatch** | **Operating venture studio** — runs everything day-to-day, including Vespor. |
+| **Vespor** | The **product/venture** built and operated by Gaphatch. |
 
 | Aspect | How it works |
 |---|---|
@@ -66,13 +66,13 @@ Gaphatch is a **validation-first digital venture studio** — it systematically 
 - **Per-venture roles:** a **Venture Lead / Entrepreneur-in-Residence** runs day-to-day, supported by developers/designers and domain experts.
 - **Advisory board (quarterly):** experienced founders/operators, a Tuenx exec, an investor, and a domain expert.
 
-For Scholr's specific team, see [`TEAM.md`](./TEAM.md).
+For Vespor's specific team, see [`TEAM.md`](./TEAM.md).
 
 ---
 
-## 6. Where Scholr sits
+## 6. Where Vespor sits
 
-Scholr is Gaphatch's **first venture** and its proof that the process works. It was run through the framework (accelerated, since a working MVP already existed), passing problem and solution validation and reaching the **PMF/exit stage** — where the studio's default path for a strong venture is a **spin-out backed by the holding company.**
+Vespor is Gaphatch's **first venture** and its proof that the process works. It was run through the framework (accelerated, since a working MVP already existed), passing problem and solution validation and reaching the **PMF/exit stage** — where the studio's default path for a strong venture is a **spin-out backed by the holding company.**
 
 The detailed validation data (interview results, PMF scorecard, willingness-to-pay) lives in an **internal** working doc and is being reinforced with live MVP/Beta metrics before any external use.
 
@@ -88,4 +88,4 @@ The detailed validation data (interview results, PMF scorecard, willingness-to-p
 
 ---
 
-*Gaphatch — digital venture studio of Tuenx Technologies Pvt. Ltd. · Scholr is a Gaphatch venture.*
+*Gaphatch — digital venture studio of Tuenx Technologies Pvt. Ltd. · Vespor is a Gaphatch venture.*

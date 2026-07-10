@@ -1,6 +1,6 @@
-# Scholr — Cross-Platform Strategy
+# Vespor — Cross-Platform Strategy
 
-**How Scholr reaches web, desktop (Mac/Windows), and mobile (iOS/iPad/Android) — from one codebase.**
+**How Vespor reaches web, desktop (Mac/Windows), and mobile (iOS/iPad/Android) — from one codebase.**
 
 > **Update (Jul 9):** the Capacitor WebView wrapper (`mobile/`) has been removed in favor of the **native SwiftUI iOS app** (`mobile-native/`) — full native UI, Clerk iOS SDK, direct API integration. No WebView. Android native (Kotlin/Compose) is also built. Desktop (Tauri) has not been started. See `docs/project-space/areas/mobile.md` for current state.
 
@@ -57,7 +57,7 @@ Because every platform serves the **same `frontend/` build**, a feature built on
 ## 5. What to build now vs. later
 **Now (MVP — July 6):**
 - ✅ Responsive web app that works great on phone + desktop browsers.
-- ✅ **PWA set up** — `frontend/src/app/manifest.ts`, an app icon, a service worker (`frontend/public/sw.js`), and registration. Students can "install" Scholr on any device. *(The icon is a simple placeholder — swap in branded 192×192 / 512×512 PNGs when design is ready.)*
+- ✅ **PWA set up** — `frontend/src/app/manifest.ts`, an app icon, a service worker (`frontend/public/sw.js`), and registration. Students can "install" Vespor on any device. *(The icon is a simple placeholder — swap in branded 192×192 / 512×512 PNGs when design is ready.)*
 
 **Done ahead of schedule (Jul 2–9):**
 - 📱 **Native SwiftUI iOS app** (`mobile-native/`) — full native UI, Clerk iOS SDK, direct API calls (no WebView), Simulator-verified and working.
@@ -77,4 +77,4 @@ Because every platform serves the **same `frontend/` build**, a feature built on
 
 ---
 
-*Scholr · Cross-Platform Strategy · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Cross-Platform Strategy · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

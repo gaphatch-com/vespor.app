@@ -41,4 +41,4 @@
 
 ---
 
-*Scholr · PR Template · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · PR Template · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

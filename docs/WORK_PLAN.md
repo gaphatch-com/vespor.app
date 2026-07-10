@@ -1,9 +1,9 @@
-# Scholr — Team Work Plan & Task Assignments
+# Vespor — Team Work Plan & Task Assignments
 
 **How we divide the work, who owns what, and how we run it together.**
-For the Scholr team · A Gaphatch venture (Tuenx Technologies Pvt. Ltd.)
+For the Vespor team · A Gaphatch venture (Tuenx Technologies Pvt. Ltd.)
 
-> New to assigning work? Read §1–§3 first (the *how*), then §4 for concrete tasks. The detailed feature specs live in the sprint PRDs ([`Scholr_Sprint1_PRD.md`](./Scholr_Sprint1_PRD.md) … `Sprint5`) and the milestone plan in [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md). This doc maps those to *people*.
+> New to assigning work? Read §1–§3 first (the *how*), then §4 for concrete tasks. The detailed feature specs live in the sprint PRDs ([`Vespor_Sprint1_PRD.md`](./Vespor_Sprint1_PRD.md) … `Sprint5`) and the milestone plan in [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md). This doc maps those to *people*.
 
 ---
 
@@ -96,4 +96,4 @@ When something new comes up, do this:
 
 ---
 
-*Scholr · Team Work Plan · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Team Work Plan · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

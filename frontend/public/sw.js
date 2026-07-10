@@ -1,4 +1,4 @@
-// Scholr service worker — minimal, makes the app installable (PWA).
+// Vespor service worker — minimal, makes the app installable (PWA).
 // Network-first pass-through; a real offline cache can be added later.
 
 self.addEventListener("install", () => {

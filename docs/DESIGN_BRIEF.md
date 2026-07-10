@@ -1,12 +1,12 @@
-# Scholr — Design Brief
+# Vespor — Design Brief
 
-> Paste this whole file into Claude (or any AI design tool) as the prompt/context for generating Scholr's designs — landing page, waitlist page, the web app, the iOS app, and the Android app. It carries everything needed to design on-brand, consistent screens without seeing the codebase: what the product is, who it's for, the exact design tokens, and a full page/screen checklist per platform.
+> Paste this whole file into Claude (or any AI design tool) as the prompt/context for generating Vespor's designs — landing page, waitlist page, the web app, the iOS app, and the Android app. It carries everything needed to design on-brand, consistent screens without seeing the codebase: what the product is, who it's for, the exact design tokens, and a full page/screen checklist per platform.
 
 ---
 
 ## 1. What to design
 
-Generate a complete visual design system and page set for **Scholr**, covering:
+Generate a complete visual design system and page set for **Vespor**, covering:
 
 1. **Marketing site** — landing page + waitlist page (public, SEO-facing, conversion-focused)
 2. **Web app** — the signed-in product (dashboard, subjects, notes, attendance, AI tools, community, settings)
@@ -17,15 +17,15 @@ All four should read as **one product family** — same colors, same type system
 
 ---
 
-## 2. What Scholr is
+## 2. What Vespor is
 
 **One-line pitch:** The all-in-one academic platform where students save everything, attend smarter, and study with AI.
 
-Scholr is an **academic second brain** for college students — one place where a student's entire academic life lives: every subject, note, file, deadline, and attendance record, organized, searchable, and made useful by AI. It meets students where they already are, including a **WhatsApp bot**, so core actions need no app install at all. India-first (₹99/month), global ambition.
+Vespor is an **academic second brain** for college students — one place where a student's entire academic life lives: every subject, note, file, deadline, and attendance record, organized, searchable, and made useful by AI. It meets students where they already are, including a **WhatsApp bot**, so core actions need no app install at all. India-first (₹99/month), global ambition.
 
 **Who it's for:** College students, 17–25, all streams. Primary persona: an engineering/medical student in India juggling scattered notes, attendance-percentage anxiety, and exam prep from past-year papers. Secondary (later phases): teachers, then institutions.
 
-**The problem it solves:** Students don't lack tools — they drown in them. Notes in one app, files in another, deadlines in a third, study aids in a fourth, and most of their real academic life happening in chaotic, scrolling-away WhatsApp groups. Scholr collapses that into one organized, intelligent home.
+**The problem it solves:** Students don't lack tools — they drown in them. Notes in one app, files in another, deadlines in a third, study aids in a fourth, and most of their real academic life happening in chaotic, scrolling-away WhatsApp groups. Vespor collapses that into one organized, intelligent home.
 
 **The four differentiators (the moat — design these to feel special, not generic):**
 - 🟣 **Bunk Calculator** — real-time "safe to bunk?" counter with a ring/progress visualization, configurable threshold, forward projection. This is the flagship, viral, most-loved feature — give it the most design attention anywhere it appears.

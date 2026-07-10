@@ -1,8 +1,8 @@
-# Scholr — Execution Plan (MVP first, then Beta V1)
+# Vespor — Execution Plan (MVP first, then Beta V1)
 
 > Working plan for shipping in two milestones. **MVP → July 6, 2026**, then **Beta V1 → August 1, 2026.**
 > Source of scope: [`scholr_roadmaps.md`](./scholr_roadmaps.md) (Tab 1 = MVP, Tab 2 = Beta).
-> Detailed specs: [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + Sprint PRDs. Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
+> Detailed specs: [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) + Sprint PRDs. Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
 
 _Last updated: 2026-07-06 — MVP shipped and live (`scholr-in.vercel.app`); Clerk/Supabase connected since Jul 3. Kept for history; current state lives in `docs/project-space/master-overview.md`._
 

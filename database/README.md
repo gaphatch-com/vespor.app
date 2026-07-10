@@ -1,6 +1,6 @@
 # 🗄️ database/ — Prisma + Schema
 
-**Owner:** Nisham · **Workspace:** `@scholr/database` · its own `package.json`.
+**Owner:** Nisham · **Workspace:** `@vespor/database` · its own `package.json`.
 
 The data layer for the whole monorepo. The frontend and backend both use the Prisma client generated here.
 
@@ -8,7 +8,7 @@ The data layer for the whole monorepo. The frontend and backend both use the Pri
 ```
 database/
 ├── package.json          (@prisma/client, prisma, tsx)
-├── index.ts              exports the shared `prisma` client → import { prisma } from "@scholr/database"
+├── index.ts              exports the shared `prisma` client → import { prisma } from "@vespor/database"
 ├── .env.local            DATABASE_URL / DIRECT_URL for Prisma
 └── prisma/
     ├── schema.prisma     the 44-table schema (source of truth)

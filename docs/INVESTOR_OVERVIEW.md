@@ -1,6 +1,6 @@
-# Scholr — Investor Overview
+# Vespor — Investor Overview
 
-**Holding co:** Tuenx Technologies Pvt. Ltd. · **Studio (operator):** Gaphatch · **Product:** Scholr · **Stage:** Active build (pre-launch)
+**Holding co:** Tuenx Technologies Pvt. Ltd. · **Studio (operator):** Gaphatch · **Product:** Vespor · **Stage:** Active build (pre-launch)
 **Prepared:** June 28, 2026
 
 ---
@@ -21,13 +21,13 @@ College students juggle their entire academic life across scattered, disconnecte
 - **App overload** — a different app for notes, tasks, storage, and study, none of them talking to each other.
 - **Community isolation** — no shared library of verified notes/papers from peers at the same college.
 
-The result is *academic chaos*. Scholr replaces it with one intelligent, organized, affordable platform.
+The result is *academic chaos*. Vespor replaces it with one intelligent, organized, affordable platform.
 
 ---
 
 ## 3. The product
 
-Scholr brings everything a student manages into one place, then layers AI and community on top.
+Vespor brings everything a student manages into one place, then layers AI and community on top.
 
 | Pillar | What it does |
 |---|---|
@@ -40,7 +40,7 @@ Scholr brings everything a student manages into one place, then layers AI and co
 
 ---
 
-## 4. Why Scholr wins — the moat
+## 4. Why Vespor wins — the moat
 
 Four features form the competitive moat. No competitor has built all four together:
 
@@ -57,7 +57,7 @@ Four features form the competitive moat. No competitor has built all four togeth
 - **Secondary — Teachers** (lecturers/professors): course planning, material distribution, student insight *(Phase 2)*.
 - **Tertiary — Institutions** (principals/deans/HODs): affordable, modern academic platform with analytics *(Phase 3)*.
 
-The long-term vision is a **unified academic ecosystem connecting students, teachers, and institutions** — Scholr starts by owning the student relationship, then expands upward into teacher and institution modes (the data schema for both is already built).
+The long-term vision is a **unified academic ecosystem connecting students, teachers, and institutions** — Vespor starts by owning the student relationship, then expands upward into teacher and institution modes (the data schema for both is already built).
 
 ---
 
@@ -142,14 +142,14 @@ Full Beta V1 ──────────────▶ August 1, 2026
 
 ## 10. Corporate structure & investment
 
-Scholr is the **first venture of Gaphatch**, the validation-first venture studio operated under the **Tuenx Technologies Pvt. Ltd.** holding company.
+Vespor is the **first venture of Gaphatch**, the validation-first venture studio operated under the **Tuenx Technologies Pvt. Ltd.** holding company.
 
 - **Holding company:** Tuenx Technologies Pvt. Ltd. — owns Gaphatch, provides capital, and sits in the background.
-- **Operator:** Gaphatch — the studio that runs Scholr day-to-day.
+- **Operator:** Gaphatch — the studio that runs Vespor day-to-day.
 - **IP:** currently held by the holding company under the studio model, transferring to the venture on spin-out per agreement.
-- **Path:** Scholr is being built within the studio toward launch; an independent, holding-company-backed **spin-out** is the studio's default path for a venture that reaches strong product-market fit. *(See [`Gaphatch.md`](./Gaphatch.md).)*
+- **Path:** Vespor is being built within the studio toward launch; an independent, holding-company-backed **spin-out** is the studio's default path for a venture that reaches strong product-market fit. *(See [`Gaphatch.md`](./Gaphatch.md).)*
 
-**Status: not raising capital yet.** The current focus is shipping the MVP/Beta and proving live traction. Any future investment terms (and whether into a Scholr spin-out or the studio) would be formalized at that stage. Indicative economics: [`FINANCIALS.md`](./FINANCIALS.md).
+**Status: not raising capital yet.** The current focus is shipping the MVP/Beta and proving live traction. Any future investment terms (and whether into a Vespor spin-out or the studio) would be formalized at that stage. Indicative economics: [`FINANCIALS.md`](./FINANCIALS.md).
 
 > Founder–studio alignment: the founder is CEO of the holding company and head of the studio, so strategic direction, IP, and the venture are tightly aligned — with equity/IP terms formalized at spin-out.
 
@@ -157,7 +157,7 @@ Scholr is the **first venture of Gaphatch**, the validation-first venture studio
 
 ## 11. Why now / what we're looking for
 
-**Why Scholr, why now:**
+**Why Vespor, why now:**
 - **Live, working product** (not slides) — a demo where the bunk calculator opens the conversation and the AI flashcard generator closes the room.
 - **India-first wedge** with a globally scalable model and a clear B2B2C expansion path into teachers and institutions.
 - **Defensible moat** — four features no competitor has bundled, with the AI and ecosystem schema already architected.
@@ -167,4 +167,4 @@ Scholr is the **first venture of Gaphatch**, the validation-first venture studio
 
 ---
 
-*Scholr · a Gaphatch venture · Tuenx Technologies Pvt. Ltd. · Confidential — for investor review.*
+*Vespor · a Gaphatch venture · Tuenx Technologies Pvt. Ltd. · Confidential — for investor review.*

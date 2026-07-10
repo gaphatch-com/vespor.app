@@ -1,4 +1,4 @@
-// Scholr Backend — Express API server (scaffold).
+// Vespor Backend — Express API server (scaffold).
 // Owner: Nisham. The team migrates API routes here from the Next.js app incrementally.
 // For now the Next.js frontend keeps its API routes, so the app still works during the move.
 
@@ -21,5 +21,5 @@ app.get("/health", (_req, res) => {
 
 const port = Number(process.env.PORT ?? 4000)
 app.listen(port, () => {
-  console.log(`Scholr backend running on http://localhost:${port}`)
+  console.log(`Vespor backend running on http://localhost:${port}`)
 })

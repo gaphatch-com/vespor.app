@@ -1,6 +1,6 @@
 # 👋 START HERE
 
-Welcome to **Scholr** — the academic second brain for college students.
+Welcome to **Vespor** — the academic second brain for college students.
 
 ## New to the team? Do this:
 **→ Open [`docs/ONBOARDING.md`](./docs/ONBOARDING.md)** and follow the steps.

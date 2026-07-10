@@ -1,7 +1,7 @@
 # Nisham — Work Playbook (Founder, CEO & Lead Full-Stack Developer)
 
 **Your job:** two hats. As a **full-stack developer & tech lead** you build across the whole stack (frontend, backend, database, AI), own architecture and the hardest cross-cutting pieces (auth, billing, landing), and you **review every PR**. As **lead** you keep the team unblocked, the scope protected, and the dates safe.
-Part of the Scholr team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the overall plan.
+Part of the Vespor team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the overall plan.
 
 📁 **In this folder:** this playbook · [`TASKS.md`](./TASKS.md) (my tasks) · [`CHEATSHEET.md`](./CHEATSHEET.md) · [`NOTES.md`](./NOTES.md). Shared dev toolkit → [`../dev/`](../dev/).
 
@@ -48,7 +48,7 @@ src/components/layout/providers.tsx     ← cross-cutting providers
 
 ### Track B — Build the hard pieces
 - **M0:** get all keys (Supabase, Clerk), verify **Clerk auth end-to-end** once the DB is live; confirm the webhook fires.
-- **M6 — Billing:** Stripe checkout (`/api/billing/stripe/checkout`), webhook handler → updates `subscriptions`, customer portal, **`plan-gate.ts`** (free vs Pro), the **pricing page**. Full spec: [`../Scholr_Sprint4_PRD.md`](../../Scholr_Sprint4_PRD.md) Day 23.
+- **M6 — Billing:** Stripe checkout (`/api/billing/stripe/checkout`), webhook handler → updates `subscriptions`, customer portal, **`plan-gate.ts`** (free vs Pro), the **pricing page**. Full spec: [`../Vespor_Sprint4_PRD.md`](../../Vespor_Sprint4_PRD.md) Day 23.
 - **M7 — Landing + ship:** investor-quality landing page (with Affan), final QA, **production deploy**, custom domain, seed a demo account.
 - **Beta:** Razorpay (Day 24 spec), and oversee WhatsApp/community/monitoring.
 
@@ -73,4 +73,4 @@ Every task has one owner and one clear "done" · nobody was blocked for more tha
 
 ---
 
-*Scholr · Nisham's Playbook · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Nisham's Playbook · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

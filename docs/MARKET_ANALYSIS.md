@@ -1,6 +1,6 @@
-# Scholr — Market Analysis & Competitive Positioning
+# Vespor — Market Analysis & Competitive Positioning
 
-**Where the gaps are (India and global), why Scholr is different, where competitors lag, and the advantages we hold.**
+**Where the gaps are (India and global), why Vespor is different, where competitors lag, and the advantages we hold.**
 Studio: Gaphatch (digital venture studio of Tuenx Technologies Pvt. Ltd.) · Prepared June 2026
 
 > **A note on numbers:** market-size and user figures in this doc are **directional / approximate**, drawn from widely-reported industry knowledge, and are marked *(approx.)*. Verify exact, dated figures before using them in fundraising materials. This document is product/market only — no build detail. See also [`PRODUCT_BRIEF.md`](./PRODUCT_BRIEF.md), [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md).
@@ -9,7 +9,7 @@ Studio: Gaphatch (digital venture studio of Tuenx Technologies Pvt. Ltd.) · Pre
 
 ## 1. The thesis in one paragraph
 
-The student-software market is large and crowded, but it is **fragmented into single-purpose tools and content/test-prep platforms.** Nobody owns the **daily operating system of a college student's academic life** — the place where subjects, notes, files, deadlines, attendance, study aids, and peer material live together. In India specifically, the post-Byju's edtech landscape is dominated by **test-prep and content delivery** (JEE/NEET/UPSC), leaving the *everyday college workflow* almost entirely unserved. Scholr fills that gap with an organization-first second brain, sharpened by three things competitors don't bundle: a **bunk calculator**, **AI grounded in the student's own material**, and a **WhatsApp-native interface** — at an India-native price.
+The student-software market is large and crowded, but it is **fragmented into single-purpose tools and content/test-prep platforms.** Nobody owns the **daily operating system of a college student's academic life** — the place where subjects, notes, files, deadlines, attendance, study aids, and peer material live together. In India specifically, the post-Byju's edtech landscape is dominated by **test-prep and content delivery** (JEE/NEET/UPSC), leaving the *everyday college workflow* almost entirely unserved. Vespor fills that gap with an organization-first second brain, sharpened by three things competitors don't bundle: a **bunk calculator**, **AI grounded in the student's own material**, and a **WhatsApp-native interface** — at an India-native price.
 
 ---
 
@@ -36,7 +36,7 @@ The student-software market is large and crowded, but it is **fragmented into si
 2. **AI is finally good and cheap enough** to generate flashcards, quizzes, and explanations from a student's own notes in seconds — a capability that didn't exist affordably 2–3 years ago.
 3. **UPI + sub-₹100 subscriptions** make a true student price point viable for the first time.
 4. **WhatsApp Cloud API** opened programmatic, compliant bot access — making a messaging-native study assistant buildable today.
-5. **Students already self-organize on WhatsApp** — Scholr formalizes a behavior that already exists rather than forcing a new one.
+5. **Students already self-organize on WhatsApp** — Vespor formalizes a behavior that already exists rather than forcing a new one.
 
 ---
 
@@ -44,7 +44,7 @@ The student-software market is large and crowded, but it is **fragmented into si
 
 These are gaps that are **specifically Indian** and that global incumbents are structurally unlikely to serve well:
 
-| Gap | Why it exists in India | Why incumbents miss it | Scholr's answer |
+| Gap | Why it exists in India | Why incumbents miss it | Vespor's answer |
 |---|---|---|---|
 | **Attendance / the 75% rule** | Most Indian colleges enforce a minimum attendance bar; falling short blocks exams. Students track this manually. | A culturally-specific pain global tools never modeled; Indian test-prep apps don't touch daily college life. | **Bunk calculator** — the category-defining, shareable hook. |
 | **PYQ culture** | Indian exams are heavily pattern-driven; past papers are the #1 study asset, traded informally. | No mainstream tool turns PYQs into structured pattern analysis. | **PYQ Intelligence** (roadmap) — extraction → frequency → prediction. |
@@ -65,7 +65,7 @@ Outside India, the gap is less about culture and more about **fragmentation and 
 - **No messaging-native option.** Globally too, students live in chat — yet no major study tool meets them there.
 - **Attendance is unserved everywhere.** Even where attendance matters, it's left to spreadsheets and one-off apps.
 
-Scholr's **unification + grounding + community + messaging** model is differentiated globally, not just in India — India is simply where the wedge is sharpest.
+Vespor's **unification + grounding + community + messaging** model is differentiated globally, not just in India — India is simply where the wedge is sharpest.
 
 ---
 
@@ -74,37 +74,37 @@ Scholr's **unification + grounding + community + messaging** model is differenti
 ### A. Indian edtech (test-prep & content)
 **Byju's, Unacademy, Physics Wallah, Vedantu, Toppr, Embibe, etc.**
 - **What they are:** content libraries, live classes, and test-prep for competitive exams (JEE/NEET/UPSC) and K-12.
-- **Where they lag for Scholr's user:** they sell *content and coaching*, not *organization*. None manage a student's own subjects, notes, files, deadlines, or attendance. They are destinations you visit to consume lessons — not the daily home for your own academic life. The everyday college undergraduate's workflow is simply not their business.
-- **Scholr's edge:** we don't compete on content; we own the **personal organization + AI-on-your-own-material** layer they ignore.
+- **Where they lag for Vespor's user:** they sell *content and coaching*, not *organization*. None manage a student's own subjects, notes, files, deadlines, or attendance. They are destinations you visit to consume lessons — not the daily home for your own academic life. The everyday college undergraduate's workflow is simply not their business.
+- **Vespor's edge:** we don't compete on content; we own the **personal organization + AI-on-your-own-material** layer they ignore.
 
 ### B. Global general-workspace & storage
 **Notion, Evernote, OneNote · Google Drive/Classroom, Dropbox.**
 - **Where they lag:** generic and unstructured. Notion is powerful but requires heavy manual setup and intimidates the average student; Drive is a file dump with no study layer; Classroom is teacher-administered, not student-owned. None have attendance, PYQs, a study-aid engine, or a college community.
-- **Scholr's edge:** **purpose-built for the college workflow** out of the box — no template-building required — with intelligence and community on top.
+- **Vespor's edge:** **purpose-built for the college workflow** out of the box — no template-building required — with intelligence and community on top.
 
 ### C. Study-aid point tools
 **Quizlet, Anki · StudySmarter/Vaia, Knowt, and similar AI study apps.**
 - **Where they lag:** single-purpose. Quizlet/Anki are flashcards only and rely on manual creation; the AI-native newcomers add generation but remain *study-aid silos* — no attendance, no deadlines, no files, no college community, no WhatsApp, and weak India fit/pricing.
-- **Scholr's edge:** the study tools are **one connected part of a whole second brain**, generated from the student's *own* notes, not a separate app to maintain.
+- **Vespor's edge:** the study tools are **one connected part of a whole second brain**, generated from the student's *own* notes, not a separate app to maintain.
 
 ### D. Homework-help & document marketplaces
 **Chegg, Brainly, Course Hero, Studocu.**
 - **Where they lag:** answer-engines and document bazaars, not organizing systems — and several are under pressure from free AI. Document sites aren't tied to a student's personal workspace or organized into trusted, college-specific libraries.
-- **Scholr's edge:** the **community library is integrated into the student's own organized space** and filtered by their exact university and branch — trust and relevance a generic marketplace can't match.
+- **Vespor's edge:** the **community library is integrated into the student's own organized space** and filtered by their exact university and branch — trust and relevance a generic marketplace can't match.
 
 ### E. Generic AI assistants
 **ChatGPT and similar.**
 - **Where they lag:** a blank box with no memory of *your* coursework, no subjects, no deadlines, no attendance, no community, no structure. Powerful, but it's a tool — not a system.
-- **Scholr's edge:** **grounded, structured AI** — it works on your actual material inside a system that also tracks your semester and connects you to peers.
+- **Vespor's edge:** **grounded, structured AI** — it works on your actual material inside a system that also tracks your semester and connects you to peers.
 
 ### F. Single-purpose attendance / "bunk" apps
 **Various Android attendance managers / bunk calculators.**
 - **Where they lag:** one feature, usually ad-supported, with no notes, no AI, no files, no community — abandoned once the novelty fades.
-- **Scholr's edge:** we **absorb that hook into a full platform**, so the feature that pulls users in is backed by everything that keeps them.
+- **Vespor's edge:** we **absorb that hook into a full platform**, so the feature that pulls users in is backed by everything that keeps them.
 
 ---
 
-## 7. Scholr's advantages — consolidated
+## 7. Vespor's advantages — consolidated
 
 1. **Unification no one else offers.** Organize + attend + study-with-AI + community + WhatsApp, in one app. Each piece is replicable; the *bundle* is the moat.
 2. **AI grounded in the student's own material** — value compounds with use, unlike a generic chatbot.
@@ -113,7 +113,7 @@ Scholr's **unification + grounding + community + messaging** model is differenti
 5. **Community network effects** — every uploaded note makes the college-specific library more valuable for the next student; single-user tools can't build this.
 6. **India-native economics** — ₹99/mo on UPI, attendance/PYQ culture fit, Tier-2/3 reach — a segment global incumbents structurally underserve.
 7. **Ecosystem architecture** — teacher and institution layers designed in from day one, opening a B2B2C path on top of a loved consumer product.
-8. **Focused while incumbents look away** — Indian edtech chases test prep; Scholr owns the daily college workflow they've vacated.
+8. **Focused while incumbents look away** — Indian edtech chases test prep; Vespor owns the daily college workflow they've vacated.
 
 ---
 
@@ -144,8 +144,8 @@ A competitor can copy any single feature; replicating the **accumulated student 
 
 ## 10. Positioning statement
 
-> **For** college students drowning in scattered notes, files, deadlines, and attendance math, **Scholr is** the academic second brain that puts their entire academic life in one place and makes it useful with AI and a peer community — reachable even from WhatsApp. **Unlike** test-prep platforms, generic note apps, and single-purpose study tools, **Scholr** unifies organization, attendance intelligence, AI grounded in your own material, and a college community into one India-priced product.
+> **For** college students drowning in scattered notes, files, deadlines, and attendance math, **Vespor is** the academic second brain that puts their entire academic life in one place and makes it useful with AI and a peer community — reachable even from WhatsApp. **Unlike** test-prep platforms, generic note apps, and single-purpose study tools, **Vespor** unifies organization, attendance intelligence, AI grounded in your own material, and a college community into one India-priced product.
 
 ---
 
-*Scholr · Market Analysis & Competitive Positioning · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Market Analysis & Competitive Positioning · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

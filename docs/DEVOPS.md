@@ -1,4 +1,4 @@
-# Scholr — DevOps, CI/CD & Security
+# Vespor — DevOps, CI/CD & Security
 
 **The pipeline, deployment, and security posture.** Owner: Nisham.
 
@@ -66,4 +66,4 @@ These can't be set from a file — enable them in **Settings**:
 
 ---
 
-*Scholr · DevOps, CI/CD & Security · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · DevOps, CI/CD & Security · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

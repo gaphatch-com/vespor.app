@@ -1,7 +1,7 @@
-# Scholr — Team Kickoff
+# Vespor — Team Kickoff
 
 **Read this first. ~10 minutes to understand what we're building, why, and your part in it.**
-For the Scholr team · A Gaphatch venture (Tuenx Technologies Pvt. Ltd.)
+For the Vespor team · A Gaphatch venture (Tuenx Technologies Pvt. Ltd.)
 
 > This is the one doc to get you oriented. Deeper docs are linked at the end. If you read nothing else, read sections 1–4 and 6.
 
@@ -15,7 +15,7 @@ Right now a college student's life is scattered across 6+ apps and a dozen Whats
 
 **That wasted effort — the stitching-together — is the real enemy of learning.** Every existing tool fixes one slice (Notion = notes, Drive = files, Quizlet = flashcards) and leaves the student to be the glue.
 
-## 2. What Scholr is
+## 2. What Vespor is
 
 **The academic second brain** — one organized, intelligent home for a student's entire academic life:
 
@@ -42,7 +42,7 @@ Build any one alone and it's copyable. Together, they're the moat.
 
 - **We are the user** — we live this pain every day; we're on the campuses we'll launch on.
 - **The timing is right** — AI is finally cheap enough to generate study material from notes; UPI makes ₹99/month viable; WhatsApp opened bot access.
-- **We're studio-backed** — Scholr is the first venture of **Gaphatch**, our validation-first studio (a digital sub-company of Tuenx Technologies). That means funding, a real process, and shared resources — not a weekend side project. See [`Gaphatch.md`](./Gaphatch.md).
+- **We're studio-backed** — Vespor is the first venture of **Gaphatch**, our validation-first studio (a digital sub-company of Tuenx Technologies). That means funding, a real process, and shared resources — not a weekend side project. See [`Gaphatch.md`](./Gaphatch.md).
 
 ## 5. Who we are & who owns what
 
@@ -62,10 +62,10 @@ Developers cover the full stack — UI, backend, data, AI, cloud — under the f
 ## 6. How we work
 
 - **Stack (locked):** Next.js 14 · Supabase (Postgres + pgvector) · Prisma · Clerk · Claude + OpenAI · Stripe + Razorpay · WhatsApp Cloud API · Vercel. Full guide → [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) and [`../AGENTS.md`](../AGENTS.md).
-- **Source of truth:** the PRD. *If it's not in the PRD, it's not in Beta V1.* → [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + the sprint PRDs.
+- **Source of truth:** the PRD. *If it's not in the PRD, it's not in Beta V1.* → [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) + the sprint PRDs.
 - **Cadence:** sprint-based (Jira `SCHOLV1`).
 - **Quality:** keep the build green (lint + build + types pass); never commit secrets; follow the design tokens (don't hardcode hex).
-- **Studio process:** Scholr runs through Gaphatch's validation → build → PMF stages.
+- **Studio process:** Vespor runs through Gaphatch's validation → build → PMF stages.
 
 ## 7. Timeline
 
@@ -76,19 +76,19 @@ Beta ──▶ August 1, 2026   (+ community, Razorpay, WhatsApp bot, monitoring
 
 ## 8. The one-sentence version
 
-> Scholr is the academic second brain — one home for everything a student studies, made useful by AI and a peer community, reachable even from WhatsApp — and we're the team that lives the problem and ships fast.
+> Vespor is the academic second brain — one home for everything a student studies, made useful by AI and a peer community, reachable even from WhatsApp — and we're the team that lives the problem and ships fast.
 
 ---
 
 ## Read next (in order)
 1. [`WHY_SCHOLR.md`](./WHY_SCHOLR.md) — the problem & why we exist (the "care" doc)
-2. [`PRODUCT_BRIEF.md`](./PRODUCT_BRIEF.md) — what Scholr is, in full
+2. [`PRODUCT_BRIEF.md`](./PRODUCT_BRIEF.md) — what Vespor is, in full
 3. [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) — stack, structure, conventions (most relevant for building)
 4. Bigger picture: [`MARKET_ANALYSIS.md`](./MARKET_ANALYSIS.md) · [`GO_TO_MARKET.md`](./GO_TO_MARKET.md) · [`Gaphatch.md`](./Gaphatch.md)
-5. The spec: [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + sprint PRDs
+5. The spec: [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) + sprint PRDs
 
 Questions? Ask in the team channel — and if something here is unclear, that's a doc bug; tell us so we fix it.
 
 ---
 
-*Scholr · Team Kickoff · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Team Kickoff · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

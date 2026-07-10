@@ -1,4 +1,4 @@
-# Scholr — Financial Model & Unit Economics
+# Vespor — Financial Model & Unit Economics
 
 **Pricing, the AI-cost question, unit economics, and a directional 12-month view.**
 Studio: Gaphatch (digital venture studio of Tuenx Technologies Pvt. Ltd.) · Prepared June 2026
@@ -123,4 +123,4 @@ Give me these and I'll turn this into a defensible model instead of an illustrat
 
 ---
 
-*Scholr · Financial Model & Unit Economics (illustrative) · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Financial Model & Unit Economics (illustrative) · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -1,4 +1,4 @@
-# 🔑 Keys Needed — Scholr
+# 🔑 Keys Needed — Vespor
 
 Running checklist of credentials to hand Claude to unblock the build. Setup
 walkthroughs are in [`BUILD_PLAN.md §5`](./BUILD_PLAN.md#5-service-setup-guide-click-by-click-in-the-order-youll-need-them).
@@ -38,7 +38,7 @@ Create project `scholr-beta`, region `ap-south-1` (Mumbai), Free tier → BUILD_
 
 **Clerk (verifies Day 3 — the sign-in flow)**
 
-Create app `Scholr`, enable Email + Google → BUILD_PLAN §5.2. Then give me:
+Create app `Vespor`, enable Email + Google → BUILD_PLAN §5.2. Then give me:
 
 ```
 ┌───────────────────────────────────┬────────────────────────────────────────┐

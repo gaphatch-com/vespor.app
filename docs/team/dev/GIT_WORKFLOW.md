@@ -64,4 +64,4 @@ git checkout -- file  # discard changes to a file (careful)
 
 ---
 
-*Scholr · Git Workflow · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Git Workflow · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

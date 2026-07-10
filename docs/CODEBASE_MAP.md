@@ -1,6 +1,6 @@
 # Codebase Map — Monorepo Structure
 
-**Scholr is now a monorepo** (npm workspaces): the frontend, backend, database, and AI are **separate packages**, each with its own `package.json`. One `npm install` at the root sets all of them up.
+**Vespor is now a monorepo** (npm workspaces): the frontend, backend, database, and AI are **separate packages**, each with its own `package.json`. One `npm install` at the root sets all of them up.
 
 > Build in **your** workspace; coordinate at the edges (API shapes). Run everything with the root commands.
 
@@ -70,4 +70,4 @@ See your folder: [`team/affan/`](./team/affan/README.md) · [`team/nisham/`](./t
 
 ---
 
-*Scholr · Codebase Map · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Codebase Map · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

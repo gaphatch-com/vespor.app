@@ -53,7 +53,7 @@ Then add **where** (which screen, desktop/phone) and a **screenshot**. That's it
 - **Mac:** `Cmd + Shift + 4` then drag over the area.
 - **Windows:** `Windows + Shift + S`.
 - **Phone:** the usual screenshot buttons; for a video, use screen recording.
-- Put the image in your **Scholr Ops → Bug Screenshots** Drive folder and paste the link in the sheet.
+- Put the image in your **Vespor Ops → Bug Screenshots** Drive folder and paste the link in the sheet.
 
 ## Your bug workflow
 1. Find a problem → **log it** with all columns filled + screenshot.
@@ -63,4 +63,4 @@ Then add **where** (which screen, desktop/phone) and a **screenshot**. That's it
 
 ---
 
-*Scholr · Bug Log · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Bug Log · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

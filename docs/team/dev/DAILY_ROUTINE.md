@@ -1,6 +1,6 @@
 # Developer Daily Routine
 
-**Your day as a Scholr developer.** Same rhythm for everyone — adjust the times, keep the order.
+**Your day as a Vespor developer.** Same rhythm for everyone — adjust the times, keep the order.
 
 > The aim each day: pull the latest, ship one or two small things, keep the build green, and never sit blocked in silence.
 
@@ -62,4 +62,4 @@ Same routine, different focus:
 
 ---
 
-*Scholr · Developer Daily Routine · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Developer Daily Routine · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

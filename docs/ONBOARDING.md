@@ -36,7 +36,7 @@ cd scholr
 ```bash
 npm install
 ```
-Scholr is a **monorepo**, so this one command (run at the root) installs **all** the workspaces — `frontend`, `backend`, `database`, and `ai` — together. Takes a couple of minutes.
+Vespor is a **monorepo**, so this one command (run at the root) installs **all** the workspaces — `frontend`, `backend`, `database`, and `ai` — together. Takes a couple of minutes.
 
 ## Step 5 — Set up your environment keys
 Secret keys live in `.env.local` files (never shared publicly, never committed). In the monorepo there are two — one for the app, one for the database:
@@ -50,7 +50,7 @@ Then **ask Nisham for the values** to paste in. *(The app still runs without all
 ```bash
 npm run dev
 ```
-Open **http://localhost:3000** in Chrome — you should see Scholr running. 🎉
+Open **http://localhost:3000** in Chrome — you should see Vespor running. 🎉
 
 ## Step 7 — Find your area
 Open the **[Codebase Map](./CODEBASE_MAP.md)** to see which folders are yours:
@@ -106,8 +106,8 @@ Then read **your folder** in `docs/team/<your-name>/`:
 - UI/component question → **Affan**
 - Testing, bugs, tracking → **Sumayya**
 
-Welcome to the team — let's build Scholr. 🚀
+Welcome to the team — let's build Vespor. 🚀
 
 ---
 
-*Scholr · Onboarding · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Onboarding · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

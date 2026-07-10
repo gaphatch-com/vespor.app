@@ -9,7 +9,7 @@ A standalone backend API server. **Scaffolded and ready to grow into.**
 ## Structure
 ```
 backend/
-├── package.json          (express, @scholr/database, tsx, typescript)
+├── package.json          (express, @vespor/database, tsx, typescript)
 ├── tsconfig.json
 └── src/
     └── index.ts          health check + where your routes go
@@ -26,7 +26,7 @@ npm run build -w backend
 ## How to add an endpoint
 Import the shared DB client and add a route in `src/`:
 ```ts
-import { prisma } from "@scholr/database"
+import { prisma } from "@vespor/database"
 app.get("/api/subjects", async (_req, res) => {
   const subjects = await prisma.subject.findMany()
   res.json(subjects)

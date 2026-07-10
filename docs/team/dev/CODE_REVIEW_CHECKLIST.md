@@ -51,4 +51,4 @@ Run the full **Adversarial Review**: `/code-review high` + `/security-review`. F
 
 ---
 
-*Scholr · Code Review Checklist · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Code Review Checklist · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -1,7 +1,7 @@
 # Sumayya — Work Playbook (Operations & Quality Lead)
 
 **Your job:** keep the whole project organized, tested, and running smoothly. You're the operations backbone — you test the product and report what's broken, track everyone's tasks, keep the docs and emails in order, and prepare the community content for launch. **You don't need to write code.**
-Part of the Scholr team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the overall plan.
+Part of the Vespor team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the overall plan.
 
 📁 **In this folder:** this playbook · [`TASKS.md`](./TASKS.md) (my tasks) · [`TOOLKIT.md`](./TOOLKIT.md) + all my templates · [`NOTES.md`](./NOTES.md).
 
@@ -27,7 +27,7 @@ Part of the Scholr team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the o
 | Notes, documents | **Google Docs** |
 | Storing content | **Google Drive** |
 | Emails | **Gmail / the support inbox** |
-| Testing the product | The **Scholr app** (in Chrome — desktop *and* phone) |
+| Testing the product | The **Vespor app** (in Chrome — desktop *and* phone) |
 | Social posts (basic) | **Instagram**, **Canva** (simple graphics) |
 
 ## 3. Where you work
@@ -117,4 +117,4 @@ In the **Bug Log** sheet, one row per bug:
 
 ---
 
-*Scholr · Sumayya's Playbook · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Sumayya's Playbook · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

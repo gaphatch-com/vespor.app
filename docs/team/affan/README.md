@@ -1,7 +1,7 @@
 # Affan — Work Playbook (Frontend & Backend)
 
 **Your job:** build everything students see and touch — the screens, the flows, the feel. The product *is* the experience you build.
-Part of the Scholr team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the overall plan.
+Part of the Vespor team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the overall plan.
 
 📁 **In this folder:** this playbook · [`TASKS.md`](./TASKS.md) (my tasks) · [`CHEATSHEET.md`](./CHEATSHEET.md) · [`NOTES.md`](./NOTES.md). Shared dev toolkit → [`../dev/`](../dev/).
 
@@ -64,7 +64,7 @@ src/hooks/               ← your custom hooks
 ### ⭐ M4 — Attendance + bunk calculator (the demo hook)
 - **Attendance page:** mark present / absent / late (big tap-friendly buttons), history list.
 - **`AttendanceRing` component:** SVG ring showing attendance % (green ≥ threshold, amber near, red below).
-- **`BunkCalculator` component:** "✅ you can bunk X more" / "⚠️ attend X more"; threshold slider; "what if I bunk N more?" simulator. Reads Nisham's `/api/attendance/summary`. (Spec: [`../Scholr_Sprint3_PRD.md`](../../Scholr_Sprint3_PRD.md) Day 16.)
+- **`BunkCalculator` component:** "✅ you can bunk X more" / "⚠️ attend X more"; threshold slider; "what if I bunk N more?" simulator. Reads Nisham's `/api/attendance/summary`. (Spec: [`../Vespor_Sprint3_PRD.md`](../../Vespor_Sprint3_PRD.md) Day 16.)
 
 ### ⭐ M5 — AI study tools UI
 - **Study-tools hub** (`/study-tools`): bento grid of the tools.
@@ -100,4 +100,4 @@ Matches the design tokens & PRD · works on real API data · responsive (375px+)
 
 ---
 
-*Scholr · Affan's Playbook · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Affan's Playbook · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

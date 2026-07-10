@@ -1,6 +1,6 @@
-# Contributing to Scholr
+# Contributing to Vespor
 
-Thanks for working on Scholr. This guide keeps the codebase consistent and the
+Thanks for working on Vespor. This guide keeps the codebase consistent and the
 history clean. For the full working context, read [`CLAUDE.md`](./CLAUDE.md).
 
 ## Build location
