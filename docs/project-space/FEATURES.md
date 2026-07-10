@@ -51,6 +51,8 @@ _Last updated: 2026-07-10._
 | FEAT-024 | Perf pass: API cache headers, auth cache, batch attendance endpoint, composite DB indexes, iOS response cache | frontend/backend/mobile-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `6d8ef9a` |
 | FEAT-025 | Public About page content + cross-platform design brief | docs | ✅ Done | 2026-07-09 | 2026-07-09 | `66f30a2` |
 | FEAT-026 | Capacitor `mobile/` app removed (superseded by native iOS + Android) | mobile | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `8e983e7` |
+| FEAT-027 | **Vespor rebrand — all 7 phases** (web UI, email/WhatsApp, domain strings, npm packages, docs sweep, mobile rename iOS+Android, final sweep) | repo-wide | 🚀 Shipped | 2026-07-10 | 2026-07-10 | `548fe0f`–`f9068b6` |
+| FEAT-028 | **vespor.app domain live** — DNS, SSL, primary URL migrated to https://vespor.app | infra/deploy | 🚀 Shipped | 2026-07-10 | 2026-07-10 | `d001a71` |
 
 ## Backlog / post-Beta (Phase 2+ — schema already supports)
 

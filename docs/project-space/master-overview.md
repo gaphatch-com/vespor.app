@@ -2,14 +2,14 @@
 
 **One file that explains everything: what Vespor is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 9, 2026** — product status unchanged since MVP day (Jul 6: live on `vespor-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
+_Last updated: **July 10, 2026** — product status unchanged since MVP day (Jul 6: live on `vespor-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---
 
 ## 1. TL;DR — where the app is RIGHT NOW
 
-- **The app is live**: **https://vespor-in.vercel.app** (primary; `vespor-phi-opal.vercel.app` still serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
+- **The app is live**: **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback; `vespor-phi-opal.vercel.app` also serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
 - **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`vespor.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
 - **Every MVP and Beta feature is built.** Auth (Clerk) and database (Supabase) are **connected and working**; AI runs on **Groq** (swapped from NVIDIA, whose free tier hung — needs `GROQ_API_KEY`). Sign-up is behind a **waitlist** on the landing page until launch.
 - **On Jul 3 the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
@@ -39,9 +39,9 @@ An **"academic second brain"** web app for college students, **India-first**:
 
 | Thing              | URL / value                             | Notes                                                                                                         |
 | ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Production app** | **https://vespor-in.vercel.app**        | Primary MVP URL (`NEXT_PUBLIC_APP_URL`). Vercel project `vespor`, auto-deploys `main`                         |
+| **Production app** | **https://vespor.app**           | Primary URL (custom domain, DNS live, SSL issued). Fallback: https://vespor-in.vercel.app. Vercel project `vespor`, auto-deploys `main` |
 | ↳ auto alias       | https://vespor-phi-opal.vercel.app      | Vercel's auto-generated URL — same build, still serves                                                        |
-| Future prod domain | `vespor.ed.co`                          | Added to Vercel; needs DNS `A vespor → 76.76.21.21` + production Clerk. **Deferred to Beta.**                 |
+| Future Clerk prod domain | `vespor.ed.co`                          | Added to Vercel; needs DNS + production Clerk setup. **Deferred to Beta.**                                      |
 | ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `vespor` is the only project. |
 | GitHub repo        | `devcnisham/vespor` (private)           | CI runs lint + typecheck + build + gitleaks + `npm audit` on every push/PR. CodeQL is wired but can't run — private-repo plan has no GitHub Advanced Security (RISK-10); no branch protection on `main` either (same plan tier) |
 | Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/vespor` (local SSD — **never** the `/Volumes/...` SMB share)      |
@@ -179,12 +179,13 @@ npm run db:seed:demo # demo data
 - Razorpay + WhatsApp bot + Resend emails + Sentry/PostHog — all coded, all guarded awaiting keys
 - Subject detail page, demo seed, session security review (clean)
 
-### Shipped this week (Jul 3–6)
+### Shipped this week (Jul 3–10)
 
 - **Jul 3:** Waitlist page + landing CTA swap (#30) · **Founder/admin dashboard** (#32) · Vercel project fixed as canonical (#33) · **Student streams — the whole feature, merged & live** (#34 schema → #38 onboarding+settings → #36 community stamping/filter → #37 stream-aware AI personas), runtime-verified end-to-end · Clerk keys + DB connected (the long-standing "last blocker" is **gone**)
 - **Jul 4:** **Admin auth → Clerk email allowlist** (#39), dropping the shared password · security review (clean) + code review high (1 finding → fixed, #40) · **AI provider migration NVIDIA → Groq** (#41–#43) after NVIDIA's free tier returned 401s then hung · deprecated `frontend` Vercel project deleted · doc sweep (Beta date Aug 3→Aug 1, canonical URL, 32 files) · this `project-space/` tracking hub set up
 - **Jul 6 (MVP day):** primary URL moved to **vespor-in.vercel.app** · full E2E on prod — 10/10 · production Clerk scoped to Beta (decision) · iOS build re-verified in the Simulator
 - **Jul 9:** Capacitor WebView `mobile/` removed — native SwiftUI iOS + Kotlin/Compose Android are the mobile path. Native iOS app performance-optimized (URLCache, memory cache, batch endpoints, DB composite indexes).
+- **Jul 10:** Vespor rebrand — all 7 phases complete, repo-wide sweep from Scholr to Vespor; vespor.app domain added to Vercel, DNS live, SSL issued.
 
 ---
 

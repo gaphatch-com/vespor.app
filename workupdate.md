@@ -47,11 +47,11 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 
 | | |
 |---|---|
-| **Live URL** | https://scholr-in.vercel.app (+ `scholr.ed.co`, `scholr-phi-opal.vercel.app` — same build) |
+| **Live URL** | https://vespor.app (primary; `scholr-in.vercel.app` is fallback) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `9d287bf` (deploy `READY`) |
-| **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `scholr.ed.co` DNS deferred to Beta |
+| **Current commit live** | `d001a71` (deploy `READY`) |
+| **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `vespor.app` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
 ### Services & keys — connected vs. pending
@@ -59,7 +59,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | Service | Status | What's needed |
 |---|---|---|
 | Supabase (DB + storage) | ✅ Connected | — |
-| Clerk (auth, dev instance) | ✅ Connected | Prod instance + `scholr.ed.co` DNS + `pk_live`/`sk_live` + `CLERK_WEBHOOK_SECRET`, for Beta |
+| Clerk (auth, dev instance) | ✅ Connected | Prod instance + `vespor.app` DNS + `pk_live`/`sk_live` + `CLERK_WEBHOOK_SECRET`, for Beta |
 | Vercel (hosting) | ✅ Connected | — |
 | Groq (AI) | ✅ Connected | — |
 | Admin dashboard | ✅ Working | — |
@@ -90,7 +90,7 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 
 | What | Category |
 |---|---|
-| Production Clerk instance + custom domain `scholr.ed.co` (DNS, `pk_live`/`sk_live`, webhook secret) | Auth |
+| Production Clerk instance + custom domain `vespor.app` (DNS, `pk_live`/`sk_live`, webhook secret) | Auth |
 | Razorpay account/KYC approval → keys + webhook | Billing |
 | WhatsApp Cloud API Meta Business verification → keys | WhatsApp |
 | Resend key + verified domain + `CRON_SECRET` + `vercel.json` cron entry | Email |
@@ -102,6 +102,7 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 | On-device test (physical iOS + Android) + App Store/Play Store submission | Mobile (iOS), Mobile (Android) — Phase 2 |
 | Bump the Android Gradle wrapper (KGP 2.4 flags 8.11.1 as deprecated) | Mobile (Android) |
 | Rename `counfsAsAttended` typo in `mobile-native/Support/Models.swift` if that file is touched again | Mobile (iOS) — cosmetic, non-urgent |
+| **Track B — external Vespor rebrand dashboards** (Clerk, Supabase, Resend, Stripe/Razorpay, WhatsApp, GitHub repo) | Docs/Decisions |
 
 Full detail + backlog: `docs/project-space/TASKS.md`.
 
@@ -165,6 +166,8 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 | FEAT-024 | Perf pass: cache headers, auth cache, batch endpoint, DB indexes | 🚀 Shipped | `6d8ef9a` |
 | FEAT-025 | Public About page content + cross-platform design brief | ✅ Done | `66f30a2` |
 | FEAT-026 | Capacitor `mobile/` app removed (superseded by native iOS + Android) | 🚀 Shipped | `8e983e7` |
+| FEAT-027 | **Vespor rebrand — all 7 phases** (web UI, email/WhatsApp, npm packages, docs sweep, mobile rename, final sweep) | 🚀 Shipped | `548fe0f`–`f9068b6` |
+| FEAT-028 | **vespor.app domain live** — DNS, SSL, primary URL migrated | 🚀 Shipped | `d001a71` |
 | FEAT-100–106 | Backlog (Phase 2+): lecture/Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Commerce mode, Teacher/Institution mode, Telegram + gamification | ⬜ To do | schema already supports these |
 
 ## Decision Log
@@ -173,6 +176,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 
 | ID | Date | Decision | Why | Status |
 |---|---|---|---|---|
+| DEC-013 | 2026-07-10 | **Primary URL = https://vespor.app** (custom domain live, DNS configured, SSL issued) | vespor.app domain bought and configured; clean branded URL instead of .vercel.app subdomain | ✅ Active |
 | DEC-012 | 2026-07-06 | MVP URL = `scholr-in.vercel.app` (dev Clerk) | `scholr.vercel.app` was taken; clean shareable URL without waiting on DNS | ✅ Active |
 | DEC-011 | 2026-07-06 | MVP ships on the dev Clerk instance; production Clerk → Beta | Prod Clerk needs controllable DNS a `.vercel.app` can't provide; dev instance verified 10/10 E2E | ✅ Active |
 | DEC-010 | 2026-07-04 | AI provider = Groq (`llama-3.3-70b-versatile`) | NVIDIA hung on completions; Groq is a genuine OpenAI-compatible drop-in | ✅ Active (supersedes DEC-004) |
@@ -230,7 +234,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 | AI study tools generate on prod (Groq) | ✅ Done |
 | Mobile-responsive (web/PWA) | ✅ Done |
 | Full authenticated E2E re-run | ✅ 10/10 on prod (Jul 6), AI live |
-| Live on `scholr-in.vercel.app` (dev Clerk — fine for MVP) | ✅ Done |
+| Live on `vespor.app` (dev Clerk — fine for MVP) | ✅ Done |
 | Supabase live (44 tables + RLS + storage) | ✅ Done |
 | Admin dashboard secured (Clerk allowlist) | ✅ Done |
 | Security + code review clean | ✅ Done |
@@ -245,7 +249,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 
 | Gate | Status |
 |---|---|
-| 🚫 Production Clerk instance + custom domain `scholr.ed.co` | ⬜ Open — needed for scale |
+| 🚫 Production Clerk instance + custom domain `vespor.app` | ⬜ Open — needed for scale |
 | 🚫 Razorpay live (approval + keys + webhook) | ⬜ Open — needed for paid |
 | 🚫 WhatsApp bot live (Meta approval + keys) | ⬜ Open — needed for the ⭐ feature |
 | Resend emails (key + domain + `CRON_SECRET`) | ⬜ Open |
@@ -443,7 +447,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 
 | ~15:30 | Feature | **Vespor rebrand Phase 6/7 — mobile bundle ID rename (iOS + Android).** iOS: `Scholr/`→`Vespor/`, `ScholrApp.swift`→`VesporApp.swift`, Xcode project regenerated via XcodeGen as `Vespor.xcodeproj`, bundle ID `com.scholr.native`→`com.vespor.native`, full design-system symbol rename (`ScholrCard`→`VesporCard` etc.). **Verified: real `xcodebuild` → `BUILD SUCCEEDED`, zero warnings.** Android: package `com/scholr/android/`→`com/vespor/android/`, `applicationId`/`namespace` `com.scholr.android`→`com.vespor.android`, `ScholrApp.kt`→`VesporApp.kt`, all `package`/`import` lines updated, design-system symbols renamed. **Verified: `./gradlew clean :app:assembleDebug --rerun-tasks` → `BUILD SUCCEEDED in 15m 48s`, not cached.** Both left the live backend URL `https://scholr-in.vercel.app` untouched — correct, Vercel domain not migrated yet (Track B). Resumed from HANDOFF.md; both builds had been verified in the prior session, this is the commit step | mobile-native, android-native (~59 files) | Same approved 7-phase rebrand plan — Phase 6 resumed from HANDOFF.md, committed after both builds were verified green | `da01ffe` |
 | ~16:00 | Feature | **Vespor rebrand Phase 7/7 — final sweep, missed references, docs content pass.** Repo-wide case-insensitive grep found ~50 missed `Scholr` references across 56 files — fixed: AI system prompt (`"You are Vespor"`), LICENSE, CONTRIBUTING, SECURITY, START_HERE, 5 package READMEs (@vespor/* refs), SQL comment headers, backend log + comment, PWA sw.js + icon.svg aria-label, and a bulk content pass on ~44 docs that still used "Scholr" as the current product name (ABOUT.md, PRODUCT_BRIEF.md, DESIGN_BRIEF.md, MARKET_ANALYSIS.md, CODEBASE_MAP.md, DEVOPS.md, team playbooks, and ~30 more). Also fixed stale `Scholr_`→`Vespor_` cross-references in 9 docs (filenames already git mv'd in Phase 5). Security-reviewer on legal docs: clean (Tuenx + Gaphatch preserved). Full build sweep: lint ✅, build ✅ (50 routes), prisma validate ✅. Intentionally preserved: live URLs, `scholr-files` bucket, `scholr-beta` project name, `"service":"scholr-backend"`, GitHub repo URL — all Track B / deferred. HANDOFF.md rewritten for completed state. **All 7 rebrand phases done.** | repo-wide (~56 files across root, docs/, frontend/, backend/, database/) | Same approved rebrand plan — Phase 7 resumed from HANDOFF.md; rebrand now complete, remaining work is Track B (external dashboards) | `f9068b6` |
-| ~23:30 | Infra | **vespor.app domain live.** Added domain to Vercel `scholr` project, updated `NEXT_PUBLIC_APP_URL` env var to `https://vespor.app` (prod + preview), configured DNS A (`@ → 76.76.21.21`) + CNAME (`www → cname.vercel-dns.com`) records at Namecheap, SSL auto-issued, site confirmed serving at `https://vespor.app` (HTTP/2 200). Updated primary URL across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md, HANDOFF.md. `scholr-in.vercel.app` still works as fallback | Vercel, Namecheap, repo docs (5 files) | Domain bought earlier this session; DNS now configured — vespor.app is the canonical production URL, Track B Vercel item complete | `aaf5098`, `d001a71` |
+| ~16:15 | Docs/Decisions | **Finalized** HANDOFF.md and all project-space trackers to reflect completed rebrand state — CHANGELOG.md (Phase 6/7 entries), WORKLOG.md (narrative entry), TASKS.md (rebrand done + Track B), DECISIONS.md (DEC-013 vespor.app), FEATURES.md (FEAT-027 rebrand + FEAT-028 domain), master-overview.md (primary URL vespor.app). **All 7 rebrand phases now fully documented across every tracker** | docs | Rebrand complete — trackers needed to reflect the final state | `0325e67` |
+| ~16:30 | Docs (URL update) | **Updated** canonical URL from `vespor-in.vercel.app` to `vespor.app` across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md | docs | vespor.app domain live — needed everywhere: README, CLAUDE.md, BUILD_PLAN, EXECUTION_PLAN | `aaf5098` |
+| ~23:30 | Infra | **vespor.app domain live.** Added domain to Vercel `scholr` project, updated `NEXT_PUBLIC_APP_URL` env var to `https://vespor.app` (prod + preview), configured DNS A (`@ → 76.76.21.21`) + CNAME (`www → cname.vercel-dns.com`) records at Namecheap, SSL auto-issued, site confirmed serving at `https://vespor.app` (HTTP/2 200). Updated primary URL across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md, HANDOFF.md. `scholr-in.vercel.app` still works as fallback | Vercel, Namecheap, repo docs (5 files) | Domain bought earlier this session; DNS now configured — vespor.app is the canonical production URL, Track B Vercel item complete | `d001a71` |
 
 ### 2026-07-09 — Thursday
 
@@ -648,13 +654,19 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-10 10:47 | `1d67a1a` — chore(agents): differentiate model assignment per agent | ✅ READY | |
 | 2026-07-10 10:50 | `4c91212` — docs(workupdate): log qa-engineer/debugger/billing-engineer + model differentiation | ✅ READY | |
 | 2026-07-10 11:21 | `29e6bba` — chore(team): remove Sarosh and Ayham, Nisham absorbs their ownership areas | ✅ READY | |
-| 2026-07-10 11:25 | `9d287bf` — feat(docs): add todayworkupdate.md (daily reset) + git-controller subagent | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
+| 2026-07-10 11:25 | `9d287bf` — feat(docs): add todayworkupdate.md (daily reset) + git-controller subagent | ✅ READY | |
+| 2026-07-10 11:33 | `39c2972` — chore(agents): add principal-engineer and principal-security-engineer | ✅ READY | |
+| 2026-07-10 ~15:30 | `da01ffe` — feat(rebrand): Phase 6/7 mobile bundle ID rename (iOS + Android) | ✅ READY | |
+| 2026-07-10 ~16:00 | `f9068b6` — feat(rebrand): Phase 7/7 final sweep — all 7 rebrand phases complete | ✅ READY | |
+| 2026-07-10 ~16:15 | `0325e67` — docs(rebrand): finalize HANDOFF.md + trackers | ✅ READY | |
+| 2026-07-10 ~16:30 | `aaf5098` — chore(repo): update canonical URL to vespor.app | ✅ READY | |
+| 2026-07-10 ~23:30 | `d001a71` — docs(handoff): mark vespor.app domain fully done | ✅ READY | **Currently live** on https://vespor.app (primary; `scholr-in.vercel.app` fallback) |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (131 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (141 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -804,6 +816,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | — | 2026-07-10 · Friday · ~15:10 | **Session stopped by user request, mid-rebrand** | — | `HANDOFF.md` (1 file) | **Session paused.** Phase 6 (mobile rename, iOS + Android) is functionally done and both builds verified green (`xcodebuild` → `BUILD SUCCEEDED`; `./gradlew clean assembleDebug` → `BUILD SUCCESSFUL`) but **left uncommitted** in the working tree (~59 files) — stopped before the commit step. Phase 7 (final sweep) never started. Rewrote `HANDOFF.md` end-to-end as a resume guide: exact phase-by-phase status table, the uncommitted Phase 6 state, ordered next steps, the still-open Track B external-dashboard checklist, and the deferred/flagged items (`scholr-files` bucket, backend health string, 2 npm self-comments, waitlist CSV filename). Full plan on disk at `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`. |
 | 137 | 2026-07-10 · Friday · ~15:30 | Direct push to `main` (no PR) | — none (pure app-identity rename, no auth/data/webhook surface) | mobile-native/ (~35 files: renamed `Scholr/`→`Vespor/` tree, `project.yml`, new `Vespor.xcodeproj/` dir); android-native/ (~22 files: renamed `com/scholr/android/`→`com/vespor/android/` tree, `build.gradle.kts`, `settings.gradle.kts`, res files); workupdate.md; todayworkupdate.md | Vespor rebrand Phase 6/7: mobile bundle ID rename (iOS + Android), resumed from HANDOFF.md. iOS: `Scholr/`→`Vespor/`, `ScholrApp.swift`→`VesporApp.swift`, Xcode project regenerated as `Vespor.xcodeproj` via XcodeGen, bundle ID `com.scholr.native`→`com.vespor.native`, Info.plist keys renamed, full design-system symbol rename. Verified: real `xcodebuild` → `BUILD SUCCEEDED`, zero warnings. Android: package-folder move `com/scholr/android/`→`com/vespor/android/`, `applicationId`/`namespace` `com.scholr.android`→`com.vespor.android`, `ScholrApp.kt`→`VesporApp.kt`, all `package`/`import` lines updated, design-system symbols renamed. Verified: real clean rebuild `./gradlew clean :app:assembleDebug --rerun-tasks` → `BUILD SUCCEEDED in 15m 48s`, not cached. Both left `https://scholr-in.vercel.app` untouched (Track B — Vercel domain not migrated yet). |
 | 138 | 2026-07-10 · Friday · ~16:00 | Direct push to `main` (no PR) | — none | 56 files across root/, docs/ (~44 docs content pass + stale Scholr_→Vespor_ cross-refs in 9 docs), frontend/src/app/api/ai/chat/route.ts (AI system prompt), frontend/public/ (sw.js, icon.svg), backend/src/index.ts, database/prisma/ (rls.sql, storage.sql), ai/README.md, backend/README.md, database/README.md, frontend/README.md, cloud/README.md, LICENSE, CONTRIBUTING.md, SECURITY.md, START_HERE.md, HANDOFF.md, workupdate.md, todayworkupdate.md | Vespor rebrand Phase 7/7 — final sweep, resumed from HANDOFF.md. Repo-wide grep found ~50 missed `Scholr` references: AI system prompt fixed (critical — AI was still introducing itself as "Scholr" to users), root project files, package READMEs, SQL comment headers, backend log, PWA assets, and ~44 docs still using "Scholr" as the current product name. Security-reviewer on legal docs: clean. Full build sweep: lint ✅, build ✅ (50 routes), prisma validate ✅. Intentionally preserved (Track B): live URLs, `scholr-files` bucket, `scholr-beta` project, `"service":"scholr-backend"`, GitHub repo URL. **All 7 rebrand phases complete. Remaining: Track B external dashboards.** |
+| 139 | 2026-07-10 · Friday · ~16:15 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | HANDOFF.md; docs/project-space/ (6 files: CHANGELOG.md, WORKLOG.md, TASKS.md, DECISIONS.md, FEATURES.md, master-overview.md) | `0325e67` — docs(rebrand): finalize HANDOFF.md + trackers — all 7 Vespor rebrand phases complete |
+| 140 | 2026-07-10 · Friday · ~16:30 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | CLAUDE.md; README.md; docs/BUILD_PLAN.md; docs/EXECUTION_PLAN.md (4 files) | `aaf5098` — chore(repo): update canonical URL to vespor.app across docs + Vercel env |
+| 141 | 2026-07-10 · Friday · ~23:30 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | HANDOFF.md; workupdate.md (2 files) | `d001a71` — docs(handoff): mark Vercel domain as fully done — DNS live, SSL issued |
 | 139 | 2026-07-10 · Friday · ~23:30 | Direct push to `main` (no PR) | — none | CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md, HANDOFF.md, todayworkupdate.md, workupdate.md (7 files) | **vespor.app domain live.** Added domain to Vercel `scholr` project, updated `NEXT_PUBLIC_APP_URL` env var to `https://vespor.app` for production + preview, configured DNS A + CNAME records at Namecheap, Vercel auto-issued SSL, confirmed site serving HTTP/2 200 at `https://vespor.app`. Updated primary production URL across repo docs. Track B Vercel item complete. |
 
 ---

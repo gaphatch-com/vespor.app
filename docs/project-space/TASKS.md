@@ -37,6 +37,7 @@ _Last updated: 2026-07-10._
 - ✅ Fixed a lint/logic bug in `/api/attendance/summary` (dead parallel query, sequential real query) — reworked to fetch settings correctly in parallel
 - ✅ GitHub Actions dependency bumps merged: `actions/checkout` 4→7 (#4), `actions/setup-node` 4→6 (#1), `github/codeql-action` 3→4 (#2), `gitleaks/gitleaks-action` 2→3 (#3) — build/lint/gitleaks/audit all green; one real merge conflict in `ci.yml` resolved along the way
 - ✅ Added a standalone `/landing` route (`frontend/src/app/landing/page.tsx`, a copy of the homepage) at explicit request
+- ✅ **Vespor rebrand complete** — all 7 phases (web UI, email/WhatsApp, domain strings, npm packages, docs sweep, mobile rename iOS+Android, final sweep) committed and pushed. vespor.app domain live at https://vespor.app with DNS + SSL.
 
 ## 🔴 To do — before MVP (2026-07-06)
 
@@ -56,6 +57,16 @@ _Last updated: 2026-07-10._
 - ⬜ **Sentry + PostHog** — DSNs/keys
 - ⬜ Lighthouse ≥ 85 perf pass · cross-browser QA
 - ⬜ Medical-mode content polish · pick beachhead college/city (founder decision)
+
+## 🔵 Track B — Vespor rebrand external (needs dashboard access)
+
+- ⬜ **Clerk rename** — fold into the already-planned prod-Clerk + custom-domain migration, don't do it twice
+- ⬜ **Supabase display name** — rename `scholr-beta`→`vespor-beta` (cosmetic)
+- ⬜ **Resend** — set up `mail.vespor.app` fresh (**priority** — `EMAIL_FROM` already points at `hello@vespor.app`)
+- ⬜ **Stripe/Razorpay** — name the product "Vespor Student Pro" when connecting (not connected yet — zero migration cost)
+- ⬜ **WhatsApp Cloud API** — set Business profile display name to "Vespor" (not connected yet)
+- ⬜ **GitHub** — optionally `gh repo rename devcnisham/scholr vespor` (changes clone URL)
+- ⬜ **scholr-files Supabase storage bucket rename** — needs actual bucket migration, not a text edit. Deferred.
 
 ## 🟢 Backlog — post-Beta (Phase 2+)
 

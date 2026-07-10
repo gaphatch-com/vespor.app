@@ -7,6 +7,15 @@ _Last updated: 2026-07-10._
 
 ---
 
+## 2026-07-10 (cont'd, 6) — Vespor rebrand complete (all 7 phases) + vespor.app domain live
+
+- **Vespor rebrand Phase 6/7** — mobile bundle ID rename (iOS + Android). iOS: `Scholr/`→`Vespor/`, `ScholrApp.swift`→`VesporApp.swift`, Xcode project regenerated via XcodeGen, bundle `com.scholr.native`→`com.vespor.native`. Verified: `xcodebuild` → `BUILD SUCCEEDED`, zero warnings. Android: package `com/scholr/android/`→`com/vespor/android/`, `applicationId`/`namespace` renamed, design-system symbols renamed. Verified: `./gradlew clean :app:assembleDebug --rerun-tasks` → `BUILD SUCCESSFUL`. Commits: `da01ffe`.
+- **Vespor rebrand Phase 7/7 — final sweep.** Repo-wide case-insensitive grep found ~50 missed `Scholr` references across 56 files — fixed AI system prompt, LICENSE, CONTRIBUTING, SECURITY, START_HERE, 5 package READMEs, SQL comment headers, ~44 docs content pass, stale `Scholr_`→`Vespor_` cross-references. Security-reviewer on legal docs: clean (Tuenx + Gaphatch preserved). Lint, build (50 routes), prisma validate all green. **All 7 rebrand phases complete.** Commit: `f9068b6`.
+- **Trackers finalized** and HANDOFF.md rewritten for the completed state (0325e67).
+- **vespor.app domain live.** Added to Vercel project, DNS A/CNAME records configured at Namecheap, SSL issued, site serving at https://vespor.app. `NEXT_PUBLIC_APP_URL` updated in Vercel env vars to https://vespor.app. Primary URL updated across CLAUDE.md, README.md, docs/BUILD_PLAN.md, docs/EXECUTION_PLAN.md. Commit `aaf5098` (URL update across docs) + `d001a71` (domain verified as fully done).
+- **Track B remaining** (external dashboards, manual — user-driven): Clerk rename (fold into prod-Clerk migration), Supabase display name change, Resend `mail.vespor.app` setup (priority — `EMAIL_FROM` already points at `hello@vespor.app`), Stripe/Razorpay product naming when connected, WhatsApp Business profile naming, optional GitHub repo rename.
+- **Deferred in-repo items** (decided: leave for later): `scholr-files` storage bucket (needs actual migration), `"service":"scholr-backend"` health-check, npm self-comments, waitlist CSV export filename.
+
 ## 2026-07-10 (cont'd, 5) — BUG-018 replay guard fixed for real (fail-closed event-id dedup), and the earlier "Fixed" docs corrected
 
 - **BUG-018 (Razorpay replay protection) is now actually fixed — it took three attempts, logged here honestly rather than sanitized.** The history:
