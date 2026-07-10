@@ -1,4 +1,4 @@
-// Scholr — Prisma schema (Beta V1)
+// Vespor — Prisma schema (Beta V1)
 // 45 models across Core (5) + Student (27) + Teacher/Phase 2 (8) + Institution/Phase 3 (4) + Waitlist (1).
 // Postgres on Supabase with pgvector. RLS is enabled separately via prisma/rls.sql.
 // Conventions: PascalCase models -> snake_case tables (@@map); camelCase fields -> snake_case columns (@map).

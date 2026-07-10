@@ -3,7 +3,7 @@
 // For now the Next.js frontend keeps its API routes, so the app still works during the move.
 
 import express from "express"
-// import { prisma } from "@scholr/database"   // ← shared DB client, ready when you need it
+// import { prisma } from "@vespor/database"   // ← shared DB client, ready when you need it
 
 const app = express()
 app.use(express.json())

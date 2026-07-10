@@ -1,5 +1,5 @@
 {
-  "name": "@scholr/ai",
+  "name": "@vespor/ai",
   "version": "0.1.0",
   "private": true,
   "main": "src/index.ts",
