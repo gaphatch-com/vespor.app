@@ -31,8 +31,7 @@ rate limiting + Zod validation.
 - **Clean.** `git status` is empty. Everything is committed and pushed to
   `main`. The latest prod deploy is `READY` with zero build or runtime errors.
 - **Latest commits:** `a9b9593` — BUG-018 fixed (final, 3rd attempt) with
-  fail-closed event-id idempotency; `2cf8fca` — tracker corrections reflecting
-  the 3-attempt history honestly.
+  fail-closed event-id idempotency; `611b9e3` — latest tracker commit (127 entries).
 - **Live:** https://scholr-in.vercel.app (`scholr.ed.co` + `scholr-phi-opal.vercel.app`
   serve the same build). Auth is the dev Clerk instance; AI runs on Groq.
 - **CI:** all 4 `github_actions` Dependabot PRs merged — `main`'s workflows are
@@ -78,7 +77,7 @@ rate limiting + Zod validation.
 ## CHANGED
 
 ### Docs & ops infrastructure
-- Built `workupdate.md` into a complete, date-ordered work ledger (125 entries, commit-by-commit
+- Built `workupdate.md` into a complete, date-ordered work ledger (127 entries, commit-by-commit
   appendix) — the single source for Sumayya's Google Sheet data entry.
 - Added `todayworkupdate.md` — daily-scoped work log, auto-reset at 00:00 IST via a new
   `.github/workflows/reset-today-workupdate.yml` cron workflow. Updated independently from
@@ -139,7 +138,7 @@ rate limiting + Zod validation.
 - Android native app: fixed a Kotlin compiler warning at `core/ApiClient.kt:86`.
 
 ### Full history
-`workupdate.md` (125 entries), `todayworkupdate.md`, `docs/project-space/CHANGELOG.md`,
+`workupdate.md` (127 entries), `todayworkupdate.md`, `docs/project-space/CHANGELOG.md`,
 `docs/project-space/WORKLOG.md` — not repeated here since it would drift out of sync.
 
 ---
