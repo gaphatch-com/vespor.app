@@ -1,4 +1,4 @@
-# Scholr — Project Space
+# Vespor — Project Space
 
 **The founder's operational cockpit.** One folder that tracks everything about the work: features, tasks, bugs, changes, per-area status, feedback, and a running work log. Open this folder and you know instantly what's done, what's broken, what's next.
 
@@ -6,7 +6,7 @@ _Started: 2026-07-04 · Keep this updated as work happens._
 
 > This is the **living tracking layer**. It complements — doesn't replace:
 >
-> - **Scope authority** → `../Scholr_PRD_BetaV1.md` + the Sprint PRDs (what we're allowed to build)
+> - **Scope authority** → `../Vespor_PRD_BetaV1.md` + the Sprint PRDs (what we're allowed to build)
 > - **Big-picture map** → [`master-overview.md`](./master-overview.md) (status, stack, services, roadmap in one snapshot)
 > - **Milestone tracker** → `../EXECUTION_PLAN.md`
 > - **Sumayya's ops templates** → `../team/sumayya/` (her Google-Sheet guides; this hub is the in-repo record)
@@ -60,4 +60,4 @@ _Started: 2026-07-04 · Keep this updated as work happens._
 ---
 
 **Milestones:** MVP → **2026-07-06** · Beta V1 → **2026-08-01**.
-**Live:** https://scholr-in.vercel.app (primary; `scholr-phi-opal.vercel.app` also serves)
+**Live:** https://vespor-in.vercel.app (primary; `vespor-phi-opal.vercel.app` also serves)

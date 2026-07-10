@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📚 Scholr
+# 📚 Vespor
 
 ### Your academic second brain.
 
@@ -20,7 +20,7 @@ a community library, and a WhatsApp bot — built for college students, India-fi
 
 ## Overview
 
-**Scholr** is an academic second brain for college students. It brings everything a
+**Vespor** is an academic second brain for college students. It brings everything a
 student juggles — subjects, notes, files, deadlines, attendance — into one place, then
 layers AI study tools and a community library on top. A WhatsApp bot meets students
 where they already are.
@@ -41,7 +41,7 @@ sprints, targeting an **August 1, 2026** launch.
 | 📊 **Attendance** | Tracking + a **bunk calculator** ("how many classes can I skip?") |
 | 🤖 **AI study tools** | Flashcards, quizzes, and an explainer powered by Claude |
 | 🌐 **Community** | A shared library of student-contributed material |
-| 💬 **WhatsApp bot** | Interact with Scholr from chat |
+| 💬 **WhatsApp bot** | Interact with Vespor from chat |
 
 **Tiers:** Free · **Student Pro** (₹99/mo).
 
@@ -105,7 +105,7 @@ Open [http://localhost:3000](http://localhost:3000).
 frontend/       Next.js app — src/app (routes + api), src/components, hooks, lib, store, types
 backend/        Express API server (scaffold; routes migrate here over time)
 database/       Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql
-ai/             Shared AI logic (@scholr/ai)
+ai/             Shared AI logic (@vespor/ai)
 mobile-native/  Native SwiftUI iOS app
 android-native/ Native Kotlin/Compose Android app
 cloud/          Infra notes (Supabase/Vercel)
@@ -131,4 +131,4 @@ Found a vulnerability? Please follow the disclosure process in [`SECURITY.md`](.
 
 ## License
 
-© 2026 Scholr. All rights reserved. This is proprietary software — see [`LICENSE`](./LICENSE).
+© 2026 Vespor. All rights reserved. This is proprietary software — see [`LICENSE`](./LICENSE).

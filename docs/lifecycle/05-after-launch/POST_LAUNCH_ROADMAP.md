@@ -1,4 +1,4 @@
-# Post-Launch Roadmap — Scholr
+# Post-Launch Roadmap — Vespor
 
 _Phase 5 · After launching · Owner: Founder/Product · Status: living_
 
@@ -52,4 +52,4 @@ New ideas → tagged (bug / activation / retention / monetization / moat / expan
 
 ---
 
-Related: [POST_LAUNCH_RETRO.md](POST_LAUNCH_RETRO.md) · [METRICS_AND_KPIS.md](METRICS_AND_KPIS.md) · `docs/BUILD_PLAN.md` · `docs/scholr_roadmaps.md`.
+Related: [POST_LAUNCH_RETRO.md](POST_LAUNCH_RETRO.md) · [METRICS_AND_KPIS.md](METRICS_AND_KPIS.md) · `docs/BUILD_PLAN.md` · `docs/vespor_roadmaps.md`.

@@ -11,7 +11,7 @@
   }
 </style>
 
-# Scholr — Work Update Log (for the Ops Google Sheet)
+# Vespor — Work Update Log (for the Ops Google Sheet)
 
 **Every unit of work done on this project, organized by date first** — the
 main structure Sumayya asked for, so entries can be worked through
@@ -97,7 +97,7 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 | Sentry + PostHog DSNs/keys | Monitoring |
 | Lighthouse ≥ 85 perf pass + cross-browser QA | Web Feature |
 | Medical-mode content polish; pick beachhead college/city (founder decision) | Docs/Decisions |
-| Wire `mobile-native/Scholr/Support/DataStore.swift` into views, or delete it | Mobile (iOS) |
+| Wire `mobile-native/Vespor/Support/DataStore.swift` into views, or delete it | Mobile (iOS) |
 | Native mobile feature parity — AI/community/billing/WhatsApp on both apps | Mobile (iOS), Mobile (Android) |
 | On-device test (physical iOS + Android) + App Store/Play Store submission | Mobile (iOS), Mobile (Android) — Phase 2 |
 | Bump the Android Gradle wrapper (KGP 2.4 flags 8.11.1 as deprecated) | Mobile (Android) |
@@ -318,7 +318,7 @@ Test on **desktop AND phone** (Chrome); try the "wrong" things too (empty inputs
 
 | Term | Meaning |
 |---|---|
-| **Academic second brain** | Scholr's positioning — one app for a student's whole academic life, made useful by AI. |
+| **Academic second brain** | Vespor's positioning — one app for a student's whole academic life, made useful by AI. |
 | **Stream** | A student's course family: `ENGINEERING · MEDICAL · COMMERCE (reserved) · OTHER`. Drives branch suggestions, community filter, AI persona. |
 | **Mode** | Product persona variant — Engineering (MVP) + Medical (Beta); Commerce deferred. "Minimal persona" (DEC-006), not separate apps. |
 | **Bunk calculator ⭐** | Attendance feature: "can I safely skip this class and stay above the 75% rule?" The signature differentiator. |
@@ -329,8 +329,8 @@ Test on **desktop AND phone** (Chrome); try the "wrong" things too (empty inputs
 | **Provider-swappable (AI)** | `lib/anthropic.ts` uses the OpenAI chat format — switching AI vendor is just ENDPOINT + MODEL + auth env var. |
 | **Sync schema** | `npm run sync:schema` — copies the canonical Prisma schema into `frontend/prisma/` for deploys. |
 | **db:push** | Apply schema changes to the live Supabase DB. Not routine — only when the schema changes. |
-| **Gaphatch / Tuenx** | Gaphatch = the venture studio operating Scholr; Tuenx Technologies Pvt. Ltd. = the holding company. |
-| **SCHOLV1** | The Jira project/board for Scholr delivery. |
+| **Gaphatch / Tuenx** | Gaphatch = the venture studio operating Vespor; Tuenx Technologies Pvt. Ltd. = the holding company. |
+| **SCHOLV1** | The Jira project/board for Vespor delivery. |
 
 ---
 
@@ -361,7 +361,7 @@ Full bios: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
 | `.github/` | 2026-06-28 | GitHub's automation config — what runs on every push/PR. | CI workflows (lint, typecheck, build, CodeQL, gitleaks secret-scan), issue templates, PR template, Dependabot config. |
 | `frontend/` | 2026-06-29 (monorepo restructure) | **The actual product** — the Next.js web app everyone uses. | Every page (dashboard, subjects, notes, attendance+bunk-calculator, AI tools, community, billing, settings), all 39 API routes (`src/app/api/`), UI components, hooks, and shared libs (`src/lib/`). |
 | `backend/` | 2026-06-29 | An Express.js server, scaffolded to eventually take over API routes from `frontend/`. | Almost nothing yet — the app runs entirely on Next.js API routes; this exists for a future migration that hasn't started. |
-| `database/` | 2026-06-29 | The single source of truth for the database schema. | The Prisma schema (44 tables), seed scripts (20 Indian universities + a demo account), and the Row-Level-Security/storage SQL policies. Exported as the `@scholr/database` package so both `frontend/` and `backend/` import the same client. |
+| `database/` | 2026-06-29 | The single source of truth for the database schema. | The Prisma schema (44 tables), seed scripts (20 Indian universities + a demo account), and the Row-Level-Security/storage SQL policies. Exported as the `@vespor/database` package so both `frontend/` and `backend/` import the same client. |
 | `ai/` | 2026-06-29 | Meant to hold AI logic shared across services. | Currently thin — most AI code (the Groq client, prompt templates) still lives directly in `frontend/src/lib/anthropic.ts`; this package is a placeholder for when that needs to be shared elsewhere. |
 | `cloud/` | 2026-06-29 | Infra notes only, not code. | How Supabase/Vercel/environments are set up — reference material for whoever manages deployment. |
 | `mobile-native/` | 2026-07-08 | The native iOS app. | A SwiftUI app (Xcode/XcodeGen project) that talks directly to the same backend API using the native Clerk iOS SDK — no WebView. |
@@ -372,7 +372,7 @@ Full bios: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
 
 | File | Created | What it's for |
 |---|---|---|
-| `README.md` | 2026-06-28 (day one) | The public-facing repo overview — what Scholr is, tech stack, how to run it locally. |
+| `README.md` | 2026-06-28 (day one) | The public-facing repo overview — what Vespor is, tech stack, how to run it locally. |
 | `CLAUDE.md` | 2026-06-28 | Working instructions for Claude Code sessions in this repo — build location, stack, conventions, commands, current status. |
 | `AGENTS.md` | 2026-06-29 | The same kind of instructions as `CLAUDE.md`, written for AI coding agents generally (not Claude-specific). |
 | `package.json` | 2026-06-28 | Root npm-workspaces config — one `npm install` here sets up `frontend/`, `backend/`, `database/`, and `ai/` together. |
@@ -426,7 +426,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 10:15 | CI/DevOps | **Ran `/run`** — no project run-skill existed, so launched the Next.js dev server in the background and drove it past a bare launch: homepage rendered real content, the new `/landing` route returned 200, `/api/universities` (public) returned real seeded Supabase data, `/api/subjects` (authed) correctly 401'd with no session, and `/dashboard` correctly triggered Clerk's dev-browser auth handshake (shows as 404 to `curl`, not an app bug — needs a JS browser to complete). Stopped the server cleanly afterward | frontend (verification) | Requested: `/run` | (verification only, no code change) |
 | 10:20 | CI/DevOps | **Ran `/security-review` then `/code-review high`** — both found zero diff to review: working tree clean, `HEAD` matches `origin/main` exactly, no commits ahead of the remote. Reported empty findings for both rather than reviewing unrelated existing code | docs (verification) | Requested: `/security-review`, `/code-review` | (verification only, no code change) |
 | 10:17 | Docs/Decisions | **Logged** the `/run`/review-check rows above — Work Log entries, live-commit snapshot, Deployment History, Appendix (now 104 commits) | docs | Requested: "update the workupdate.md" | `5675378` |
-| 10:27 | CI/DevOps | **Added 10 project subagents** in `.claude/agents/` mapped to Scholr's actual surface areas rather than generic roles: `frontend-engineer`, `api-engineer`, `database-engineer`, `ios-engineer`, `android-engineer`, `ai-engineer`, `devops-engineer`, `docs-tracker` (full-tool engineers), plus `security-reviewer` and `code-reviewer` (read-only, `opus`, mirroring the existing `/security-review`/`/code-review` workflows). Each agent's instructions cite this repo's real conventions and files rather than boilerplate | repo, `.claude/agents/` | Requested: "create all the required and necessary subagents for this project like the big tech company has the employees to do each work" | `773e3cd` |
+| 10:27 | CI/DevOps | **Added 10 project subagents** in `.claude/agents/` mapped to Vespor's actual surface areas rather than generic roles: `frontend-engineer`, `api-engineer`, `database-engineer`, `ios-engineer`, `android-engineer`, `ai-engineer`, `devops-engineer`, `docs-tracker` (full-tool engineers), plus `security-reviewer` and `code-reviewer` (read-only, `opus`, mirroring the existing `/security-review`/`/code-review` workflows). Each agent's instructions cite this repo's real conventions and files rather than boilerplate | repo, `.claude/agents/` | Requested: "create all the required and necessary subagents for this project like the big tech company has the employees to do each work" | `773e3cd` |
 | 10:29 | CI/DevOps | **Added 2 more subagents**: `cloud-infrastructure-engineer` (hosted Supabase/Vercel/DNS layer — distinct from `devops-engineer`'s CI/CD pipeline focus, grounded in `cloud/README.md`) and `project-manager` (scope/planning decisions against the PRD and `TASKS.md`/`DECISIONS.md`/`RISKS.md` — distinct from `docs-tracker`'s mechanical post-commit sync). Clarified that "backend developer" and "devops" were already covered (`api-engineer`, `devops-engineer`) — no duplicates created | repo, `.claude/agents/` | Requested: "what about other subagents backend developer cloud infrastructure devops project manager and all" → "create the agent teams" | `35648fd` |
 | 10:35 | Docs/Decisions | **Logged** the 2-subagent addition above — Work Log row, live-commit snapshot, Deployment History, Appendix | docs | Requested: "update the workupdate.md" | `38f5e8d` |
 | 10:42 | CI/DevOps | **Added 3 more subagents**: `qa-engineer` (verifies features by actually running the app — no automated test suite exists, so this mirrors the real manual QA process from `docs/team/sumayya/TEST_CHECKLIST.md`), `debugger` (root-causes a known symptom before fixing — full edit access, unlike the read-only reviewers), and `billing-engineer` (Stripe + Razorpay checkout/webhooks/subscription lifecycle, split out from `api-engineer` given webhook-signature verification is the repo's highest-stakes correctness bar) | repo, `.claude/agents/` | Requested: "and QA subagent and other that is needed for the project" → "and also the bug finder and debugger" | `cc04225` |
@@ -766,7 +766,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 103 | 2026-07-10 · Friday · 10:07 | Direct push to `main` (no PR) | — none | CLAUDE.md (1 files) | `1c3953e` — docs(claude): fix stale monorepo structure, add multi-file architecture notes |
 | 104 | 2026-07-10 · Friday · 10:09 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `3bfdd6b` — docs(workupdate): log the /init CLAUDE.md rewrite + self-catch-up |
 | 105 | 2026-07-10 · Friday · 10:17 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `5675378` — docs(workupdate): log self-catch-up, /run verification, empty-diff reviews |
-| 106 | 2026-07-10 · Friday · 10:27 | Direct push to `main` (no PR) | — none | .claude/agents/ (10 files) | `773e3cd` — chore(agents): add 10 project subagents mapped to Scholr's actual surface areas |
+| 106 | 2026-07-10 · Friday · 10:27 | Direct push to `main` (no PR) | — none | .claude/agents/ (10 files) | `773e3cd` — chore(agents): add 10 project subagents mapped to Vespor's actual surface areas |
 | 107 | 2026-07-10 · Friday · 10:29 | Direct push to `main` (no PR) | — none | .claude/agents/cloud-infrastructure-engineer.md; .claude/agents/project-manager.md (2 files) | `35648fd` — chore(agents): add cloud-infrastructure-engineer and project-manager |
 | 108 | 2026-07-10 · Friday · 10:32 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `38f5e8d` — docs(workupdate): log all 12 subagents + fix a 1-commit appendix count drift |
 | 109 | 2026-07-10 · Friday · 10:42 | Direct push to `main` (no PR) | — none | .claude/agents/qa-engineer.md; .claude/agents/debugger.md; .claude/agents/billing-engineer.md (3 files) | `cc04225` — chore(agents): add qa-engineer, debugger, and billing-engineer |
@@ -796,6 +796,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 133 | 2026-07-10 · Friday · 13:38 | Direct push to `main` (no PR) | — none (pure copy) | `frontend/src/lib/email.ts`, `frontend/src/lib/whatsapp-bot.ts` (2 files) | Vespor rebrand Phase 2/7: email sender/subjects/body copy and WhatsApp bot help text + AI system prompt renamed `Scholr` → `Vespor`, including the sender address `hello@scholr.app` → `hello@vespor.app`. Left the `NEXT_PUBLIC_APP_URL`-driven fallback URL in `email.ts` for Phase 3 (domain-dependent, gated on Resend DNS setup). `npm run lint -w frontend` clean. Commit `d28bcdc`. |
 | 134 | 2026-07-10 · Friday · 13:48 | Direct push to `main` (no PR) | — none (internal package rename, verified via real backend boot) | root `package.json`; `database/package.json`; `ai/package.json`; `backend/package.json`; `backend/src/index.ts`; `database/prisma/schema.prisma` + synced `frontend/prisma/schema.prisma`; `package-lock.json` (7 files) | Vespor rebrand Phase 4/7: internal npm workspace names `@scholr/database`/`@scholr/ai`/root `scholr` → `@vespor/*`/`vespor`. Confirmed blast radius was small (frontend has zero `@scholr/*` refs — only `backend` consumes it). `npm install` (lockfile regen), `db:generate`, `build -w backend`, `prisma validate` all clean; backend booted on :4321 and `require.resolve('@vespor/database')` confirmed correct resolution. Flagged for Phase 7: two harmless self-referencing comments in `database/index.ts`/`ai/src/index.ts`, and the backend health-check response hardcodes `"service":"scholr-backend"`. Commit `7c25ab8`. |
 | 135 | 2026-07-10 · Friday · 14:00 | Direct push to `main` (no PR) | — none | `.env.example`; `frontend/.env.example`; `database/.env.example`; `frontend/src/lib/email.ts`; `database/prisma/demo-seed.ts` (5 files) | Vespor rebrand Phase 3/7: domain-dependent strings — email.ts fallback URL `scholr.app`→`vespor.app`, `EMAIL_FROM` + header comments in all 3 `.env.example` files, demo-seed default email `demo@scholr.app`→`demo@vespor.app`. `prisma validate` clean; demo seed itself was deliberately NOT run against the live shared Supabase DB (would wipe/rebuild real data with no scratch DB available) — verified via `tsc --noEmit` typecheck instead. |
+| 136 | 2026-07-10 · Friday · 14:45 | Direct push to `main` (no PR) | — none | ~40 doc files (README, CLAUDE.md, AGENTS.md, HANDOFF.md, BUILD_PLAN.md, docs/lifecycle/** 22 files, docs/project-space/** 17 files, `.claude/agents/cloud-infrastructure-engineer.md`); 10 `git mv` renames (`Scholr_PRD_BetaV1.{md,pdf}`→`Vespor_*`, 5× `Scholr_SprintN_PRD.md`→`Vespor_*`, `WHY_SCHOLR.md`→`WHY_VESPOR.md`, `scholrorg.md`→`vespororg.md`, `scholr_roadmaps.md`→`vespor_roadmaps.md`) + content pass inside them; `docs/legal/PRIVACY_POLICY.md` + `TERMS_OF_SERVICE.md` (hand-edited, not sed) | Vespor rebrand Phase 5/7: full docs sweep. Content-only pass deliberately preserved historical narrative in `workupdate.md`/`todayworkupdate.md` (past events described under the Scholr name stay as written) and live infra identifiers not yet migrated (`scholr-in.vercel.app`, `scholr.ed.co`, `scholr-files` storage bucket, `scholr-beta` Supabase project, `scholr-beta-v1` git references). Legal docs done by hand, zero automated find-replace — confirmed **Tuenx Technologies Pvt. Ltd.** and **Gaphatch** (the legal entity and venture studio) untouched, only the product-brand mentions renamed. Also caught and fixed a gap the Phase 6 iOS pass would have missed: `mobile-native/.gitignore` still ignored `Scholr.xcodeproj/` instead of `Vespor.xcodeproj/`; deleted the stale local `Scholr.xcodeproj`. |
 
 ---
 

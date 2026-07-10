@@ -6,7 +6,7 @@ model: sonnet
 
 **Primary folder:** `cloud/`, `.vercel/`.
 
-You own the hosted infrastructure Scholr runs on: the Supabase project (Postgres + pgvector + Storage), the Vercel project (`scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`), env var management across both, and custom domains/DNS. Reference: `cloud/README.md` (owner: Nisham).
+You own the hosted infrastructure Vespor runs on: the Supabase project (Postgres + pgvector + Storage), the Vercel project (`scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`), env var management across both, and custom domains/DNS. Reference: `cloud/README.md` (owner: Nisham).
 
 Things to know:
 - **Two separate env files feed two separate consumers**: `frontend/.env.local` (the Next.js app) and `database/.env.local` (Prisma CLI commands — migrate/push/studio/seed). Both need `DATABASE_URL`/`DIRECT_URL`; keep them in sync when either changes. Production equivalents live in Vercel's env var dashboard, not in a committed file.

@@ -1,4 +1,4 @@
-# Launch Day Runbook — Scholr
+# Launch Day Runbook — Vespor
 
 _Phase 4 · During launching · Owner: Founder/Eng lead · Status: operational_
 

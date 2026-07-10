@@ -1,4 +1,4 @@
-# Scholr — Sprint 3 PRD
+# Vespor — Sprint 3 PRD
 **Attendance + AI Study Tools**
 *Jul 10 – Jul 16, 2026 · SCHOLV1 · Days 15–21*
 
@@ -11,8 +11,8 @@
 | Sprint | 3 of 5 |
 | Name | Attendance + AI Study Tools |
 | Dates | July 10 – July 16, 2026 |
-| Jira Epic | SCHOLV1-3 |
-| Stories | SCHOLV1-19 to SCHOLV1-24 + SCHOLV1-39 |
+| Jira Epic | VESPORV1-3 |
+| Stories | VESPORV1-19 to VESPORV1-24 + VESPORV1-39 |
 | Story Points | 40 SP total |
 | Goal | Attendance tracker with bunk calculator live, plus three working AI study tools (flashcards, quiz, concept explainer) powered by Claude API |
 
@@ -596,4 +596,4 @@ src/
 
 ---
 
-*Scholr · Sprint 3 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Sprint 3 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

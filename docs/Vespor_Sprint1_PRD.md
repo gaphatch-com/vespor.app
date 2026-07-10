@@ -1,4 +1,4 @@
-# Scholr — Sprint 1 PRD
+# Vespor — Sprint 1 PRD
 **Foundation + Auth + Onboarding**
 *Jun 26 – Jul 2, 2026 · SCHOLV1 · Days 1–7*
 
@@ -11,8 +11,8 @@
 | Sprint | 1 of 5 |
 | Name | Foundation + Auth + Onboarding |
 | Dates | June 26 – July 2, 2026 |
-| Jira Epic | SCHOLV1-1 |
-| Stories | SCHOLV1-6 to SCHOLV1-11 |
+| Jira Epic | VESPORV1-1 |
+| Stories | VESPORV1-6 to VESPORV1-11 |
 | Story Points | 34 SP total |
 | Goal | Fully working Next.js app deployed on Vercel with auth, DB, and onboarding complete |
 
@@ -96,7 +96,7 @@ src/
 ```
 
 #### 1.5 Tailwind Config — MD3 Color Tokens
-Replace `tailwind.config.ts` with Scholr design tokens:
+Replace `tailwind.config.ts` with Vespor design tokens:
 - Primary: `#3525cd`
 - Secondary: `#9d4300`
 - Tertiary: `#005338`
@@ -245,14 +245,14 @@ npm install svix
 `src/app/(auth)/sign-in/[[...sign-in]]/page.tsx`
 - Full-page centered layout
 - Gradient background using primary-50
-- Scholr logo mark (S in rounded square)
-- "Welcome back to Scholr" headline
+- Vespor logo mark (V in rounded square)
+- "Welcome back to Vespor" headline
 - Clerk `<SignIn>` component with custom appearance (primary color, rounded card)
 
 #### 3.4 Sign-up Page
 `src/app/(auth)/sign-up/[[...sign-up]]/page.tsx`
 - Same layout as sign-in
-- "Join Scholr" headline
+- "Join Vespor" headline
 - Clerk `<SignUp>` component
 
 #### 3.5 Auth Layout
@@ -386,7 +386,7 @@ Nav items:
 Features:
 - Active route highlighted with primary-50 background + primary text
 - Collapsible on mobile (hidden by default, toggled by hamburger)
-- Scholr logo at top
+- Vespor logo at top
 - User avatar + name at bottom with upgrade CTA if free plan
 
 #### 5.2 Topbar Component
@@ -427,7 +427,7 @@ interface AppState {
 `src/components/layout/providers.tsx` — QueryClientProvider with staleTime: 60s, refetchOnWindowFocus: false.
 
 #### 5.6 shadcn/ui Theme
-Update `src/app/globals.css` CSS variables to match Scholr tokens:
+Update `src/app/globals.css` CSS variables to match Vespor tokens:
 - `--primary: 247 72% 47%` (HSL for #3525cd)
 - `--secondary: 26 100% 31%` (HSL for #9d4300)
 - `--radius: 0.75rem`
@@ -578,4 +578,4 @@ tailwind.config.ts
 
 ---
 
-*Scholr · Sprint 1 PRD · Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Sprint 1 PRD · Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -1,7 +1,7 @@
-# Scholr — Build Plan & Execution Roadmap
+# Vespor — Build Plan & Execution Roadmap
 **Companion to the PRDs · How we actually ship: MVP by July 6, 2026 · Beta V1 by August 1, 2026**
 
-> The PRDs (`Scholr_PRD_BetaV1.md`, `Scholr_Sprint1-5_PRD.md`) define **what** to build.
+> The PRDs (`Vespor_PRD_BetaV1.md`, `Vespor_Sprint1-5_PRD.md`) define **what** to build.
 > This document defines **how** we build it — sequencing, who does what, service setup, risks, and the live task checklist.
 
 ---
@@ -59,7 +59,7 @@ Honest framing: this is a greenfield solo build that stacks sprint-on-sprint, so
 
 ### Agents worth using
 
-| Agent | Where it helps in Scholr | When |
+| Agent | Where it helps in Vespor | When |
 |-------|--------------------------|------|
 | **`Plan`** (architect) | Designs the hard pieces before coding: 39-table schema + RLS, AI route/streaming architecture, billing + webhook flow. Returns a step plan, not code. | S1 (schema), S3 (AI), S4 (billing/WhatsApp) |
 | **`general-purpose`** | Parallel *independent* build chunks — e.g. draft the full Prisma schema while the main thread writes design tokens + app shell. | S1 D2; occasionally later |
@@ -113,7 +113,7 @@ Skills are slash-commands invoked in the main thread (some pair with the Adversa
 
 ### Core build skills
 
-| Skill | Purpose in Scholr | When |
+| Skill | Purpose in Vespor | When |
 |-------|-------------------|------|
 | **`/init`** | Generate `CLAUDE.md` (codebase conventions, scripts, structure) right after scaffold so every later session has context. | S1 D1, refresh end of each sprint |
 | **`/claude-api`** | **Mandatory before writing any AI code** — current model ids, streaming, structured-JSON output, token/cost params for flashcards, quiz, explainer, and WhatsApp "ask AI". Prevents wrong model ids / bad streaming. | S3 D17/18/19, S4 D25 |
@@ -233,7 +233,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 
 ### 5.2 Clerk — *needed Sprint 1, Day 3*
 1. Go to **clerk.com** → sign in → **Create application**.
-2. Name `Scholr`, enable sign-in methods: **Email** + **Google**.
+2. Name `Vespor`, enable sign-in methods: **Email** + **Google**.
 3. From **API Keys**: copy **Publishable key** (`pk_test_…`) and **Secret key** (`sk_test_…`).
 4. Webhook is set later once we have a Vercel URL: **Webhooks → Add Endpoint** → URL `https://<vercel-url>/api/webhooks/clerk`, events `user.created`, `user.updated`, `user.deleted` → copy **Signing secret** (`whsec_…`) → that's `CLERK_WEBHOOK_SECRET`.
 5. Hand me: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` now; `CLERK_WEBHOOK_SECRET` after first deploy.
@@ -268,7 +268,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 
 ### 5.7 Stripe — *needed Sprint 4, Day 23*
 1. **stripe.com** → sign up → stay in **Test mode** for the build.
-2. **Products → Add product** "Scholr Student Pro" → add two recurring prices: ₹99/month, ₹799/year (currency INR) → note the two `price_…` IDs.
+2. **Products → Add product** "Vespor Student Pro" → add two recurring prices: ₹99/month, ₹799/year (currency INR) → note the two `price_…` IDs.
 3. **Developers → API keys**: `STRIPE_SECRET_KEY` (`sk_test_…`), `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`).
 4. **Developers → Webhooks** (after deploy): endpoint `https://<vercel-url>/api/webhooks/stripe`, events `checkout.session.completed`, `invoice.payment_succeeded`, `invoice.payment_failed`, `customer.subscription.deleted` → copy `STRIPE_WEBHOOK_SECRET`.
 5. Hand me: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `STRIPE_WEBHOOK_SECRET`.
@@ -314,4 +314,4 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 
 ---
 
-*Scholr · Build Plan · Companion to Beta V1 PRDs · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Build Plan · Companion to Beta V1 PRDs · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

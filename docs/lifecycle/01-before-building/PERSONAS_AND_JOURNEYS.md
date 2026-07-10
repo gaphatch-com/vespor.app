@@ -1,4 +1,4 @@
-# Personas & User Journeys — Scholr
+# Personas & User Journeys — Vespor
 
 _Phase 1 · Before building · Owner: Product/UX · Status: baseline_
 
@@ -29,7 +29,7 @@ _Phase 1 · Before building · Owner: Product/UX · Status: baseline_
 ## Primary journeys
 
 ### Journey A — First run (activation)
-1. Hears about Scholr (campus, referral, WhatsApp).
+1. Hears about Vespor (campus, referral, WhatsApp).
 2. Signs up (Clerk) → onboarding: picks university, adds subjects.
 3. Saves first material (upload / paste / photo).
 4. Marks first attendance → sees bunk counter.

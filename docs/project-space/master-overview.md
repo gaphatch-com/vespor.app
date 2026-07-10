@@ -1,16 +1,16 @@
-# Scholr — Master Overview
+# Vespor — Master Overview
 
-**One file that explains everything: what Scholr is, what's built, what's live, what's left, how it all fits together.**
+**One file that explains everything: what Vespor is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 9, 2026** — product status unchanged since MVP day (Jul 6: live on `scholr-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
+_Last updated: **July 9, 2026** — product status unchanged since MVP day (Jul 6: live on `vespor-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---
 
 ## 1. TL;DR — where the app is RIGHT NOW
 
-- **The app is live**: **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` still serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
-- **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`scholr.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
+- **The app is live**: **https://vespor-in.vercel.app** (primary; `vespor-phi-opal.vercel.app` still serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
+- **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`vespor.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
 - **Every MVP and Beta feature is built.** Auth (Clerk) and database (Supabase) are **connected and working**; AI runs on **Groq** (swapped from NVIDIA, whose free tier hung — needs `GROQ_API_KEY`). Sign-up is behind a **waitlist** on the landing page until launch.
 - **On Jul 3 the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
 - **What's actually left before Beta**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), production Clerk + custom domain, cross-browser/perf QA, record the demo video, flip off waitlist mode. MVP itself already shipped (Jul 6, 10/10 E2E).
@@ -18,7 +18,7 @@ _Deeper detail lives in `docs/` — this file is the map. The living trackers (f
 
 ---
 
-## 2. What Scholr is
+## 2. What Vespor is
 
 An **"academic second brain"** web app for college students, **India-first**:
 
@@ -39,12 +39,12 @@ An **"academic second brain"** web app for college students, **India-first**:
 
 | Thing              | URL / value                             | Notes                                                                                                         |
 | ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Production app** | **https://scholr-in.vercel.app**        | Primary MVP URL (`NEXT_PUBLIC_APP_URL`). Vercel project `scholr`, auto-deploys `main`                         |
-| ↳ auto alias       | https://scholr-phi-opal.vercel.app      | Vercel's auto-generated URL — same build, still serves                                                        |
-| Future prod domain | `scholr.ed.co`                          | Added to Vercel; needs DNS `A scholr → 76.76.21.21` + production Clerk. **Deferred to Beta.**                 |
-| ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `scholr` is the only project. |
-| GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks + `npm audit` on every push/PR. CodeQL is wired but can't run — private-repo plan has no GitHub Advanced Security (RISK-10); no branch protection on `main` either (same plan tier) |
-| Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/scholr` (local SSD — **never** the `/Volumes/...` SMB share)      |
+| **Production app** | **https://vespor-in.vercel.app**        | Primary MVP URL (`NEXT_PUBLIC_APP_URL`). Vercel project `vespor`, auto-deploys `main`                         |
+| ↳ auto alias       | https://vespor-phi-opal.vercel.app      | Vercel's auto-generated URL — same build, still serves                                                        |
+| Future prod domain | `vespor.ed.co`                          | Added to Vercel; needs DNS `A vespor → 76.76.21.21` + production Clerk. **Deferred to Beta.**                 |
+| ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `vespor` is the only project. |
+| GitHub repo        | `devcnisham/vespor` (private)           | CI runs lint + typecheck + build + gitleaks + `npm audit` on every push/PR. CodeQL is wired but can't run — private-repo plan has no GitHub Advanced Security (RISK-10); no branch protection on `main` either (same plan tier) |
+| Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/vespor` (local SSD — **never** the `/Volumes/...` SMB share)      |
 | Founder dashboard  | `/admin` on the prod URL                | Clerk email allowlist (`ADMIN_EMAILS`) — sign in with a listed account; shows waitlist, usage, sales pipeline |
 | Waitlist page      | `/waitlist`                             | Landing CTA while `NEXT_PUBLIC_WAITLIST_MODE=true`; set `false` to restore sign-up                            |
 
@@ -72,7 +72,7 @@ An **"academic second brain"** web app for college students, **India-first**:
 ## 5. Repo structure (npm workspaces monorepo)
 
 ```
-scholr/
+vespor/
 ├── frontend/          ★ the actual app (Next.js) — 95% of the work lives here
 │   ├── src/app/
 │   │   ├── (auth)/          sign-in, sign-up (Clerk)
@@ -127,7 +127,7 @@ npm run db:seed:demo # demo data
 ## 6. Database (Supabase)
 
 - **Project**: `jhzlyipurjooqclnlijk` (ap-northeast-1) — dashboard: https://supabase.com/dashboard/project/jhzlyipurjooqclnlijk
-- **44 tables** + pgvector + **RLS enabled on all** + Storage bucket `scholr-files` + 20 universities seeded
+- **44 tables** + pgvector + **RLS enabled on all** + Storage bucket `vespor-files` + 20 universities seeded
 - Core models: `User` (plan FREE/PRO) → `StudentProfile` (university, branch, year, **stream**) · `Subject` → `Note`/`File`/`Task`/`AttendanceRecord` · `CommunityFile` (stream-stamped) · `Subscription` · `WhatsappAccount` · `WaitlistEntry` · `AiUsage` · plus tables reserved for post-Beta features (lectures, PYQ, OCR, gamification, teacher/institution modes)
 - **`StudentStream` enum**: `ENGINEERING | MEDICAL | COMMERCE (reserved) | OTHER` — `null` profile stream = "never asked", treated as OTHER everywhere
 - Schema is fully pushed as of Jul 3 (streams columns + waitlist table live). **`db:push` is only needed again when the schema changes** — it is not a routine task.
@@ -137,13 +137,13 @@ npm run db:seed:demo # demo data
 
 ## 7. Services, accounts & keys
 
-**Secrets are never committed.** Local values live in `frontend/.env.local` (gitignored); production values live in Vercel → project `scholr` → Environment Variables. Template: `.env.example`. Checklist doc: `docs/KEYS_NEEDED.md`.
+**Secrets are never committed.** Local values live in `frontend/.env.local` (gitignored); production values live in Vercel → project `vespor` → Environment Variables. Template: `.env.example`. Checklist doc: `docs/KEYS_NEEDED.md`.
 
 | Service                | Purpose                             | Status                                                                                                                          | Env vars (names)                                                                                                                     |
 | ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Supabase**           | DB + storage                        | ✅ **connected** (local + Vercel)                                                                                               | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `DIRECT_URL`               |
-| **Clerk**              | Auth                                | ✅ **connected — dev instance** `sincere-lab-40` (pk_test/sk_test) for the MVP. ⬜ **Production instance deferred to Beta** (needs `scholr.ed.co` domain + DNS + `pk_live`/`sk_live` + `CLERK_WEBHOOK_SECRET`) | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, sign-in/up URL vars |
-| **Vercel**             | Hosting                             | ✅ project `scholr`, framework Next.js, root `frontend`, Git auto-deploy from `main`                                            | —                                                                                                                                    |
+| **Clerk**              | Auth                                | ✅ **connected — dev instance** `sincere-lab-40` (pk_test/sk_test) for the MVP. ⬜ **Production instance deferred to Beta** (needs `vespor.ed.co` domain + DNS + `pk_live`/`sk_live` + `CLERK_WEBHOOK_SECRET`) | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, sign-in/up URL vars |
+| **Vercel**             | Hosting                             | ✅ project `vespor`, framework Next.js, root `frontend`, Git auto-deploy from `main`                                            | —                                                                                                                                    |
 | **Groq**               | AI (Llama 3.3 70B `versatile`)      | ⬜ code swapped to Groq (NVIDIA free tier hung on completions) — needs a `GROQ_API_KEY` from console.groq.com set local + Vercel | `GROQ_API_KEY`                                                                                                                       |
 | **Admin dashboard**    | Founder-only `/admin`               | ✅ working — Clerk email allowlist: sign in with a Clerk account whose verified email is in `ADMIN_EMAILS`. No shared password. | `ADMIN_EMAILS` (comma-separated)                                                                                                     |
 | **Anthropic**          | (optional AI provider swap)         | key present locally, unused by code                                                                                             | `ANTHROPIC_API_KEY`                                                                                                                  |
@@ -183,7 +183,7 @@ npm run db:seed:demo # demo data
 
 - **Jul 3:** Waitlist page + landing CTA swap (#30) · **Founder/admin dashboard** (#32) · Vercel project fixed as canonical (#33) · **Student streams — the whole feature, merged & live** (#34 schema → #38 onboarding+settings → #36 community stamping/filter → #37 stream-aware AI personas), runtime-verified end-to-end · Clerk keys + DB connected (the long-standing "last blocker" is **gone**)
 - **Jul 4:** **Admin auth → Clerk email allowlist** (#39), dropping the shared password · security review (clean) + code review high (1 finding → fixed, #40) · **AI provider migration NVIDIA → Groq** (#41–#43) after NVIDIA's free tier returned 401s then hung · deprecated `frontend` Vercel project deleted · doc sweep (Beta date Aug 3→Aug 1, canonical URL, 32 files) · this `project-space/` tracking hub set up
-- **Jul 6 (MVP day):** primary URL moved to **scholr-in.vercel.app** · full E2E on prod — 10/10 · production Clerk scoped to Beta (decision) · iOS build re-verified in the Simulator
+- **Jul 6 (MVP day):** primary URL moved to **vespor-in.vercel.app** · full E2E on prod — 10/10 · production Clerk scoped to Beta (decision) · iOS build re-verified in the Simulator
 - **Jul 9:** Capacitor WebView `mobile/` removed — native SwiftUI iOS + Kotlin/Compose Android are the mobile path. Native iOS app performance-optimized (URLCache, memory cache, batch endpoints, DB composite indexes).
 
 ---
@@ -196,11 +196,11 @@ npm run db:seed:demo # demo data
 2. ~~Adversarial review~~ ✅ **done** — `/security-review` clean + `/code-review high` (1 finding fixed #40)
 3. ~~Admin auth hardening~~ ✅ **done** — Clerk email allowlist (`ADMIN_EMAILS`)
 4. ⬜ Demo video + one-pager · decide waitlist-vs-open sign-up (`NEXT_PUBLIC_WAITLIST_MODE`)
-   → MVP can **ship now** on the dev Clerk instance at `scholr-in.vercel.app`.
+   → MVP can **ship now** on the dev Clerk instance at `vespor-in.vercel.app`.
 
 ### Before Beta (August 1)
 
-5. **Production Clerk instance** + custom domain (`scholr.ed.co`) — moved here: `.vercel.app` can't hold prod-Clerk DNS. Needs DNS `A scholr → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
+5. **Production Clerk instance** + custom domain (`vespor.ed.co`) — moved here: `.vercel.app` can't hold prod-Clerk DNS. Needs DNS `A vespor → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
 6. **Stripe** keys + webhook → billing live · **Razorpay** approval + keys (start now — slow)
 7. **WhatsApp** Meta approval + keys (start now — slow) → bot live
 8. **Resend** key + domain → emails + `CRON_SECRET` cron
@@ -231,9 +231,9 @@ Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaph
 
 ## 11. Document catalog — every doc, by category
 
-All docs live in `docs/` unless noted (this file now lives in `docs/project-space/`). **Scope authority is always the PRD** (`Scholr_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
+All docs live in `docs/` unless noted (this file now lives in `docs/project-space/`). **Scope authority is always the PRD** (`Vespor_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
 
-> Note: on Jul 4 the docs were swept to the current truth — **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1) — and the deprecated `frontend` Vercel project was deleted (its `frontend-ashen-nu-40` URL now 404s). `scholr` is the sole deployment.
+> Note: on Jul 4 the docs were swept to the current truth — **Beta = Aug 1** and **vespor-phi-opal.vercel.app** (see §1) — and the deprecated `frontend` Vercel project was deleted (its `frontend-ashen-nu-40` URL now 404s). `vespor` is the sole deployment.
 
 ### A. Orientation & index
 
@@ -242,7 +242,7 @@ All docs live in `docs/` unless noted (this file now lives in `docs/project-spac
 | `README.md` | The docs index — a "read by role" table (investor / team / scope) linking every other doc. Start point for the folder. |
 | `project-space/` | **The living tracking hub** (founder cockpit) — this `master-overview.md` plus `ROADMAP.md`, `FEATURES.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `WORKLOG.md`, `DECISIONS.md`, `RISKS.md`, `LAUNCH_CHECKLIST.md`, `WIREFRAMES.md`, `FEEDBACK.md`, `GLOSSARY.md`, and `areas/{frontend,backend,database,ai,mobile}.md`. Index at `project-space/README.md`. |
 | `project-space/master-overview.md` | **This file** — single-source map of status, stack, services/keys, roadmap, team, and this catalog. |
-| `scholrorg.md` | Standalone project overview — what Scholr is, how it works, how it's built, in one self-contained reference (good for outsiders). |
+| `vespororg.md` | Standalone project overview — what Vespor is, how it works, how it's built, in one self-contained reference (good for outsiders). |
 | `TEAM_KICKOFF.md` | ~10-min orientation for a new teammate: the problem, the product, how we work, and your part. Read sections 1–4 + 6 if nothing else. |
 | `ONBOARDING.md` | Step-by-step new-teammate setup (~30–45 min): accept repo invite → install → run the project → find your folder → first PR. |
 
@@ -251,21 +251,21 @@ All docs live in `docs/` unless noted (this file now lives in `docs/project-spac
 | Doc | Summary |
 |---|---|
 | `WHY_SCHOLR.md` | The origin story / problem narrative — students have a "chaos problem," why nobody fixed it, and the founding insight. |
-| `PRODUCT_BRIEF.md` | Research-style product+market summary: what Scholr is, the gap it fills, and the three things it bundles that no competitor does. |
+| `PRODUCT_BRIEF.md` | Research-style product+market summary: what Vespor is, the gap it fills, and the three things it bundles that no competitor does. |
 | `ABOUT.md` | Source content for the public "About" page (website-facing) — vision, mission, problem, target users, feature breakdown, differentiators, pricing. Added 2026-07-09. |
 | `DESIGN_BRIEF.md` | Paste-into-Claude (or any AI design tool) design prompt — exact brand tokens (light/dark), typography, full page/screen checklist across marketing site, web app, iOS, Android. Added 2026-07-09. |
-| `scholr_roadmaps.md` | The two-tab roadmap: Tab 1 = 9-day MVP investor sprint (Jul 6), Tab 2 = Beta. The origin scope for `EXECUTION_PLAN.md`. |
+| `vespor_roadmaps.md` | The two-tab roadmap: Tab 1 = 9-day MVP investor sprint (Jul 6), Tab 2 = Beta. The origin scope for `EXECUTION_PLAN.md`. |
 
 ### C. Scope & specs — **source of truth**
 
 | Doc | Summary |
 |---|---|
-| `Scholr_PRD_BetaV1.md` | **The master PRD.** Full Beta V1 requirements — the single authority on scope. "If it's not in the PRD, it's not in Beta V1." |
-| `Scholr_Sprint1_PRD.md` | Sprint 1 spec — Foundation + Auth + Onboarding. |
-| `Scholr_Sprint2_PRD.md` | Sprint 2 spec — Dashboard + Subjects + Notes + Files. |
-| `Scholr_Sprint3_PRD.md` | Sprint 3 spec — Attendance + AI Study Tools. |
-| `Scholr_Sprint4_PRD.md` | Sprint 4 spec — Community + Billing + WhatsApp Bot. |
-| `Scholr_Sprint5_PRD.md` | Sprint 5 spec — Polish + Landing Page + Submit. |
+| `Vespor_PRD_BetaV1.md` | **The master PRD.** Full Beta V1 requirements — the single authority on scope. "If it's not in the PRD, it's not in Beta V1." |
+| `Vespor_Sprint1_PRD.md` | Sprint 1 spec — Foundation + Auth + Onboarding. |
+| `Vespor_Sprint2_PRD.md` | Sprint 2 spec — Dashboard + Subjects + Notes + Files. |
+| `Vespor_Sprint3_PRD.md` | Sprint 3 spec — Attendance + AI Study Tools. |
+| `Vespor_Sprint4_PRD.md` | Sprint 4 spec — Community + Billing + WhatsApp Bot. |
+| `Vespor_Sprint5_PRD.md` | Sprint 5 spec — Polish + Landing Page + Submit. |
 
 ### D. Build & execution
 
@@ -283,7 +283,7 @@ All docs live in `docs/` unless noted (this file now lives in `docs/project-spac
 | Doc | Summary |
 |---|---|
 | `KEYS_NEEDED.md` | The credential checklist — every service key, where to get it, tiered by when it's needed. |
-| `REMAINING_SETUP.md` | Outstanding CI/deploy/Vercel follow-ups; records the Jul 3 fix making `scholr-phi-opal` canonical and lists env vars still missing on Vercel. |
+| `REMAINING_SETUP.md` | Outstanding CI/deploy/Vercel follow-ups; records the Jul 3 fix making `vespor-phi-opal` canonical and lists env vars still missing on Vercel. |
 | `DEVOPS.md` | The CI/CD + security posture — what runs on every push (lint, type-check, Prisma validate, build, `npm audit`, CodeQL) and the deploy pipeline. |
 | `PLATFORMS.md` | Cross-platform strategy — web/PWA first, native SwiftUI iOS + Kotlin/Compose Android apps, desktop (Tauri) in Phase 2. |
 
@@ -296,13 +296,13 @@ All docs live in `docs/` unless noted (this file now lives in `docs/project-spac
 | `GO_TO_MARKET.md` | The acquisition strategy — bottom-up, campus-clustered growth: win a few colleges completely, prove the loops, repeat. First 500 → 5k → 50k. |
 | `FINANCIALS.md` | Unit economics + 12-month directional model. Confronts the "can unlimited AI survive ₹99?" margin question. All numbers illustrative. |
 | `VALIDATION.md` | 🔒 **Internal only** — the early (~5-interview) validation signal + process. A credible signal, *not* proven PMF; keep out of investor materials until reinforced with live data. |
-| `Gaphatch.md` | Profile of the venture studio behind Scholr (validation-first, ~70% effort pre-build) and its relationship to Tuenx Technologies. |
+| `Gaphatch.md` | Profile of the venture studio behind Vespor (validation-first, ~70% effort pre-build) and its relationship to Tuenx Technologies. |
 
 ### G. Team
 
 | Doc | Summary |
 |---|---|
-| `TEAM.md` | Who's building Scholr and why-us (founder–market fit): founder bio, the 3 developers + ops lead, and how the team works. |
+| `TEAM.md` | Who's building Vespor and why-us (founder–market fit): founder bio, the 3 developers + ops lead, and how the team works. |
 | `TEAM_OVERVIEW.md` | Get-up-to-speed doc for anyone joining the build — the product in a paragraph, stack, milestones, golden rule (PRD is truth). |
 | `team/` (folder) | Per-person playbooks: `nisham/`, `affan/`, `ayham/`, `sarosh/`, `sumayya/` — each with README (playbook), TASKS, CHEATSHEET, NOTES. Plus shared `team/dev/` (daily routine, git/PR workflow, PR template, code-review checklist, definition of done) and Sumayya's full ops toolkit (bug log, test checklist, trackers, email templates). |
 
@@ -341,7 +341,7 @@ Five phase folders, indexed by `lifecycle/README.md`. The narrative layer on top
 ## 12. Operational gotchas (learned the hard way — read before touching things)
 
 1. **Never run `npm run build` while the dev server is running** — they share `frontend/.next` and the dev server corrupts (unstyled pages, "Cannot find module './NNN.js'"). Fix: kill dev, `rm -rf frontend/.next`, `npm run dev`.
-2. **Build only from the local SSD** (`~/projects/scholr`) — the `/Volumes/os-projects/...` SMB copy corrupts `node_modules`.
+2. **Build only from the local SSD** (`~/projects/vespor`) — the `/Volumes/os-projects/...` SMB copy corrupts `node_modules`.
 3. **`db:push` ≠ routine** — only when `database/prisma/schema.prisma` changes; then `npm run sync:schema` too.
 4. **Vercel CLI must run from the repo root** (that's where `.vercel/project.json` links the project) — from `frontend/` the commands silently fail.
 5. **Testing sign-in in automation:** Clerk's sign-up UI has a CAPTCHA. Use a sign-in token instead (`POST https://api.clerk.com/v1/sign_in_tokens` with the secret key → open `/sign-in?__clerk_ticket=<token>`). Tokens are single-use.

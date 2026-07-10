@@ -1,4 +1,4 @@
-# Scholr — Roadmaps
+# Vespor — Roadmaps
 
 ---
 
@@ -174,7 +174,7 @@
 | D29 | Jul 24 | `design` | **Landing page** | Investor-quality · hero with product screenshot · features · pricing · waitlist CTA · SEO meta · SSR |
 | D30 | Jul 25 | `polish` | **Mobile + responsiveness** | Full mobile pass · bottom nav · touch gestures · viewport testing iOS + Android |
 | D31 | Jul 26 | `polish` | **Performance + monitoring** | Sentry setup · PostHog events · loading skeletons · error boundaries · image optimization · Lighthouse ≥ 85 |
-| D32 | Jul 27 | `build` | **Transactional emails** | Resend setup · welcome · task digest · pro upgrade confirmation · Scholr-branded templates |
+| D32 | Jul 27 | `build` | **Transactional emails** | Resend setup · welcome · task digest · pro upgrade confirmation · Vespor-branded templates |
 | D33 | Jul 28 | `design` | **Seed data + demo account** | 5 subjects · files · attendance history · pre-loaded AI flashcards · investor walkthrough script |
 | D34 | Jul 29–30 | `polish` | **Final QA + production deploy** | End-to-end flow test · cross-browser · fix blockers · staging → production · custom domain |
 | D35 🚀 | Aug 1 | `submit` | **Beta V1 live — Aug 1** | Live URL · demo video · investor one-pager · GitHub repo (private) · waitlist open · submit |

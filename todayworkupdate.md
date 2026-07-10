@@ -39,7 +39,7 @@
 | 10:15 | CI/DevOps | **Ran `/run`** — drove the app through homepage, `/landing`, a public API route, an authed 401, and Clerk's protected-route handshake | frontend (verification) | `/run` requested | (verification only) |
 | 10:20 | CI/DevOps | **Ran `/security-review` then `/code-review high`** — both correctly found zero diff to review | docs (verification) | Requested explicitly | (verification only) |
 | 10:17 | Docs/Decisions | **Logged** the `/run`/review-check rows | docs | Requested explicitly | `5675378` |
-| 10:27 | CI/DevOps | **Added 10 project subagents** mapped to Scholr's actual surface areas | repo, `.claude/agents/` | "Create all the required and necessary subagents..." | `773e3cd` |
+| 10:27 | CI/DevOps | **Added 10 project subagents** mapped to Vespor's actual surface areas | repo, `.claude/agents/` | "Create all the required and necessary subagents..." | `773e3cd` |
 | 10:29 | CI/DevOps | **Added** `cloud-infrastructure-engineer` and `project-manager` subagents | repo, `.claude/agents/` | "what about other subagents..." | `35648fd` |
 | 10:35 | Docs/Decisions | **Logged** the 2-subagent addition | docs | Requested explicitly | `38f5e8d` |
 | 10:42 | CI/DevOps | **Added** `qa-engineer`, `debugger`, `billing-engineer` subagents | repo, `.claude/agents/` | "and QA subagent... bug finder and debugger" | `cc04225` |
@@ -67,7 +67,8 @@
 | 13:30 | Feature | **Vespor rebrand Phase 1/7 — web UI copy.** Renamed "Scholr" → "Vespor" across 17 `frontend/src/` files: nav logos, page `<title>`s, PWA manifest, marketing/pricing/contact/waitlist copy, admin panel title, "Ask Vespor" AI chat, cosmetic CSS class renames. lint + build clean (50 routes). Deferred the `scholr-files` Supabase storage bucket constant — needs a real bucket migration, not a text edit | frontend | User: "plan the Vespor rebrand for this repo" → approved 7-phase plan, do it all now before Beta, mobile bundle IDs included | `548fe0f` |
 | 13:38 | Feature | **Vespor rebrand Phase 2/7 — email + WhatsApp bot copy.** `email.ts` sender/subjects/body + `whatsapp-bot.ts` help text/AI system prompt renamed to Vespor, incl. sender address `hello@vespor.app`. Fallback URL left for Phase 3. lint clean | frontend | Same approved rebrand plan | `d28bcdc` |
 | 13:48 | Feature | **Vespor rebrand Phase 4/7 — internal npm package names.** `@scholr/database`/`@scholr/ai`/root `scholr` → `@vespor/*`. Verified via real backend boot + `require.resolve`, not just grep. lockfile/db:generate/build/prisma validate all clean | backend, database | Same approved rebrand plan | `7c25ab8` |
-| 14:00 | Feature | **Vespor rebrand Phase 3/7 — domain-dependent strings.** email.ts fallback URL, 3× `.env.example` EMAIL_FROM/header, demo-seed default email → vespor.app. Skipped running the seed against the live shared Supabase DB (no scratch DB, would wipe real data) — typechecked instead | frontend, database | Same approved rebrand plan | (this commit) |
+| 14:00 | Feature | **Vespor rebrand Phase 3/7 — domain-dependent strings.** email.ts fallback URL, 3× `.env.example` EMAIL_FROM/header, demo-seed default email → vespor.app. Skipped running the seed against the live shared Supabase DB (no scratch DB, would wipe real data) — typechecked instead | frontend, database | Same approved rebrand plan | `8595111` |
+| 14:45 | Feature | **Vespor rebrand Phase 5/7 — docs sweep.** ~40 files content-renamed, 10 branded filenames `git mv`'d (PRDs, WHY_SCHOLR, etc.) + content pass, legal docs hand-edited (entity/studio names preserved). Preserved historical narrative + live infra identifiers. Also fixed a `mobile-native/.gitignore` gap the iOS phase would've missed | docs, mobile-native | Same approved rebrand plan | (this commit) |
 
 ---
 

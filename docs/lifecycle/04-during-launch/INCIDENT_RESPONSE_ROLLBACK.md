@@ -1,4 +1,4 @@
-# Incident Response & Rollback — Scholr
+# Incident Response & Rollback — Vespor
 
 _Phase 4 · During launching · Owner: Eng on-call · Status: operational_
 

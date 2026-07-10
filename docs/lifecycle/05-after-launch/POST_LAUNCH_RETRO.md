@@ -1,4 +1,4 @@
-# Post-Launch Retrospective — Scholr
+# Post-Launch Retrospective — Vespor
 
 _Phase 5 · After launching · Owner: Founder/Eng lead · Status: template + log_
 
@@ -21,7 +21,7 @@ _Phase 5 · After launching · Owner: Founder/Eng lead · Status: template + log
 ## Retro template
 
 ```
-## Scholr Retro — <date> (T+__)
+## Vespor Retro — <date> (T+__)
 
 ### The numbers
 - Signups:                    (target: 500)

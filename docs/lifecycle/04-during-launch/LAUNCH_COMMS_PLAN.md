@@ -1,10 +1,10 @@
-# Launch Communications Plan — Scholr
+# Launch Communications Plan — Vespor
 
 _Phase 4 · During launching · Owner: Comms/Founder · Status: operational_
 
 ## Message house
 
-- **Headline:** Scholr — your academic second brain.
+- **Headline:** Vespor — your academic second brain.
 - **Value:** Save everything, attend smarter, study with AI. Free to start · Pro ₹99/mo.
 - **Proof points (the 4 differentiators):** WhatsApp bot · PYQ Intelligence · Screenshot OCR · Attendance + Bunk Calculator.
 - **Tone:** student-native, direct, a little cheeky (the bunk calculator sells itself).
@@ -23,9 +23,9 @@ _Phase 4 · During launching · Owner: Comms/Founder · Status: operational_
 
 ## Copy snippets (fill/adapt)
 
-**One-liner:** "Stop losing your notes in WhatsApp. Scholr keeps every subject, file, and deadline in one place — tells you when it's safe to bunk, and studies with you using AI. Free to start."
+**One-liner:** "Stop losing your notes in WhatsApp. Vespor keeps every subject, file, and deadline in one place — tells you when it's safe to bunk, and studies with you using AI. Free to start."
 
-**Bunk-calc hook:** "Can you skip tomorrow's 9 AM? Scholr does the math. 👀"
+**Bunk-calc hook:** "Can you skip tomorrow's 9 AM? Vespor does the math. 👀"
 
 **WhatsApp hook:** "Snap a slide → it's saved to the right subject. No app needed. From WhatsApp."
 
@@ -45,7 +45,7 @@ _Phase 4 · During launching · Owner: Comms/Founder · Status: operational_
 ## Post-launch drumbeat (week 1)
 
 - Daily: one reel/story + a metric or testimonial.
-- Mid-week: "how students are using Scholr" recap.
+- Mid-week: "how students are using Vespor" recap.
 - Collect testimonials + screenshots for reuse.
 
 ## Assets checklist

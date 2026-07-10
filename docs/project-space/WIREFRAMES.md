@@ -1,6 +1,6 @@
 # Wireframes & Screen Inventory
 
-Text/ASCII wireframes of the built app — enough to reason about layout and flows without opening Figma. These reflect **what's actually shipped** (not a future design). Live app: https://scholr-phi-opal.vercel.app.
+Text/ASCII wireframes of the built app — enough to reason about layout and flows without opening Figma. These reflect **what's actually shipped** (not a future design). Live app: https://vespor-phi-opal.vercel.app.
 
 _Last updated: 2026-07-04. Update a sketch when a screen's layout changes materially._
 
@@ -31,7 +31,7 @@ _Last updated: 2026-07-04. Update a sketch when a screen's layout changes materi
 
 ```
 ┌──────────────┬─────────────────────────────────────────────┐
-│ S  Scholr    │  TopBar: page title            [🌗] [avatar] │
+│ S  Vespor    │  TopBar: page title            [🌗] [avatar] │
 │              ├─────────────────────────────────────────────┤
 │ ▸ Dashboard  │                                             │
 │ ▸ Subjects   │                                             │
@@ -39,7 +39,7 @@ _Last updated: 2026-07-04. Update a sketch when a screen's layout changes materi
 │ ▸ Files      │                                             │
 │ ▸ Tasks      │                                             │
 │ ▸ Attendance │                                             │
-│ ▸ Ask Scholr │                                             │
+│ ▸ Ask Vespor │                                             │
 │ ▸ AI Tools   │                                             │
 │ ▸ Community  │                                             │
 │ ▸ Settings   │                                             │
@@ -53,7 +53,7 @@ _Last updated: 2026-07-04. Update a sketch when a screen's layout changes materi
 ┌───────────────────────────────────────┐
 │  ▓▓▓▓ ▓▓▓▓ ░░░░ ░░░░ ░░░░  (progress)  │
 │                                        │
-│  Step 0  How will you use Scholr?      │  → mode (Student / Teacher* / Institution*)
+│  Step 0  How will you use Vespor?      │  → mode (Student / Teacher* / Institution*)
 │  Step 1  What's your stream?           │  → Engineering / Medical / Commerce(Soon) / Other
 │  Step 2  Which college?                │  → search 20 seeded universities
 │  Step 3  What do you study?            │  → branch chips vary by stream (CSE… / MBBS…)
@@ -102,7 +102,7 @@ _Last updated: 2026-07-04. Update a sketch when a screen's layout changes materi
 │                                   [ ✨ Generate/Explain ]│
 │  ── results (cards / questions / sections / map) ──      │
 └─────────────────────────────────────────────────────────┘
-   Powered by Groq (llama-3.3-70b-versatile). Chat = "Ask Scholr".
+   Powered by Groq (llama-3.3-70b-versatile). Chat = "Ask Vespor".
 ```
 
 ## Community (`/community`)

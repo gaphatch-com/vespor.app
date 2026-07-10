@@ -1,10 +1,10 @@
-# Vision & Goals — Scholr
+# Vision & Goals — Vespor
 
 _Phase 1 · Before building · Owner: Founder/Product · Status: baseline_
 
 ## Vision
 
-Scholr is the **academic second brain** for college students globally — and, over time, the platform that connects students, teachers, and institutions in one unified academic ecosystem.
+Vespor is the **academic second brain** for college students globally — and, over time, the platform that connects students, teachers, and institutions in one unified academic ecosystem.
 
 ## Mission
 

@@ -1,4 +1,4 @@
-# Go-To-Market — Launch Plan — Scholr
+# Go-To-Market — Launch Plan — Vespor
 
 _Phase 3 · Before launching · Owner: Founder/Growth · Status: living_
 
@@ -6,7 +6,7 @@ _Phase 3 · Before launching · Owner: Founder/Growth · Status: living_
 
 ## Positioning
 
-**Scholr — the all-in-one academic platform where students save everything, attend smarter, and study with AI.** India-first, free to start, Pro at ₹99/mo.
+**Vespor — the all-in-one academic platform where students save everything, attend smarter, and study with AI.** India-first, free to start, Pro at ₹99/mo.
 
 **Wedge:** lead with the differentiators students feel instantly — the **bunk calculator** and **save-from-WhatsApp**. These are the "show a friend" moments.
 

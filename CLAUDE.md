@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This project builds at **`/Users/nishhaamm/projects/scholr`** (local SSD). It is **not** built from the SMB share `/Volumes/os-projects/open-project/scholr` — npm/Next.js time out and corrupt `node_modules` over that network mount. Run all `npm`/`next`/`git` commands here. The `/Volumes/...` copy is an abandoned backup.
 
-## What Scholr is
+## What Vespor is
 
 An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: August 1, 2026.**
 
-- **Source of truth for scope:** `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`. If it's not in the PRD, it's not in Beta V1.
+- **Source of truth for scope:** `docs/Vespor_PRD_BetaV1.md` + `docs/Vespor_Sprint{1..5}_PRD.md`. If it's not in the PRD, it's not in Beta V1.
 - **How we build it (roadmap, agents, skills, service setup, risks, live task checklist):** `docs/BUILD_PLAN.md`. Keep this updated as days complete.
 - **Lifecycle docs (problem → build → launch → after):** `docs/lifecycle/` (index at `docs/lifecycle/README.md`) — narrative "why/what/how/after" layer across 5 phases. Scope authority remains the PRD; keep the as-built/status docs in sync as work lands.
 
@@ -26,7 +26,7 @@ frontend/         Next.js app — the actual product. src/app (routes + 39 API r
 backend/          Express scaffold — routes are meant to migrate here from frontend/src/app/api
                   incrementally; currently almost empty, everything still runs on Next.js API routes
 database/         Prisma — prisma/schema.prisma (45 models), seed, rls.sql, storage.sql.
-                  Exported as @scholr/database so frontend/ and backend/ share one client
+                  Exported as @vespor/database so frontend/ and backend/ share one client
 ai/               Placeholder for AI logic shared across services — currently thin;
                   the actual AI client lives in frontend/src/lib/anthropic.ts
 mobile-native/    Native SwiftUI iOS app (Xcode/XcodeGen, not an npm workspace) — talks

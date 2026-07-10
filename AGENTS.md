@@ -1,4 +1,4 @@
-# AGENTS.md — Scholr
+# AGENTS.md — Vespor
 
 Guidance for AI coding agents working in this repo. Read this first. For the full working guide see [`CLAUDE.md`](./CLAUDE.md); for product/business context see [`docs/`](./docs) (start at [`docs/README.md`](./docs/README.md)).
 
@@ -6,13 +6,13 @@ Guidance for AI coding agents working in this repo. Read this first. For the ful
 
 Build at **`/Users/nishhaamm/projects/scholr`** (local SSD) — **not** the SMB share `/Volumes/os-projects/open-project/scholr` (npm/Next.js time out and corrupt `node_modules` over that network mount). Run all `npm` / `next` / `git` commands here. The `/Volumes/...` copy is an abandoned backup.
 
-## What Scholr is
+## What Vespor is
 
-**Company structure:** Tuenx Technologies Pvt. Ltd. (holding company, owns Gaphatch) → **Gaphatch** (venture studio — runs operations) → **Scholr** (its first venture). See `docs/Gaphatch.md`.
+**Company structure:** Tuenx Technologies Pvt. Ltd. (holding company, owns Gaphatch) → **Gaphatch** (venture studio — runs operations) → **Vespor** (its first venture). See `docs/Gaphatch.md`.
 
 An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. **MVP: July 6, 2026 · Beta V1: August 1, 2026.**
 
-- **Scope source of truth:** `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`. *If it's not in the PRD, it's not in Beta V1.*
+- **Scope source of truth:** `docs/Vespor_PRD_BetaV1.md` + `docs/Vespor_Sprint{1..5}_PRD.md`. *If it's not in the PRD, it's not in Beta V1.*
 - **Roadmap / live task checklist:** `docs/BUILD_PLAN.md` and `docs/EXECUTION_PLAN.md` — keep updated as work completes.
 
 ## Tech stack (locked — no changes without a decision record)
@@ -38,8 +38,8 @@ npm run db:studio  # Prisma Studio
 ```
 frontend/         🎨 Next.js app — src/app (routes + api), src/components, hooks, lib, store, types, middleware
 backend/          🔌 Express API server (scaffold) — routes migrate here from frontend/src/app/api incrementally
-database/         🗄️ Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql; exports @scholr/database
-ai/               🤖 Shared AI logic — @scholr/ai (Claude/OpenAI)
+database/         🗄️ Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql; exports @vespor/database
+ai/               🤖 Shared AI logic — @vespor/ai (Claude/OpenAI)
 mobile-native/    📱 Native SwiftUI iOS app (Xcode/XcodeGen project, not an npm workspace)
 android-native/   🤖 Native Kotlin/Compose Android app (Gradle project, not an npm workspace)
 cloud/            ☁️ Infra notes (Supabase/Vercel/env)
@@ -50,7 +50,7 @@ docs/             PRDs, plans, business docs, team folders, toolkits
 
 One `npm install` at the root installs all workspaces. Full map: `docs/CODEBASE_MAP.md`.
 
-Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/supabase.ts` (browser), `frontend/src/lib/supabase-server.ts` (admin — never import client-side), `frontend/src/lib/prisma.ts` (re-exports `@scholr/database`), `database/index.ts` (prisma singleton), `frontend/src/components/layout/providers.tsx`, `frontend/src/middleware.ts`, `frontend/src/types/index.ts`.
+Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/supabase.ts` (browser), `frontend/src/lib/supabase-server.ts` (admin — never import client-side), `frontend/src/lib/prisma.ts` (re-exports `@vespor/database`), `database/index.ts` (prisma singleton), `frontend/src/components/layout/providers.tsx`, `frontend/src/middleware.ts`, `frontend/src/types/index.ts`.
 
 > **Path note:** older docs/playbooks say `src/...` — that now means `frontend/src/...`; `prisma/` is now `database/prisma/`.
 

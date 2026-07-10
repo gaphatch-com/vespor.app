@@ -1,4 +1,4 @@
-# Scholr — Product Requirements Document
+# Vespor — Product Requirements Document
 **Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.**
 
 ---
@@ -7,7 +7,7 @@
 
 | Field | Value |
 |-------|-------|
-| Product | Scholr |
+| Product | Vespor |
 | Version | Beta V1 |
 | Author | Gaphatch — digital venture studio (Tuenx Technologies Pvt. Ltd.) |
 | Status | Active — Build Phase |
@@ -16,7 +16,7 @@
 | Release date | August 1, 2026 (MVP: July 6, 2026) |
 | North Star | Weekly Active Subjects |
 
-> This PRD is the single source of truth for Scholr Beta V1. Every feature, screen, API endpoint, and design decision references this document. If it is not in this PRD, it is not in Beta V1.
+> This PRD is the single source of truth for Vespor Beta V1. Every feature, screen, API endpoint, and design decision references this document. If it is not in this PRD, it is not in Beta V1.
 
 ---
 
@@ -40,7 +40,7 @@
 
 ## 1. Document Overview
 
-This PRD defines what Scholr is, what it does, who it is for, and exactly what needs to be built in Beta V1. Every feature, screen, API, and design decision should reference this document. If it is not in this PRD, it is not in Beta V1. All build, design, and QA decisions must trace back to a requirement stated here.
+This PRD defines what Vespor is, what it does, who it is for, and exactly what needs to be built in Beta V1. Every feature, screen, API, and design decision should reference this document. If it is not in this PRD, it is not in Beta V1. All build, design, and QA decisions must trace back to a requirement stated here.
 
 ---
 
@@ -48,7 +48,7 @@ This PRD defines what Scholr is, what it does, who it is for, and exactly what n
 
 ### Vision
 
-Scholr is the academic second brain for college students globally — and the platform that connects students, teachers, and institutions in one unified academic ecosystem.
+Vespor is the academic second brain for college students globally — and the platform that connects students, teachers, and institutions in one unified academic ecosystem.
 
 Every student deserves a single place where their entire academic life lives — every file, every lecture, every note, every exam — organized, searchable, and made useful by AI. Every teacher deserves a tool that makes course planning, material distribution, and student insight effortless. Every institution deserves an affordable, modern academic platform that their students and teachers actually want to use.
 
@@ -78,7 +78,7 @@ College principals, deans, and HODs.
 
 ## 4. Core Differentiators
 
-The following four features are Scholr's primary competitive moat. No competitor has built all four together. These are what make Scholr defensible.
+The following four features are Vespor's primary competitive moat. No competitor has built all four together. These are what make Vespor defensible.
 
 ### 🟠 WhatsApp Bot
 Save notes, ask AI, get reminders — all from WhatsApp. No sign-in required after initial link. Zero competitors have this. Works on any phone, no app install needed.
@@ -302,7 +302,7 @@ PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enfor
 
 ## 10. Build Plan — 35 Days / 5 Sprints
 
-**June 26 → August 1, 2026 · Jira project: SCHOLV1 · Board ID: 167**
+**June 26 → August 1, 2026 · Jira project: VESPORV1 · Board ID: 167**
 
 ### Sprint 1 — Foundation + Auth + Onboarding
 **Jun 26 – Jul 2**
@@ -365,7 +365,7 @@ PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enfor
 | D32 | Transactional emails — Resend, welcome, digest, upgrade confirmation |
 | D33 | Seed data + demo account — 5 subjects, notes, flashcards, walkthrough script |
 | D34 | Final QA + production deploy + custom domain |
-| D35 🚀 | **SUBMIT — Scholr Beta V1 live · Aug 1** |
+| D35 🚀 | **SUBMIT — Vespor Beta V1 live · Aug 1** |
 
 ---
 
@@ -395,7 +395,7 @@ PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enfor
 Material Symbols (outlined variant) loaded via Google Fonts. Icon size: 20px inline, 24px decorative. No filled or rounded variants in Beta V1.
 
 ### Component Library
-shadcn/ui components used: Button, Card, Input, Badge, Dialog, Sheet, Tabs, Avatar, DropdownMenu, Separator, Skeleton, Toast. All themed with Scholr design tokens via Tailwind CSS variables.
+shadcn/ui components used: Button, Card, Input, Badge, Dialog, Sheet, Tabs, Avatar, DropdownMenu, Separator, Skeleton, Toast. All themed with Vespor design tokens via Tailwind CSS variables.
 
 ---
 
@@ -458,4 +458,4 @@ The following are explicitly deferred. They must not enter Beta V1 scope.
 
 ---
 
-*Scholr · Product Requirements Document · Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Product Requirements Document · Beta V1 · June 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

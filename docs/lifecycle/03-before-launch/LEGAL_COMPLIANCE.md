@@ -1,4 +1,4 @@
-# Legal & Compliance — Scholr
+# Legal & Compliance — Vespor
 
 _Phase 3 · Before launching · Owner: Founder (+ counsel) · Status: living_
 

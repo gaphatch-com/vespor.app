@@ -1,4 +1,4 @@
-# Scholr — Sprint 2 PRD
+# Vespor — Sprint 2 PRD
 **Dashboard + Subjects + Notes + Files**
 *Jul 3 – Jul 9, 2026 · SCHOLV1 · Days 8–14*
 
@@ -11,8 +11,8 @@
 | Sprint | 2 of 5 |
 | Name | Dashboard + Subjects + Notes + Files |
 | Dates | July 3 – July 9, 2026 |
-| Jira Epic | SCHOLV1-2 |
-| Stories | SCHOLV1-12 to SCHOLV1-18 |
+| Jira Epic | VESPORV1-2 |
+| Stories | VESPORV1-12 to VESPORV1-18 |
 | Story Points | 33 SP total |
 | Goal | Home dashboard, subject library, subject detail, file upload, notes editor, and task tracker — all wired to real Supabase data |
 
@@ -532,4 +532,4 @@ src/
 
 ---
 
-*Scholr · Sprint 2 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Sprint 2 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

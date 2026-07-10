@@ -83,7 +83,7 @@ _Last updated: 2026-07-10._
   failing** — with the exact same error the "clean" report from earlier this
   session had missed (see below). This time I checked the Vercel API directly:
   **every deployment since `6d8ef9a` (the Jul 9 perf commit) had `state: ERROR`**
-  — `scholr-in.vercel.app` had been silently serving the Jul 8 build (`12c10a4`)
+  — `vespor-in.vercel.app` had been silently serving the Jul 8 build (`12c10a4`)
   for 2+ days, through the entire rest of today's earlier doc-sweep session and
   every commit/push made during it. Correction owed: the "build is clean" claim
   reported earlier today was wrong — the exit-code notification was trusted
@@ -171,7 +171,7 @@ _Last updated: 2026-07-10._
   query's ids), then `records` + the real settings query together in parallel.
   Lint and `npm run build` both clean afterward.
 - **Reverted a stray uncommitted edit** found sitting in the working tree:
-  `mobile-native/Scholr/Features/Settings/SettingsView.swift` had its version-
+  `mobile-native/Vespor/Features/Settings/SettingsView.swift` had its version-
   string fallback changed from `"0.1.0"` to `"V0.1.0"`, which doesn't match
   `project.yml`'s `MARKETING_VERSION` or the `v0.1.0` release-tag convention
   used everywhere else. Reverted.
@@ -210,21 +210,21 @@ _Last updated: 2026-07-10._
 - **Docs:** `android-native/HANDOFF.md` (build/run, the locked version matrix + why each is load-bearing, architecture, next steps) + `README.md`. Synced the trackers (`areas/mobile.md`, CHANGELOG, this file).
 - **Next:** complete a manual sign-in + smoke-test the signed-in tabs on prod; then feature parity (AI/community/billing/WhatsApp) as new `feature/` packages; real fonts + launcher icon; release signing.
 - **Perf pass** (`6d8ef9a`, later the same day): `Cache-Control` headers on every GET API route; a 5-min in-memory auth cache (clerkId→userId) skipping the DB lookup on ~95% of calls; a new batch endpoint `GET /api/attendance/summary` replacing the N+1 per-subject-call pattern both native apps used; 4 composite DB indexes on hot query paths (`AttendanceRecord`, `Task`, `Subject`, `Note`); iOS got a 10MB `URLCache` + in-memory response cache and switched its attendance overview to the new batch endpoint; frontend got a matching `useAttendanceSummary()` hook.
-- **Docs additions** (`66f30a2`): wrote `docs/ABOUT.md` (public "About" page source content) and `docs/DESIGN_BRIEF.md` (a paste-into-Claude/design-tool prompt with exact brand tokens + a full screen checklist across marketing/web/iOS/Android). Also started `mobile-native/Scholr/Support/DataStore.swift`, a centralized SWR-style data store for the iOS app — written but deliberately not wired into any view yet (a scaffold for a future pass).
+- **Docs additions** (`66f30a2`): wrote `docs/ABOUT.md` (public "About" page source content) and `docs/DESIGN_BRIEF.md` (a paste-into-Claude/design-tool prompt with exact brand tokens + a full screen checklist across marketing/web/iOS/Android). Also started `mobile-native/Vespor/Support/DataStore.swift`, a centralized SWR-style data store for the iOS app — written but deliberately not wired into any view yet (a scaffold for a future pass).
 - **Removed the Capacitor `mobile/` app** (`8e983e7`): with both native apps built and verified, deleted the original Capacitor iOS+Android WebView wrapper entirely, dropped it from root `package.json`'s workspaces, and swept every Capacitor reference out of `CLAUDE.md`, `README.md`, `BUILD_PLAN.md`, `PLATFORMS.md`, `EXECUTION_PLAN.md`, and most of `project-space/`.
 
 ## 2026-07-08 — Doc sync + live/mobile re-verification
 
 - **Full doc sweep.** Scanned the repo against the last 3 unlogged commits (mobile `server.url` repoint, Clerk/OAuth WebView allowlist fixing BUG-014, the BUG-014 log entry) and found several trackers still describing pre-Jul-3 state: `CLAUDE.md`, `BUILD_PLAN.md`, and `EXECUTION_PLAN.md` all still framed **Clerk keys as "the one blocker"** and Supabase as "not yet connected" — stale since Jul 3. `PLATFORMS.md` still called `mobile/` unscaffolded "Phase 2" work despite it being built and Simulator-verified. `CHANGELOG.md`/this file were missing the 3 commits above. Several "Last updated" headers said 2026-07-04 while already containing 07-06 content. Root `README.md` still said "July 31, 2026" (missed the earlier Aug 3→Aug 1 sweep). `master-overview.md` still listed "delete the deprecated Vercel project" as remaining even though it's done. Fixed all of it — 15 files, commit `664c10e`.
-- **Verified the live deploy.** Confirmed via the Vercel API that the deployment for `664c10e` is `READY`/`production`; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` both return 200, spot-checked `/`, `/sign-in`, `/waitlist`, `/pricing`. Expected — the commit was docs-only, touched no app code.
-- **Re-verified the mobile app.** Ran `npx cap sync ios` (config synced cleanly, including the BUG-014 `allowNavigation` fix and the `scholr-in.vercel.app` URL) then `npx cap run ios` against a booted iPhone 16 Simulator — build + deploy succeeded, screenshot confirmed the landing page renders in-app (not the BUG-014 blank-screen failure mode), and a log-stream check turned up no WebKit navigation errors.
+- **Verified the live deploy.** Confirmed via the Vercel API that the deployment for `664c10e` is `READY`/`production`; `vespor-in.vercel.app` and `vespor-phi-opal.vercel.app` both return 200, spot-checked `/`, `/sign-in`, `/waitlist`, `/pricing`. Expected — the commit was docs-only, touched no app code.
+- **Re-verified the mobile app.** Ran `npx cap sync ios` (config synced cleanly, including the BUG-014 `allowNavigation` fix and the `vespor-in.vercel.app` URL) then `npx cap run ios` against a booted iPhone 16 Simulator — build + deploy succeeded, screenshot confirmed the landing page renders in-app (not the BUG-014 blank-screen failure mode), and a log-stream check turned up no WebKit navigation errors.
 
 ## 2026-07-06 — MVP verification + URL + Clerk decision + mobile fix
 
 - **Full E2E on production → 10/10.** Auth, onboarding (5-step), subjects/notes/tasks (all persisted), attendance+bunk, AI (Groq, explainer 200 in 5.4s with real content), community, settings + stream change. The MVP app is verified launch-ready. Test user cleaned up.
-- **Production Clerk setup started, then scoped down.** Established that production Clerk needs a domain with controllable DNS — a `.vercel.app` can't do it. Added `scholr.ed.co` to Vercel (needs `A scholr → 76.76.21.21` + Clerk prod instance + `pk_live`/`sk_live` + webhook). **Decision: MVP ships on the dev Clerk instance; production Clerk → Beta.**
-- **Cleaner MVP URL.** `scholr.vercel.app` / `scholr-app` taken → claimed **`scholr-in.vercel.app`** (fits India-first). Verified it serves + Clerk auth works on it; set `NEXT_PUBLIC_APP_URL` to it + redeployed.
-- **Mobile: repointed + fixed.** Repointed Capacitor `server.url` at the new canonical `scholr-in.vercel.app` (`66b41d2`) and rebuilt for the Simulator — found the iOS app rendering **blank** (**BUG-014**): the WebView only allows in-app navigation to the server host, so it cancelled the Clerk dev-browser handshake's cross-domain redirect (`*.clerk.accounts.dev`) and kicked it to Safari. Fixed with `server.allowNavigation` for Clerk/Turnstile/OAuth domains (`1b2c5d8`); verified rebuilt + relaunched with cleared cookies — renders in-app, Safari no longer launches. See `areas/mobile.md`.
+- **Production Clerk setup started, then scoped down.** Established that production Clerk needs a domain with controllable DNS — a `.vercel.app` can't do it. Added `vespor.ed.co` to Vercel (needs `A vespor → 76.76.21.21` + Clerk prod instance + `pk_live`/`sk_live` + webhook). **Decision: MVP ships on the dev Clerk instance; production Clerk → Beta.**
+- **Cleaner MVP URL.** `vespor.vercel.app` / `vespor-app` taken → claimed **`vespor-in.vercel.app`** (fits India-first). Verified it serves + Clerk auth works on it; set `NEXT_PUBLIC_APP_URL` to it + redeployed.
+- **Mobile: repointed + fixed.** Repointed Capacitor `server.url` at the new canonical `vespor-in.vercel.app` (`66b41d2`) and rebuilt for the Simulator — found the iOS app rendering **blank** (**BUG-014**): the WebView only allows in-app navigation to the server host, so it cancelled the Clerk dev-browser handshake's cross-domain redirect (`*.clerk.accounts.dev`) and kicked it to Safari. Fixed with `server.allowNavigation` for Clerk/Turnstile/OAuth domains (`1b2c5d8`); verified rebuilt + relaunched with cleared cookies — renders in-app, Safari no longer launches. See `areas/mobile.md`.
 - Updated all trackers (master-overview, ROADMAP, TASKS, LAUNCH_CHECKLIST, DECISIONS, RISKS, BUGS, CHANGELOG, areas/mobile) + team TASKS to reflect the above.
 - **Open before a full launch:** demo video + one-pager; waitlist-vs-open decision. Neither blocks the app.
 

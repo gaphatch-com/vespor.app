@@ -1,4 +1,4 @@
-# Scholr — Sprint 4 PRD
+# Vespor — Sprint 4 PRD
 **Community + Billing + WhatsApp Bot**
 *Jul 17 – Jul 23, 2026 · SCHOLV1 · Days 22–28*
 
@@ -11,8 +11,8 @@
 | Sprint | 4 of 5 |
 | Name | Community + Billing + WhatsApp Bot |
 | Dates | July 17 – July 23, 2026 |
-| Jira Epic | SCHOLV1-4 |
-| Stories | SCHOLV1-25 to SCHOLV1-31 |
+| Jira Epic | VESPORV1-4 |
+| Stories | VESPORV1-25 to VESPORV1-31 |
 | Story Points | 42 SP total |
 | Goal | Community library live, Stripe + Razorpay billing working, WhatsApp bot receiving and responding to commands |
 
@@ -122,7 +122,7 @@ npm install stripe @stripe/stripe-js
 
 #### 23.2 Stripe Products Setup
 In Stripe Dashboard:
-- Create product: "Scholr Student Pro"
+- Create product: "Vespor Student Pro"
 - Create price: ₹99/month recurring (currency: INR)
 - Create price: ₹799/year recurring (currency: INR)
 - Note price IDs: `price_monthly_id`, `price_yearly_id`
@@ -256,7 +256,7 @@ return { subscriptionId: subscription.id }
 const rzp = new window.Razorpay({
   key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
   subscription_id: subscriptionId,
-  name: 'Scholr',
+  name: 'Vespor',
   description: 'Student Pro Subscription',
   handler: async (response) => {
     // verify payment on server
@@ -364,7 +364,7 @@ const account = await prisma.whatsAppAccount.findUnique({
 })
 if (!account?.isVerified) {
   await sendWhatsAppMessage(phoneNumber, 
-    "👋 Your number isn't linked to a Scholr account yet.\n\nGo to scholr.app/profile and tap 'Link WhatsApp' to get started.")
+    "👋 Your number isn't linked to a Vespor account yet.\n\nGo to vespor.app/profile and tap 'Link WhatsApp' to get started.")
   return
 }
 ```
@@ -377,7 +377,7 @@ if (!account?.isVerified) {
 
 OTP send flow:
 1. Create `whatsapp_accounts` row: `{ userId, phoneNumber, isVerified: false }`
-2. Send WhatsApp message to that number: "Your Scholr OTP is: 482931. Reply with this code to link your account."
+2. Send WhatsApp message to that number: "Your Vespor OTP is: 482931. Reply with this code to link your account."
 3. User replies with OTP code
 4. Webhook receives reply, matches OTP, sets `isVerified: true`
 
@@ -442,7 +442,7 @@ export async function sendWhatsAppMessage(to: string, text: string) {
 #### 25.9 Help Message
 For unknown commands:
 ```
-👋 Scholr Bot commands:
+👋 Vespor Bot commands:
 
 • save note: [title] | [content]
   → saves a note to your account
@@ -720,4 +720,4 @@ vercel.json                 # cron config
 
 ---
 
-*Scholr · Sprint 4 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Sprint 4 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

@@ -1,4 +1,4 @@
-# Scholr — Sprint 5 PRD
+# Vespor — Sprint 5 PRD
 **Polish + Landing Page + Submit**
 *Jul 24 – Aug 1, 2026 · SCHOLV1 · Days 29–35*
 
@@ -11,13 +11,13 @@
 | Sprint | 5 of 5 |
 | Name | Polish + Landing Page + Submit |
 | Dates | July 24 – August 1, 2026 |
-| Jira Epic | SCHOLV1-5 |
-| Stories | SCHOLV1-32 to SCHOLV1-38 |
+| Jira Epic | VESPORV1-5 |
+| Stories | VESPORV1-32 to VESPORV1-38 |
 | Story Points | 34 SP total |
-| Goal | Investor-quality landing page, full mobile pass, Sentry + PostHog live, transactional emails sending, rich demo account seeded, production deployed — Scholr Beta V1 released on August 1 |
+| Goal | Investor-quality landing page, full mobile pass, Sentry + PostHog live, transactional emails sending, rich demo account seeded, production deployed — Vespor Beta V1 released on August 1 |
 
 ### Sprint Goal
-By August 1, Scholr must be live at a production URL with: a landing page investors can share, a demo account with rich pre-seeded data, all flows working on mobile, monitoring live, and emails sending. Every feature from Sprints 1–4 must work without errors.
+By August 1, Vespor must be live at a production URL with: a landing page investors can share, a demo account with rich pre-seeded data, all flows working on mobile, monitoring live, and emails sending. Every feature from Sprints 1–4 must work without errors.
 
 ### Definition of Done
 - [ ] Landing page live at root domain (`/`)
@@ -76,7 +76,7 @@ Each card: icon (Lucide), title, 1-line description, tag (FREE or PRO badge).
 
 #### 29.5 Section: Differentiators
 2-column layout highlighting the 4 unique features:
-- WhatsApp Bot: "No other study platform has this. Text your notes directly to Scholr."
+- WhatsApp Bot: "No other study platform has this. Text your notes directly to Vespor."
 - Bunk Calculator: "The feature every Indian student wanted but nobody built."
 - PYQ Intelligence: "Upload past papers — know exactly what to study."
 - Screenshot OCR: "Snap your notes, we make them searchable."
@@ -100,7 +100,7 @@ Example:
 - Sign up link: "Already have an account? Sign in"
 
 #### 29.9 Navigation Bar
-- Scholr logo (left)
+- Vespor logo (left)
 - Nav links: Features · Pricing · Community (center)
 - "Sign in" + "Get started" (right)
 - Sticky on scroll with blur backdrop
@@ -110,10 +110,10 @@ Example:
 In `src/app/layout.tsx`:
 ```ts
 export const metadata = {
-  title: 'Scholr — Your Academic Second Brain',
+  title: 'Vespor — Your Academic Second Brain',
   description: 'Notes, attendance tracking, AI flashcards, and a WhatsApp bot — all in one platform. Built for Indian college students.',
   openGraph: {
-    title: 'Scholr — Your Academic Second Brain',
+    title: 'Vespor — Your Academic Second Brain',
     description: '...',
     images: [{ url: '/og-image.png' }],
   },
@@ -321,16 +321,16 @@ npm install resend
 
 #### 32.2 Resend Setup
 - Create Resend account at resend.com
-- Add and verify domain (use `mail.scholr.app` or similar subdomain)
+- Add and verify domain (use `mail.vespor.app` or similar subdomain)
 - Get API key
 
 #### 32.3 Email Templates
 `src/emails/` — React Email components:
 
 **Welcome Email** (`welcome.tsx`):
-- Subject: "Welcome to Scholr 👋"
+- Subject: "Welcome to Vespor 👋"
 - Content: greeting, 3 steps to get started (add a subject, upload a file, try AI flashcards), CTA "Go to dashboard"
-- Footer: Scholr branding in `#3525cd`
+- Footer: Vespor branding in `#3525cd`
 
 **Pro Upgrade Confirmation** (`pro-upgrade.tsx`):
 - Subject: "You're now on Student Pro 🎉"
@@ -353,9 +353,9 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 
 export async function sendWelcomeEmail(to: string, name: string) {
   await resend.emails.send({
-    from: 'Scholr <hello@scholr.app>',
+    from: 'Vespor <hello@vespor.app>',
     to,
-    subject: 'Welcome to Scholr 👋',
+    subject: 'Welcome to Vespor 👋',
     react: WelcomeEmail({ name }),
   })
 }
@@ -396,7 +396,7 @@ Update `vercel.json`:
 ### Environment Variables Needed
 ```env
 RESEND_API_KEY=re_...
-EMAIL_FROM=hello@scholr.app
+EMAIL_FROM=hello@vespor.app
 ```
 
 ---
@@ -411,8 +411,8 @@ Create a rich demo account with pre-seeded data that makes the app look alive fo
 
 #### 33.1 Demo Account Credentials
 Create a Clerk user with:
-- Email: `demo@scholr.app`
-- Password: `ScholrDemo2026!`
+- Email: `demo@vespor.app`
+- Password: `VesporDemo2026!`
 - Name: Arjun Sharma
 - University: IIT Bombay
 - Branch: Computer Science Engineering
@@ -469,11 +469,11 @@ SEED_MODE=demo npx ts-node prisma/demo-seed.ts
 `WALKTHROUGH.md` — step-by-step demo script for investors:
 
 ```markdown
-# Scholr Demo Walkthrough — 5 Minutes
+# Vespor Demo Walkthrough — 5 Minutes
 
 ## Sign in
-1. Go to scholr.app
-2. Sign in with demo@scholr.app / ScholrDemo2026!
+1. Go to vespor.app
+2. Sign in with demo@vespor.app / VesporDemo2026!
 
 ## Dashboard (30 seconds)
 - Point to: 12-day streak, 93% avg attendance, 5 active subjects
@@ -609,11 +609,11 @@ Complete final QA pass across every user flow, fix all blocking bugs, deploy to 
 - [ ] Flashcard flip works on touch
 
 #### 34.2 Custom Domain
-1. Buy domain (e.g. `scholr.app`) — not required for Beta V1 if cost is concern
-2. In Vercel: Settings → Domains → Add `scholr.app` and `www.scholr.app`
+1. Buy domain (e.g. `vespor.app`) — not required for Beta V1 if cost is concern
+2. In Vercel: Settings → Domains → Add `vespor.app` and `www.vespor.app`
 3. Update DNS records per Vercel instructions
 4. Wait for SSL certificate (usually < 1 hour)
-5. Update `NEXT_PUBLIC_APP_URL` env var to `https://scholr.app`
+5. Update `NEXT_PUBLIC_APP_URL` env var to `https://vespor.app`
 6. Update Clerk allowed origins + redirect URLs to new domain
 7. Update Stripe/Razorpay webhook URLs to new domain
 8. Update WhatsApp webhook URL to new domain
@@ -642,7 +642,7 @@ WHATSAPP_VERIFY_TOKEN ✅
 RESEND_API_KEY ✅
 NEXT_PUBLIC_SENTRY_DSN ✅
 NEXT_PUBLIC_POSTHOG_KEY ✅
-NEXT_PUBLIC_APP_URL=https://scholr.app ✅
+NEXT_PUBLIC_APP_URL=https://vespor.app ✅
 ```
 
 #### 34.4 Final Deploy
@@ -665,13 +665,13 @@ npx vercel --prod
 **SCHOLV1-38 · 1 SP**
 
 ### Objective
-Submit Scholr Beta V1. Prepare and deliver all submission assets.
+Submit Vespor Beta V1. Prepare and deliver all submission assets.
 
 ### Tasks
 
 #### 35.1 Final Smoke Test
 Morning of August 1 — run this checklist on production:
-1. Visit scholr.app → landing page loads
+1. Visit vespor.app → landing page loads
 2. Sign up with a new email → complete onboarding
 3. Create a subject, add a note, mark attendance
 4. Generate flashcards (verifies Claude API in production)
@@ -681,8 +681,8 @@ If anything is broken — fix immediately. This is a hard stop.
 
 #### 35.2 Demo Video
 Record a 3–5 minute Loom/screen recording:
-1. Open scholr.app → show landing page
-2. Sign in as demo@scholr.app
+1. Open vespor.app → show landing page
+2. Sign in as demo@vespor.app
 3. Show dashboard with streak + subjects
 4. Show bunk calculator (30 sec)
 5. Generate a flashcard deck live (60 sec)
@@ -691,8 +691,8 @@ Record a 3–5 minute Loom/screen recording:
 
 #### 35.3 Investor One-Pager
 Create a 1-page PDF:
-- Product: Scholr — The Academic Second Brain
-- Problem: Indian students use 5+ apps for what Scholr does in one
+- Product: Vespor — The Academic Second Brain
+- Problem: Indian students use 5+ apps for what Vespor does in one
 - Solution: Notes + attendance + AI + WhatsApp bot in one platform
 - Market: 50M+ Indian college students, ₹99/mo → ₹5B TAM
 - Traction: [waitlist count] signups, Beta V1 live
@@ -714,14 +714,14 @@ Move all Sprint 5 stories to Done. Close Sprint 5 in Jira.
 
 #### 35.7 Submit
 Share with investor:
-1. **Live URL:** https://scholr.app
-2. **Demo credentials:** demo@scholr.app / ScholrDemo2026!
+1. **Live URL:** https://vespor.app
+2. **Demo credentials:** demo@vespor.app / VesporDemo2026!
 3. **Demo video:** [Loom link]
 4. **One-pager:** [PDF link]
 5. **GitHub:** [private repo link, add investor as viewer]
 
 ### Final Deliverables Checklist
-- [ ] https://scholr.app is live
+- [ ] https://vespor.app is live
 - [ ] Demo account works
 - [ ] 3–5 min demo video recorded
 - [ ] Investor one-pager PDF
@@ -776,7 +776,7 @@ WHATSAPP_APP_SECRET=
 
 # Resend
 RESEND_API_KEY=
-EMAIL_FROM=hello@scholr.app
+EMAIL_FROM=hello@vespor.app
 
 # Monitoring
 NEXT_PUBLIC_SENTRY_DSN=
@@ -785,7 +785,7 @@ NEXT_PUBLIC_POSTHOG_KEY=
 NEXT_PUBLIC_POSTHOG_HOST=https://app.posthog.com
 
 # App
-NEXT_PUBLIC_APP_URL=https://scholr.app
+NEXT_PUBLIC_APP_URL=https://vespor.app
 ```
 
 ---
@@ -794,4 +794,4 @@ NEXT_PUBLIC_APP_URL=https://scholr.app
 
 ---
 
-*Scholr · Sprint 5 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Sprint 5 PRD · Beta V1 · July 2026 · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

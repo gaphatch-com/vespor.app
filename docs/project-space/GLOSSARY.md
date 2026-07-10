@@ -8,7 +8,7 @@ _Last updated: 2026-07-04._
 
 | Term | Meaning |
 |---|---|
-| **Academic second brain** | Scholr's positioning — one app for a student's whole academic life (subjects, notes, files, deadlines, attendance), made useful by AI. |
+| **Academic second brain** | Vespor's positioning — one app for a student's whole academic life (subjects, notes, files, deadlines, attendance), made useful by AI. |
 | **Stream** | A student's course family: `ENGINEERING · MEDICAL · COMMERCE (reserved) · OTHER`. Drives branch suggestions, community filter, and AI persona. `null` = never asked → treated as OTHER. |
 | **Mode** | Product persona variant. Engineering (MVP) + Medical (Beta); Commerce deferred. Implemented as "minimal persona" (see DEC-006), not separate apps. |
 | **Bunk calculator** ⭐ | Attendance feature: "can I safely skip this class and stay above the 75% rule?" A signature differentiator. |
@@ -19,6 +19,6 @@ _Last updated: 2026-07-04._
 | **Provider-swappable (AI)** | `lib/anthropic.ts` uses the OpenAI chat format, so switching AI vendor = change ENDPOINT + MODEL + auth env var only (now Groq; was NVIDIA). |
 | **Sync schema** | `npm run sync:schema` copies the canonical `database/prisma/schema.prisma` into `frontend/prisma/` for deploys. |
 | **db:push** | `npm run db:push` — apply schema changes to the live Supabase DB. **Not routine** — only when the schema changes. |
-| **Gaphatch / Tuenx** | Gaphatch = the venture studio operating Scholr; Tuenx Technologies Pvt. Ltd. = the holding company. |
-| **SCHOLV1** | The Jira project / board for Scholr delivery. |
+| **Gaphatch / Tuenx** | Gaphatch = the venture studio operating Vespor; Tuenx Technologies Pvt. Ltd. = the holding company. |
+| **SCHOLV1** | The Jira project / board for Vespor delivery. |
 | **MVP / Beta V1** | Milestones — MVP 2026-07-06 (Engineering), Beta V1 2026-08-01 (full product, both modes). |

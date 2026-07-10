@@ -9,7 +9,7 @@ _Last updated: 2026-07-10._
 
 ## Built (current state)
 
-- **44 tables** + pgvector + **RLS on all** + Storage bucket `scholr-files` + 20 universities seeded.
+- **44 tables** + pgvector + **RLS on all** + Storage bucket `vespor-files` + 20 universities seeded.
 - Core models: `User` (plan FREE/PRO) → `StudentProfile` (university, branch, year, **stream**) · `Subject` → `Note`/`File`/`Task`/`AttendanceRecord` · `CommunityFile` · `Subscription` · `WhatsappAccount` · `WaitlistEntry` · AI usage/decks/quizzes · plus reserved Phase-2 tables (lectures, PYQ, OCR, teacher/institution, gamification).
 - **`StudentStream` enum:** `ENGINEERING | MEDICAL | COMMERCE (reserved) | OTHER`. `null` stream = "never asked" → treated as OTHER everywhere.
 

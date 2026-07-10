@@ -1,4 +1,4 @@
-# Testing & QA Plan — Scholr
+# Testing & QA Plan — Vespor
 
 _Phase 2 · After building · Owner: Eng/QA · Status: living_
 

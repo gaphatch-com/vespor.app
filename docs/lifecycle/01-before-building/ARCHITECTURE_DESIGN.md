@@ -1,4 +1,4 @@
-# Architecture & Technical Design — Scholr
+# Architecture & Technical Design — Vespor
 
 _Phase 1 · Before building · Owner: Eng · Status: baseline (design intent)_
 
@@ -70,8 +70,8 @@ _Phase 1 · Before building · Owner: Eng · Status: baseline (design intent)_
 
 ## Environments
 
-- **Local:** built on local SSD at `/Users/nishhaamm/projects/scholr` (never the SMB share).
-- **Production:** Vercel (`https://scholr-phi-opal.vercel.app`) + Supabase project `jhzlyipurjooqclnlijk`.
+- **Local:** built on local SSD at `/Users/nishhaamm/projects/vespor` (never the SMB share).
+- **Production:** Vercel (`https://vespor-phi-opal.vercel.app`) + Supabase project `jhzlyipurjooqclnlijk`.
 
 ## Risks & mitigations
 

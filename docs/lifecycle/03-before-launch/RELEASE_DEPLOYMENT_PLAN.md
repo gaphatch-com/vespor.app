@@ -1,4 +1,4 @@
-# Release & Deployment Plan — Scholr
+# Release & Deployment Plan — Vespor
 
 _Phase 3 · Before launching · Owner: Eng · Status: living_
 
@@ -6,9 +6,9 @@ _Phase 3 · Before launching · Owner: Eng · Status: living_
 
 | Env | Host | Purpose |
 |-----|------|---------|
-| Local | Local SSD `/Users/nishhaamm/projects/scholr` | Dev (never the SMB share — it corrupts node_modules). |
+| Local | Local SSD `/Users/nishhaamm/projects/vespor` | Dev (never the SMB share — it corrupts node_modules). |
 | Preview | Vercel preview deploys | Per-PR verification. |
-| Production | Vercel (`scholr-phi-opal.vercel.app`) + Supabase `jhzlyipurjooqclnlijk` | Live. |
+| Production | Vercel (`vespor-phi-opal.vercel.app`) + Supabase `jhzlyipurjooqclnlijk` | Live. |
 
 ## Branch & release strategy
 

@@ -1,4 +1,4 @@
-# Problem Statement — Scholr
+# Problem Statement — Vespor
 
 _Phase 1 · Before building · Owner: Product · Status: baseline_
 
@@ -45,7 +45,7 @@ No competitor combines the four things students actually need in one product.
 ## 7. What "solved" looks like
 
 - A student's entire semester lives in one place, searchable.
-- They open Scholr to decide whether to attend a class.
+- They open Vespor to decide whether to attend a class.
 - They study from AI-generated flashcards/quizzes built on *their* material and PYQ patterns.
 - They save a lecture photo to a subject from WhatsApp in 5 seconds.
 
@@ -61,4 +61,4 @@ The problem is validated when target students, unprompted, describe at least 3 o
 
 ---
 
-Related: [VISION_AND_GOALS.md](VISION_AND_GOALS.md) · [PERSONAS_AND_JOURNEYS.md](PERSONAS_AND_JOURNEYS.md) · canonical scope in `docs/Scholr_PRD_BetaV1.md`.
+Related: [VISION_AND_GOALS.md](VISION_AND_GOALS.md) · [PERSONAS_AND_JOURNEYS.md](PERSONAS_AND_JOURNEYS.md) · canonical scope in `docs/Vespor_PRD_BetaV1.md`.

@@ -1,12 +1,12 @@
-# Scholr — Project Overview & Structure
+# Vespor — Project Overview & Structure
 
-**The complete, standalone reference for what Scholr is, how it works, and how it's built.**
+**The complete, standalone reference for what Vespor is, how it works, and how it's built.**
 
 ---
 
-## 1. What Scholr is
+## 1. What Vespor is
 
-**Scholr is an academic second brain for college students** — one place where a student's entire academic life lives: subjects, notes, files, deadlines, and attendance, made useful by AI and connected to a community of peers. It meets students where they already are through a WhatsApp bot, and is built India-first with a student-friendly price.
+**Vespor is an academic second brain for college students** — one place where a student's entire academic life lives: subjects, notes, files, deadlines, and attendance, made useful by AI and connected to a community of peers. It meets students where they already are through a WhatsApp bot, and is built India-first with a student-friendly price.
 
 > **One-line:** the all-in-one academic platform where students save everything, attend smarter, and study with AI.
 
@@ -22,7 +22,7 @@ A typical college student manages academic life across 6–8 disconnected apps a
 - **App overload** — a separate tool (and fee) for notes, storage, flashcards, and quizzes — none aware of each other.
 - **Community isolation** — the notes a student needs already exist with a classmate, but there's no organized place to find them.
 
-The student becomes the integration layer between all these tools. That wasted effort — the stitching-together — is the real enemy of learning. **Scholr removes it.**
+The student becomes the integration layer between all these tools. That wasted effort — the stitching-together — is the real enemy of learning. **Vespor removes it.**
 
 ---
 
@@ -38,7 +38,7 @@ The strategy is bottom-up: win students first, then expand into the teachers and
 
 ## 4. Core differentiators
 
-Four features that, bundled together, set Scholr apart:
+Four features that, bundled together, set Vespor apart:
 
 1. **Bunk Calculator** — a real-time "how many classes can I safely skip and stay above the threshold?" counter, with a configurable minimum per subject and forward projection. A delightful, shareable hook.
 2. **AI on your own material** — flashcards, quizzes, and explanations generated from the student's *own* notes — not a blank chatbot. The value compounds the more they use it.
@@ -239,4 +239,4 @@ docs/              product, planning, and spec documentation
 
 ---
 
-*Scholr — Project Overview & Structure.*
+*Vespor — Project Overview & Structure.*

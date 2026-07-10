@@ -1,8 +1,8 @@
-# Requirements Specification — Scholr Beta V1
+# Requirements Specification — Vespor Beta V1
 
 _Phase 1 · Before building · Owner: Product/Eng · Status: baseline_
 
-> Canonical scope lives in `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`. This is the consolidated functional + non-functional requirements view. If it isn't here or in the PRD, it isn't Beta V1.
+> Canonical scope lives in `docs/Vespor_PRD_BetaV1.md` + `docs/Vespor_Sprint{1..5}_PRD.md`. This is the consolidated functional + non-functional requirements view. If it isn't here or in the PRD, it isn't Beta V1.
 
 ## Functional requirements
 

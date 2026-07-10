@@ -1,4 +1,4 @@
-# API Reference — Scholr
+# API Reference — Vespor
 
 _Phase 2 · After building · Owner: Eng · Status: living_
 

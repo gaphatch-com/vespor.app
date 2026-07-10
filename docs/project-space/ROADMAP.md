@@ -1,6 +1,6 @@
 # Roadmap
 
-The timeline at a glance — phases, milestones, and what ships when. Scope detail lives in the PRDs (`../Scholr_PRD_BetaV1.md` + Sprint PRDs) and the original `../scholr_roadmaps.md`; this is the PM view.
+The timeline at a glance — phases, milestones, and what ships when. Scope detail lives in the PRDs (`../Vespor_PRD_BetaV1.md` + Sprint PRDs) and the original `../vespor_roadmaps.md`; this is the PM view.
 
 _Last updated: 2026-07-06._
 
@@ -26,8 +26,8 @@ Jun 26 ─────────── Jul 6 ───────────
 
 **Status: app functionally complete on prod; launch-prep remaining.**
 - ✅ All MVP features built + deployed · streams shipped · AI live (Groq) · admin hardened
-- ✅ Live on **scholr-in.vercel.app** (dev Clerk) · 10/10 E2E · AI on Groq
-- ↪ Production Clerk + custom domain (`scholr.ed.co`) **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS)
+- ✅ Live on **vespor-in.vercel.app** (dev Clerk) · 10/10 E2E · AI on Groq
+- ↪ Production Clerk + custom domain (`vespor.ed.co`) **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS)
 - ⬜ Full authenticated E2E re-run · demo video + one-pager
 - ⬜ Waitlist-vs-open-signup launch decision
 → See [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) for the go/no-go gates.

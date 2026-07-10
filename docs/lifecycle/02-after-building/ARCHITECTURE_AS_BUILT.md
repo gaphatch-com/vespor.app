@@ -17,7 +17,7 @@ _Phase 2 · After building · Owner: Eng · Status: living (update as code chang
 
 ## Deployed URL
 
-`https://scholr-phi-opal.vercel.app` (Vercel).
+`https://vespor-phi-opal.vercel.app` (Vercel).
 
 ## Repo structure (frontend)
 
@@ -56,7 +56,7 @@ Providers/clients are written to no-op or guard until env keys exist, so the app
 
 ## Build & path notes
 
-- Build **only** from local SSD `/Users/nishhaamm/projects/scholr`. The SMB share copy is an abandoned backup — npm/Next.js corrupt over it.
+- Build **only** from local SSD `/Users/nishhaamm/projects/vespor`. The SMB share copy is an abandoned backup — npm/Next.js corrupt over it.
 - Schema is canonical in `database/prisma/` and copied to `frontend/prisma/` for deploy via `npm run sync:schema`.
 
 ---

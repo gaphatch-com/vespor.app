@@ -1,6 +1,6 @@
-# Why Scholr — The Problem & The Reason We're Building It
+# Why Vespor — The Problem & The Reason We're Building It
 
-**The origin story: what's broken for students today, why nobody fixed it properly, and the insight behind Scholr.**
+**The origin story: what's broken for students today, why nobody fixed it properly, and the insight behind Vespor.**
 Studio: Gaphatch (digital venture studio of Tuenx Technologies Pvt. Ltd.) · Prepared June 2026
 
 > This is the "why we exist" document — the motivation and problem narrative behind the product. For features see [`PRODUCT_BRIEF.md`](./PRODUCT_BRIEF.md); for market and competition see [`MARKET_ANALYSIS.md`](./MARKET_ANALYSIS.md).
@@ -13,7 +13,7 @@ College students don't have an academic problem. They have a **chaos problem.**
 
 Their notes, files, slides, deadlines, attendance, and study material are scattered across six apps and a dozen WhatsApp groups. The tools that exist each solve *one slice* and don't talk to each other. So the student becomes the integration layer — manually copying, screenshotting, counting, and searching. That wasted effort is the real enemy of learning.
 
-**Scholr exists to delete that chaos** — to give every student one organized, intelligent home for their entire academic life, reachable even from the chat app they already live in.
+**Vespor exists to delete that chaos** — to give every student one organized, intelligent home for their entire academic life, reachable even from the chat app they already live in.
 
 ---
 
@@ -31,7 +31,7 @@ Picture a second-year college student during exam season:
 
 None of these steps is hard on its own. **Together, they are exhausting** — a daily tax of friction that has nothing to do with actually learning. Multiply it across every subject, every week, every semester.
 
-That tax is the problem. Scholr is built to remove it.
+That tax is the problem. Vespor is built to remove it.
 
 ---
 
@@ -45,7 +45,7 @@ Underneath the daily chaos are five recurring, nameable problems:
 4. **App overload.** A separate tool (and often a separate fee) for notes, storage, flashcards, and quizzes — none aware of each other.
 5. **Community isolation.** The exact notes a student needs already exist with a classmate or senior, but there's no organized, trustworthy, college-specific place to find them.
 
-Each is tolerated because there's no better option. **Scholr's entire reason for being is to solve all five at once** — because solving them separately is precisely what created the chaos.
+Each is tolerated because there's no better option. **Vespor's entire reason for being is to solve all five at once** — because solving them separately is precisely what created the chaos.
 
 ---
 
@@ -63,7 +63,7 @@ The common thread: **they each fix a fragment and leave the student to stitch th
 
 ---
 
-## 5. The insight behind Scholr
+## 5. The insight behind Vespor
 
 Three realizations turned the problem into a product:
 
@@ -92,7 +92,7 @@ The pieces to build this didn't exist together two or three years ago. They do n
 
 > Every student deserves a single place where their entire academic life lives — every file, every note, every deadline, every exam — organized, searchable, and made useful by AI.
 
-We believe the chaos students live with is **not normal and not necessary** — it's just unsolved. We're building Scholr to eliminate academic chaos: the scattered files, the WhatsApp graveyards, the manual PYQ hunts, the attendance anxiety, the app overload, and the community isolation — and to replace all of it with one intelligent, organized, affordable platform.
+We believe the chaos students live with is **not normal and not necessary** — it's just unsolved. We're building Vespor to eliminate academic chaos: the scattered files, the WhatsApp graveyards, the manual PYQ hunts, the attendance anxiety, the app overload, and the community isolation — and to replace all of it with one intelligent, organized, affordable platform.
 
 We start with the **student**, in **India**, because that's where the pain is sharpest and the timing is best — and we build it to grow into the platform that connects students, teachers, and institutions everywhere.
 
@@ -101,8 +101,8 @@ We start with the **student**, in **India**, because that's where the pain is sh
 ## 8. In one line
 
 **The problem:** a college student's academic life is scattered across too many disconnected tools, and stitching it together is a daily tax on learning.
-**Why we're building Scholr:** to make that tax disappear — one organized, AI-powered, WhatsApp-reachable home for everything a student studies.
+**Why we're building Vespor:** to make that tax disappear — one organized, AI-powered, WhatsApp-reachable home for everything a student studies.
 
 ---
 
-*Scholr · Why We're Building It · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*
+*Vespor · Why We're Building It · a Gaphatch venture · Tuenx Technologies Pvt. Ltd.*

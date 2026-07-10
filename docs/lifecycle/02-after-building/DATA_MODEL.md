@@ -1,4 +1,4 @@
-# Data Model — Scholr
+# Data Model — Vespor
 
 _Phase 2 · After building · Owner: Eng/DB · Status: living_
 
@@ -43,7 +43,7 @@ _Phase 2 · After building · Owner: Eng/DB · Status: living_
 | `whatsapp_links` | Number ↔ user mapping for the bot. |
 | `notifications` / reminders | Scheduled reminders (email/WhatsApp). |
 
-> The full 44-table set includes teacher/institution-facing tables (courses, submissions, timetable_slots, announcements, etc.) staged for later tiers — see `docs/Scholr_PRD_BetaV1.md` §data model.
+> The full 44-table set includes teacher/institution-facing tables (courses, submissions, timetable_slots, announcements, etc.) staged for later tiers — see `docs/Vespor_PRD_BetaV1.md` §data model.
 
 ## Relationships (simplified)
 

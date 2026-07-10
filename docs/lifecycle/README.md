@@ -1,13 +1,13 @@
-# Scholr — Lifecycle Documentation
+# Vespor — Lifecycle Documentation
 
-The complete document set for Scholr, organized by product lifecycle phase. Read this index first; each phase folder holds substantial working documents for that stage.
+The complete document set for Vespor, organized by product lifecycle phase. Read this index first; each phase folder holds substantial working documents for that stage.
 
-**Product:** Scholr — the academic second brain for college students (India-first, global ambition).
+**Product:** Vespor — the academic second brain for college students (India-first, global ambition).
 **Model:** Free + Student Pro (₹99/mo).
 **Milestones:** MVP — **Jul 6, 2026** · Beta V1 — **Aug 1, 2026**.
-**Live:** https://scholr-phi-opal.vercel.app
+**Live:** https://vespor-phi-opal.vercel.app
 
-> These lifecycle docs are the narrative "why / what / how / after" layer. The canonical scope is still `docs/Scholr_PRD_BetaV1.md` + the Sprint PRDs; the canonical build tracker is `docs/BUILD_PLAN.md` and `docs/EXECUTION_PLAN.md`. Where a lifecycle doc and a PRD disagree, the PRD wins on scope and this index links back to it.
+> These lifecycle docs are the narrative "why / what / how / after" layer. The canonical scope is still `docs/Vespor_PRD_BetaV1.md` + the Sprint PRDs; the canonical build tracker is `docs/BUILD_PLAN.md` and `docs/EXECUTION_PLAN.md`. Where a lifecycle doc and a PRD disagree, the PRD wins on scope and this index links back to it.
 
 ---
 

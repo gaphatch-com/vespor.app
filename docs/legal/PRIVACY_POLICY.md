@@ -1,18 +1,18 @@
-# Scholr — Privacy Policy (DRAFT)
+# Vespor — Privacy Policy (DRAFT)
 
-> ⚠️ **DRAFT — not legal advice.** This is a starting template for Scholr — a Gaphatch venture operated by Tuenx Technologies Pvt. Ltd. It **must be reviewed by a qualified lawyer** before you publish or rely on it, especially for compliance with India's **Digital Personal Data Protection Act, 2023 (DPDP Act)** and, if you have users abroad, **GDPR**. Fill in every `[…]` placeholder. Remove this banner before publishing.
+> ⚠️ **DRAFT — not legal advice.** This is a starting template for Vespor — a Gaphatch venture operated by Tuenx Technologies Pvt. Ltd. It **must be reviewed by a qualified lawyer** before you publish or rely on it, especially for compliance with India's **Digital Personal Data Protection Act, 2023 (DPDP Act)** and, if you have users abroad, **GDPR**. Fill in every `[…]` placeholder. Remove this banner before publishing.
 
 **Effective date:** [date] · **Last updated:** [date]
-**Data Fiduciary:** Tuenx Technologies Pvt. Ltd. — operator of the Gaphatch venture **Scholr** ("Scholr", "we", "us") · [registered address] · [contact email]
-*(Legal entity is Tuenx Technologies Pvt. Ltd.; "Gaphatch" is its digital venture studio and "Scholr" is the product brand. Confirm the correct contracting entity with counsel.)*
+**Data Fiduciary:** Tuenx Technologies Pvt. Ltd. — operator of the Gaphatch venture **Vespor** ("Vespor", "we", "us") · [registered address] · [contact email]
+*(Legal entity is Tuenx Technologies Pvt. Ltd.; "Gaphatch" is its digital venture studio and "Vespor" is the product brand. Confirm the correct contracting entity with counsel.)*
 
 ---
 
 ## 1. Introduction
-Scholr is an academic platform for students. This Privacy Policy explains what personal data we collect, why, how we use and protect it, and the rights you have. By using Scholr you agree to this policy.
+Vespor is an academic platform for students. This Privacy Policy explains what personal data we collect, why, how we use and protect it, and the rights you have. By using Vespor you agree to this policy.
 
-## 2. Who can use Scholr / age
-Scholr is intended for college students **[aged 18+ / 17+ — confirm your minimum]**. [If you permit users under 18, you must address verifiable parental/guardian consent under the DPDP Act for minors — get legal advice on this. State your final position here.]
+## 2. Who can use Vespor / age
+Vespor is intended for college students **[aged 18+ / 17+ — confirm your minimum]**. [If you permit users under 18, you must address verifiable parental/guardian consent under the DPDP Act for minors — get legal advice on this. State your final position here.]
 
 ## 3. Data we collect
 **You provide:**
@@ -38,7 +38,7 @@ Scholr is intended for college students **[aged 18+ / 17+ — confirm your minim
 When you use AI features, the content you submit (e.g., notes, text, questions) is sent to our **third-party AI providers** [name them, e.g. Anthropic, OpenAI] to generate output. [State your position on whether such content is used for model training by those providers — confirm against their current terms — and your data-handling commitments.]
 
 ## 6. Third-party processors (Data Processors)
-We share data with vendors only as needed to run Scholr, including [confirm and list]:
+We share data with vendors only as needed to run Vespor, including [confirm and list]:
 - **Auth:** [Clerk] · **Database/storage:** [Supabase] · **Hosting:** [Vercel]
 - **AI:** [Anthropic, OpenAI] · **Payments:** [Razorpay, Stripe]
 - **Messaging:** [WhatsApp/Meta, Resend] · **Analytics/monitoring:** [PostHog, Sentry]

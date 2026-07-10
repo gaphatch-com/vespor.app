@@ -1,4 +1,4 @@
-# Launch Readiness Checklist — Scholr
+# Launch Readiness Checklist — Vespor
 
 _Phase 3 · Before launching · Owner: Founder/Eng lead · Status: gate_
 

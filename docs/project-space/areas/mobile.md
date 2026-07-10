@@ -1,8 +1,8 @@
 # Area — Mobile
 
-**Native apps, no WebView.** The Capacitor `mobile/` wrapper was removed (Jul 9) — native SwiftUI (iOS) and Kotlin/Compose (Android) are the path forward. Both talk directly to the Scholr API using Clerk native SDKs; same backend auth + Supabase RLS as the web app.
+**Native apps, no WebView.** The Capacitor `mobile/` wrapper was removed (Jul 9) — native SwiftUI (iOS) and Kotlin/Compose (Android) are the path forward. Both talk directly to the Vespor API using Clerk native SDKs; same backend auth + Supabase RLS as the web app.
 
-**Two native codebases, same `scholr-in.vercel.app` backend:**
+**Two native codebases, same `vespor-in.vercel.app` backend:**
 1. `mobile-native/` — **native SwiftUI iOS** app (Clerk iOS SDK, full MD3 design).
 2. `android-native/` — **native Kotlin/Compose Android** app (Clerk Android SDK, Material 3).
 
@@ -17,7 +17,7 @@ Ground-up **native SwiftUI** app, no WebView. Uses the official **Clerk iOS SDK*
 - **Core surface:** Dashboard, Subjects (+detail), Attendance + **bunk calculator** ⭐, Tasks, Notes, Settings.
 - **Auth = Clerk iOS SDK** → same server-side auth + Supabase RLS, no backend change.
 - **Performance:** URLCache (10MB disk), memory cache (30s TTL), token cache (45s), batch `/api/attendance/summary` endpoint.
-- **Build:** `xcodebuild -project Scholr.xcodeproj -scheme Scholr` → Release config.
+- **Build:** `xcodebuild -project Vespor.xcodeproj -scheme Vespor` → Release config.
 - **Watch-outs:** Clerk publishable key in `project.yml`; `CLAUDE.md` for full setup. SourceKit errors ("No such module 'ClerkKit'") are pre-build noise — clear after project generation + build.
 
 ## Native Android app (`android-native/`)

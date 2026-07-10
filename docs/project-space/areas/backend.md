@@ -31,7 +31,7 @@ _Last updated: 2026-07-10._
 
 ## Changed Jul 10 — critical prod-build fix (BUG-015)
 
-- **`api-auth.ts`'s in-memory auth cache was typed wrong** (`{ id, plan: string }` instead of `{ id, plan: Plan, email, name }`), and had been breaking `next build`'s type-check since `6d8ef9a` — **every Vercel deploy for 2+ days failed**, confirmed via the Vercel API (`state: ERROR` on every deploy since the perf commit). `scholr-in.vercel.app` was silently still serving the Jul 8 build. Fixed by widening the cache to match every real caller (11 type errors across 8 files cleared). Also closed a latent runtime bug: on a cache hit, `billing/stripe/checkout` would have created a Stripe customer with `email: undefined`. Commit `0e06aea`.
+- **`api-auth.ts`'s in-memory auth cache was typed wrong** (`{ id, plan: string }` instead of `{ id, plan: Plan, email, name }`), and had been breaking `next build`'s type-check since `6d8ef9a` — **every Vercel deploy for 2+ days failed**, confirmed via the Vercel API (`state: ERROR` on every deploy since the perf commit). `vespor-in.vercel.app` was silently still serving the Jul 8 build. Fixed by widening the cache to match every real caller (11 type errors across 8 files cleared). Also closed a latent runtime bug: on a cache hit, `billing/stripe/checkout` would have created a Stripe customer with `email: undefined`. Commit `0e06aea`.
 
 ## Changed Jul 10 — security hardening: rate limiting + input validation (all 39 routes)
 

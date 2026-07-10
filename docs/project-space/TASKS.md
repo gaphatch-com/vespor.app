@@ -42,14 +42,14 @@ _Last updated: 2026-07-10._
 
 - ⛔ **AI: [DONE] Groq live** — was the blocker; now working. _(Monitor free-tier reliability.)_
 - ✅ **Full authenticated E2E re-run** — 10/10 on prod (Jul 6), AI live
-- ✅ Live on **scholr-in.vercel.app** (dev Clerk — fine for MVP)
+- ✅ Live on **vespor-in.vercel.app** (dev Clerk — fine for MVP)
 - ⬜ **Demo video + one-pager**
 - ⬜ **Decide waitlist vs open sign-up** for launch day (`NEXT_PUBLIC_WAITLIST_MODE`)
 - ↪ Production Clerk + `CLERK_WEBHOOK_SECRET` → **moved to Beta** (needs custom domain)
 
 ## 🟡 To do — before Beta (2026-08-01)
 
-- ⬜ **Production Clerk instance + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
+- ⬜ **Production Clerk instance + custom domain `vespor.ed.co`** — DNS `A vespor → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
 - ⬜ **Razorpay** — start account/KYC application (slow approval) → keys + webhook
 - ⬜ **WhatsApp Cloud API** — start Meta Business verification (slow) → keys; confirm DB `verifyCode` fields
 - ⬜ **Resend** — key + verified domain + `CRON_SECRET` + `vercel.json` cron
@@ -63,7 +63,7 @@ _Last updated: 2026-07-10._
 - ⬜ Commerce stream mode (un-reserve) · Teacher mode · Institution mode
 - ⬜ Telegram bot · gamification
 - ⬜ Housekeeping: rebase + merge Dependabot #45 (minor-and-patch group, 14 updates) — GH-Actions bumps (#1–#4) already merged
-- ⬜ Wire `mobile-native/Scholr/Support/DataStore.swift` into views, or delete it (currently unused)
+- ⬜ Wire `mobile-native/Vespor/Support/DataStore.swift` into views, or delete it (currently unused)
 - ⬜ Native mobile feature parity: AI tools, community, billing, WhatsApp on both `mobile-native/` + `android-native/`
 - ⬜ Native mobile store submission (App Store / Play Store) — signing, listings, review
 

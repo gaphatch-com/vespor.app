@@ -1,4 +1,4 @@
-# Scholr — Handoff
+# Vespor — Handoff
 
 **Last updated: 2026-07-10 (end of session).** Practical "pick it up from here"
 note for the next engineer/session.
@@ -7,7 +7,7 @@ note for the next engineer/session.
 
 ## GOAL
 
-**Project.** Scholr — an "academic second brain" web + native mobile app for
+**Project.** Vespor — an "academic second brain" web + native mobile app for
 Indian college students (subjects/notes/files/tasks, attendance + bunk
 calculator, AI study tools, community library, WhatsApp bot). MVP shipped
 Jul 6, 2026. Beta V1 targets Aug 1, 2026 — every feature is built; what's left
@@ -16,7 +16,7 @@ Sentry/PostHog) and production Clerk + custom domain.
 
 **This session.** A heavy docs/ops/config/security session — no product feature
 work: built `workupdate.md` and `todayworkupdate.md` as the permanent work
-ledger; created 19 Claude Code subagents mapped to Scholr's surface areas (with
+ledger; created 19 Claude Code subagents mapped to Vespor's surface areas (with
 differentiated models); removed two team members and redistributed their
 ownership; ran adversarial security reviews via the new `principal-*` escalation
 agents (found RISK-11, BUG-018, BUG-019); fixed BUG-018 (Razorpay) and BUG-019

@@ -16,8 +16,8 @@ _Last updated: 2026-07-06._
 - ✅ **Full authenticated E2E re-run — 10/10 on prod (Jul 6), AI live**
 
 **Infra / auth**
-- ✅ Live on **scholr-in.vercel.app** (dev Clerk instance — fine for MVP: ~100-user cap, "development" mode)
-- ↪ Production Clerk instance + `CLERK_WEBHOOK_SECRET` → **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS; needs `scholr.ed.co`)
+- ✅ Live on **vespor-in.vercel.app** (dev Clerk instance — fine for MVP: ~100-user cap, "development" mode)
+- ↪ Production Clerk instance + `CLERK_WEBHOOK_SECRET` → **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS; needs `vespor.ed.co`)
 - ✅ Supabase live (44 tables + RLS + storage)
 - ✅ Admin dashboard secured (Clerk allowlist)
 
@@ -30,14 +30,14 @@ _Last updated: 2026-07-06._
 - ⬜ Decide: waitlist vs open sign-up (`NEXT_PUBLIC_WAITLIST_MODE`)
 - ✅ Landing + pricing pages live
 
-**MVP go/no-go:** ✅ **technically ready to ship** on `scholr-in.vercel.app` (dev Clerk). Only the two go-to-market items (demo, waitlist decision) are open — neither blocks the app.
+**MVP go/no-go:** ✅ **technically ready to ship** on `vespor-in.vercel.app` (dev Clerk). Only the two go-to-market items (demo, waitlist decision) are open — neither blocks the app.
 
 ---
 
 ## 🚀 Beta V1 — 2026-08-01 (Engineering + Medical)
 
 **Everything in MVP, plus:**
-- ⬜ **Production Clerk instance** + custom domain `scholr.ed.co` (DNS `A scholr → 76.76.21.21`, prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`) 🚫 for scale
+- ⬜ **Production Clerk instance** + custom domain `vespor.ed.co` (DNS `A vespor → 76.76.21.21`, prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`) 🚫 for scale
 - ⬜ Razorpay live (approval + keys + webhook) 🚫 for paid
 - ⬜ WhatsApp bot live (Meta approval + keys) 🚫 for the ⭐ feature
 - ⬜ Resend emails (key + domain + `CRON_SECRET`)
