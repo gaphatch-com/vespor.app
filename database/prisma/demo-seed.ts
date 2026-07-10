@@ -2,14 +2,14 @@
 // Run: npm run db:seed:demo  (uses .env.local for DATABASE_URL)
 // Idempotent: wipes and rebuilds the demo user's data each run.
 //
-// The demo user is keyed by DEMO_EMAIL (default demo@scholr.app). Point its
+// The demo user is keyed by DEMO_EMAIL (default demo@vespor.app). Point its
 // clerkId at a real Clerk user id (DEMO_CLERK_ID) so you can sign in as the demo.
 
 import { PrismaClient, AttendanceStatus } from "@prisma/client"
 
 const prisma = new PrismaClient()
 
-const EMAIL = process.env.DEMO_EMAIL || "demo@scholr.app"
+const EMAIL = process.env.DEMO_EMAIL || "demo@vespor.app"
 const CLERK_ID = process.env.DEMO_CLERK_ID || "demo_user"
 
 const SUBJECTS = [

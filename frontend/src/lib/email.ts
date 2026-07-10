@@ -51,7 +51,7 @@ export function welcomeEmail(name?: string | null) {
     html: shell(
       `Welcome${name ? `, ${name}` : ""}!`,
       `<p>Your academic second brain is ready. Add your subjects, save your notes and files, track attendance with the bunk calculator, and study with AI.</p>
-       <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://scholr.app"}/dashboard" style="color:#3525cd">Open your dashboard →</a></p>`
+       <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://vespor.app"}/dashboard" style="color:#3525cd">Open your dashboard →</a></p>`
     ),
   }
 }
