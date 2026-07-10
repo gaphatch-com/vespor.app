@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | **Live URL** | https://scholr-in.vercel.app (+ `scholr.ed.co`, `scholr-phi-opal.vercel.app` — same build) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `659482d` (deploy `READY`) |
+| **Current commit live** | `c4e8664` (deploy `READY`) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `scholr.ed.co` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -416,6 +416,8 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 09:30 | CI/DevOps | **Added** a standalone `/landing` route (`frontend/src/app/landing/page.tsx`, a copy of the homepage) — first tried a root-level `landing/` folder, moved inside `frontend/src/app` on request. Live at `/landing` on prod (Next.js App Router serves any folder under `app/`) | frontend | Requested: "put the landing page file in the main root create the folder named landing" → "lets put it inside the frontend-src-app there" | `169c2c4` |
 | 09:35 | CI/DevOps | **Merged all 4 open `github_actions`-label Dependabot PRs** — `actions/setup-node` 4→6 (#1), `github/codeql-action` 3→4 (#2), `gitleaks/gitleaks-action` 2→3 (#3), `actions/checkout` 4→7 (#4). All 4 showed a failing CodeQL check; #2/#3 also failed gitleaks (403) and `npm audit` (exit 1) — both already fixed on `main` (`bbbd730`, `0a9397d`), the PR branches were just stale. Updated all 4 branches via the GitHub API, which turned gitleaks/audit green. CodeQL stayed red on all 4 — confirmed via API as a private-repo plan limitation (`code-scanning/default-setup` → 403, no GitHub Advanced Security on this plan), not a code issue; also confirmed no branch protection on `main` (same plan tier), so red checks never blocked the merges. #4 hit a real merge conflict in `ci.yml` after #1–#3 landed (same lines bumped twice) — resolved locally (`checkout@v7` + already-merged `setup-node@v6`), pushed to the PR branch, merged clean | ci, `.github/workflows/*.yml` | Requested: "merge the github_actions ones" → "fix all the failures and merge it" | `0fe5b56`, `e75d7a9`, `76fc345`, `3e08da9` |
 | 09:41 | Docs/Decisions | **Logged** the above two items — `TASKS.md` (GH-Actions bumps done, `#13`→`#45` correction), `BUGS.md` (**BUG-017**, the CodeQL limitation), `RISKS.md` (**RISK-10**), `CHANGELOG.md`, `WORKLOG.md`, and `master-overview.md`'s GitHub repo row | docs | Requested: "update all the docs and also the workupdate.md" | `659482d` |
+| 09:52 | Docs/Decisions | **Rewrote** `HANDOFF.md` for an end-of-session handoff — goal, current (clean) state, files touched, what was tried and failed this session (Vercel tool misuse, no screenshot tool, the `ci.yml` merge conflict, the CodeQL/GHAS limitation), and next steps; dropped the old Jul 8→9 commit-by-commit narrative in favor of pointing at `workupdate.md`/`CHANGELOG.md`/`WORKLOG.md` | docs | Requested: "write a handoff.md file that captures [goal/current state/files/failed attempts/next step]" | `a953ecf` |
+| 09:56 | Docs/Decisions | **Restructured** `HANDOFF.md` into exactly 6 fixed sections — GOAL, CURRENT STATE, FILES, CHANGED, FAILED ATTEMPTS, NEXT STEP — folding the old gotchas/map/resume-commands content into whichever section it belonged under; NEXT STEP now names one single concrete action (start Razorpay KYC + WhatsApp Meta verification) instead of a priority list | docs | Requested exact section names: "#GOAL #CURRENT STATE #FILES #CHANGED #FAILED ATTEMPTS #NEXT STEP" | `c4e8664` |
 
 ### 2026-07-09 — Thursday
 
@@ -550,7 +552,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 
 ## Vercel Deployment History
 
-**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `659482d` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
+**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `c4e8664` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
 
 **The headline number: 6 consecutive failed production deployments, 2026-07-09 02:21 → 2026-07-10 01:22.** End users never saw an error page — Vercel keeps serving the last successful deployment when a new one fails, so the site quietly ran the Jul 8 build the whole time. Nobody noticed until this session's bug check found it. Full root-cause writeup: `BUGS.md` → BUG-015.
 
@@ -606,13 +608,15 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-10 09:30 | `76fc345` — build(deps): bump gitleaks/gitleaks-action 2→3 (#3) | ✅ READY | |
 | 2026-07-10 09:35 | `3e08da9` — chore(deps): bump actions/checkout 4→7 (#4) | ✅ READY | Needed a real merge-conflict fix in `ci.yml` first |
 | 2026-07-10 09:41 | `169c2c4` — chore(frontend): add /landing route | ✅ READY | |
-| 2026-07-10 09:42 | `659482d` — docs: log GH-Actions merges, CodeQL/GHAS limitation | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
+| 2026-07-10 09:42 | `659482d` — docs: log GH-Actions merges, CodeQL/GHAS limitation | ✅ READY | |
+| 2026-07-10 09:52 | `a953ecf` — docs(handoff): rewrite for end-of-session handoff | ✅ READY | |
+| 2026-07-10 09:56 | `c4e8664` — docs(handoff): restructure into 6 fixed sections | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (99 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (101 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -722,6 +726,8 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 97 | 2026-07-10 · Friday · 09:35 | PR #4, merged 09:35 | — none | .github/workflows/ci.yml; .github/workflows/codeql.yml; .github/workflows/secret-scan.yml (3 files) | `3e08da9` — chore(deps): bump actions/checkout from 4 to 7 |
 | 98 | 2026-07-10 · Friday · 09:41 | Direct push to `main` (no PR) | — none | frontend/src/app/landing/page.tsx (1 files) | `169c2c4` — chore(frontend): add standalone /landing route |
 | 99 | 2026-07-10 · Friday · 09:42 | Direct push to `main` (no PR) | — none | docs/project-space/BUGS.md; docs/project-space/CHANGELOG.md; docs/project-space/RISKS.md; docs/project-space/TASKS.md; docs/project-space/WORKLOG.md; docs/project-space/master-overview.md (6 files) | `659482d` — docs: log GitHub Actions PR merges, CodeQL/GHAS plan limitation, and the /landing route |
+| 100 | 2026-07-10 · Friday · 09:52 | Direct push to `main` (no PR) | — none | HANDOFF.md (1 files) | `a953ecf` — docs(handoff): rewrite for end-of-session handoff, drop stale commit narrative |
+| 101 | 2026-07-10 · Friday · 09:56 | Direct push to `main` (no PR) | — none | HANDOFF.md (1 files) | `c4e8664` — docs(handoff): restructure into GOAL/CURRENT STATE/FILES/CHANGED/FAILED ATTEMPTS/NEXT STEP |
 
 ---
 
