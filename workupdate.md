@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | **Live URL** | https://scholr-in.vercel.app (+ `scholr.ed.co`, `scholr-phi-opal.vercel.app` — same build) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `cc04225` (deploy `READY`); `1d67a1a` building |
+| **Current commit live** | `9d287bf` (deploy `READY`) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `scholr.ed.co` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -427,6 +427,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 10:35 | Docs/Decisions | **Logged** the 2-subagent addition above — Work Log row, live-commit snapshot, Deployment History, Appendix | docs | Requested: "update the workupdate.md" | `38f5e8d` |
 | 10:42 | CI/DevOps | **Added 3 more subagents**: `qa-engineer` (verifies features by actually running the app — no automated test suite exists, so this mirrors the real manual QA process from `docs/team/sumayya/TEST_CHECKLIST.md`), `debugger` (root-causes a known symptom before fixing — full edit access, unlike the read-only reviewers), and `billing-engineer` (Stripe + Razorpay checkout/webhooks/subscription lifecycle, split out from `api-engineer` given webhook-signature verification is the repo's highest-stakes correctness bar) | repo, `.claude/agents/` | Requested: "and QA subagent and other that is needed for the project" → "and also the bug finder and debugger" | `cc04225` |
 | 10:47 | CI/DevOps | **Differentiated each subagent's model** rather than leaving them uniformly `sonnet`: `docs-tracker` → `haiku` (high-volume template-following log work, no novel reasoning), `billing-engineer` → `opus` (money-critical, matches the reviewers/debugger tier). Everything else stayed `sonnet` — the division of labor is sonnet implements the established recipe, opus reviews/root-causes/handles money | repo, `.claude/agents/` | Requested: "and also give the each agents its own models to work" | `1d67a1a` |
+| 10:50 | Docs/Decisions | **Logged** the `qa-engineer`/`debugger`/`billing-engineer` addition (`cc04225`) and the model-differentiation commit (`1d67a1a`), plus the previously-pending self-log (`38f5e8d`) — Work Log rows, live-commit snapshot, Deployment History, Appendix (now 110 commits) | docs | Requested: "update the workupdate.md" | `4c91212` |
+| 11:21 | Docs/Decisions | **Removed Sarosh and Ayham from the team everywhere** — deleted their per-person doc folders (`docs/team/{sarosh,ayham}/`, 8 files); removed them from every roster (`TEAM.md`, `TEAM_KICKOFF.md`, `master-overview.md`, this file's Team section, `docs/team/README.md`); reassigned their owned areas (AI, cloud/infra, backend, database) to Nisham across workspace READMEs, `CODEBASE_MAP.md`, `ONBOARDING.md`, `START_HERE.md`, source-file owner comments, and 2 subagent files; fixed dangling `docs/team/{ayham,sarosh}/` links in 5 more files; updated the day-1 planning docs (`WORK_PLAN.md`, `STARTER_TASKS.md`, the affan/nisham/sumayya playbooks) to reassign their planned task ownership. Also added `fullstack-developer` subagent and a "Primary folder" line to every existing subagent | repo, docs (repo-wide, ~55 files), `.claude/agents/` | Requested: "remove the sarosh and ayham from the team" (full removal + reassign to Nisham, confirmed); "create the fullstack developer sub agents and give the each subagents its own main folders" | `29e6bba` |
+| 11:25 | CI/DevOps | **Added `todayworkupdate.md`** — a lean, single-table, today-only mirror of this file's Work Log rows, wiped clean automatically at 00:00 IST by a new scheduled GitHub Actions workflow (`.github/workflows/reset-today-workupdate.yml`); this file (`workupdate.md`) is untouched by that reset and keeps growing forever, per explicit instruction. **Added `git-controller` subagent** — holds actual merge/push authority, enforces a mandatory review gate (no app-code PR merges without `code-reviewer` + `security-reviewer` signing off clean first; docs/dependency-bump PRs take a lighter CI-only path) | repo, `.claude/agents/`, `.github/workflows/` | Requested: "create the todayworkupdate.md file... it should reset every day at 12:00 am... let workupdate.md do its own work"; "create the subagent named git controler... it should have the control of the repo... if any pull request is [merged] before accepting it should be reviewed by other subagents" | `9d287bf` |
 
 ### 2026-07-09 — Thursday
 
@@ -561,7 +564,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 
 ## Vercel Deployment History
 
-**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `1d67a1a` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
+**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `9d287bf` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
 
 **The headline number: 6 consecutive failed production deployments, 2026-07-09 02:21 → 2026-07-10 01:22.** End users never saw an error page — Vercel keeps serving the last successful deployment when a new one fails, so the site quietly ran the Jul 8 build the whole time. Nobody noticed until this session's bug check found it. Full root-cause writeup: `BUGS.md` → BUG-015.
 
@@ -628,13 +631,16 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-10 10:29 | `35648fd` — chore(agents): add cloud-infrastructure-engineer and project-manager | ✅ READY | |
 | 2026-07-10 10:32 | `38f5e8d` — docs(workupdate): log all 12 subagents + fix appendix count drift | ✅ READY | |
 | 2026-07-10 10:38 | `cc04225` — chore(agents): add qa-engineer, debugger, and billing-engineer | ✅ READY | |
-| 2026-07-10 10:47 | `1d67a1a` — chore(agents): differentiate model assignment per agent | 🔄 Building | Will confirm `READY` on next check |
+| 2026-07-10 10:47 | `1d67a1a` — chore(agents): differentiate model assignment per agent | ✅ READY | |
+| 2026-07-10 10:50 | `4c91212` — docs(workupdate): log qa-engineer/debugger/billing-engineer + model differentiation | ✅ READY | |
+| 2026-07-10 11:21 | `29e6bba` — chore(team): remove Sarosh and Ayham, Nisham absorbs their ownership areas | ✅ READY | |
+| 2026-07-10 11:25 | `9d287bf` — feat(docs): add todayworkupdate.md (daily reset) + git-controller subagent | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (110 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (113 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -755,6 +761,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 108 | 2026-07-10 · Friday · 10:32 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `38f5e8d` — docs(workupdate): log all 12 subagents + fix a 1-commit appendix count drift |
 | 109 | 2026-07-10 · Friday · 10:42 | Direct push to `main` (no PR) | — none | .claude/agents/qa-engineer.md; .claude/agents/debugger.md; .claude/agents/billing-engineer.md (3 files) | `cc04225` — chore(agents): add qa-engineer, debugger, and billing-engineer |
 | 110 | 2026-07-10 · Friday · 10:47 | Direct push to `main` (no PR) | — none | .claude/agents/docs-tracker.md; .claude/agents/billing-engineer.md (2 files) | `1d67a1a` — chore(agents): differentiate model assignment per agent's actual work |
+| 111 | 2026-07-10 · Friday · 10:50 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `4c91212` — docs(workupdate): log qa-engineer/debugger/billing-engineer + model differentiation |
+| 112 | 2026-07-10 · Friday · 11:21 | Direct push to `main` (no PR) | — none | ~55 files across docs/, workspace READMEs, `.claude/agents/`, source-file owner comments — deleted `docs/team/{sarosh,ayham}/` (8 files) | `29e6bba` — chore(team): remove Sarosh and Ayham, Nisham absorbs their ownership areas |
+| 113 | 2026-07-10 · Friday · 11:25 | Direct push to `main` (no PR) | — none | .claude/agents/git-controller.md; .github/workflows/reset-today-workupdate.yml; todayworkupdate.md (3 files) | `9d287bf` — feat(docs): add todayworkupdate.md (daily reset) + git-controller subagent |
 
 ---
 
