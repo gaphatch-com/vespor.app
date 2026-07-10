@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-11 (routine sync session — rebrand complete; trackers caught up to HEAD `02675fb`).**
+**Last updated: 2026-07-11 (HEAD `10b199f` — rebrand complete, vespor.app live, folder renamed, build paths updated).**
 The Vespor rebrand is done. What remains is **Track B** — external dashboard
 renames that need manual access (Vercel domain, Clerk, Supabase display name,
 Resend, Stripe/Razorpay, WhatsApp, GitHub repo).
@@ -21,7 +21,7 @@ The prior session also built `workupdate.md`/`todayworkupdate.md`, created
 19 subagents, fixed BUG-018/019 (webhook replay protection), found and logged
 RISK-11 — all committed.
 
-Subsequent commits (`8c332a5`, `41057d3`, `02675fb`) synced the doc trackers
+Subsequent commits (`8c332a5`, `41057d3`, `10b199f`) synced the doc trackers
 and added a Stop hook.
 
 ---
@@ -34,15 +34,15 @@ and added a Stop hook.
 
 All 7 rebrand phases were completed in the prior session (commits
 `548fe0f`–`f9068b6`). Three subsequent commits (`8c332a5`, `41057d3`,
-`02675fb`) synced the trackers and added a Stop hook.
+`10b199f`) synced the trackers and added a Stop hook.
 
-`origin/main` is in sync with local `HEAD` (`02675fb`).
+`origin/main` is in sync with local `HEAD` (`10b199f`).
 
 **Live:** https://vespor.app (primary; scholr-in.vercel.app as fallback).
 
 **Resume commands:**
 ```bash
-cd /Users/nishhaamm/Desktop/projects/scholr
+cd /Users/nishhaamm/Desktop/projects/vespor
 git status                                # confirm the 59 files are still there, untouched
 npm run dev
 npm run build
