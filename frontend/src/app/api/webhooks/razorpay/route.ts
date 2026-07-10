@@ -116,6 +116,17 @@ export async function POST(req: Request) {
       ? new Date(entity.current_end * 1000)
       : null
 
+    // Replay guard: Razorpay signatures carry no timestamp, so a captured
+    // valid payload+signature could be replayed to re-grant Pro after cancel.
+    // Reject any event whose period end predates what we've already stored.
+    if (
+      existing?.currentPeriodEnd &&
+      currentPeriodEnd &&
+      currentPeriodEnd < existing.currentPeriodEnd
+    ) {
+      return NextResponse.json({ received: true })
+    }
+
     await prisma.subscription.upsert({
       where: { userId },
       update: {

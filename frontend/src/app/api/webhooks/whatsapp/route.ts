@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { sendWhatsAppMessage, verifyWhatsAppSignature } from "@/lib/whatsapp"
+import {
+  isDuplicateMessage,
+  sendWhatsAppMessage,
+  verifyWhatsAppSignature,
+} from "@/lib/whatsapp"
 import { handleIncoming } from "@/lib/whatsapp-bot"
 import {
   checkRateLimit,
@@ -36,7 +40,12 @@ type WhatsAppPayload = {
   entry?: {
     changes?: {
       value?: {
-        messages?: { from?: string; text?: { body?: string }; type?: string }[]
+        messages?: {
+          id?: string
+          from?: string
+          text?: { body?: string }
+          type?: string
+        }[]
       }
     }[]
   }[]
@@ -76,6 +85,11 @@ export async function POST(req: Request) {
     const from = msg.from
     const text = msg.text?.body
     if (!from || !text) continue
+
+    // Meta retries webhook deliveries on timeout/non-2xx; skip messages
+    // we've already applied so retries don't double-insert BotMessage rows
+    // or re-fire the bot/send side effects.
+    if (msg.id && isDuplicateMessage(msg.id)) continue
 
     try {
       const account = await prisma.whatsappAccount.findUnique({

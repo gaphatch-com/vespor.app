@@ -231,6 +231,23 @@ model Subscription {
   @@map("subscriptions")
 }
 
+// Idempotency ledger for billing webhooks. Razorpay signatures carry no
+// timestamp, so a captured valid payload+signature could be replayed to
+// re-grant Pro after a cancel/downgrade. We record each provider event id the
+// first time we process it; the unique (provider, event_id) constraint makes a
+// replay a no-op (Prisma P2002) instead of re-running the mutation. Persisted
+// (not in-memory) because payment webhooks are money-bearing and must dedup
+// across serverless instances.
+model ProcessedWebhookEvent {
+  id        String          @id @default(cuid())
+  provider  BillingProvider
+  eventId   String          @map("event_id")
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  @@unique([provider, eventId])
+  @@map("processed_webhook_events")
+}
+
 model StorageFile {
   id         String   @id @default(cuid())
   userId     String   @map("user_id")
