@@ -6,7 +6,7 @@ import { calculateBunk } from "@/lib/bunk-calculator"
 // reply string. Pure logic + DB — the webhook handles send + logging.
 
 const HELP = [
-  "👋 Scholr bot commands:",
+  "👋 Vespor bot commands:",
   "• *save <text>* — save a quick note",
   "• *ask <question>* — ask the AI",
   "• *bunk <subject>* — can you skip the next class?",
@@ -40,11 +40,11 @@ export async function handleIncoming(
             codeExpiresAt: null,
           },
         })
-        return "✅ Linked! Your WhatsApp is now connected to Scholr. Text *help* to see what I can do."
+        return "✅ Linked! Your WhatsApp is now connected to Vespor. Text *help* to see what I can do."
       }
-      return "That code didn't match or has expired. Get a fresh one in Scholr → Settings → WhatsApp."
+      return "That code didn't match or has expired. Get a fresh one in Vespor → Settings → WhatsApp."
     }
-    return "This number isn't linked yet. In Scholr, go to *Settings → WhatsApp*, add this number, and text me the 6-digit code."
+    return "This number isn't linked yet. In Vespor, go to *Settings → WhatsApp*, add this number, and text me the 6-digit code."
   }
 
   const userId = account.userId
@@ -83,7 +83,7 @@ export async function handleIncoming(
       return "AI isn't available right now — try again later."
     try {
       const { data } = await generateJson<{ answer: string }>(
-        'You are Scholr, a concise study helper. Answer in under 120 words. Reply as JSON: {"answer": "..."}.',
+        'You are Vespor, a concise study helper. Answer in under 120 words. Reply as JSON: {"answer": "..."}.',
         question,
         512
       )
@@ -98,7 +98,7 @@ export async function handleIncoming(
     const query = body.slice(4).trim().toLowerCase()
     const subjects = await prisma.subject.findMany({ where: { userId } })
     if (subjects.length === 0)
-      return "You have no subjects yet. Add some in Scholr first."
+      return "You have no subjects yet. Add some in Vespor first."
 
     const subject = query
       ? subjects.find((s) => s.name.toLowerCase().includes(query))

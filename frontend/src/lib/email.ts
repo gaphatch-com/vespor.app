@@ -7,7 +7,7 @@ export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY)
 }
 
-const FROM = process.env.EMAIL_FROM || "Scholr <hello@scholr.app>"
+const FROM = process.env.EMAIL_FROM || "Vespor <hello@vespor.app>"
 
 let client: Resend | null = null
 function getResend(): Resend {
@@ -38,16 +38,16 @@ export async function sendEmail(opts: {
 
 function shell(title: string, body: string, footer?: string) {
   return `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111">
-    <div style="font-weight:800;font-size:20px;color:#3525cd;margin-bottom:16px">Scholr</div>
+    <div style="font-weight:800;font-size:20px;color:#3525cd;margin-bottom:16px">Vespor</div>
     <h1 style="font-size:20px;margin:0 0 12px">${title}</h1>
     ${body}
-    <p style="color:#888;font-size:12px;margin-top:24px">${footer || "You're receiving this because you have a Scholr account."}</p>
+    <p style="color:#888;font-size:12px;margin-top:24px">${footer || "You're receiving this because you have a Vespor account."}</p>
   </div>`
 }
 
 export function welcomeEmail(name?: string | null) {
   return {
-    subject: "Welcome to Scholr 🎓",
+    subject: "Welcome to Vespor 🎓",
     html: shell(
       `Welcome${name ? `, ${name}` : ""}!`,
       `<p>Your academic second brain is ready. Add your subjects, save your notes and files, track attendance with the bunk calculator, and study with AI.</p>
@@ -58,12 +58,12 @@ export function welcomeEmail(name?: string | null) {
 
 export function waitlistEmail() {
   return {
-    subject: "You're on the Scholr waitlist 🎓",
+    subject: "You're on the Vespor waitlist 🎓",
     html: shell(
       "You're on the list!",
-      `<p>Thanks for signing up — Scholr is your academic second brain: subjects, notes, attendance with a bunk calculator, AI study tools, and a WhatsApp bot.</p>
+      `<p>Thanks for signing up — Vespor is your academic second brain: subjects, notes, attendance with a bunk calculator, AI study tools, and a WhatsApp bot.</p>
        <p>We're launching soon for Indian college students. You'll be among the first to get access.</p>`,
-      "You're receiving this because you joined the Scholr waitlist."
+      "You're receiving this because you joined the Vespor waitlist."
     ),
   }
 }
