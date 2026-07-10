@@ -1,32 +1,85 @@
 # Scholr — Handoff
 
 **Last updated: 2026-07-10 (end of session).** Practical "pick it up from here"
-note for the next engineer/session. For the full map (stack, services, roadmap,
-team, doc catalog) read
-[`docs/project-space/master-overview.md`](docs/project-space/master-overview.md) —
-this file is the short version plus what's currently in flight.
+note for the next engineer/session.
 
 ---
 
-## 0. This session at a glance
+## GOAL
 
-**Goal.** No single feature — this was a docs/ops housekeeping session: keep
-`workupdate.md` (the ledger built for Sumayya's Google Sheet data entry) current
-against every commit, verify prod deploy health repeatedly, add a `/landing`
-route, and clear the backlog's open Dependabot `github_actions` PRs.
+**Project.** Scholr — an "academic second brain" web + native mobile app for
+Indian college students (subjects/notes/files/tasks, attendance + bunk
+calculator, AI study tools, community library, WhatsApp bot). MVP shipped
+Jul 6, 2026. Beta V1 targets Aug 1, 2026 — every feature is built; what's left
+is connecting paid/approval-gated services (Stripe, Razorpay, WhatsApp, Resend,
+Sentry/PostHog) and production Clerk + custom domain.
 
-**Current state of the code.** Clean. `git status` is empty — everything below
-is committed and pushed to `main`, and the latest prod deploy (`2147b10`) is
-`READY` with zero build/runtime errors. There is no code fix in flight and
-nothing waiting on review.
+**This session.** No single feature — a docs/ops housekeeping pass: keep
+`workupdate.md` (the ledger built for Sumayya's Google Sheet data entry)
+current against every commit, verify prod deploy health repeatedly, add a
+`/landing` route, and clear the backlog's open Dependabot `github_actions` PRs.
 
-**Files actively being edited.** None — no open working-tree changes. The last
-few commits touched: `frontend/src/app/landing/page.tsx` (new route),
-`.github/workflows/{ci,codeql,secret-scan}.yml` (Dependabot version bumps),
-`docs/project-space/{TASKS,BUGS,RISKS,CHANGELOG,WORKLOG,master-overview}.md`,
-and `workupdate.md` itself.
+---
 
-**What was tried that failed (and how it was resolved):**
+## CURRENT STATE
+
+- **Clean.** `git status` is empty. Everything is committed and pushed to
+  `main`; the latest prod deploy (`a953ecf`) is `READY` with zero build or
+  runtime errors. No code fix in flight, nothing waiting on review.
+- **Live:** https://scholr-in.vercel.app (`scholr.ed.co` + `scholr-phi-opal.vercel.app`
+  serve the same build). Auth is the dev Clerk instance; AI runs on Groq.
+- **CI:** all 4 `github_actions` Dependabot PRs merged — `main`'s workflows are
+  on `actions/checkout@v7`, `actions/setup-node@v6`, `codeql-action@v4`,
+  `gitleaks-action@v3`. CodeQL itself can't actually run on this repo (private
+  repo, no GitHub Advanced Security on this plan — logged as BUG-017/RISK-10,
+  not a merge blocker since there's also no branch protection on `main`).
+- **Resume commands:**
+  ```bash
+  # build/run ONLY from the local SSD — never the /Volumes SMB copy
+  cd /Users/nishhaamm/projects/scholr      # (this checkout: ~/Desktop/projects/scholr)
+  npm run dev            # web app → localhost:3000
+  npm run build           # prod build + typecheck (kills a running dev server)
+  ```
+  Secrets: `frontend/.env.local` (gitignored); template `frontend/.env.example`.
+
+---
+
+## FILES
+
+**Active edits right now:** none — no open working-tree changes.
+
+**Touched this session:**
+- `frontend/src/app/landing/page.tsx` — new, a copy of the homepage, live at `/landing`.
+- `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/secret-scan.yml` — Dependabot action-version bumps.
+- `docs/project-space/TASKS.md`, `BUGS.md`, `RISKS.md`, `CHANGELOG.md`, `WORKLOG.md`, `master-overview.md` — logged the above.
+- `workupdate.md` (repo root) — built out into a complete work ledger, kept current all session.
+- `HANDOFF.md` (this file) — rewritten for end-of-session handoff.
+
+---
+
+## CHANGED
+
+- Built `workupdate.md` into a complete, date-ordered work ledger for
+  Sumayya's Google Sheet data entry: status snapshot, bug/feature/decision/risk
+  registries, roadmap, launch checklist, QA/code-review checklists, repo
+  structure tour, dated work log, Vercel deployment history, and a
+  commit-by-commit appendix (99 commits). Kept it current after every commit
+  made later in the session, per the standing rule.
+- Added a standalone `/landing` route (`frontend/src/app/landing/page.tsx`) —
+  first tried a root-level `landing/` folder, moved inside `frontend/src/app`
+  on request.
+- Merged all 4 open `github_actions`-label Dependabot PRs (`actions/checkout`
+  4→7, `actions/setup-node` 4→6, `codeql-action` 3→4, `gitleaks-action` 2→3).
+- Verified Vercel deploy health and live-site correctness repeatedly through
+  the session; every deploy since the last handoff has been `READY`.
+- Full history: `workupdate.md`, `docs/project-space/CHANGELOG.md`,
+  `docs/project-space/WORKLOG.md` — not repeated here since it would just
+  drift out of sync with those sources.
+
+---
+
+## FAILED ATTEMPTS
+
 1. Called the Vercel `get_deployment` tool with a **project ID** instead of a
    deployment ID/hostname → 404 "Deployment not found". Fixed by switching to
    `list_deployments` (takes `projectId` + `teamId` directly).
@@ -50,156 +103,19 @@ and `workupdate.md` itself.
    make this repository public"). Root cause: private repos need paid **GitHub
    Advanced Security** for CodeQL, and branch protection is gated the same way —
    neither is on the current GitHub plan. Logged as **BUG-017** / **RISK-10**
-   rather than left as a mystery red X. Not a blocker: with no branch
-   protection, red checks don't stop a merge.
-
-**Next step.** Nothing broken is waiting on you. Pick up wherever the actual
-product roadmap needs attention next — see §4 below (Beta blockers are
-unchanged by this session: production Clerk, Razorpay, WhatsApp, Resend,
-Sentry/PostHog). One small housekeeping item left on purpose: Dependabot's
-**PR #45** (`minor-and-patch` group, 14 updates) is still open — not part of
-this round's "merge the github_actions ones" request, so it was left alone.
+   rather than left as a mystery red X.
 
 ---
 
-## 1. Where the product is right now
+## NEXT STEP
 
-- **Live:** https://scholr-in.vercel.app (Vercel project `scholr`, auto-deploys
-  from `main`). `scholr-phi-opal.vercel.app` serves the same build.
-- **MVP shipped Jul 6, 2026** — full E2E verified 10/10 on prod, AI included.
-- **Auth = dev Clerk instance** (`sincere-lab-40`, `pk_test`/`sk_test`); ~100-user
-  cap, "development" mode. **Production Clerk + custom domain `scholr.ed.co`
-  deferred to Beta** (a `.vercel.app` URL can't hold prod-Clerk DNS).
-- **AI runs on Groq** (Llama 3.3 70B `versatile`) — needs `GROQ_API_KEY`.
-- **Every MVP + Beta feature is built.** What's left before **Beta (Aug 1, 2026)**
-  is connecting money/messaging keys (Stripe, Razorpay, WhatsApp, Resend,
-  Sentry/PostHog), production Clerk + domain, QA, demo video, flip off waitlist.
-- Sign-up is behind a **waitlist** (`NEXT_PUBLIC_WAITLIST_MODE=true`) until launch.
-- **Mobile is now native-only.** The Capacitor WebView wrapper (`mobile/`) was
-  **removed Jul 9** — `mobile-native/` (SwiftUI iOS) and `android-native/`
-  (Kotlin/Compose) are the mobile path, both committed and building green.
-- **CI note:** all 4 `github_actions` Dependabot PRs merged this session —
-  `main`'s workflows are on `actions/checkout@v7`, `actions/setup-node@v6`,
-  `codeql-action@v4`, `gitleaks-action@v3`. CodeQL itself can't actually run
-  (private-repo plan limitation — BUG-017/RISK-10); gitleaks + `npm audit`
-  still cover secret-scanning and dependency vulnerabilities.
+**Start the Razorpay KYC application and the WhatsApp Cloud API Meta Business
+verification.** Both are slow, external, approval-gated processes and both
+block Beta (Aug 1) — everything else on the Beta checklist is either
+code-complete-and-guarded or fast to do once keys land. These two are the
+long poles; starting them now is the single highest-leverage next action.
 
----
-
-## 2. Full change history — where to look
-
-This file used to carry a running commit-by-commit narrative here. That's now
-redundant: every commit is tracked in detail elsewhere and this section would
-just drift out of sync with those sources. Go to:
-
-- **`workupdate.md`** (repo root) — the complete date-ordered ledger, commit by
-  commit, including a full Appendix lookup table. The single most complete
-  history source.
-- **`docs/project-space/CHANGELOG.md`** — one line per merge to `main`, newest
-  first.
-- **`docs/project-space/WORKLOG.md`** — the narrative version of the same
-  history (what was done, decided, found).
-
-One still-open item worth carrying forward from that history:
-`mobile-native/Scholr/Support/DataStore.swift` (a centralized SwiftUI data-store
-scaffold — SWR caching, optimistic mutations, dedup, prefetch) was added Jul 9
-but is **still not wired into any view** — see §4 item 1 and
-`mobile-native/HANDOFF.md` §7.
-
-Everything in the repo is committed and clean on `main` as of this handoff —
-no pending working-tree changes, no PRs waiting on review.
-
----
-
-## 3. How to resume
-
-```bash
-# build/run ONLY from the local SSD — never the /Volumes SMB copy
-cd /Users/nishhaamm/projects/scholr      # (this checkout: ~/Desktop/projects/scholr)
-
-npm run dev            # web app → localhost:3000
-npm run build          # prod build + typecheck (⚠️ kills a running dev server)
-npm run lint
-npm run db:studio      # browse Supabase
-
-# native iOS app
-cd mobile-native && xcodegen generate && open Scholr.xcodeproj   # ⌘R
-
-# native Android app
-cd android-native
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-./gradlew :app:assembleDebug
-```
-
-Secrets live in `frontend/.env.local` (gitignored) and Vercel → project `scholr`
-env vars. Template: `frontend/.env.example`. Checklist: `docs/KEYS_NEEDED.md`.
-
----
-
-## 4. Next actions (in priority order)
-
-1. **Wire up `DataStore.swift`** (iOS) or drop it — it's currently dead code,
-   written but unused by any view (§2).
-2. **MVP finishers:** record demo video + one-pager; decide waitlist vs. open
-   sign-up (`NEXT_PUBLIC_WAITLIST_MODE`). MVP can ship as-is on the dev Clerk URL.
-3. **Beta blockers (Aug 1):** production Clerk + `scholr.ed.co` DNS; Stripe +
-   Razorpay keys/webhooks (Razorpay approval is slow — start now); WhatsApp Meta
-   approval (slow — start now); Resend + `CRON_SECRET`; Sentry + PostHog DSNs;
-   cross-browser + Lighthouse (≥85) QA.
-4. **Native mobile parity (deferred):** AI tools, community library, billing,
-   WhatsApp on both `mobile-native/` and `android-native/` — web-only for now.
-5. **Housekeeping (low priority):** Dependabot **PR #45** (minor-and-patch
-   group, 14 updates) is still open — left alone this round, deliberately.
-
-Full remaining list: `master-overview.md` §9 and `docs/EXECUTION_PLAN.md`.
-
----
-
-## 5. Gotchas (the ones that bite)
-
-1. **Never `npm run build` while `npm run dev` is running** — they share
-   `frontend/.next`; fix with `rm -rf frontend/.next` then restart dev.
-2. **Build only from the local SSD** (`~/projects/scholr`) — the SMB share
-   corrupts `node_modules`.
-3. **DB schema is canonical in `database/prisma/schema.prisma`** — edit there,
-   then `npm run sync:schema` copies it to `frontend/prisma/`. `db:push` only when
-   the schema actually changed.
-4. **Vercel CLI runs from the repo root** (where `.vercel/project.json` lives).
-5. **Automated Clerk sign-in:** the sign-up UI has a CAPTCHA — use a single-use
-   sign-in token (`POST https://api.clerk.com/v1/sign_in_tokens`) →
-   `/sign-in?__clerk_ticket=<token>`.
-6. **Native iOS `-destination`:** `name=iPhone 16` is ambiguous on this machine
-   (only Pro / Pro Max / 16e installed) — pass a concrete `id=<UDID>`.
-7. **Native Android toolchain is locked** — compileSdk 36 / AGP 8.10.1 / Kotlin
-   2.4.0 / Gradle 8.11.1, all forced by the Clerk Android SDK. Don't downgrade
-   any of them; see `android-native/HANDOFF.md` §5.
-8. **There is no `mobile/` anymore** — if you see a doc or script reference it,
-   it's stale; the Capacitor app was deleted Jul 9 (`8e983e7`).
-9. **CodeQL will never go green** — this repo's GitHub plan doesn't include
-   Advanced Security (private repo), so the CodeQL Action check is permanently
-   red ("Code scanning is not enabled for this repository"). It's not a bug to
-   chase; see BUG-017/RISK-10. There's also no branch protection on `main`
-   (same plan tier), so red checks never block a merge.
-10. **Multiple Dependabot PRs that bump actions in the same workflow files
-    will conflict with each other on merge** — `actions/checkout` appears in
-    `ci.yml`, `codeql.yml`, and `secret-scan.yml`, so merging one such PR after
-    another changes lines the next one also touches. Merge them one at a time,
-    updating each PR's branch against `main` right before merging (or expect to
-    resolve a small conflict by hand — keep both bumps, don't revert either).
-
-More in `master-overview.md` §12.
-
----
-
-## 6. Map / where to look next
-
-| Need | Go to |
-| --- | --- |
-| Full status, stack, services, roadmap, team | `docs/project-space/master-overview.md` |
-| Live trackers (tasks, bugs, changelog, worklog, decisions) | `docs/project-space/` |
-| Scope authority (what's in Beta) | `docs/Scholr_PRD_BetaV1.md` + Sprint PRDs |
-| Day-by-day history | `docs/EXECUTION_PLAN.md`, `docs/project-space/WORKLOG.md` |
-| Claude Code working rules | `CLAUDE.md` |
-| Native iOS app | `mobile-native/README.md` + `mobile-native/HANDOFF.md` |
-| Native Android app | `android-native/README.md` + `android-native/HANDOFF.md` |
-| Public About page + design brief | `docs/ABOUT.md`, `docs/DESIGN_BRIEF.md` |
+*(Everything else — `DataStore.swift` wiring, production Clerk + domain,
+Resend/Sentry/PostHog keys, Dependabot #45 — is tracked in
+`docs/project-space/TASKS.md` and `master-overview.md` §9; nothing there is
+blocking or broken.)*
