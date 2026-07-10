@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | **Live URL** | https://scholr-in.vercel.app (+ `scholr.ed.co`, `scholr-phi-opal.vercel.app` — same build) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `1c3953e` (deploy `READY`) |
+| **Current commit live** | `3bfdd6b` (deploy `READY`) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `scholr.ed.co` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -420,6 +420,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 09:56 | Docs/Decisions | **Restructured** `HANDOFF.md` into exactly 6 fixed sections — GOAL, CURRENT STATE, FILES, CHANGED, FAILED ATTEMPTS, NEXT STEP — folding the old gotchas/map/resume-commands content into whichever section it belonged under; NEXT STEP now names one single concrete action (start Razorpay KYC + WhatsApp Meta verification) instead of a priority list | docs | Requested exact section names: "#GOAL #CURRENT STATE #FILES #CHANGED #FAILED ATTEMPTS #NEXT STEP" | `c4e8664` |
 | 10:02 | Docs/Decisions | **Logged** the two `HANDOFF.md` commits above (`a953ecf`, `c4e8664`) — Work Log rows, live-commit snapshot, Deployment History, Appendix (now 101 commits). Verified via Vercel API that the corresponding deploy was `READY` | docs | Requested: "check the vercel deploy status and also update everything in the workupdate.md" | `6f82adf` |
 | 10:07 | Docs/Decisions | **Ran `/init`** — found `CLAUDE.md`'s Structure/Commands/Key files sections still described the pre-monorepo `src/` layout (stale since the `b3c8dd0` restructure); fixed to the actual `frontend/`/`backend/`/`database/`/`ai/` workspace layout, corrected the model count (44→45), and added a new "Architecture" section covering the API-route recipe, the RLS-is-defense-in-depth fact (Prisma bypasses it via `DIRECT_URL`), the guarded-service convention, the AI provider-swap design, the three separate limiting systems, the `StudentStream` persona system, admin-auth-via-Clerk-allowlist, and the waitlist-mode flag. Noted explicitly that no automated test suite exists | docs, `CLAUDE.md` | Requested: `/init` (analyze codebase, create/improve `CLAUDE.md`) | `1c3953e` |
+| 10:09 | Docs/Decisions | **Logged** the `/init` commit above (`1c3953e`) — Work Log row, live-commit snapshot, Deployment History, Appendix (now 103 commits). Verified via Vercel API the deploy went `READY` | docs | Requested: "update the workupdate.md" | `3bfdd6b` |
+| 10:15 | CI/DevOps | **Ran `/run`** — no project run-skill existed, so launched the Next.js dev server in the background and drove it past a bare launch: homepage rendered real content, the new `/landing` route returned 200, `/api/universities` (public) returned real seeded Supabase data, `/api/subjects` (authed) correctly 401'd with no session, and `/dashboard` correctly triggered Clerk's dev-browser auth handshake (shows as 404 to `curl`, not an app bug — needs a JS browser to complete). Stopped the server cleanly afterward | frontend (verification) | Requested: `/run` | (verification only, no code change) |
+| 10:20 | CI/DevOps | **Ran `/security-review` then `/code-review high`** — both found zero diff to review: working tree clean, `HEAD` matches `origin/main` exactly, no commits ahead of the remote. Reported empty findings for both rather than reviewing unrelated existing code | docs (verification) | Requested: `/security-review`, `/code-review` | (verification only, no code change) |
 
 ### 2026-07-09 — Thursday
 
@@ -554,7 +557,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 
 ## Vercel Deployment History
 
-**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `1c3953e` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
+**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `3bfdd6b` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
 
 **The headline number: 6 consecutive failed production deployments, 2026-07-09 02:21 → 2026-07-10 01:22.** End users never saw an error page — Vercel keeps serving the last successful deployment when a new one fails, so the site quietly ran the Jul 8 build the whole time. Nobody noticed until this session's bug check found it. Full root-cause writeup: `BUGS.md` → BUG-015.
 
@@ -614,13 +617,14 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-10 09:52 | `a953ecf` — docs(handoff): rewrite for end-of-session handoff | ✅ READY | |
 | 2026-07-10 09:56 | `c4e8664` — docs(handoff): restructure into 6 fixed sections | ✅ READY | |
 | 2026-07-10 10:02 | `6f82adf` — docs(workupdate): log the HANDOFF.md rewrite + restructure commits | ✅ READY | |
-| 2026-07-10 10:07 | `1c3953e` — docs(claude): fix stale monorepo structure, add architecture notes | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
+| 2026-07-10 10:07 | `1c3953e` — docs(claude): fix stale monorepo structure, add architecture notes | ✅ READY | |
+| 2026-07-10 10:09 | `3bfdd6b` — docs(workupdate): log the /init CLAUDE.md rewrite + self-catch-up | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (103 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (104 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -734,6 +738,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 101 | 2026-07-10 · Friday · 09:56 | Direct push to `main` (no PR) | — none | HANDOFF.md (1 files) | `c4e8664` — docs(handoff): restructure into GOAL/CURRENT STATE/FILES/CHANGED/FAILED ATTEMPTS/NEXT STEP |
 | 102 | 2026-07-10 · Friday · 10:02 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `6f82adf` — docs(workupdate): log the HANDOFF.md rewrite + restructure commits |
 | 103 | 2026-07-10 · Friday · 10:07 | Direct push to `main` (no PR) | — none | CLAUDE.md (1 files) | `1c3953e` — docs(claude): fix stale monorepo structure, add multi-file architecture notes |
+| 104 | 2026-07-10 · Friday · 10:09 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `3bfdd6b` — docs(workupdate): log the /init CLAUDE.md rewrite + self-catch-up |
 
 ---
 
