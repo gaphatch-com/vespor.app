@@ -19,6 +19,7 @@ _Last updated: 2026-07-10._
 - `docs`: full sweep — root `HANDOFF.md` rewritten (was still describing `mobile-native/` as uncommitted), `mobile-native/HANDOFF.md` status/next-steps corrected, `TASKS.md`/`FEATURES.md`/`areas/frontend.md`/`areas/backend.md`/`areas/database.md` brought current with the Jul 9 native-apps/perf/docs work, `docs/README.md` + `master-overview.md` catalog gained `ABOUT.md`/`DESIGN_BRIEF.md`, a stale contradictory closing line in `EXECUTION_PLAN.md` removed, root `CLAUDE.md`/`AGENTS.md`/`README.md` status sections updated. New `workupdate.md` — full commit-by-commit project history ledger.
 - `docs(handoff)`: updated root `HANDOFF.md` for mid-session state — added the 20 subagents, team restructure (Sarosh/Ayham removal), security findings (RISK-11, BUG-018, BUG-019), API hardening pass, and the 3 uncommitted webhook fix files. Commit `735bdd9`.
 - `fix(webhooks)`: **BUG-018 + BUG-019 fixed** — added replay-protection guards for Razorpay (period-end regression guard + `ProcessedWebhookEvent` persistent dedup model) and WhatsApp (`isDuplicateMessage()` in-memory Map+TTL cache). 5 files, commit `1c2035e`.
+- `fix(webhooks)`: **BUG-018 fix upgraded** — replaced the simple period-end guard with full transaction-based dedup using `ProcessedWebhookEvent` (insert + subscription upsert + user update in one `$transaction`; replay hits P2002 unique constraint, aborts before granting Pro). Also added the new model to `rls.sql`'s table array. Commit `4f907d7`.
 
 ## 2026-07-09
 
