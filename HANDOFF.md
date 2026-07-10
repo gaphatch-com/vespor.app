@@ -1,6 +1,6 @@
 # Scholr — Handoff
 
-**Last updated: 2026-07-10 (end of session).** Practical "pick it up from here"
+**Last updated: 2026-07-10 (mid-session).** Practical "pick it up from here"
 note for the next engineer/session.
 
 ---
@@ -14,18 +14,26 @@ Jul 6, 2026. Beta V1 targets Aug 1, 2026 — every feature is built; what's left
 is connecting paid/approval-gated services (Stripe, Razorpay, WhatsApp, Resend,
 Sentry/PostHog) and production Clerk + custom domain.
 
-**This session.** No single feature — a docs/ops housekeeping pass: keep
-`workupdate.md` (the ledger built for Sumayya's Google Sheet data entry)
-current against every commit, verify prod deploy health repeatedly, add a
-`/landing` route, and clear the backlog's open Dependabot `github_actions` PRs.
+**This session.** A heavy docs/ops/config session — no product feature work:
+built `workupdate.md` and `todayworkupdate.md` as the permanent work ledger;
+created 20 Claude Code subagents mapped to Scholr's surface areas (with
+differentiated models); removed two team members and redistributed their
+ownership; ran adversarial security reviews via the new `principal-*` escalation
+agents; rewrote `CLAUDE.md` and `HANDOFF.md`; added `/landing`; merged 4
+Dependabot PRs; and hardened all 39 API routes with rate limiting + Zod
+validation.
 
 ---
 
 ## CURRENT STATE
 
-- **Clean.** `git status` is empty. Everything is committed and pushed to
-  `main`; the latest prod deploy (`a953ecf`) is `READY` with zero build or
-  runtime errors. No code fix in flight, nothing waiting on review.
+- **Mostly clean.** `git status` shows 3 unstaged files — **BUG-018/BUG-019
+  fixes in progress** (webhook replay-protection: Razorpay `x-razorpay-event-id`
+  dedup + WhatsApp `messages[].id` dedup). These are the fixes the
+  `principal-security-engineer` flagged; commit them before starting the next
+  session. Everything else is committed and pushed to `main`.
+- **Latest commit:** `a2b6a2d` — docs(bugs): add BUG-018/BUG-019. The latest
+  prod deploy is `READY` with zero build or runtime errors.
 - **Live:** https://scholr-in.vercel.app (`scholr.ed.co` + `scholr-phi-opal.vercel.app`
   serve the same build). Auth is the dev Clerk instance; AI runs on Groq.
 - **CI:** all 4 `github_actions` Dependabot PRs merged — `main`'s workflows are
@@ -46,35 +54,85 @@ current against every commit, verify prod deploy health repeatedly, add a
 
 ## FILES
 
-**Active edits right now:** none — no open working-tree changes.
+**Active edits right now (uncommitted):**
+- `frontend/src/app/api/webhooks/razorpay/route.ts` — adding `x-razorpay-event-id` dedup (BUG-018 fix).
+- `frontend/src/app/api/webhooks/whatsapp/route.ts` — adding `messages[].id` dedup (BUG-019 fix).
+- `frontend/src/lib/whatsapp.ts` — idempotency helper for WhatsApp message processing.
 
 **Touched this session:**
 - `frontend/src/app/landing/page.tsx` — new, a copy of the homepage, live at `/landing`.
-- `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/secret-scan.yml` — Dependabot action-version bumps.
-- `docs/project-space/TASKS.md`, `BUGS.md`, `RISKS.md`, `CHANGELOG.md`, `WORKLOG.md`, `master-overview.md` — logged the above.
-- `workupdate.md` (repo root) — built out into a complete work ledger, kept current all session.
-- `HANDOFF.md` (this file) — rewritten for end-of-session handoff.
+- `.github/workflows/ci.yml`, `codeql.yml`, `secret-scan.yml` — Dependabot action-version bumps.
+- `.github/workflows/reset-today-workupdate.yml` — new, resets `todayworkupdate.md` daily at 00:00 IST.
+- `.claude/agents/` — 20 subagent definition files (ai-engineer, android-engineer, api-engineer,
+  billing-engineer, claude-code-guide, cloud-infrastructure-engineer, code-reviewer, database-engineer,
+  debugger, devops-engineer, docs-tracker, frontend-engineer, fullstack-developer, general-purpose,
+  git-controller, ios-engineer, principal-engineer, principal-security-engineer, project-manager,
+  qa-engineer, security-reviewer).
+- `CLAUDE.md` — rewritten: fixed stale pre-monorepo structure, added Architecture section.
+- `workupdate.md` (repo root) — built into a complete 116-entry work ledger.
+- `todayworkupdate.md` (repo root) — new, daily-scoped work log, reset at midnight IST.
+- `docs/project-space/TASKS.md`, `BUGS.md`, `RISKS.md`, `CHANGELOG.md`, `WORKLOG.md`, `master-overview.md` — kept current.
+- `docs/team/` — deleted `sarosh/` and `ayham/` folders; Nisham now owns all areas.
+- `HANDOFF.md` (this file) — rewritten twice this session.
 
 ---
 
 ## CHANGED
 
-- Built `workupdate.md` into a complete, date-ordered work ledger for
-  Sumayya's Google Sheet data entry: status snapshot, bug/feature/decision/risk
-  registries, roadmap, launch checklist, QA/code-review checklists, repo
-  structure tour, dated work log, Vercel deployment history, and a
-  commit-by-commit appendix (99 commits). Kept it current after every commit
-  made later in the session, per the standing rule.
-- Added a standalone `/landing` route (`frontend/src/app/landing/page.tsx`) —
-  first tried a root-level `landing/` folder, moved inside `frontend/src/app`
-  on request.
-- Merged all 4 open `github_actions`-label Dependabot PRs (`actions/checkout`
-  4→7, `actions/setup-node` 4→6, `codeql-action` 3→4, `gitleaks-action` 2→3).
-- Verified Vercel deploy health and live-site correctness repeatedly through
-  the session; every deploy since the last handoff has been `READY`.
-- Full history: `workupdate.md`, `docs/project-space/CHANGELOG.md`,
-  `docs/project-space/WORKLOG.md` — not repeated here since it would just
-  drift out of sync with those sources.
+### Docs & ops infrastructure
+- Built `workupdate.md` into a complete, date-ordered work ledger (116 entries, commit-by-commit
+  appendix) — the single source for Sumayya's Google Sheet data entry.
+- Added `todayworkupdate.md` — daily-scoped work log, auto-reset at 00:00 IST via a new
+  `.github/workflows/reset-today-workupdate.yml` cron workflow. Updated independently from
+  `workupdate.md`; the two are kept in sync manually.
+- Rewrote `CLAUDE.md` — the old version still described a pre-monorepo flat structure. Added a
+  detailed Architecture section covering: the API route recipe, authorization model (route-handler
+  enforced, not DB-level), Clerk auth cache, service guards, AI client, dual limiting systems,
+  student streams, admin auth, waitlist gating, and App Router route groups.
+- Added a standalone `/landing` route (`frontend/src/app/landing/page.tsx`).
+
+### Subagents (20 Claude Code agents)
+- Created 20 subagent definitions in `.claude/agents/`, each scoped to a specific surface area
+  with its own model assignment, tool set, and primary folder. Models are differentiated by the
+  agent's actual work: `docs-tracker` → haiku (cheap), `billing-engineer` → opus (money path),
+  `principal-engineer` + `principal-security-engineer` → opus (hard problems), rest → sonnet.
+- `git-controller` enforces a mandatory review gate (code-reviewer + security-reviewer) before
+  merging any PR that touches application code.
+- `principal-engineer` and `principal-security-engineer` are escalation-only — not for routine
+  work. Both were test-driven this session and found real issues (RISK-11, BUG-018, BUG-019).
+
+### Team restructure
+- Removed Sarosh and Ayham from the team — deleted their per-person doc folders, reassigned their
+  ownership (AI, cloud/infra, backend, database) to Nisham across ~55 files.
+- Added `fullstack-developer` subagent for cross-layer feature slices (mirrors how Nisham actually
+  works). Added a "Primary folder" line to every existing subagent.
+
+### Security
+- Rate limiting + Zod `.strict()` validation added to all 39 API routes (commit `26645b0`).
+- `principal-security-engineer` deep-reviewed all 4 webhook verifiers — found two latent
+  replay-protection gaps: **BUG-018** (Razorpay, 🟠 Major) and **BUG-019** (WhatsApp, 🟡 Minor).
+  Both latent (services not connected); fixes are in the working tree, uncommitted.
+- `principal-engineer` reviewed the in-memory `Map`+TTL caches — found **RISK-11**: plan staleness
+  across warm Vercel instances after a billing webhook. Self-healing, time-bounded, not IDOR.
+  Verdict: ship as-is; trigger to act is billing going live.
+
+### CI
+- Merged all 4 open `github_actions`-label Dependabot PRs (`actions/checkout` 4→7,
+  `actions/setup-node` 4→6, `codeql-action` 3→4, `gitleaks-action` 2→3). PR #4 had a real merge
+  conflict — resolved locally by merging `main` into the PR branch.
+
+### Verification
+- Vercel deploy health and live-site correctness checked repeatedly; every deploy `READY`.
+- `/run` drove the app through homepage, `/landing`, public API, authed 401, and Clerk's
+  protected-route handshake — all correct.
+- `/security-review` + `/code-review high` both correctly reported zero diff to review (all work
+  was docs/config by that point).
+- iOS native app: `xcodegen generate` + `xcodebuild` → `BUILD SUCCEEDED`, zero warnings.
+- Android native app: fixed a Kotlin compiler warning at `core/ApiClient.kt:86`.
+
+### Full history
+`workupdate.md` (116 entries), `todayworkupdate.md`, `docs/project-space/CHANGELOG.md`,
+`docs/project-space/WORKLOG.md` — not repeated here since it would drift out of sync.
 
 ---
 
@@ -109,13 +167,18 @@ current against every commit, verify prod deploy health repeatedly, add a
 
 ## NEXT STEP
 
-**Start the Razorpay KYC application and the WhatsApp Cloud API Meta Business
-verification.** Both are slow, external, approval-gated processes and both
-block Beta (Aug 1) — everything else on the Beta checklist is either
-code-complete-and-guarded or fast to do once keys land. These two are the
-long poles; starting them now is the single highest-leverage next action.
+1. **Commit the working-tree BUG-018/BUG-019 fixes.** Three files are unstaged
+   right now — Razorpay + WhatsApp webhook replay-protection (idempotency
+   guards the `principal-security-engineer` flagged). Commit + push these before
+   starting anything else so the tree is clean.
 
-*(Everything else — `DataStore.swift` wiring, production Clerk + domain,
-Resend/Sentry/PostHog keys, Dependabot #45 — is tracked in
-`docs/project-space/TASKS.md` and `master-overview.md` §9; nothing there is
-blocking or broken.)*
+2. **Start the Razorpay KYC application and the WhatsApp Cloud API Meta Business
+   verification.** Both are slow, external, approval-gated processes and both
+   block Beta (Aug 1) — everything else on the Beta checklist is either
+   code-complete-and-guarded or fast to do once keys land. These two are the
+   long poles; starting them now is the single highest-leverage next action
+   after the uncommitted fixes land.
+
+*(Everything else — `DataStore.swift` wiring, production Clerk + custom domain,
+Resend/Sentry/PostHog keys — is tracked in `docs/project-space/TASKS.md` and
+`master-overview.md` §9; nothing there is blocking or broken.)*
