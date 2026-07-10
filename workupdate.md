@@ -785,6 +785,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 123 | 2026-07-10 · Friday · 12:42 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | todayworkupdate.md; workupdate.md; docs/project-space/CHANGELOG.md (3 files) | `32b2a4c` — docs(trackers): log HANDOFF refresh (entry 122) |
 | 124 | 2026-07-10 · Friday | Direct push to `main` (no PR) | ✅ Reviewed — `code-reviewer` + `security-reviewer` reviewed the diff earlier this session, found the prior fix broken, and gave a clean "fixed" verdict on this corrected version (review gate satisfied) | frontend/src/app/api/webhooks/razorpay/route.ts (1 file) | `a9b9593` — fix(webhooks): replace broken Razorpay replay guard with fail-closed event-id idempotency (BUG-018) — supersedes/corrects `1c2035e` + `4f907d7` |
 | 125 | 2026-07-10 · Friday | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | docs/project-space/BUGS.md; workupdate.md; todayworkupdate.md; docs/project-space/CHANGELOG.md; docs/project-space/WORKLOG.md (5 files) | (this commit) — docs(trackers): correct BUG-018 entries to the working fix + `a9b9593` across all 5 trackers |
+| 126 | 2026-07-10 · Friday · 12:50 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | HANDOFF.md (1 files) | `b9cbbf1` — docs(handoff): final end-of-session refresh — tree clean, BUG-018 3-attempt history, 125 entries |
 
 ---
 
