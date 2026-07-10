@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo '{\"systemMessage\": \"📝 Session ending — check if docs/project-space/*.md and HANDOFF.md need updating. Run docs-tracker subagent if changes were made this session.\"}'"
+            "command": "echo '{\"systemMessage\": \"📝 Session ending — update docs/project-space/*.md, HANDOFF.md, workupdate.md, todayworkupdate.md, yesterdayworkupdate.md, tomorrowworkupdate.md if changes were made. Run docs-tracker subagent to sync all.\"}'"
           }
         ]
       }
