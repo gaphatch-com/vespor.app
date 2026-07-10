@@ -18,28 +18,34 @@ Last updated: 2026-07-02
 
 ---
 
-## 🔧 Remaining — Vercel `scholr` project (needs dashboard access)
+## ✅ Fixed 2026-07-03 — Vercel `scholr` project (via API)
 
-The `scholr` project (`prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) posts the failing
-**"Vercel"** check on every PR. Root cause: its **Framework Preset is set to
-`services`**, so the build dies immediately with:
+The `scholr` project (`prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) is now the
+**canonical deployment**: Git auto-deploys `main` to
+**https://scholr-phi-opal.vercel.app**.
 
-> Project framework is set to "services", but no services are declared.
+### 1. Project settings — done
+- [x] **Framework Preset:** `Services` → **`Next.js`**
+- [x] **Root Directory:** `./` → **`frontend`** ("Include files outside the
+      root directory" left on — the monorepo shares deps at the repo root)
 
-The separate `frontend` project (`prj_L8TDomppPojAvWxtKXqAsh9FVvJA`) is
-correctly configured (`nextjs`) and serves the live site.
+### 2. Environment variables — partially done
+Copied to **Preview + Production** on 2026-07-03: Core group, Clerk group
+(except `CLERK_WEBHOOK_SECRET` — register the webhook in Clerk first),
+`GROQ_API_KEY` (AI; NVIDIA retired), `ADMIN_EMAILS` (Clerk admin allowlist;
+replaced `ADMIN_SECRET`), and `NEXT_PUBLIC_WAITLIST_MODE=true`.
 
-### 1. Fix project settings — Settings → General
-- [ ] **Framework Preset:** `Services` → **`Next.js`**
-- [ ] **Root Directory:** `./` → **`frontend`** (keep "Include files outside the
-      root directory" on — the monorepo shares deps at the repo root)
+Still missing (add when those services are connected): Stripe, Razorpay,
+WhatsApp, Resend, Monitoring, `CRON_SECRET`, `CLERK_WEBHOOK_SECRET`.
 
-### 2. Add environment variables — Settings → Environment Variables
-Scope each to **Preview + Production**. `NEXT_PUBLIC_*` keys must exist at
-**build time** (they're inlined into the client bundle), so they specifically
-need to be present for the **Preview** environment.
+### 3. Follow-up
+- [x] **Deleted the old `frontend` project** (Jul 4) — it served a stale,
+      manually-deployed build at frontend-ashen-nu-40.vercel.app (now 404).
+      `scholr` (scholr-phi-opal.vercel.app, Git auto-deploy from `main`) is the
+      only project.
 
-Canonical list lives in `.env.example`. Groups:
+`NEXT_PUBLIC_*` keys must exist at **build time** (they're inlined into the
+client bundle). Canonical list lives in `.env.example`. Groups:
 
 - **Core:** `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
@@ -60,6 +66,8 @@ Canonical list lives in `.env.example`. Groups:
 - **Monitoring:** `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`,
   `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`
 - **Cron:** `CRON_SECRET`
+- **Admin:** `ADMIN_SECRET` (founder dashboard at `/admin`; long random string)
+- **Waitlist:** `NEXT_PUBLIC_WAITLIST_MODE` (`true` pre-launch; flip to `false` at launch to restore sign-up CTAs)
 
 ### 3. Redeploy & verify
 - [ ] Deployments tab → latest → **⋯ → Redeploy** (uncheck build cache)

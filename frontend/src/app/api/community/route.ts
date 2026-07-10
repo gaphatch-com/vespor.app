@@ -1,14 +1,23 @@
 import { NextResponse } from "next/server"
+import type { StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
 import { createServerSupabaseClient } from "@/lib/supabase-server"
 import { limitsFor } from "@/lib/plan-gate"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 const BUCKET = "scholr-files"
 // Per-file cap for community uploads (guards against abuse of the shared space).
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024 // 50 MB
 
-// GET /api/community — browse shared files. Optional ?universityId= and ?q=.
+const STREAM_MAP: Record<string, StudentStream> = {
+  ENGINEERING: "ENGINEERING",
+  MEDICAL: "MEDICAL",
+  COMMERCE: "COMMERCE",
+  OTHER: "OTHER",
+}
+
+// GET /api/community — browse shared files. Optional ?universityId=, ?q=, ?stream=.
 export async function GET(req: Request) {
   if (!serviceConfigured()) {
     return NextResponse.json(
@@ -21,14 +30,33 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${user.id}:community:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const url = new URL(req.url)
-  const universityId = url.searchParams.get("universityId") || undefined
-  const q = url.searchParams.get("q")?.trim() || undefined
+  const universityId =
+    url.searchParams.get("universityId")?.slice(0, 100) || undefined
+  const q = url.searchParams.get("q")?.trim().slice(0, 200) || undefined
+  const streamParam = url.searchParams.get("stream") || undefined
+  const stream = streamParam ? STREAM_MAP[streamParam] : undefined
+  if (streamParam && !stream) {
+    return NextResponse.json({ error: "Invalid stream" }, { status: 400 })
+  }
 
   const files = await prisma.communityFile.findMany({
     where: {
       ...(universityId ? { universityId } : {}),
       ...(q ? { title: { contains: q, mode: "insensitive" } } : {}),
+      // Pre-streams uploads (stream null) are treated as OTHER everywhere.
+      ...(stream === "OTHER"
+        ? { OR: [{ stream: "OTHER" }, { stream: null }] }
+        : stream
+          ? { stream }
+          : {}),
     },
     orderBy: [{ verified: "desc" }, { createdAt: "desc" }],
     take: 100,
@@ -47,6 +75,7 @@ export async function GET(req: Request) {
       mimeType: f.mimeType,
       verified: f.verified,
       downloads: f.downloads,
+      stream: f.stream,
       createdAt: f.createdAt,
       uploader: f.uploader?.name ?? "A student",
       university: f.university?.shortName ?? f.university?.name ?? null,
@@ -70,6 +99,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${user.id}:community:upload`,
+    RATE_LIMITS.upload.limit,
+    RATE_LIMITS.upload.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   if (!limitsFor(user.plan).communityUpload) {
     return NextResponse.json(
       {
@@ -88,9 +124,19 @@ export async function POST(req: Request) {
   }
 
   const file = form.get("file")
-  const title = (form.get("title") as string)?.trim()
-  const description = (form.get("description") as string)?.trim() || null
-  let universityId = (form.get("universityId") as string) || null
+  const titleRaw = form.get("title")
+  const title =
+    typeof titleRaw === "string" ? titleRaw.trim().slice(0, 300) : ""
+  const descriptionRaw = form.get("description")
+  const description =
+    typeof descriptionRaw === "string"
+      ? descriptionRaw.trim().slice(0, 2000) || null
+      : null
+  const universityIdRaw = form.get("universityId")
+  let universityId =
+    typeof universityIdRaw === "string"
+      ? universityIdRaw.slice(0, 100) || null
+      : null
 
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "No file provided" }, { status: 400 })
@@ -105,16 +151,17 @@ export async function POST(req: Request) {
     )
   }
 
-  // Default to the uploader's own university when not specified.
+  // The uploader's profile supplies the university default and the stream
+  // stamp (a file's stream is a property of its content at upload time).
+  const profile = await prisma.studentProfile.findUnique({
+    where: { userId: user.id },
+    select: { universityId: true, stream: true },
+  })
   if (!universityId) {
-    const profile = await prisma.studentProfile.findUnique({
-      where: { userId: user.id },
-      select: { universityId: true },
-    })
     universityId = profile?.universityId ?? null
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_")
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 200)
   const path = `community/${user.id}/${Date.now()}-${safeName}`
   const buffer = Buffer.from(await file.arrayBuffer())
 
@@ -131,6 +178,7 @@ export async function POST(req: Request) {
     data: {
       uploaderId: user.id,
       universityId,
+      stream: profile?.stream ?? null,
       title,
       description,
       bucketPath: path,

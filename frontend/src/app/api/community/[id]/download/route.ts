@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
 import { createServerSupabaseClient } from "@/lib/supabase-server"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 const BUCKET = "scholr-files"
 type Params = { params: { id: string } }
@@ -19,6 +20,13 @@ export async function GET(_req: Request, { params }: Params) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:community:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
 
   const file = await prisma.communityFile.findUnique({
     where: { id: params.id },

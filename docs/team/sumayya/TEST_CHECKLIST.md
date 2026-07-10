@@ -104,7 +104,7 @@
 
 ---
 
-## Pre-release full pass (before MVP Jul 6 & Beta Aug 3)
+## Pre-release full pass (before MVP Jul 6 & Beta Aug 1)
 - [ ] All sections above tested on **desktop**
 - [ ] All sections tested on **phone**
 - [ ] All 🔴 Blocker and 🟠 Major bugs fixed and re-tested

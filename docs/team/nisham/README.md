@@ -43,7 +43,7 @@ src/components/layout/providers.tsx     ← cross-cutting providers
 1. **Set up the board:** turn the MVP phases (M0–M7) and sprint PRDs into cards — *title · owner · acceptance criteria · due date.*
 2. **Run the daily standup (10 min):** each person says *done / doing / blocked*. Your #1 job is to **clear blockers same-day.**
 3. **Review every PR:** check it matches the PRD, the build is green, no secrets, follows the style. Merge it. Keep `main` always shippable.
-4. **Protect scope:** if something isn't in the PRD, it waits. Guard **MVP July 6 / Beta Aug 3**.
+4. **Protect scope:** if something isn't in the PRD, it waits. Guard **MVP July 6 / Beta Aug 1**.
 5. **Unblock:** get keys to Sarosh, make architecture calls fast, pair with whoever's stuck.
 
 ### Track B — Build the hard pieces
@@ -55,7 +55,7 @@ src/components/layout/providers.tsx     ← cross-cutting providers
 ## 5. When (timeline)
 - **Track A is continuous** — every day from now.
 - **M6 billing** is mid-MVP; **M7 landing + deploy** closes the MVP.
-- Authoritative schedule: [`../EXECUTION_PLAN.md`](../../EXECUTION_PLAN.md). Targets: **MVP July 6 · Beta Aug 3.**
+- Authoritative schedule: [`../EXECUTION_PLAN.md`](../../EXECUTION_PLAN.md). Targets: **MVP July 6 · Beta Aug 1.**
 
 ## 6. How the team's flow works (you enforce it)
 - **Branch + PR per task**, you review & merge. **Branch protection on `main`** so nothing lands unreviewed.

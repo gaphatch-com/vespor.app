@@ -2,7 +2,7 @@
 
 _Phase 5 · After launching · Owner: Founder/Eng lead · Status: template + log_
 
-> Run a retro at **T+7 days** and **T+30 days** after Beta V1 (Aug 3, 2026). Blameless. Decisions become backlog items with owners.
+> Run a retro at **T+7 days** and **T+30 days** after Beta V1 (Aug 1, 2026). Blameless. Decisions become backlog items with owners.
 
 ## When to run
 

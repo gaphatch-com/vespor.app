@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentStream,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
 import { aiConfigured, streamChat, type ChatMessage } from "@/lib/anthropic"
 import { checkChatLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import { streamPersona } from "@/lib/stream-persona"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 type Body = { messages?: ChatMessage[] }
 
@@ -15,7 +21,7 @@ const SYSTEM: ChatMessage = {
     "Never invent facts; if unsure, say so.",
 }
 
-// POST /api/ai/chat — streaming study-copilot chat (NVIDIA, OpenAI-compatible SSE).
+// POST /api/ai/chat — streaming study-copilot chat (Groq, OpenAI-compatible SSE).
 export async function POST(req: Request) {
   if (!serviceConfigured()) {
     return NextResponse.json(
@@ -33,6 +39,14 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  // Per-minute burst guard, ahead of the (DB-backed) daily plan cap below.
+  const burst = checkRateLimit(
+    `${user.id}:ai:chat`,
+    RATE_LIMITS.ai.limit,
+    RATE_LIMITS.ai.windowMs
+  )
+  if (!burst.allowed) return rateLimitResponse(burst)
 
   const limit = await checkChatLimit(user.id, user.plan)
   if (!limit.allowed) {
@@ -67,20 +81,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Nothing to answer." }, { status: 400 })
   }
 
+  const system: ChatMessage = {
+    role: "system",
+    content: SYSTEM.content + streamPersona(await getCurrentStream(user.id)),
+  }
+
   let upstream: Response
   try {
-    upstream = await streamChat([SYSTEM, ...history])
-  } catch {
+    upstream = await streamChat([system, ...history])
+  } catch (err) {
+    console.error("[ai] chat fetch failed:", (err as Error).message)
     return NextResponse.json({ error: "AI request failed." }, { status: 502 })
   }
   if (!upstream.ok || !upstream.body) {
+    const detail = await upstream.text().catch(() => "")
+    console.error(
+      `[ai] chat upstream ${upstream.status}:`,
+      detail.slice(0, 500)
+    )
     return NextResponse.json({ error: "AI request failed." }, { status: 502 })
   }
 
   // Count this turn against the daily allowance.
   await logAiUsage(user.id, "chat", 0)
 
-  // Transform NVIDIA SSE (data: {choices:[{delta:{content}}]}) into plain text.
+  // Transform Groq SSE (data: {choices:[{delta:{content}}]}) into plain text.
   const reader = upstream.body.getReader()
   const decoder = new TextDecoder()
   const encoder = new TextEncoder()

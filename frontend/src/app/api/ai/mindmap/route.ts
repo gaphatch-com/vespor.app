@@ -1,9 +1,21 @@
 import { NextResponse } from "next/server"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import { z } from "zod"
+import {
+  getCurrentStream,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import { streamPersona } from "@/lib/stream-persona"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
-type Body = { topic?: string }
+// .strict() rejects any field not listed here.
+const Body = z
+  .object({
+    topic: z.string().trim().min(1).max(8000),
+  })
+  .strict()
 
 export type MindMap = {
   central: string
@@ -29,6 +41,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  // Per-minute burst guard, ahead of the (DB-backed) daily plan cap below.
+  const burst = checkRateLimit(
+    `${user.id}:ai:mindmap`,
+    RATE_LIMITS.ai.limit,
+    RATE_LIMITS.ai.windowMs
+  )
+  if (!burst.allowed) return rateLimitResponse(burst)
+
   const limit = await checkAiLimit(user.id, user.plan)
   if (!limit.allowed) {
     return NextResponse.json(
@@ -40,23 +60,23 @@ export async function POST(req: Request) {
     )
   }
 
-  let body: Body
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
-
-  const topic = body.topic?.trim()
-  if (!topic || topic.length < 3) {
+  const parsed = Body.safeParse(raw)
+  if (!parsed.success || parsed.data.topic.length < 3) {
     return NextResponse.json({ error: "Tell me what to map." }, { status: 400 })
   }
-  const source = topic.slice(0, 8000)
+  const source = parsed.data.topic
 
   let result
   try {
     result = await generateJson<MindMap>(
-      "You organize topics into clear mind maps for studying. Respond with ONLY valid JSON, no prose.",
+      "You organize topics into clear mind maps for studying. Respond with ONLY valid JSON, no prose." +
+        streamPersona(await getCurrentStream(user.id)),
       `Build a mind map from the following. Return JSON exactly:
 {"central":"the core topic","branches":[{"label":"main branch","children":["sub-point","sub-point"]}]}
 Use 4-6 branches, each with 2-5 concise children.

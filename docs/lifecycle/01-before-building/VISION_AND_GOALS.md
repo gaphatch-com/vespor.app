@@ -36,7 +36,7 @@ No competitor has all four together:
 - Core loop works: sign up → create subjects → save notes/files → track attendance → use one AI study tool.
 - Deployed, stable, and usable by real students.
 
-### Mid-term — Beta V1 (Aug 3, 2026)
+### Mid-term — Beta V1 (Aug 1, 2026)
 - All four differentiators live.
 - Free + Student Pro tiers with working payments (Stripe + Razorpay).
 - First cohort of real users across a few campuses.

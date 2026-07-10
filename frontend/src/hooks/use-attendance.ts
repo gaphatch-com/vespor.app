@@ -17,6 +17,18 @@ export type AttendanceData = {
   threshold: number
 }
 
+export type AttendanceSummary = {
+  subjectId: string
+  subjectName: string
+  percentage: number
+  threshold: number
+  total: number
+  attended: number
+  isSafe: boolean
+  canBunk: number
+  mustAttend: number
+}
+
 async function fetchAttendance(subjectId: string): Promise<AttendanceData> {
   const res = await fetch(`/api/attendance?subjectId=${subjectId}`)
   if (res.status === 401 || res.status === 404 || res.status === 503) {
@@ -26,12 +38,31 @@ async function fetchAttendance(subjectId: string): Promise<AttendanceData> {
   return res.json()
 }
 
+async function fetchAttendanceSummary(): Promise<AttendanceSummary[]> {
+  const res = await fetch("/api/attendance/summary")
+  if (res.status === 401 || res.status === 404 || res.status === 503) return []
+  if (!res.ok) throw new Error("Failed to load attendance summary")
+  return res.json()
+}
+
 export function useAttendance(subjectId: string | null) {
   return useQuery({
     queryKey: ["attendance", subjectId],
     queryFn: () => fetchAttendance(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
+  })
+}
+
+/// Batch endpoint — fetches attendance % + bunk stats for ALL subjects in
+/// a single round-trip.  Use this for overview/list views to avoid N+1.
+export function useAttendanceSummary() {
+  return useQuery({
+    queryKey: ["attendance", "summary"],
+    queryFn: fetchAttendanceSummary,
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
   })
 }
 

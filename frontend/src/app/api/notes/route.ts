@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
 import type { Prisma } from "@prisma/client"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 // GET /api/notes — the current user's notes (pinned first, then recent).
 export async function GET() {
@@ -16,6 +18,13 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${userId}:notes:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const notes = await prisma.note.findMany({
     where: { userId },
     orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }],
@@ -28,13 +37,18 @@ export async function GET() {
       updatedAt: true,
     },
   })
-  return NextResponse.json(notes)
+  return NextResponse.json(notes, {
+    headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
+  })
 }
 
-type NoteBody = {
-  title?: string
-  subjectId?: string | null
-}
+// .strict() rejects any field not listed here.
+const NoteBody = z
+  .object({
+    title: z.string().trim().max(300).optional(),
+    subjectId: z.string().trim().max(100).nullable().optional(),
+  })
+  .strict()
 
 // POST /api/notes — create a blank note.
 export async function POST(req: Request) {
@@ -49,9 +63,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  let body: NoteBody = {}
+  const limit = checkRateLimit(
+    `${userId}:notes:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  let body: z.infer<typeof NoteBody> = {}
   try {
-    body = await req.json()
+    const raw = await req.json()
+    const parsed = NoteBody.safeParse(raw)
+    // empty/invalid body is fine — create an untitled note (matches prior behavior)
+    if (parsed.success) body = parsed.data
   } catch {
     // empty body is fine — create an untitled note
   }

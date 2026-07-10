@@ -8,7 +8,7 @@ _Phase 5 · After launching · Owner: Founder/Data · Status: living_
 
 **Weekly Active Subjects** — a subject is "weekly active" when the student interacts with at least one piece of its content (note, file, attendance record, or AI tool) within a 7-day window. This measures genuine academic engagement, not just logins. (Definition per `docs/Scholr_PRD_BetaV1.md` §12.)
 
-> Beta V1 targets below are the PRD's launch targets (within 30 days of Aug 3, 2026). `___` marks metrics the PRD doesn't set a number for.
+> Beta V1 targets below are the PRD's launch targets (within 30 days of Aug 1, 2026). `___` marks metrics the PRD doesn't set a number for.
 
 ## Metric tree
 

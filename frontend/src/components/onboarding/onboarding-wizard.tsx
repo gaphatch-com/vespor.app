@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import {
+  StreamPicker,
+  type StreamValue,
+} from "@/components/shared/stream-picker"
 import { cn } from "@/lib/utils"
 
 type University = {
@@ -42,16 +46,12 @@ const MODES = [
   },
 ]
 
-const BRANCH_SUGGESTIONS = [
-  "CSE",
-  "ECE",
-  "EEE",
-  "Mechanical",
-  "Civil",
-  "IT",
-  "Commerce",
-  "Arts",
-]
+const BRANCH_SUGGESTIONS: Record<StreamValue, string[]> = {
+  ENGINEERING: ["CSE", "ECE", "EEE", "Mechanical", "Civil", "IT"],
+  MEDICAL: ["MBBS", "BDS", "B.Pharm", "Nursing", "Physiotherapy", "BAMS"],
+  COMMERCE: ["B.Com", "BBA", "CA", "CS", "CMA"],
+  OTHER: ["B.Com", "BBA", "BCA", "Arts", "Science"],
+}
 const YEARS = [
   { label: "1st", value: 1 },
   { label: "2nd", value: 2 },
@@ -60,7 +60,7 @@ const YEARS = [
   { label: "PG", value: 5 },
 ]
 
-const TOTAL_STEPS = 4
+const TOTAL_STEPS = 5
 
 export function OnboardingWizard() {
   const router = useRouter()
@@ -68,6 +68,7 @@ export function OnboardingWizard() {
   const [submitting, setSubmitting] = useState(false)
 
   const [mode, setMode] = useState("student")
+  const [stream, setStream] = useState<StreamValue | null>(null)
   const [search, setSearch] = useState("")
   const [universityId, setUniversityId] = useState<string | null>(null)
   const [universityName, setUniversityName] = useState("")
@@ -97,6 +98,7 @@ export function OnboardingWizard() {
 
   const canProceed = [
     Boolean(mode),
+    stream !== null,
     Boolean(universityId) || universityName.trim().length > 0,
     branch.trim().length > 0,
     year !== null,
@@ -110,6 +112,7 @@ export function OnboardingWizard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode,
+          stream,
           universityId,
           universityName,
           branch,
@@ -192,8 +195,19 @@ export function OnboardingWizard() {
           </div>
         )}
 
-        {/* Step 1 — University */}
+        {/* Step 1 — Stream */}
         {step === 1 && (
+          <div className="flex flex-col gap-3">
+            <StepHeader
+              title="What's your stream?"
+              subtitle="We tailor study tools and the library to your course."
+            />
+            <StreamPicker value={stream} onSelect={setStream} />
+          </div>
+        )}
+
+        {/* Step 2 — University */}
+        {step === 2 && (
           <div className="flex flex-col gap-3">
             <StepHeader
               title="Which college?"
@@ -241,8 +255,8 @@ export function OnboardingWizard() {
           </div>
         )}
 
-        {/* Step 2 — Branch */}
-        {step === 2 && (
+        {/* Step 3 — Branch */}
+        {step === 3 && (
           <div className="flex flex-col gap-3">
             <StepHeader
               title="What do you study?"
@@ -254,7 +268,7 @@ export function OnboardingWizard() {
               onChange={(e) => setBranch(e.target.value)}
             />
             <div className="flex flex-wrap gap-2">
-              {BRANCH_SUGGESTIONS.map((b) => (
+              {BRANCH_SUGGESTIONS[stream ?? "OTHER"].map((b) => (
                 <button
                   key={b}
                   type="button"
@@ -273,8 +287,8 @@ export function OnboardingWizard() {
           </div>
         )}
 
-        {/* Step 3 — Year */}
-        {step === 3 && (
+        {/* Step 4 — Year */}
+        {step === 4 && (
           <div className="flex flex-col gap-3">
             <StepHeader
               title="Which year?"

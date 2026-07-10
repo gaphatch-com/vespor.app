@@ -9,7 +9,7 @@
 
 ## 1. What we're building (in one paragraph)
 
-Scholr is an "academic second brain" for college students (India-first). One place for **subjects, notes, files, tasks, attendance + a bunk calculator**, plus **AI study tools** (flashcards, quiz, explainer), a **community library**, and a **WhatsApp bot**. Free tier + **Student Pro (₹99/mo)**. We ship in two milestones: **MVP on July 6**, then full **Beta V1 on August 3, 2026**.
+Scholr is an "academic second brain" for college students (India-first). One place for **subjects, notes, files, tasks, attendance + a bunk calculator**, plus **AI study tools** (flashcards, quiz, explainer), a **community library**, and a **WhatsApp bot**. Free tier + **Student Pro (₹99/mo)**. We ship in two milestones: **MVP on July 6**, then full **Beta V1 on August 1, 2026**.
 
 **Golden rule:** the PRD is the single source of truth. *If it's not in the PRD, it's not in Beta V1.*
 
@@ -19,7 +19,7 @@ Scholr is an "academic second brain" for college students (India-first). One pla
 
 ```
 MVP (investor-ready core) ──▶ July 6   ── 8 screens + 1 live AI feature
-Beta V1 (full product)   ──▶ Aug 3    ── + community, Razorpay, WhatsApp, monitoring
+Beta V1 (full product)   ──▶ Aug 1    ── + community, Razorpay, WhatsApp, monitoring
 ```
 
 **MVP scope (build this first):** landing · auth · onboarding · dashboard (real data) · subject library + detail · notes (TipTap) + tasks · attendance + bunk calculator · AI flashcards + quiz · Stripe billing · mobile responsive.

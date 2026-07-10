@@ -1,0 +1,99 @@
+import { NextResponse } from "next/server"
+
+// ── In-memory rate limiter ────────────────────────────────────────────
+// Fixed-window counter, same Map+TTL "bucket" pattern as the auth cache in
+// api-auth.ts. Good enough for a single small Vercel deployment: state is
+// per serverless-instance and resets on cold start / redeploy — not a
+// distributed guarantee across concurrent instances. If traffic ever
+// requires cross-instance accuracy, swap this for Redis/Upstash without
+// changing any call site (checkRateLimit's signature stays the same).
+
+interface Bucket {
+  count: number
+  resetAt: number
+}
+
+const buckets = new Map<string, Bucket>()
+
+// Prevents unbounded memory growth if many distinct keys (e.g. IPs) show up
+// under sustained abuse. Sweeps expired buckets before the map gets huge.
+const MAX_BUCKETS = 50_000
+
+export interface RateLimitResult {
+  allowed: boolean
+  limit: number
+  remaining: number
+  retryAfterSeconds: number
+}
+
+// Sensible per-route-class defaults (requests per window). Named so routes
+// reference a category instead of repeating magic numbers.
+export const RATE_LIMITS = {
+  read: { limit: 60, windowMs: 60_000 }, // authenticated GETs
+  write: { limit: 20, windowMs: 60_000 }, // authenticated create/update/delete
+  autosave: { limit: 60, windowMs: 60_000 }, // debounced saves (e.g. notes, 700ms debounce)
+  upload: { limit: 10, windowMs: 60_000 }, // file/community uploads
+  ai: { limit: 10, windowMs: 60_000 }, // AI generations — burst guard on top of the daily plan cap
+  publicForm: { limit: 5, windowMs: 60_000 }, // waitlist signup, etc.
+  publicRead: { limit: 30, windowMs: 60_000 }, // public lookups (universities)
+  webhook: { limit: 100, windowMs: 60_000 }, // provider webhooks (signature is the real gate)
+  cron: { limit: 10, windowMs: 60_000 }, // Vercel Cron (secret-gated)
+} as const
+
+// key should already be scoped per-route (e.g. `${ip}:waitlist`) so one
+// endpoint's limit doesn't share budget with another.
+export function checkRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number
+): RateLimitResult {
+  const now = Date.now()
+  let bucket = buckets.get(key)
+
+  if (!bucket || now > bucket.resetAt) {
+    if (buckets.size >= MAX_BUCKETS) pruneExpired(now)
+    bucket = { count: 0, resetAt: now + windowMs }
+    buckets.set(key, bucket)
+  }
+
+  bucket.count += 1
+  return {
+    allowed: bucket.count <= limit,
+    limit,
+    remaining: Math.max(0, limit - bucket.count),
+    retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+  }
+}
+
+function pruneExpired(now: number) {
+  const expiredKeys: string[] = []
+  buckets.forEach((bucket, key) => {
+    if (now > bucket.resetAt) expiredKeys.push(key)
+  })
+  for (const key of expiredKeys) buckets.delete(key)
+}
+
+// Standard client-IP extraction for a Vercel/Next.js deployment. Never
+// throws; falls back to a constant key (still rate-limited, just shared)
+// if the proxy headers are absent, e.g. in local dev.
+export function getClientIp(req: Request): string {
+  const forwardedFor = req.headers.get("x-forwarded-for")
+  if (forwardedFor) return forwardedFor.split(",")[0].trim()
+  return req.headers.get("x-real-ip") || "unknown"
+}
+
+// Standard 429 response, matching the `{ error: string }` shape used
+// across the rest of the API, plus Retry-After / X-RateLimit-* headers.
+export function rateLimitResponse(result: RateLimitResult) {
+  return NextResponse.json(
+    { error: "Too many requests. Please slow down and try again shortly." },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(result.retryAfterSeconds),
+        "X-RateLimit-Limit": String(result.limit),
+        "X-RateLimit-Remaining": String(result.remaining),
+      },
+    }
+  )
+}

@@ -95,7 +95,7 @@ When something new comes up, do this:
 - **Two people editing the same file** → use swim lanes + small PRs; pull `main` often.
 - **"I'm blocked but didn't say"** → the daily standup's *blocked* line exists for this. Say it same-day.
 - **Frontend waiting on backend** → frontend builds against mock data first using the agreed API shape; swaps in the real call later.
-- **Scope creep** → if it's not in the PRD, it waits. Protect the July 6 / Aug 3 dates.
+- **Scope creep** → if it's not in the PRD, it waits. Protect the July 6 / Aug 1 dates.
 - **Big-bang merges** → merge small and often; a 2,000-line PR is a review nightmare.
 
 ---

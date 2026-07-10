@@ -120,7 +120,7 @@ The product is being built in two milestones with hard ship dates.
 
 ```
 MVP (investor-ready core) ──▶ July 6, 2026
-Full Beta V1 ──────────────▶ August 3, 2026
+Full Beta V1 ──────────────▶ August 1, 2026
 ```
 
 **✅ Already complete (foundation, code written & building green):**
@@ -132,7 +132,7 @@ Full Beta V1 ──────────────▶ August 3, 2026
 
 **🎯 MVP (→ July 6):** 8 screens + live AI — landing, auth, onboarding, dashboard (real data), subject library + detail, notes + tasks, attendance + **bunk calculator**, **AI flashcards + quiz**, Stripe billing, mobile-responsive.
 
-**🚀 Beta V1 (→ Aug 3):** Everything in MVP **plus** community library, Razorpay (UPI), **WhatsApp bot**, AI explainer, Resend emails, PostHog + Sentry monitoring.
+**🚀 Beta V1 (→ Aug 1):** Everything in MVP **plus** community library, Razorpay (UPI), **WhatsApp bot**, AI explainer, Resend emails, PostHog + Sentry monitoring.
 
 **Phase 2+ (post-launch):** lecture recording + Whisper, full PYQ intelligence, screenshot OCR, AI tutor/RAG chat, Telegram bot, gamification, **Teacher mode**, **Institution mode**.
 

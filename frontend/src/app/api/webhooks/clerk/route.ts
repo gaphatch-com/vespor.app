@@ -4,12 +4,27 @@ import { Webhook } from "svix"
 import type { WebhookEvent } from "@clerk/nextjs/server"
 import { prisma } from "@/lib/prisma"
 import { sendEmail, welcomeEmail } from "@/lib/email"
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
 
 // Clerk → Supabase user sync. Configure in Clerk → Webhooks with events
 // user.created, user.updated, user.deleted (BUILD_PLAN §5.2). The signing secret
 // is CLERK_WEBHOOK_SECRET. Verified with svix; unverified requests are rejected.
 
 export async function POST(req: Request) {
+  // IP-based, ahead of signature verification: the signature check is the
+  // real gate, this just caps the compute spent on garbage/volumetric spam.
+  const limit = checkRateLimit(
+    `${getClientIp(req)}:webhooks-clerk`,
+    RATE_LIMITS.webhook.limit,
+    RATE_LIMITS.webhook.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const secret = process.env.CLERK_WEBHOOK_SECRET
   if (!secret) {
     return NextResponse.json(

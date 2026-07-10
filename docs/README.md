@@ -1,9 +1,11 @@
 # Scholr — Docs Index
 
 All product, planning, and build documentation for **Scholr** — a product of **Gaphatch**, the digital venture studio of **Tuenx Technologies Pvt. Ltd.**
-**MVP → July 6, 2026 · Beta V1 → August 3, 2026.**
+**MVP → July 6, 2026 · Beta V1 → August 1, 2026.**
 
 > New here? Read by role: investors → [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) · team → [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md) · scope authority → [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md).
+>
+> **Tracking the work day-to-day?** → [`project-space/`](./project-space/README.md) — the living hub for features, tasks, bugs, changelog, work log, feedback, and per-area status. Includes the single-page [`master-overview.md`](./project-space/master-overview.md).
 
 ---
 
@@ -26,6 +28,8 @@ All product, planning, and build documentation for **Scholr** — a product of *
 | [`PRODUCT_BRIEF.md`](./PRODUCT_BRIEF.md) | Anyone (product/market) | Research-style brief — problem, market gap, competitive landscape, features, advantages, vision (no code) |
 | [`MARKET_ANALYSIS.md`](./MARKET_ANALYSIS.md) | Investors / strategy | Deep dive — India + global market gaps, why-now, competitor-by-competitor lag analysis, moat over time, risks (no code) |
 | [`WHY_SCHOLR.md`](./WHY_SCHOLR.md) | Anyone | The origin story — the problem, a day-in-the-life, why existing tools failed the student, the founding insight, mission (no code) |
+| [`ABOUT.md`](./ABOUT.md) | Anyone (public-facing) | Source content for the public "About" page — vision, mission, problem, target users, feature breakdown, differentiators, pricing |
+| [`DESIGN_BRIEF.md`](./DESIGN_BRIEF.md) | Design / build team | Paste-into-Claude (or any AI design tool) prompt — exact brand tokens (light/dark), typography, full page/screen checklist across marketing site, web app, iOS, and Android |
 
 ## Business & strategy
 
