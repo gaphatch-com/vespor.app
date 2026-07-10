@@ -1,6 +1,6 @@
 # Scholr — Handoff
 
-**Last updated: 2026-07-10 (~12:35 IST).** Practical "pick it up from here"
+**Last updated: 2026-07-10 (end of session).** Practical "pick it up from here"
 note for the next engineer/session.
 
 ---
@@ -28,16 +28,11 @@ rate limiting + Zod validation.
 
 ## CURRENT STATE
 
-- **Mostly clean.** `git status` shows 1 unstaged file —
-  `frontend/src/app/api/webhooks/razorpay/route.ts` — a **fail-closed hardening**
-  of the BUG-018 fix: the `x-razorpay-event-id` header check now rejects
-  (400) if the header is missing, rather than falling open. Motivation: the
-  HMAC signature covers the body only, so an attacker replaying a captured
-  body+signature can strip the header without invalidating the signature.
-  Commit this before starting the next session. Everything else is committed
-  and pushed to `main`.
-- **Latest commit:** `0880937` — docs(trackers): self-log entry 121. The
-  latest prod deploy is `READY` with zero build or runtime errors.
+- **Clean.** `git status` is empty. Everything is committed and pushed to
+  `main`. The latest prod deploy is `READY` with zero build or runtime errors.
+- **Latest commits:** `a9b9593` — BUG-018 fixed (final, 3rd attempt) with
+  fail-closed event-id idempotency; `2cf8fca` — tracker corrections reflecting
+  the 3-attempt history honestly.
 - **Live:** https://scholr-in.vercel.app (`scholr.ed.co` + `scholr-phi-opal.vercel.app`
   serve the same build). Auth is the dev Clerk instance; AI runs on Groq.
 - **CI:** all 4 `github_actions` Dependabot PRs merged — `main`'s workflows are
@@ -58,11 +53,10 @@ rate limiting + Zod validation.
 
 ## FILES
 
-**Active edits right now (uncommitted):**
-- `frontend/src/app/api/webhooks/razorpay/route.ts` — fail-closed hardening: reject (400) if `x-razorpay-event-id` header is missing, rather than falling open (attacker can strip the header since HMAC only covers the body).
+**Active edits right now:** none — tree is clean.
 
 **Touched this session:**
-- `frontend/src/app/api/webhooks/razorpay/route.ts` — BUG-018 fix, upgraded twice (period-end guard → transaction-based dedup using `ProcessedWebhookEvent` → fail-closed on missing event-id header).
+- `frontend/src/app/api/webhooks/razorpay/route.ts` — BUG-018 fix, 3 attempts: period-end guard (`1c2035e`) → transaction-based dedup but fail-open (`4f907d7`) → fail-closed event-id idempotency (`a9b9593`, final).
 - `frontend/src/app/api/webhooks/whatsapp/route.ts` — BUG-019 fix: `isDuplicateMessage()` dedup before side effects.
 - `frontend/src/lib/whatsapp.ts` — new `isDuplicateMessage()` in-memory Map+TTL dedup cache.
 - `database/prisma/schema.prisma` — new `ProcessedWebhookEvent` model (persistent billing webhook dedup).
@@ -84,7 +78,7 @@ rate limiting + Zod validation.
 ## CHANGED
 
 ### Docs & ops infrastructure
-- Built `workupdate.md` into a complete, date-ordered work ledger (121 entries, commit-by-commit
+- Built `workupdate.md` into a complete, date-ordered work ledger (125 entries, commit-by-commit
   appendix) — the single source for Sumayya's Google Sheet data entry.
 - Added `todayworkupdate.md` — daily-scoped work log, auto-reset at 00:00 IST via a new
   `.github/workflows/reset-today-workupdate.yml` cron workflow. Updated independently from
@@ -115,16 +109,17 @@ rate limiting + Zod validation.
 - Rate limiting + Zod `.strict()` validation added to all 39 API routes (commit `26645b0`).
 - `principal-security-engineer` deep-reviewed all 4 webhook verifiers — found two latent
   replay-protection gaps: **BUG-018** (Razorpay, 🟠 Major) and **BUG-019** (WhatsApp, 🟡 Minor).
-  Both were fixed this session:
-  - **BUG-018** — Razorpay webhook now uses the `ProcessedWebhookEvent` model for persistent
-    cross-instance dedup via a Prisma `$transaction` (marker insert → subscription upsert → user
-    update, all atomic; replay hits P2002 unique constraint, aborts before granting Pro). Also
-    reads `x-razorpay-event-id` header and rejects (400) if missing (fail-closed — the HMAC
-    signature covers the body only, so an attacker replaying a captured body+signature can strip
-    headers without invalidating the signature). Currently 1 unstaged change remains: the
-    fail-closed header guard upgrade. `ProcessedWebhookEvent` also added to `rls.sql`'s table array.
+  Both fixed this session:
+  - **BUG-018** — took 3 attempts. The working fix (`a9b9593`): read `x-razorpay-event-id`,
+    fail closed (400) if missing, then insert a `ProcessedWebhookEvent` marker as the first
+    statement of a Prisma `$transaction` (marker → subscription upsert → user update). A replay
+    hits the `(provider, event_id)` unique constraint (P2002), aborts before any mutation, and
+    returns `{ received: true }` as a no-op; a genuine downgrade has a distinct event id and is
+    never blocked. Cross-instance safe (persisted, not in-memory). The two earlier attempts
+    (`1c2035e` period-end guard, `4f907d7` transaction dedup but fail-open) are kept in history
+    rather than amended — the paper trail is honest.
   - **BUG-019** — WhatsApp webhook now calls `isDuplicateMessage()` (in-memory Map+TTL, 10-min
-    window, covers Meta's retry interval) before any side effects in the handler.
+    window, covers Meta's retry interval) before any side effects in the handler. Commit `1c2035e`.
 - `principal-engineer` reviewed the in-memory `Map`+TTL caches — found **RISK-11**: plan staleness
   across warm Vercel instances after a billing webhook. Self-healing, time-bounded, not IDOR.
   Verdict: ship as-is; trigger to act is billing going live.
@@ -144,7 +139,7 @@ rate limiting + Zod validation.
 - Android native app: fixed a Kotlin compiler warning at `core/ApiClient.kt:86`.
 
 ### Full history
-`workupdate.md` (121 entries), `todayworkupdate.md`, `docs/project-space/CHANGELOG.md`,
+`workupdate.md` (125 entries), `todayworkupdate.md`, `docs/project-space/CHANGELOG.md`,
 `docs/project-space/WORKLOG.md` — not repeated here since it would drift out of sync.
 
 ---
@@ -166,7 +161,21 @@ rate limiting + Zod validation.
    `secret-scan.yml`). Resolved by checking out the PR branch locally, merging
    `main` in, keeping `checkout@v7` + the already-merged `setup-node@v6`, and
    pushing the resolution straight to the PR branch.
-4. **CodeQL never went green on any of the 4 PRs — this is unresolved and
+4. **BUG-018 fix took 3 attempts** — the first two didn't close the exploit:
+   - Attempt 1 (`1c2035e`, period-end guard): a legitimate cancel/downgrade
+     carries the same-or-earlier `current_end` as the captured `active` payload
+     it was meant to block, so the guard either let the replay through or could
+     drop a real downgrade. Found by `code-reviewer` + `security-reviewer`.
+   - Attempt 2 (`4f907d7`, transaction dedup but fail-open): the marker insert
+     was gated on `if (eventId)`, so an attacker replaying a captured
+     body+signature could strip the `x-razorpay-event-id` header without
+     invalidating the HMAC (which only covers the body). Found by
+     `security-reviewer`.
+   - Attempt 3 (`a9b9593`, fail-closed): `eventId` absent → 400; present →
+     insert marker as first tx statement → P2002 on replay → no-op. This one
+     actually works. The two broken commits stay in history (no amend, no
+     force-push); the paper trail is honest.
+5. **CodeQL never went green on any of the 4 PRs — this is unresolved and
    unresolvable in code.** Investigated the actual failure (`gh run view
    --log-failed`): `Code scanning is not enabled for this repository`. Confirmed
    via `gh api repos/.../code-scanning/default-setup` → 403, and
@@ -180,17 +189,11 @@ rate limiting + Zod validation.
 
 ## NEXT STEP
 
-1. **Commit the unstaged fail-closed hardening** — the `x-razorpay-event-id`
-   header check in the Razorpay handler currently has a bypass (attacker can
-   strip the header since HMAC only covers the body). The working-tree change
-   makes it reject (400) if the header is missing. One file, ready to commit.
-
-2. **Start the Razorpay KYC application and the WhatsApp Cloud API Meta Business
-   verification.** Both are slow, external, approval-gated processes and both
-   block Beta (Aug 1) — everything else on the Beta checklist is either
-   code-complete-and-guarded or fast to do once keys land. These two are the
-   long poles; starting them now is the single highest-leverage next action
-   after the unstaged change lands.
+**Start the Razorpay KYC application and the WhatsApp Cloud API Meta Business
+verification.** Both are slow, external, approval-gated processes and both
+block Beta (Aug 1) — everything else on the Beta checklist is either
+code-complete-and-guarded or fast to do once keys land. These two are the
+long poles; starting them now is the single highest-leverage next action.
 
 *(Everything else — `DataStore.swift` wiring, production Clerk + custom domain,
 Resend/Sentry/PostHog keys — is tracked in `docs/project-space/TASKS.md` and
