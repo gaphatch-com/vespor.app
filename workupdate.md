@@ -787,6 +787,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 125 | 2026-07-10 · Friday | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | docs/project-space/BUGS.md; workupdate.md; todayworkupdate.md; docs/project-space/CHANGELOG.md; docs/project-space/WORKLOG.md (5 files) | (this commit) — docs(trackers): correct BUG-018 entries to the working fix + `a9b9593` across all 5 trackers |
 | 126 | 2026-07-10 · Friday · 12:50 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | HANDOFF.md (1 files) | `b9cbbf1` — docs(handoff): final end-of-session refresh — tree clean, BUG-018 3-attempt history, 125 entries |
 | 127 | 2026-07-10 · Friday · 12:52 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | todayworkupdate.md; workupdate.md; docs/project-space/CHANGELOG.md (3 files) | `b6be60c` — docs(trackers): log final HANDOFF refresh (entry 126) |
+| 128 | 2026-07-10 · Friday · 12:55 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | HANDOFF.md (1 files) | `7ed5e97` — docs(handoff): bump entry counts 125→127, refresh latest commit ref |
 
 ---
 

@@ -61,6 +61,7 @@
 | (this session) | Docs/Decisions | **Corrected the BUG-018 entries in place** across all 5 trackers (`BUGS.md`, `workupdate.md`, this file, `CHANGELOG.md`, `WORKLOG.md`) — they described the broken period-end guard and cited `1c2035e`; now they describe the fail-closed event-id design, cite `a9b9593`, and record the two superseded attempts rather than sanitizing the history | docs | The `4b4d272` auto-log marked BUG-018 "✅ Fixed" against the wrong (broken) fix | (this commit) |
 | 12:50 | Docs/Decisions | **Final** `HANDOFF.md` refresh — tree clean, BUG-018 3-attempt history + fail-closed final fix, 125 entries, added failed attempts #4 (the 2 broken BUG-018 attempts) | docs, `HANDOFF.md` | End-of-session handoff; 3 commits had landed since the last HANDOFF rewrite | `b9cbbf1` |
 | 12:52 | Docs/Decisions | **Logged** the final HANDOFF refresh across trackers | docs | Standing rule: auto-log every commit | `b6be60c` |
+| 12:55 | Docs/Decisions | **Bumped** HANDOFF.md entry counts 125→127, refreshed latest commit ref | docs, `HANDOFF.md` | Number drift from the last two tracker commits | `7ed5e97` |
 
 ---
 
