@@ -12,22 +12,22 @@ plugins {
 fun prop(name: String, default: String): String =
   (project.findProperty(name) as String?)?.trim().takeUnless { it.isNullOrEmpty() } ?: default
 
-val scholrApiBaseUrl = prop("SCHOLR_API_BASE_URL", "https://scholr-in.vercel.app")
-val scholrClerkPublishableKey = prop("SCHOLR_CLERK_PUBLISHABLE_KEY", "")
+val vesporApiBaseUrl = prop("VESPOR_API_BASE_URL", "https://scholr-in.vercel.app")
+val vesporClerkPublishableKey = prop("VESPOR_CLERK_PUBLISHABLE_KEY", "")
 
 android {
-  namespace = "com.scholr.android"
+  namespace = "com.vespor.android"
   compileSdk = 36
 
   defaultConfig {
-    applicationId = "com.scholr.android"
+    applicationId = "com.vespor.android"
     minSdk = 24
     targetSdk = 35
     versionCode = 1
     versionName = "0.1.0"
 
-    buildConfigField("String", "API_BASE_URL", "\"$scholrApiBaseUrl\"")
-    buildConfigField("String", "CLERK_PUBLISHABLE_KEY", "\"$scholrClerkPublishableKey\"")
+    buildConfigField("String", "API_BASE_URL", "\"$vesporApiBaseUrl\"")
+    buildConfigField("String", "CLERK_PUBLISHABLE_KEY", "\"$vesporClerkPublishableKey\"")
   }
 
   buildTypes {

@@ -1,6 +1,6 @@
-# Scholr — native Android app
+# Vespor — native Android app
 
-A ground-up **native Android** app for Scholr, built with **Kotlin + Jetpack
+A ground-up **native Android** app for Vespor, built with **Kotlin + Jetpack
 Compose (Material 3)**. It's the Android counterpart to the native SwiftUI iOS app
 in [`../mobile-native/`](../mobile-native), and is separate from the Capacitor
 WebView wrapper in [`../mobile/`](../mobile) (the shipped MVP mobile app).
@@ -27,11 +27,11 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"  
 export ANDROID_HOME="$HOME/Library/Android/sdk"                                  # needs platform android-36
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.scholr.android/.MainActivity
+adb shell am start -n com.vespor.android/.MainActivity
 ```
 
 The Clerk **dev** publishable key ships in `gradle.properties`, so the app is
-runnable out of the box. Blank `SCHOLR_CLERK_PUBLISHABLE_KEY` to gate auth behind
+runnable out of the box. Blank `VESPOR_CLERK_PUBLISHABLE_KEY` to gate auth behind
 a setup screen.
 
 ## More

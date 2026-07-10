@@ -1,6 +1,6 @@
-name: Scholr
+name: Vespor
 options:
-  bundleIdPrefix: com.scholr
+  bundleIdPrefix: com.vespor
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -20,18 +20,18 @@ settings:
     CLERK_PUBLISHABLE_KEY: "pk_test_c2luY2VyZS1sYWItNDAuY2xlcmsuYWNjb3VudHMuZGV2JA"
 
 targets:
-  Scholr:
+  Vespor:
     type: application
     platform: iOS
     sources:
-      - path: Scholr
+      - path: Vespor
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.scholr.native
+        PRODUCT_BUNDLE_IDENTIFIER: com.vespor.native
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO
-        INFOPLIST_FILE: Scholr/Info.plist
+        INFOPLIST_FILE: Vespor/Info.plist
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_PREVIEWS: YES

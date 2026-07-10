@@ -1,6 +1,6 @@
-# Scholr — Native iOS app (SwiftUI)
+# Vespor — Native iOS app (SwiftUI)
 
-A **native SwiftUI** iOS app for Scholr — distinct from the Capacitor WebView
+A **native SwiftUI** iOS app for Vespor — distinct from the Capacitor WebView
 wrapper in [`../mobile/`](../mobile). This one reimplements the core screens
 natively and talks to the **same Next.js API** the web app uses
 (`scholr-in.vercel.app`), authenticating with the **native Clerk iOS SDK**.
@@ -27,11 +27,11 @@ natively and talks to the **same Next.js API** the web app uses
 
 ```bash
 cd mobile-native
-xcodegen generate          # generates Scholr.xcodeproj from project.yml
-open Scholr.xcodeproj       # then ⌘R in Xcode
+xcodegen generate          # generates Vespor.xcodeproj from project.yml
+open Vespor.xcodeproj       # then ⌘R in Xcode
 
 # …or from the command line:
-xcodebuild -project Scholr.xcodeproj -scheme Scholr \
+xcodebuild -project Vespor.xcodeproj -scheme Vespor \
   -destination 'generic/platform=iOS Simulator' build
 ```
 
@@ -46,7 +46,7 @@ Two build settings drive the app (defined in `project.yml`, surfaced via
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| `API_BASE_URL` | `https://scholr-in.vercel.app` | The Scholr backend. |
+| `API_BASE_URL` | `https://scholr-in.vercel.app` | The Vespor backend. |
 | `CLERK_PUBLISHABLE_KEY` | _(empty)_ | Dev Clerk publishable key (`pk_test_…`). Publishable keys are safe in a client. |
 
 Until a Clerk key is set, the app builds and launches showing a **setup screen**
@@ -58,8 +58,8 @@ Until a Clerk key is set, the app builds and launches showing a **setup screen**
 ```
 mobile-native/
   project.yml              # XcodeGen spec (Clerk SPM dep, build settings)
-  Scholr/
-    ScholrApp.swift        # entry — Clerk.configure + auth gate
+  Vespor/
+    VesporApp.swift        # entry — Clerk.configure + auth gate
     Info.plist
     Support/               # Config, Theme, Models, APIClient, SharedUI, Formatters
     Auth/                  # RootView (gate), SignedOut, SetupGate

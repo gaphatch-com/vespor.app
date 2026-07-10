@@ -1,4 +1,4 @@
-# Handoff — Scholr native iOS app (`mobile-native/`)
+# Handoff — Vespor native iOS app (`mobile-native/`)
 
 Last updated: 2026-07-10
 
@@ -18,7 +18,7 @@ steps. For user-facing docs see [`README.md`](./README.md).
 
 ## 1. What this is
 
-A ground-up **native SwiftUI** iOS app for Scholr — **distinct** from the
+A ground-up **native SwiftUI** iOS app for Vespor — **distinct** from the
 Capacitor WebView wrapper in [`../mobile/`](../mobile), which remains the shipped
 MVP mobile app and is untouched. This app:
 
@@ -60,12 +60,12 @@ Requirements: **Xcode 16+** (iOS 17 SDK), an iOS 17+ Simulator,
 
 ```bash
 cd mobile-native
-xcodegen generate          # generates Scholr.xcodeproj from project.yml
-open Scholr.xcodeproj       # then ⌘R in Xcode
+xcodegen generate          # generates Vespor.xcodeproj from project.yml
+open Vespor.xcodeproj       # then ⌘R in Xcode
 
 # …or from the CLI (pick a concrete simulator UDID — "iPhone 16" alone is
 # ambiguous here because only Pro / Pro Max / 16e variants are installed):
-xcodebuild -project Scholr.xcodeproj -scheme Scholr \
+xcodebuild -project Vespor.xcodeproj -scheme Vespor \
   -destination 'id=<SIMULATOR_UDID>' build
 ```
 
@@ -97,10 +97,10 @@ Two build settings drive the app — defined in `project.yml`, surfaced through
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| `API_BASE_URL` | `https://scholr-in.vercel.app` | The Scholr backend. |
+| `API_BASE_URL` | `https://scholr-in.vercel.app` | The Vespor backend. |
 | `CLERK_PUBLISHABLE_KEY` | _(empty)_ | Dev Clerk publishable key. Empty ⇒ setup screen. |
 
-Bundle id `com.scholr.native`, deployment target iOS 17.0, Clerk SDK pinned
+Bundle id `com.vespor.native`, deployment target iOS 17.0, Clerk SDK pinned
 `from: 1.0.0` (currently resolves to 1.2.x; products `ClerkKit` + `ClerkKitUI`).
 
 ---
@@ -110,12 +110,12 @@ Bundle id `com.scholr.native`, deployment target iOS 17.0, Clerk SDK pinned
 ```
 mobile-native/
   project.yml              # XcodeGen spec (Clerk SPM dep, build settings)
-  Scholr/
-    ScholrApp.swift        # @main — Clerk.configure + configured/unconfigured gate
+  Vespor/
+    VesporApp.swift        # @main — Clerk.configure + configured/unconfigured gate
     Info.plist
     Support/
       Config.swift         # reads Info.plist (API base URL, Clerk key, clerkConfigured)
-      Theme.swift          # MD3 tokens (light+dark), fonts, ScholrCard
+      Theme.swift          # MD3 tokens (light+dark), fonts, VesporCard
       Models.swift         # Codable DTOs + enums (Subject, Note, TaskItem, Attendance…)
       APIClient.swift      # async HTTP; injects Clerk Bearer token; ISO8601 decoding
       Formatters.swift     # date / percent / bytes helpers

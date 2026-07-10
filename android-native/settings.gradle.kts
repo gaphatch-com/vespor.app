@@ -20,5 +20,5 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Scholr"
+rootProject.name = "Vespor"
 include(":app")

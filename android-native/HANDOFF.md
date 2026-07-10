@@ -1,4 +1,4 @@
-# Handoff — Scholr native Android app (`android-native/`)
+# Handoff — Vespor native Android app (`android-native/`)
 
 Last updated: 2026-07-09
 
@@ -10,7 +10,7 @@ For user-facing docs see [`README.md`](./README.md).
 
 ## 1. What this is
 
-A ground-up **native Android** app for Scholr, built with **Kotlin + Jetpack
+A ground-up **native Android** app for Vespor, built with **Kotlin + Jetpack
 Compose (Material 3)**. It is **distinct** from the Capacitor WebView wrapper in
 [`../mobile/`](../mobile) (which remains the shipped MVP mobile app and is
 untouched) and mirrors the native iOS app screen-for-screen. It:
@@ -65,7 +65,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 
 ./gradlew :app:assembleDebug            # build the debug APK
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.scholr.android/.MainActivity
+adb shell am start -n com.vespor.android/.MainActivity
 ```
 
 > The Gradle **wrapper** (`gradlew` + `gradle/wrapper/gradle-wrapper.jar`) is
@@ -75,9 +75,9 @@ adb shell am start -n com.scholr.android/.MainActivity
 ### Enabling / disabling sign-in
 
 The Clerk **dev publishable key** ships in `gradle.properties`
-(`SCHOLR_CLERK_PUBLISHABLE_KEY`). Publishable keys are safe to embed in a client
+(`VESPOR_CLERK_PUBLISHABLE_KEY`). Publishable keys are safe to embed in a client
 (they already ship in the web bundle and in `mobile-native`). To gate auth behind
-the setup screen instead, blank that value (or pass `-PSCHOLR_CLERK_PUBLISHABLE_KEY=`);
+the setup screen instead, blank that value (or pass `-PVESPOR_CLERK_PUBLISHABLE_KEY=`);
 `Clerk` is never initialized while the key is absent (same "guard until keys
 exist" convention as the web + iOS apps).
 
@@ -90,10 +90,10 @@ Two values drive the app — defined in `gradle.properties`, surfaced through
 
 | Property | Default | Notes |
 | --- | --- | --- |
-| `SCHOLR_API_BASE_URL` | `https://scholr-in.vercel.app` | The Scholr backend. |
-| `SCHOLR_CLERK_PUBLISHABLE_KEY` | dev `pk_test_…` | Blank ⇒ setup screen. |
+| `VESPOR_API_BASE_URL` | `https://scholr-in.vercel.app` | The Vespor backend. |
+| `VESPOR_CLERK_PUBLISHABLE_KEY` | dev `pk_test_…` | Blank ⇒ setup screen. |
 
-`applicationId` = `com.scholr.android`, `minSdk` 24, `targetSdk` 35, `compileSdk` 36.
+`applicationId` = `com.vespor.android`, `minSdk` 24, `targetSdk` 35, `compileSdk` 36.
 
 ---
 
@@ -128,12 +128,12 @@ android-native/
     build.gradle.kts                  # compileSdk/deps/BuildConfig fields/packaging
     src/main/AndroidManifest.xml
     src/main/res/…                    # theme, strings, adaptive launcher icon (placeholder)
-    src/main/java/com/scholr/android/
-      ScholrApp.kt                    # Application — Clerk.initialize (guarded)
+    src/main/java/com/vespor/android/
+      VesporApp.kt                    # Application — Clerk.initialize (guarded)
       MainActivity.kt                 # auth gate: Splash → MainScaffold / SignedOut → AuthView; + SetupGate
       core/
         Config.kt                     # BuildConfig accessors + clerkConfigured
-        Theme.kt                      # MD3 tokens (light+dark), typography, ScholrCard, enum tints
+        Theme.kt                      # MD3 tokens (light+dark), typography, VesporCard, enum tints
         Models.kt                     # @Serializable DTOs + enums + request bodies + InstantSerializer
         ApiClient.kt                  # OkHttp + Clerk Bearer token + kotlinx.serialization
         LoadState.kt · Format.kt · Bunk.kt · SharedUi.kt
