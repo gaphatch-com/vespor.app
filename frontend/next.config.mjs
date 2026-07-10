@@ -20,6 +20,8 @@ const securityHeaders = [
 ]
 
 const nextConfig = {
+  // Enables instrumentation.ts (server-side Sentry init) on Next 14.
+  experimental: { instrumentationHook: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },

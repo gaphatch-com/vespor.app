@@ -8,10 +8,11 @@ This project builds at **`/Users/nishhaamm/projects/scholr`** (local SSD). It is
 
 ## What Scholr is
 
-An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: August 3, 2026.**
+An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: August 1, 2026.**
 
 - **Source of truth for scope:** `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`.
 - **How we build it (roadmap, agents, skills, service setup, risks, live task checklist):** `docs/BUILD_PLAN.md`. Keep this updated as days complete.
+- **Lifecycle docs (problem → build → launch → after):** `docs/lifecycle/` (index at `docs/lifecycle/README.md`) — narrative "why/what/how/after" layer across 5 phases. Scope authority remains the PRD; keep the as-built/status docs in sync as work lands.
 
 ## Tech stack (locked)
 
@@ -49,7 +50,7 @@ Key files: `src/lib/utils.ts` (`cn()`), `src/lib/supabase.ts` (browser), `src/li
 
 ## Services / keys
 
-Not yet connected. Setup walkthroughs (Supabase, Clerk, Stripe, Razorpay, WhatsApp, Resend, Sentry, PostHog) are in `docs/BUILD_PLAN.md §5`, ordered by the day each is needed. WhatsApp + Razorpay have slow approval — start those early.
+**Connected:** Supabase, Clerk (dev instance), Groq (AI). **Not yet connected:** Stripe, Razorpay, WhatsApp Cloud API, Resend, Sentry, PostHog — code for all of these is built and guarded/no-op until keys land. Setup walkthroughs are in `docs/BUILD_PLAN.md §5`, ordered by the day each is needed. WhatsApp + Razorpay have slow approval — start those early.
 
 ## Quality gates
 
@@ -57,4 +58,12 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
-Sprint 1 Day 1 complete (scaffold). Next: Day 2 — Supabase + Prisma 39-table schema (needs Supabase keys). Track progress in `docs/BUILD_PLAN.md §4`.
+**Live:** https://scholr-in.vercel.app (primary MVP URL; `scholr-phi-opal.vercel.app` also serves. Vercel `scholr` project — Git auto-deploys from `main`). Auth is the **dev Clerk instance** for the MVP; production Clerk + custom domain `scholr.ed.co` are deferred to Beta. AI runs on **Groq**. Full state: `docs/project-space/`.
+
+- ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
+- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
+- ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams — all built & deployed.
+- ✅ **Mobile is native-only.** The Capacitor WebView app (`mobile/`) was removed Jul 9 — **native SwiftUI iOS** (`mobile-native/`) and **native Kotlin/Compose Android** (`android-native/`) are the mobile path, both built and committed, core-surface parity (Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings).
+- ✅ **Perf pass (Jul 9):** API `Cache-Control` headers, in-memory auth cache, 4 composite DB indexes, batch `/api/attendance/summary` endpoint, iOS `URLCache` + response cache.
+- ⏳ **Next: Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys** (all guarded, code-complete), then production Clerk + custom domain for Beta.
+- Path note: app code is under `frontend/src/…`; DB schema canonical in `database/prisma/schema.prisma` (auto-copied to `frontend/prisma/` for deploy — `npm run sync:schema`). Live tracking: `docs/project-space/` (see `master-overview.md`); day-by-day history: `docs/EXECUTION_PLAN.md`.

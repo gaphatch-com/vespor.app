@@ -73,7 +73,7 @@ src/app/api/ai/
 ## 5. When (timeline)
 - **M0 = day one, top priority.** Everyone is blocked until the DB + deploy are live.
 - **M5 (AI)** is mid-MVP, after notes exist (M3) — needs the `ANTHROPIC_API_KEY`.
-- Authoritative schedule: [`../EXECUTION_PLAN.md`](../../EXECUTION_PLAN.md). Target: **MVP July 6**, Beta Aug 3.
+- Authoritative schedule: [`../EXECUTION_PLAN.md`](../../EXECUTION_PLAN.md). Target: **MVP July 6**, Beta Aug 1.
 
 ## 6. How you work day-to-day
 - Branch per task → open a **PR** → Nisham reviews & merges. Never push to `main`.

@@ -1,0 +1,105 @@
+// AI client for study-tool generation.
+// Provider: Groq (api.groq.com) — free tier, OpenAI-compatible, low latency.
+// To swap providers (e.g. NVIDIA, Gemini), change ENDPOINT + MODEL + the auth
+// env var below; the request/response shape is the OpenAI chat format.
+const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
+const MODEL = "llama-3.3-70b-versatile"
+
+// Abort a stuck upstream call rather than letting it run to the serverless
+// function limit (~300s). When the provider works, completions return in well
+// under this; when it hangs, we fail fast with a clean 502 instead of a
+// multi-minute spinner + gateway timeout.
+const AI_TIMEOUT_MS = 45_000
+
+export function aiConfigured() {
+  return Boolean(process.env.GROQ_API_KEY)
+}
+
+// Pull the first JSON object/array out of a model response (tolerates fences/prose).
+function extractJson(text: string): string {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/)
+  const candidate = fenced ? fenced[1] : text
+  const start = candidate.search(/[[{]/)
+  const end = Math.max(candidate.lastIndexOf("}"), candidate.lastIndexOf("]"))
+  return start >= 0 && end > start ? candidate.slice(start, end + 1) : candidate
+}
+
+// Calls the model and returns parsed JSON of type T + token count. Throws on failure.
+export async function generateJson<T>(
+  system: string,
+  user: string,
+  maxTokens = 2048
+): Promise<{ data: T; tokens: number }> {
+  let res: Response
+  try {
+    res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        temperature: 0.4,
+        max_tokens: maxTokens,
+      }),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    })
+  } catch (err) {
+    // Network-level failure or timeout abort — no HTTP status. An AbortError
+    // here means the provider didn't respond within AI_TIMEOUT_MS.
+    console.error("[ai] generateJson fetch failed:", (err as Error).message)
+    throw err
+  }
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "")
+    console.error(
+      `[ai] generateJson upstream ${res.status} (${MODEL}):`,
+      detail.slice(0, 500)
+    )
+    throw new Error(
+      `AI request failed (${res.status}): ${detail.slice(0, 200)}`
+    )
+  }
+
+  const json = (await res.json()) as {
+    choices?: { message?: { content?: string } }[]
+    usage?: { total_tokens?: number }
+  }
+  const text = json.choices?.[0]?.message?.content ?? ""
+  const tokens = json.usage?.total_tokens ?? 0
+  return { data: JSON.parse(extractJson(text)) as T, tokens }
+}
+
+export type ChatMessage = {
+  role: "system" | "user" | "assistant"
+  content: string
+}
+
+// Streams a chat completion from Groq (OpenAI-compatible SSE). Returns the
+// raw upstream Response so the caller can transform the token stream.
+export async function streamChat(
+  messages: ChatMessage[],
+  maxTokens = 1024
+): Promise<Response> {
+  return fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages,
+      temperature: 0.6,
+      max_tokens: maxTokens,
+      stream: true,
+    }),
+    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+  })
+}

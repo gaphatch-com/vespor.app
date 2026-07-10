@@ -3,7 +3,10 @@ import { NextResponse } from "next/server"
 
 // Routes that require a signed-in user. Everything else (landing, /sign-in,
 // /sign-up, webhooks) is public.
-const isProtectedRoute = createRouteMatcher(["/dashboard(.*)", "/onboarding(.*)"])
+const isProtectedRoute = createRouteMatcher([
+  "/dashboard(.*)",
+  "/onboarding(.*)",
+])
 
 // Clerk middleware only runs once keys are configured, so the app builds and runs
 // before auth is wired in. Without keys, middleware is a pass-through.

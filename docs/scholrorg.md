@@ -191,7 +191,7 @@ Payments: Razorpay (UPI / net-banking / cards — India) and Stripe (internation
 
 ```
 MVP  ──▶ July 6, 2026     core product + live AI + billing
-Beta ──▶ August 3, 2026   + community, India payments, WhatsApp bot, monitoring
+Beta ──▶ August 1, 2026   + community, India payments, WhatsApp bot, monitoring
 ```
 
 - **MVP:** landing, auth, onboarding, dashboard, subjects + detail, notes + files + tasks, attendance + bunk calculator, AI flashcards + quiz, billing, mobile-responsive.

@@ -32,7 +32,8 @@ export function useSubjects() {
   return useQuery({
     queryKey: ["subjects"],
     queryFn: fetchSubjects,
-    staleTime: 60 * 1000,
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
   })
 }
 

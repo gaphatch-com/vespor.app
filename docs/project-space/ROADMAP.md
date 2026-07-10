@@ -1,0 +1,53 @@
+# Roadmap
+
+The timeline at a glance — phases, milestones, and what ships when. Scope detail lives in the PRDs (`../Scholr_PRD_BetaV1.md` + Sprint PRDs) and the original `../scholr_roadmaps.md`; this is the PM view.
+
+_Last updated: 2026-07-06._
+
+---
+
+## Milestones
+
+| Milestone | Date | What it means |
+|---|---|---|
+| 🏁 **MVP** | **2026-07-06** | Investor-ready core, **Engineering** mode. Live URL, real auth/DB/AI, core flows working. |
+| 🚀 **Beta V1** | **2026-08-01** | Full product. **Engineering + Medical** modes, community, payments, WhatsApp bot, monitoring. |
+| 🌱 Phase 2+ | post-Beta | Growth features (below), driven by real metrics + feedback. |
+
+## Timeline
+
+```
+Jun 26 ─────────── Jul 6 ──────────────────── Aug 1 ───────────▶ Phase 2+
+  Sprint 1–5        MVP                         Beta V1            growth
+  (foundation)   (Engineering)          (Engineering + Medical)
+```
+
+## Now → MVP (2026-07-06)
+
+**Status: app functionally complete on prod; launch-prep remaining.**
+- ✅ All MVP features built + deployed · streams shipped · AI live (Groq) · admin hardened
+- ✅ Live on **scholr-in.vercel.app** (dev Clerk) · 10/10 E2E · AI on Groq
+- ↪ Production Clerk + custom domain (`scholr.ed.co`) **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS)
+- ⬜ Full authenticated E2E re-run · demo video + one-pager
+- ⬜ Waitlist-vs-open-signup launch decision
+→ See [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) for the go/no-go gates.
+
+## MVP → Beta V1 (2026-08-01)
+
+Everything in MVP **plus**:
+- **Medical mode** content polish (streams infra already shipped)
+- **Community library** (shipped) · **Razorpay** (India/UPI) · **WhatsApp bot** · **Resend** emails · **Sentry + PostHog**
+- ⚠️ **Start now — slow approvals:** Razorpay (KYC) + WhatsApp (Meta Business verification)
+- Perf pass (Lighthouse ≥ 85) · cross-browser QA · custom domain
+- Pick beachhead college/city (founder decision)
+
+## Phase 2+ (post-Beta, schema already supports)
+
+Lecture recording + Whisper · PYQ intelligence · screenshot OCR · AI tutor/RAG · **Commerce** mode (un-reserve) · Teacher mode · Institution mode · Telegram bot · gamification.
+
+## Strategy anchors (founder decisions, 2026-07-03)
+
+- **India-only** at launch (₹ pricing, Razorpay/UPI, WhatsApp, bunk calculator).
+- **Modes:** Engineering (MVP) + Medical (Beta); **Commerce deferred** post-Beta.
+- **GTM:** bottom-up, campus-clustered — win a few colleges completely, then repeat (see `../GO_TO_MARKET.md`).
+- Positioning: _"academic second brain for Indian engineering students"_ (MVP); both modes at Beta.

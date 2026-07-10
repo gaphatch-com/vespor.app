@@ -13,7 +13,7 @@
 | Status | Active — Build Phase |
 | Last updated | June 27, 2026 |
 | Build start | June 26, 2026 |
-| Release date | August 3, 2026 (MVP: July 6, 2026) |
+| Release date | August 1, 2026 (MVP: July 6, 2026) |
 | North Star | Weekly Active Subjects |
 
 > This PRD is the single source of truth for Scholr Beta V1. Every feature, screen, API endpoint, and design decision references this document. If it is not in this PRD, it is not in Beta V1.
@@ -302,7 +302,7 @@ PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enfor
 
 ## 10. Build Plan — 35 Days / 5 Sprints
 
-**June 26 → August 3, 2026 · Jira project: SCHOLV1 · Board ID: 167**
+**June 26 → August 1, 2026 · Jira project: SCHOLV1 · Board ID: 167**
 
 ### Sprint 1 — Foundation + Auth + Onboarding
 **Jun 26 – Jul 2**
@@ -355,7 +355,7 @@ PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enfor
 | D28 | Buffer — billing flows, WhatsApp end-to-end test, community edge cases |
 
 ### Sprint 5 — Polish + Landing Page + Submit
-**Jul 24 – Aug 3**
+**Jul 24 – Aug 1**
 
 | Day | Task |
 |-----|------|
@@ -365,7 +365,7 @@ PostgreSQL on Supabase with pgvector extension enabled. Row Level Security enfor
 | D32 | Transactional emails — Resend, welcome, digest, upgrade confirmation |
 | D33 | Seed data + demo account — 5 subjects, notes, flashcards, walkthrough script |
 | D34 | Final QA + production deploy + custom domain |
-| D35 🚀 | **SUBMIT — Scholr Beta V1 live · Aug 3** |
+| D35 🚀 | **SUBMIT — Scholr Beta V1 live · Aug 1** |
 
 ---
 
@@ -405,7 +405,7 @@ shadcn/ui components used: Button, Card, Input, Badge, Dialog, Sheet, Tabs, Avat
 
 A student has a "weekly active subject" when they interact with at least one piece of content (note, file, attendance record, AI tool) for that subject within a 7-day window. This measures genuine academic engagement, not just logins.
 
-### Beta V1 Launch Targets — within 30 days of August 3
+### Beta V1 Launch Targets — within 30 days of August 1
 
 | Metric | Target |
 |--------|--------|
@@ -454,7 +454,7 @@ The following are explicitly deferred. They must not enter Beta V1 scope.
 
 ---
 
-> **What ships on August 3:** A fully working product at a live URL — real auth, real database, real AI features, real payments, and a WhatsApp bot you can actually text. Not a prototype. Not a Figma mockup. An actual product any student can sign up for and use today. That is the difference between getting a meeting and getting a term sheet.
+> **What ships on August 1:** A fully working product at a live URL — real auth, real database, real AI features, real payments, and a WhatsApp bot you can actually text. Not a prototype. Not a Figma mockup. An actual product any student can sign up for and use today. That is the difference between getting a meeting and getting a term sheet.
 
 ---
 

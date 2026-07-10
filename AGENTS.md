@@ -10,7 +10,7 @@ Build at **`/Users/nishhaamm/projects/scholr`** (local SSD) — **not** the SMB 
 
 **Company structure:** Tuenx Technologies Pvt. Ltd. (holding company, owns Gaphatch) → **Gaphatch** (venture studio — runs operations) → **Scholr** (its first venture). See `docs/Gaphatch.md`.
 
-An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. **MVP: July 6, 2026 · Beta V1: August 3, 2026.**
+An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. **MVP: July 6, 2026 · Beta V1: August 1, 2026.**
 
 - **Scope source of truth:** `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`. *If it's not in the PRD, it's not in Beta V1.*
 - **Roadmap / live task checklist:** `docs/BUILD_PLAN.md` and `docs/EXECUTION_PLAN.md` — keep updated as work completes.
@@ -40,9 +40,13 @@ frontend/         🎨 Next.js app — src/app (routes + api), src/components, h
 backend/          🔌 Express API server (scaffold) — routes migrate here from frontend/src/app/api incrementally
 database/         🗄️ Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql; exports @scholr/database
 ai/               🤖 Shared AI logic — @scholr/ai (Claude/OpenAI)
+mobile-native/    📱 Native SwiftUI iOS app (Xcode/XcodeGen project, not an npm workspace)
+android-native/   🤖 Native Kotlin/Compose Android app (Gradle project, not an npm workspace)
 cloud/            ☁️ Infra notes (Supabase/Vercel/env)
 docs/             PRDs, plans, business docs, team folders, toolkits
 ```
+
+> **Mobile is native-only.** The original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `mobile-native/` and `android-native/` — both talk directly to the `frontend/` API with native Clerk SDKs, no backend changes needed. See `docs/PLATFORMS.md`.
 
 One `npm install` at the root installs all workspaces. Full map: `docs/CODEBASE_MAP.md`.
 

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next"
-import { Manrope, Inter } from "next/font/google"
+import { Manrope, Inter, Instrument_Serif } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
 import { PWARegister } from "@/components/layout/pwa-register"
+import { AuroraBackground } from "@/components/layout/aurora-background"
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -15,6 +16,14 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-inter",
+  display: "swap",
+})
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 })
 
@@ -32,7 +41,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#3525cd",
+  themeColor: "#0a0a0a",
   width: "device-width",
   initialScale: 1,
 }
@@ -45,8 +54,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${manrope.variable} ${inter.variable} font-sans antialiased`}
+        className={`${manrope.variable} ${inter.variable} ${instrumentSerif.variable} font-sans antialiased`}
       >
+        <AuroraBackground />
         <Providers>{children}</Providers>
         <PWARegister />
       </body>

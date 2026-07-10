@@ -1,0 +1,223 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { ArrowUp, Plus, Sparkles, Square } from "lucide-react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+
+type Msg = { role: "user" | "assistant"; content: string }
+
+const SUGGESTIONS = [
+  "Explain the difference between TCP and UDP simply",
+  "Give me 5 practice questions on thermodynamics",
+  "Summarize the causes of World War I",
+  "Make me a 7-day revision plan for exams",
+]
+
+export default function ChatPage() {
+  const [messages, setMessages] = useState<Msg[]>([])
+  const [input, setInput] = useState("")
+  const [streaming, setStreaming] = useState(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: "smooth",
+    })
+  }, [messages])
+
+  async function send(text: string) {
+    const content = text.trim()
+    if (!content || streaming) return
+    setInput("")
+
+    const next: Msg[] = [...messages, { role: "user", content }]
+    setMessages([...next, { role: "assistant", content: "" }])
+    setStreaming(true)
+
+    const controller = new AbortController()
+    abortRef.current = controller
+
+    try {
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next }),
+        signal: controller.signal,
+      })
+
+      if (!res.ok || !res.body) {
+        const j = (await res.json().catch(() => ({}))) as { error?: string }
+        throw new Error(j.error || "Something went wrong.")
+      }
+
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        const chunk = decoder.decode(value, { stream: true })
+        setMessages((prev) => {
+          const copy = [...prev]
+          const last = copy[copy.length - 1]
+          copy[copy.length - 1] = { ...last, content: last.content + chunk }
+          return copy
+        })
+      }
+    } catch (e) {
+      if ((e as Error).name === "AbortError") {
+        // user stopped — keep whatever streamed so far
+      } else {
+        toast.error(e instanceof Error ? e.message : "Chat failed")
+        // drop the empty assistant bubble on hard error
+        setMessages((prev) => {
+          const last = prev[prev.length - 1]
+          if (last?.role === "assistant" && last.content === "")
+            return prev.slice(0, -1)
+          return prev
+        })
+      }
+    } finally {
+      setStreaming(false)
+      abortRef.current = null
+    }
+  }
+
+  function stop() {
+    abortRef.current?.abort()
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      send(input)
+    }
+  }
+
+  const empty = messages.length === 0
+
+  return (
+    <div className="mx-auto flex h-[calc(100dvh-8.5rem)] max-w-3xl flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between pb-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <div>
+            <h1 className="font-display text-lg font-bold text-foreground">
+              Ask Scholr
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              Your AI study copilot
+            </p>
+          </div>
+        </div>
+        {!empty ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              stop()
+              setMessages([])
+            }}
+          >
+            <Plus className="h-4 w-4" /> New chat
+          </Button>
+        ) : null}
+      </div>
+
+      {/* Messages */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto">
+        {empty ? (
+          <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
+            <div>
+              <h2 className="font-serif-accent text-3xl italic text-foreground">
+                How can I help you study?
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Ask anything — concepts, summaries, practice questions, plans.
+              </p>
+            </div>
+            <div className="grid w-full max-w-xl gap-2 sm:grid-cols-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => send(s)}
+                  className="rounded-xl border border-border bg-surface/60 p-3 text-left text-sm text-foreground transition hover:border-primary/40"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-5 pb-4">
+            {messages.map((m, i) =>
+              m.role === "user" ? (
+                <div key={i} className="flex justify-end">
+                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+                    {m.content}
+                  </div>
+                </div>
+              ) : (
+                <div key={i} className="flex gap-3">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                    <Sparkles className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                    {m.content || (
+                      <span className="inline-flex gap-1">
+                        <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
+                        <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
+                        <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" />
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Composer */}
+      <div className="pt-2">
+        <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface/70 p-2 backdrop-blur">
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Ask Scholr anything…"
+            rows={1}
+            className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none"
+          />
+          {streaming ? (
+            <Button
+              size="icon"
+              variant="secondary"
+              onClick={stop}
+              aria-label="Stop"
+            >
+              <Square className="h-4 w-4" />
+            </Button>
+          ) : (
+            <Button
+              size="icon"
+              onClick={() => send(input)}
+              disabled={!input.trim()}
+              aria-label="Send"
+            >
+              <ArrowUp className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+        <p className="pt-1.5 text-center text-[11px] text-muted-foreground">
+          Scholr can make mistakes. Double-check important facts.
+        </p>
+      </div>
+    </div>
+  )
+}

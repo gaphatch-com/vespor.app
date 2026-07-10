@@ -1,0 +1,98 @@
+import { NextResponse } from "next/server"
+import { z } from "zod"
+import { prisma } from "@/lib/prisma"
+import { sendEmail, waitlistEmail } from "@/lib/email"
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
+
+export const dynamic = "force-dynamic"
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// .strict() rejects any field not listed here (extra/unexpected keys 400 instead
+// of being silently ignored or passed through).
+const WaitlistBody = z
+  .object({
+    email: z.string().trim().max(254),
+    stream: z.enum(["ENGINEERING", "MEDICAL", "COMMERCE", "OTHER"]).optional(),
+    college: z.string().trim().max(200).optional(),
+    source: z.string().trim().max(100).optional(),
+    website: z.string().max(500).optional(), // honeypot — humans never fill this
+  })
+  .strict()
+
+// Public pre-launch waitlist signup. Idempotent on email (repeat signups
+// succeed without revealing whether the email already existed).
+export async function POST(req: Request) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return NextResponse.json(
+      { error: "Waitlist is not available yet. Please try again later." },
+      { status: 503 }
+    )
+  }
+
+  // IP-based: public signup form, no user session to key rate limiting off.
+  const limit = checkRateLimit(
+    `${getClientIp(req)}:waitlist`,
+    RATE_LIMITS.publicForm.limit,
+    RATE_LIMITS.publicForm.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  let raw: unknown
+  try {
+    raw = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+  }
+
+  const parsed = WaitlistBody.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+  }
+  const body = parsed.data
+
+  // Honeypot: bots fill the hidden "website" field — pretend success.
+  if (body.website) {
+    return NextResponse.json({ ok: true })
+  }
+
+  const email = body.email.toLowerCase()
+  if (!EMAIL_RE.test(email)) {
+    return NextResponse.json(
+      { error: "Please enter a valid email address" },
+      { status: 400 }
+    )
+  }
+
+  const stream = body.stream ?? null
+  const college = body.college || null
+  const source = body.source || null
+
+  try {
+    const existing = await prisma.waitlistEntry.findUnique({
+      where: { email },
+      select: { id: true },
+    })
+    await prisma.waitlistEntry.upsert({
+      where: { email },
+      update: { stream: stream ?? undefined, college: college ?? undefined },
+      create: { email, stream, college, source },
+    })
+    // Confirmation email only on first signup; no-ops until Resend is configured.
+    if (!existing) {
+      void sendEmail({ to: email, ...waitlistEmail() })
+    }
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    console.error("Waitlist signup failed:", err)
+    return NextResponse.json(
+      { error: "Something went wrong. Please try again." },
+      { status: 500 }
+    )
+  }
+}

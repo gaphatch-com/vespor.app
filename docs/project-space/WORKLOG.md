@@ -1,0 +1,235 @@
+# Work Log
+
+A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
+
+_Add an entry at the end of each work session._
+_Last updated: 2026-07-10._
+
+---
+
+## 2026-07-10 (cont'd, 2) — Checked the mobile apps too
+
+- **Asked to check the mobile apps.** Both toolchains were available locally
+  (Xcode 26.6 + XcodeGen, Android SDK + JDK), so did real builds rather than
+  just a code read: `xcodegen generate` + `xcodebuild` for iOS (Simulator
+  destination), `./gradlew clean :app:assembleDebug --rerun-tasks` for
+  Android — the `clean`/`--rerun-tasks` mattered, since an earlier plain
+  `assembleDebug` came back `UP-TO-DATE` and would have silently skipped
+  recompiling anything that changed.
+- **The specific risk worth checking**: today's backend hardening added
+  `.strict()` Zod schemas to every route, which reject any JSON field not
+  explicitly listed. If either mobile app sent a field the schema didn't
+  know about, that endpoint would start silently 400ing. Cross-checked every
+  mutating request body both apps send (`CreateSubjectBody`, `CreateTaskBody`
+  /`ToggleTaskBody`, `CreateNoteBody`, `MarkAttendanceBody` — Swift structs
+  and Kotlin data classes) against the new schemas field-by-field, including
+  enum casing (`LOW`/`MEDIUM`/`HIGH`, `PRESENT`/`ABSENT`/`LATE`) and null
+  handling (`explicitNulls = false` on Android; standard `Encodable` on iOS —
+  both omit null keys rather than sending `null`, which the schemas'
+  `.nullable().optional()` fields accept regardless). Exact match on both
+  platforms — no breakage.
+- **iOS: clean, zero real warnings** (`** BUILD SUCCEEDED **`; the only build
+  log "warning" was a benign AppIntents-metadata skip note).
+- **Android: found one real (harmless) issue the clean rebuild surfaced** —
+  a Kotlin compiler warning at `core/ApiClient.kt:86`,
+  `resp.body?.string().orEmpty()`, flagged as an unnecessary safe-call since
+  OkHttp's `Response.body` is non-null for any response from `Call.execute()`.
+  This had been silently hidden in every earlier "the Android app builds"
+  check in this project's history, because Gradle kept returning cached
+  `UP-TO-DATE` results instead of actually recompiling — the same class of
+  false-confidence mistake as trusting `npm run build`'s exit code without
+  reading the output, earlier this session. Fixed to `resp.body.string()`;
+  rebuilt clean, zero warnings.
+- **Light security spot-check** (matching the day's theme): no ATS exceptions
+  in iOS `Info.plist` (HTTPS enforced by default); no cleartext-traffic
+  allowance or custom network security config on Android (secure by default
+  at `targetSdk` 35). Re-confirmed two previously-documented, still-true,
+  intentionally-untouched items: the `counfsAsAttended` typo in
+  `mobile-native/Support/Models.swift` (cosmetic, harmless, flagged to rename
+  only if the file is touched for other reasons) and `DataStore.swift` still
+  being unwired dead code.
+- **Docs**: `areas/mobile.md`, `CHANGELOG.md`, this entry.
+
+## 2026-07-10 (cont'd) — Production had been down 2+ days + full security hardening
+
+- **Asked to "check for bugs right now," ran the build cold, and found it still
+  failing** — with the exact same error the "clean" report from earlier this
+  session had missed (see below). This time I checked the Vercel API directly:
+  **every deployment since `6d8ef9a` (the Jul 9 perf commit) had `state: ERROR`**
+  — `scholr-in.vercel.app` had been silently serving the Jul 8 build (`12c10a4`)
+  for 2+ days, through the entire rest of today's earlier doc-sweep session and
+  every commit/push made during it. Correction owed: the "build is clean" claim
+  reported earlier today was wrong — the exit-code notification was trusted
+  without reading the actual output.
+- **Root-caused and fixed it (BUG-015).** `api-auth.ts`'s in-memory auth cache
+  (added by the perf commit) was typed `{ id: string; plan: string }`; every
+  real caller expects the strict `Plan` enum, and `billing/stripe/checkout`
+  also reads `email`/`name` off the same object. This broke 11 type errors
+  across 8 files (`tsc --noEmit` — Next's build only ever showed the first one).
+  Fixed at the root: widened the cache to `{ id, plan: Plan, email, name }`,
+  updated both `cacheSet` call sites (data was already available, no new
+  query). This also closes a real runtime bug the type error was hiding: on a
+  cache hit, Stripe checkout would have created a customer with `email:
+  undefined`. Verified `tsc --noEmit` (0 errors, was 11), lint, and a full
+  `npm run build` (real route manifest, not just exit code this time).
+  Committed (`0e06aea`) and pushed immediately, ahead of everything else,
+  since production was actively broken.
+- **Then did the requested security hardening pass** — rate limiting on all
+  public endpoints, schema-based input validation, and an API-key audit,
+  OWASP-aligned, following the user's plan-first/incremental process:
+  presented a plan, got clarifying answers (Zod approved as a new dependency;
+  rate-limit state in-memory matching the existing auth-cache pattern), then
+  worked in checkpointed stages.
+  - **Stage 1:** new `frontend/src/lib/rate-limit.ts` — in-memory fixed-window
+    limiter (same Map+TTL shape as the auth cache), 9 named default tiers
+    (`read`/`write`/`autosave`/`upload`/`ai`/`publicForm`/`publicRead`/
+    `webhook`/`cron`). Added `zod` as a dependency.
+  - **Stage 2:** the 8 public/unauthenticated routes (waitlist, universities,
+    the 4 webhooks, cron) — IP-based limiting, ahead of any signature/secret
+    verification (defense-in-depth; the limiter never reads the body, so it
+    can't interfere with webhook signature checks that need the raw body).
+    `waitlist`'s manual validation became a `.strict()` Zod schema.
+  - **Stage 3:** the remaining 31 authenticated routes, worked through in
+    groups (core CRUD → uploads → AI → billing/misc), checkpointing
+    `tsc`+lint after each group. User-id-keyed rate limiting throughout;
+    every JSON-body route got a `.strict()` Zod schema (rejects unknown
+    fields, explicit length/range caps). Upload routes (`files`, `community`)
+    kept manual FormData parsing (Zod doesn't fit multipart) but gained
+    explicit field-length caps and a hard per-upload byte ceiling independent
+    of the plan-based storage quota. `ai/chat`'s existing manual
+    message-array sanitization was left alone — already met the bar.
+    Discovered mid-stream that notes' 700ms-debounced autosave would choke on
+    the default 20/min write limit — added a dedicated `autosave` tier (60/min)
+    rather than loosening `write` globally.
+  - **Key-handling audit:** grepped all source (frontend/backend/database/ai/
+    android-native/mobile-native) for hardcoded secret patterns — none found.
+    The only hardcoded values are Clerk `pk_test_*` publishable keys in the
+    native app configs, which are safe-by-design to embed client-side. Found
+    and fixed one stale leftover: `frontend/.env.example` still listed
+    `ADMIN_SECRET` (the shared-password scheme removed back in `151650b`)
+    instead of `ADMIN_EMAILS`.
+  - **Verified completeness**, not just spot-checked: `grep -L` over all 39
+    `app/api/**/route.ts` files confirmed zero routes without a rate-limit
+    import. Final `tsc --noEmit` + lint + full `npm run build` all clean.
+    Committed (`26645b0`) and pushed.
+- **Docs**: this entry, plus `BUGS.md` (BUG-015, BUG-016), `CHANGELOG.md`, and
+  `areas/backend.md` updated in the same pass, per the standing "always update
+  the docs" rule.
+- **Asked "is anything missing — complete it," so verified live rather than
+  leaving the manual-test list as suggestions.** Started `npm run dev`, hit the
+  real dev DB: confirmed `/api/universities` (publicRead, 30/min) returns 200
+  for the first ~28 requests then a clean 429 with `Retry-After` +
+  `X-RateLimit-Limit/Remaining` headers; confirmed `/api/waitlist` rejects an
+  unexpected field (`.strict()` → 400 "Invalid request") and a malformed email
+  (→ 400 "Please enter a valid email address," the original friendly message
+  preserved) while accepting a valid signup (200); confirmed an unauthenticated
+  request to a protected route (`/api/subjects`) still 401s — the rate-limit
+  addition didn't change auth ordering. Cleaned up the one real waitlist row
+  the test created. Stopped the dev server.
+- **Key rotation** — the one item from the original ask I can't perform myself
+  (needs each provider's dashboard). Asked the user; no leak was found in the
+  audit, so decided: no action needed now, revisit as routine hygiene later.
+
+## 2026-07-10 — Doc sweep + two real bug fixes
+
+- **Ran the build/lint gates cold** (hadn't been run since the Jul 9 native-app +
+  perf commits) to see what, if anything, had drifted. `npm run lint` failed:
+  `frontend/src/app/api/attendance/summary/route.ts` (new in the Jul 9 perf
+  commit `6d8ef9a`) had an unused `settings` binding. Looking closer, it wasn't
+  just an unused variable — the `Promise.all` it sat in was supposed to be "3
+  queries in parallel" per its own comment, but one of the three
+  (`attendanceSetting.findMany({ subjectId: { in: [] } })`) always returns
+  nothing, and the *actual* settings query ran a second time, sequentially,
+  right after. Reworked it to fetch `subjects` first (needed for the settings
+  query's ids), then `records` + the real settings query together in parallel.
+  Lint and `npm run build` both clean afterward.
+- **Reverted a stray uncommitted edit** found sitting in the working tree:
+  `mobile-native/Scholr/Features/Settings/SettingsView.swift` had its version-
+  string fallback changed from `"0.1.0"` to `"V0.1.0"`, which doesn't match
+  `project.yml`'s `MARKETING_VERSION` or the `v0.1.0` release-tag convention
+  used everywhere else. Reverted.
+- **Full doc sweep**, prompted by the discovery that the Jul 9 work (native
+  Android app, the perf pass, the Capacitor removal, `ABOUT.md`/`DESIGN_BRIEF.md`)
+  hadn't fully propagated into every tracker: root `HANDOFF.md` was still saying
+  `mobile-native/` was uncommitted (false since `a8b066e`, Jul 8) and didn't
+  mention `android-native/` at all — rewrote it. `mobile-native/HANDOFF.md`'s
+  status table and next-steps list had the same "still uncommitted" framing —
+  fixed, and added a note that `Support/DataStore.swift` (added Jul 9, `66f30a2`)
+  is still unwired into any view. `docs/project-space/TASKS.md` (stale since Jul
+  6), `FEATURES.md` (header said Jul 4 while the body already had Jul 9 content —
+  self-inconsistent), and `areas/frontend.md`/`areas/backend.md`/`areas/database.md`
+  (all stale since Jul 4, none mentioning the perf work that touches exactly
+  those three areas) were all brought current. `docs/README.md`'s index and
+  `master-overview.md` §11's catalog had never listed `ABOUT.md` or
+  `DESIGN_BRIEF.md` since they didn't exist when those catalogs were last
+  touched — added. `docs/EXECUTION_PLAN.md` ended on a leftover line ("The one
+  thing blocking the most: Clerk keys") that flatly contradicted the rest of
+  the same document — removed. Root `CLAUDE.md`/`AGENTS.md`/`README.md` status
+  and structure sections updated for `android-native/`, the Capacitor removal,
+  and the perf pass.
+- **New file: `workupdate.md`** (repo root) — a complete, unabridged ledger of
+  every commit in the project's history (77 commits, `4b6ab14` → `8e983e7`)
+  plus this session, each with date/day/time/author/what/where/why — requested
+  explicitly as a single comprehensive record, distinct from the shorter
+  curated views in this file and `CHANGELOG.md`.
+- **Left uncommitted, pending review:** the two code fixes above, plus every
+  doc file touched this session.
+
+## 2026-07-09 — Native Android app built + verified
+
+- **Built `android-native/` — a ground-up native Kotlin + Jetpack Compose (Material 3) Android app**, the Android counterpart to the SwiftUI `mobile-native/` iOS app. Independent workspace; web, Capacitor, and iOS untouched. Ported the iOS app's exact spec: models/DTOs, `ApiClient` (OkHttp + Clerk Bearer token + kotlinx.serialization), MD3 design tokens (light+dark), the bunk-calculator math, and the full core surface — Dashboard, Subjects (+detail), Attendance + **bunk calculator** ⭐, Tasks, Notes, Settings. ~30 Kotlin files.
+- **Auth via the official Clerk Android SDK** (`com.clerk:clerk-android-ui:1.0.32`) — researched the API from the SDK source (`Clerk.initialize`, `Clerk.userFlow`/`isInitialized`, `session.fetchToken().jwt`, `Clerk.auth.signOut()`, prebuilt `AuthView`, `UserButton`). Session JWT → `Authorization: Bearer` on every request, so the same Next.js middleware + Supabase RLS apply with **no backend change**. Dev publishable key ships in `gradle.properties` (safe to embed; blank ⇒ setup screen — mirrors the web/iOS "guard until keys exist" convention).
+- **Compiled + verified on-device.** Set up the toolchain from scratch (installed SDK platforms 35/36 + build-tools, generated the Gradle wrapper, pinned Gradle to the JBR 21 JDK). Iterated the build to green through three forced upgrades — all driven by the Clerk SDK: **compileSdk 35 → 36** (AGP error: deps require ≥ 36), **AGP 8.7.3 → 8.10.1** (8.7 caps compileSdk at 35), **Kotlin 2.0.21 → 2.4.0** (Clerk artifacts carry Kotlin-2.4 metadata an older compiler can't read) + the `kotlinOptions → compilerOptions` DSL migration and a packaging-exclude for a duplicate `MANIFEST.MF`. Final: `assembleDebug` → **BUILD SUCCESSFUL** (`app-debug.apk`, 27 MB). Installed + launched on an API-35 emulator → renders the branded signed-out screen; tapping *Sign in* presents Clerk's prebuilt `AuthView` against the **dev** instance ("Development mode", email + Google). Same verification bar as iOS — a real sign-in still needs a manual email code / Google tap.
+- **Docs:** `android-native/HANDOFF.md` (build/run, the locked version matrix + why each is load-bearing, architecture, next steps) + `README.md`. Synced the trackers (`areas/mobile.md`, CHANGELOG, this file).
+- **Next:** complete a manual sign-in + smoke-test the signed-in tabs on prod; then feature parity (AI/community/billing/WhatsApp) as new `feature/` packages; real fonts + launcher icon; release signing.
+- **Perf pass** (`6d8ef9a`, later the same day): `Cache-Control` headers on every GET API route; a 5-min in-memory auth cache (clerkId→userId) skipping the DB lookup on ~95% of calls; a new batch endpoint `GET /api/attendance/summary` replacing the N+1 per-subject-call pattern both native apps used; 4 composite DB indexes on hot query paths (`AttendanceRecord`, `Task`, `Subject`, `Note`); iOS got a 10MB `URLCache` + in-memory response cache and switched its attendance overview to the new batch endpoint; frontend got a matching `useAttendanceSummary()` hook.
+- **Docs additions** (`66f30a2`): wrote `docs/ABOUT.md` (public "About" page source content) and `docs/DESIGN_BRIEF.md` (a paste-into-Claude/design-tool prompt with exact brand tokens + a full screen checklist across marketing/web/iOS/Android). Also started `mobile-native/Scholr/Support/DataStore.swift`, a centralized SWR-style data store for the iOS app — written but deliberately not wired into any view yet (a scaffold for a future pass).
+- **Removed the Capacitor `mobile/` app** (`8e983e7`): with both native apps built and verified, deleted the original Capacitor iOS+Android WebView wrapper entirely, dropped it from root `package.json`'s workspaces, and swept every Capacitor reference out of `CLAUDE.md`, `README.md`, `BUILD_PLAN.md`, `PLATFORMS.md`, `EXECUTION_PLAN.md`, and most of `project-space/`.
+
+## 2026-07-08 — Doc sync + live/mobile re-verification
+
+- **Full doc sweep.** Scanned the repo against the last 3 unlogged commits (mobile `server.url` repoint, Clerk/OAuth WebView allowlist fixing BUG-014, the BUG-014 log entry) and found several trackers still describing pre-Jul-3 state: `CLAUDE.md`, `BUILD_PLAN.md`, and `EXECUTION_PLAN.md` all still framed **Clerk keys as "the one blocker"** and Supabase as "not yet connected" — stale since Jul 3. `PLATFORMS.md` still called `mobile/` unscaffolded "Phase 2" work despite it being built and Simulator-verified. `CHANGELOG.md`/this file were missing the 3 commits above. Several "Last updated" headers said 2026-07-04 while already containing 07-06 content. Root `README.md` still said "July 31, 2026" (missed the earlier Aug 3→Aug 1 sweep). `master-overview.md` still listed "delete the deprecated Vercel project" as remaining even though it's done. Fixed all of it — 15 files, commit `664c10e`.
+- **Verified the live deploy.** Confirmed via the Vercel API that the deployment for `664c10e` is `READY`/`production`; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` both return 200, spot-checked `/`, `/sign-in`, `/waitlist`, `/pricing`. Expected — the commit was docs-only, touched no app code.
+- **Re-verified the mobile app.** Ran `npx cap sync ios` (config synced cleanly, including the BUG-014 `allowNavigation` fix and the `scholr-in.vercel.app` URL) then `npx cap run ios` against a booted iPhone 16 Simulator — build + deploy succeeded, screenshot confirmed the landing page renders in-app (not the BUG-014 blank-screen failure mode), and a log-stream check turned up no WebKit navigation errors.
+
+## 2026-07-06 — MVP verification + URL + Clerk decision + mobile fix
+
+- **Full E2E on production → 10/10.** Auth, onboarding (5-step), subjects/notes/tasks (all persisted), attendance+bunk, AI (Groq, explainer 200 in 5.4s with real content), community, settings + stream change. The MVP app is verified launch-ready. Test user cleaned up.
+- **Production Clerk setup started, then scoped down.** Established that production Clerk needs a domain with controllable DNS — a `.vercel.app` can't do it. Added `scholr.ed.co` to Vercel (needs `A scholr → 76.76.21.21` + Clerk prod instance + `pk_live`/`sk_live` + webhook). **Decision: MVP ships on the dev Clerk instance; production Clerk → Beta.**
+- **Cleaner MVP URL.** `scholr.vercel.app` / `scholr-app` taken → claimed **`scholr-in.vercel.app`** (fits India-first). Verified it serves + Clerk auth works on it; set `NEXT_PUBLIC_APP_URL` to it + redeployed.
+- **Mobile: repointed + fixed.** Repointed Capacitor `server.url` at the new canonical `scholr-in.vercel.app` (`66b41d2`) and rebuilt for the Simulator — found the iOS app rendering **blank** (**BUG-014**): the WebView only allows in-app navigation to the server host, so it cancelled the Clerk dev-browser handshake's cross-domain redirect (`*.clerk.accounts.dev`) and kicked it to Safari. Fixed with `server.allowNavigation` for Clerk/Turnstile/OAuth domains (`1b2c5d8`); verified rebuilt + relaunched with cleared cookies — renders in-app, Safari no longer launches. See `areas/mobile.md`.
+- Updated all trackers (master-overview, ROADMAP, TASKS, LAUNCH_CHECKLIST, DECISIONS, RISKS, BUGS, CHANGELOG, areas/mobile) + team TASKS to reflect the above.
+- **Open before a full launch:** demo video + one-pager; waitlist-vs-open decision. Neither blocks the app.
+
+## 2026-07-04 — Streams stack, admin auth, reviews, AI provider migration
+
+**Shipped the full student-streams feature (4 PRs, merged + live):**
+- #34 schema (`StudentStream` enum + `StudentProfile.stream` + `CommunityFile.stream` + `getCurrentStream`), #38 onboarding stream step + settings selector, #36 community stamping/filter/badge, #37 stream-aware AI personas across all 5 AI routes.
+- Each verified end-to-end against the running app (real Clerk sign-ins via sign-in tokens, real uploads, AI echoing the persona back). Merged the stack in order; handled a GitHub quirk where a squash-merge closed a downstream PR (recreated it as #38).
+
+**Admin auth → Clerk email allowlist (#39):** dropped the shared `ADMIN_SECRET` password (weak, no rate limit) for `ADMIN_EMAILS`; deleted the password login/logout routes. Verified signed-out / non-admin / allowlisted paths on prod; confirmed the founder can log in with `devc.nisham@gmail.com`.
+
+**Reviews:** `/security-review` on the streams diff → **clean**. `/code-review high` → **1 finding** (community COMMERCE `<select>` edge, BUG-002) → fixed in **#40**, verified.
+
+**Docs + infra housekeeping:** swept stale **Aug 3 → Aug 1** Beta date and old Vercel URL → canonical across 32 files; **deleted the deprecated `frontend` Vercel project** (old URL now 404s); fixed the mobile Capacitor `server.url` (BUG-006). Built `master-overview.md` (single-file map) + full doc catalog; later moved it into this `project-space/`.
+
+**Production E2E pass:** drove a fresh user through every flow on prod. **10/11 working** (auth, onboarding, subjects, notes, tasks, attendance, community, settings, stream change — all persisted). **1 blocker found:** AI down (BUG-004).
+
+**AI outage → fixed (NVIDIA → Groq):** diagnosed via added upstream logging (#41) — NVIDIA returned `401` (bad key). Refreshed key → NVIDIA then *hung* on completions (5-min → 504). Added a 45s timeout guard (#42). Swapped provider to **Groq** (#43, drop-in). Verified generating on prod: explainer 200 in ~10s with real content, flashcards created a 3-card deck.
+
+**Dependabot triage:** closed 4 majors incompatible with the pinned stack (Next 16, React 19, Tailwind-merge 3, TS 6); held the minor group + GH-Actions bumps for post-MVP.
+
+**Set up this project-space** tracking hub.
+
+**Next:** production Clerk instance + `CLERK_WEBHOOK_SECRET`; full E2E re-run with AI live; demo video/one-pager; start Razorpay + WhatsApp applications (slow approvals).
+
+## 2026-07-03 — Streams kickoff + founder decisions
+
+- Founder meeting: **India-only** launch; student "modes" = **Engineering (MVP)** + **Medical (Beta)**, Commerce deferred. Positioning: "academic second brain for Indian engineering students."
+- Shipped waitlist page (#30), founder dashboard (#32), canonical Vercel URL (#33).
+- Started the streams stack (#34 schema landed).
+- Confirmed Clerk dev keys + Supabase DB are live in `.env.local`.
+
+---
+
+_Older day-by-day history lives in `../EXECUTION_PLAN.md` and `git log`._

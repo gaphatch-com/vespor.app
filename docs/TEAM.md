@@ -56,7 +56,7 @@ A dedicated operations owner keeps the developers focused on building while test
 
 - **Build approach:** AI-native / rapid ("vibe") coding — small team, high velocity, lean on modern tooling to ship fast. Aligns with Gaphatch's "build the smallest thing that tests the hypothesis" principle.
 - **Studio process:** Scholr runs through Gaphatch's 6-stage, metric-gated venture process (problem validation → solution validation → MVP → PMF assessment). See [`Gaphatch.md`](./Gaphatch.md).
-- **Operating cadence:** sprint-based delivery (Jira project SCHOLV1); MVP → July 6, 2026, Beta V1 → August 3, 2026.
+- **Operating cadence:** sprint-based delivery (Jira project SCHOLV1); MVP → July 6, 2026, Beta V1 → August 1, 2026.
 - **Proof of execution:** the foundation (Next.js app, 44-table schema, auth, CI) shipped in the first sprint — see [`TEAM_OVERVIEW.md`](./TEAM_OVERVIEW.md).
 
 ---
