@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repo. Read this first. For the ful
 
 ## ⚠️ Critical: build location
 
-Build at **`/Users/nishhaamm/projects/scholr`** (local SSD) — **not** the SMB share `/Volumes/os-projects/open-project/scholr` (npm/Next.js time out and corrupt `node_modules` over that network mount). Run all `npm` / `next` / `git` commands here. The `/Volumes/...` copy is an abandoned backup.
+Build at **`/Users/nishhaamm/projects/vespor`** (local SSD) — **not** the SMB share `/Volumes/os-projects/open-project/vespor` (npm/Next.js time out and corrupt `node_modules` over that network mount). Run all `npm` / `next` / `git` commands here. The `/Volumes/...` copy is an abandoned backup.
 
 ## What Vespor is
 

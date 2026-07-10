@@ -5,7 +5,7 @@ history clean. For the full working context, read [`CLAUDE.md`](./CLAUDE.md).
 
 ## Build location
 
-> ⚠️ Build from **`/Users/nishhaamm/projects/scholr`** (local SSD), **never** from the
+> ⚠️ Build from **`/Users/nishhaamm/projects/vespor`** (local SSD), **never** from the
 > SMB share — npm/Next.js time out and corrupt `node_modules` over that mount.
 
 ## Getting set up

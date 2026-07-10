@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## ⚠️ Critical: build location
 
-This project builds at **`/Users/nishhaamm/projects/scholr`** (local SSD). It is **not** built from the SMB share `/Volumes/os-projects/open-project/scholr` — npm/Next.js time out and corrupt `node_modules` over that network mount. Run all `npm`/`next`/`git` commands here. The `/Volumes/...` copy is an abandoned backup.
+This project builds at **`/Users/nishhaamm/projects/vespor`** (local SSD). It is **not** built from the SMB share `/Volumes/os-projects/open-project/vespor` — npm/Next.js time out and corrupt `node_modules` over that network mount. Run all `npm`/`next`/`git` commands here. The `/Volumes/...` copy is an abandoned backup.
 
 ## What Vespor is
 
