@@ -16,6 +16,7 @@ _Last updated: 2026-07-10._
 |---|---|---|---|---|---|
 | BUG-007 | 🟡 | 2026-07-04 | `npm run build` corrupts a running dev server's `.next` (unstyled pages, "Cannot find module './NNN.js'") | local dev | Not a product bug — tooling. Workaround: kill dev, `rm -rf frontend/.next`, restart. See master-overview §12. |
 | BUG-009 | 🟡 | 2026-07-04 | AI (Groq free tier) may be slow/queued under load | prod `/ai` | Guarded by 45s timeout + graceful 502 (#42). Monitor; swap tier/provider if it recurs. |
+| BUG-017 | 🟡 | 2026-07-10 | CodeQL "Analyze" check fails red on every PR/push — "Code scanning is not enabled for this repository" | CI (`.github/workflows/codeql.yml`) | Not a code bug — private repos need paid **GitHub Advanced Security** for code scanning; confirmed 403 on `code-scanning/default-setup`, not available on the current plan. `main` also has no branch protection (same plan tier), so red checks don't block merges. Won't-fix without upgrading the plan or making the repo public. |
 
 ## ✅ Fixed
 

@@ -4,7 +4,7 @@ What could hurt the launch, how likely, how bad, and what we're doing about it. 
 
 **Likelihood / Impact:** 🟢 Low · 🟡 Med · 🔴 High
 **Status:** 🔵 Watching · 🟠 Mitigating · ✅ Closed
-_Last updated: 2026-07-06._
+_Last updated: 2026-07-10._
 
 ---
 
@@ -19,6 +19,7 @@ _Last updated: 2026-07-06._
 | RISK-07 | **Data safety / RLS** — one user reading another's data (IDOR) | 🟢 | 🔴 | RLS on all 44 tables; every route scopes to `user.id`; security + code reviews clean (Jul 4) | Founder | ✅ Closed (re-check per feature) |
 | RISK-08 | **Legal not final** — Privacy Policy + ToS are drafts (DPDP Act 2023) | 🟡 | 🟡 | Lawyer review before public launch; drafts in `../legal/` | Founder | 🔵 Watching |
 | RISK-09 | **Two live deployments confusion** — resolved | 🟢 | 🟢 | Deprecated `frontend` Vercel project deleted (Jul 4); one canonical URL | Founder | ✅ Closed |
+| RISK-10 | **No CodeQL scanning / no branch protection** — private repo plan doesn't include GitHub Advanced Security (code scanning) or branch protection rules; confirmed via API (403 on both) | 🟡 | 🟡 | gitleaks (secret scan) + `npm audit` (dependency scan) still run on every PR; CodeQL needs a paid plan upgrade or a public repo — revisit if/when budget allows | Founder | 🔵 Watching |
 
 ---
 

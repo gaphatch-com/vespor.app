@@ -35,6 +35,8 @@ _Last updated: 2026-07-10._
 - ✅ **Perf pass**: API cache headers, auth cache, 4 composite DB indexes, batch `/api/attendance/summary` endpoint, iOS URLCache + response cache
 - ✅ `docs/ABOUT.md` (public About page content) + `docs/DESIGN_BRIEF.md` (cross-platform design brief)
 - ✅ Fixed a lint/logic bug in `/api/attendance/summary` (dead parallel query, sequential real query) — reworked to fetch settings correctly in parallel
+- ✅ GitHub Actions dependency bumps merged: `actions/checkout` 4→7 (#4), `actions/setup-node` 4→6 (#1), `github/codeql-action` 3→4 (#2), `gitleaks/gitleaks-action` 2→3 (#3) — build/lint/gitleaks/audit all green; one real merge conflict in `ci.yml` resolved along the way
+- ✅ Added a standalone `/landing` route (`frontend/src/app/landing/page.tsx`, a copy of the homepage) at explicit request
 
 ## 🔴 To do — before MVP (2026-07-06)
 
@@ -60,7 +62,7 @@ _Last updated: 2026-07-10._
 - ⬜ Lecture + Whisper · PYQ intelligence · screenshot OCR · AI tutor/RAG
 - ⬜ Commerce stream mode (un-reserve) · Teacher mode · Institution mode
 - ⬜ Telegram bot · gamification
-- ⬜ Housekeeping: rebase + merge Dependabot #13 (minor group) + GH-Actions bumps (#1–#4)
+- ⬜ Housekeeping: rebase + merge Dependabot #45 (minor-and-patch group, 14 updates) — GH-Actions bumps (#1–#4) already merged
 - ⬜ Wire `mobile-native/Scholr/Support/DataStore.swift` into views, or delete it (currently unused)
 - ⬜ Native mobile feature parity: AI tools, community, billing, WhatsApp on both `mobile-native/` + `android-native/`
 - ⬜ Native mobile store submission (App Store / Play Store) — signing, listings, review

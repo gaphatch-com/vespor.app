@@ -43,7 +43,7 @@ An **"academic second brain"** web app for college students, **India-first**:
 | ↳ auto alias       | https://scholr-phi-opal.vercel.app      | Vercel's auto-generated URL — same build, still serves                                                        |
 | Future prod domain | `scholr.ed.co`                          | Added to Vercel; needs DNS `A scholr → 76.76.21.21` + production Clerk. **Deferred to Beta.**                 |
 | ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `scholr` is the only project. |
-| GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks on every push/PR                                                  |
+| GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks + `npm audit` on every push/PR. CodeQL is wired but can't run — private-repo plan has no GitHub Advanced Security (RISK-10); no branch protection on `main` either (same plan tier) |
 | Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/scholr` (local SSD — **never** the `/Volumes/...` SMB share)      |
 | Founder dashboard  | `/admin` on the prod URL                | Clerk email allowlist (`ADMIN_EMAILS`) — sign in with a listed account; shows waitlist, usage, sales pipeline |
 | Waitlist page      | `/waitlist`                             | Landing CTA while `NEXT_PUBLIC_WAITLIST_MODE=true`; set `false` to restore sign-up                            |

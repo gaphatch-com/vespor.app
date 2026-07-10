@@ -7,6 +7,15 @@ _Last updated: 2026-07-10._
 
 ---
 
+## 2026-07-10 (cont'd, 3) — Landing route + merged the GitHub Actions Dependabot PRs
+
+- **Landing page request.** Asked to put "the landing page file" in a `landing` folder. Tried a root-level `landing/` folder first with a copy of `frontend/src/app/page.tsx`, then was told to move it inside `frontend/src/app` instead — removed the root folder, added `frontend/src/app/landing/page.tsx`. Flagged clearly that this isn't a passive file: Next.js App Router serves it live at `/landing` (duplicate content of the homepage). Confirmed as wanted.
+- **Asked to merge the `github_actions`-labeled PRs** (#1 `setup-node` 4→6, #2 `codeql-action` 3→4, #3 `gitleaks-action` 2→3, #4 `checkout` 4→7). All 4 showed a failing CodeQL check, and #2/#3 also failed gitleaks (403) and `npm audit` (exit 1). Checked before merging rather than assuming: pulled the actual failure logs.
+  - **gitleaks 403** and **audit exit-1** were already fixed on `main` (`bbbd730` grants `pull-requests: read`; `0a9397d` adds `continue-on-error: true` to the audit step) — the PR branches were just stale (opened before those fixes landed, and Dependabot PRs run CI against their own branch's workflow files, not `main`'s). Updated all 4 branches via the GitHub API (`pulls/{n}/update-branch`); both went green.
+  - **CodeQL's failure is not fixable in code.** The actual error: `Code scanning is not enabled for this repository`. Confirmed via `gh api repos/.../code-scanning/default-setup` → 403, and confirmed the repo is private with no branch protection either (`gh api repos/.../branches/main/protection` → 403, "Upgrade to GitHub Pro or make this repository public"). Both are the same root cause: GitHub Advanced Security (needed for private-repo code scanning) isn't on the current plan. Logged as **BUG-017** (won't-fix without a plan change) and **RISK-10**. Importantly, no branch protection also means none of these checks — including the permanently-red CodeQL one — actually block a merge.
+  - Merged #1, #2, #3 cleanly. #4 (`checkout` bump) then hit a **real** merge conflict in `ci.yml`, because it touches the same `actions/checkout`/`actions/setup-node` lines the other three PRs had just changed on `main`. Resolved locally (kept `checkout@v7` + the already-merged `setup-node@v6`), pushed straight to the PR branch, waited for CI, merged.
+  - Net result: `main` is on the latest versions of all 4 GitHub Actions across `ci.yml`/`codeql.yml`/`secret-scan.yml`. The one remaining `github_actions`-adjacent open PR is **#45** (Dependabot's minor-and-patch group, 14 updates) — not requested this round, left open.
+
 ## 2026-07-10 (cont'd, 2) — Checked the mobile apps too
 
 - **Asked to check the mobile apps.** Both toolchains were available locally
