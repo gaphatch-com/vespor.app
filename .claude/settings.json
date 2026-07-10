@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"systemMessage\": \"📝 Session ending — check if docs/project-space/*.md and HANDOFF.md need updating. Run docs-tracker subagent if changes were made this session.\"}'"
+          }
+        ]
+      }
+    ]
+  }
+}
