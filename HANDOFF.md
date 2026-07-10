@@ -1,40 +1,33 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-10 (session stopped mid-task, by user request).** This
-handoff is written specifically for resuming the **Vespor rebrand** — read the
-"NEXT STEP" section below before doing anything else in this repo.
+**Last updated: 2026-07-10 (rebrand complete — all 7 phases committed).**
+The Vespor rebrand is done. What remains is **Track B** — external dashboard
+renames that need manual access (Vercel domain, Clerk, Supabase display name,
+Resend, Stripe/Razorpay, WhatsApp, GitHub repo).
 
 ---
 
 ## GOAL
 
-**Project.** Vespor (renamed from "Scholr" this session) — an "academic second
-brain" web + native mobile app for Indian college students. MVP shipped Jul 6,
-2026 (as "Scholr"). Beta V1 targets Aug 1, 2026.
+**Project.** Vespor (renamed from "Scholr") — an "academic second brain" web +
+native mobile app for Indian college students. MVP shipped Jul 6, 2026 (as
+"Scholr"). Beta V1 targets Aug 1, 2026.
 
-**This session's actual task.** The user bought `vespor.app` and asked for a
-full in-repo rebrand from "Scholr" to "Vespor". A 7-phase plan was written,
-approved (decision: do the whole rebrand now, before Beta, including the
-mobile bundle-ID rename — neither app is submitted to a store yet, so it's
-cheap now and expensive later). **The user stopped the session mid-Phase-6/7**
-— this file exists to make resuming unambiguous. See NEXT STEP.
+**What happened.** The user bought `vespor.app` and a 7-phase in-repo rebrand
+was planned, approved, and executed across two sessions. All 7 phases are now
+committed and pushed to `main`. The repo is clean — no uncommitted work.
 
-Earlier in the same session (before the rebrand request): built
-`workupdate.md`/`todayworkupdate.md`, created 19 subagents, fixed BUG-018/019
-(webhook replay protection — took 3 attempts, see `workupdate.md` rows
-113–131 for that saga), found and logged RISK-11. That work is committed and
-done — the rebrand is what's still in flight.
+Earlier in the same sessions: built `workupdate.md`/`todayworkupdate.md`,
+created 19 subagents, fixed BUG-018/019 (webhook replay protection), found
+and logged RISK-11. All committed.
 
 ---
 
 ## CURRENT STATE — READ THIS FIRST
 
-**`git status` is NOT clean.** ~59 files are modified/renamed in the working
-tree, uncommitted. This is expected, real, verified-good work — not a mess to
-discard. Do not `git checkout .` / `git reset --hard` / `git clean` in this
-repo without reading the rest of this file first.
+**`git status` is clean.** All rebrand work is committed and pushed.
 
-**Rebrand plan progress — 5 of 7 phases committed, 1 phase done-but-uncommitted, 1 phase not started:**
+**Rebrand plan progress — all 7 phases complete:**
 
 | Phase | What | Status | Commit |
 |---|---|---|---|
@@ -42,13 +35,11 @@ repo without reading the rest of this file first.
 | 2 | Email + WhatsApp bot copy | ✅ Committed | `d28bcdc` |
 | 3 | Domain-dependent strings (`.env.example`, demo-seed, email fallback URL) | ✅ Committed | `8595111` |
 | 4 | Internal npm package names (`@scholr/*` → `@vespor/*`) | ✅ Committed | `7c25ab8` |
-| 5 | Docs sweep (~40 files, 10 branded filenames `git mv`'d, legal docs hand-edited) | ✅ Committed | `a5a24ab` (`HEAD`) |
-| 6 | Mobile rename (iOS `mobile-native/`, Android `android-native/`) | 🟡 **Done, uncommitted** — both builds verified green | *(none yet)* |
-| 7 | Final sweep, verification, tracker log | ⬜ **Not started** | — |
+| 5 | Docs sweep (~40 files, 10 branded filenames `git mv`'d, legal docs hand-edited) | ✅ Committed | `a5a24ab` |
+| 6 | Mobile rename (iOS `mobile-native/`, Android `android-native/`) — both builds verified green | ✅ Committed | `da01ffe` |
+| 7 | Final sweep — repo-wide grep, ~50 missed references fixed (AI prompt, LICENSE, READMEs, ~44 docs content pass), security-reviewer on legal docs (clean), lint+build+prisma validate all green | ✅ Committed | `f9068b6` (`HEAD`) |
 
-`origin/main` is in sync with local `HEAD` (`a5a24ab`) — nothing is pushed
-that shouldn't be. The uncommitted Phase 6 work is sitting only in this local
-working tree.
+`origin/main` is in sync with local `HEAD` (`f9068b6`).
 
 **Phase 6 is functionally complete and verified, just not committed:**
 - **iOS** (`mobile-native/`): bundle ID `com.scholr.native`→`com.vespor.native`, folder `Scholr/`→`Vespor/`, `ScholrApp.swift`→`VesporApp.swift`, Xcode project regenerated as `Vespor.xcodeproj` via XcodeGen, Info.plist keys renamed, full design-system symbol rename (`ScholrCard`→`VesporCard` etc., including an extended pass over the whole `scholr*` token family in `Theme.swift`). **Verified: real `xcodebuild` → `** BUILD SUCCEEDED **`, zero warnings.**
@@ -72,101 +63,58 @@ npm run build
 
 ---
 
-## NEXT STEP — do these in order
+## NEXT STEP — Track B (external dashboards, manual, user-driven)
 
-### 1. Verify nothing drifted
-This repo had a **second, independent Claude Code session running concurrently earlier
-in this same day** (PID 73913 on `ttys010` — it was found and stopped mid-session,
-see `workupdate.md` rows 122–131 for the full incident). Before resuming: run
-`ps aux | grep claude` and confirm no other session is attached to this repo
-directory. If one is, stop it before touching git state — a second session
-racing on this same uncommitted Phase 6 diff is exactly the kind of thing that
-already caused one real incident this session (a bug fix got committed and
-marked "done" mid-review by the other session).
+The in-repo rebrand is complete. Remaining work is all outside this repo and
+needs dashboard access:
 
-### 2. Commit Phase 6 (mobile)
-The iOS and Android changes are already verified (see table above) — this is
-just packaging them into a commit, following the pattern used for Phases 1–5:
-1. Add Work Log + Appendix rows to `workupdate.md` (next row is **#137**) and
-   a matching row to `todayworkupdate.md`, describing the iOS + Android rename
-   and both verified builds (copy detail from the CURRENT STATE section above).
-2. Commit via the `git-controller` subagent — one commit is fine (both
-   platforms + the tracker rows), message like
-   `feat(rebrand): Vespor Phase 6/7 — mobile bundle ID rename (iOS + Android)`.
-   Pure app-identity rename with real build verification already done — lighter
-   path is fine (no code-reviewer/security-reviewer gate needed, no
-   auth/data/webhook surface touched).
-3. Push to `main`.
-
-### 3. Do Phase 7 (final sweep)
-- Repo-wide case-insensitive grep for `scholr` across all workspaces
-  (excluding `node_modules`, build artifacts). Expect to still find these
-  **intentionally-preserved** hits — do not "fix" them without a real
-  decision, they're Track B / deliberately-deferred:
-  - `scholr-in.vercel.app`, `scholr-phi-opal.vercel.app`, `scholr.ed.co` — live URLs, not migrated
-  - `scholr-files` — Supabase storage bucket name (`frontend/src/app/api/**`) — **deliberately not renamed**, needs an actual bucket migration (copy objects to a new bucket or rename in Supabase), not a text edit — flagged in Phase 1, never done
-  - `scholr-beta` / `scholr-beta-v1` — Supabase project name, referenced in docs only
-  - `"service":"scholr-backend"` — hardcoded string in the backend health-check response, found during Phase 4, never fixed (harmless, cosmetic)
-  - Two self-referencing comments in `database/index.ts` and `ai/src/index.ts` (`// @scholr/database — shared Prisma client.` etc.) — found during Phase 4, deliberately left out of scope, harmless
-  - A waitlist CSV export filename in `frontend/src/app/api/**` — flagged by the Phase 1 agent, not yet renamed
-- Run `security-reviewer` on the Phase 5 legal-docs diff (`docs/legal/*.md`)
-  as a second check — I hand-verified it myself (Tuenx Technologies Pvt. Ltd.
-  and Gaphatch preserved, zero residual "Scholr"), but Phase 7 calls for a
-  formal reviewer pass too, do it before calling the rebrand fully done.
-- Full build sweep: `npm run lint`, `npm run build`, `npm run db:validate`,
-  backend build — all should already be clean from earlier phases, this is a
-  final confirmation after Phase 6 lands.
-- One consolidated final tracker entry summarizing all 7 phases.
-
-### 4. Decide on the deferred items (not blocking, but decide explicitly)
-- `scholr-files` storage bucket — rename now (real migration) or leave for later? Not urgent, no user impact either way.
-- Backend health-check string, the two npm self-comments, the waitlist CSV filename — trivial, can be swept in Phase 7 or left; genuinely don't matter functionally.
-
-### 5. Track B — external dashboards (separate from all of the above, manual, user-driven)
-None of this is done yet. All are outside this repo, need dashboard access:
 - **Vercel:** add `vespor.app` domain + DNS.
 - **Clerk:** rename the app — fold into the already-planned prod-Clerk + custom-domain migration, don't do it twice.
 - **Supabase:** rename display name `scholr-beta`→`vespor-beta` (cosmetic).
-- **Resend:** set up `mail.vespor.app` fresh (do this before code assumes it works — `EMAIL_FROM` in `email.ts` already points at `hello@vespor.app` as of Phase 2/3, so transactional email will silently fail until this domain is verified).
+- **Resend:** set up `mail.vespor.app` fresh (**priority** — `EMAIL_FROM` in `email.ts` already points at `hello@vespor.app` as of Phase 2/3, so transactional email will silently fail until this domain is verified).
 - **Stripe/Razorpay:** name the product "Vespor Student Pro" when connecting these (not connected yet — zero migration cost).
 - **WhatsApp Cloud API:** set Business profile display name to "Vespor" (not connected yet).
 - **GitHub:** optionally `gh repo rename devcnisham/scholr vespor` — deliberate separate action, changes the clone URL referenced in CI/docs.
 
-Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md` (all 7 phases, the two decision-gate questions and answers, Track B checklist — this HANDOFF file is the status snapshot, that plan file is the original spec).
+### Deferred in-repo items (decided: leave for later)
+
+- `scholr-files` Supabase storage bucket — needs actual bucket migration, not a text edit. No user impact. Leave for later.
+- `"service":"scholr-backend"` in backend health-check — cosmetic, harmless. Leave.
+- `// @scholr/database` / `// @scholr/ai` self-comments in `database/index.ts` + `ai/src/index.ts` — harmless, left.
+- Waitlist CSV export filename (`scholr-waitlist-*.csv`) — trivial, leave.
+- GitHub repo `devcnisham/scholr` — optional rename, Track B.
+
+### Intentionally preserved in the grep (not bugs)
+
+Live infra identifiers not yet migrated: `scholr-in.vercel.app`,
+`scholr-phi-opal.vercel.app`, `scholr.ed.co`, `scholr-files` (bucket),
+`scholr-beta` / `scholr-beta-v1` (Supabase project), `"service":"scholr-backend"`,
+`devcnisham/scholr` (GitHub). These are the only "Scholr" strings left in the
+repo outside of historical narrative in `workupdate.md`/`todayworkupdate.md`
+and this file. Everything else has been renamed.
+
+Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 
 ---
 
 ## FILES
 
-**Uncommitted right now (Phase 6, ~59 files):** everything under `mobile-native/`
-(renamed `Scholr/`→`Vespor/` tree, `project.yml`, new `Vespor.xcodeproj/`
-untracked dir) and `android-native/` (renamed `com/scholr/android/`→
-`com/vespor/android/` tree, `build.gradle.kts`, `settings.gradle.kts`, res
-files). Run `git status` for the exact list — don't guess from this summary.
+**Committed (rebrand, all 7 phases):** `548fe0f` (web UI), `d28bcdc` (email/WhatsApp),
+`8595111` (domain strings), `7c25ab8` (npm packages), `a5a24ab` (docs sweep),
+`da01ffe` (mobile iOS+Android), `f9068b6` (final sweep). `git log --stat
+4c91212..HEAD` shows the full ~160-file diff.
 
-**Committed this session (rebrand, Phases 1–5):** see the commit table above;
-`git log 4c91212..HEAD --stat` shows the full diff if needed (`4c91212` is the
-last commit before the rebrand started).
-
-**Committed this session (pre-rebrand work):** webhook fixes
-(`frontend/src/app/api/webhooks/{razorpay,whatsapp}/route.ts`,
-`frontend/src/lib/whatsapp.ts`), new `ProcessedWebhookEvent` Prisma model +
-RLS entry, 19 subagents in `.claude/agents/`, `workupdate.md`/
-`todayworkupdate.md` infrastructure — all detailed in `workupdate.md` rows
-95–136.
+**Committed (pre-rebrand, this session):** webhook fixes, `ProcessedWebhookEvent`
+model, 19 subagents, `workupdate.md`/`todayworkupdate.md` infrastructure —
+detailed in `workupdate.md` rows 95–136.
 
 ---
 
 ## CHANGED
 
-See the Phase 1–5 commit messages (`548fe0f`, `d28bcdc`, `8595111`,
-`7c25ab8`, `a5a24ab`) for full per-phase detail, and `workupdate.md` rows
-132–136 for the narrative version. Not re-duplicated here to avoid drift —
-this file's job right now is "what's left," not "what already happened."
-
-Pre-rebrand session work (subagents, BUG-018/019, RISK-11) is unchanged from
-the previous handoff version — see `workupdate.md` rows 95–131 for that
-history if needed.
+All 7 rebrand phases are committed and pushed. See the commit table above and
+`workupdate.md` rows 132–138 for the full narrative. Pre-rebrand work
+(BUG-018/019, RISK-11, subagents) is in `workupdate.md` rows 95–131.
 
 ---
 
