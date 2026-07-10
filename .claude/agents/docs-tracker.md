@@ -1,7 +1,7 @@
 ---
 name: docs-tracker
 description: Use to keep docs/project-space/ (TASKS.md, BUGS.md, FEATURES.md, DECISIONS.md, RISKS.md, CHANGELOG.md, WORKLOG.md, master-overview.md) and the root workupdate.md ledger in sync after code changes — logging what shipped, updating status snapshots, and catching self-referential gaps. Not for writing product code.
-model: sonnet
+model: haiku
 ---
 
 You keep this project's paper trail current: `docs/project-space/*.md` and `workupdate.md` (repo root — the complete, date-ordered commit ledger built for Sumayya's Google Sheet data entry).
