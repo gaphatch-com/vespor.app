@@ -2,7 +2,7 @@
 
 The timeline at a glance — phases, milestones, and what ships when. Scope detail lives in the PRDs (`../Vespor_PRD_BetaV1.md` + Sprint PRDs) and the original `../vespor_roadmaps.md`; this is the PM view.
 
-_Last updated: 2026-07-06._
+_Last updated: 2026-07-11._
 
 ---
 
@@ -24,11 +24,12 @@ Jun 26 ─────────── Jul 6 ───────────
 
 ## Now → MVP (2026-07-06)
 
-**Status: app functionally complete on prod; launch-prep remaining.**
+**Status: app live on https://vespor.app; all features built, rebrand complete.**
 - ✅ All MVP features built + deployed · streams shipped · AI live (Groq) · admin hardened
-- ✅ Live on **vespor-in.vercel.app** (dev Clerk) · 10/10 E2E · AI on Groq
+- ✅ Live on **vespor.app** (custom domain live, DNS + SSL) · 10/10 E2E · AI on Groq
+- ✅ **Vespor rebrand complete** — all 7 phases landed on main
 - ↪ Production Clerk + custom domain (`vespor.ed.co`) **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS)
-- ⬜ Full authenticated E2E re-run · demo video + one-pager
+- ⬜ Demo video + one-pager
 - ⬜ Waitlist-vs-open-signup launch decision
 → See [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) for the go/no-go gates.
 

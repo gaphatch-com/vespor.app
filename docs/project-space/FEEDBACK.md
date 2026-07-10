@@ -4,7 +4,7 @@ Every piece of user/tester feedback. Goal: spot **patterns** to act on, not just
 
 **Type:** 🐞 Bug · 💡 Feature idea · 😍 Praise · 😟 Complaint · ❓ Question
 **Status:** 🆕 New · 🔁 Actioned · ✅ Closed
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-11._
 
 > **How to add one:** date, who/where it came from, their words, type, a short theme tag, and the action (e.g. "logged as BUG-014", "added to FEATURES backlog", "replied").
 > When it becomes a bug or feature, cross-link the `BUG-###` / `FEAT-###`.

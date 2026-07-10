@@ -3,9 +3,15 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-11._
+_Last updated: 2026-07-11 (cont'd, 2)._
 
 ---
+
+## 2026-07-11 — Full docs sync: HEAD 43b49a0, build paths updated, all trackers caught up
+
+- **Three more commits landed after the last tracker sync** (after `02675fb`): `d6510ec` (full docs sync — last scholr→vespor references swept, 21 files), `10b199f` (build-location paths in CLAUDE.md/AGENTS.md/CONTRIBUTING.md), `43b49a0` (HANDOFF.md HEAD ref bumped to 43b49a0, paths updated to vespor).
+- **Trackers brought current:** `CHANGELOG.md` — 3 new entries added. `WORKLOG.md` — this entry. `ROADMAP.md` — now mentions vespor.app + rebrand complete. `LAUNCH_CHECKLIST.md` — live URL updated to vespor.app. `WIREFRAMES.md` — old vespor-phi-opal URL → vespor.app. `README.md` (project-space) — live URL updated. `FEEDBACK.md`/`GLOSSARY.md`/`areas/ai.md` — "Last updated" dates bumped from Jul 4 to Jul 11. `workupdate.md` — Project Status Snapshot, Vercel Deployment History, Appendix, and 2026-07-11 Work Log all updated. `todayworkupdate.md` — replaced Jul 10 content with Jul 11 sync entry. `HANDOFF.md` — ensured HEAD ref is `43b49a0`.
+- **Standing rule observed:** self-referential commit detection — no gap found after this sync; the Appendix now covers all 148 commits from `4b6ab14` through `43b49a0`.
 
 ## 2026-07-10 (cont'd, 6) — Vespor rebrand complete (all 7 phases) + vespor.app domain live
 

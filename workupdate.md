@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | **Live URL** | https://vespor.app (primary; `scholr-in.vercel.app` is fallback) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `02675fb` (deploy `READY`) |
+| **Current commit live** | `d001a71` (deploy `READY`; subsequent docs-only commits deployed without code changes) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `vespor.app` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -456,6 +456,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
 |---|---|---|---|---|---|
 | (this session) | Docs/Decisions | **Full docs sync** across all trackers, HANDOFF.md, and remaining scholr references — all docs/project-space/*.md, HANDOFF.md, workupdate.md brought current to HEAD `02675fb`. Remaining non-intentionally-preserved "scholr" → "vespor" references fixed across ~20 files. BUG-019 discrepancy corrected in workupdate.md. | docs (repo-wide) | Standing rule: every change is logged same session; BUG-019 status was wrong in workupdate.md | `02675fb` |
+| (cont'd) | Docs/Decisions | **Exhaustive tracker sync** — updated every file to reflect HEAD `43b49a0`. Updated `ROADMAP.md` (vespor.app URL + rebrand complete), `LAUNCH_CHECKLIST.md` (URL), `WIREFRAMES.md` (URL + date), `project-space/README.md` (URL), `FEEDBACK.md` (date bump), `GLOSSARY.md` (date bump), `areas/ai.md` (date bump). Added 3 entries to CHANGELOG.md for commits `d6510ec`/`10b199f`/`43b49a0`. Added WORKLOG.md narrative entry for 2026-07-11. Updated workupdate.md Project Status Snapshot (commit `d001a71`), Vercel Deployment History (7 new entries), Appendix (entries 146-148), and this 2026-07-11 Work Log row. Updated todayworkupdate.md for Jul 11. Ensured HANDOFF.md HEAD ref is `43b49a0`. | docs (repo-wide) | Requested: complete, exhaustive sync of every doc and tracker | (this commit) |
 
 ### 2026-07-09 — Thursday
 
@@ -666,13 +667,20 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-10 ~16:00 | `f9068b6` — feat(rebrand): Phase 7/7 final sweep — all 7 rebrand phases complete | ✅ READY | |
 | 2026-07-10 ~16:15 | `0325e67` — docs(rebrand): finalize HANDOFF.md + trackers | ✅ READY | |
 | 2026-07-10 ~16:30 | `aaf5098` — chore(repo): update canonical URL to vespor.app | ✅ READY | |
-| 2026-07-10 ~23:30 | `d001a71` — docs(handoff): mark vespor.app domain fully done | ✅ READY | **Currently live** on https://vespor.app (primary; `scholr-in.vercel.app` fallback) |
+| 2026-07-10 ~23:30 | `d001a71` — docs(handoff): mark vespor.app domain fully done | ✅ READY | |
+| 2026-07-10 ~23:50 | `8c332a5` — docs(trackers): log vespor.app domain + DNS setup across trackers | ✅ READY | Docs-only |
+| 2026-07-10 ~23:55 | `41057d3` — docs(project-space): full tracker sync — rebrand complete, vespor.app live | ✅ READY | Docs-only |
+| 2026-07-10 ~23:57 | `02675fb` — chore(hooks): add Stop hook | ✅ READY | Config-only |
+| 2026-07-11 00:05 | `d6510ec` — docs: full sync — trackers, HANDOFF, final scholr→vespor sweep (21 files) | ✅ READY | Docs-only |
+| 2026-07-11 00:07 | `10b199f` — chore(docs): update build-location paths (CLAUDE.md/AGENTS.md/CONTRIBUTING.md) | ✅ READY | Docs-only |
+| 2026-07-11 00:08 | `43b49a0` — docs(handoff): bump HEAD ref + update paths to vespor | ✅ READY | Docs-only |
+| — | **Currently live** — https://vespor.app (primary; `scholr-in.vercel.app` fallback) | | Prior commit serves; this sync adds another deploy after the table |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (144 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (148 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -829,6 +837,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 143 | 2026-07-10 · Friday · ~23:50 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | todayworkupdate.md; workupdate.md (2 files) | `8c332a5` — docs(trackers): log vespor.app domain + DNS setup across trackers |
 | 144 | 2026-07-10 · Friday · ~23:55 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | docs/project-space/ (6 files: CHANGELOG.md, DECISIONS.md, FEATURES.md, TASKS.md, WORKLOG.md, master-overview.md); workupdate.md (7 files) | `41057d3` — docs(project-space): full tracker sync — rebrand complete, vespor.app live |
 | 145 | 2026-07-10 · Friday · ~23:57 | Direct push to `main` (no PR) | — none (chore — config-only, no code path) | .claude/settings.json (1 file) | `02675fb` — chore(hooks): add Stop hook — remind to update docs/project-space + HANDOFF before session end |
+| 146 | 2026-07-11 · Saturday · 00:05 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | .claude/agents/ (6 agents), .github/workflows/ci.yml, HANDOFF.md, docs/ (10 docs), workupdate.md, frontend/src/app/api/admin/waitlist/export/route.ts (21 files) | `d6510ec` — docs: full sync — trackers, HANDOFF, and remaining scholr→vespor references (21 files): docs-tracker sweep covering all project-space trackers, HANDOFF.md rewrite for post-rebrand steady-state, ~16 files with remaining non-preserved scholr→vespor references (agent descriptions, CI config, waitlist export filename, onboarding commands, doc cross-references). BUG-019 status corrected in workupdate.md. |
+| 147 | 2026-07-11 · Saturday · 00:07 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | CLAUDE.md; AGENTS.md; CONTRIBUTING.md (3 files) | `10b199f` — chore(docs): update build-location paths — scholr → vespor in CLAUDE.md, AGENTS.md, CONTRIBUTING.md |
+| 148 | 2026-07-11 · Saturday · 00:08 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | HANDOFF.md (1 file) | `43b49a0` — docs(handoff): bump HEAD ref + update paths to vespor |
 
 ---
 

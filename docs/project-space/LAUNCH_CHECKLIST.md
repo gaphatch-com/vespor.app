@@ -3,7 +3,7 @@
 The specific gates that must be green to ship — distinct from the general [`TASKS.md`](./TASKS.md) board. A red **blocking** gate = no launch. Complements the fuller `../lifecycle/03-before-launch/LAUNCH_READINESS_CHECKLIST.md`.
 
 **Legend:** ✅ Done · ⬜ Open · 🚫 Blocking (must be ✅ to ship)
-_Last updated: 2026-07-06._
+_Last updated: 2026-07-11._
 
 ---
 
@@ -16,7 +16,7 @@ _Last updated: 2026-07-06._
 - ✅ **Full authenticated E2E re-run — 10/10 on prod (Jul 6), AI live**
 
 **Infra / auth**
-- ✅ Live on **vespor-in.vercel.app** (dev Clerk instance — fine for MVP: ~100-user cap, "development" mode)
+- ✅ Live on **vespor.app** (dev Clerk instance — fine for MVP: ~100-user cap, "development" mode)
 - ↪ Production Clerk instance + `CLERK_WEBHOOK_SECRET` → **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS; needs `vespor.ed.co`)
 - ✅ Supabase live (44 tables + RLS + storage)
 - ✅ Admin dashboard secured (Clerk allowlist)

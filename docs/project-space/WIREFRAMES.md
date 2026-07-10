@@ -1,8 +1,8 @@
 # Wireframes & Screen Inventory
 
-Text/ASCII wireframes of the built app — enough to reason about layout and flows without opening Figma. These reflect **what's actually shipped** (not a future design). Live app: https://vespor-phi-opal.vercel.app.
+Text/ASCII wireframes of the built app — enough to reason about layout and flows without opening Figma. These reflect **what's actually shipped** (not a future design). Live app: https://vespor.app.
 
-_Last updated: 2026-07-04. Update a sketch when a screen's layout changes materially._
+_Last updated: 2026-07-11. Update a sketch when a screen's layout changes materially._
 
 ---
 

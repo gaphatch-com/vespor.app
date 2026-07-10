@@ -2,7 +2,7 @@
 
 Shared vocabulary — so everyone means the same thing. Add terms as they come up.
 
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-11._
 
 ---
 

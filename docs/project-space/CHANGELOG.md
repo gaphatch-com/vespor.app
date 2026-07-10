@@ -7,6 +7,12 @@ _Last updated: 2026-07-11._
 
 ---
 
+## 2026-07-11
+
+- `docs(handoff)`: bump HEAD ref + update paths to vespor — commit `43b49a0`.
+- `chore(docs)`: update build-location paths — scholr → vespor in CLAUDE.md, AGENTS.md, CONTRIBUTING.md — commit `10b199f`.
+- `docs`: full sync — trackers, HANDOFF, and remaining scholr→vespor references (21 files) — commit `d6510ec`.
+
 ## 2026-07-10
 
 - `chore(hooks)`: add Stop hook — remind to update docs/project-space + HANDOFF before session end — commit `02675fb`.

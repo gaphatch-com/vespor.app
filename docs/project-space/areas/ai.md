@@ -3,7 +3,7 @@
 Study-tool generation. Client: `frontend/src/lib/anthropic.ts` (provider-swappable, OpenAI chat format).
 
 **Provider:** **Groq** — `llama-3.3-70b-versatile`, endpoint `api.groq.com`, auth `GROQ_API_KEY`. _(Was NVIDIA NIM; swapped Jul 4 — its free tier hung on completions.)_
-_Last updated: 2026-07-04._
+_Last updated: 2026-07-11._
 
 ---
 

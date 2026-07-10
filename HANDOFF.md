@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-11 (HEAD `10b199f` — rebrand complete, vespor.app live, folder renamed, build paths updated).**
+**Last updated: 2026-07-11 (HEAD `43b49a0` — all paths updated to vespor; rebrand complete, vespor.app live).**
 The Vespor rebrand is done. What remains is **Track B** — external dashboard
 renames that need manual access (Vercel domain, Clerk, Supabase display name,
 Resend, Stripe/Razorpay, WhatsApp, GitHub repo).
@@ -36,13 +36,13 @@ All 7 rebrand phases were completed in the prior session (commits
 `548fe0f`–`f9068b6`). Three subsequent commits (`8c332a5`, `41057d3`,
 `10b199f`) synced the trackers and added a Stop hook.
 
-`origin/main` is in sync with local `HEAD` (`10b199f`).
+`origin/main` is in sync with local `HEAD` (`43b49a0`).
 
 **Live:** https://vespor.app (primary; scholr-in.vercel.app as fallback).
 
 **Resume commands:**
 ```bash
-cd /Users/nishhaamm/Desktop/projects/vespor
+cd /Users/nishhaamm/Desktop/projects/scholr
 git status                                # confirm the 59 files are still there, untouched
 npm run dev
 npm run build
