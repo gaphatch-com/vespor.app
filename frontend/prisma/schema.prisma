@@ -1,0 +1,963 @@
+// Scholr — Prisma schema (Beta V1)
+// 45 models across Core (5) + Student (27) + Teacher/Phase 2 (8) + Institution/Phase 3 (4) + Waitlist (1).
+// Postgres on Supabase with pgvector. RLS is enabled separately via prisma/rls.sql.
+// Conventions: PascalCase models -> snake_case tables (@@map); camelCase fields -> snake_case columns (@map).
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [vector]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum UserMode {
+  STUDENT
+  TEACHER
+  INSTITUTION_ADMIN
+}
+
+// Student persona ("mode"): tailors branch suggestions, community filters, and
+// AI prompt tone. COMMERCE is reserved (shown disabled in UI until post-Beta).
+// null on StudentProfile = never asked (pre-feature user) — treated as OTHER.
+enum StudentStream {
+  ENGINEERING
+  MEDICAL
+  COMMERCE
+  OTHER
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum BillingProvider {
+  STRIPE
+  RAZORPAY
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum CardDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum BotPlatform {
+  WHATSAPP
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum ReminderChannel {
+  WHATSAPP
+  EMAIL
+  PUSH
+}
+
+enum GroupRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum InstitutionRole {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum ExamType {
+  MIDTERM
+  FINAL
+  QUIZ
+  ASSIGNMENT
+  OTHER
+}
+
+enum DayOfWeek {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Core — All Modes (5)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id          String   @id @default(cuid())
+  clerkId     String   @unique @map("clerk_id")
+  email       String   @unique
+  name        String?
+  avatarUrl   String?  @map("avatar_url")
+  mode        UserMode @default(STUDENT)
+  plan        Plan     @default(FREE)
+  streak      Int      @default(0)
+  storageUsed BigInt   @default(0) @map("storage_used")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Core relations
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+  subscription   Subscription?
+  storageFiles   StorageFile[]
+
+  // Student-mode relations
+  subjects           Subject[]
+  notes              Note[]
+  tasks              Task[]
+  attendanceRecords  AttendanceRecord[]
+  attendanceSettings AttendanceSetting[]
+  flashcardDecks     FlashcardDeck[]
+  quizSessions       QuizSession[]
+  aiUsageLogs        AiUsageLog[]
+  streaks            Streak[]
+  communityFiles     CommunityFile[]
+  whatsappAccounts   WhatsappAccount[]
+  botMessages        BotMessage[]
+  reminders          Reminder[]
+  lectures           Lecture[]
+  ocrCaptures        OcrCapture[]
+  pyqPapers          PyqPaper[]
+  aiConversations    AiConversation[]
+  forumPosts         ForumPost[]
+  forumReplies       ForumReply[]
+  studyGroupsCreated StudyGroup[]
+  groupMemberships   GroupMember[]
+  achievements       Achievement[]
+
+  // Teacher-mode relations
+  coursesTeaching   Course[]
+  courseEnrollments CourseEnrollment[]
+  submissions       Submission[]
+  announcements     Announcement[]
+
+  // Institution-mode relations
+  institutionMemberships InstitutionMember[]
+
+  @@map("users")
+}
+
+model StudentProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique @map("user_id")
+  universityId String?        @map("university_id")
+  branch       String?
+  stream       StudentStream?
+  year         Int?
+  batch        String?
+  rollNumber   String?        @map("roll_number")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  university University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@map("student_profiles")
+}
+
+model University {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  shortName String?  @map("short_name")
+  city      String?
+  state     String?
+  type      String? // IIT, NIT, Central, State, Private, Deemed
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  studentProfiles StudentProfile[]
+  communityFiles  CommunityFile[]
+  forumPosts      ForumPost[]
+  studyGroups     StudyGroup[]
+
+  @@map("universities")
+}
+
+model Subscription {
+  id                String             @id @default(cuid())
+  userId            String             @unique @map("user_id")
+  plan              Plan               @default(FREE)
+  status            SubscriptionStatus @default(ACTIVE)
+  provider          BillingProvider?
+  customerId        String?            @map("customer_id")
+  subscriptionRef   String?            @map("subscription_ref")
+  currentPeriodEnd  DateTime?          @map("current_period_end")
+  cancelAtPeriodEnd Boolean            @default(false) @map("cancel_at_period_end")
+  expiresAt         DateTime?          @map("expires_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model StorageFile {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  subjectId  String?  @map("subject_id")
+  name       String
+  bucketPath String   @map("bucket_path")
+  size       BigInt   @default(0)
+  mimeType   String?  @map("mime_type")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject            Subject?            @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  documentEmbeddings DocumentEmbedding[]
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("storage_files")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode (27)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Subject {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  name         String
+  code         String?
+  creditHours  Int?     @map("credit_hours")
+  color        String?
+  masteryScore Float    @default(0) @map("mastery_score")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes             Note[]
+  tasks             Task[]
+  attendanceRecords AttendanceRecord[]
+  attendanceSetting AttendanceSetting?
+  flashcardDecks    FlashcardDeck[]
+  quizSessions      QuizSession[]
+  lectures          Lecture[]
+  ocrCaptures       OcrCapture[]
+  pyqPapers         PyqPaper[]
+  aiConversations   AiConversation[]
+  forumPosts        ForumPost[]
+  storageFiles      StorageFile[]
+
+  @@index([userId])
+  @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
+  @@map("subjects")
+}
+
+model Note {
+  id        String                       @id @default(cuid())
+  userId    String                       @map("user_id")
+  subjectId String?                      @map("subject_id")
+  title     String
+  content   Json? // TipTap JSON
+  pinned    Boolean                      @default(false)
+  tags      String[]                     @default([])
+  embedding Unsupported("vector(1536)")?
+  createdAt DateTime                     @default(now()) @map("created_at")
+  updatedAt DateTime                     @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@index([userId, pinned, updatedAt]) // composite: list query filters by user + sorts pin/updated
+  @@map("notes")
+}
+
+model Task {
+  id        String       @id @default(cuid())
+  userId    String       @map("user_id")
+  subjectId String?      @map("subject_id")
+  title     String
+  details   String?
+  dueAt     DateTime?    @map("due_at")
+  priority  TaskPriority @default(MEDIUM)
+  completed Boolean      @default(false)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  reminders Reminder[]
+
+  @@index([userId])
+  @@index([subjectId])
+  @@index([userId, completed, dueAt]) // composite: the hot query filters by user + sorts by completed/due
+  @@map("tasks")
+}
+
+model AttendanceRecord {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  subjectId String           @map("subject_id")
+  status    AttendanceStatus
+  date      DateTime         @db.Date
+  note      String?
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@index([userId, subjectId, date]) // composite: the hot query filters by both + sorts by date
+  @@map("attendance_records")
+}
+
+model AttendanceSetting {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  subjectId    String   @unique @map("subject_id")
+  minThreshold Float    @default(75) @map("min_threshold")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("attendance_settings")
+}
+
+model FlashcardDeck {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  subjectId String?  @map("subject_id")
+  title     String
+  cardCount Int      @default(0) @map("card_count")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject    Subject?    @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  flashcards Flashcard[]
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("flashcard_decks")
+}
+
+model Flashcard {
+  id           String         @id @default(cuid())
+  deckId       String         @map("deck_id")
+  front        String
+  back         String
+  difficulty   CardDifficulty @default(MEDIUM)
+  lastReviewed DateTime?      @map("last_reviewed")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  deck FlashcardDeck @relation(fields: [deckId], references: [id], onDelete: Cascade)
+
+  @@index([deckId])
+  @@map("flashcards")
+}
+
+model QuizSession {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  subjectId   String?   @map("subject_id")
+  score       Int       @default(0)
+  total       Int       @default(0)
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  questions QuizQuestion[]
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("quiz_sessions")
+}
+
+model QuizQuestion {
+  id            String   @id @default(cuid())
+  sessionId     String   @map("session_id")
+  question      String
+  options       String[] @default([])
+  correctIndex  Int      @map("correct_index")
+  explanation   String?
+  selectedIndex Int?     @map("selected_index")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  session QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("quiz_questions")
+}
+
+model AiUsageLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  feature   String // flashcards | quiz | explainer | tutor | ocr | transcribe
+  tokens    Int      @default(0)
+  costCents Int      @default(0) @map("cost_cents")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, feature, createdAt])
+  @@map("ai_usage_logs")
+}
+
+model Streak {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  date       DateTime @db.Date
+  maintained Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@map("streaks")
+}
+
+model CommunityFile {
+  id           String         @id @default(cuid())
+  uploaderId   String         @map("uploader_id")
+  universityId String?        @map("university_id")
+  // Stamped from the uploader's profile at upload time (a file's stream is a
+  // property of its content, not the uploader's current profile).
+  stream       StudentStream?
+  title        String
+  description  String?
+  bucketPath   String         @map("bucket_path")
+  size         BigInt         @default(0)
+  mimeType     String?        @map("mime_type")
+  verified     Boolean        @default(false)
+  downloads    Int            @default(0)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  uploader   User        @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  university University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
+
+  @@index([uploaderId])
+  @@index([universityId])
+  @@index([stream])
+  @@map("community_files")
+}
+
+model WhatsappAccount {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  phone         String    @unique
+  verified      Boolean   @default(false)
+  verifyCode    String?   @map("verify_code")
+  codeExpiresAt DateTime? @map("code_expires_at")
+  linkedAt      DateTime? @map("linked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("whatsapp_accounts")
+}
+
+model BotMessage {
+  id        String           @id @default(cuid())
+  userId    String?          @map("user_id")
+  platform  BotPlatform      @default(WHATSAPP)
+  direction MessageDirection
+  content   String
+  command   String?
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("bot_messages")
+}
+
+model Reminder {
+  id        String          @id @default(cuid())
+  userId    String          @map("user_id")
+  taskId    String?         @map("task_id")
+  channel   ReminderChannel @default(PUSH)
+  triggerAt DateTime        @map("trigger_at")
+  sent      Boolean         @default(false)
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([taskId])
+  @@map("reminders")
+}
+
+model Lecture {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  subjectId      String?  @map("subject_id")
+  title          String
+  audioUrl       String?  @map("audio_url")
+  transcript     String?
+  duration       Int? // seconds
+  chapterMarkers Json?    @map("chapter_markers")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject  Subject?         @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  segments LectureSegment[]
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("lectures")
+}
+
+model LectureSegment {
+  id        String                       @id @default(cuid())
+  lectureId String                       @map("lecture_id")
+  content   String
+  startTime Float?                       @map("start_time")
+  endTime   Float?                       @map("end_time")
+  embedding Unsupported("vector(1536)")?
+  createdAt DateTime                     @default(now()) @map("created_at")
+
+  lecture Lecture @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+
+  @@index([lectureId])
+  @@map("lecture_segments")
+}
+
+model OcrCapture {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  subjectId     String?  @map("subject_id")
+  imageUrl      String   @map("image_url")
+  extractedText String?  @map("extracted_text")
+  summary       String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("ocr_captures")
+}
+
+model PyqPaper {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  subjectId String?  @map("subject_id")
+  title     String
+  year      Int?
+  examType  ExamType @default(OTHER) @map("exam_type")
+  fileUrl   String?  @map("file_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  questions PyqQuestion[]
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("pyq_papers")
+}
+
+model PyqQuestion {
+  id        String   @id @default(cuid())
+  paperId   String   @map("paper_id")
+  question  String
+  topic     String?
+  frequency Int      @default(1)
+  predicted Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  paper PyqPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@index([paperId])
+  @@map("pyq_questions")
+}
+
+model DocumentEmbedding {
+  id           String                       @id @default(cuid())
+  fileId       String                       @map("file_id")
+  contentChunk String                       @map("content_chunk")
+  embedding    Unsupported("vector(1536)")?
+  chunkIndex   Int                          @default(0) @map("chunk_index")
+  createdAt    DateTime                     @default(now()) @map("created_at")
+
+  file StorageFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+  @@map("document_embeddings")
+}
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  subjectId String?  @map("subject_id")
+  title     String?
+  messages  Json     @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("ai_conversations")
+}
+
+model ForumPost {
+  id           String   @id @default(cuid())
+  authorId     String   @map("author_id")
+  subjectId    String?  @map("subject_id")
+  universityId String?  @map("university_id")
+  title        String
+  body         String
+  votes        Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  author     User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  subject    Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  university University?  @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  replies    ForumReply[]
+
+  @@index([authorId])
+  @@index([subjectId])
+  @@index([universityId])
+  @@map("forum_posts")
+}
+
+model ForumReply {
+  id        String   @id @default(cuid())
+  postId    String   @map("post_id")
+  authorId  String   @map("author_id")
+  body      String
+  votes     Int      @default(0)
+  accepted  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  post   ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([authorId])
+  @@map("forum_replies")
+}
+
+model StudyGroup {
+  id           String   @id @default(cuid())
+  creatorId    String   @map("creator_id")
+  universityId String?  @map("university_id")
+  subjectId    String?  @map("subject_id")
+  name         String
+  description  String?
+  memberCount  Int      @default(1) @map("member_count")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  creator    User          @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  university University?   @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  members    GroupMember[]
+
+  @@index([creatorId])
+  @@index([universityId])
+  @@map("study_groups")
+}
+
+model GroupMember {
+  id       String    @id @default(cuid())
+  groupId  String    @map("group_id")
+  userId   String    @map("user_id")
+  role     GroupRole @default(MEMBER)
+  joinedAt DateTime  @default(now()) @map("joined_at")
+
+  group StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+model Achievement {
+  id       String   @id @default(cuid())
+  userId   String   @map("user_id")
+  type     String
+  earnedAt DateTime @default(now()) @map("earned_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("achievements")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Teacher Mode — Phase 2 (8)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model TeacherProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique @map("user_id")
+  institutionId String?  @map("institution_id")
+  department    String?
+  designation   String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+
+  @@index([institutionId])
+  @@map("teacher_profiles")
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  teacherId String   @map("teacher_id")
+  code      String
+  name      String
+  semester  String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  teacher        User               @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  materials      CourseMaterial[]
+  enrollments    CourseEnrollment[]
+  assignments    Assignment[]
+  timetableSlots TimetableSlot[]
+  announcements  Announcement[]
+
+  @@index([teacherId])
+  @@map("courses")
+}
+
+model CourseMaterial {
+  id                String   @id @default(cuid())
+  courseId          String   @map("course_id")
+  fileId            String?  @map("file_id")
+  title             String
+  visibleToStudents Boolean  @default(true) @map("visible_to_students")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("course_materials")
+}
+
+model CourseEnrollment {
+  id         String   @id @default(cuid())
+  courseId   String   @map("course_id")
+  studentId  String   @map("student_id")
+  enrolledAt DateTime @default(now()) @map("enrolled_at")
+
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, studentId])
+  @@index([studentId])
+  @@map("course_enrollments")
+}
+
+model Assignment {
+  id         String    @id @default(cuid())
+  courseId   String    @map("course_id")
+  title      String
+  details    String?
+  dueAt      DateTime? @map("due_at")
+  totalMarks Int?      @map("total_marks")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@index([courseId])
+  @@map("assignments")
+}
+
+model Submission {
+  id           String    @id @default(cuid())
+  assignmentId String    @map("assignment_id")
+  studentId    String    @map("student_id")
+  fileUrl      String?   @map("file_url")
+  marks        Int?
+  submittedAt  DateTime  @default(now()) @map("submitted_at")
+  gradedAt     DateTime? @map("graded_at")
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId])
+  @@map("submissions")
+}
+
+model TimetableSlot {
+  id        String    @id @default(cuid())
+  courseId  String    @map("course_id")
+  day       DayOfWeek
+  startTime String    @map("start_time")
+  endTime   String    @map("end_time")
+  room      String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("timetable_slots")
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  courseId  String   @map("course_id")
+  authorId  String   @map("author_id")
+  body      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@index([authorId])
+  @@map("announcements")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Institution Mode — Phase 3 (4)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Institution {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  domain    String?  @unique
+  logoUrl   String?  @map("logo_url")
+  plan      Plan     @default(FREE)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  departments     Department[]
+  members         InstitutionMember[]
+  analytics       InstitutionAnalytics[]
+  teacherProfiles TeacherProfile[]
+
+  @@map("institutions")
+}
+
+model Department {
+  id            String   @id @default(cuid())
+  institutionId String   @map("institution_id")
+  name          String
+  code          String?
+  hod           String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId])
+  @@map("departments")
+}
+
+model InstitutionMember {
+  id            String          @id @default(cuid())
+  institutionId String          @map("institution_id")
+  userId        String          @map("user_id")
+  role          InstitutionRole @default(STUDENT)
+  joinedAt      DateTime        @default(now()) @map("joined_at")
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, userId])
+  @@index([userId])
+  @@map("institution_members")
+}
+
+model InstitutionAnalytics {
+  id            String   @id @default(cuid())
+  institutionId String   @map("institution_id")
+  snapshotDate  DateTime @map("snapshot_date") @db.Date
+  metrics       Json     @default("{}")
+  engagement    Float    @default(0)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, snapshotDate])
+  @@index([institutionId])
+  @@map("institution_analytics")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Waitlist (pre-launch)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  stream    String? // "ENGINEERING" | "MEDICAL" | "COMMERCE" | "OTHER" — API-allowlisted string
+  college   String?
+  source    String? // ?ref= attribution
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("waitlist_entries")
+}

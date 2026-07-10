@@ -69,7 +69,7 @@ Your "open the office" checklist:
 
 ---
 
-## 🚀 Before each launch (MVP July 6 · Beta Aug 3)
+## 🚀 Before each launch (MVP July 6 · Beta Aug 1)
 In the days before launch, your schedule shifts to:
 - **Full test pass** of every flow on desktop + phone (use [`TEST_CHECKLIST.md`](./TEST_CHECKLIST.md)).
 - **Community library** filled to 100+ verified files and uploaded.

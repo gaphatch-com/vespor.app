@@ -74,7 +74,7 @@ Developers cover the full stack — UI, backend, data, AI, cloud — under the f
 
 ```
 MVP  ──▶ July 6, 2026     (8 screens + live AI + billing)
-Beta ──▶ August 3, 2026   (+ community, Razorpay, WhatsApp bot, monitoring)
+Beta ──▶ August 1, 2026   (+ community, Razorpay, WhatsApp bot, monitoring)
 ```
 
 ## 8. The one-sentence version

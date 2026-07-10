@@ -9,17 +9,49 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import {
+  StreamPicker,
+  type StreamValue,
+} from "@/components/shared/stream-picker"
 import { cn } from "@/lib/utils"
 
-type University = { id: string; name: string; shortName: string | null; city: string | null }
+type University = {
+  id: string
+  name: string
+  shortName: string | null
+  city: string | null
+}
 
 const MODES = [
-  { id: "student", label: "Student", desc: "Notes, attendance, AI study tools", icon: GraduationCap, enabled: true },
-  { id: "teacher", label: "Teacher", desc: "Courses & assignments", icon: School, enabled: false },
-  { id: "institution", label: "Institution", desc: "Manage your college", icon: Building2, enabled: false },
+  {
+    id: "student",
+    label: "Student",
+    desc: "Notes, attendance, AI study tools",
+    icon: GraduationCap,
+    enabled: true,
+  },
+  {
+    id: "teacher",
+    label: "Teacher",
+    desc: "Courses & assignments",
+    icon: School,
+    enabled: false,
+  },
+  {
+    id: "institution",
+    label: "Institution",
+    desc: "Manage your college",
+    icon: Building2,
+    enabled: false,
+  },
 ]
 
-const BRANCH_SUGGESTIONS = ["CSE", "ECE", "EEE", "Mechanical", "Civil", "IT", "Commerce", "Arts"]
+const BRANCH_SUGGESTIONS: Record<StreamValue, string[]> = {
+  ENGINEERING: ["CSE", "ECE", "EEE", "Mechanical", "Civil", "IT"],
+  MEDICAL: ["MBBS", "BDS", "B.Pharm", "Nursing", "Physiotherapy", "BAMS"],
+  COMMERCE: ["B.Com", "BBA", "CA", "CS", "CMA"],
+  OTHER: ["B.Com", "BBA", "BCA", "Arts", "Science"],
+}
 const YEARS = [
   { label: "1st", value: 1 },
   { label: "2nd", value: 2 },
@@ -28,7 +60,7 @@ const YEARS = [
   { label: "PG", value: 5 },
 ]
 
-const TOTAL_STEPS = 4
+const TOTAL_STEPS = 5
 
 export function OnboardingWizard() {
   const router = useRouter()
@@ -36,6 +68,7 @@ export function OnboardingWizard() {
   const [submitting, setSubmitting] = useState(false)
 
   const [mode, setMode] = useState("student")
+  const [stream, setStream] = useState<StreamValue | null>(null)
   const [search, setSearch] = useState("")
   const [universityId, setUniversityId] = useState<string | null>(null)
   const [universityName, setUniversityName] = useState("")
@@ -55,12 +88,17 @@ export function OnboardingWizard() {
     const q = search.trim().toLowerCase()
     if (!q) return universities.slice(0, 6)
     return universities
-      .filter((u) => `${u.name} ${u.shortName ?? ""} ${u.city ?? ""}`.toLowerCase().includes(q))
+      .filter((u) =>
+        `${u.name} ${u.shortName ?? ""} ${u.city ?? ""}`
+          .toLowerCase()
+          .includes(q)
+      )
       .slice(0, 6)
   }, [universities, search])
 
   const canProceed = [
     Boolean(mode),
+    stream !== null,
     Boolean(universityId) || universityName.trim().length > 0,
     branch.trim().length > 0,
     year !== null,
@@ -72,7 +110,14 @@ export function OnboardingWizard() {
       const res = await fetch("/api/onboarding/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, universityId, universityName, branch, year }),
+        body: JSON.stringify({
+          mode,
+          stream,
+          universityId,
+          universityName,
+          branch,
+          year,
+        }),
       })
       if (res.status === 503) {
         toast.info("Saved — will sync once the database is connected.")
@@ -108,7 +153,10 @@ export function OnboardingWizard() {
         {/* Step 0 — Mode */}
         {step === 0 && (
           <div className="flex flex-col gap-3">
-            <StepHeader title="How will you use Scholr?" subtitle="You can change this later." />
+            <StepHeader
+              title="How will you use Scholr?"
+              subtitle="You can change this later."
+            />
             <div className="flex flex-col gap-2">
               {MODES.map((m) => {
                 const Icon = m.icon
@@ -121,7 +169,9 @@ export function OnboardingWizard() {
                     onClick={() => m.enabled && setMode(m.id)}
                     className={cn(
                       "flex items-center gap-3 rounded-xl border p-3 text-left transition-colors",
-                      selected ? "border-primary bg-primary/5" : "border-border hover:bg-muted",
+                      selected
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:bg-muted",
                       !m.enabled && "cursor-not-allowed opacity-60"
                     )}
                   >
@@ -133,7 +183,9 @@ export function OnboardingWizard() {
                         {m.label}
                         {!m.enabled && <Badge variant="secondary">Soon</Badge>}
                       </div>
-                      <div className="text-xs text-muted-foreground">{m.desc}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {m.desc}
+                      </div>
                     </div>
                     {selected && <Check className="h-5 w-5 text-primary" />}
                   </button>
@@ -143,10 +195,24 @@ export function OnboardingWizard() {
           </div>
         )}
 
-        {/* Step 1 — University */}
+        {/* Step 1 — Stream */}
         {step === 1 && (
           <div className="flex flex-col gap-3">
-            <StepHeader title="Which college?" subtitle="Search or type your university." />
+            <StepHeader
+              title="What's your stream?"
+              subtitle="We tailor study tools and the library to your course."
+            />
+            <StreamPicker value={stream} onSelect={setStream} />
+          </div>
+        )}
+
+        {/* Step 2 — University */}
+        {step === 2 && (
+          <div className="flex flex-col gap-3">
+            <StepHeader
+              title="Which college?"
+              subtitle="Search or type your university."
+            />
             <Input
               placeholder="Search universities…"
               value={search}
@@ -173,7 +239,9 @@ export function OnboardingWizard() {
                 >
                   <span>
                     {u.name}
-                    {u.city ? <span className="text-muted-foreground"> · {u.city}</span> : null}
+                    {u.city ? (
+                      <span className="text-muted-foreground"> · {u.city}</span>
+                    ) : null}
                   </span>
                   {universityId === u.id && <Check className="h-4 w-4" />}
                 </button>
@@ -187,17 +255,20 @@ export function OnboardingWizard() {
           </div>
         )}
 
-        {/* Step 2 — Branch */}
-        {step === 2 && (
+        {/* Step 3 — Branch */}
+        {step === 3 && (
           <div className="flex flex-col gap-3">
-            <StepHeader title="What do you study?" subtitle="Your branch or stream." />
+            <StepHeader
+              title="What do you study?"
+              subtitle="Your branch or stream."
+            />
             <Input
               placeholder="e.g. Computer Science"
               value={branch}
               onChange={(e) => setBranch(e.target.value)}
             />
             <div className="flex flex-wrap gap-2">
-              {BRANCH_SUGGESTIONS.map((b) => (
+              {BRANCH_SUGGESTIONS[stream ?? "OTHER"].map((b) => (
                 <button
                   key={b}
                   type="button"
@@ -216,10 +287,13 @@ export function OnboardingWizard() {
           </div>
         )}
 
-        {/* Step 3 — Year */}
-        {step === 3 && (
+        {/* Step 4 — Year */}
+        {step === 4 && (
           <div className="flex flex-col gap-3">
-            <StepHeader title="Which year?" subtitle="Pick your current year." />
+            <StepHeader
+              title="Which year?"
+              subtitle="Pick your current year."
+            />
             <div className="grid grid-cols-5 gap-2">
               {YEARS.map((y) => (
                 <button
@@ -250,7 +324,10 @@ export function OnboardingWizard() {
             Back
           </Button>
           {step < TOTAL_STEPS - 1 ? (
-            <Button onClick={() => setStep((s) => s + 1)} disabled={!canProceed}>
+            <Button
+              onClick={() => setStep((s) => s + 1)}
+              disabled={!canProceed}
+            >
               Continue
             </Button>
           ) : (
@@ -268,7 +345,9 @@ export function OnboardingWizard() {
 function StepHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div>
-      <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground">{title}</h2>
+      <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground">
+        {title}
+      </h2>
       <p className="text-sm text-muted-foreground">{subtitle}</p>
     </div>
   )

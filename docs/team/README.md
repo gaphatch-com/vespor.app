@@ -12,6 +12,8 @@ Each member has their own **folder** with their playbook (`README.md`) and files
 
 **How to use:** each person reads their own folder's `README.md` (their playbook) end-to-end, plus `WORK_PLAN.md` §1–§3 (how we work together) and `TEAM_KICKOFF.md` (the big picture). Detailed feature specs live in the sprint PRDs.
 
+> 📌 **Live project tracking** → [`../project-space/`](../project-space/README.md) — the shared, in-repo record of features, tasks, **bugs**, changelog, work log, feedback, risks, and per-area status. Each person's `TASKS.md` (updated 2026-07-04) reflects the current phase: **app is functionally complete on prod; MVP 2026-07-06 is launch-prep.**
+
 **Shared toolkits (daily routines + templates):**
 - **Developers** → [`dev/`](./dev/) — daily routine, git/PR workflow, PR template, code-review checklist, definition of done, team norms. *(Shared by Nisham, Affan, Ayham, Sarosh.)*
 - **Operations (Sumayya)** → [`sumayya/`](./sumayya/) — her playbook + the full ops toolkit (daily schedule, bug log, test checklist, trackers, standup/report & email templates).

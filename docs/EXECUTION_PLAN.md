@@ -1,10 +1,17 @@
 # Scholr — Execution Plan (MVP first, then Beta V1)
 
-> Working plan for shipping in two milestones. **MVP → July 6, 2026**, then **Beta V1 → August 3, 2026.**
+> Working plan for shipping in two milestones. **MVP → July 6, 2026**, then **Beta V1 → August 1, 2026.**
 > Source of scope: [`scholr_roadmaps.md`](./scholr_roadmaps.md) (Tab 1 = MVP, Tab 2 = Beta).
 > Detailed specs: [`Scholr_PRD_BetaV1.md`](./Scholr_PRD_BetaV1.md) + Sprint PRDs. Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).
 
-_Last updated: 2026-06-28._
+_Last updated: 2026-07-06 — MVP shipped and live (`scholr-in.vercel.app`); Clerk/Supabase connected since Jul 3. Kept for history; current state lives in `docs/project-space/master-overview.md`._
+
+> **Launch decisions (founder meeting, Jul 3):** India-only launch. Student "modes":
+> **Engineering** (= current product, MVP Jul 6) + **Medical** (minimal persona — stream at
+> onboarding, stream-specific branch chips, community stream filter, AI prompt tone — by Beta
+> Aug 1). Commerce deferred post-Beta. A public **waitlist page** (`/waitlist` +
+> `waitlist_entries` table) is the landing CTA until sign-up goes live
+> (`NEXT_PUBLIC_WAITLIST_MODE=false` restores sign-up CTAs).
 
 ---
 
@@ -16,7 +23,7 @@ The foundation (DB schema + auth) is already written offline — the critical un
 ```
 NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──▶ MVP (Jul 6)
                                                     │
-                                                    └──▶ Beta features ──▶ Beta V1 (Aug 3)
+                                                    └──▶ Beta features ──▶ Beta V1 (Aug 1)
 ```
 
 ---
@@ -25,8 +32,28 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 
 ### Foundation (code written, builds green)
 - [x] **D1 — Scaffold:** Next.js 14 (App Router, TS, `src/`, `@/*`), Tailwind 3.4, shadcn/ui (new-york), MD3 design tokens, Manrope/Inter fonts, light/dark theming, Providers (Clerk-guarded · TanStack Query · Theme · Toaster), ESLint/Prettier.
-- [x] **D2 — Database schema (offline):** full **44-model** `prisma/schema.prisma` (5 core + 27 student + 8 teacher + 4 institution), pgvector embeddings, Prisma client singleton, seed (20 universities), `rls.sql` + `storage.sql`, `db:*` scripts via `.env.local`. `prisma validate` ✓.
-- [x] **D3 — Auth (offline):** Clerk middleware (protects `/dashboard`, `/onboarding`), sign-in/sign-up pages + auth layout, svix-verified Clerk webhook → Prisma user/subscription sync, `useUser()` hook, `/api/user/me`, auth-aware root redirect. All guarded so build stays green without keys.
+- [x] **D2 — Database:** full **44-model** `prisma/schema.prisma`, pgvector, seed (20 universities), `rls.sql` + `storage.sql`. **Live on Supabase** (`jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
+- [x] **D3 — Auth (guarded until keys):** Clerk middleware, sign-in/sign-up pages, svix-verified webhook → Prisma user/subscription sync, `useUser()`, `/api/user/me`, auth-aware root redirect.
+
+### MVP feature set (built & deployed)
+- [x] **Onboarding + app shell** (Sidebar/TopBar/dashboard layout, Zustand, TanStack Query)
+- [x] **Dashboard** (stats, streak, mastery, weekly chart, task widget)
+- [x] **Subjects** (CRUD + free-tier 5-subject gate) · **Notes** (TipTap) · **Files** (Supabase Storage) · **Tasks**
+- [x] **Attendance + bunk calculator** ⭐
+- [x] **AI suite** (flashcards, quiz, explainer, mindmap, chat copilot) — via **Groq** (Llama 3.3 70B); rate-limited per tier
+- [x] **Stripe billing** (checkout, portal, signature-verified webhook, `plan-gate`) — guarded until keys
+- [x] **Landing page**, pricing + contact pages, settings
+- [x] **Mobile** — native SwiftUI iOS app (`mobile-native/`) + native Kotlin/Compose Android app (`android-native/`)
+
+### Beta feature set (built & guarded — merged, pending keys)
+- [x] **Community library** — `/api/community` + page, university/search filters, Pro-gated upload, download counter
+- [x] **Razorpay** (India/UPI) — subscription checkout + HMAC-verified webhook
+- [x] **WhatsApp bot** ⭐ — link (OTP)/help/save/ask/bunk, signature-verified webhook (needs DB migration for `verifyCode` fields)
+- [x] **Profile extras** — WhatsApp link UI + storage bar in Settings
+- [x] **Emails** (Resend) — welcome/upgrade/task-digest + cron, guarded
+- [x] **Monitoring** — Sentry + PostHog wired, guarded
+- [x] **Subject detail `[id]` page** + **demo seed** (`db:seed:demo`) + `docs/WALKTHROUGH.md`
+- [x] Session **security review** (clean; OTP hardened to CSPRNG)
 
 ### Repo / tooling
 - [x] Pushed to GitHub (private): `devcnisham/scholr`
@@ -34,7 +61,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] README, LICENSE (proprietary), SECURITY.md, CONTRIBUTING.md, PR + issue templates
 - [x] `docs/KEYS_NEEDED.md` — credential checklist
 - [x] Release **Beta v0.1** (tag `v0.1.0`, pre-release)
-- [x] Timeline reset across docs → MVP Jul 6 / Beta Aug 3
+- [x] Timeline reset across docs → MVP Jul 6 / Beta Aug 1
 - [x] SMB backup share refreshed
 
 ### Verified gates
@@ -42,15 +69,14 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 
 ---
 
-## 2. ⛔ Blocked on keys (do these to unblock everything)
+## 2. 🔑 Keys / connections
 
-See [`KEYS_NEEDED.md`](./KEYS_NEEDED.md) Tier 1.
-
-- [ ] **Supabase** project + 5 keys → finish D2: `db:migrate` (44 tables + pgvector) → apply `rls.sql` + `storage.sql` → `db:seed` → verify in Studio
-- [ ] **Clerk** pub/secret keys → verify D3 sign-in flow locally
-- [ ] **Stripe** (MVP billing) test keys + price IDs → needed for MVP Phase 4
-- [ ] **Anthropic** `ANTHROPIC_API_KEY` → needed for MVP Phase 3 (AI tools)
-- [ ] **Vercel** deploy → then `CLERK_WEBHOOK_SECRET` (makes webhook fire)
+- [x] **Supabase** ✅ connected (project `jhzlyipurjooqclnlijk` · ap-northeast-1): 44 tables + pgvector + **RLS on all 44** + storage + **20 universities** seeded
+- [x] **Vercel** ✅ deployed & live → **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` also serves; Supabase env wired)
+- [x] **Clerk** ✅ connected (dev instance, Jul 3) → sign-in + data access verified E2E on prod. Production Clerk instance + `CLERK_WEBHOOK_SECRET` deferred to Beta (needs custom domain)
+- [x] **Groq** ✅ `GROQ_API_KEY` set → AI tools live on prod (swapped from NVIDIA, whose free tier hung — #43)
+- [ ] **Stripe** secret key + price IDs + register webhook → billing go-live (code built, guarded)
+- [ ] **Razorpay / WhatsApp / Resend / Sentry / PostHog** → Beta features (see §4)
 
 ---
 
@@ -65,33 +91,33 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 
 | Phase | Scope | Depends on | Status |
 |-------|-------|-----------|--------|
-| **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | ⛔ |
-| **M1 — Onboarding + app shell** | 4-step onboarding (mode→university→branch→year) → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand store wiring | M0 | 🟡 UI built offline (Sidebar, TopBar w/ theme toggle + user menu, dashboard shell, onboarding wizard, `/api/universities` + `/api/onboarding/complete` guarded). Data-writes verify on M0 keys |
-| **M2 — Dashboard + subjects** | Home dashboard (streak, mastery cards, activity chart, task widget) on real data; subject library CRUD + detail page (tabs: notes/files/attendance/tasks) | M1 | ☐ |
-| **M3 — Notes + files + tasks** | TipTap notes (auto-save, pin, tags, search); Supabase Storage upload (PDF/img/doc, 1GB/10GB); task tracker (due/priority/subject) | M2 | ☐ |
-| **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + threshold + projection (the demo hook) | M2 | ☐ |
-| **M5 — AI study tools ⭐** | Claude flashcard generator + quiz builder; deck mgmt; flip UI; scoring; free-tier gating (3/day) | M3, Anthropic key | ☐ |
-| **M6 — Billing** | Stripe subscription, webhook → `subscriptions`, free→Pro upgrade, AI gating, customer portal | M0, Stripe keys | ☐ |
-| **M7 — Landing + QA** | Investor-quality landing page; mobile pass (375px); seed demo account; E2E test; deploy to prod | all above | ☐ |
-| **🚀 MVP release** | Live URL · demo video · one-pager | M7 | ☐ |
+| **M0 — Unblock** | Supabase migrate + seed + RLS + storage; Clerk keys; verify auth E2E | Supabase + Clerk keys | ✅ done — Supabase + Clerk both connected (Jul 3), auth E2E verified on prod |
+| **M1 — Onboarding + app shell** | Onboarding → `student_profiles`; Sidebar + TopBar + dashboard layout; Zustand | M0 | ✅ built, deployed & verified (data-writes confirmed E2E) |
+| **M2 — Dashboard + subjects** | Home dashboard on real data; subject library CRUD + detail page | M1 | ✅ built & deployed, including the subject **detail `[id]` page** (notes/tasks/files/attendance) |
+| **M3 — Notes + files + tasks** | TipTap notes; Supabase Storage upload; task tracker | M2 | ✅ built |
+| **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + projection | M2 | ✅ built |
+| **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built & live on **Groq** (`GROQ_API_KEY` set) |
+| **M6 — Billing** | Stripe subscription, webhook → `subscriptions`, free→Pro, AI gating, portal | M0, Stripe keys | ✅ code built & guarded; **pending live keys + webhook registration** (Beta) |
+| **M7 — Landing + QA** | Landing page; mobile pass; seed demo account; E2E test; deploy | all above | ✅ landing live; demo seed ✅ (`db:seed:demo`); **E2E QA ✅ 10/10 on prod (Jul 6)**; ad-hoc adversarial reviews done Jul 4 (clean) |
+| **🚀 MVP release** | Live URL · demo video · one-pager | M7 | ✅ **shipped Jul 6** on `scholr-in.vercel.app`; demo video + one-pager still open (go-to-market, not a blocker) |
 
 ---
 
-## 4. 🚀 Beta V1 plan → August 3
+## 4. 🚀 Beta V1 plan → August 1
 
 Everything from MVP, **plus** (Sprint 4–5 scope):
 
 | Phase | Scope | Depends on | Status |
 |-------|-------|-----------|--------|
-| **B1 — Community library** | File grid by college/branch, upload + verify, downloads, university filter | MVP | ☐ |
-| **B2 — Razorpay (India/UPI)** | UPI/netbanking/cards, ₹99/mo + ₹799/yr, webhook → `subscriptions` | Razorpay keys (slow approval — start now) | ☐ |
-| **B3 — WhatsApp bot ⭐** | Cloud API webhook, phone verify, "save note" + "ask AI" → Claude, reminders, bunk-check | WhatsApp approval (slow — start now) | ☐ |
-| **B4 — Profile + settings** | Account, plan status, WhatsApp link, storage bar, appearance | MVP | ☐ |
-| **B5 — AI explainer** | Feynman-style concept explainer (rounds out the AI suite) | Anthropic key | ☐ |
-| **B6 — Emails** | Resend: welcome, task digest, upgrade confirmation | Resend key | ☐ |
-| **B7 — Monitoring + perf** | Sentry, PostHog, loading skeletons, error boundaries, Lighthouse ≥ 85 | Sentry/PostHog keys | ☐ |
-| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial review | all | ☐ |
-| **🚀 Beta V1 release** | Full product live | B1–B8 | ☐ |
+| **B1 — Community library** | File grid by college/branch, upload + verify, downloads, university filter | MVP | ✅ built (`/api/community` + page, upload Pro-gated); verify UI deferred |
+| **B2 — Razorpay (India/UPI)** | UPI/netbanking/cards, ₹99/mo + ₹799/yr, webhook → `subscriptions` | Razorpay keys (slow approval) | ✅ code built & guarded; pending keys + webhook registration |
+| **B3 — WhatsApp bot ⭐** | Cloud API webhook, phone verify, "save note" + "ask AI", reminders, bunk-check | WhatsApp approval (slow) | ✅ built & guarded (link/help/save/ask/bunk). ⚠️ needs DB migration (`verifyCode` fields) + keys |
+| **B4 — Profile + settings** | Account, plan status, WhatsApp link, storage bar, appearance | MVP | ✅ built (WhatsApp link + storage bar added) |
+| **B5 — AI explainer** | Feynman-style concept explainer | AI key | ✅ built (`/api/ai/explain`) |
+| **B6 — Emails** | Resend: welcome, task digest, upgrade confirmation | Resend key | ✅ built & guarded (welcome/upgrade/digest + cron); pending key + domain |
+| **B7 — Monitoring + perf** | Sentry, PostHog, skeletons, error boundaries, Lighthouse ≥ 85 | Sentry/PostHog keys | ✅ Sentry + PostHog wired & guarded; perf/Lighthouse pass still open |
+| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial reviews | all | 🟡 MVP-scope E2E QA ✅ done (10/10, Jul 6) + security/code review clean (Jul 4); custom domain + cross-browser QA + production Clerk still owed for Beta |
+| **🚀 Beta V1 release** | Full product live | B1–B8 | 🟡 MVP already live; Beta blocked on Razorpay/WhatsApp/Resend/Sentry/PostHog keys + production Clerk + custom domain |
 
 > **Phase 2+ (post-Beta, not in scope):** lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Telegram, mind maps, gamification, teacher mode, institution mode. (Tables already exist in the schema.)
 
@@ -99,9 +125,14 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 
 ## 5. ⏭️ Immediate next actions
 
-1. **Create the Supabase project** + send Tier-1 keys (Supabase 5 + Clerk 2) — unblocks M0.
-2. **Start the slow approvals now** (don't wait): WhatsApp Cloud API + Razorpay applications (needed for Beta B2/B3).
-3. Grab **Stripe** test keys + **Anthropic** key when convenient (needed mid-MVP for M5/M6).
-4. Once M0 keys land → I run the migration, verify auth, and start **M1 (onboarding + app shell)**.
+**MVP is shipped and live** (`scholr-in.vercel.app`, Jul 6, 10/10 E2E). What remains is Beta:
 
-**The one thing blocking the most:** Supabase + Clerk keys. Everything after the foundation needs the DB live.
+1. **Production Clerk instance + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`.
+2. **Run the DB migration** — the WhatsApp bot added `verifyCode` / `codeExpiresAt` to `WhatsappAccount`; run `npm run db:migrate` before that feature works live.
+3. **Set the remaining keys:** Stripe secret + price IDs + register webhook; Razorpay + WhatsApp approvals + keys + webhooks; Resend key + domain; Sentry/PostHog DSNs; `CRON_SECRET` + `vercel.json` cron.
+4. **Demo video + one-pager**, decide waitlist-vs-open sign-up for launch day.
+5. Cross-browser QA + Lighthouse ≥ 85 perf pass; medical-mode content polish; pick beachhead college/city.
+
+Full live tracking (day-to-day) is in `docs/project-space/` — `TASKS.md`, `WORKLOG.md`, `BUGS.md`.
+
+**Note (2026-07-10):** this document was written pre-MVP and is kept for history; the closing line here used to say "Clerk keys are the one thing blocking the most," which stopped being true Jul 3 and directly contradicted §1–§4 above (MVP shipped Jul 6, Clerk connected since Jul 3). Removed. Current state always lives in `docs/project-space/master-overview.md`.

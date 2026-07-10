@@ -1,40 +1,33 @@
 # Sarosh — My Tasks
 
-**My personal task list** (AI & cloud/infra). Mirrors the board; tick as you go. Full context: [`README.md`](./README.md).
+**My personal task list** (AI & cloud/infra). Full context: [`README.md`](./README.md). Live board: [`../../project-space/`](../../project-space/README.md) · your area: [`areas/ai.md`](../../project-space/areas/ai.md).
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 In review · ✅ Done · ⛔ Blocked
-**Remember:** M0 is top priority — the whole team is blocked until the DB + deploy are live.
+_Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 
 ---
 
-## 🔴 M0 — Unblock everyone (DO FIRST)
-- [ ] Create the Supabase project; copy 5 keys into `.env.local`
-- [ ] Enable pgvector (`create extension if not exists vector;`)
-- [ ] Run the migration → `npm run db:migrate` (44 tables)
-- [ ] Apply `prisma/rls.sql` + `prisma/storage.sql`
-- [ ] Seed → `npm run db:seed` (22 universities)
-- [ ] Verify in `npm run db:studio`
-- [ ] Set up Vercel, connect repo, add env vars, deploy
-- [ ] Give Nisham the Clerk webhook secret from the deployed URL
+## ✅ Done (shipped)
+- [x] Supabase project + pgvector + migration (44 tables) + RLS + storage + universities seeded
+- [x] Vercel connected, env vars, deploy live (`scholr-phi-opal.vercel.app`, auto-deploy from `main`)
+- [x] Storage buckets + free/Pro limits + signed URLs
+- [x] AI APIs — flashcards, quiz, explainer, mindmap, chat
+- [x] `src/lib/ai-rate-limit.ts` — free 3/day, Pro unlimited, 429 over limit
+- [x] **AI provider migration NVIDIA → Groq** (`llama-3.3-70b-versatile`, #43) — NVIDIA free tier hung on completions
+- [x] AI **45s timeout guard** (#42) + **upstream-error logging** (#41) — verified generating on prod
+- [x] Stream-aware AI personas wired into all 5 routes (#37)
 
-## 🟡 M3 — Storage
-- [ ] Configure Supabase Storage buckets + 1 GB / 10 GB limits + signed URLs (Ayham builds the API on top)
+## 🔴 Now — before MVP (Jul 6)
+- [ ] **Monitor Groq reliability** (BUG-009) — watch latency/queue under load; ready to swap tier/provider (client is one-file swappable)
+- [ ] Support Nisham on the **production Clerk** deploy + `CLERK_WEBHOOK_SECRET` in Vercel
 
-## ⭐ M5 — AI study tools
-- [ ] `npm install @anthropic-ai/sdk`; set `ANTHROPIC_API_KEY`
-- [ ] Flashcards API — `POST /api/ai/flashcards/generate` (JSON cards → save deck/cards → log usage)
-- [ ] Quiz API — `POST /api/ai/quiz/generate`
-- [ ] `src/lib/ai-rate-limit.ts` — free = 3/day, Pro unlimited, 429 when over
-- [ ] Use cheapest capable model (Haiku-class) — cost discipline
-- [ ] Share endpoint shapes with Affan
-
-## 💳 M6 / 🚀 M7
-- [ ] Webhook deploy config in Vercel (Stripe) — support Nisham
-- [ ] Production deploy + domain (with Nisham)
-
-## 🔵 Beta
-- [ ] Explainer API (streaming) · embeddings (OpenAI → pgvector) · WhatsApp bot · Sentry + PostHog · Lighthouse/perf
+## 🔵 Before Beta (Aug 1)
+- [ ] **Sentry + PostHog** — add DSNs/keys, verify events flow
+- [ ] **Resend** — API key + verified domain + `CRON_SECRET` + `vercel.json` cron (email digests)
+- [ ] Infra for **Razorpay + WhatsApp** webhooks when keys arrive
+- [ ] Perf: Lighthouse ≥ 85; custom domain (with Nisham)
+- [ ] Later: OpenAI embeddings → pgvector (semantic search, Phase 2)
 
 ---
 
-> Never commit secrets — keys live in `.env.local` and Vercel env. `supabase-server.ts` is admin-only — never import it client-side.
+> ⚠️ Note: AI is now **Groq**, not the Anthropic SDK — provider config is in `frontend/src/lib/anthropic.ts` (ENDPOINT + MODEL + `GROQ_API_KEY`). Never commit secrets; `supabase-server.ts` is admin-only. Log infra/AI bugs in [`../../project-space/BUGS.md`](../../project-space/BUGS.md).

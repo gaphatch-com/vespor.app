@@ -67,18 +67,18 @@
 
 ## Tab 2: Beta V1 — 35-Day Build Plan
 
-**June 26 → August 3, 2026 · Full-stack Beta V1 release**
-**Release date: August 3**
+**June 26 → August 1, 2026 · Full-stack Beta V1 release**
+**Release date: August 1**
 
 ### Stats
 
 | Days | Weeks | Screens | DB Tables | Submit |
 |------|-------|---------|-----------|--------|
-| 35 | 5 | 10+ | 44 | Aug 3 |
+| 35 | 5 | 10+ | 44 | Aug 1 |
 
 ### Scope
 
-**Built by August 3**
+**Built by August 1**
 - Landing page · auth · onboarding
 - Home dashboard — real Supabase data
 - Subject library + detail + file upload
@@ -90,7 +90,7 @@
 - WhatsApp bot (save + AI query)
 - Resend emails · PostHog · Sentry
 
-**Phase 2+ (after August 3)**
+**Phase 2+ (after August 1)**
 - Lecture recording + Whisper
 - PYQ intelligence (full pipeline)
 - Screenshot OCR
@@ -167,7 +167,7 @@
 ---
 
 #### Week 5 ⭐ — Polish + landing page + submit
-**Jul 24 – Aug 3**
+**Jul 24 – Aug 1**
 
 | Day | Date | Type | Feature | Details |
 |-----|------|------|---------|---------|
@@ -177,10 +177,10 @@
 | D32 | Jul 27 | `build` | **Transactional emails** | Resend setup · welcome · task digest · pro upgrade confirmation · Scholr-branded templates |
 | D33 | Jul 28 | `design` | **Seed data + demo account** | 5 subjects · files · attendance history · pre-loaded AI flashcards · investor walkthrough script |
 | D34 | Jul 29–30 | `polish` | **Final QA + production deploy** | End-to-end flow test · cross-browser · fix blockers · staging → production · custom domain |
-| D35 🚀 | Aug 3 | `submit` | **Beta V1 live — Aug 3** | Live URL · demo video · investor one-pager · GitHub repo (private) · waitlist open · submit |
+| D35 🚀 | Aug 1 | `submit` | **Beta V1 live — Aug 1** | Live URL · demo video · investor one-pager · GitHub repo (private) · waitlist open · submit |
 
 ---
 
-> **What investors get on August 3**
+> **What investors get on August 1**
 >
 > A fully working product at a live URL — real auth, real database, real AI, real payments, and a WhatsApp bot they can text. Not a prototype. A real product any student can sign up for today.

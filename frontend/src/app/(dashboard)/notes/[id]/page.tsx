@@ -1,0 +1,158 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
+import { ArrowLeft, Pin, Trash2 } from "lucide-react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { NoteEditor } from "@/components/notes/note-editor"
+import { useNote, useUpdateNote, useDeleteNote } from "@/hooks/use-notes"
+
+export default function NoteEditorPage() {
+  const params = useParams<{ id: string }>()
+  const id = params.id
+  const router = useRouter()
+  const { data: note, isLoading } = useNote(id)
+  const update = useUpdateNote()
+  const del = useDeleteNote()
+
+  const [title, setTitle] = useState("")
+  const [tags, setTags] = useState("")
+  const [pinned, setPinned] = useState(false)
+  const [saved, setSaved] = useState(true)
+
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const loaded = useRef(false)
+
+  useEffect(() => {
+    if (note && !loaded.current) {
+      setTitle(note.title)
+      setTags(note.tags.join(", "))
+      setPinned(note.pinned)
+      loaded.current = true
+    }
+  }, [note])
+
+  function scheduleSave(patch: Record<string, unknown>) {
+    setSaved(false)
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(async () => {
+      try {
+        await update.mutateAsync({ id, ...patch })
+        setSaved(true)
+      } catch {
+        toast.error("Couldn't save changes")
+      }
+    }, 700)
+  }
+
+  function onTitleChange(value: string) {
+    setTitle(value)
+    scheduleSave({ title: value || "Untitled note" })
+  }
+
+  function onTagsChange(value: string) {
+    setTags(value)
+    const parsed = value
+      .split(",")
+      .map((t) => t.trim().replace(/^#/, ""))
+      .filter(Boolean)
+    scheduleSave({ tags: parsed })
+  }
+
+  async function togglePin() {
+    const next = !pinned
+    setPinned(next)
+    try {
+      await update.mutateAsync({ id, pinned: next })
+    } catch {
+      setPinned(!next)
+    }
+  }
+
+  async function onDelete() {
+    if (!window.confirm("Delete this note? This can't be undone.")) return
+    try {
+      await del.mutateAsync(id)
+      toast.success("Note deleted")
+      router.push("/notes")
+    } catch {
+      toast.error("Couldn't delete. Try again.")
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    )
+  }
+
+  if (!note) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <Button variant="ghost" onClick={() => router.push("/notes")}>
+          <ArrowLeft className="h-4 w-4" /> Back to notes
+        </Button>
+        <p className="mt-6 text-sm text-muted-foreground">Note not found.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="ghost" size="sm" onClick={() => router.push("/notes")}>
+          <ArrowLeft className="h-4 w-4" /> Notes
+        </Button>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">
+            {saved ? "Saved" : "Saving…"}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={togglePin}
+            aria-label="Pin note"
+            className={pinned ? "text-primary" : "text-muted-foreground"}
+          >
+            <Pin className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onDelete}
+            aria-label="Delete note"
+            className="text-muted-foreground hover:text-destructive"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      <Input
+        value={title}
+        onChange={(e) => onTitleChange(e.target.value)}
+        placeholder="Note title"
+        className="border-none px-0 font-display text-2xl font-extrabold shadow-none focus-visible:ring-0"
+      />
+
+      <Input
+        value={tags}
+        onChange={(e) => onTagsChange(e.target.value)}
+        placeholder="Tags (comma-separated)"
+        className="h-8 border-none px-0 text-sm text-muted-foreground shadow-none focus-visible:ring-0"
+      />
+
+      <NoteEditor
+        content={note.content}
+        onChange={(json) => scheduleSave({ content: json })}
+      />
+    </div>
+  )
+}

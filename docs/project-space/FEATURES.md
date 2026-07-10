@@ -1,0 +1,65 @@
+# Features Registry
+
+Every feature and its journey: **requested → planned → built → shipped**. Scope authority is the PRD; this tracks status + history.
+
+**Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done (built) · 🚀 Shipped (live in prod) · ⛔ Blocked
+_Last updated: 2026-07-10._
+
+---
+
+## MVP feature set (target 2026-07-06)
+
+| ID | Feature | Area | Status | Planned | Shipped | Ref |
+|---|---|---|---|---|---|---|
+| FEAT-001 | Auth + onboarding wizard | frontend/backend | 🚀 Shipped | Sprint 1 | 2026-07-03 | streams added a 5th step (#38) |
+| FEAT-002 | App shell (Sidebar / TopBar / dashboard layout) | frontend | 🚀 Shipped | Sprint 1 | — | |
+| FEAT-003 | Dashboard (stats, streak, mastery, weekly chart, task widget) | frontend | 🚀 Shipped | Sprint 2 | — | |
+| FEAT-004 | Subjects — CRUD + free-tier 5-subject gate + detail page | frontend/backend | 🚀 Shipped | Sprint 2 | — | |
+| FEAT-005 | Notes (TipTap rich editor) | frontend/backend | 🚀 Shipped | Sprint 2 | — | |
+| FEAT-006 | Files (Supabase Storage upload) | frontend/backend | 🚀 Shipped | Sprint 2 | — | ownership check #25 |
+| FEAT-007 | Tasks tracker | frontend/backend | 🚀 Shipped | Sprint 2 | — | |
+| FEAT-008 | ⭐ Attendance + bunk calculator | frontend/backend | 🚀 Shipped | Sprint 3 | — | |
+| FEAT-009 | ⭐ AI study tools — flashcards, quiz, explainer, mindmap, chat | frontend/backend/ai | 🚀 Shipped | Sprint 3 | 2026-07-04 | provider now Groq (#43) |
+| FEAT-010 | Stripe billing (checkout, portal, webhook, plan-gate) | backend | ✅ Done (guarded) | Sprint 4 | — | needs live keys |
+| FEAT-011 | Landing + pricing + contact + settings pages | frontend | 🚀 Shipped | Sprint 5 | — | |
+| FEAT-012 | Native mobile apps (SwiftUI iOS + Kotlin/Compose Android) | mobile-native | ✅ Done | Sprint 5 | — | Capacitor removed Jul 9 |
+
+## Beta feature set (target 2026-08-01)
+
+| ID | Feature | Area | Status | Planned | Shipped | Ref |
+|---|---|---|---|---|---|---|
+| FEAT-013 | Community library (browse, search, university filter, Pro upload) | frontend/backend | 🚀 Shipped | Sprint 4 | 2026-07-03 | streams filter added #36 |
+| FEAT-014 | Razorpay (India/UPI) billing | backend | ✅ Done (guarded) | Sprint 4 | — | ⛔ awaiting account approval + keys |
+| FEAT-015 | ⭐ WhatsApp bot (link/help/save/ask/bunk) | backend | ✅ Done (guarded) | Sprint 4 | — | ⛔ awaiting Meta approval + keys; DB verifyCode fields |
+| FEAT-016 | Resend emails (welcome/upgrade/digest + cron) | backend | ✅ Done (guarded) | Sprint 5 | — | needs key + domain + CRON_SECRET |
+| FEAT-017 | Monitoring — Sentry + PostHog | infra | ✅ Done (guarded) | Sprint 5 | — | needs DSNs/keys |
+
+## Recently shipped (this cycle)
+
+| ID | Feature | Area | Status | Requested | Shipped | Ref |
+|---|---|---|---|---|---|---|
+| FEAT-018 | Pre-launch waitlist page + landing CTA swap | frontend | 🚀 Shipped | 2026-07-03 | 2026-07-03 | #30 |
+| FEAT-019 | Founder/admin dashboard (waitlist, usage, sales pipeline) | frontend/backend | 🚀 Shipped | 2026-07-03 | 2026-07-03 | #32 |
+| FEAT-020 | ⭐ Student streams — Engineering/Medical modes (4-PR stack) | full-stack | 🚀 Shipped | 2026-07-03 | 2026-07-04 | #34 · #38 · #36 · #37 |
+| FEAT-020a | └ StudentStream enum + profile/community columns + plumbing | database/backend | 🚀 Shipped | — | 2026-07-03 | #34 |
+| FEAT-020b | └ Onboarding stream step + settings stream selector | frontend | 🚀 Shipped | — | 2026-07-04 | #38 |
+| FEAT-020c | └ Community stream stamping + filter + badge | frontend/backend | 🚀 Shipped | — | 2026-07-04 | #36 |
+| FEAT-020d | └ Stream-aware AI personas (all 5 AI routes) | ai | 🚀 Shipped | — | 2026-07-04 | #37 |
+| FEAT-021 | Admin → Clerk email allowlist (dropped shared password) | backend | 🚀 Shipped | 2026-07-04 | 2026-07-04 | #39 |
+| FEAT-022 | AI provider swap NVIDIA → Groq (+ 45s timeout guard, logging) | ai | 🚀 Shipped | 2026-07-04 | 2026-07-04 | #43 · #42 · #41 |
+| FEAT-023 | Native Android app (Kotlin/Compose, core-surface parity with iOS) | android-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `ef55ea0` |
+| FEAT-024 | Perf pass: API cache headers, auth cache, batch attendance endpoint, composite DB indexes, iOS response cache | frontend/backend/mobile-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `6d8ef9a` |
+| FEAT-025 | Public About page content + cross-platform design brief | docs | ✅ Done | 2026-07-09 | 2026-07-09 | `66f30a2` |
+| FEAT-026 | Capacitor `mobile/` app removed (superseded by native iOS + Android) | mobile | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `8e983e7` |
+
+## Backlog / post-Beta (Phase 2+ — schema already supports)
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| FEAT-100 | Lecture recording + Whisper transcription | ⬜ To do | tables exist |
+| FEAT-101 | PYQ (past-year-question) intelligence | ⬜ To do | |
+| FEAT-102 | Screenshot OCR | ⬜ To do | |
+| FEAT-103 | AI tutor / RAG over own material | ⬜ To do | pgvector ready |
+| FEAT-104 | Commerce stream mode (currently reserved/disabled) | ⬜ To do | enum value exists; UI disabled |
+| FEAT-105 | Teacher mode · Institution mode | ⬜ To do | tables exist |
+| FEAT-106 | Telegram bot · Gamification | ⬜ To do | |
