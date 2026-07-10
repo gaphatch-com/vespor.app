@@ -7,6 +7,15 @@ _Last updated: 2026-07-10._
 
 ---
 
+## 2026-07-10 (cont'd, 4) — HANDOFF update + BUG-018/BUG-019 webhook fixes committed
+
+- **Updated `HANDOFF.md`** for mid-session state. The file had been written around 10:00 and 14 more commits had landed since — subagent definitions, team restructure, security reviews, RISK-11, and BUG-018/BUG-019 had all happened after the last rewrite. Updated GOAL, CURRENT STATE (noting the 3 unstaged webhook fix files), FILES, CHANGED (restructured into 6 subsections), and NEXT STEP. Commit `735bdd9`.
+- **Committed the BUG-018/BUG-019 webhook replay-protection fixes** that had been sitting unstaged:
+  - **BUG-018 (Razorpay, 🟠 Major):** added a period-end regression guard in the Razorpay handler — rejects events whose `current_end` predates the stored `currentPeriodEnd`. Also added a `ProcessedWebhookEvent` model (`provider` + `event_id` unique) to `database/prisma/schema.prisma` for persistent cross-instance dedup when billing goes live (in-memory alone isn't enough for payment webhooks — money-bearing, must dedup across serverless instances).
+  - **BUG-019 (WhatsApp, 🟡 Minor):** added `isDuplicateMessage()` to `frontend/src/lib/whatsapp.ts` — an in-memory Map+TTL cache (10-min window, covers Meta's webhook retry interval), called before any side effects in the WhatsApp webhook handler. In-memory is proportionate here (not money-bearing; worst case is a double-sent reply).
+  - Both fixes landed in a single commit (`1c2035e`, 5 files, +88/-2). Tree is now clean.
+- **Docs trackers synced:** `todayworkupdate.md`, `workupdate.md` (entries 117–118), `BUGS.md` (BUG-018/BUG-019 moved to ✅ Fixed), `CHANGELOG.md`, and this entry.
+
 ## 2026-07-10 (cont'd, 3) — Landing route + merged the GitHub Actions Dependabot PRs
 
 - **Landing page request.** Asked to put "the landing page file" in a `landing` folder. Tried a root-level `landing/` folder first with a copy of `frontend/src/app/page.tsx`, then was told to move it inside `frontend/src/app` instead — removed the root folder, added `frontend/src/app/landing/page.tsx`. Flagged clearly that this isn't a passive file: Next.js App Router serves it live at `/landing` (duplicate content of the homepage). Confirmed as wanted.
