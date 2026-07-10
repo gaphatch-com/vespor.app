@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | **Live URL** | https://scholr-in.vercel.app (+ `scholr.ed.co`, `scholr-phi-opal.vercel.app` — same build) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `773e3cd` (deploy `READY`); `35648fd` building |
+| **Current commit live** | `cc04225` (deploy `READY`); `1d67a1a` building |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `scholr.ed.co` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -426,6 +426,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 10:17 | Docs/Decisions | **Logged** the `/run`/review-check rows above — Work Log entries, live-commit snapshot, Deployment History, Appendix (now 104 commits) | docs | Requested: "update the workupdate.md" | `5675378` |
 | 10:27 | CI/DevOps | **Added 10 project subagents** in `.claude/agents/` mapped to Scholr's actual surface areas rather than generic roles: `frontend-engineer`, `api-engineer`, `database-engineer`, `ios-engineer`, `android-engineer`, `ai-engineer`, `devops-engineer`, `docs-tracker` (full-tool engineers), plus `security-reviewer` and `code-reviewer` (read-only, `opus`, mirroring the existing `/security-review`/`/code-review` workflows). Each agent's instructions cite this repo's real conventions and files rather than boilerplate | repo, `.claude/agents/` | Requested: "create all the required and necessary subagents for this project like the big tech company has the employees to do each work" | `773e3cd` |
 | 10:29 | CI/DevOps | **Added 2 more subagents**: `cloud-infrastructure-engineer` (hosted Supabase/Vercel/DNS layer — distinct from `devops-engineer`'s CI/CD pipeline focus, grounded in `cloud/README.md`) and `project-manager` (scope/planning decisions against the PRD and `TASKS.md`/`DECISIONS.md`/`RISKS.md` — distinct from `docs-tracker`'s mechanical post-commit sync). Clarified that "backend developer" and "devops" were already covered (`api-engineer`, `devops-engineer`) — no duplicates created | repo, `.claude/agents/` | Requested: "what about other subagents backend developer cloud infrastructure devops project manager and all" → "create the agent teams" | `35648fd` |
+| 10:35 | Docs/Decisions | **Logged** the 2-subagent addition above — Work Log row, live-commit snapshot, Deployment History, Appendix | docs | Requested: "update the workupdate.md" | `38f5e8d` |
+| 10:42 | CI/DevOps | **Added 3 more subagents**: `qa-engineer` (verifies features by actually running the app — no automated test suite exists, so this mirrors the real manual QA process from `docs/team/sumayya/TEST_CHECKLIST.md`), `debugger` (root-causes a known symptom before fixing — full edit access, unlike the read-only reviewers), and `billing-engineer` (Stripe + Razorpay checkout/webhooks/subscription lifecycle, split out from `api-engineer` given webhook-signature verification is the repo's highest-stakes correctness bar) | repo, `.claude/agents/` | Requested: "and QA subagent and other that is needed for the project" → "and also the bug finder and debugger" | `cc04225` |
+| 10:47 | CI/DevOps | **Differentiated each subagent's model** rather than leaving them uniformly `sonnet`: `docs-tracker` → `haiku` (high-volume template-following log work, no novel reasoning), `billing-engineer` → `opus` (money-critical, matches the reviewers/debugger tier). Everything else stayed `sonnet` — the division of labor is sonnet implements the established recipe, opus reviews/root-causes/handles money | repo, `.claude/agents/` | Requested: "and also give the each agents its own models to work" | `1d67a1a` |
 
 ### 2026-07-09 — Thursday
 
@@ -560,7 +563,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 
 ## Vercel Deployment History
 
-**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `35648fd` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
+**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `1d67a1a` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
 
 **The headline number: 6 consecutive failed production deployments, 2026-07-09 02:21 → 2026-07-10 01:22.** End users never saw an error page — Vercel keeps serving the last successful deployment when a new one fails, so the site quietly ran the Jul 8 build the whole time. Nobody noticed until this session's bug check found it. Full root-cause writeup: `BUGS.md` → BUG-015.
 
@@ -622,15 +625,18 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-10 10:02 | `6f82adf` — docs(workupdate): log the HANDOFF.md rewrite + restructure commits | ✅ READY | |
 | 2026-07-10 10:07 | `1c3953e` — docs(claude): fix stale monorepo structure, add architecture notes | ✅ READY | |
 | 2026-07-10 10:09 | `3bfdd6b` — docs(workupdate): log the /init CLAUDE.md rewrite + self-catch-up | ✅ READY | |
-| 2026-07-10 10:17 | `5675378` — docs(workupdate): log self-catch-up, /run verification, empty-diff reviews | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
+| 2026-07-10 10:17 | `5675378` — docs(workupdate): log self-catch-up, /run verification, empty-diff reviews | ✅ READY | |
 | 2026-07-10 10:27 | `773e3cd` — chore(agents): add 10 project subagents | ✅ READY | |
-| 2026-07-10 10:29 | `35648fd` — chore(agents): add cloud-infrastructure-engineer and project-manager | 🔄 Building | Will confirm `READY` on next check |
+| 2026-07-10 10:29 | `35648fd` — chore(agents): add cloud-infrastructure-engineer and project-manager | ✅ READY | |
+| 2026-07-10 10:32 | `38f5e8d` — docs(workupdate): log all 12 subagents + fix appendix count drift | ✅ READY | |
+| 2026-07-10 10:38 | `cc04225` — chore(agents): add qa-engineer, debugger, and billing-engineer | ✅ READY | |
+| 2026-07-10 10:47 | `1d67a1a` — chore(agents): differentiate model assignment per agent | 🔄 Building | Will confirm `READY` on next check |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (107 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (110 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -748,6 +754,9 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 105 | 2026-07-10 · Friday · 10:17 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `5675378` — docs(workupdate): log self-catch-up, /run verification, empty-diff reviews |
 | 106 | 2026-07-10 · Friday · 10:27 | Direct push to `main` (no PR) | — none | .claude/agents/ (10 files) | `773e3cd` — chore(agents): add 10 project subagents mapped to Scholr's actual surface areas |
 | 107 | 2026-07-10 · Friday · 10:29 | Direct push to `main` (no PR) | — none | .claude/agents/cloud-infrastructure-engineer.md; .claude/agents/project-manager.md (2 files) | `35648fd` — chore(agents): add cloud-infrastructure-engineer and project-manager |
+| 108 | 2026-07-10 · Friday · 10:32 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `38f5e8d` — docs(workupdate): log all 12 subagents + fix a 1-commit appendix count drift |
+| 109 | 2026-07-10 · Friday · 10:42 | Direct push to `main` (no PR) | — none | .claude/agents/qa-engineer.md; .claude/agents/debugger.md; .claude/agents/billing-engineer.md (3 files) | `cc04225` — chore(agents): add qa-engineer, debugger, and billing-engineer |
+| 110 | 2026-07-10 · Friday · 10:47 | Direct push to `main` (no PR) | — none | .claude/agents/docs-tracker.md; .claude/agents/billing-engineer.md (2 files) | `1d67a1a` — chore(agents): differentiate model assignment per agent's actual work |
 
 ---
 
