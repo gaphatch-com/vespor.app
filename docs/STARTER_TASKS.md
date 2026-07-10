@@ -103,7 +103,7 @@
 - [ ] **Daily standup summary** — `@Sumayya` → post who's doing what + who's blocked, each day.
 - [ ] **Test each finished feature** — `@Sumayya` → run it on desktop + phone; log bugs with screenshots in the Bug Log.
 - [ ] **Re-test fixed bugs** — `@Sumayya` → confirm fixes and close them out.
-- [ ] **Pre-release test pass** — `@Sumayya` → check all main flows before MVP (Jul 6) and Beta (Aug 3).
+- [ ] **Pre-release test pass** — `@Sumayya` → check all main flows before MVP (Jul 6) and Beta (Aug 1).
 - [ ] **Seed community content** — `@Sumayya` → gather 100+ verified notes/past papers; organize; upload + tag when the feature is ready.
 - [ ] **Demo account content** — `@Sumayya` `@Ayham` → 5 subjects with notes, attendance, and flashcards for the launch demo.
 - [ ] **Support inbox & waitlist** — `@Sumayya` → answer early users, collect feedback into the Feedback sheet, send waitlist updates.

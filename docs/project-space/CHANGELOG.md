@@ -1,0 +1,80 @@
+# Changelog
+
+What shipped, newest first. One line per merge to `main`. Dates are merge dates.
+
+_Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
+_Last updated: 2026-07-10._
+
+---
+
+## 2026-07-10
+
+- `fix(android-native)`: cleared a Kotlin compiler warning in `core/ApiClient.kt` (`resp.body?.string().orEmpty()` → `resp.body.string()`, an unnecessary safe-call on OkHttp's non-null `Response.body`) — surfaced by a *clean* rebuild after being masked by cached `UP-TO-DATE` Gradle results in every prior check. Both native apps re-verified building clean post-security-pass; every mobile request body cross-checked against the new `.strict()` Zod schemas with zero field-name mismatches.
+- `security`: **rate limiting + schema validation on all 39 API routes** (an OWASP-aligned hardening pass). New `frontend/src/lib/rate-limit.ts` (in-memory fixed-window limiter, 9 named tiers); every route now calls it — IP-keyed for the 8 public/unauthenticated routes, user-id-keyed for the other 31. `zod` added; every JSON-body route now validates through a `.strict()` schema (rejects unknown fields, explicit length/range caps); upload routes got explicit field-length caps + a hard per-upload byte ceiling. Key-handling audit: no hardcoded secrets found; fixed a stale `ADMIN_SECRET`→`ADMIN_EMAILS` leftover in `frontend/.env.example`. `tsc --noEmit`/lint/build all clean; `grep -L` confirms zero routes without rate limiting. Commit `26645b0`.
+- `fix(auth)`: **BUG-015 — production build had been failing for 2+ days, unnoticed.** The Jul 9 perf commit (`6d8ef9a`) typed the new auth cache as `{ id, plan: string }`; every caller expects the strict `Plan` enum (Stripe checkout also needs `email`/`name`). Confirmed via the Vercel API that every deploy since `6d8ef9a` failed (`state: ERROR`) — `scholr-in.vercel.app` silently kept serving the Jul 8 build. Widened the cache to `{ id, plan: Plan, email, name }`; also closes a latent runtime bug (Stripe checkout could have sent `email: undefined` on a cache hit). Commit `0e06aea`, pushed.
+- `fix(attendance)`: **BUG-016** — fixed a dead-query bug in `GET /api/attendance/summary` (added the day before): a `Promise.all` branch fetching `attendanceSetting` with `subjectId: { in: [] }` always returned nothing and was immediately superseded by a second, sequential, un-parallelized query for the real data — defeating the batch endpoint's whole "3 parallel queries" point and tripping `no-unused-vars` in lint. Reworked to fetch subjects first, then records + the real settings query together. `npm run lint` + `npm run build` verified clean. Commit `785359e`.
+- `fix(mobile-native)`: reverted a stray uncommitted edit to the Settings "About" version-string fallback (`"0.1.0"` → `"V0.1.0"`) that was inconsistent with `project.yml`'s `MARKETING_VERSION` and the `v0.1.0` release-tag convention.
+- `docs`: full sweep — root `HANDOFF.md` rewritten (was still describing `mobile-native/` as uncommitted), `mobile-native/HANDOFF.md` status/next-steps corrected, `TASKS.md`/`FEATURES.md`/`areas/frontend.md`/`areas/backend.md`/`areas/database.md` brought current with the Jul 9 native-apps/perf/docs work, `docs/README.md` + `master-overview.md` catalog gained `ABOUT.md`/`DESIGN_BRIEF.md`, a stale contradictory closing line in `EXECUTION_PLAN.md` removed, root `CLAUDE.md`/`AGENTS.md`/`README.md` status sections updated. New `workupdate.md` — full commit-by-commit project history ledger.
+
+## 2026-07-09
+
+- `docs`: `docs/ABOUT.md` (public "About" page source content — vision, mission, problem, differentiators, pricing) + `docs/DESIGN_BRIEF.md` (paste-into-Claude design-tool prompt: exact brand tokens light/dark, typography, full page/screen checklist across marketing site + web + iOS + Android) — `66f30a2`
+- `feat(mobile-native)`: `Support/DataStore.swift` — centralized SwiftUI data store (SWR caching, optimistic mutations, request dedup, parallel prefetch) added but **not yet wired into any view** — `66f30a2`
+- `chore(mobile)`: **removed the Capacitor `mobile/` app** (iOS + Android WebView shells) now that native replacements exist for both platforms; dropped the `mobile` workspace from root `package.json`; swept Capacitor references across `CLAUDE.md`/`README.md`/`BUILD_PLAN.md`/`PLATFORMS.md`/`EXECUTION_PLAN.md`/`project-space/` — `8e983e7`
+- `perf`: **cross-platform caching + query pass** — `Cache-Control` headers on every GET route, a 5-min in-memory auth cache (skips ~95% of DB user lookups), new batch endpoint `GET /api/attendance/summary` (was N+1 per-subject calls), 4 composite DB indexes on hot query patterns, iOS `URLCache` (10MB) + in-memory response cache, frontend `useAttendanceSummary()` hook — `6d8ef9a`
+- `feat(android-native)`: **new native Kotlin + Jetpack Compose Android app** — Android counterpart to the SwiftUI iOS app, at core-surface parity (Dashboard, Subjects, Attendance + bunk calculator ⭐, Tasks, Notes, Settings). Official Clerk Android SDK (`clerk-android-ui:1.0.32`) → Bearer JWT to the same `scholr-in.vercel.app` backend (shared auth + RLS, no backend change). Verified: `assembleDebug` green, installs + launches on an API-35 emulator, Clerk prebuilt `AuthView` presents against the dev instance. Toolchain: compileSdk 36 / AGP 8.10.1 / Kotlin 2.4.0 / Gradle 8.11.1 (all forced by the Clerk SDK). See `android-native/HANDOFF.md`.
+- `perf(mobile-native)`: Clerk publishable key set (was empty) + request timeouts + a 45s in-memory JWT cache + a 3s splash timeout + instant tab switches on cached data — `11027ea`
+
+## 2026-07-08
+
+- `feat(mobile-native)`: **new native SwiftUI iOS app**, committed — core surface (Dashboard, Subjects, Attendance + bunk calculator, Tasks, Notes, Settings), native Clerk iOS SDK auth, ad-hoc code signing fix for the Keychain/401 blocker — `a8b066e`
+- `docs`: full sync across `CLAUDE.md`/`BUILD_PLAN.md`/`EXECUTION_PLAN.md`/`PLATFORMS.md`/root `README.md` + `project-space/` — purge stale "Clerk keys = the blocker" framing, log the 3 missing mobile/BUG-014 commits, fix stale dates — `664c10e`
+- ✅ **Post-deploy verification**: live site (both Vercel mirrors, 4 routes) + mobile app (fresh iOS Simulator build via `cap sync` + `cap run`) both re-checked healthy; BUG-014 fix confirmed still holding
+
+## 2026-07-06 (MVP day)
+
+- `docs(bugs)`: log **BUG-014** — iOS blank (Clerk handshake kicked to Safari), fixed — `0900086`
+- `fix(mobile)`: allow Clerk/OAuth domains in the Capacitor WebView (`server.allowNavigation`) so the iOS app doesn't go blank — fixes **BUG-014** — `1b2c5d8`
+- `chore(mobile)`: point Capacitor `server.url` at **scholr-in.vercel.app**; iOS build re-verified in the Simulator — `66b41d2`
+- `infra`: primary URL → **scholr-in.vercel.app** (`scholr.vercel.app`/`scholr-app` were taken); `NEXT_PUBLIC_APP_URL` updated + redeployed
+- `infra`: added `scholr.ed.co` to Vercel for the future production domain (DNS + prod Clerk deferred to Beta)
+- ✅ **Full E2E on prod — 10/10** (auth, onboarding, subjects/notes/tasks, attendance, AI/Groq 5.4s, community, settings)
+- `decision`: MVP ships on the **dev Clerk instance**; production Clerk moved to Beta
+
+## 2026-07-04
+
+- `feat(ai)`: switch AI provider **NVIDIA → Groq** (`llama-3.3-70b-versatile`, OpenAI-compatible drop-in) — **#43**
+- `fix(ai)`: abort stuck provider calls at 45s (`AbortSignal.timeout`) instead of hanging to the ~300s function limit — **#42**
+- `chore(ai)`: log upstream provider errors (status + body) to diagnose 502s — **#41**
+- `fix(community)`: stream filter falls back to "All" for non-selectable streams (COMMERCE `<select>` fix) — **#40**
+- `docs`: mark the old `frontend` Vercel project as deleted — `7f77d92`
+- `fix(mobile)`: point Capacitor `server.url` at the canonical URL; last Aug 3 → Aug 1 — `aede80e`
+- `docs`: sweep Beta date Aug 3 → Aug 1 and old Vercel URL → canonical (32 files) — `f2678e1`
+- `docs(master-overview)`: full categorized catalog of every `docs/` file — `473446b`
+- `docs`: move `master-overview.md` into `docs/` (later into `docs/project-space/`) — `c9ea430`
+- `feat(admin)`: gate `/admin` with a Clerk email allowlist, drop the shared password — **#39**
+- `docs`: `master-overview.md` — single-file project map — `df12a6b`
+
+## 2026-07-03
+
+- `feat(streams)`: stream-aware AI personas (all 5 AI routes) — PR 4/4 — **#37**
+- `feat(streams)`: community stream stamping + filter + badge — PR 3/4 — **#36**
+- `feat(streams)`: onboarding stream step + settings selector — PR 2/4 — **#38**
+- `feat(streams)`: `StudentStream` enum + profile/community columns + plumbing — PR 1/4 — **#34**
+- `docs`: `scholr-phi-opal.vercel.app` is canonical; Vercel fixes via API — **#33**
+- `feat(admin)`: founder dashboard — waitlist, usage, sales pipeline — **#32**
+- `feat(waitlist)`: pre-launch waitlist page + landing CTA swap — **#30**
+
+## 2026-07-02
+
+- `fix(ci)`: guard `SignOutButton` on `/settings`; audit check report-only — **#29**
+- `docs`: track remaining CI/deploy follow-ups — **#28**
+- `chore`: document `CRON_SECRET` in env templates — **#27**
+- `ci`: grant gitleaks `pull-requests: read` — **#26**
+- `fix(security)`: verify subject ownership on file upload — **#25**
+- `fix(security)`: CSPRNG for WhatsApp OTP + re-sync plan docs — **#24**
+- `feat(demo)`: demo-seed script + walkthrough (D33) — **#23**
+
+---
+
+_Earlier history: `git log` (61 commits from `4b6ab14` "D1: Next.js 14 scaffold"). This changelog starts detailed coverage at the pre-launch cycle (#23+)._

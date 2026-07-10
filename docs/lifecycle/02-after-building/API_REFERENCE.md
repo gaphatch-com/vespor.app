@@ -51,7 +51,7 @@ _Phase 2 · After building · Owner: Eng · Status: living_
 | POST | `/api/ai/mindmap` | `{ topic / sourceText }` | mindmap structure |
 | POST | `/api/ai/chat` | `{ messages }` | copilot reply (streamed) |
 
-> Backing model: Claude for study tools/chat; NVIDIA NIM (Llama 3.3 70B) for explainer/mindmap. Always send system-side; never expose provider keys to the client.
+> Backing model: **Groq** (Llama 3.3 70B) for all AI study tools + chat; the client (`lib/anthropic.ts`) is provider-swappable. Always call system-side; never expose provider keys to the client.
 
 ### PYQ (planned)
 | Method | Path | Body | Returns |

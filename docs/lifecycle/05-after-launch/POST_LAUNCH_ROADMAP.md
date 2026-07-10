@@ -2,7 +2,7 @@
 
 _Phase 5 · After launching · Owner: Founder/Product · Status: living_
 
-> Direction after Beta V1 (Aug 3, 2026). Data-driven: what we build next is decided by the metrics + retros, not this doc alone. This frames the options and horizons.
+> Direction after Beta V1 (Aug 1, 2026). Data-driven: what we build next is decided by the metrics + retros, not this doc alone. This frames the options and horizons.
 
 ## Guiding principle
 

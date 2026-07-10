@@ -1,0 +1,131 @@
+import SwiftUI
+import ClerkKit
+import ClerkKitUI
+
+/// Top-level auth gate. Shows a splash while Clerk boots, then routes to the
+/// signed-in app or the signed-out screen. Mirrors the web middleware's
+/// protected-route behavior.
+struct RootView: View {
+  @Environment(Clerk.self) private var clerk
+  @State private var authPresented = false
+  @State private var splashTimeout = false
+
+  var body: some View {
+    Group {
+      if !clerk.isLoaded && !splashTimeout {
+        SplashView()
+      } else if clerk.user != nil {
+        MainTabView()
+      } else {
+        SignedOutView(present: $authPresented)
+      }
+    }
+    .animation(.default, value: clerk.isLoaded)
+    .animation(.default, value: clerk.user?.id)
+    .sheet(isPresented: $authPresented) {
+      // AuthView handles its own OAuth callback (its internal `.onOpenURL` calls
+      // `clerk.handle(url)`). Do NOT add a second `.onOpenURL` here — SwiftUI
+      // delivers the URL to every registered handler, so a duplicate would
+      // double-consume the callback and make AuthView's handle throw
+      // "You are signed out".
+      AuthView()
+    }
+    .task {
+      // If Clerk hasn't loaded after 3 s (slow network, unreachable instance),
+      // show the sign-in screen anyway — the user can retry auth.  Without this
+      // the splash spinner sits forever and the app feels broken.
+      try? await Task.sleep(for: .seconds(3))
+      guard Task.isCancelled == false else { return }
+      splashTimeout = true
+    }
+  }
+}
+
+private struct SplashView: View {
+  var body: some View {
+    VStack(spacing: 16) {
+      LogoMark(size: 64)
+      ProgressView()
+        .tint(.scholrPrimary)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .scholrBackground()
+  }
+}
+
+struct SignedOutView: View {
+  @Binding var present: Bool
+
+  var body: some View {
+    VStack(spacing: 24) {
+      Spacer()
+      LogoMark(size: 76)
+      VStack(spacing: 8) {
+        Text("Scholr")
+          .font(.scholrLargeTitle)
+          .foregroundStyle(Color.scholrForeground)
+        Text("Your academic second brain.")
+          .font(.scholrBody)
+          .foregroundStyle(Color.scholrMutedForeground)
+      }
+      VStack(spacing: 6) {
+        featureRow("checklist", "Subjects, notes, files & tasks")
+        featureRow("chart.pie", "Attendance + bunk calculator")
+        featureRow("sparkles", "AI study tools")
+      }
+      .padding(.top, 8)
+      Spacer()
+      Button {
+        present = true
+      } label: {
+        Text("Sign in / Create account")
+          .font(.scholrHeadline)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 6)
+      }
+      .buttonStyle(.borderedProminent)
+      .tint(.scholrPrimary)
+      Text("India-first · Built for college students")
+        .font(.scholrCaption)
+        .foregroundStyle(Color.scholrMutedForeground)
+    }
+    .padding(28)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .scholrBackground()
+  }
+
+  private func featureRow(_ icon: String, _ text: String) -> some View {
+    HStack(spacing: 10) {
+      Image(systemName: icon)
+        .foregroundStyle(Color.scholrPrimary)
+        .frame(width: 22)
+      Text(text)
+        .font(.scholrBody)
+        .foregroundStyle(Color.scholrForeground)
+      Spacer()
+    }
+    .padding(.horizontal, 24)
+  }
+}
+
+/// Simple brand mark (rounded "S" tile) — stands in for the app icon.
+struct LogoMark: View {
+  var size: CGFloat = 64
+
+  var body: some View {
+    RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+      .fill(
+        LinearGradient(
+          colors: [.scholrPrimary, .scholrSecondary],
+          startPoint: .topLeading,
+          endPoint: .bottomTrailing
+        )
+      )
+      .frame(width: size, height: size)
+      .overlay(
+        Text("S")
+          .font(.display(size * 0.55, .heavy))
+          .foregroundStyle(.white)
+      )
+  }
+}

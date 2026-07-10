@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Base theme; the real UI is themed in Compose (ScholrTheme). This just sets
+       a sensible splash/window background so there's no white flash at launch. -->
+  <style name="Theme.Scholr" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/scholr_background</item>
+    <item name="android:statusBarColor">@color/scholr_background</item>
+    <item name="android:navigationBarColor">@color/scholr_background</item>
+  </style>
+</resources>

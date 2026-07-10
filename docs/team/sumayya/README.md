@@ -96,7 +96,7 @@ In the **Bug Log** sheet, one row per bug:
 ## 7. When (timeline)
 - **Tracking + docs + inbox:** from **day one**, ongoing.
 - **Testing:** ramps up as features get built (M2 onward).
-- **Community content + demo data:** the big push is **before launch** (target the weeks ahead of **MVP July 6 / Beta Aug 3**).
+- **Community content + demo data:** the big push is **before launch** (target the weeks ahead of **MVP July 6 / Beta Aug 1**).
 
 ## 8. Who you work with
 - **Nisham (lead):** you report progress/blockers to him; you take coordination work off his plate.

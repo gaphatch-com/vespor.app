@@ -10,14 +10,14 @@ _Phase 2 · After building · Owner: Eng · Status: living (update as code chang
 - ✅ **Supabase connected** — project `jhzlyipurjooqclnlijk`: 44 tables + pgvector + RLS on all tables + storage + 20 seeded universities.
 - ✅ **Auth scaffolding** (Clerk), onboarding + app shell.
 - ✅ **Dashboard + subject library (CRUD)** built & deployed.
-- ✅ **AI study tools** — flashcards + quiz (Claude) and explainer/mindmap wired to NVIDIA NIM (Llama 3.3 70B, free tier).
+- ✅ **AI study tools** — flashcards + quiz + explainer + mindmap + chat wired to **Groq** (Llama 3.3 70B, free tier); provider-swappable in `lib/anthropic.ts`.
 - ✅ **AI chat copilot** (Claude-style) + true-black theme; premium UI (aurora background, dark default).
 - ⏳ **Clerk API keys** — next step to enable real sign-in + user data.
 - ⬜ Stripe/Razorpay billing (M6), WhatsApp bot, PYQ Intelligence, OCR/Graveyard, community library (later sprints).
 
 ## Deployed URL
 
-`https://frontend-ashen-nu-40.vercel.app` (Vercel).
+`https://scholr-phi-opal.vercel.app` (Vercel).
 
 ## Repo structure (frontend)
 

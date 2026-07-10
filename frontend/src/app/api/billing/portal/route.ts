@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
 import { getStripe, stripeConfigured } from "@/lib/stripe"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 function appUrl(req: Request) {
   return (process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin).replace(
@@ -30,6 +31,13 @@ export async function POST(req: Request) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:billing:portal`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
 
   const sub = await prisma.subscription.findUnique({ where: { userId } })
   if (sub?.provider !== "STRIPE" || !sub.customerId) {

@@ -1,12 +1,18 @@
 // AI client for study-tool generation.
-// Provider: NVIDIA NIM (build.nvidia.com) — free tier, OpenAI-compatible.
-// To swap providers (e.g. back to Claude, or Groq/Gemini), change ENDPOINT +
-// MODEL + the auth env var below; the request shape is the OpenAI chat format.
-const ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
-const MODEL = "meta/llama-3.3-70b-instruct"
+// Provider: Groq (api.groq.com) — free tier, OpenAI-compatible, low latency.
+// To swap providers (e.g. NVIDIA, Gemini), change ENDPOINT + MODEL + the auth
+// env var below; the request/response shape is the OpenAI chat format.
+const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
+const MODEL = "llama-3.3-70b-versatile"
+
+// Abort a stuck upstream call rather than letting it run to the serverless
+// function limit (~300s). When the provider works, completions return in well
+// under this; when it hangs, we fail fast with a clean 502 instead of a
+// multi-minute spinner + gateway timeout.
+const AI_TIMEOUT_MS = 45_000
 
 export function aiConfigured() {
-  return Boolean(process.env.NVIDIA_API_KEY)
+  return Boolean(process.env.GROQ_API_KEY)
 }
 
 // Pull the first JSON object/array out of a model response (tolerates fences/prose).
@@ -24,25 +30,38 @@ export async function generateJson<T>(
   user: string,
   maxTokens = 2048
 ): Promise<{ data: T; tokens: number }> {
-  const res = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.4,
-      max_tokens: maxTokens,
-    }),
-  })
+  let res: Response
+  try {
+    res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        temperature: 0.4,
+        max_tokens: maxTokens,
+      }),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    })
+  } catch (err) {
+    // Network-level failure or timeout abort — no HTTP status. An AbortError
+    // here means the provider didn't respond within AI_TIMEOUT_MS.
+    console.error("[ai] generateJson fetch failed:", (err as Error).message)
+    throw err
+  }
 
   if (!res.ok) {
     const detail = await res.text().catch(() => "")
+    console.error(
+      `[ai] generateJson upstream ${res.status} (${MODEL}):`,
+      detail.slice(0, 500)
+    )
     throw new Error(
       `AI request failed (${res.status}): ${detail.slice(0, 200)}`
     )
@@ -62,7 +81,7 @@ export type ChatMessage = {
   content: string
 }
 
-// Streams a chat completion from NVIDIA (OpenAI-compatible SSE). Returns the
+// Streams a chat completion from Groq (OpenAI-compatible SSE). Returns the
 // raw upstream Response so the caller can transform the token stream.
 export async function streamChat(
   messages: ChatMessage[],
@@ -71,7 +90,7 @@ export async function streamChat(
   return fetch(ENDPOINT, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -81,5 +100,6 @@ export async function streamChat(
       max_tokens: maxTokens,
       stream: true,
     }),
+    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
   })
 }

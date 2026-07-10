@@ -1,0 +1,351 @@
+# Scholr — Master Overview
+
+**One file that explains everything: what Scholr is, what's built, what's live, what's left, how it all fits together.**
+
+_Last updated: **July 9, 2026** — product status unchanged since MVP day (Jul 6: live on `scholr-in.vercel.app`, AI on Groq, 10/10 E2E; production Clerk + custom domain deferred to Beta). Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
+_Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
+
+---
+
+## 1. TL;DR — where the app is RIGHT NOW
+
+- **The app is live**: **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` still serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
+- **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`scholr.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
+- **Every MVP and Beta feature is built.** Auth (Clerk) and database (Supabase) are **connected and working**; AI runs on **Groq** (swapped from NVIDIA, whose free tier hung — needs `GROQ_API_KEY`). Sign-up is behind a **waitlist** on the landing page until launch.
+- **On Jul 3 the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
+- **What's actually left before Beta**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), production Clerk + custom domain, cross-browser/perf QA, record the demo video, flip off waitlist mode. MVP itself already shipped (Jul 6, 10/10 E2E).
+- **Dates: MVP July 6, 2026 · Beta V1 August 1, 2026.**
+
+---
+
+## 2. What Scholr is
+
+An **"academic second brain"** web app for college students, **India-first**:
+
+- Subjects, rich notes (TipTap editor), file storage, task tracker
+- **Attendance tracker + bunk calculator** ⭐ ("can I safely skip this class?")
+- **AI study tools** ⭐ — flashcards, quizzes, concept explainer, mind maps, chat copilot
+- **Community library** — students share notes/papers, filtered by university and stream
+- **WhatsApp bot** ⭐ — save notes, ask AI, check bunk status from WhatsApp (built, awaiting Meta approval + keys)
+- **Pricing**: Free tier + **Student Pro ₹99/mo** (unlimited AI, 10 GB storage, community upload)
+
+**Launch strategy (founder decision, Jul 3):** India only. Two student **modes** at Beta — **Engineering** (MVP focus) and **Medical** (NMC 75% attendance rule means the bunk calculator carries over). Commerce deferred post-Beta. Positioning: _"academic second brain for Indian engineering students."_
+
+**Who's behind it:** built by studio **Gaphatch** (venture studio of **Tuenx Technologies Pvt. Ltd.**), founder-led. See §10 Team.
+
+---
+
+## 3. Live URLs & environments
+
+| Thing              | URL / value                             | Notes                                                                                                         |
+| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Production app** | **https://scholr-in.vercel.app**        | Primary MVP URL (`NEXT_PUBLIC_APP_URL`). Vercel project `scholr`, auto-deploys `main`                         |
+| ↳ auto alias       | https://scholr-phi-opal.vercel.app      | Vercel's auto-generated URL — same build, still serves                                                        |
+| Future prod domain | `scholr.ed.co`                          | Added to Vercel; needs DNS `A scholr → 76.76.21.21` + production Clerk. **Deferred to Beta.**                 |
+| ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `scholr` is the only project. |
+| GitHub repo        | `devcnisham/scholr` (private)           | CI runs lint + typecheck + build + gitleaks on every push/PR                                                  |
+| Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/scholr` (local SSD — **never** the `/Volumes/...` SMB share)      |
+| Founder dashboard  | `/admin` on the prod URL                | Clerk email allowlist (`ADMIN_EMAILS`) — sign in with a listed account; shows waitlist, usage, sales pipeline |
+| Waitlist page      | `/waitlist`                             | Landing CTA while `NEXT_PUBLIC_WAITLIST_MODE=true`; set `false` to restore sign-up                            |
+
+---
+
+## 4. Tech stack (locked)
+
+| Layer      | Choice                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework  | **Next.js 14** (App Router, TypeScript, `src/` dir, `@/*` alias)                                                                                    |
+| UI         | Tailwind 3.4 + **shadcn/ui** (new-york) + MD3 design tokens (`bg-primary` #3525cd etc.) · Manrope (display) + Inter (body)                          |
+| State/data | Zustand (app store) + TanStack Query (server state) · TipTap (notes editor) · sonner (toasts)                                                       |
+| Auth       | **Clerk v6** (pinned — v7 needs Next 15)                                                                                                            |
+| Database   | **Supabase** Postgres + pgvector + Storage, via **Prisma** ORM                                                                                      |
+| AI         | **Groq** free tier (Llama 3.3 70B `versatile`, OpenAI-compatible API) — swapped from NVIDIA NIM whose free tier hung on completions; the client in `lib/anthropic.ts` is provider-swappable |
+| Payments   | Stripe (global) + Razorpay (India/UPI) — both built, awaiting keys                                                                                  |
+| Email      | Resend (welcome/upgrade/digest + cron) — built, awaiting key                                                                                        |
+| Messaging  | WhatsApp Cloud API bot — built, awaiting Meta approval                                                                                              |
+| Hosting    | **Vercel** (frontend)                                                                                                                               |
+| Monitoring | Sentry + PostHog — wired, awaiting DSNs/keys                                                                                                        |
+| Mobile     | PWA · **native SwiftUI iOS** (`mobile-native/`) · **native Kotlin/Compose Android** (`android-native/`) — all share the web backend |
+
+---
+
+## 5. Repo structure (npm workspaces monorepo)
+
+```
+scholr/
+├── frontend/          ★ the actual app (Next.js) — 95% of the work lives here
+│   ├── src/app/
+│   │   ├── (auth)/          sign-in, sign-up (Clerk)
+│   │   ├── (onboarding)/    onboarding wizard (5 steps: mode → stream → college → branch → year)
+│   │   ├── (dashboard)/     the app shell: dashboard, subjects, notes, files, tasks,
+│   │   │                    attendance, ai (tools), community, settings
+│   │   ├── admin/           founder dashboard: (panel)/ overview + waitlist + sales (Clerk-gated)
+│   │   ├── api/             ~30 route handlers:
+│   │   │                    user/me · onboarding/complete · subjects · notes · files · tasks
+│   │   │                    attendance · ai/{chat,explain,mindmap,flashcards,quiz,usage}
+│   │   │                    community (+ download) · billing/{stripe,razorpay} · webhooks
+│   │   │                    whatsapp · waitlist · admin/waitlist/export · cron
+│   │   ├── waitlist/ · pricing/ · contact/  public pages
+│   │   └── globals.css      design tokens (light + dark)
+│   │   └── middleware.ts    Clerk route protection (/dashboard, /onboarding)
+│   ├── src/components/   ui/ (shadcn) · layout/ (providers, Sidebar, TopBar) · shared/
+│   │                     (stream-picker, plan-actions, whatsapp-link…) · onboarding/ · admin/
+│   ├── src/hooks/        use-user, use-subjects, use-notes, use-files, use-community…
+│   ├── src/lib/          prisma · api-auth (getOrCreateCurrentUser, getCurrentStream) ·
+│   │                     anthropic (AI client) · stream-persona · ai-rate-limit · plan-gate ·
+│   │                     admin-auth · bunk-calculator · stripe · razorpay · whatsapp ·
+│   │                     email · supabase(-server) · analytics · utils
+│   ├── src/store/        Zustand app store
+│   └── prisma/           schema copy (auto-synced — see below)
+├── database/          ★ canonical Prisma schema + seeds + RLS/storage SQL
+│   └── prisma/schema.prisma   ← edit HERE, then `npm run sync:schema` copies to frontend/
+├── backend/           Express scaffold (mostly unused — the app runs on Next.js API routes)
+├── ai/                AI experiments workspace (thin)
+├── mobile-native/     native SwiftUI iOS app (core surface; Clerk iOS SDK; shares web backend)
+├── android-native/    native Kotlin/Compose Android app (core surface; Clerk Android SDK; shares web backend)
+├── cloud/             infra bits
+├── docs/              all planning docs (see §11 doc map)
+├── CLAUDE.md          instructions for Claude Code sessions
+└── START_HERE.md      original orientation doc
+```
+
+**Key rule:** the DB schema is edited in `database/prisma/schema.prisma`, then `npm run sync:schema` copies it to `frontend/prisma/` for deploys.
+
+### Everyday commands
+
+```bash
+npm run dev          # dev server → localhost:3000
+npm run build        # production build (⚠️ kills a running dev server — restart dev after)
+npm run lint         # eslint
+npm run db:push      # push schema changes to Supabase (only when schema changed)
+npm run db:studio    # browse the DB
+npm run db:seed:demo # demo data
+```
+
+---
+
+## 6. Database (Supabase)
+
+- **Project**: `jhzlyipurjooqclnlijk` (ap-northeast-1) — dashboard: https://supabase.com/dashboard/project/jhzlyipurjooqclnlijk
+- **44 tables** + pgvector + **RLS enabled on all** + Storage bucket `scholr-files` + 20 universities seeded
+- Core models: `User` (plan FREE/PRO) → `StudentProfile` (university, branch, year, **stream**) · `Subject` → `Note`/`File`/`Task`/`AttendanceRecord` · `CommunityFile` (stream-stamped) · `Subscription` · `WhatsappAccount` · `WaitlistEntry` · `AiUsage` · plus tables reserved for post-Beta features (lectures, PYQ, OCR, gamification, teacher/institution modes)
+- **`StudentStream` enum**: `ENGINEERING | MEDICAL | COMMERCE (reserved) | OTHER` — `null` profile stream = "never asked", treated as OTHER everywhere
+- Schema is fully pushed as of Jul 3 (streams columns + waitlist table live). **`db:push` is only needed again when the schema changes** — it is not a routine task.
+- ⚠️ One pending migration note from the WhatsApp bot: `verifyCode`/`codeExpiresAt` fields — covered by the Jul 3 full-schema push; verify when WhatsApp keys land.
+
+---
+
+## 7. Services, accounts & keys
+
+**Secrets are never committed.** Local values live in `frontend/.env.local` (gitignored); production values live in Vercel → project `scholr` → Environment Variables. Template: `.env.example`. Checklist doc: `docs/KEYS_NEEDED.md`.
+
+| Service                | Purpose                             | Status                                                                                                                          | Env vars (names)                                                                                                                     |
+| ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Supabase**           | DB + storage                        | ✅ **connected** (local + Vercel)                                                                                               | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `DIRECT_URL`               |
+| **Clerk**              | Auth                                | ✅ **connected — dev instance** `sincere-lab-40` (pk_test/sk_test) for the MVP. ⬜ **Production instance deferred to Beta** (needs `scholr.ed.co` domain + DNS + `pk_live`/`sk_live` + `CLERK_WEBHOOK_SECRET`) | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, sign-in/up URL vars |
+| **Vercel**             | Hosting                             | ✅ project `scholr`, framework Next.js, root `frontend`, Git auto-deploy from `main`                                            | —                                                                                                                                    |
+| **Groq**               | AI (Llama 3.3 70B `versatile`)      | ⬜ code swapped to Groq (NVIDIA free tier hung on completions) — needs a `GROQ_API_KEY` from console.groq.com set local + Vercel | `GROQ_API_KEY`                                                                                                                       |
+| **Admin dashboard**    | Founder-only `/admin`               | ✅ working — Clerk email allowlist: sign in with a Clerk account whose verified email is in `ADMIN_EMAILS`. No shared password. | `ADMIN_EMAILS` (comma-separated)                                                                                                     |
+| **Anthropic**          | (optional AI provider swap)         | key present locally, unused by code                                                                                             | `ANTHROPIC_API_KEY`                                                                                                                  |
+| **Stripe**             | Global billing                      | ⬜ code built & guarded — needs keys + price IDs + webhook registration                                                         | `STRIPE_SECRET_KEY`, price IDs, `STRIPE_WEBHOOK_SECRET`                                                                              |
+| **Razorpay**           | India/UPI billing (₹99/mo, ₹799/yr) | ⬜ code built & guarded — needs account approval (slow — start early) + keys + webhook                                          | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, webhook secret                                                                             |
+| **WhatsApp Cloud API** | WhatsApp bot ⭐                     | ⬜ code built & guarded — needs Meta approval (slow) + keys                                                                     | `WHATSAPP_*` set                                                                                                                     |
+| **Resend**             | Emails (welcome/upgrade/digest)     | ⬜ code built & guarded — needs key + domain                                                                                    | `RESEND_API_KEY`                                                                                                                     |
+| **Sentry / PostHog**   | Errors / analytics                  | ⬜ wired & guarded — needs DSN/keys                                                                                             | `SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`                                                                                              |
+| **Cron**               | Task digest email cron              | ⬜ needs `CRON_SECRET` + `vercel.json` cron entry                                                                               | `CRON_SECRET`                                                                                                                        |
+
+> Every provider is written to **no-op or guard gracefully** until its keys exist — that's why the app builds and runs with services missing.
+
+---
+
+## 8. What's DONE ✅ (all built, deployed, and on `main`)
+
+### Foundation
+
+- Next.js scaffold, design system (MD3 tokens, dark/light), fonts, providers, ESLint/Prettier, CI (lint+typecheck+build+gitleaks), monorepo workspaces, README/LICENSE/SECURITY/CONTRIBUTING, release tag `v0.1.0`
+- 44-table schema live on Supabase with RLS; Clerk auth wired end-to-end (middleware, webhook → user sync, `useUser`)
+
+### MVP features (all built)
+
+- Onboarding wizard (now 5 steps incl. stream) · app shell (Sidebar/TopBar) · dashboard (stats, streak, weekly chart)
+- Subjects CRUD (+ free-tier 5-subject gate) · Notes (TipTap) · Files (Supabase Storage) · Tasks
+- **Attendance + bunk calculator** ⭐
+- **AI suite** (flashcards, quiz, explainer, mindmap, chat) with per-tier rate limits (3/day free)
+- Stripe billing code (guarded) · landing/pricing/contact/settings · native iOS (SwiftUI) + Android (Compose) apps
+
+### Beta features (all built)
+
+- **Community library** (browse/search/university filter, Pro-gated upload, downloads)
+- Razorpay + WhatsApp bot + Resend emails + Sentry/PostHog — all coded, all guarded awaiting keys
+- Subject detail page, demo seed, session security review (clean)
+
+### Shipped this week (Jul 3–6)
+
+- **Jul 3:** Waitlist page + landing CTA swap (#30) · **Founder/admin dashboard** (#32) · Vercel project fixed as canonical (#33) · **Student streams — the whole feature, merged & live** (#34 schema → #38 onboarding+settings → #36 community stamping/filter → #37 stream-aware AI personas), runtime-verified end-to-end · Clerk keys + DB connected (the long-standing "last blocker" is **gone**)
+- **Jul 4:** **Admin auth → Clerk email allowlist** (#39), dropping the shared password · security review (clean) + code review high (1 finding → fixed, #40) · **AI provider migration NVIDIA → Groq** (#41–#43) after NVIDIA's free tier returned 401s then hung · deprecated `frontend` Vercel project deleted · doc sweep (Beta date Aug 3→Aug 1, canonical URL, 32 files) · this `project-space/` tracking hub set up
+- **Jul 6 (MVP day):** primary URL moved to **scholr-in.vercel.app** · full E2E on prod — 10/10 · production Clerk scoped to Beta (decision) · iOS build re-verified in the Simulator
+- **Jul 9:** Capacitor WebView `mobile/` removed — native SwiftUI iOS + Kotlin/Compose Android are the mobile path. Native iOS app performance-optimized (URLCache, memory cache, batch endpoints, DB composite indexes).
+
+---
+
+## 9. What's REMAINING ⬜ (the actual to-do list)
+
+### Before MVP (July 6) — launch-critical
+
+1. ~~Full E2E QA pass~~ ✅ **done** (Jul 6) — 10/10 on prod incl. AI
+2. ~~Adversarial review~~ ✅ **done** — `/security-review` clean + `/code-review high` (1 finding fixed #40)
+3. ~~Admin auth hardening~~ ✅ **done** — Clerk email allowlist (`ADMIN_EMAILS`)
+4. ⬜ Demo video + one-pager · decide waitlist-vs-open sign-up (`NEXT_PUBLIC_WAITLIST_MODE`)
+   → MVP can **ship now** on the dev Clerk instance at `scholr-in.vercel.app`.
+
+### Before Beta (August 1)
+
+5. **Production Clerk instance** + custom domain (`scholr.ed.co`) — moved here: `.vercel.app` can't hold prod-Clerk DNS. Needs DNS `A scholr → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
+6. **Stripe** keys + webhook → billing live · **Razorpay** approval + keys (start now — slow)
+7. **WhatsApp** Meta approval + keys (start now — slow) → bot live
+8. **Resend** key + domain → emails + `CRON_SECRET` cron
+9. **Sentry + PostHog** keys → monitoring live · Lighthouse ≥ 85 perf pass
+10. Cross-browser QA, custom domain, medical-mode content polish
+11. Pick the beachhead college/city (open founder decision). _(Deleting the deprecated Vercel `frontend` project is done — see Jul 4 in §8.)_
+
+### Post-Beta (Phase 2 — schema already supports these)
+
+Lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Commerce mode, Telegram, gamification, teacher/institution modes.
+
+---
+
+## 10. Team
+
+Founder-led, studio-backed (**Gaphatch** venture studio / **Tuenx Technologies** holding co). Cadence: sprints in Jira project **SCHOLV1**.
+
+| Person              | Role                                                                              |
+| ------------------- | --------------------------------------------------------------------------------- |
+| **Mohammad Nisham** | Founder, CEO & lead full-stack developer — vision, strategy, product, fundraising |
+| **Affan**           | Frontend & backend                                                                |
+| **Ayham Mustafa**   | Backend & database                                                                |
+| **Sarosh**          | AI & cloud/infrastructure                                                         |
+| **Sumayya Hilal**   | Operations & Quality Lead (full-time) — QA, tracking, docs, community, support    |
+| **Claude Code**     | AI co-founder/pair engineer — feature builds, verification, reviews, ops          |
+
+Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
+
+---
+
+## 11. Document catalog — every doc, by category
+
+All docs live in `docs/` unless noted (this file now lives in `docs/project-space/`). **Scope authority is always the PRD** (`Scholr_PRD_BetaV1.md` + the Sprint PRDs); where any narrative doc disagrees with the PRD, the PRD wins. Quickest reads to get oriented: `TEAM_KICKOFF.md` (the why/what) and this file (the where/how).
+
+> Note: on Jul 4 the docs were swept to the current truth — **Beta = Aug 1** and **scholr-phi-opal.vercel.app** (see §1) — and the deprecated `frontend` Vercel project was deleted (its `frontend-ashen-nu-40` URL now 404s). `scholr` is the sole deployment.
+
+### A. Orientation & index
+
+| Doc | Summary |
+|---|---|
+| `README.md` | The docs index — a "read by role" table (investor / team / scope) linking every other doc. Start point for the folder. |
+| `project-space/` | **The living tracking hub** (founder cockpit) — this `master-overview.md` plus `ROADMAP.md`, `FEATURES.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `WORKLOG.md`, `DECISIONS.md`, `RISKS.md`, `LAUNCH_CHECKLIST.md`, `WIREFRAMES.md`, `FEEDBACK.md`, `GLOSSARY.md`, and `areas/{frontend,backend,database,ai,mobile}.md`. Index at `project-space/README.md`. |
+| `project-space/master-overview.md` | **This file** — single-source map of status, stack, services/keys, roadmap, team, and this catalog. |
+| `scholrorg.md` | Standalone project overview — what Scholr is, how it works, how it's built, in one self-contained reference (good for outsiders). |
+| `TEAM_KICKOFF.md` | ~10-min orientation for a new teammate: the problem, the product, how we work, and your part. Read sections 1–4 + 6 if nothing else. |
+| `ONBOARDING.md` | Step-by-step new-teammate setup (~30–45 min): accept repo invite → install → run the project → find your folder → first PR. |
+
+### B. Product & problem (the "why")
+
+| Doc | Summary |
+|---|---|
+| `WHY_SCHOLR.md` | The origin story / problem narrative — students have a "chaos problem," why nobody fixed it, and the founding insight. |
+| `PRODUCT_BRIEF.md` | Research-style product+market summary: what Scholr is, the gap it fills, and the three things it bundles that no competitor does. |
+| `ABOUT.md` | Source content for the public "About" page (website-facing) — vision, mission, problem, target users, feature breakdown, differentiators, pricing. Added 2026-07-09. |
+| `DESIGN_BRIEF.md` | Paste-into-Claude (or any AI design tool) design prompt — exact brand tokens (light/dark), typography, full page/screen checklist across marketing site, web app, iOS, Android. Added 2026-07-09. |
+| `scholr_roadmaps.md` | The two-tab roadmap: Tab 1 = 9-day MVP investor sprint (Jul 6), Tab 2 = Beta. The origin scope for `EXECUTION_PLAN.md`. |
+
+### C. Scope & specs — **source of truth**
+
+| Doc | Summary |
+|---|---|
+| `Scholr_PRD_BetaV1.md` | **The master PRD.** Full Beta V1 requirements — the single authority on scope. "If it's not in the PRD, it's not in Beta V1." |
+| `Scholr_Sprint1_PRD.md` | Sprint 1 spec — Foundation + Auth + Onboarding. |
+| `Scholr_Sprint2_PRD.md` | Sprint 2 spec — Dashboard + Subjects + Notes + Files. |
+| `Scholr_Sprint3_PRD.md` | Sprint 3 spec — Attendance + AI Study Tools. |
+| `Scholr_Sprint4_PRD.md` | Sprint 4 spec — Community + Billing + WhatsApp Bot. |
+| `Scholr_Sprint5_PRD.md` | Sprint 5 spec — Polish + Landing Page + Submit. |
+
+### D. Build & execution
+
+| Doc | Summary |
+|---|---|
+| `BUILD_PLAN.md` | How we build it: execution model, roles, agents/skills, critical path, per-sprint task checklist, and the click-by-click **service setup guide** (§5). |
+| `EXECUTION_PLAN.md` | The live milestone tracker (M0–M7 for MVP, B1–B8 for Beta) — what's done, what's blocked, immediate next actions. Pairs with this file. |
+| `WORK_PLAN.md` | Maps the specs to *people* — how work is divided (swim lanes), who owns what, how the team runs together. |
+| `STARTER_TASKS.md` | Ready-to-paste board tasks (GitHub Issues / Jira `SCHOLV1` / Trello) with `@owner` + "done when" criteria, grouped by milestone. |
+| `CODEBASE_MAP.md` | The monorepo tour — the frontend/backend/database/ai workspaces, who owns each, and the root commands. |
+| `WALKTHROUGH.md` | A 2-minute guided demo tour backed by the demo seed (`db:seed:demo`) — for investor screens and demos. |
+
+### E. Infra, setup & platform
+
+| Doc | Summary |
+|---|---|
+| `KEYS_NEEDED.md` | The credential checklist — every service key, where to get it, tiered by when it's needed. |
+| `REMAINING_SETUP.md` | Outstanding CI/deploy/Vercel follow-ups; records the Jul 3 fix making `scholr-phi-opal` canonical and lists env vars still missing on Vercel. |
+| `DEVOPS.md` | The CI/CD + security posture — what runs on every push (lint, type-check, Prisma validate, build, `npm audit`, CodeQL) and the deploy pipeline. |
+| `PLATFORMS.md` | Cross-platform strategy — web/PWA first, native SwiftUI iOS + Kotlin/Compose Android apps, desktop (Tauri) in Phase 2. |
+
+### F. Business, market & fundraising
+
+| Doc | Summary |
+|---|---|
+| `INVESTOR_OVERVIEW.md` | The investor pitch — one-liner, problem, solution, market, model, team, stage. Entry doc for investors. |
+| `MARKET_ANALYSIS.md` | Market sizing + competitive positioning (India & global). Numbers are directional/approx — verify before fundraising use. |
+| `GO_TO_MARKET.md` | The acquisition strategy — bottom-up, campus-clustered growth: win a few colleges completely, prove the loops, repeat. First 500 → 5k → 50k. |
+| `FINANCIALS.md` | Unit economics + 12-month directional model. Confronts the "can unlimited AI survive ₹99?" margin question. All numbers illustrative. |
+| `VALIDATION.md` | 🔒 **Internal only** — the early (~5-interview) validation signal + process. A credible signal, *not* proven PMF; keep out of investor materials until reinforced with live data. |
+| `Gaphatch.md` | Profile of the venture studio behind Scholr (validation-first, ~70% effort pre-build) and its relationship to Tuenx Technologies. |
+
+### G. Team
+
+| Doc | Summary |
+|---|---|
+| `TEAM.md` | Who's building Scholr and why-us (founder–market fit): founder bio, the 3 developers + ops lead, and how the team works. |
+| `TEAM_OVERVIEW.md` | Get-up-to-speed doc for anyone joining the build — the product in a paragraph, stack, milestones, golden rule (PRD is truth). |
+| `team/` (folder) | Per-person playbooks: `nisham/`, `affan/`, `ayham/`, `sarosh/`, `sumayya/` — each with README (playbook), TASKS, CHEATSHEET, NOTES. Plus shared `team/dev/` (daily routine, git/PR workflow, PR template, code-review checklist, definition of done) and Sumayya's full ops toolkit (bug log, test checklist, trackers, email templates). |
+
+### H. Lifecycle docs (`lifecycle/` — narrative "why→what→how→after")
+
+Five phase folders, indexed by `lifecycle/README.md`. The narrative layer on top of the PRD (which still owns scope):
+
+| Phase folder | Contents |
+|---|---|
+| `01-before-building/` | Problem statement, vision & goals, personas & journeys, requirements spec, architecture design. |
+| `02-after-building/` | The system as-built: architecture, data model, API reference, security & privacy, testing/QA plan. |
+| `03-before-launch/` | Launch-readiness checklist, GTM launch plan, release/deployment plan, legal compliance. |
+| `04-during-launch/` | Launch-day runbook, launch comms plan, incident-response & rollback. |
+| `05-after-launch/` | Metrics & KPIs, feedback & support, post-launch retro, post-launch roadmap. |
+
+### I. Legal (`legal/`)
+
+| Doc | Summary |
+|---|---|
+| `legal/PRIVACY_POLICY.md` | ⚠️ **DRAFT** privacy policy template — needs lawyer review (India DPDP Act 2023, GDPR if abroad). Fill placeholders before publishing. |
+| `legal/TERMS_OF_SERVICE.md` | ⚠️ **DRAFT** terms of service template — needs lawyer review (payment/refund, liability, IP, governing law). Fill placeholders before publishing. |
+
+### Root-level (outside `docs/`)
+
+| File | Summary |
+|---|---|
+| `CLAUDE.md` | Instructions for Claude Code sessions — build location, stack, conventions, quality gates, current status. |
+| `AGENTS.md` | Instructions for AI coding agents generally (mirrors `CLAUDE.md`). |
+| `HANDOFF.md` | Forward-looking "pick it up from here" note — where the product is right now, what's in flight, next actions, gotchas. Not history — see `workupdate.md` for that. |
+| `workupdate.md` | **The complete work ledger** — every commit in the project's history, categorized by area, with date/day/time/who/what/where/why. Built for Sumayya to transcribe into the ops Google Sheet (see `docs/team/sumayya/`); update it every time anything is added, changed, or removed. |
+| `START_HERE.md` | Original repo-root orientation pointer. |
+| `README.md`, `SECURITY.md`, `CONTRIBUTING.md` | Repo readme, security policy, contribution guide. |
+
+---
+
+## 12. Operational gotchas (learned the hard way — read before touching things)
+
+1. **Never run `npm run build` while the dev server is running** — they share `frontend/.next` and the dev server corrupts (unstyled pages, "Cannot find module './NNN.js'"). Fix: kill dev, `rm -rf frontend/.next`, `npm run dev`.
+2. **Build only from the local SSD** (`~/projects/scholr`) — the `/Volumes/os-projects/...` SMB copy corrupts `node_modules`.
+3. **`db:push` ≠ routine** — only when `database/prisma/schema.prisma` changes; then `npm run sync:schema` too.
+4. **Vercel CLI must run from the repo root** (that's where `.vercel/project.json` links the project) — from `frontend/` the commands silently fail.
+5. **Testing sign-in in automation:** Clerk's sign-up UI has a CAPTCHA. Use a sign-in token instead (`POST https://api.clerk.com/v1/sign_in_tokens` with the secret key → open `/sign-in?__clerk_ticket=<token>`). Tokens are single-use.
+6. **Env changes on Vercel need a redeploy** to take effect (`vercel redeploy <prod-url>` or any push to `main`).
+7. **Stacked PRs + squash merge:** GitHub may close (not retarget) downstream PRs when a base branch is deleted — retarget downstream PRs to `main` _before_ merging/deleting their base.

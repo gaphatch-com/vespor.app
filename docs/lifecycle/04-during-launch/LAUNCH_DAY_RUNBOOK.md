@@ -2,7 +2,7 @@
 
 _Phase 4 · During launching · Owner: Founder/Eng lead · Status: operational_
 
-> Target launch: **Aug 3, 2026 (Beta V1)**. This is the hour-by-hour operational plan. Assign a name to every role before T-0.
+> Target launch: **Aug 1, 2026 (Beta V1)**. This is the hour-by-hour operational plan. Assign a name to every role before T-0.
 
 ## Roles
 

@@ -1,12 +1,21 @@
 import crypto from "crypto"
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 // Manage the current user's WhatsApp link.
 // GET    — current link status.
 // POST   — register a phone + issue a 6-digit code to text to the bot.
 // DELETE — unlink.
+
+// .strict() rejects any field not listed here.
+const LinkBody = z
+  .object({
+    phone: z.string().trim().max(30),
+  })
+  .strict()
 
 function normalizePhone(input: string) {
   // Keep leading + and digits only (WhatsApp uses E.164-style numbers).
@@ -26,6 +35,14 @@ export async function GET() {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:whatsapp:read`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const account = await prisma.whatsappAccount.findFirst({
     where: { userId },
     select: { phone: true, verified: true },
@@ -45,10 +62,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${userId}:whatsapp:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   let phone: string
   try {
-    const body = (await req.json()) as { phone?: string }
-    phone = normalizePhone(body.phone || "")
+    const raw = await req.json()
+    const parsed = LinkBody.safeParse(raw)
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+    }
+    phone = normalizePhone(parsed.data.phone)
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
@@ -96,6 +124,14 @@ export async function DELETE() {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:whatsapp:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   await prisma.whatsappAccount.deleteMany({ where: { userId } })
   return NextResponse.json({ ok: true })
 }

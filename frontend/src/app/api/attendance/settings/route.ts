@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
-type Body = { subjectId?: string; minThreshold?: number }
+// .strict() rejects any field not listed here.
+const Body = z
+  .object({
+    subjectId: z.string().trim().min(1).max(100),
+    minThreshold: z.number(),
+  })
+  .strict()
 
 // POST /api/attendance/settings — set the min attendance % for a subject.
 export async function POST(req: Request) {
@@ -17,19 +25,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  let body: Body
+  const limit = checkRateLimit(
+    `${userId}:attendance:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
-
-  if (!body.subjectId || typeof body.minThreshold !== "number") {
+  const parsed = Body.safeParse(raw)
+  if (!parsed.success) {
     return NextResponse.json(
       { error: "subjectId and minThreshold required" },
       { status: 400 }
     )
   }
+  const body = parsed.data
 
   const subject = await prisma.subject.findFirst({
     where: { id: body.subjectId, userId },

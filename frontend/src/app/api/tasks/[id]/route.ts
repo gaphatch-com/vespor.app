@@ -1,18 +1,22 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import type { TaskPriority } from "@prisma/client"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 type Params = { params: { id: string } }
 
-type TaskBody = {
-  title?: string
-  details?: string | null
-  dueAt?: string | null
-  priority?: TaskPriority
-  subjectId?: string | null
-  completed?: boolean
-}
+// .strict() rejects any field not listed here.
+const TaskBody = z
+  .object({
+    title: z.string().trim().max(300).optional(),
+    details: z.string().trim().max(5000).nullable().optional(),
+    dueAt: z.string().trim().max(50).nullable().optional(),
+    priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
+    subjectId: z.string().trim().max(100).nullable().optional(),
+    completed: z.boolean().optional(),
+  })
+  .strict()
 
 // PUT /api/tasks/[id] — update a task the current user owns (also used to toggle done).
 export async function PUT(req: Request, { params }: Params) {
@@ -27,6 +31,13 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const limit = checkRateLimit(
+    `${userId}:tasks:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const owned = await prisma.task.findFirst({
     where: { id: params.id, userId },
     select: { id: true },
@@ -35,12 +46,17 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
 
-  let body: TaskBody
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
+  const parsed = TaskBody.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+  }
+  const body = parsed.data
 
   const task = await prisma.task.update({
     where: { id: params.id },
@@ -75,6 +91,13 @@ export async function DELETE(_req: Request, { params }: Params) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const limit = checkRateLimit(
+    `${userId}:tasks:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
 
   const owned = await prisma.task.findFirst({
     where: { id: params.id, userId },

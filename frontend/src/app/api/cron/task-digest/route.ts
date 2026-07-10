@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { sendEmail, taskDigestEmail, emailConfigured } from "@/lib/email"
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
 
 // Daily task-digest cron. Wire in vercel.json:
 //   { "crons": [{ "path": "/api/cron/task-digest", "schedule": "0 3 * * *" }] }
@@ -9,6 +15,15 @@ import { sendEmail, taskDigestEmail, emailConfigured } from "@/lib/email"
 export const runtime = "nodejs"
 
 export async function GET(req: Request) {
+  // IP-based, ahead of the secret check: the bearer token is the real gate,
+  // this just caps the compute spent on repeated unauthorized probing.
+  const limit = checkRateLimit(
+    `${getClientIp(req)}:cron-task-digest`,
+    RATE_LIMITS.cron.limit,
+    RATE_LIMITS.cron.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })

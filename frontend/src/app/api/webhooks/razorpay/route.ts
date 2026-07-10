@@ -2,6 +2,12 @@ import crypto from "crypto"
 import { NextResponse } from "next/server"
 import type { SubscriptionStatus } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
 
 // Razorpay billing webhook. Configure in Razorpay Dashboard → Webhooks
 // (BUILD_PLAN §5.6) with subscription.* events. Verified via HMAC-SHA256 of the
@@ -33,6 +39,15 @@ function mapStatus(status: string): {
 }
 
 export async function POST(req: Request) {
+  // IP-based, ahead of signature verification: the signature check is the
+  // real gate, this just caps the compute spent on garbage/volumetric spam.
+  const limit = checkRateLimit(
+    `${getClientIp(req)}:webhooks-razorpay`,
+    RATE_LIMITS.webhook.limit,
+    RATE_LIMITS.webhook.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET
   if (!secret) {
     return NextResponse.json(

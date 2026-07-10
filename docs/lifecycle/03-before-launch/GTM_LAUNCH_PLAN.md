@@ -2,7 +2,7 @@
 
 _Phase 3 · Before launching · Owner: Founder/Growth · Status: living_
 
-> Companion to `docs/GO_TO_MARKET.md` and `docs/MARKET_ANALYSIS.md`. This is the launch-specific motion for Beta V1 (Aug 3, 2026).
+> Companion to `docs/GO_TO_MARKET.md` and `docs/MARKET_ANALYSIS.md`. This is the launch-specific motion for Beta V1 (Aug 1, 2026).
 
 ## Positioning
 
@@ -33,7 +33,7 @@ _Phase 3 · Before launching · Owner: Founder/Growth · Status: living_
 
 ## Funnel & goals (first 30 days)
 
-Targets are the PRD's Beta V1 launch targets (within 30 days of Aug 3, 2026):
+Targets are the PRD's Beta V1 launch targets (within 30 days of Aug 1, 2026):
 
 | Stage | Metric | Target |
 |-------|--------|------|
@@ -52,14 +52,14 @@ Targets are the PRD's Beta V1 launch targets (within 30 days of Aug 3, 2026):
 - [ ] Ambassador kit (script + demo flow).
 - [ ] Referral mechanism live.
 
-## Timeline (relative to Aug 3, 2026)
+## Timeline (relative to Aug 1, 2026)
 
 | When | Action |
 |------|--------|
 | T-14d | Ambassadors briefed; assets drafted; waitlist warmed. |
 | T-7d | Assets final; landing live; analytics verified. |
 | T-1d | Go/No-Go (readiness checklist); comms scheduled. |
-| **T-0 (Aug 3)** | Launch — see [../04-during-launch/LAUNCH_DAY_RUNBOOK.md](../04-during-launch/LAUNCH_DAY_RUNBOOK.md). |
+| **T-0 (Aug 1)** | Launch — see [../04-during-launch/LAUNCH_DAY_RUNBOOK.md](../04-during-launch/LAUNCH_DAY_RUNBOOK.md). |
 | T+7d | First retro on funnel; adjust messaging. |
 
 ---

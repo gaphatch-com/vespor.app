@@ -1,6 +1,6 @@
 # Scholr — Sprint 5 PRD
 **Polish + Landing Page + Submit**
-*Jul 24 – Aug 3, 2026 · SCHOLV1 · Days 29–35*
+*Jul 24 – Aug 1, 2026 · SCHOLV1 · Days 29–35*
 
 ---
 
@@ -10,14 +10,14 @@
 |-------|-------|
 | Sprint | 5 of 5 |
 | Name | Polish + Landing Page + Submit |
-| Dates | July 24 – August 3, 2026 |
+| Dates | July 24 – August 1, 2026 |
 | Jira Epic | SCHOLV1-5 |
 | Stories | SCHOLV1-32 to SCHOLV1-38 |
 | Story Points | 34 SP total |
-| Goal | Investor-quality landing page, full mobile pass, Sentry + PostHog live, transactional emails sending, rich demo account seeded, production deployed — Scholr Beta V1 released on August 3 |
+| Goal | Investor-quality landing page, full mobile pass, Sentry + PostHog live, transactional emails sending, rich demo account seeded, production deployed — Scholr Beta V1 released on August 1 |
 
 ### Sprint Goal
-By August 3, Scholr must be live at a production URL with: a landing page investors can share, a demo account with rich pre-seeded data, all flows working on mobile, monitoring live, and emails sending. Every feature from Sprints 1–4 must work without errors.
+By August 1, Scholr must be live at a production URL with: a landing page investors can share, a demo account with rich pre-seeded data, all flows working on mobile, monitoring live, and emails sending. Every feature from Sprints 1–4 must work without errors.
 
 ### Definition of Done
 - [ ] Landing page live at root domain (`/`)
@@ -30,7 +30,7 @@ By August 3, Scholr must be live at a production URL with: a landing page invest
 - [ ] Final QA pass — every user flow works end-to-end
 - [ ] Custom domain configured on Vercel
 - [ ] Zero TypeScript errors
-- [ ] 🚀 Released August 3
+- [ ] 🚀 Released August 1
 
 ---
 
@@ -661,7 +661,7 @@ npx vercel --prod
 
 ---
 
-## Day 35 — Aug 3 · 🚀 Submit
+## Day 35 — Aug 1 · 🚀 Submit
 **SCHOLV1-38 · 1 SP**
 
 ### Objective
@@ -670,7 +670,7 @@ Submit Scholr Beta V1. Prepare and deliver all submission assets.
 ### Tasks
 
 #### 35.1 Final Smoke Test
-Morning of August 3 — run this checklist on production:
+Morning of August 1 — run this checklist on production:
 1. Visit scholr.app → landing page loads
 2. Sign up with a new email → complete onboarding
 3. Create a subject, add a note, mark attendance
@@ -790,7 +790,7 @@ NEXT_PUBLIC_APP_URL=https://scholr.app
 
 ---
 
-> **What ships on August 3:** A fully working product at a live URL — real auth, real database, real AI features, real payments, and a WhatsApp bot any investor can actually text. Not a prototype. Not a Figma mockup. An actual product any student can sign up for and use today.
+> **What ships on August 1:** A fully working product at a live URL — real auth, real database, real AI features, real payments, and a WhatsApp bot any investor can actually text. Not a prototype. Not a Figma mockup. An actual product any student can sign up for and use today.
 
 ---
 
