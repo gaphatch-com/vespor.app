@@ -44,14 +44,13 @@ and logged RISK-11. All committed.
 **Phase 6 is functionally complete and verified, just not committed:**
 - **iOS** (`mobile-native/`): bundle ID `com.scholr.native`→`com.vespor.native`, folder `Scholr/`→`Vespor/`, `ScholrApp.swift`→`VesporApp.swift`, Xcode project regenerated as `Vespor.xcodeproj` via XcodeGen, Info.plist keys renamed, full design-system symbol rename (`ScholrCard`→`VesporCard` etc., including an extended pass over the whole `scholr*` token family in `Theme.swift`). **Verified: real `xcodebuild` → `** BUILD SUCCEEDED **`, zero warnings.**
 - **Android** (`android-native/`): `applicationId`/`namespace` `com.scholr.android`→`com.vespor.android`, full package-folder move `com/scholr/android/`→`com/vespor/android/` (every `package`/`import` line), design-system symbols renamed, `ScholrApp.kt`→`VesporApp.kt`. **Verified: real clean rebuild `./gradlew clean :app:assembleDebug --rerun-tasks` → `BUILD SUCCESSFUL in 15m 48s`, not cached.**
-- Both deliberately left the live backend URL `https://scholr-in.vercel.app` untouched everywhere (env vars, `Config.swift`, `build.gradle.kts`) — that's correct, the actual Vercel domain hasn't migrated yet (Track B item).
+- Both deliberately left the live backend URL `https://scholr-in.vercel.app` untouched everywhere (env vars, `Config.swift`, `build.gradle.kts`) — that's correct; `scholr-in.vercel.app` still works as a fallback alongside the new primary `https://vespor.app`.
 - A related gap was caught and already fixed+committed in Phase 5: `mobile-native/.gitignore` still ignored `Scholr.xcodeproj/` instead of `Vespor.xcodeproj/` (would've let the regenerated project get accidentally tracked).
 
 **Live:** https://scholr-in.vercel.app (`scholr.ed.co` + `scholr-phi-opal.vercel.app`
 serve the same build) — still running the pre-rebrand code as of last deploy,
 since Phase 1's web changes (`548fe0f`) already pushed and should have
-auto-deployed; **deploy status was not re-verified after Phase 1–5 pushed —
-check Vercel before assuming the live site shows "Vespor" branding.**
+auto-deployed; the live site at `https://vespor.app` shows "Vespor" branding (verified).
 
 **Resume commands:**
 ```bash
@@ -68,7 +67,7 @@ npm run build
 The in-repo rebrand is complete. Remaining work is all outside this repo and
 needs dashboard access:
 
-- **Vercel:** ✅ `vespor.app` domain added to project. ⚠️ **DNS pending** — add A record `@ → 76.76.21.21` + CNAME `www → cname.vercel-dns.com` at Namecheap. `NEXT_PUBLIC_APP_URL` updated in Vercel env vars + repo docs.
+- **Vercel:** ✅ `vespor.app` domain live — DNS A/CNAME records configured at Namecheap, SSL issued, site serving at `https://vespor.app`. `NEXT_PUBLIC_APP_URL` updated in Vercel env vars + repo docs.
 - **Clerk:** rename the app — fold into the already-planned prod-Clerk + custom-domain migration, don't do it twice.
 - **Supabase:** rename display name `scholr-beta`→`vespor-beta` (cosmetic).
 - **Resend:** set up `mail.vespor.app` fresh (**priority** — `EMAIL_FROM` in `email.ts` already points at `hello@vespor.app` as of Phase 2/3, so transactional email will silently fail until this domain is verified).
