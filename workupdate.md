@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 | **Live URL** | https://scholr-in.vercel.app (+ `scholr.ed.co`, `scholr-phi-opal.vercel.app` — same build) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `146232a` (deploy `READY`) |
+| **Current commit live** | `659482d` (deploy `READY`) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `scholr.ed.co` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -83,6 +83,7 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 |---|---|---|---|
 | BUG-007 | 🟡 Minor | `npm run build` corrupts a running dev server's `.next` cache | Tooling issue, not a product bug. Workaround: kill dev server, `rm -rf frontend/.next`, restart |
 | BUG-009 | 🟡 Minor | AI (Groq free tier) may be slow/queued under load | Guarded by a 45s timeout + graceful 502. Monitoring; swap tier/provider if it recurs |
+| BUG-017 | 🟡 Minor | CodeQL "Analyze" check fails red on every PR/push | Not a code bug — private-repo plan lacks GitHub Advanced Security (confirmed via API); no branch protection either, so it doesn't block merges. Won't-fix without a plan upgrade or a public repo |
 
 ### Remaining before Beta V1 (2026-08-01)
 
@@ -105,7 +106,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 
 ---
 
-## Bug Registry (all 16, open + fixed)
+## Bug Registry (all 17, open + fixed)
 
 **Full mirror of `docs/project-space/BUGS.md`** — every bug ever logged on this project, not just the 2 still open (those also appear in Open Issues above). Same severity/status legend: 🔴 Blocker · 🟠 Major · 🟡 Minor severity; 🆕 Open · ✅ Fixed status.
 
@@ -127,6 +128,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 | BUG-014 | 🟠 | ✅ Fixed | 2026-07-06 | iOS app rendered blank — Capacitor WebView cancelled the Clerk cross-domain handshake redirect | Added `server.allowNavigation` for Clerk/OAuth domains — `1b2c5d8` |
 | BUG-015 | 🔴 | ✅ Fixed | 2026-07-10 | **Production build broken for 2+ days, unnoticed** — auth-cache type mismatch | Widened the cache to `{ id, plan: Plan, email, name }` — `0e06aea` |
 | BUG-016 | 🟡 | ✅ Fixed | 2026-07-10 | Dead query inside a "3 parallel queries" `Promise.all` in the batch attendance endpoint | Reworked to fetch settings correctly in parallel — `785359e` |
+| BUG-017 | 🟡 | 🆕 **Open** | 2026-07-10 | CodeQL "Analyze" check fails red on every PR/push — "Code scanning is not enabled for this repository" | Not a code bug — private-repo plan lacks GitHub Advanced Security (403 confirmed via API); no branch protection either. Won't-fix without a plan upgrade or a public repo |
 
 ## Feature Registry
 
@@ -196,6 +198,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 | RISK-07 | Data safety / RLS — one user reading another's data (IDOR) | 🟢 | 🔴 | RLS on all 44 tables; every route scopes to `user.id`; reviews clean | ✅ Closed (re-check per feature) |
 | RISK-08 | Legal not final — Privacy Policy + ToS are drafts (DPDP Act 2023) | 🟡 | 🟡 | Lawyer review before public launch | 🔵 Watching |
 | RISK-09 | Two live deployments confusion — resolved | 🟢 | 🟢 | Deprecated `frontend` Vercel project deleted; one canonical URL | ✅ Closed |
+| RISK-10 | No CodeQL scanning / no branch protection — private repo plan lacks GitHub Advanced Security + branch protection (confirmed via API) | 🟡 | 🟡 | gitleaks + `npm audit` still run every PR; CodeQL needs a plan upgrade or a public repo | 🔵 Watching |
 
 ---
 
@@ -408,6 +411,11 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | (this session) | Docs/Decisions | **Added** full Bug Registry (16), Feature Registry, Decision Log (12), and Risk Register (9) sections mirroring `BUGS.md`/`FEATURES.md`/`DECISIONS.md`/`RISKS.md`; then **added** Roadmap, Launch Checklist (Go/No-Go), Feedback Log, and Glossary sections mirroring the remaining `docs/project-space/` trackers — this file is now a complete standalone mirror, not just the dated work log | docs | Requested: "does it have the tasks bugs decisions features worklogs risks," then "all the other data from the docs enter the data in it" | `a5cd799` |
 | (this session) | CI/DevOps | **Verified** Vercel deploy status repeatedly through this stretch of work (each `workupdate.md` push triggers a production deploy) — every one of the six deploys above went **READY** with zero build/runtime errors, since none of them touch app code | deploy | Asked to check deploy status after each push | (verification only, no code change) |
 | (this session) | Docs/Decisions | **Verified** the live site (`scholr-in.vercel.app`) renders correctly post-deploy — hero copy, pricing, nav, testimonials all present, zero runtime errors in the last hour | frontend (verification) | Asked to "check the live site to make sure it looks right" | (verification only, no code change) |
+| 02:52 | Docs/Decisions | **Added** the 6 missing self-referential rows + Appendix entries this file's own build-out commits had never logged, closing the "chasing its own tail" gap found by a fresh audit | docs | Asked "is everything is updated in workupdate.md file" | `9e220cb` |
+| 02:54 | Docs/Decisions | **Added** "Testing & Review Checklists" section — condensed mirrors of Sumayya's QA test script and the dev code-review checklist, plus a flag on `LAUNCH_READINESS_CHECKLIST.md` as a stale, unfilled template (not a status source) | docs | Asked "and what about the checklists" | `a146c02` |
+| 09:30 | CI/DevOps | **Added** a standalone `/landing` route (`frontend/src/app/landing/page.tsx`, a copy of the homepage) — first tried a root-level `landing/` folder, moved inside `frontend/src/app` on request. Live at `/landing` on prod (Next.js App Router serves any folder under `app/`) | frontend | Requested: "put the landing page file in the main root create the folder named landing" → "lets put it inside the frontend-src-app there" | `169c2c4` |
+| 09:35 | CI/DevOps | **Merged all 4 open `github_actions`-label Dependabot PRs** — `actions/setup-node` 4→6 (#1), `github/codeql-action` 3→4 (#2), `gitleaks/gitleaks-action` 2→3 (#3), `actions/checkout` 4→7 (#4). All 4 showed a failing CodeQL check; #2/#3 also failed gitleaks (403) and `npm audit` (exit 1) — both already fixed on `main` (`bbbd730`, `0a9397d`), the PR branches were just stale. Updated all 4 branches via the GitHub API, which turned gitleaks/audit green. CodeQL stayed red on all 4 — confirmed via API as a private-repo plan limitation (`code-scanning/default-setup` → 403, no GitHub Advanced Security on this plan), not a code issue; also confirmed no branch protection on `main` (same plan tier), so red checks never blocked the merges. #4 hit a real merge conflict in `ci.yml` after #1–#3 landed (same lines bumped twice) — resolved locally (`checkout@v7` + already-merged `setup-node@v6`), pushed to the PR branch, merged clean | ci, `.github/workflows/*.yml` | Requested: "merge the github_actions ones" → "fix all the failures and merge it" | `0fe5b56`, `e75d7a9`, `76fc345`, `3e08da9` |
+| 09:41 | Docs/Decisions | **Logged** the above two items — `TASKS.md` (GH-Actions bumps done, `#13`→`#45` correction), `BUGS.md` (**BUG-017**, the CodeQL limitation), `RISKS.md` (**RISK-10**), `CHANGELOG.md`, `WORKLOG.md`, and `master-overview.md`'s GitHub repo row | docs | Requested: "update all the docs and also the workupdate.md" | `659482d` |
 
 ### 2026-07-09 — Thursday
 
@@ -542,7 +550,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 
 ## Vercel Deployment History
 
-**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `146232a` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
+**Pulled live from the Vercel API** (project `scholr`, `prj_0WTbRE3pvh0SDejkCvpk45bdySF0`) — one row per commit that triggered a `main`/production deployment. Where a commit was redeployed more than once (e.g. after an env-var change), the **final** state is shown. Split into three sections so the outage stands out instead of getting lost in a flat list. Covers `151650b` (2026-07-04) through `659482d` (2026-07-10, today) — the range the Vercel API returned in this session's queries; earlier history can be pulled the same way (`list_deployments`) if needed.
 
 **The headline number: 6 consecutive failed production deployments, 2026-07-09 02:21 → 2026-07-10 01:22.** End users never saw an error page — Vercel keeps serving the last successful deployment when a new one fails, so the site quietly ran the Jul 8 build the whole time. Nobody noticed until this session's bug check found it. Full root-cause writeup: `BUGS.md` → BUG-015.
 
@@ -590,13 +598,21 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-10 01:42 | `26645b0` — security: rate limiting + Zod on all 39 routes | ✅ READY | |
 | 2026-07-10 01:52 | `5777d4b` — docs: BUG-015/016 + workupdate.md restructure | ✅ READY | |
 | 2026-07-10 01:59 | `16cd871` — docs: log live-verification session | ✅ READY | |
-| 2026-07-10 02:06 | `146232a` — fix(android-native): Kotlin warning + mobile check | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
+| 2026-07-10 02:06 | `146232a` — fix(android-native): Kotlin warning + mobile check | ✅ READY | |
+| 2026-07-10 02:52 | `9e220cb` — docs(workupdate): log self-referential commits | ✅ READY | |
+| 2026-07-10 02:54 | `a146c02` — docs(workupdate): Testing & Review Checklists | ✅ READY | |
+| 2026-07-10 09:30 | `0fe5b56` — chore(deps): bump actions/setup-node 4→6 (#1) | ✅ READY | |
+| 2026-07-10 09:30 | `e75d7a9` — build(deps): bump github/codeql-action 3→4 (#2) | ✅ READY | |
+| 2026-07-10 09:30 | `76fc345` — build(deps): bump gitleaks/gitleaks-action 2→3 (#3) | ✅ READY | |
+| 2026-07-10 09:35 | `3e08da9` — chore(deps): bump actions/checkout 4→7 (#4) | ✅ READY | Needed a real merge-conflict fix in `ci.yml` first |
+| 2026-07-10 09:41 | `169c2c4` — chore(frontend): add /landing route | ✅ READY | |
+| 2026-07-10 09:42 | `659482d` — docs: log GH-Actions merges, CodeQL/GHAS limitation | ✅ READY | **Currently live** on `scholr-in.vercel.app` / `scholr.ed.co` |
 
 ---
 
 ## Appendix — Commit-by-Commit Detail (Committed / Pushed / Reviewed / Files & Folders)
 
-**Master lookup table** — every commit that has ever landed on `main` (91 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
+**Master lookup table** — every commit that has ever landed on `main` (99 as of this writing), one row each. Cross-reference any date-table row above via its **Ref** column (commit hash).
 
 - **"Pushed / Merged to `main`"**: from `2026-07-02` onward the team used GitHub Pull Requests for feature work — that column shows the exact PR number and merge timestamp (via `gh pr list`, UTC converted to IST). Everything else (including most docs-only commits and this whole session) went straight to `main` — shown as "Direct push to `main` (no PR)." The push happens the same session as the commit in both cases (solo-founder + AI pair-programming workflow) — there's no meaningful gap to report beyond the Date/Day/Time already shown.
 - **"Reviewed?"**: `gh pr list` shows **zero** GitHub PR-review threads across all pull requests ever opened on this repo — this project has never used GitHub's review feature. Rows marked "✅ Yes" went through an **ad-hoc review inside a Claude Code session** instead (`/code-review` and/or `/security-review`, run directly against the diff). Everything else is "— none."
@@ -698,6 +714,14 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 89 | 2026-07-10 · Friday · 02:33 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `43aec30` — docs(workupdate): add repo structure section — what's where, when created |
 | 90 | 2026-07-10 · Friday · 02:36 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `087cc8d` — fix(workupdate): clean up stale section refs and duplicate rows |
 | 91 | 2026-07-10 · Friday · 02:45 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `a5cd799` — docs(workupdate): add Bug/Feature/Decision/Risk registries + Roadmap/Launch Checklist/Feedback Log/Glossary |
+| 92 | 2026-07-10 · Friday · 02:52 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `9e220cb` — docs(workupdate): log the 6 self-referential commits + today's deploy/site checks |
+| 93 | 2026-07-10 · Friday · 02:54 | Direct push to `main` (no PR) | — none | workupdate.md (1 files) | `a146c02` — docs(workupdate): add Testing & Review Checklists section, flag stale launch-readiness template |
+| 94 | 2026-07-10 · Friday · 09:30 | PR #1, merged 09:30 | — none | .github/workflows/ci.yml (1 files) | `0fe5b56` — chore(deps): bump actions/setup-node from 4 to 6 |
+| 95 | 2026-07-10 · Friday · 09:30 | PR #2, merged 09:30 | — none | .github/workflows/codeql.yml (1 files) | `e75d7a9` — build(deps): bump github/codeql-action from 3 to 4 |
+| 96 | 2026-07-10 · Friday · 09:30 | PR #3, merged 09:30 | — none | .github/workflows/secret-scan.yml (1 files) | `76fc345` — build(deps): bump gitleaks/gitleaks-action from 2 to 3 |
+| 97 | 2026-07-10 · Friday · 09:35 | PR #4, merged 09:35 | — none | .github/workflows/ci.yml; .github/workflows/codeql.yml; .github/workflows/secret-scan.yml (3 files) | `3e08da9` — chore(deps): bump actions/checkout from 4 to 7 |
+| 98 | 2026-07-10 · Friday · 09:41 | Direct push to `main` (no PR) | — none | frontend/src/app/landing/page.tsx (1 files) | `169c2c4` — chore(frontend): add standalone /landing route |
+| 99 | 2026-07-10 · Friday · 09:42 | Direct push to `main` (no PR) | — none | docs/project-space/BUGS.md; docs/project-space/CHANGELOG.md; docs/project-space/RISKS.md; docs/project-space/TASKS.md; docs/project-space/WORKLOG.md; docs/project-space/master-overview.md (6 files) | `659482d` — docs: log GitHub Actions PR merges, CodeQL/GHAS plan limitation, and the /landing route |
 
 ---
 
