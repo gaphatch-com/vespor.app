@@ -55,6 +55,7 @@
 | 12:25 | Docs/Decisions | **Logged** the HANDOFF update + BUG-018/BUG-019 fixes across all 5 trackers (todayworkupdate, workupdate, BUGS, CHANGELOG, WORKLOG) | docs | Standing rule: every commit gets logged the same session, automatically | `4b4d272` |
 | 12:30 | Bug Fix | **Upgraded BUG-018 fix** — replaced the simple period-end guard with proper persistent dedup via `ProcessedWebhookEvent` model in a `$transaction` (insert + subscription upsert + user update all atomically; replay hits P2002 and aborts before granting Pro). Also added the new model to `rls.sql`'s table array (missed in the schema commit). Surfaced by running `npm run build` | backend, `database/prisma/rls.sql`, `frontend/src/app/api/webhooks/razorpay/route.ts` | Build verification requested; found the RLS gap + the handler wasn't actually using the dedup model | `4f907d7` |
 | 12:35 | Docs/Decisions | **Logged** the RLS + Razorpay upgrade across trackers | docs | Standing rule: auto-log every commit | `ced1040` |
+| 12:40 | Docs/Decisions | **Refreshed** `HANDOFF.md` for end-of-session — BUG-018/019 now fixed (not just found), transaction-based dedup + fail-closed hardening, latest commit `0880937`, 1 unstaged file remaining | docs, `HANDOFF.md` | HANDOFF.md was 2+ hours stale; 9 commits had landed since the last rewrite | `8429d9d` |
 
 ---
 
