@@ -1,6 +1,6 @@
 # Today's Work Update
 
-**Only today's work** — this file holds just the current day's log and is wiped clean automatically at **00:00 IST** every day (see `.github/workflows/reset-today-workupdate.yml`). For the complete, permanent, date-ordered history across the whole project, see [`workupdate.md`](./workupdate.md) — that file is untouched by this reset and keeps growing forever.
+**Only today's work** — this file holds just the current day's log and is wiped clean automatically at **00:00 IST** every day (see `.github/workflows/reset-today-workupdate.yml`). For the complete, permanent, date-ordered history across the whole project, see [`workupdate.md`](../workupdate.md) — that file is untouched by this reset and keeps growing forever.
 
 ---
 

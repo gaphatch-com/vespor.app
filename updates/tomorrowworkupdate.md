@@ -1,6 +1,6 @@
 # Tomorrow's Work Update
 
-**Planned work for tomorrow** — this file is regenerated daily at **00:00 IST** (see `.github/workflows/reset-tomorrow-workupdate.yml`). Pulls next steps from [`HANDOFF.md`](./HANDOFF.md) and [`docs/project-space/TASKS.md`](./docs/project-space/TASKS.md). For the complete history, see [`workupdate.md`](./workupdate.md).
+**Planned work for tomorrow** — this file is regenerated daily at **00:00 IST** (see `.github/workflows/reset-tomorrow-workupdate.yml`). Pulls next steps from [`HANDOFF.md`](../HANDOFF.md) and [`docs/project-space/TASKS.md`](../docs/project-space/TASKS.md). For the complete history, see [`workupdate.md`](../workupdate.md).
 
 ---
 
@@ -32,7 +32,7 @@
 |---|---|
 | `docs/project-space/` tracker sync | Run docs-tracker subagent before session end |
 | `HANDOFF.md` update | Keep HEAD ref + state current |
-| `workupdate.md` / `todayworkupdate.md` / `yesterdayworkupdate.md` | Log every change same session |
+| `workupdate.md` / `updates/todayworkupdate.md` / `updates/yesterdayworkupdate.md` | Log every change same session |
 
 ---
 

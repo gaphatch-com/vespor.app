@@ -1,6 +1,6 @@
 name: Reset tomorrow's work update
 
-# Wipes tomorrowworkupdate.md clean at 00:00 IST every day. Seeds with the
+# Wipes updates/tomorrowworkupdate.md clean at 00:00 IST every day. Seeds with the
 # current next steps / Track B items from HANDOFF.md and TASKS.md.
 on:
   schedule:
@@ -23,7 +23,7 @@ jobs:
         run: |
           DATE=$(TZ='Asia/Kolkata' date -d 'tomorrow' +%F)
           DAY=$(TZ='Asia/Kolkata' date -d 'tomorrow' +%A)
-          cat > tomorrowworkupdate.md <<EOF
+          cat > updates/tomorrowworkupdate.md <<EOF
           # Tomorrow's Work Update
 
           **Planned work for tomorrow** — this file is regenerated daily at **00:00 IST** (see \`.github/workflows/reset-tomorrow-workupdate.yml\`). Pulls next steps from [\`HANDOFF.md\`](./HANDOFF.md) and [\`docs/project-space/TASKS.md\`](./docs/project-space/TASKS.md). For the complete history, see [\`workupdate.md\`](./workupdate.md).
@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add tomorrowworkupdate.md
+          git add updates/tomorrowworkupdate.md
           git diff --cached --quiet && echo "No change (already reset)" && exit 0
           git commit -m "chore(tomorrowworkupdate): daily reset at 00:00 IST"
           git push

@@ -1,6 +1,6 @@
 name: Reset yesterday's work update
 
-# Wipes yesterdayworkupdate.md clean at 00:00 IST every day. Seeds with
+# Wipes updates/yesterdayworkupdate.md clean at 00:00 IST every day. Seeds with
 # yesterday's entries from workupdate.md's Work Log section for that date.
 on:
   schedule:
@@ -24,7 +24,7 @@ jobs:
           # Yesterday's date in IST
           DATE=$(TZ='Asia/Kolkata' date -d 'yesterday' +%F)
           DAY=$(TZ='Asia/Kolkata' date -d 'yesterday' +%A)
-          cat > yesterdayworkupdate.md <<EOF
+          cat > updates/yesterdayworkupdate.md <<EOF
           # Yesterday's Work Update
 
           **Only yesterday's work** — this file holds just the previous day's log and is wiped clean automatically at **00:00 IST** every day (see \`.github/workflows/reset-yesterday-workupdate.yml\`). For the complete, permanent, date-ordered history across the whole project, see [\`workupdate.md\`](./workupdate.md).
@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add yesterdayworkupdate.md
+          git add updates/yesterdayworkupdate.md
           git diff --cached --quiet && echo "No change (already reset)" && exit 0
           git commit -m "chore(yesterdayworkupdate): daily reset at 00:00 IST"
           git push
