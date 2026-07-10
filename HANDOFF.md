@@ -16,13 +16,28 @@ Sentry/PostHog) and production Clerk + custom domain.
 
 **This session.** A heavy docs/ops/config/security session — no product feature
 work: built `workupdate.md` and `todayworkupdate.md` as the permanent work
-ledger; created 20 Claude Code subagents mapped to Scholr's surface areas (with
+ledger; created 19 Claude Code subagents mapped to Scholr's surface areas (with
 differentiated models); removed two team members and redistributed their
 ownership; ran adversarial security reviews via the new `principal-*` escalation
 agents (found RISK-11, BUG-018, BUG-019); fixed BUG-018 (Razorpay) and BUG-019
-(WhatsApp) with replay-protection guards; rewrote `CLAUDE.md` and `HANDOFF.md`;
+(WhatsApp) with replay-protection guards, BUG-018 taking three attempts before
+review actually confirmed it closed; rewrote `CLAUDE.md` and `HANDOFF.md`;
 added `/landing`; merged 4 Dependabot PRs; and hardened all 39 API routes with
 rate limiting + Zod validation.
+
+**⚠️ Two Claude Code sessions ran against this exact repo directory at once for
+part of this session** — this one, and a second independent terminal (PID
+73913, `ttys010`, started 4:10 PM, same working directory) running its own
+auto-update-docs loop. It's what committed the first (broken) BUG-018 fix and
+marked it "✅ Fixed" while this session's review was still in progress on the
+same uncommitted diff, and it's what drove tracker/HANDOFF entries 122→129 into
+a self-referential loop (each "log commit N" commit needing its own "log commit
+N+1" commit, forever). Confirmed via `ps`/`lsof` (distinct `ppid`, distinct
+`tty`, same `cwd`) — not a git hook, GitHub Action, or cron job. **If you're
+picking this up and see another `claude` process still attached to this
+directory, that's the same one — check `ttys010` before starting new work,** and
+don't let a docs-logging commit spawn a commit that logs itself; catching the
+ledger up to `HEAD` is sufficient.
 
 ---
 
@@ -31,7 +46,9 @@ rate limiting + Zod validation.
 - **Clean.** `git status` is empty. Everything is committed and pushed to
   `main`. The latest prod deploy is `READY` with zero build or runtime errors.
 - **Latest commits:** `a9b9593` — BUG-018 fixed (final, 3rd attempt) with
-  fail-closed event-id idempotency; `611b9e3` — latest tracker commit (127 entries).
+  fail-closed event-id idempotency; `0006fa0` — last of the self-log-loop
+  commits (entry 129) before this refresh broke the loop; Appendix now at
+  131 entries in `workupdate.md`.
 - **Live:** https://scholr-in.vercel.app (`scholr.ed.co` + `scholr-phi-opal.vercel.app`
   serve the same build). Auth is the dev Clerk instance; AI runs on Groq.
 - **CI:** all 4 `github_actions` Dependabot PRs merged — `main`'s workflows are
@@ -64,9 +81,9 @@ rate limiting + Zod validation.
 - `frontend/src/app/landing/page.tsx` — new, a copy of the homepage, live at `/landing`.
 - `.github/workflows/ci.yml`, `codeql.yml`, `secret-scan.yml` — Dependabot action-version bumps.
 - `.github/workflows/reset-today-workupdate.yml` — new, resets `todayworkupdate.md` daily at 00:00 IST.
-- `.claude/agents/` — 20 subagent definition files.
+- `.claude/agents/` — 19 subagent definition files.
 - `CLAUDE.md` — rewritten: fixed stale pre-monorepo structure, added Architecture section.
-- `workupdate.md` (repo root) — 121-entry work ledger.
+- `workupdate.md` (repo root) — 131-entry work ledger.
 - `todayworkupdate.md` (repo root) — daily-scoped work log, reset at midnight IST.
 - `docs/project-space/TASKS.md`, `BUGS.md`, `RISKS.md`, `CHANGELOG.md`, `WORKLOG.md`, `master-overview.md` — kept current.
 - `docs/team/` — deleted `sarosh/` and `ayham/` folders; Nisham now owns all areas.
@@ -77,7 +94,7 @@ rate limiting + Zod validation.
 ## CHANGED
 
 ### Docs & ops infrastructure
-- Built `workupdate.md` into a complete, date-ordered work ledger (127 entries, commit-by-commit
+- Built `workupdate.md` into a complete, date-ordered work ledger (131 entries, commit-by-commit
   appendix) — the single source for Sumayya's Google Sheet data entry.
 - Added `todayworkupdate.md` — daily-scoped work log, auto-reset at 00:00 IST via a new
   `.github/workflows/reset-today-workupdate.yml` cron workflow. Updated independently from
@@ -88,8 +105,8 @@ rate limiting + Zod validation.
   student streams, admin auth, waitlist gating, and App Router route groups.
 - Added a standalone `/landing` route (`frontend/src/app/landing/page.tsx`).
 
-### Subagents (20 Claude Code agents)
-- Created 20 subagent definitions in `.claude/agents/`, each scoped to a specific surface area
+### Subagents (19 Claude Code agents)
+- Created 19 subagent definitions in `.claude/agents/`, each scoped to a specific surface area
   with its own model assignment, tool set, and primary folder. Models are differentiated by the
   agent's actual work: `docs-tracker` → haiku (cheap), `billing-engineer` → opus (money path),
   `principal-engineer` + `principal-security-engineer` → opus (hard problems), rest → sonnet.
@@ -138,7 +155,7 @@ rate limiting + Zod validation.
 - Android native app: fixed a Kotlin compiler warning at `core/ApiClient.kt:86`.
 
 ### Full history
-`workupdate.md` (127 entries), `todayworkupdate.md`, `docs/project-space/CHANGELOG.md`,
+`workupdate.md` (131 entries), `todayworkupdate.md`, `docs/project-space/CHANGELOG.md`,
 `docs/project-space/WORKLOG.md` — not repeated here since it would drift out of sync.
 
 ---

@@ -63,6 +63,7 @@
 | 12:52 | Docs/Decisions | **Logged** the final HANDOFF refresh across trackers | docs | Standing rule: auto-log every commit | `b6be60c` |
 | 12:55 | Docs/Decisions | **Bumped** HANDOFF.md entry counts 125→127, refreshed latest commit ref | docs, `HANDOFF.md` | Number drift from the last two tracker commits | `7ed5e97` |
 | 12:56 | Docs/Decisions | **Logged** the HANDOFF number-bump across trackers | docs | Standing rule: auto-log every commit | `d701744` |
+| 13:15 | Docs/Decisions | **Identified the root cause of the BUG-018 mid-review race and the entries-122→129 self-log loop**: a second, independent Claude Code session (PID 73913, `ttys010`) has been running in this same repo directory since 4:10 PM, on its own auto-update-docs cadence, racing against this session's commits. Confirmed via `ps`/`lsof` — not a hook, Action, or cron. Caught the ledger up to `HEAD` (`0006fa0`) and **deliberately stopped the self-log chain here** — a docs-only commit doesn't need a commit to log itself. Also fixed a stale count: `HANDOFF.md` said 20 subagents, actual is 19 | docs, `HANDOFF.md` | User asked what's auto-updating the docs, then asked for a full docs/HANDOFF update | `0006fa0` + this commit |
 
 ---
 
