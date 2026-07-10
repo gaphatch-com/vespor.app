@@ -27,7 +27,7 @@ _Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 
 ## 🔵 Before Beta (Aug 1)
 - [ ] Full regression pass (both modes: Engineering + Medical)
-- [ ] Demo account content (with Ayham) · help verify community files
+- [ ] Demo account content (with Nisham) · help verify community files
 - [ ] Watch for feedback themes → flag to Nisham
 
 ---

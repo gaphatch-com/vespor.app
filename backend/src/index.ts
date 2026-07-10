@@ -1,5 +1,5 @@
 // Scholr Backend — Express API server (scaffold).
-// Owner: Ayham. The team migrates API routes here from the Next.js app incrementally.
+// Owner: Nisham. The team migrates API routes here from the Next.js app incrementally.
 // For now the Next.js frontend keeps its API routes, so the app still works during the move.
 
 import express from "express"

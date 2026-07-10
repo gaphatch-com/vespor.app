@@ -38,4 +38,4 @@ npm run db:studio      # inspect the database
 Test card: `4242 4242 4242 4242`.
 
 ## Deploy
-Vercel (with Sarosh) → set env vars → deploy → verify webhooks fire → custom domain.
+Vercel → set env vars → deploy → verify webhooks fire → custom domain.

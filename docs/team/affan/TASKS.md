@@ -27,7 +27,7 @@ _Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 
 ## 🔵 Before Beta (Aug 1)
 - [ ] Medical-mode UI polish (copy, branch chips, examples) — streams infra already shipped
-- [ ] Community polish (verify badge/flow) with Ayham
+- [ ] Community polish (verify badge/flow) with Nisham
 - [ ] Perf: help hit Lighthouse ≥ 85; cross-browser pass (Chrome/Safari/Firefox, mobile)
 
 ---

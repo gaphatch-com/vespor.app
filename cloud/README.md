@@ -1,6 +1,6 @@
 # ☁️ Cloud / Infrastructure
 
-**Owner:** Sarosh · **Area:** hosting, database hosting, deployment, environment keys.
+**Owner:** Nisham · **Area:** hosting, database hosting, deployment, environment keys.
 
 > Unlike the other areas, "cloud" isn't app code — it's the **services and config** that run Scholr. This folder holds infra notes and checklists; the live config lives in the dashboards (Supabase, Vercel) and in `.env.local` / Vercel env vars.
 
@@ -21,7 +21,7 @@
 # 5. npm run db:seed           # 22 universities
 # 6. npm run db:studio         # verify
 # 7. Vercel: connect repo → add env vars → deploy
-# 8. Give Nisham the Clerk webhook secret from the deployed URL
+# 8. Set the Clerk webhook secret from the deployed URL
 ```
 
 ## Deploy checklist (later)
@@ -33,4 +33,4 @@
 ## The rules
 **Never commit secrets** — keys live only in `.env.local` (gitignored) and Vercel env. `supabase-server.ts` is admin/server-only — never import it client-side.
 
-📋 Full details: [`../docs/team/sarosh/`](../docs/team/sarosh/README.md) · keys: [`../docs/KEYS_NEEDED.md`](../docs/KEYS_NEEDED.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)
+📋 Keys: [`../docs/KEYS_NEEDED.md`](../docs/KEYS_NEEDED.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)

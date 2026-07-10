@@ -9,7 +9,7 @@ Part of the Scholr team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the o
 
 ## 1. What you own
 - **The UI** across the app: dashboard, subject library, notes editor, attendance, AI study tools, app shell, onboarding.
-- **Frontend data wiring** (calling the APIs Ayham/Sarosh build).
+- **Frontend data wiring** (calling the APIs Nisham builds).
 - You can also take **backend routes** when it helps.
 
 ## 2. What you use (your tools & tech)
@@ -48,12 +48,12 @@ src/hooks/               ← your custom hooks
 ## 4. What you build — step by step
 
 ### M1 — Onboarding + app shell
-- Finish the **onboarding wizard** (mode → university → branch → year), submitting to Ayham's `/api/onboarding/complete`.
+- Finish the **onboarding wizard** (mode → university → branch → year), submitting to Nisham's `/api/onboarding/complete`.
 - Polish the **sidebar / topbar** and dashboard layout.
 
 ### M2 — Dashboard + subjects
-- **Dashboard** (`/dashboard`): streak counter, subject "mastery" cards, weekly activity chart (**Recharts**), task-list widget — wired to Ayham's dashboard endpoints.
-- **Subject library** (`/subjects`): list with progress cards, create/edit dialog, color picker, filter/sort (CRUD → Ayham's subjects API).
+- **Dashboard** (`/dashboard`): streak counter, subject "mastery" cards, weekly activity chart (**Recharts**), task-list widget — wired to Nisham's dashboard endpoints.
+- **Subject library** (`/subjects`): list with progress cards, create/edit dialog, color picker, filter/sort (CRUD → Nisham's subjects API).
 - **Subject detail** (`/subjects/[id]`): tabbed layout — Notes / Files / Attendance / Tasks.
 
 ### M3 — Notes, files, tasks
@@ -64,11 +64,11 @@ src/hooks/               ← your custom hooks
 ### ⭐ M4 — Attendance + bunk calculator (the demo hook)
 - **Attendance page:** mark present / absent / late (big tap-friendly buttons), history list.
 - **`AttendanceRing` component:** SVG ring showing attendance % (green ≥ threshold, amber near, red below).
-- **`BunkCalculator` component:** "✅ you can bunk X more" / "⚠️ attend X more"; threshold slider; "what if I bunk N more?" simulator. Reads Ayham's `/api/attendance/summary`. (Spec: [`../Scholr_Sprint3_PRD.md`](../../Scholr_Sprint3_PRD.md) Day 16.)
+- **`BunkCalculator` component:** "✅ you can bunk X more" / "⚠️ attend X more"; threshold slider; "what if I bunk N more?" simulator. Reads Nisham's `/api/attendance/summary`. (Spec: [`../Scholr_Sprint3_PRD.md`](../../Scholr_Sprint3_PRD.md) Day 16.)
 
 ### ⭐ M5 — AI study tools UI
 - **Study-tools hub** (`/study-tools`): bento grid of the tools.
-- **Flashcards:** generator form → calls Sarosh's `/api/ai/flashcards/generate` → preview → **flip study UI** (CSS 3D flip, prev/next, progress).
+- **Flashcards:** generator form → calls Nisham's `/api/ai/flashcards/generate` → preview → **flip study UI** (CSS 3D flip, prev/next, progress).
 - **Quiz:** setup → one-question-at-a-time flow → results screen (score ring) → review mode.
 - Show the free-tier usage banner ("2 of 3 free AI uses today").
 
@@ -77,7 +77,7 @@ src/hooks/               ← your custom hooks
 - **Mobile pass:** everything works at 375px; bottom nav; touch targets.
 
 ## 5. How you work (the frontend pattern)
-- **Don't wait on backend.** Build each screen against **mock data** first, using the API shape Ayham/Sarosh give you, then swap in the real **TanStack Query** call. This is how we parallelize.
+- **Don't wait on backend.** Build each screen against **mock data** first, using the API shape Nisham give you, then swap in the real **TanStack Query** call. This is how we parallelize.
 - **Add components** with `npx shadcn@2 add button card dialog …` (v2, not v3).
 - **Style only with tokens:** `bg-primary`, `bg-surface`, `text-muted-foreground`, `border-border`, etc. **Never hardcode hex** — light/dark live in `src/app/globals.css`.
 - **Don't edit `src/components/ui/*` to restyle** — change the token instead.
@@ -93,9 +93,7 @@ src/hooks/               ← your custom hooks
 - Post in daily standup: *done / doing / blocked?*
 
 ## 8. Who you coordinate with
-- **Ayham** — get API shapes *before* building; he provides subjects/notes/tasks/attendance data.
-- **Sarosh** — he gives you the AI endpoint shapes for flashcards/quiz UI.
-- **Nisham** — reviews your PRs; pairs on the landing page.
+- **Nisham** — get API shapes *before* building (subjects/notes/tasks/attendance, AI flashcards/quiz endpoints); reviews your PRs; pairs on the landing page.
 
 ## 9. Definition of done (every screen)
 Matches the design tokens & PRD · works on real API data · responsive (375px+) · has loading + empty states · build green · PR reviewed & merged.

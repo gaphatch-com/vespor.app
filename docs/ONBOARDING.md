@@ -44,7 +44,7 @@ Secret keys live in `.env.local` files (never shared publicly, never committed).
 cp frontend/.env.example frontend/.env.local
 cp database/.env.example database/.env.local
 ```
-Then **ask Nisham or Sarosh for the values** to paste in. *(The app still runs without all keys — clients are guarded — so you can start on UI even before every key is in.)*
+Then **ask Nisham for the values** to paste in. *(The app still runs without all keys — clients are guarded — so you can start on UI even before every key is in.)*
 
 ## Step 6 — Run the app
 ```bash
@@ -56,10 +56,8 @@ Open **http://localhost:3000** in Chrome — you should see Scholr running. 🎉
 Open the **[Codebase Map](./CODEBASE_MAP.md)** to see which folders are yours:
 | You | Your area | Your workspace folder |
 |---|---|---|
-| **Nisham** | Full-stack + lead | all workspaces (architecture, auth, billing, landing, reviews) |
+| **Nisham** | Full-stack + lead | all workspaces (architecture, auth, billing, landing, reviews, backend, database, AI, cloud) |
 | **Affan** | Frontend | **`frontend/`** |
-| **Ayham** | Backend & database | **`backend/`** + **`database/`** *(API routes are in `frontend/src/app/api/` for now — migrating to `backend/`)* |
-| **Sarosh** | AI & cloud | **`ai/`** + Supabase/Vercel (cloud) |
 
 Then read **your folder** in `docs/team/<your-name>/`:
 - `README.md` — your role & what to do
@@ -69,9 +67,7 @@ Then read **your folder** in `docs/team/<your-name>/`:
 
 ### 🎯 Your quick start (find this is *you*)
 - **Affan (frontend):** run `npm run dev` → work in **`frontend/src/components/`** and **`frontend/src/app/`**. Tasks: `docs/team/affan/TASKS.md`.
-- **Ayham (backend & database):** run `npm run dev:api` (backend) and `npm run db:studio` (database) → work in **`backend/src/`**, **`database/prisma/`**, and the API routes in **`frontend/src/app/api/`**. Tasks: `docs/team/ayham/TASKS.md`.
-- **Sarosh (AI & cloud):** **do the M0 cloud setup first** (Supabase + Vercel — see [`cloud/README.md`](../cloud/README.md)); AI logic goes in **`ai/src/`**. Tasks: `docs/team/sarosh/TASKS.md`.
-- **Nisham (full-stack + lead):** work anywhere across the workspaces; set up the board and review PRs. Tasks: `docs/team/nisham/TASKS.md`.
+- **Nisham (full-stack + lead):** work anywhere across the workspaces, including backend/database/AI/cloud (`backend/src/`, `database/prisma/`, `ai/src/`, Supabase/Vercel — see [`cloud/README.md`](../cloud/README.md)); set up the board and review PRs. Tasks: `docs/team/nisham/TASKS.md`.
 - **Sumayya (operations):** no code setup — go straight to [`docs/team/sumayya/`](./team/sumayya/README.md) and your [toolkit](./team/sumayya/TOOLKIT.md).
 
 ## Step 8 — Do your first task (the workflow)
@@ -106,8 +102,7 @@ Then read **your folder** in `docs/team/<your-name>/`:
 
 ## Who to ask
 - Anything blocking you / access / keys → **Nisham**
-- Database or API question → **Ayham**
-- AI or deployment/cloud → **Sarosh**
+- Database, API, AI, or deployment/cloud question → **Nisham**
 - UI/component question → **Affan**
 - Testing, bugs, tracking → **Sumayya**
 

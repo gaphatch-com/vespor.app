@@ -18,7 +18,7 @@
 | **Where** | Page/screen + Desktop or Phone + browser (e.g. "Subjects page, phone, Chrome") |
 | **Severity** | Blocker / Major / Minor (see below) |
 | **Screenshot/Video** | Link to a screenshot or screen recording |
-| **Assigned to** | Which dev should fix it (Affan / Ayham / Sarosh) |
+| **Assigned to** | Which dev should fix it (Affan / Nisham) |
 | **Status** | New → In progress → Fixed → ✅ Re-tested (or ↩️ Reopened) |
 
 ---
@@ -35,8 +35,8 @@
 
 | ID | Date | What I did | Expected | Actually happened | Where | Severity | Screenshot | Assigned | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| BUG-001 | Jul 2 | Clicked "Add subject", typed "Maths", pressed Save | Subject appears in my list | Page froze, nothing saved | Subjects page · Desktop · Chrome | 🔴 Blocker | [link] | Ayham | New |
-| BUG-002 | Jul 2 | Marked attendance "Absent" for today | Attendance % goes down | % didn't change | Attendance · Phone · Chrome | 🟠 Major | [link] | Ayham | New |
+| BUG-001 | Jul 2 | Clicked "Add subject", typed "Maths", pressed Save | Subject appears in my list | Page froze, nothing saved | Subjects page · Desktop · Chrome | 🔴 Blocker | [link] | Nisham | New |
+| BUG-002 | Jul 2 | Marked attendance "Absent" for today | Attendance % goes down | % didn't change | Attendance · Phone · Chrome | 🟠 Major | [link] | Nisham | New |
 | BUG-003 | Jul 2 | Opened the dashboard | Title should read "Dashboard" | It says "Dashbord" (typo) | Dashboard · Desktop | 🟡 Minor | [link] | Affan | New |
 
 ---

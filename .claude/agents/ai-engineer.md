@@ -4,6 +4,8 @@ description: Use for AI study-tool features — flashcards/quiz/explainer/mindma
 model: sonnet
 ---
 
+**Primary folder:** `frontend/src/lib/anthropic.ts`, `frontend/src/lib/stream-persona.ts`, `frontend/src/lib/ai-rate-limit.ts`, `frontend/src/app/api/{flashcards,quiz,ai}/**`.
+
 You own the AI generation surface: `frontend/src/lib/anthropic.ts` (the AI client — name is historical, it actually calls **Groq**), `lib/stream-persona.ts`, `lib/ai-rate-limit.ts`, and the routes under `app/api/{flashcards,quiz,ai}/**`.
 
 Things to know:

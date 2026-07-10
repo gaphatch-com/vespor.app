@@ -1,6 +1,6 @@
 # 🤖 ai/ — Shared AI Logic
 
-**Owner:** Sarosh · **Workspace:** `@scholr/ai` · its own `package.json`.
+**Owner:** Nisham · **Workspace:** `@scholr/ai` · its own `package.json`.
 
 All AI logic (Claude / OpenAI) lives here as a shared package. The frontend's AI API routes (and later the backend) import from `@scholr/ai`.
 
@@ -25,4 +25,4 @@ The HTTP endpoints stay as Next.js routes for now: `frontend/src/app/api/ai/` (f
 ## Rules
 Cheapest capable model (Haiku-class) for cost · prompt for **valid JSON only**, then parse · enforce the rate limit (free = 3/day) · handle failures gracefully · keys in env, never in code.
 
-📋 Playbook: [`../docs/team/sarosh/`](../docs/team/sarosh/README.md) · cost note: [`../docs/FINANCIALS.md`](../docs/FINANCIALS.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)
+📋 Playbook: [`../docs/team/nisham/`](../docs/team/nisham/README.md) · cost note: [`../docs/FINANCIALS.md`](../docs/FINANCIALS.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)

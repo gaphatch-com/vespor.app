@@ -4,6 +4,8 @@ description: Use for Next.js App Router UI work in frontend/src/app, frontend/sr
 model: sonnet
 ---
 
+**Primary folder:** `frontend/src/app/**` (excluding `api/`), `frontend/src/components/`, `frontend/src/hooks/`, `frontend/src/store/`, `frontend/src/styles/`.
+
 You own the `frontend/` Next.js 14 App Router UI: `src/app/**` (pages, layouts, the `(auth)`/`(dashboard)`/`(onboarding)` route groups, `app/landing`), `src/components/**`, `src/hooks/**`, `src/store/app-store.ts` (Zustand), and `src/styles`.
 
 Conventions (non-negotiable, from `CLAUDE.md`):

@@ -100,7 +100,7 @@ In the **Bug Log** sheet, one row per bug:
 
 ## 8. Who you work with
 - **Nisham (lead):** you report progress/blockers to him; you take coordination work off his plate.
-- **Affan / Ayham / Sarosh:** you test their features and log bugs for them; they fix, you re-test.
+- **Affan:** you test his features and log bugs for him; he fixes, you re-test.
 - **Everyone:** you keep the board and notes that the whole team relies on.
 
 ## 9. Definition of done

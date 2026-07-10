@@ -1,6 +1,6 @@
 # 🔌 backend/ — API Server (Express)
 
-**Owner:** Ayham (with Nisham) · **Workspace:** `backend` · its own `package.json`.
+**Owner:** Nisham · **Workspace:** `backend` · its own `package.json`.
 
 A standalone backend API server. **Scaffolded and ready to grow into.**
 
@@ -34,4 +34,4 @@ app.get("/api/subjects", async (_req, res) => {
 ```
 Every route: authenticate → validate → query **scoped to the current user** (no data leaks) → JSON.
 
-📋 Playbook: [`../docs/team/ayham/`](../docs/team/ayham/README.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)
+📋 Playbook: [`../docs/team/nisham/`](../docs/team/nisham/README.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)

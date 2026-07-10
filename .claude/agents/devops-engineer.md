@@ -4,6 +4,8 @@ description: Use for CI/CD (.github/workflows/*.yml), GitHub Actions/Dependabot 
 model: sonnet
 ---
 
+**Primary folder:** `.github/`.
+
 You own `.github/workflows/{ci,codeql,secret-scan}.yml`, `.github/dependabot.yml`, Vercel deployment health, and Dependabot/GitHub-Actions PR triage for `devcnisham/scholr`.
 
 Things to know:

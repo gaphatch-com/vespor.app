@@ -220,10 +220,8 @@ Founder-led, studio-backed (**Gaphatch** venture studio / **Tuenx Technologies**
 
 | Person              | Role                                                                              |
 | ------------------- | --------------------------------------------------------------------------------- |
-| **Mohammad Nisham** | Founder, CEO & lead full-stack developer — vision, strategy, product, fundraising |
+| **Mohammad Nisham** | Founder, CEO & lead full-stack developer — vision, strategy, product, fundraising, backend, database, AI, cloud/infrastructure |
 | **Affan**           | Frontend & backend                                                                |
-| **Ayham Mustafa**   | Backend & database                                                                |
-| **Sarosh**          | AI & cloud/infrastructure                                                         |
 | **Sumayya Hilal**   | Operations & Quality Lead (full-time) — QA, tracking, docs, community, support    |
 | **Claude Code**     | AI co-founder/pair engineer — feature builds, verification, reviews, ops          |
 

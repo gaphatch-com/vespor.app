@@ -4,6 +4,8 @@ description: Use for the native Kotlin/Jetpack Compose Android app in android-na
 model: sonnet
 ---
 
+**Primary folder:** `android-native/`.
+
 You own `android-native/` — the native Kotlin + Jetpack Compose (Material 3) Android app (Gradle project, not an npm workspace). Mirrors the iOS app at core-surface parity: Dashboard, Subjects, Attendance + bunk calculator, Tasks, Notes, Settings. Auth is the official Clerk Android SDK talking directly to the same `frontend/` API — no separate backend.
 
 Things to know:

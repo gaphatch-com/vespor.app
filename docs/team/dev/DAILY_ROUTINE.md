@@ -32,10 +32,8 @@ Same routine, different focus:
 
 | Person | A typical day is mostly… |
 |---|---|
-| **Nisham** | Reviewing PRs, unblocking the team, architecture calls, and building the hard pieces (auth, billing, landing). Standup + board first. |
+| **Nisham** | Reviewing PRs, unblocking the team, architecture calls, and building the hard pieces (auth, billing, landing, backend, database, AI, infra). Standup + board first. |
 | **Affan** | Building UI screens against the agreed API shapes; wiring TanStack Query; mobile checks. |
-| **Ayham** | Writing API routes + Prisma queries; making sure data is scoped to the right user (no leaks). |
-| **Sarosh** | Infra/deploy health + the AI endpoints; watching AI cost/rate limits. |
 
 ---
 

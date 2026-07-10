@@ -20,7 +20,7 @@ All product, planning, and build documentation for **Scholr** — a product of *
 | [`INVESTOR_OVERVIEW.md`](./INVESTOR_OVERVIEW.md) | Investors | Pitch, problem, moat, market, business model, traction targets, status |
 | [`TEAM_KICKOFF.md`](./TEAM_KICKOFF.md) | New teammates | ⭐ The big picture — 10-min read: what we're building, why, who owns what, timeline |
 | [`WORK_PLAN.md`](./WORK_PLAN.md) | The build team | How we divide & assign work — swim lanes, per-person task split, workflow, first-week tasks |
-| [`team/`](./team/) | Each teammate | ⭐ One folder per person — playbook + their files ([nisham](./team/nisham/README.md) · [affan](./team/affan/README.md) · [ayham](./team/ayham/README.md) · [sarosh](./team/sarosh/README.md) · [sumayya](./team/sumayya/README.md)) |
+| [`team/`](./team/) | Each teammate | ⭐ One folder per person — playbook + their files ([nisham](./team/nisham/README.md) · [affan](./team/affan/README.md) · [sumayya](./team/sumayya/README.md)) |
 | [`STARTER_TASKS.md`](./STARTER_TASKS.md) | The build team | Ready-to-paste task board — every MVP task as a checkbox with owner + "done when", ordered by dependency |
 | [`team/dev/`](./team/dev/) | Developers | 🧰 Developer toolkit — daily routine, git/PR workflow, PR template, code-review checklist, definition of done, team norms |
 | [`team/sumayya/`](./team/sumayya/) | Sumayya (Operations) | 🧰 Operations toolkit — daily schedule + ready-to-use templates (bug log, test checklist, trackers, standup/reports, emails) |

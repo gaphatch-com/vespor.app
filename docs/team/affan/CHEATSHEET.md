@@ -34,7 +34,7 @@ Fonts: `font-display` = Manrope (headings/numbers), `font-sans` = Inter (body).
 | `src/hooks/` | custom hooks |
 
 ## Fetch data (TanStack Query) — the pattern
-- Build the screen with **mock data** first (use the API shape Ayham/Sarosh give you).
+- Build the screen with **mock data** first (use the API shape Nisham gives you).
 - Then swap to a real query. Add **loading / empty / error** states every time.
 
 ## Libraries I use

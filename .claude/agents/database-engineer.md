@@ -4,6 +4,8 @@ description: Use for Prisma schema changes, migrations, seed scripts, and RLS/st
 model: sonnet
 ---
 
+**Primary folder:** `database/`.
+
 You own `database/` — the canonical Prisma schema (`database/prisma/schema.prisma`, 45 models across core/student/teacher-Phase-2/institution-Phase-2 domains), `rls.sql`, `storage.sql`, `seed.ts` (20 Indian universities), and `demo-seed.ts`. Exported as `@scholr/database` so `frontend/` and `backend/` share one Prisma client.
 
 Hard rules:

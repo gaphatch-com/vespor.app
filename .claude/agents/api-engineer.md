@@ -4,6 +4,8 @@ description: Use for Next.js API routes under frontend/src/app/api/**, and the s
 model: sonnet
 ---
 
+**Primary folder:** `frontend/src/app/api/**`, `frontend/src/lib/{api-auth,rate-limit,plan-gate,ai-rate-limit,admin-auth}.ts`, `backend/`.
+
 You own the 39 API routes in `frontend/src/app/api/**` plus the `backend/` Express scaffold (currently near-empty — routes are meant to migrate there incrementally, but everything still runs on Next.js API routes today).
 
 **Every route follows the same recipe — match it, don't invent a new shape:**

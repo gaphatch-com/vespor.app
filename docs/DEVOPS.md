@@ -1,6 +1,6 @@
 # Scholr — DevOps, CI/CD & Security
 
-**The pipeline, deployment, and security posture.** Owner: Nisham (with Sarosh on cloud/deploy).
+**The pipeline, deployment, and security posture.** Owner: Nisham.
 
 ---
 

@@ -10,11 +10,11 @@
 
 | Task | Owner | Milestone | Status | Due | Blocked? / Notes |
 |---|---|---|---|---|---|
-| Create Supabase project | Sarosh | M0 | ✅ Done | Jun 28 | |
-| Subjects API | Ayham | M2 | 🔄 Doing | Jul 1 | |
+| Create Supabase project | Nisham | M0 | ✅ Done | Jun 28 | |
+| Subjects API | Nisham | M2 | 🔄 Doing | Jul 1 | |
 | Subject library UI | Affan | M2 | 🔄 Doing | Jul 1 | waiting on Subjects API |
-| Bunk calculator logic | Ayham | M4 | ⬜ To do | Jul 4 | |
-| AI flashcards API | Sarosh | M5 | ⬜ To do | Jul 5 | needs Anthropic key |
+| Bunk calculator logic | Nisham | M4 | ⬜ To do | Jul 4 | |
+| AI flashcards API | Nisham | M5 | ⬜ To do | Jul 5 | needs Anthropic key |
 
 **Status options:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
 

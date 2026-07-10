@@ -1,6 +1,6 @@
 # 🗄️ database/ — Prisma + Schema
 
-**Owner:** Ayham (setup with Sarosh) · **Workspace:** `@scholr/database` · its own `package.json`.
+**Owner:** Nisham · **Workspace:** `@scholr/database` · its own `package.json`.
 
 The data layer for the whole monorepo. The frontend and backend both use the Prisma client generated here.
 
@@ -30,4 +30,4 @@ npm run db:generate   # regenerate the Prisma client
 ## Rules
 Every table has **Row-Level Security** — one student can never read another's data. After editing `schema.prisma`, run `npm run db:generate`. Needs `DATABASE_URL` + `DIRECT_URL` in `database/.env.local` (from Supabase — M0).
 
-📋 Playbook: [`../docs/team/ayham/`](../docs/team/ayham/README.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)
+📋 Playbook: [`../docs/team/nisham/`](../docs/team/nisham/README.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)

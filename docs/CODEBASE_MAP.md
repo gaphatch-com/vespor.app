@@ -14,19 +14,19 @@ scholr/                      ← repo root (workspace manager)
 ├── frontend/                🎨 Next.js app (UI)            — Affan
 │   ├── package.json
 │   └── src/  (app, components, hooks, store, lib, types, middleware)
-├── backend/                 🔌 Express API server          — Ayham
+├── backend/                 🔌 Express API server          — Nisham
 │   ├── package.json
 │   └── src/index.ts
-├── database/                🗄️ Prisma + schema             — Ayham
+├── database/                🗄️ Prisma + schema             — Nisham
 │   ├── package.json
 │   ├── index.ts             → import { prisma } from "@scholr/database"
 │   └── prisma/  (schema.prisma, seed.ts, rls.sql, storage.sql)
-├── ai/                      🤖 Shared AI logic (@scholr/ai) — Sarosh
+├── ai/                      🤖 Shared AI logic (@scholr/ai) — Nisham
 │   ├── package.json
 │   └── src/index.ts
 ├── mobile-native/           📱 Native SwiftUI iOS app (not an npm workspace)
 ├── android-native/          🤖 Native Kotlin/Compose Android app (not an npm workspace)
-├── cloud/                   ☁️ Infra notes (Supabase/Vercel) — Sarosh
+├── cloud/                   ☁️ Infra notes (Supabase/Vercel) — Nisham
 └── docs/                    all documentation
 ```
 
@@ -37,10 +37,10 @@ scholr/                      ← repo root (workspace manager)
 | Workspace | Owner | What's inside | Import as |
 |---|---|---|---|
 | **`frontend/`** | Affan (+ Nisham) | The Next.js web app — all UI | — (the app) |
-| **`backend/`** | Ayham (+ Nisham) | Express API server | — (the server) |
-| **`database/`** | Ayham (+ Sarosh) | Prisma schema + client | `@scholr/database` |
-| **`ai/`** | Sarosh | Claude/OpenAI logic | `@scholr/ai` |
-| **`cloud/`** | Sarosh | Hosting, deploy, env (notes) | — |
+| **`backend/`** | Nisham | Express API server | — (the server) |
+| **`database/`** | Nisham | Prisma schema + client | `@scholr/database` |
+| **`ai/`** | Nisham | Claude/OpenAI logic | `@scholr/ai` |
+| **`cloud/`** | Nisham | Hosting, deploy, env (notes) | — |
 
 ## Commands (run from the repo root)
 ```bash
@@ -66,7 +66,7 @@ npm run db:seed · db:studio · db:validate · db:generate
 
 > A note on `node_modules`: with npm workspaces there's **one shared `node_modules` at the root** (npm de-duplicates dependencies) and each workspace is linked into it. That's the standard, efficient setup — each package still has its own `package.json` and dependency list.
 
-See your folder: [`team/affan/`](./team/affan/README.md) · [`team/ayham/`](./team/ayham/README.md) · [`team/sarosh/`](./team/sarosh/README.md) · [`team/nisham/`](./team/nisham/README.md)
+See your folder: [`team/affan/`](./team/affan/README.md) · [`team/nisham/`](./team/nisham/README.md)
 
 ---
 

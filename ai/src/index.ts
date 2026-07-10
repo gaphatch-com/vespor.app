@@ -1,4 +1,4 @@
-// @scholr/ai — shared AI logic (Claude / OpenAI). Owner: Sarosh.
+// @scholr/ai — shared AI logic (Claude / OpenAI). Owner: Nisham.
 //
 // Add modules here as you build them:
 //   client.ts      — Anthropic + OpenAI client setup

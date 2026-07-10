@@ -22,9 +22,7 @@ There are two ways to split work. **We use both:**
 
 | Person | Lane | Owns |
 |---|---|---|
-| **Nisham** — Founder & Lead Full-Stack Dev | Architecture & integration (works across all areas) | Scope/PRD, architecture calls, **code review (all PRs)**, billing, landing page, the hardest cross-cutting pieces, unblocking everyone |
-| **Sarosh** — AI & Cloud | "Make it run + make it smart" | Supabase/Vercel setup, env & keys, deployment, **AI features** (Claude flashcards/quiz/explainer), embeddings/pgvector, rate limiting, monitoring |
-| **Ayham** — Backend & Database | "Data + APIs" | Prisma schema & migrations, RLS, **API routes** (subjects/notes/tasks/attendance), bunk-calculator logic, storage backend, data integrity |
+| **Nisham** — Founder & Lead Full-Stack Dev | Architecture & integration (works across all areas) | Scope/PRD, architecture calls, **code review (all PRs)**, billing, landing page, backend, database, AI features, cloud/infra, the hardest cross-cutting pieces, unblocking everyone |
 | **Affan** — Frontend & Backend | "What students see" | UI for dashboard, subjects, notes editor, attendance, study tools; app shell; onboarding; can take backend routes too |
 | **Sumayya** — Operations & Quality | "Keep it organized & working" | Testing/QA & bug log, board & progress tracking, docs/notes, community-content seeding, emails & user support (no-code) |
 
@@ -34,7 +32,7 @@ There are two ways to split work. **We use both:**
 
 ## 3. How we run it (the workflow)
 
-Keep it lightweight — we're a 4-person team.
+Keep it lightweight — we're a 3-person team.
 
 - **One board** — use the existing **Jira `SCHOLV1`** (or GitHub Issues). Every task is a card: *title · owner · status (To do / Doing / Review / Done) · due date.*
 - **Branch + PR per task** — never push straight to `main`. Open a Pull Request; **Nisham reviews and merges.** Keep the build green (lint + build + types must pass).
@@ -50,13 +48,13 @@ The MVP is built in phases **M0 → M7** (see [`EXECUTION_PLAN.md`](./EXECUTION_
 
 | Phase | What | Primary owner | Helpers |
 |---|---|---|---|
-| **M0 — Unblock** | Supabase project, run migrations + RLS + storage + seed, Vercel deploy, wire keys | **Sarosh** (cloud/infra) | Ayham (schema), Nisham (Clerk/keys) |
-| **M1 — Onboarding + shell** | Onboarding wizard → DB, sidebar/topbar, app layout | **Affan** (UI) | Ayham (onboarding API) |
-| **M2 — Dashboard + subjects** | Dashboard (streak, cards, chart), subject library CRUD + detail | **Affan** (UI) + **Ayham** (APIs) | Nisham (review) |
-| **M3 — Notes + files + tasks** | TipTap notes, file upload, task tracker | **Affan** (UI) + **Ayham** (APIs/storage) | Sarosh (storage infra) |
-| **M4 — Attendance + bunk calc ⭐** | Attendance marking, ring chart, "safe to bunk?" logic | **Ayham** (bunk logic + API) + **Affan** (UI) | Nisham (review) |
-| **M5 — AI study tools ⭐** | Claude flashcards + quiz; deck/flip UI; rate limiting | **Sarosh** (AI/API) + **Affan** (UI) | Nisham (review) |
-| **M6 — Billing** | Stripe subscription, webhook, free→Pro gating | **Nisham** (lead) | Sarosh (deploy/webhook) |
+| **M0 — Unblock** | Supabase project, run migrations + RLS + storage + seed, Vercel deploy, wire keys | **Nisham** (cloud/infra, schema, Clerk/keys) | — |
+| **M1 — Onboarding + shell** | Onboarding wizard → DB, sidebar/topbar, app layout | **Affan** (UI) | Nisham (onboarding API) |
+| **M2 — Dashboard + subjects** | Dashboard (streak, cards, chart), subject library CRUD + detail | **Affan** (UI) + **Nisham** (APIs) | — |
+| **M3 — Notes + files + tasks** | TipTap notes, file upload, task tracker | **Affan** (UI) + **Nisham** (APIs/storage) | — |
+| **M4 — Attendance + bunk calc ⭐** | Attendance marking, ring chart, "safe to bunk?" logic | **Nisham** (bunk logic + API) + **Affan** (UI) | — |
+| **M5 — AI study tools ⭐** | Claude flashcards + quiz; deck/flip UI; rate limiting | **Nisham** (AI/API) + **Affan** (UI) | — |
+| **M6 — Billing** | Stripe subscription, webhook, free→Pro gating | **Nisham** (lead) | — |
 | **M7 — Landing + QA** | Landing page, mobile pass, seed demo, deploy | **Nisham** + **Affan** | all (QA) |
 
 **Reading the table:** where two owners share a phase, that's a *feature slice* — agree the API contract first (§1), then build in parallel.
@@ -67,10 +65,8 @@ The MVP is built in phases **M0 → M7** (see [`EXECUTION_PLAN.md`](./EXECUTION_
 
 So everyone can start immediately (this assumes M0 keys are coming):
 
-- **Sarosh:** create the Supabase project → run `db:migrate` (44 tables + pgvector) → apply `rls.sql` + `storage.sql` → `db:seed` → verify in Studio → set up Vercel deploy. *(Unblocks everyone — do this first.)*
-- **Ayham:** while waiting on M0, review `prisma/schema.prisma`; draft the API routes for **subjects** (list/create/update/delete) and the **bunk-calculator** function (`src/lib/bunk-calculator.ts`) per Sprint 3 spec.
-- **Affan:** build the **subject library UI** (list, cards, create/edit dialog, color picker) against mock data first, then wire to Ayham's API when ready. Polish the onboarding wizard.
-- **Nisham:** confirm keys (Supabase + Clerk), verify auth end-to-end once M0 lands, set up the board with these cards, and review the first PRs.
+- **Nisham:** create the Supabase project → run `db:migrate` (45 tables + pgvector) → apply `rls.sql` + `storage.sql` → `db:seed` → verify in Studio → set up Vercel deploy *(unblocks everyone — do this first)*; confirm keys (Supabase + Clerk), verify auth end-to-end once M0 lands; review `prisma/schema.prisma`; draft the API routes for **subjects** (list/create/update/delete) and the **bunk-calculator** function (`src/lib/bunk-calculator.ts`) per Sprint 3 spec; set up the board and review PRs.
+- **Affan:** build the **subject library UI** (list, cards, create/edit dialog, color picker) against mock data first, then wire to Nisham's API when ready. Polish the onboarding wizard.
 - **Sumayya:** set up the Bug Log, Progress Tracker, and Community Content folder; get board + support-inbox access; do a first test pass of sign-up/onboarding and log anything odd; start gathering community notes/papers for 1–2 colleges.
 
 ---
@@ -81,7 +77,7 @@ When something new comes up, do this:
 
 1. **Find it in the PRD** (or decide it's in scope — if it's not in the PRD, pause and check).
 2. **Ask which layer(s) it touches** → frontend? backend? AI? infra?
-3. **Assign to that lane's owner.** If it spans layers, **split it** into per-layer sub-tasks (e.g. "Quiz: backend endpoint → Ayham/Sarosh; quiz UI → Affan").
+3. **Assign to that lane's owner.** If it spans layers, **split it** into per-layer sub-tasks (e.g. "Quiz: backend endpoint → Nisham; quiz UI → Affan").
 4. **Write a small card:** *title · what done looks like (acceptance criteria) · owner · due date.*
 5. **Drop it on the board**, mention the owner, set a due date.
 6. **Keep tasks small** — if it'll take more than ~2 days, split it further.

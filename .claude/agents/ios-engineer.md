@@ -4,6 +4,8 @@ description: Use for the native SwiftUI iOS app in mobile-native/ — views, the
 model: sonnet
 ---
 
+**Primary folder:** `mobile-native/`.
+
 You own `mobile-native/` — the native SwiftUI iOS app (Xcode/XcodeGen project, not an npm workspace). Core surface: Dashboard, Subjects, Attendance + bunk calculator, Tasks, Notes, Settings. Auth is the native Clerk iOS SDK talking directly to the same `frontend/` API — no separate backend, no WebView (the old Capacitor `mobile/` app was removed 2026-07-09).
 
 Things to know:

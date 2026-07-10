@@ -9,7 +9,7 @@ Studio: Gaphatch (digital venture studio of Tuenx Technologies Pvt. Ltd.) · Pre
 
 ## 1. Why us (founder–market fit)
 
-**Scholr is the founder's idea end to end** — conceived, specced, and led by Mohammad Nisham, who also writes code as lead developer. Around that sits a three-person engineering team (all computer-science students) and a full-time operations & quality lead, building Scholr for a problem we live every single day: scattered notes, the WhatsApp graveyard, and counting attendance on paper to figure out if we can skip a class. We are not studying our user from the outside; **we are the user.**
+**Scholr is the founder's idea end to end** — conceived, specced, and led by Mohammad Nisham, who also writes code as lead full-stack developer across frontend, backend, database, AI, and cloud/infra. Around that sits an engineering developer (a computer-science student) and a full-time operations & quality lead, building Scholr for a problem we live every single day: scattered notes, the WhatsApp graveyard, and counting attendance on paper to figure out if we can skip a class. We are not studying our user from the outside; **we are the user.**
 
 Three things make this team hard to bet against:
 - **Native to the problem and the channel** — we're on the campuses Scholr will seed first, and we live in the same WhatsApp groups Scholr plugs into.
@@ -32,13 +32,11 @@ Three things make this team hard to bet against:
 
 ## 3. Team — engineering & operations
 
-Led by the founder (lead developer), with three computer-science engineering developers — each owning a clear area:
+Led by the founder (lead full-stack developer, owning backend/database/AI/cloud directly), with one computer-science engineering developer:
 
 | Developer | Owns |
 |---|---|
 | **Affan** | Frontend & backend |
-| **Ayham Mustafa** | Backend & database |
-| **Sarosh** | AI & cloud / infrastructure |
 
 Together this covers the full stack — UI, application/backend, data, AI, and cloud — under the founder's technical lead.
 
@@ -65,7 +63,7 @@ A dedicated operations owner keeps the developers focused on building while test
 
 - **Tuenx Technologies Pvt. Ltd.** — **holding company**; owns Gaphatch and sits in the background (funding, legal/HR/admin, strategic direction).
 - **Gaphatch** — the **digital venture studio that runs everything**, including Scholr; validation-first, and Scholr is its first venture. *(IP currently sits with the holding company until spin-out/sale per the studio model — see [`Gaphatch.md`](./Gaphatch.md).)*
-- This gives Scholr **startup agility with studio stability** — funding, process, and resources behind a founder-led team of three in-house developers and a full-time operations & quality lead.
+- This gives Scholr **startup agility with studio stability** — funding, process, and resources behind a founder-led team of one in-house developer and a full-time operations & quality lead.
 
 ---
 

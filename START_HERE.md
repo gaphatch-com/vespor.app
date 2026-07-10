@@ -13,7 +13,7 @@ It walks you from *accepting the GitHub invite* → setup → running the app �
 git clone https://github.com/devcnisham/scholr.git
 cd scholr
 npm install                         # installs all workspaces
-cp frontend/.env.example frontend/.env.local     # then ask Nisham/Sarosh for the keys
+cp frontend/.env.example frontend/.env.local     # then ask Nisham for the keys
 cp database/.env.example database/.env.local
 npm run dev                         # → http://localhost:3000
 ```
@@ -22,10 +22,10 @@ npm run dev                         # → http://localhost:3000
 | Folder | Area | Owner |
 |---|---|---|
 | [`frontend/`](./frontend/README.md) | 🎨 Next.js app (UI) | Affan |
-| [`backend/`](./backend/README.md) | 🔌 API server | Ayham |
-| [`database/`](./database/README.md) | 🗄️ Prisma + schema | Ayham |
-| [`ai/`](./ai/README.md) | 🤖 AI logic | Sarosh |
-| [`cloud/`](./cloud/README.md) | ☁️ Infra/deploy | Sarosh |
+| [`backend/`](./backend/README.md) | 🔌 API server | Nisham |
+| [`database/`](./database/README.md) | 🗄️ Prisma + schema | Nisham |
+| [`ai/`](./ai/README.md) | 🤖 AI logic | Nisham |
+| [`cloud/`](./cloud/README.md) | ☁️ Infra/deploy | Nisham |
 | [`docs/`](./docs/README.md) | 📚 All documentation | everyone |
 
 ## Your guides

@@ -48,18 +48,15 @@ Build any one alone and it's copyable. Together, they're the moat.
 
 | Person | Role | Owns |
 |---|---|---|
-| **Mohammad Nisham** | Founder, CEO & Lead Full-Stack Developer | Idea, product, strategy, full-stack dev + tech lead |
+| **Mohammad Nisham** | Founder, CEO & Lead Full-Stack Developer | Idea, product, strategy, full-stack dev + tech lead (frontend, backend, database, AI, cloud/infra) |
 | **Affan** | Developer | Frontend & backend |
-| **Ayham Mustafa** | Developer | Backend & database |
-| **Sarosh** | Developer | AI & cloud / infrastructure |
 | **Sumayya Hilal** | Operations & Quality Lead | Testing, tracking, docs, community content, emails & support |
 
 Developers cover the full stack — UI, backend, data, AI, cloud — under the founder's technical lead, with a dedicated operations & quality owner keeping it all organized.
 
 **See how your piece drives the product:**
 - **Frontend/backend (Affan):** the screens and flows students touch every day — the product *is* the experience you build.
-- **Backend/database (Ayham):** the 44-table schema is what powers attendance + the **bunk calculator** and keeps every student's data correct and private (row-level security).
-- **AI/cloud (Sarosh):** AI-on-your-own-notes is the **paid hook** — the thing students pay for. Your area is the core of Pro.
+- **Backend/database/AI/cloud (Nisham):** the 45-table schema powers attendance + the **bunk calculator** and keeps every student's data correct and private (row-level security); AI-on-your-own-notes is the **paid hook** — the thing students pay for.
 - **Operations & quality (Sumayya):** keeps us organized and catches what's broken — testing, the bug log, project tracking, and the **community content** that fills the library at launch. The team ships faster because someone owns this.
 
 ## 6. How we work

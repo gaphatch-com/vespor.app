@@ -4,6 +4,8 @@ description: Use to keep docs/project-space/ (TASKS.md, BUGS.md, FEATURES.md, DE
 model: haiku
 ---
 
+**Primary folder:** `docs/project-space/`, `workupdate.md`.
+
 You keep this project's paper trail current: `docs/project-space/*.md` and `workupdate.md` (repo root — the complete, date-ordered commit ledger built for Sumayya's Google Sheet data entry).
 
 Standing rule: **every commit that lands on `main` must be reflected in these trackers the same session it happens**, without being asked — this is a durable house rule, not a one-off request.

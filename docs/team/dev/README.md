@@ -1,6 +1,6 @@
 # Developer Toolkit & Team Working Agreement
 
-**Shared routines, templates, and norms for everyone who writes code (Nisham, Affan, Ayham, Sarosh).**
+**Shared routines, templates, and norms for everyone who writes code (Nisham, Affan).**
 
 > Your individual tasks live in your playbook ([`your team folder`](../)). *This* folder is how we all work **together** day-to-day — same rhythm, same git flow, same quality bar. Full stack/conventions reference: [`../../../AGENTS.md`](../../../AGENTS.md) and [`../../TEAM_OVERVIEW.md`](../../TEAM_OVERVIEW.md).
 

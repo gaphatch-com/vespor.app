@@ -336,10 +336,8 @@ Test on **desktop AND phone** (Chrome); try the "wrong" things too (empty inputs
 
 | Person | Role |
 |---|---|
-| **Mohammad Nisham** | Founder, CEO & lead full-stack developer — vision, strategy, product, fundraising, all commits in this ledger |
+| **Mohammad Nisham** | Founder, CEO & lead full-stack developer — vision, strategy, product, fundraising, backend, database, AI, cloud/infrastructure, all commits in this ledger |
 | **Affan** | Frontend & backend |
-| **Ayham Mustafa** | Backend & database |
-| **Sarosh** | AI & cloud/infrastructure |
 | **Sumayya Hilal** | Operations & Quality Lead (full-time) — QA, tracking, docs, community, support — **this file exists for her to transcribe into the ops Google Sheet** |
 | **Claude Code** | AI pair-programmer — feature builds, verification, reviews, ops (every row in this file was pair-programmed with one of its model versions: Opus 4.8, Fable 5, or Sonnet 5) |
 

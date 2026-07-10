@@ -22,7 +22,7 @@ Part of the Scholr team · See [`../WORK_PLAN.md`](../../WORK_PLAN.md) for the o
 | Gating | `src/lib/plan-gate.ts` (free vs Pro) |
 | Code review & flow | **GitHub** (PRs, branch protection on `main`), CI |
 | Project mgmt | **Jira `SCHOLV1`** (or GitHub Issues), the standup |
-| Deploy | **Vercel** (with Sarosh) |
+| Deploy | **Vercel** |
 
 ## 3. Where you work (files & folders)
 ```
@@ -44,10 +44,10 @@ src/components/layout/providers.tsx     ← cross-cutting providers
 2. **Run the daily standup (10 min):** each person says *done / doing / blocked*. Your #1 job is to **clear blockers same-day.**
 3. **Review every PR:** check it matches the PRD, the build is green, no secrets, follows the style. Merge it. Keep `main` always shippable.
 4. **Protect scope:** if something isn't in the PRD, it waits. Guard **MVP July 6 / Beta Aug 1**.
-5. **Unblock:** get keys to Sarosh, make architecture calls fast, pair with whoever's stuck.
+5. **Unblock:** make architecture calls fast, pair with whoever's stuck.
 
 ### Track B — Build the hard pieces
-- **M0 (with Sarosh):** get all keys (Supabase, Clerk), verify **Clerk auth end-to-end** once the DB is live; confirm the webhook fires.
+- **M0:** get all keys (Supabase, Clerk), verify **Clerk auth end-to-end** once the DB is live; confirm the webhook fires.
 - **M6 — Billing:** Stripe checkout (`/api/billing/stripe/checkout`), webhook handler → updates `subscriptions`, customer portal, **`plan-gate.ts`** (free vs Pro), the **pricing page**. Full spec: [`../Scholr_Sprint4_PRD.md`](../../Scholr_Sprint4_PRD.md) Day 23.
 - **M7 — Landing + ship:** investor-quality landing page (with Affan), final QA, **production deploy**, custom domain, seed a demo account.
 - **Beta:** Razorpay (Day 24 spec), and oversee WhatsApp/community/monitoring.
@@ -63,14 +63,13 @@ src/components/layout/providers.tsx     ← cross-cutting providers
 - **Quality gates** at the end of each sprint and before any prod deploy: run `/code-review high` + `/security-review`. Focus: auth gaps, **RLS/IDOR** (one user reading another's data), webhook signature verification, `NEXT_PUBLIC_` secret leaks, AI rate-limit bypass. (See [`../../AGENTS.md`](../../../AGENTS.md).)
 
 ## 7. Who you coordinate with (and what to watch)
-- **Sarosh** — make sure M0 (DB + deploy) lands first; he's the unblocker, so unblock *him* first (keys).
-- **Ayham ↔ Affan** — make sure they **agree API shapes before building**; that's where small teams stall.
+- **Affan** — make sure you **agree API shapes before he builds UI against them**; that's where small teams stall.
 - **All** — keep PRs small; a giant merge is a red flag, push back on it.
 
 ## 8. Your definition of "a good week"
 Every task has one owner and one clear "done" · nobody was blocked for more than a day · `main` stayed green and shippable · PRs were small and reviewed within a day · you protected the scope and the date.
 
-> Reminder: as a first-time lead, your value isn't writing the most code — it's that the **other three are never stuck** and the **bar stays high**. Build the hard pieces, but the team comes first.
+> Reminder: as a first-time lead, your value isn't writing the most code — it's that the **rest of the team is never stuck** and the **bar stays high**. Build the hard pieces, but the team comes first.
 
 ---
 
