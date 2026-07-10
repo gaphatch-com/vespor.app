@@ -1,6 +1,6 @@
-# CLAUDE.md — Scholr
+# CLAUDE.md
 
-Guidance for Claude Code working in this repo. Read this first.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## ⚠️ Critical: build location
 
@@ -10,43 +10,82 @@ This project builds at **`/Users/nishhaamm/projects/scholr`** (local SSD). It is
 
 An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: August 1, 2026.**
 
-- **Source of truth for scope:** `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`.
+- **Source of truth for scope:** `docs/Scholr_PRD_BetaV1.md` + `docs/Scholr_Sprint{1..5}_PRD.md`. If it's not in the PRD, it's not in Beta V1.
 - **How we build it (roadmap, agents, skills, service setup, risks, live task checklist):** `docs/BUILD_PLAN.md`. Keep this updated as days complete.
 - **Lifecycle docs (problem → build → launch → after):** `docs/lifecycle/` (index at `docs/lifecycle/README.md`) — narrative "why/what/how/after" layer across 5 phases. Scope authority remains the PRD; keep the as-built/status docs in sync as work lands.
 
 ## Tech stack (locked)
 
-Next.js 14 (App Router, TS, `src-dir`, `@/*`) · Supabase (Postgres + pgvector + Storage) · Prisma · **Clerk v6** (pinned — v7 needs Next 15) · Anthropic Claude · OpenAI (embeddings/Whisper) · Stripe + Razorpay · Resend · WhatsApp Cloud API · Vercel · PostHog · Sentry · shadcn/ui (new-york) + Tailwind 3.4 · Zustand · TanStack Query · TipTap · sonner (toasts).
+Next.js 14 (App Router, TS, `src-dir`, `@/*`) · Supabase (Postgres + pgvector + Storage) · Prisma · **Clerk v6** (pinned — v7 needs Next 15) · Groq (AI, OpenAI-compatible chat API) · Stripe + Razorpay · Resend · WhatsApp Cloud API · Vercel · PostHog · Sentry · shadcn/ui (new-york) + Tailwind 3.4 · Zustand · TanStack Query · TipTap · Zod · sonner (toasts).
+
+## Repo structure (npm workspaces monorepo)
+
+```
+frontend/         Next.js app — the actual product. src/app (routes + 39 API routes),
+                  src/components, src/hooks, src/lib, src/store, src/types, src/middleware.ts
+backend/          Express scaffold — routes are meant to migrate here from frontend/src/app/api
+                  incrementally; currently almost empty, everything still runs on Next.js API routes
+database/         Prisma — prisma/schema.prisma (45 models), seed, rls.sql, storage.sql.
+                  Exported as @scholr/database so frontend/ and backend/ share one client
+ai/               Placeholder for AI logic shared across services — currently thin;
+                  the actual AI client lives in frontend/src/lib/anthropic.ts
+mobile-native/    Native SwiftUI iOS app (Xcode/XcodeGen, not an npm workspace) — talks
+                  directly to the frontend/ API with the native Clerk iOS SDK
+android-native/   Native Kotlin/Compose Android app (Gradle, not an npm workspace) — same
+                  pattern, native Clerk Android SDK
+docs/             PRDs, sprint specs, BUILD_PLAN.md, project-space/ (live trackers)
+```
+
+One `npm install` at the repo root installs all four npm workspaces. **DB schema is canonical in `database/prisma/schema.prisma`** — after editing it, run `npm run sync:schema` to copy it into `frontend/prisma/` (the frontend build needs its own local copy to run `prisma generate`).
 
 ## Commands
 
+Run from the repo root — root scripts delegate into the `frontend` workspace:
+
 ```bash
-npm run dev      # dev server (localhost:3000)
-npm run build    # production build (also type-checks)
-npm run lint     # eslint (next/core-web-vitals + prettier)
-npm run format   # prettier --write .
+npm run dev          # frontend dev server (localhost:3000)
+npm run build        # frontend production build (prisma generate && next build; also type-checks)
+npm run lint         # eslint (next/core-web-vitals + next/typescript + prettier)
+npm run format       # prettier --write .
+npm run sync:schema  # copy database/prisma/schema.prisma → frontend/prisma/schema.prisma
+npm run db:studio    # Prisma Studio (needs Supabase env vars)
+npm run db:migrate   # prisma migrate dev (database workspace)
+npm run db:seed      # seed universities; db:seed:demo seeds a demo account
 ```
 
-## Structure
+There is **no automated test suite** in this repo (no Jest/Vitest/Playwright, no `*.test.ts` files) — CI (`.github/workflows/ci.yml`) instead runs `npm run lint`, `tsc --noEmit` for `frontend/` and `backend/`, `prisma validate`, `npm run build`, and a report-only `npm audit`. Treat those as the correctness bar for a change: lint + build + `prisma validate` clean.
 
-```
-src/
-  app/            (auth)/ (dashboard)/ (onboarding)/ api/ — App Router route groups
-  components/     ui/ (shadcn) · layout/ (providers, Sidebar/TopBar) · shared/
-  hooks/  lib/  store/ (zustand)  styles/  types/
-prisma/           schema + seed (Sprint 1 Day 2 onward)
-docs/             PRDs + BUILD_PLAN.md
-```
+Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/supabase.ts` (browser client), `frontend/src/lib/supabase-server.ts` (admin factory, service-role key — never import client-side), `frontend/src/lib/api-auth.ts` (auth + user cache, see below), `frontend/src/lib/rate-limit.ts`, `frontend/src/middleware.ts`, `frontend/src/store/app-store.ts`, `frontend/src/components/layout/providers.tsx` (Clerk guarded + Query + Theme + Toaster), `frontend/src/types/index.ts`.
 
-Key files: `src/lib/utils.ts` (`cn()`), `src/lib/supabase.ts` (browser), `src/lib/supabase-server.ts` (admin factory — never import client-side), `src/store/app-store.ts`, `src/components/layout/providers.tsx` (Clerk guarded + Query + Theme + Toaster), `src/types/index.ts`.
+## Architecture — things that span multiple files
+
+**Every API route follows the same recipe** (see any file under `frontend/src/app/api/*/route.ts` for the pattern): guard on `serviceConfigured()` → resolve the user via `getCurrentUserId()`/`getOrCreateCurrentUser()` from `lib/api-auth.ts` → `checkRateLimit()` from `lib/rate-limit.ts` against a named tier in `RATE_LIMITS` → validate the body with a `.strict()` Zod schema (rejects unknown fields) → Prisma query **scoped to that `userId`**. New routes should match this shape rather than inventing a new one.
+
+**Authorization is enforced in route handlers, not the database.** Auth is Clerk (authentication only). Prisma connects over `DIRECT_URL` (the `postgres` role), which **bypasses Postgres RLS** — `database/prisma/rls.sql` is defense-in-depth for the Supabase anon/public key, not the actual authorization boundary. This means every route handler must filter by the current user's id itself; forgetting to do so is a real IDOR, not something the DB will catch. This is the first thing to check when reviewing a new route or reasoning about a data-exposure bug.
+
+**Clerk auth is cached in-process.** `lib/api-auth.ts` maintains a 5-minute in-memory `Map` (`clerkId → {id, plan, email, name}`) so most requests skip the DB user lookup entirely (see the comment block in that file). `lib/rate-limit.ts` uses the same Map+TTL bucket pattern for a fixed-window limiter. Both are per-serverless-instance, not distributed — fine at current scale, but not a cross-instance guarantee; note this if debugging rate-limit or stale-auth-state issues under multiple concurrent instances.
+
+**Every optional service is "guarded"** — written to build and run before its keys exist, and to no-op or return 503 once called without them. The convention is an `xConfigured()` check (`serviceConfigured()`, `aiConfigured()`, `adminConfigured()`, etc.) at the top of anything that uses Clerk, Supabase, Groq, Stripe, Razorpay, WhatsApp, Resend, Sentry, or PostHog. New integrations should follow the same pattern rather than throwing at import time.
+
+**AI is one swappable client, not a provider-specific SDK.** `frontend/src/lib/anthropic.ts` (name is historical) calls **Groq** via a plain `fetch` in the OpenAI chat-completions format, with a 45s `AbortSignal` timeout so a hung upstream fails fast instead of riding the ~300s serverless limit. Swapping providers is changing `ENDPOINT` + `MODEL` + the auth env var in that one file — the request/response shape doesn't need to change for any OpenAI-compatible provider.
+
+**Two separate limiting systems — don't conflate them:** `lib/plan-gate.ts` holds structural Free-vs-Pro entitlements (max subjects, storage bytes, community upload, WhatsApp access). `lib/ai-rate-limit.ts` holds the AI-specific daily generation cap. `lib/rate-limit.ts` is the general per-route request-burst limiter (`RATE_LIMITS.read/write/ai/upload/...`). A single AI route uses all three: rate limit (burst), AI daily cap (plan-based quota), and Zod validation.
+
+**Student "stream" (persona) drives three things from one enum.** `StudentStream` (`ENGINEERING`/`MEDICAL`/`COMMERCE`/`OTHER`, Prisma enum) selects: (1) an AI system-prompt persona line (`lib/stream-persona.ts`), (2) the community-library filter/badge, (3) onboarding's stream-selection step. `null` (a profile predating the streams feature) is always treated as `OTHER` — generic behavior, no persona line. `COMMERCE` exists in the schema but is reserved/deferred — don't build Commerce-specific features against it without checking the PRD.
+
+**Admin auth is a Clerk email allowlist, not a separate password system.** `lib/admin-auth.ts` checks the signed-in Clerk user's *verified* email against `ADMIN_EMAILS` (comma-separated env var) — no admin password, no separate session.
+
+**Pre-launch waitlist gating** is one env flag: `NEXT_PUBLIC_WAITLIST_MODE !== "false"` (checked in `app/page.tsx` and `app/landing/page.tsx`) swaps every sign-up CTA to `/waitlist`. Flip the var to restore direct sign-up at launch.
+
+**App Router route groups:** `(auth)` (sign-in/up, public), `(dashboard)` (everything behind auth — dashboard/subjects/notes/files/tasks/attendance/community/settings/ai), `(onboarding)` (the post-signup wizard), `admin/(panel)` (allowlist-gated). `app/landing/page.tsx` is a second, duplicate copy of the root `page.tsx` marketing content, served live at `/landing`.
 
 ## Conventions
 
 - **Prettier:** no semicolons, double quotes, 2-space, `trailingComma: es5`. Match this in all code.
-- **Design tokens (MD3):** use semantic Tailwind classes mapped to CSS vars — `bg-primary` `#3525cd`, `bg-secondary` `#9d4300`, `bg-tertiary` `#005338`, `bg-surface`, `text-muted-foreground`, `border-border`. Don't hardcode hex. Light + dark vars live in `src/app/globals.css`.
+- **Design tokens (MD3):** use semantic Tailwind classes mapped to CSS vars — `bg-primary` `#3525cd`, `bg-secondary` `#9d4300`, `bg-tertiary` `#005338`, `bg-surface`, `text-muted-foreground`, `border-border`. Don't hardcode hex. Light + dark vars live in `frontend/src/app/globals.css`.
 - **Fonts:** `font-display` = Manrope (headings/numbers), `font-sans` = Inter (body), via `next/font`.
-- **shadcn components:** add with `npx shadcn@2 add <name>` (pinned to v2 for Tailwind 3 / React 18; v3 assumes Tailwind 4). Components live in `src/components/ui` and are themed via the CSS vars — don't edit them to restyle; change the tokens.
-- **Env:** secrets in `.env.local` (gitignored); template in `.env.example`. Providers/clients are written to no-op or guard until keys exist, so the app builds before services are connected.
+- **shadcn components:** add with `npx shadcn@2 add <name>` (pinned to v2 for Tailwind 3 / React 18; v3 assumes Tailwind 4). Components live in `frontend/src/components/ui` and are themed via the CSS vars — don't edit them to restyle; change the tokens.
+- **Env:** secrets in `frontend/.env.local` (gitignored); template in `frontend/.env.example`. Providers/clients are written to no-op or guard until keys exist (see Architecture above), so the app builds before services are connected.
 
 ## Services / keys
 
@@ -54,16 +93,17 @@ Key files: `src/lib/utils.ts` (`cn()`), `src/lib/supabase.ts` (browser), `src/li
 
 ## Quality gates
 
-Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ultra + `/security-review`) at the end of every sprint and before the production deploy. Focus areas: auth gaps, RLS/IDOR (one user reading another's data), webhook signature verification, `NEXT_PUBLIC_` secret leaks, AI rate-limit bypass.
+Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ultra + `/security-review`) at the end of every sprint and before the production deploy. Focus areas: auth gaps, RLS/IDOR (one user reading another's data — see the authorization note above), webhook signature verification, `NEXT_PUBLIC_` secret leaks, AI rate-limit bypass.
 
 ## Status
 
-**Live:** https://scholr-in.vercel.app (primary MVP URL; `scholr-phi-opal.vercel.app` also serves. Vercel `scholr` project — Git auto-deploys from `main`). Auth is the **dev Clerk instance** for the MVP; production Clerk + custom domain `scholr.ed.co` are deferred to Beta. AI runs on **Groq**. Full state: `docs/project-space/`.
+**Live:** https://scholr-in.vercel.app (primary MVP URL; `scholr-phi-opal.vercel.app` and `scholr.ed.co` also serve. Vercel `scholr` project — Git auto-deploys from `main`). Auth is the **dev Clerk instance** for the MVP; production Clerk + custom domain `scholr.ed.co` are deferred to Beta. AI runs on **Groq**. Full state: `docs/project-space/`.
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
-- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities.
+- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 45 tables + pgvector + RLS on all + storage + 20 universities.
 - ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams — all built & deployed.
 - ✅ **Mobile is native-only.** The Capacitor WebView app (`mobile/`) was removed Jul 9 — **native SwiftUI iOS** (`mobile-native/`) and **native Kotlin/Compose Android** (`android-native/`) are the mobile path, both built and committed, core-surface parity (Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings).
-- ✅ **Perf pass (Jul 9):** API `Cache-Control` headers, in-memory auth cache, 4 composite DB indexes, batch `/api/attendance/summary` endpoint, iOS `URLCache` + response cache.
+- ✅ **Security hardening:** rate limiting + Zod `.strict()` validation on all 39 API routes; CI runs lint, `tsc --noEmit`, `prisma validate`, build, and a report-only `npm audit` on every push/PR. CodeQL is wired but can't run on this private repo without a GitHub Advanced Security plan upgrade (not a merge blocker — there's also no branch protection on `main` at this plan tier).
+- ✅ All 4 `github_actions` Dependabot PRs merged — workflows are on current `actions/checkout`, `actions/setup-node`, `codeql-action`, `gitleaks-action`.
 - ⏳ **Next: Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys** (all guarded, code-complete), then production Clerk + custom domain for Beta.
-- Path note: app code is under `frontend/src/…`; DB schema canonical in `database/prisma/schema.prisma` (auto-copied to `frontend/prisma/` for deploy — `npm run sync:schema`). Live tracking: `docs/project-space/` (see `master-overview.md`); day-by-day history: `docs/EXECUTION_PLAN.md`.
+- Live tracking: `docs/project-space/` (see `master-overview.md`); day-by-day history: `docs/EXECUTION_PLAN.md`; complete commit-by-commit ledger: `workupdate.md` (repo root).
