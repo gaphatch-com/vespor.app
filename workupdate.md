@@ -781,6 +781,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 120 | 2026-07-10 · Friday · 12:30 | Direct push to `main` (no PR) | — none | database/prisma/rls.sql; frontend/src/app/api/webhooks/razorpay/route.ts (2 files) | `4f907d7` — fix(webhooks): add ProcessedWebhookEvent to RLS + upgrade Razorpay handler to full transaction-based dedup |
 | 121 | 2026-07-10 · Friday · 12:35 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | todayworkupdate.md; workupdate.md; docs/project-space/CHANGELOG.md (3 files) | `ced1040` — docs(trackers): log RLS + Razorpay transaction-based dedup upgrade (entry 120) |
 | 122 | 2026-07-10 · Friday · 12:40 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | HANDOFF.md (1 files) | `8429d9d` — docs(handoff): refresh for end-of-session — BUG-018/019 fixed, transaction-based dedup, fail-closed hardening |
+| 123 | 2026-07-10 · Friday · 12:42 | Direct push to `main` (no PR) | — none (pure-docs — lighter path, no code-reviewer/security-reviewer gate) | todayworkupdate.md; workupdate.md; docs/project-space/CHANGELOG.md (3 files) | `32b2a4c` — docs(trackers): log HANDOFF refresh (entry 122) |
 
 ---
 
