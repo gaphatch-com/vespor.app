@@ -10,7 +10,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
 
   // Highlight only the most specific matching route (so /ai/chat lights up
-  // "Ask Scholr", not also "AI Tools" at /ai).
+  // "Ask Vespor", not also "AI Tools" at /ai).
   const activeHref = navItems
     .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
     .reduce((best, i) => (i.href.length > best.length ? i.href : best), "")
@@ -45,10 +45,10 @@ export function SidebarBrand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-5 py-4">
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground shadow-sm">
-        S
+        V
       </div>
       <span className="font-display text-xl font-extrabold tracking-tight text-foreground">
-        Scholr
+        Vespor
       </span>
     </Link>
   )

@@ -28,14 +28,14 @@ const instrumentSerif = Instrument_Serif({
 })
 
 export const metadata: Metadata = {
-  title: "Scholr — Your Academic Second Brain",
+  title: "Vespor — Your Academic Second Brain",
   description:
     "Notes, attendance tracking, AI study tools, and a WhatsApp bot — all in one platform. Built for Indian college students.",
-  applicationName: "Scholr",
+  applicationName: "Vespor",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Scholr",
+    title: "Vespor",
   },
   formatDetection: { telephone: false },
 }

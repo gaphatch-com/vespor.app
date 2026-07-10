@@ -7,7 +7,7 @@ import { AdminSidebar } from "@/components/admin/admin-sidebar"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Scholr Admin",
+  title: "Vespor Admin",
   robots: { index: false, follow: false },
 }
 

@@ -154,7 +154,7 @@ export function OnboardingWizard() {
         {step === 0 && (
           <div className="flex flex-col gap-3">
             <StepHeader
-              title="How will you use Scholr?"
+              title="How will you use Vespor?"
               subtitle="You can change this later."
             />
             <div className="flex flex-col gap-2">

@@ -71,10 +71,10 @@ export default function WaitlistPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">
-              S
+              V
             </span>
             <span className="font-display text-xl font-extrabold tracking-tight">
-              Scholr
+              Vespor
             </span>
           </Link>
           <Button asChild variant="ghost" size="sm">
@@ -96,7 +96,7 @@ export default function WaitlistPage() {
               Get early access
             </h1>
             <p className="mt-3 text-muted-foreground">
-              Scholr is your academic second brain — notes, files, deadlines,
+              Vespor is your academic second brain — notes, files, deadlines,
               attendance with a bunk calculator, AI study tools, and a WhatsApp
               bot. Join the waitlist and be first in when we launch.
             </p>

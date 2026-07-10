@@ -108,7 +108,7 @@ export default function ChatPage() {
           </span>
           <div>
             <h1 className="font-display text-lg font-bold text-foreground">
-              Ask Scholr
+              Ask Vespor
             </h1>
             <p className="text-xs text-muted-foreground">
               Your AI study copilot
@@ -190,7 +190,7 @@ export default function ChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Ask Scholr anything…"
+            placeholder="Ask Vespor anything…"
             rows={1}
             className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none"
           />
@@ -215,7 +215,7 @@ export default function ChatPage() {
           )}
         </div>
         <p className="pt-1.5 text-center text-[11px] text-muted-foreground">
-          Scholr can make mistakes. Double-check important facts.
+          Vespor can make mistakes. Double-check important facts.
         </p>
       </div>
     </div>

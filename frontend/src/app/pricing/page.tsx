@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = {
-  title: "Pricing · Scholr",
+  title: "Pricing · Vespor",
   description:
     "Simple, student-friendly pricing. Start free, upgrade to Student Pro for ₹99/month.",
 }
@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: "Do you offer a student discount?",
-    a: "Scholr is already priced for students at ₹99/month. The yearly plan saves you a further 33%.",
+    a: "Vespor is already priced for students at ₹99/month. The yearly plan saves you a further 33%.",
   },
   {
     q: "What payment methods do you accept?",
@@ -54,10 +54,10 @@ export default function PricingPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">
-              S
+              V
             </span>
             <span className="font-display text-xl font-extrabold tracking-tight">
-              Scholr
+              Vespor
             </span>
           </Link>
           <div className="flex items-center gap-2">
@@ -157,7 +157,7 @@ export default function PricingPage() {
       {/* Footer */}
       <footer className="mt-auto border-t border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          <span>© {new Date().getFullYear()} Scholr</span>
+          <span>© {new Date().getFullYear()} Vespor</span>
           <div className="flex gap-4">
             <Link href="/contact" className="hover:text-foreground">
               Contact

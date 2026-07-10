@@ -103,10 +103,10 @@ export default async function Home() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">
-              S
+              V
             </span>
             <span className="font-display text-xl font-extrabold tracking-tight">
-              Scholr
+              Vespor
             </span>
           </Link>
           <nav className="hidden items-center gap-6 text-sm text-muted-foreground sm:flex">
@@ -146,7 +146,7 @@ export default async function Home() {
             </span>
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground">
-            Scholr brings your notes, files, deadlines, and attendance into one
+            Vespor brings your notes, files, deadlines, and attendance into one
             place — then adds a bunk calculator, AI study tools, and a WhatsApp
             bot. Built for college students.
           </p>
@@ -270,7 +270,7 @@ export default async function Home() {
       <section className="border-t border-border bg-background/40">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <h2 className="mb-12 text-center font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Students love Scholr
+            Students love Vespor
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {testimonials.map((t) => (
@@ -315,14 +315,14 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground">
-              S
+              V
             </span>
             <span className="font-display font-bold text-foreground">
-              Scholr
+              Vespor
             </span>
           </div>
           <p>
-            © {new Date().getFullYear()} Scholr. Your academic second brain.
+            © {new Date().getFullYear()} Vespor. Your academic second brain.
           </p>
           <div className="flex gap-4">
             <Link href="/sign-in" className="hover:text-foreground">

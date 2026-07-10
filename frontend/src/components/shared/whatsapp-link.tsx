@@ -75,7 +75,7 @@ export function WhatsAppLink() {
       {code ? (
         <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
           <p className="text-foreground">
-            Text this code to the Scholr bot from{" "}
+            Text this code to the Vespor bot from{" "}
             <span className="font-medium">{phone}</span> to finish linking:
           </p>
           <p className="mt-2 font-display text-2xl font-extrabold tracking-widest text-primary">

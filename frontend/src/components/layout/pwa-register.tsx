@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 
-// Registers the service worker in production so Scholr is installable as a PWA.
+// Registers the service worker in production so Vespor is installable as a PWA.
 // (Skipped in development to avoid caching surprises during local dev.)
 export function PWARegister() {
   useEffect(() => {

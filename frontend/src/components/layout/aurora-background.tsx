@@ -7,12 +7,12 @@ export function AuroraBackground() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <div className="absolute inset-0 bg-background" />
-      <div className="absolute inset-0 scholr-spotlight" />
-      <div className="absolute inset-0 scholr-grid-bg" />
+      <div className="absolute inset-0 vespor-spotlight" />
+      <div className="absolute inset-0 vespor-grid-bg" />
 
       {/* Floating gradient blobs */}
       <div
-        className="animate-scholr-float absolute rounded-full blur-3xl"
+        className="animate-vespor-float absolute rounded-full blur-3xl"
         style={{
           top: "-10%",
           left: "-8%",
@@ -24,7 +24,7 @@ export function AuroraBackground() {
         }}
       />
       <div
-        className="animate-scholr-float absolute rounded-full blur-3xl"
+        className="animate-vespor-float absolute rounded-full blur-3xl"
         style={{
           top: "28%",
           right: "-10%",
@@ -36,7 +36,7 @@ export function AuroraBackground() {
         }}
       />
       <div
-        className="animate-scholr-float absolute rounded-full blur-3xl"
+        className="animate-vespor-float absolute rounded-full blur-3xl"
         style={{
           left: "30%",
           bottom: "-15%",
@@ -48,8 +48,8 @@ export function AuroraBackground() {
         }}
       />
 
-      <div className="animate-scholr-drift absolute inset-0 scholr-mesh-bg opacity-70" />
-      <div className="absolute inset-0 scholr-noise mix-blend-overlay" />
+      <div className="animate-vespor-drift absolute inset-0 vespor-mesh-bg opacity-70" />
+      <div className="absolute inset-0 vespor-noise mix-blend-overlay" />
     </div>
   )
 }

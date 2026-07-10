@@ -6,7 +6,7 @@ import { ArrowLeft, Mail, MessageCircle, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-const SUPPORT_EMAIL = "hello@scholr.app"
+const SUPPORT_EMAIL = "hello@vespor.app"
 
 const fieldClass =
   "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -19,7 +19,7 @@ export default function ContactPage() {
   function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     const subject = encodeURIComponent(
-      `Scholr enquiry from ${name || "a user"}`
+      `Vespor enquiry from ${name || "a user"}`
     )
     const body = encodeURIComponent(
       `${message}\n\n— ${name}${email ? ` (${email})` : ""}`
@@ -34,10 +34,10 @@ export default function ContactPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">
-              S
+              V
             </span>
             <span className="font-display text-xl font-extrabold tracking-tight">
-              Scholr
+              Vespor
             </span>
           </Link>
           <Button asChild variant="ghost" size="sm">
@@ -81,7 +81,7 @@ export default function ContactPage() {
             <div>
               <p className="font-medium text-foreground">WhatsApp</p>
               <p className="text-sm text-muted-foreground">
-                Chat support coming soon with the Scholr bot.
+                Chat support coming soon with the Vespor bot.
               </p>
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function ContactPage() {
 
       <footer className="mt-auto border-t border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          <span>© {new Date().getFullYear()} Scholr</span>
+          <span>© {new Date().getFullYear()} Vespor</span>
           <div className="flex gap-4">
             <Link href="/pricing" className="hover:text-foreground">
               Pricing

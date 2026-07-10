@@ -27,7 +27,7 @@ export const navItems: NavItem[] = [
   { label: "Files", href: "/files", icon: FolderOpen },
   { label: "Tasks", href: "/tasks", icon: CheckSquare },
   { label: "Attendance", href: "/attendance", icon: CalendarCheck },
-  { label: "Ask Scholr", href: "/ai/chat", icon: MessageSquare },
+  { label: "Ask Vespor", href: "/ai/chat", icon: MessageSquare },
   { label: "AI Tools", href: "/ai", icon: Sparkles },
   { label: "Community", href: "/community", icon: Users },
   { label: "Settings", href: "/settings", icon: Settings },
