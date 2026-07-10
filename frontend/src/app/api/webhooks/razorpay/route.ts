@@ -1,6 +1,6 @@
 import crypto from "crypto"
 import { NextResponse } from "next/server"
-import type { SubscriptionStatus } from "@prisma/client"
+import { Prisma, type SubscriptionStatus } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import {
   checkRateLimit,
@@ -100,6 +100,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true })
   }
 
+  // Per-delivery event id used for replay/idempotency dedup (BUG-018).
+  // Header lookup is case-insensitive, same as x-razorpay-signature above.
+  const eventId = req.headers.get("x-razorpay-event-id")
+
   try {
     const existing = await prisma.subscription.findFirst({
       where: { subscriptionRef: entity.id },
@@ -116,36 +120,63 @@ export async function POST(req: Request) {
       ? new Date(entity.current_end * 1000)
       : null
 
-    // Replay guard: Razorpay signatures carry no timestamp, so a captured
-    // valid payload+signature could be replayed to re-grant Pro after cancel.
-    // Reject any event whose period end predates what we've already stored.
-    if (
-      existing?.currentPeriodEnd &&
-      currentPeriodEnd &&
-      currentPeriodEnd < existing.currentPeriodEnd
-    ) {
-      return NextResponse.json({ received: true })
+    // Replay protection (BUG-018). Razorpay signatures carry no timestamp, so a
+    // captured valid payload+signature could be replayed to re-grant Pro after a
+    // cancel/downgrade. We dedup on Razorpay's per-delivery event id, persisted
+    // with a unique (provider, event_id) constraint — cross-instance, since an
+    // in-memory cache can't dedup money-bearing events across serverless
+    // instances. Keying on the event id (not the billing period_end, which is
+    // identical across every event in a period) means a captured `active` event
+    // is blocked on replay while a *different* legitimate cancel/downgrade event
+    // is never blocked.
+    //
+    // The marker insert and the subscription/user mutation run in ONE
+    // transaction: the insert is the first statement, so a replay hits the
+    // unique constraint (P2002) and aborts the tx before any Pro is granted; and
+    // if the marker inserts but a downstream write fails, the whole tx rolls
+    // back so the event isn't lost to a partial failure and can be reprocessed.
+    try {
+      await prisma.$transaction(async (tx) => {
+        // Fail OPEN if the header is somehow absent: Razorpay always sends
+        // X-Razorpay-Event-Id per its docs, but we'd rather process a
+        // money-relevant event un-deduped than silently drop it over a missing
+        // optional header. Genuine Razorpay traffic always carries the id.
+        if (eventId) {
+          await tx.processedWebhookEvent.create({
+            data: { provider: "RAZORPAY", eventId },
+          })
+        }
+        await tx.subscription.upsert({
+          where: { userId },
+          update: {
+            plan,
+            status,
+            provider: "RAZORPAY",
+            subscriptionRef: entity.id,
+            currentPeriodEnd,
+          },
+          create: {
+            userId,
+            plan,
+            status,
+            provider: "RAZORPAY",
+            subscriptionRef: entity.id,
+            currentPeriodEnd,
+          },
+        })
+        await tx.user.update({ where: { id: userId }, data: { plan } })
+      })
+    } catch (err) {
+      // Duplicate delivery of an already-processed event id: idempotent no-op,
+      // no mutation ran (the tx aborted on the first statement).
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2002"
+      ) {
+        return NextResponse.json({ received: true })
+      }
+      throw err
     }
-
-    await prisma.subscription.upsert({
-      where: { userId },
-      update: {
-        plan,
-        status,
-        provider: "RAZORPAY",
-        subscriptionRef: entity.id,
-        currentPeriodEnd,
-      },
-      create: {
-        userId,
-        plan,
-        status,
-        provider: "RAZORPAY",
-        subscriptionRef: entity.id,
-        currentPeriodEnd,
-      },
-    })
-    await prisma.user.update({ where: { id: userId }, data: { plan } })
   } catch (err) {
     console.error("Razorpay webhook handler error:", err)
     return NextResponse.json({ error: "Handler failed" }, { status: 500 })

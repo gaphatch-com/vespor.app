@@ -18,6 +18,7 @@ declare
   tables text[] := array[
     -- Core
     'users', 'student_profiles', 'universities', 'subscriptions', 'storage_files',
+    'processed_webhook_events',
     -- Student
     'subjects', 'notes', 'tasks', 'attendance_records', 'attendance_settings',
     'flashcard_decks', 'flashcards', 'quiz_sessions', 'quiz_questions', 'ai_usage_logs',
