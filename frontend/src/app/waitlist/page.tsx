@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
+import { useQuery } from "@tanstack/react-query"
 import {
   ArrowLeft,
   ArrowRight,
   BriefcaseBusiness,
   Check,
+  ChevronDown,
   Cog,
   GraduationCap,
   Loader2,
@@ -24,6 +26,13 @@ const STREAMS = [
   { id: "COMMERCE", label: "Commerce", icon: BriefcaseBusiness },
   { id: "OTHER", label: "Other", icon: GraduationCap },
 ]
+
+type University = {
+  id: string
+  name: string
+  shortName: string | null
+  city: string | null
+}
 
 const perks = [
   "First in line for early access",
@@ -185,6 +194,119 @@ function ChadBurst() {
           }}
         />
       ))}
+    </div>
+  )
+}
+
+// College field — a searchable dropdown over the real universities registry
+// (the same /api/universities list onboarding uses), falling back to
+// free text if a college isn't in the list yet or the registry is offline.
+function CollegePicker({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (v: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef<HTMLDivElement>(null)
+
+  const { data: universities = [] } = useQuery<University[]>({
+    queryKey: ["universities"],
+    queryFn: async () => {
+      const res = await fetch("/api/universities")
+      if (!res.ok) return []
+      return res.json()
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const filtered = useMemo(() => {
+    const q = value.trim().toLowerCase()
+    if (!q) return universities.slice(0, 6)
+    return universities
+      .filter((u) =>
+        `${u.name} ${u.shortName ?? ""} ${u.city ?? ""}`
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 6)
+  }, [universities, value])
+
+  useEffect(() => {
+    function onPointerDown(e: MouseEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown)
+    return () => document.removeEventListener("mousedown", onPointerDown)
+  }, [])
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <div className="relative">
+        <Input
+          id="college"
+          placeholder="Search your college…"
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value)
+            setOpen(true)
+          }}
+          onFocus={() => setOpen(true)}
+          autoComplete="off"
+          className="peer pr-8"
+        />
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-transform",
+            open && "rotate-180"
+          )}
+        />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out peer-focus:scale-x-100"
+        />
+      </div>
+
+      {open && (
+        <div className="vespor-dropdown-in absolute z-20 mt-1.5 w-full overflow-hidden rounded-md border border-border bg-background shadow-lg">
+          {filtered.length > 0 ? (
+            <ul className="max-h-56 overflow-y-auto py-1">
+              {filtered.map((u) => (
+                <li key={u.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange(u.shortName ?? u.name)
+                      setOpen(false)
+                    }}
+                    className="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+                  >
+                    <span>
+                      {u.name}
+                      {u.city ? (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · {u.city}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-3 py-2.5 text-xs text-muted-foreground">
+              {value.trim()
+                ? `No match — we'll use "${value.trim()}".`
+                : "Type to search, or enter your college."}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -523,19 +645,7 @@ export default function WaitlistPage() {
                       (optional)
                     </span>
                   </label>
-                  <div className="relative">
-                    <Input
-                      id="college"
-                      placeholder="e.g. NIT Trichy"
-                      value={college}
-                      onChange={(e) => setCollege(e.target.value)}
-                      className="peer"
-                    />
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out peer-focus:scale-x-100"
-                    />
-                  </div>
+                  <CollegePicker value={college} onChange={setCollege} />
                 </div>
 
                 {/* Honeypot — hidden from humans, bots fill it */}
