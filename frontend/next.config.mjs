@@ -21,16 +21,19 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value: `default-src 'self';
-script-src 'self' 'unsafe-inline' 'strict-dynamic' 'nonce-' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app;
-style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-font-src 'self' https://fonts.gstatic.com;
-img-src 'self' data: blob: https://*.clerk.accounts.dev https://*.supabase.co https://*.stripe.com https://*.razorpay.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://*.vercel.app;
-connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:;
-frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.stripe.com https://js.stripe.com https://*.razorpay.com;
-frame-ancestors 'none';
-base-uri 'self';
-form-action 'self';`,
+    // Join array to avoid literal newline bytes that Node 25+ rejects in headers.
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'strict-dynamic' 'nonce-' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https://*.clerk.accounts.dev https://*.supabase.co https://*.stripe.com https://*.razorpay.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://*.vercel.app",
+      "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:",
+      "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.stripe.com https://js.stripe.com https://*.razorpay.com",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
   },
 ]
 

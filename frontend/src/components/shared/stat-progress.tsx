@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 
 export interface StatProgressProps
   extends React.ComponentPropsWithoutRef<typeof Progress> {
+  className?: string
   /** Hex or CSS-var color override for the fill, e.g. a per-subject color. */
   color?: string
 }
