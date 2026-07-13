@@ -1,0 +1,18 @@
+# Lead / full-stack — owns everything by default
+* @devcnisham
+
+# Frontend — Next.js app
+/frontend/ @devcnisham @Lxzeroo
+
+# Backend — Express scaffold
+/backend/ @devcnisham @ayhammsthfa
+
+# AI logic
+/ai/ @devcnisham
+
+# Database — Prisma schema, migrations, seed
+/database/ @devcnisham
+
+# Native mobile apps
+/mobile-native/ @devcnisham
+/android-native/ @devcnisham
