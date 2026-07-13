@@ -7,6 +7,19 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd) — Waitlist redesign: queue-token counter ticket
+
+**Waitlist page completely redesigned:**
+- Replaced the enrollment-form treatment with a queue-token counter ticket aesthetic.
+- Signature element: a punched ticket-booklet spine (`PunchHoles` component) along the left edge of the form card.
+- On successful submission, the modal now displays a real token number (the actual `prisma.waitlistEntry.count()` at signup time, genuine data not fabricated).
+- Token reveal uses a brief digit-roll animation that respects `prefers-reduced-motion`.
+- API response shape expanded: POST `/api/waitlist` now returns the real `token` count alongside existing fields.
+- Verification: `eslint` + `tsc --noEmit` clean on both changed files; full end-to-end submit flow tested via curl against the real Supabase-backed database (token count verified round-trip, test row deleted after verification).
+- Deployed to production via manual `vercel deploy --prod` workaround (GitHub auto-deploy still broken post-org-migration). Deployment: `dpl_28PeoJJKdycNTfJdr8zkra18EAbw`, confirmed READY and live at https://vespor.app/waitlist.
+
+---
+
 ## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken, auth overlap fixed + interactive background + favicon regenerated
 
 **GitHub organization migration to `gaphatch-com`:**

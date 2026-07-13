@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
 | **Live URL** | https://vespor.app (primary; `vespor-in.vercel.app` is fallback) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit (local)** | `ec09b33` (docs synced) — all redesigns + auth overlap fix + floating particles + card glow + proper favicon **deployed** via manual `vercel deploy --prod` (deployment `dpl_2zM4Jb2a7aiNrRojKhfkDVLi1wWH` READY, aliased to `vespor.app`). Vercel's git auto-deploy broke Jul 14 when the GitHub App lost connection during org migration — still needs reconnecting for *future* pushes to auto-deploy. See Vercel Deploy Status below. |
+| **Current commit (local)** | `cb39b39` (waitlist redesigned) — all redesigns (landing, original waitlist, auth, new waitlist) + auth overlap fix + floating particles + card glow + proper favicon **deployed** via manual `vercel deploy --prod` (deployment `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` READY, aliased to `vespor.app`). Vercel's git auto-deploy broke Jul 14 when the GitHub App lost connection during org migration — still needs reconnecting for *future* pushes to auto-deploy. See Vercel Deploy Status below. |
 | **GitHub org** | `gaphatch-com/vespor.app` (transferred from `devcnisham/vespor` Jul 14) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `vespor.app` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
@@ -398,6 +398,12 @@ Full bios: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
 
 One section per calendar day, newest first — the main organizing structure. Each day is a single table with a **Category** column; copy each day's table as one block into your Google Sheet (or paste everything into one continuous sheet with a Date column) and use Sheets' own sort/filter to slice by Category — easier to keep in sync than juggling separate category tabs.
 
+### 2026-07-14 — Tuesday (cont'd)
+
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+|---|---|---|---|---|---|
+| (this session) | Web Feature | **Redesigned** waitlist page from enrollment-form to queue-token counter ticket — new punched-ticket-spine design along the form card's left edge; on submit, "prints" a real token number (actual `prisma.waitlistEntry.count()` at signup time, genuine data not fabricated) with a digit-roll animation (respects reduced-motion). API response now includes the real `token` count. Verified `eslint` + `tsc --noEmit` clean; tested full curl POST against real Supabase DB; cleaned up test row. | frontend/src/app/waitlist/page.tsx, frontend/src/app/api/waitlist/route.ts | Redesigned `/waitlist` as the second major visual treatment after the original enrollment-form redesign earlier this session; this supersedes `42d5787` with an evolved signature motif (queue ticket instead of student ID) | `cb39b39` |
+
 ### 2026-07-10 — Friday
 
 | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
@@ -678,6 +684,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 2026-07-11 00:05 | `d6510ec` — docs: full sync — trackers, HANDOFF, final scholr→vespor sweep (21 files) | ✅ READY | Docs-only |
 | 2026-07-11 00:07 | `10b199f` — chore(docs): update build-location paths (CLAUDE.md/AGENTS.md/CONTRIBUTING.md) | ✅ READY | Docs-only |
 | 2026-07-11 00:08 | `43b49a0` — docs(handoff): bump HEAD ref + update paths to vespor | ✅ READY | Docs-only |
+| 2026-07-14 (this session) | `cb39b39` — redesign(waitlist): rebuild as queue-token counter ticket | ✅ READY | Manual `vercel deploy --prod` workaround (GitHub auto-deploy still broken); deployment `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` |
 | — | **Currently live** — https://vespor.app (primary; `scholr-in.vercel.app` fallback) | | Prior commit serves; this sync adds another deploy after the table |
 
 ---
@@ -851,6 +858,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | — | 2026-07-14 · Sunday · (this session, in progress) | — | — | frontend/src/ (~9 files) + public/icons/icon.svg (old "S" from Scholr, never updated) | **Logo work delegated to subagent** (frontend-engineer) — design + implement real logo (replacing placeholder "V" hardcoded across ~9 files) + fix real bug: `frontend/public/icons/icon.svg` still has old "S" from pre-rebrand "Scholr" name. Not yet committed / reviewed as of EOD. |
 | — | 2026-07-14 · Sunday · (this session, critical) | ⚠️ **GitHub App connection lost, worked around** | Vercel GitHub App was tied to personal account `devcnisham`. Broke during org transfer to `gaphatch-com`. No auto-deployments since commit `810cf02` (Jul 11). | Verified via Vercel API: deployment list showed `810cf02` as the last auto-triggered deployment. **Fixed for this session** via manual `vercel deploy --prod` from repo root (deployment `dpl_BSD3hjD1G87R3vYdzhtiVg9GsUp8`, READY, aliased to `vespor.app`) — commits `27840ac` + `42d5787` are now live. **Permanent fix still needed:** user must reconnect the GitHub App in Vercel settings (https://vercel.com/integrations/github or project Settings → Git) so future pushes auto-deploy again; until then, every session must repeat the manual `vercel deploy --prod` step. |
 | 153 | 2026-07-14 · Sunday · (this session) | Direct push to `main` (no PR) | — none (UI redesign) | frontend/src/lib/clerk-appearance.ts (new); frontend/src/components/layout/providers.tsx; frontend/src/app/(auth)/sign-in/[[...sign-in]]/page.tsx; frontend/src/app/(auth)/sign-up/[[...sign-up]]/page.tsx | Sign-in/sign-up pages redesigned to match the notebook/admit-card language: themed Clerk `appearance` config (CSS-variable-backed colors so it auto-adapts light/dark, hides Clerk's default header to avoid duplicate titles), each page wrapped in a bordered card with an eyebrow tag + serif-italic heading + perforation divider. Not yet committed — verify alongside the logo work above once it lands, since both touch nearby auth-page files. |
+| 154 | 2026-07-14 · Tuesday · (this session) | Direct push to `main` (no PR) | — none | frontend/src/app/waitlist/page.tsx; frontend/src/app/api/waitlist/route.ts | `cb39b39` — redesign(waitlist): rebuild as a queue-token counter ticket. Punched-ticket-spine design along form card's left edge; on submit, "prints" a real token number (actual `prisma.waitlistEntry.count()` at signup time) with digit-roll animation (respects reduced-motion). API response includes genuine `token` count. Verified `eslint` + `tsc --noEmit` clean; tested curl POST against real Supabase DB. Deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` to prod. |
 
 ---
 

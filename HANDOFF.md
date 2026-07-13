@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `ec09b33` — docs synced, deployed `dpl_2zM4Jb2a7aiNrRojKhfkDVLi1wWH` to prod).**
+**Last updated: 2026-07-14 (HEAD `cb39b39` — waitlist redesign, deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
 `vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
@@ -8,6 +8,7 @@ Landing and waitlist pages redesigned with Indian-academic aesthetic (notebook c
 Logo/wordmark redesigned (new `Logo` and `LogoMark` components, replacing placeholder "V" square across ~11 files).
 Clerk auth pages (sign-in/sign-up) redesigned with themed `clerk-appearance.ts` + admit-card-style wrappers.
 All work committed to `main` and deployed to production via manual `vercel deploy --prod`.
+- **Waitlist page redesigned** (`cb39b39`): transformed from enrollment form to queue-token counter ticket. New signature element: a punched ticket-booklet spine (`PunchHoles` component) along the left edge of the form card. On submit, "prints" a real token number (the actual row count from `prisma.waitlistEntry.count()` at signup time) with a brief digit-roll reveal animation (respects `prefers-reduced-motion`). API response now returns genuine `token` count. Verified: `eslint` and `tsc --noEmit` clean; tested full submit flow against real Supabase DB via curl. Deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw`, verified live at https://vespor.app/waitlist.
 - **Auth overlap fixed** (`e07ff19`): Clerk `<SignIn>` card was overflowing the `max-w-sm` wrapper by 49px — widened to `max-w-md` + switched card appearance to CSS-object for specificity over Clerk's CSS-in-JS + added `overflow-hidden` to clip residual shadows + removed `bg-surface` from auth layout to reveal animated AuroraBackground.
 - **Interactive auth background** (`35838d3`): added `FloatingParticles` component (12 ink/paper specks drifting upward) + card hover glow (primary→secondary→tertiary gradient) + `vespor-particle` CSS animation in `globals.css` with reduced-motion support.
 - **Favicon regenerated** (`c0e504d`): old/corrupted `favicon.ico` replaced with fresh render from `icon.svg` using sharp (16×16 + 32×32 PNGs in ICO). Added `icon.svg` to `src/app/` for modern-browser SVG favicons. Added explicit `icons` metadata to `layout.tsx` (favicon.ico + icon.svg + apple icon). Deployed `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`, verified both `/favicon.ico` and `/icon.svg` return 200 on prod.
@@ -35,10 +36,10 @@ and added a Stop hook.
 
 ## CURRENT STATE — READ THIS FIRST
 
-**GitHub organization migration complete; Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live).**
+**GitHub organization migration complete; Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live). Waitlist page redesigned with queue-token counter ticket aesthetic.**
 
-- **Git:** remote `HEAD` is `f99d646` (auth theming), committed + pushed. All landing/waitlist/logo/auth redesigns are on `main`.
-- **Deploy status:** All 3 commits — landing redesign (`27840ac`), waitlist redesign (`42d5787`), logo (`9232281`), auth theming (`f99d646`) — **are live** on https://vespor.app. Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_7yw8gCCw3fEskDgDVipzKs3cPVmt` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected.
+- **Git:** remote `HEAD` is `cb39b39` (waitlist redesign — queue-token counter ticket), committed + pushed. All landing/waitlist/logo/auth redesigns are on `main`.
+- **Deploy status:** The redesigned waitlist page **is live** on https://vespor.app/waitlist. Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected.
 - **Repo transfer:** `devcnisham/vespor` → `gaphatch-com/vespor.app` (completed Jul 14). Local git remote updated to `https://github.com/gaphatch-com/vespor.app.git`.
 - **Org setup:** New GitHub org `gaphatch-com` created; 4 collaborators invited (ayhammsthfa, Lxzeroo, nishhaamm-sketch, sumayyahilal20-oss) — all invites still **pending**. "Vespor" team created in org with `push` access to the repo.
 - **Branch protection:** Not possible on GitHub Free plan (needs Pro/Team). No branch protection on `main`.
@@ -121,9 +122,12 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 
 ## FILES — This session (2026-07-14)
 
-**Org migration & setup:**
+**Waitlist redesign:**
+- `cb39b39` (waitlist page redesign — new) — queue-token counter ticket aesthetic, punched-spine card, real token number from DB with digit-roll animation, API returns true count
+
+**Earlier in this session (org migration & setup):**
 - `27840ac` (landing page redesign) — notebook-cover hero, margin rules, timetable-style feature cards, interactive bunk-calculator widget, perforation CSS utilities
-- `42d5787` (waitlist page redesign) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state
+- `42d5787` (waitlist page redesign — original) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state
 - Added `.github/CODEOWNERS` (folder → owner mappings, informational)
 - Added `.github/workflows/auto-assign.yml` (auto-assigns new issues to author)
 - Created 6 long-lived branches: `frontend`, `backend`, `ai`, `database`, `mobile-native`, `android-native`
@@ -137,6 +141,11 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 
 ## CHANGED — This session (2026-07-14)
 
+**Waitlist redesign** (new):
+- Waitlist page (`cb39b39`): completely redesigned from the enrollment-form treatment into a queue-token counter ticket. Signature element: a punched ticket-booklet spine along the left edge of the form card. On successful submission, the modal shows a real token number (the actual `prisma.waitlistEntry.count()` at signup time) with a brief digit-roll reveal animation that respects `prefers-reduced-motion`. API response now includes the genuine token count. Verified: `eslint` and `tsc --noEmit` clean; full curl test against real Supabase DB. Deployed via manual `vercel deploy --prod` → `dpl_28PeoJJKdycNTfJdr8zkra18EAbw`, confirmed live at https://vespor.app/waitlist.
+
+**Earlier in this session (GitHub org migration, other redesigns, auth fixes)**:
+
 **GitHub organization migration** (`devcnisham` → `gaphatch-com/`):
 - Created new org `gaphatch-com` with profile (Gaphatch, Tuenx, nisham@gaphatch.com, India).
 - Invited 4 collaborators (all invites **pending** acceptance as of EOD).
@@ -147,12 +156,12 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 
 **Vercel integration broken** (not fixed, flagged for user):
 - GitHub App lost connection during org transfer. Auto-deploy stopped at commit `810cf02` (Jul 11).
-- Workaround deployed commits `27840ac` + `42d5787` via `vercel deploy --prod`.
+- Workaround deployed commits `27840ac` + `42d5787` + `cb39b39` via `vercel deploy --prod`.
 - User must reconnect GitHub App in Vercel settings.
 
 **Product work**:
 - Landing page (`27840ac`): redesigned with Indian-academic aesthetic — notebook-cover hero, rust-colored margin rule, subject-code feature tiles, Student ID pricing cards, margin-note testimonials, interactive bunk-calculator widget in hero. Deployed.
-- Waitlist page (`42d5787`): redesigned as enrollment form — stream picker (checkbox-style), perforated dividers, Student ID card as success state. Deployed.
+- Waitlist page redesign superseded (`42d5787` → `cb39b39`): original was enrollment form with stream picker + perforated dividers + Student ID success state; new version is queue-token counter ticket with punched spine + real token number + digit-roll animation.
 - Logo/LogoMark components (`9232281`): new ticket-stub tile design with punch-notch + hand-drawn pen-stroke V; replaces placeholder "V" square across ~11 files (dashboard, sidebar, navbar, email headers, etc.). Also fixed stale pre-rebrand "S" icon in `icon.svg` and `admin-sidebar.tsx`, regenerated multi-res favicon. Deployed.
 - Auth pages redesign (`f99d646`): themed Clerk sign-in/sign-up via CSS-variable-backed `clerk-appearance.ts` (auto-adapts light/dark) + admit-card-style page wrappers for both pages. Deployed.
 

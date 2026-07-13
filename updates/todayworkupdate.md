@@ -8,6 +8,7 @@
 
 | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
 |---|---|---|---|---|---|
+| (this session) | Web Feature | **Redesigned** waitlist page from enrollment-form to queue-token counter ticket — new punched-ticket-spine design along the form card's left edge; on submit, "prints" a real token number (actual `prisma.waitlistEntry.count()` at signup time, genuine data not fabricated) with a digit-roll animation (respects reduced-motion). API response now includes the real `token` count. Verified `eslint` + `tsc --noEmit` clean; tested full curl POST against real Supabase DB; cleaned up test row. | frontend/src/app/waitlist/page.tsx, frontend/src/app/api/waitlist/route.ts | Redesigned `/waitlist` as the second major visual treatment after the original enrollment-form redesign earlier this session; this supersedes `42d5787` with an evolved signature motif (queue ticket instead of student ID) | `cb39b39` |
 
 ---
 

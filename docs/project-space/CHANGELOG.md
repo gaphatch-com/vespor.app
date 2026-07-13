@@ -7,6 +7,10 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd)
+
+- `redesign(waitlist)`: **Waitlist page rebuilt as queue-token counter ticket** — new signature element: a punched ticket-booklet spine (`PunchHoles` component) along the form card's left edge. On submit, "prints" a real token number (the actual row count from `prisma.waitlistEntry.count()` at signup time) with a brief digit-roll reveal animation (respects `prefers-reduced-motion`). API response now includes genuine `token` count in POST response. Verified: `eslint` + `tsc --noEmit` clean; tested full submit flow against real Supabase DB via curl. Commit `cb39b39`. Deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` to prod, verified live at https://vespor.app/waitlist.
+
 ## 2026-07-14
 
 - `fix(brand)`: **Favicon regenerated from actual icon.svg** — old/corrupted `favicon.ico` replaced with fresh 16×16 + 32×32 ICO rendered via sharp from `public/icons/icon.svg`. Added `icon.svg` to `src/app/` for modern-browser SVG favicons. Added explicit `icons` metadata to `layout.tsx` (favicon.ico + icon.svg + apple icon). Commit `c0e504d`. Deployed `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4` to prod.
