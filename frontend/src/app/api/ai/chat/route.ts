@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import {
   getCurrentStream,
   getOrCreateCurrentUser,
@@ -9,7 +10,19 @@ import { checkChatLimit, logAiUsage } from "@/lib/ai-rate-limit"
 import { streamPersona } from "@/lib/stream-persona"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
-type Body = { messages?: ChatMessage[] }
+const ChatBody = z
+  .object({
+    messages: z
+      .array(
+        z.object({
+          role: z.enum(["user", "assistant", "system"]),
+          content: z.string().max(4000),
+        })
+      )
+      .max(20)
+      .optional(),
+  })
+  .strict()
 
 const SYSTEM: ChatMessage = {
   role: "system",
@@ -59,12 +72,23 @@ export async function POST(req: Request) {
     )
   }
 
-  let body: Body
+  // Log immediately (before the AI call) to prevent TOCTOU race conditions.
+  await logAiUsage(user.id, "chat", 0)
+
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
+  const parsed = ChatBody.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    )
+  }
+  const body = parsed.data
 
   // Sanitize + cap history to keep prompts bounded.
   const history = (body.messages ?? [])
@@ -101,9 +125,6 @@ export async function POST(req: Request) {
     )
     return NextResponse.json({ error: "AI request failed." }, { status: 502 })
   }
-
-  // Count this turn against the daily allowance.
-  await logAiUsage(user.id, "chat", 0)
 
   // Transform Groq SSE (data: {choices:[{delta:{content}}]}) into plain text.
   const reader = upstream.body.getReader()

@@ -7,14 +7,6 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit
 
 type Params = { params: { id: string } }
 
-async function ownedNoteId(id: string, userId: string) {
-  const note = await prisma.note.findFirst({
-    where: { id, userId },
-    select: { id: true },
-  })
-  return note?.id ?? null
-}
-
 // GET /api/notes/[id] — full note (content included).
 export async function GET(_req: Request, { params }: Params) {
   if (!serviceConfigured()) {
@@ -79,10 +71,6 @@ export async function PUT(req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  if (!(await ownedNoteId(params.id, userId))) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 })
-  }
-
   let raw: unknown
   try {
     raw = await req.json()
@@ -102,8 +90,9 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Note is too large" }, { status: 413 })
   }
 
-  const note = await prisma.note.update({
-    where: { id: params.id },
+  // Atomic ownership check + update via compound where clause.
+  const { count } = await prisma.note.updateMany({
+    where: { id: params.id, userId },
     data: {
       title: body.title?.trim() || undefined,
       content:
@@ -115,6 +104,12 @@ export async function PUT(req: Request, { params }: Params) {
       subjectId:
         body.subjectId !== undefined ? body.subjectId || null : undefined,
     },
+  })
+  if (count === 0) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
+  const note = await prisma.note.findUnique({
+    where: { id: params.id },
   })
   return NextResponse.json(note)
 }
@@ -139,10 +134,12 @@ export async function DELETE(_req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  if (!(await ownedNoteId(params.id, userId))) {
+  // Atomic ownership check + delete via compound where clause.
+  const { count } = await prisma.note.deleteMany({
+    where: { id: params.id, userId },
+  })
+  if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-
-  await prisma.note.delete({ where: { id: params.id } })
   return NextResponse.json({ ok: true })
 }

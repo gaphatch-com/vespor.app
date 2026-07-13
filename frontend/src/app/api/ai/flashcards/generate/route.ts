@@ -61,6 +61,9 @@ export async function POST(req: Request) {
     )
   }
 
+  // Log immediately (before the AI call) to prevent TOCTOU race conditions.
+  await logAiUsage(user.id, "flashcards", 0)
+
   let raw: unknown
   try {
     raw = await req.json()
@@ -103,6 +106,17 @@ export async function POST(req: Request) {
     )
   }
 
+  // Ownership: if linking to a subject, it must belong to the current user.
+  if (body.subjectId) {
+    const owned = await prisma.subject.findFirst({
+      where: { id: body.subjectId, userId: user.id },
+      select: { id: true },
+    })
+    if (!owned) {
+      return NextResponse.json({ error: "Subject not found" }, { status: 404 })
+    }
+  }
+
   const deck = await prisma.flashcardDeck.create({
     data: {
       userId: user.id,
@@ -115,6 +129,5 @@ export async function POST(req: Request) {
     },
   })
 
-  await logAiUsage(user.id, "flashcards", result.tokens)
   return NextResponse.json({ deckId: deck.id }, { status: 201 })
 }

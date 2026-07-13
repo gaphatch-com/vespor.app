@@ -60,6 +60,9 @@ export async function POST(req: Request) {
     )
   }
 
+  // Log immediately (before the AI call) to prevent TOCTOU race conditions.
+  await logAiUsage(user.id, "mindmap", 0)
+
   let raw: unknown
   try {
     raw = await req.json()
@@ -103,6 +106,5 @@ ${source}`,
     )
   }
 
-  await logAiUsage(user.id, "mindmap", result.tokens)
   return NextResponse.json({ mindmap: { central: data.central, branches } })
 }

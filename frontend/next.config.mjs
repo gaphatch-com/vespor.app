@@ -1,9 +1,11 @@
 /** @type {import('next').NextConfig} */
 
 // Baseline security headers applied to every response.
-// NOTE: a strict Content-Security-Policy is intentionally NOT set yet — it needs
-// careful tuning with Clerk, Supabase, Stripe/Razorpay, and Google Fonts so it
-// doesn't break them. Add CSP during the security-hardening pass (see docs/DEVOPS.md).
+// Content-Security-Policy — defense-in-depth. This CSP is deliberately
+// practical (not lock-tight) so Clerk, Next.js inline scripts, and all
+// integrated services keep working. If you add a new service that loads
+// scripts/images or fetches from a CDN, update the relevant directive (or
+// add a new one) and also add the origin to the relevant .env.example var.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -16,6 +18,19 @@ const securityHeaders = [
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
+  },
+  {
+    key: "Content-Security-Policy",
+    value: `default-src 'self';
+script-src 'self' 'unsafe-inline' 'strict-dynamic' 'nonce-' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app;
+style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+font-src 'self' https://fonts.gstatic.com;
+img-src 'self' data: blob: https://*.clerk.accounts.dev https://*.supabase.co https://*.stripe.com https://*.razorpay.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://*.vercel.app;
+connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:;
+frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.stripe.com https://js.stripe.com https://*.razorpay.com;
+frame-ancestors 'none';
+base-uri 'self';
+form-action 'self';`,
   },
 ]
 

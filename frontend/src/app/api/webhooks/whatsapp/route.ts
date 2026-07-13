@@ -1,3 +1,4 @@
+import crypto from "node:crypto"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import {
@@ -26,11 +27,14 @@ export function GET(req: Request) {
   const token = url.searchParams.get("hub.verify_token")
   const challenge = url.searchParams.get("hub.challenge")
 
-  if (
-    mode === "subscribe" &&
-    token &&
-    token === process.env.WHATSAPP_VERIFY_TOKEN
-  ) {
+  const expected = process.env.WHATSAPP_VERIFY_TOKEN
+  const tokenOk =
+    typeof token === "string" &&
+    typeof expected === "string" &&
+    token.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))
+
+  if (mode === "subscribe" && tokenOk) {
     return new Response(challenge ?? "", { status: 200 })
   }
   return new Response("Forbidden", { status: 403 })

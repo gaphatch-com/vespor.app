@@ -60,14 +60,12 @@ export async function DELETE(_req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const owned = await prisma.flashcardDeck.findFirst({
+  // Atomic ownership check + delete via compound where clause.
+  const { count } = await prisma.flashcardDeck.deleteMany({
     where: { id: params.id, userId },
-    select: { id: true },
   })
-  if (!owned) {
+  if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-
-  await prisma.flashcardDeck.delete({ where: { id: params.id } })
   return NextResponse.json({ ok: true })
 }

@@ -79,10 +79,14 @@ export async function POST(req: Request, { params }: Params) {
     })
   )
 
-  await prisma.quizSession.update({
-    where: { id: session.id },
+  // Atomic ownership check + update via compound where clause.
+  const { count } = await prisma.quizSession.updateMany({
+    where: { id: session.id, userId },
     data: { score, completedAt: new Date() },
   })
+  if (count === 0) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
 
   return NextResponse.json({ score, total: session.total })
 }

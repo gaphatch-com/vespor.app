@@ -76,6 +76,17 @@ export async function POST(req: Request) {
   }
   const body = parsed.data
 
+  // Ownership: if linking to a subject, it must belong to the current user.
+  if (body.subjectId) {
+    const owned = await prisma.subject.findFirst({
+      where: { id: body.subjectId, userId },
+      select: { id: true },
+    })
+    if (!owned) {
+      return NextResponse.json({ error: "Subject not found" }, { status: 404 })
+    }
+  }
+
   const task = await prisma.task.create({
     data: {
       userId,

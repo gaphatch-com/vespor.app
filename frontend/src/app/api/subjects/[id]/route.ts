@@ -65,15 +65,6 @@ export async function PUT(req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  // Ownership check — a user can never edit another user's subject.
-  const owned = await prisma.subject.findFirst({
-    where: { id: params.id, userId },
-    select: { id: true },
-  })
-  if (!owned) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 })
-  }
-
   let raw: unknown
   try {
     raw = await req.json()
@@ -86,14 +77,21 @@ export async function PUT(req: Request, { params }: Params) {
   }
   const body = parsed.data
 
-  const subject = await prisma.subject.update({
-    where: { id: params.id },
+  // Atomic ownership check + update via compound where clause.
+  const { count } = await prisma.subject.updateMany({
+    where: { id: params.id, userId },
     data: {
       name: body.name?.trim() || undefined,
       code: body.code?.trim() ?? undefined,
       color: body.color ?? undefined,
       creditHours: body.creditHours ?? undefined,
     },
+  })
+  if (count === 0) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
+  const subject = await prisma.subject.findUnique({
+    where: { id: params.id },
   })
   return NextResponse.json(subject)
 }
@@ -118,14 +116,12 @@ export async function DELETE(_req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const owned = await prisma.subject.findFirst({
+  // Atomic ownership check + delete via compound where clause.
+  const { count } = await prisma.subject.deleteMany({
     where: { id: params.id, userId },
-    select: { id: true },
   })
-  if (!owned) {
+  if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-
-  await prisma.subject.delete({ where: { id: params.id } })
   return NextResponse.json({ ok: true })
 }

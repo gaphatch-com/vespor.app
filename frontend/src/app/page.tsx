@@ -15,12 +15,13 @@ import { Button } from "@/components/ui/button"
 import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
 import { Logo, LogoMark } from "@/components/brand/logo"
 
-// Auth-aware landing page. Signed-in users go to the dashboard; everyone else
-// sees the marketing page. auth() only runs once Clerk keys are configured.
+// Auth-aware landing page. Signed-in users go to the launching-soon countdown;
+// everyone else sees the marketing page. auth() only runs once Clerk keys are
+// configured.
 export default async function Home() {
   if (process.env.CLERK_SECRET_KEY) {
     const { userId } = await auth()
-    if (userId) redirect("/dashboard")
+    if (userId) redirect("/launching-soon")
   }
 
   // Pre-launch: primary CTAs point to the waitlist until sign-up goes live.

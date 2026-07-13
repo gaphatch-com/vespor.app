@@ -37,7 +37,15 @@ export async function DELETE(_req: Request, { params }: Params) {
 
   const supabase = createServerSupabaseClient()
   await supabase.storage.from(BUCKET).remove([file.bucketPath])
-  await prisma.storageFile.delete({ where: { id: file.id } })
+
+  // Atomic ownership check + delete via compound where clause.
+  const { count } = await prisma.storageFile.deleteMany({
+    where: { id: file.id, userId },
+  })
+  if (count === 0) {
+    // Should not happen since we verified ownership above, but be safe.
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
 
   return NextResponse.json({ ok: true })
 }

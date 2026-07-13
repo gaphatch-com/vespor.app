@@ -25,14 +25,12 @@ export async function DELETE(_req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const owned = await prisma.attendanceRecord.findFirst({
+  // Atomic ownership check + delete via compound where clause.
+  const { count } = await prisma.attendanceRecord.deleteMany({
     where: { id: params.id, userId },
-    select: { id: true },
   })
-  if (!owned) {
+  if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-
-  await prisma.attendanceRecord.delete({ where: { id: params.id } })
   return NextResponse.json({ ok: true })
 }

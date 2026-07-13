@@ -38,14 +38,6 @@ export async function PUT(req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const owned = await prisma.task.findFirst({
-    where: { id: params.id, userId },
-    select: { id: true },
-  })
-  if (!owned) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 })
-  }
-
   let raw: unknown
   try {
     raw = await req.json()
@@ -58,8 +50,9 @@ export async function PUT(req: Request, { params }: Params) {
   }
   const body = parsed.data
 
-  const task = await prisma.task.update({
-    where: { id: params.id },
+  // Atomic ownership check + update via compound where clause.
+  const { count } = await prisma.task.updateMany({
+    where: { id: params.id, userId },
     data: {
       title: body.title?.trim() || undefined,
       details:
@@ -75,6 +68,12 @@ export async function PUT(req: Request, { params }: Params) {
         body.subjectId !== undefined ? body.subjectId || null : undefined,
       completed: body.completed ?? undefined,
     },
+  })
+  if (count === 0) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
+  const task = await prisma.task.findUnique({
+    where: { id: params.id },
   })
   return NextResponse.json(task)
 }
@@ -99,14 +98,12 @@ export async function DELETE(_req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const owned = await prisma.task.findFirst({
+  // Atomic ownership check + delete via compound where clause.
+  const { count } = await prisma.task.deleteMany({
     where: { id: params.id, userId },
-    select: { id: true },
   })
-  if (!owned) {
+  if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-
-  await prisma.task.delete({ where: { id: params.id } })
   return NextResponse.json({ ok: true })
 }
