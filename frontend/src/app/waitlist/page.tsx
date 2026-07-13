@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -26,10 +26,29 @@ const STREAMS = [
 ]
 
 const perks = [
-  "Early access before public launch",
+  "First in line for early access",
   "Free Student Pro during the beta",
   "Your college's community library, seeded first",
 ]
+
+const TICKET_DIGITS = 6
+
+// Ticket booklet spine — a row of punched holes down the card's left edge.
+function PunchHoles() {
+  return (
+    <div
+      aria-hidden
+      className="absolute -left-[7px] top-6 bottom-6 flex flex-col justify-between"
+    >
+      {Array.from({ length: 7 }).map((_, i) => (
+        <span
+          key={i}
+          className="h-3 w-3 rounded-full border border-border bg-surface"
+        />
+      ))}
+    </div>
+  )
+}
 
 export default function WaitlistPage() {
   const [email, setEmail] = useState("")
@@ -38,9 +57,50 @@ export default function WaitlistPage() {
   const [website, setWebsite] = useState("") // honeypot
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(false)
+  const [token, setToken] = useState<number | null>(null)
+  const [displayDigits, setDisplayDigits] = useState(
+    "0".repeat(TICKET_DIGITS)
+  )
+  const rollTimer = useRef<ReturnType<typeof setInterval> | null>(null)
   const [queueDate] = useState(() =>
     new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
   )
+
+  // Once a real token number comes back, run a brief "printing" roll before
+  // settling on the true digits — skipped entirely under reduced motion.
+  useEffect(() => {
+    if (token === null) return
+    const finalStr = String(token).padStart(TICKET_DIGITS, "0")
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    if (reduceMotion) {
+      setDisplayDigits(finalStr)
+      return
+    }
+
+    let ticks = 0
+    const maxTicks = 10
+    rollTimer.current = setInterval(() => {
+      ticks += 1
+      const settled = Math.floor((ticks / maxTicks) * TICKET_DIGITS)
+      setDisplayDigits(
+        finalStr
+          .split("")
+          .map((d, i) => (i < settled ? d : String(Math.floor(Math.random() * 10))))
+          .join("")
+      )
+      if (ticks >= maxTicks) {
+        if (rollTimer.current) clearInterval(rollTimer.current)
+        setDisplayDigits(finalStr)
+      }
+    }, 55)
+
+    return () => {
+      if (rollTimer.current) clearInterval(rollTimer.current)
+    }
+  }, [token])
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -55,8 +115,10 @@ export default function WaitlistPage() {
         body: JSON.stringify({ email, stream, college, source, website }),
       })
       if (res.ok) {
+        const data = await res.json().catch(() => null)
+        setToken(typeof data?.token === "number" ? data.token : 1)
         setDone(true)
-        toast.success("You're on the waitlist!")
+        toast.success("Token issued — you're on the list!")
       } else {
         const data = await res.json().catch(() => null)
         toast.error(data?.error || "Something went wrong. Please try again.")
@@ -94,16 +156,20 @@ export default function WaitlistPage() {
         <div className="flex flex-col gap-6 lg:pl-16">
           <div>
             <span className="inline-flex items-center gap-2 rounded-sm border border-border px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.18em] text-secondary">
-              Enrollment · opens soon
+              <span className="h-1.5 w-1.5 rounded-full bg-tertiary" />
+              Now issuing tokens
             </span>
             <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-              Get your <span className="font-serif-accent italic">admit card</span>{" "}
-              before anyone else.
+              Take a token.{" "}
+              <span className="font-serif-accent italic">
+                We&apos;ll call your name.
+              </span>
             </h1>
             <p className="mt-3 text-muted-foreground">
               Vespor is your academic second brain — notes, files, deadlines,
               attendance with a bunk calculator, AI study tools, and a
-              WhatsApp bot. Fill out the form, we&apos;ll hold your seat.
+              WhatsApp bot. Leave your details at the counter and we&apos;ll
+              call you in first.
             </p>
           </div>
           <ul className="flex flex-col gap-3 text-sm">
@@ -118,26 +184,37 @@ export default function WaitlistPage() {
           </ul>
         </div>
 
-        {/* Form / issued ID */}
+        {/* Ticket */}
         <div className="lg:pl-2">
           {done ? (
             <div className="mx-auto w-full max-w-sm rotate-[1.5deg] select-none">
-              <div className="rounded-lg border border-border bg-background p-6 shadow-[0_18px_50px_-15px_hsl(var(--foreground)/0.35)] sm:p-7">
+              <div className="relative rounded-lg border border-border bg-background p-6 pl-8 shadow-[0_18px_50px_-15px_hsl(var(--foreground)/0.35)] sm:p-7 sm:pl-9">
+                <PunchHoles />
                 <div className="flex items-center justify-between">
                   <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                    Student ID · Waitlisted
+                    Vespor Counter
                   </span>
                   <span className="rounded-sm bg-tertiary/10 px-2 py-0.5 font-display text-[11px] font-bold uppercase tracking-wide text-tertiary">
-                    Enrolled
+                    Issued
                   </span>
                 </div>
 
-                <div className="perforation mt-4" />
+                <p className="mt-5 font-display text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                  Token no.
+                </p>
+                <p
+                  aria-live="polite"
+                  className="font-mono text-4xl font-bold tabular-nums tracking-[0.12em] text-primary sm:text-5xl"
+                >
+                  {displayDigits}
+                </p>
 
-                <div className="mt-6 flex items-center gap-4">
-                  <LogoMark size={64} aria-hidden />
+                <div className="perforation mt-5" />
+
+                <div className="mt-5 flex items-center gap-4">
+                  <LogoMark size={48} aria-hidden />
                   <div className="min-w-0">
-                    <p className="truncate font-display text-lg font-bold">
+                    <p className="truncate font-display text-base font-bold">
                       {email}
                     </p>
                     <p className="text-sm text-muted-foreground">
@@ -147,11 +224,8 @@ export default function WaitlistPage() {
                   </div>
                 </div>
 
-                <div className="perforation mt-6" />
-
-                <p className="mt-4 font-serif-accent text-lg italic leading-snug text-foreground">
-                  You&apos;re on the list — we&apos;ll email you the moment
-                  your access is ready.
+                <p className="mt-5 font-serif-accent text-lg italic leading-snug text-foreground">
+                  You&apos;ll get one email — the day we call your name.
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground">
                   Issued {queueDate}
@@ -168,10 +242,11 @@ export default function WaitlistPage() {
               />
             </div>
           ) : (
-            <div className="rounded-lg border border-border bg-background p-6 sm:p-8">
+            <div className="relative rounded-lg border border-border bg-background p-6 pl-8 sm:p-8 sm:pl-10">
+              <PunchHoles />
               <div className="flex items-center justify-between">
                 <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  Enrollment form
+                  Vespor Counter · Window 1
                 </span>
                 <span className="font-display text-[11px] font-bold uppercase tracking-wide text-secondary">
                   Free to join
@@ -266,12 +341,12 @@ export default function WaitlistPage() {
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <>
-                      Join the waitlist <ArrowRight className="h-4 w-4" />
+                      Take my token <ArrowRight className="h-4 w-4" />
                     </>
                   )}
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">
-                  No spam — one email when we launch.
+                  No spam — we&apos;ll email you once, when it&apos;s your turn.
                 </p>
               </form>
             </div>

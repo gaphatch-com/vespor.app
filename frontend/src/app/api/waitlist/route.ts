@@ -87,7 +87,9 @@ export async function POST(req: Request) {
     if (!existing) {
       void sendEmail({ to: email, ...waitlistEmail() })
     }
-    return NextResponse.json({ ok: true })
+    // Real count, not a fabricated queue position — becomes the "token number" on the form.
+    const token = await prisma.waitlistEntry.count()
+    return NextResponse.json({ ok: true, token })
   } catch (err) {
     console.error("Waitlist signup failed:", err)
     return NextResponse.json(
