@@ -1,9 +1,11 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-11 (HEAD `363b6c2` — rebrand complete, vespor.app live, daily work files in updates/, Stop hook active).**
-The Vespor rebrand is done. What remains is **Track B** — external dashboard
-renames that need manual access (Vercel domain, Clerk, Supabase display name,
-Resend, Stripe/Razorpay, WhatsApp, GitHub repo).
+**Last updated: 2026-07-14 (HEAD `42d5787` — GitHub org migration complete, Vercel auto-deploy broken [needs reconnection], landing/waitlist redesigned, logo work in progress).**
+GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
+Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
+`vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
+Landing and waitlist pages redesigned with Indian-academic aesthetic (notebook cover, margin rules, bunk-calculator widget).
+Logo design/implementation delegated to a subagent — still in progress.
 
 ---
 
@@ -28,17 +30,17 @@ and added a Stop hook.
 
 ## CURRENT STATE — READ THIS FIRST
 
-**`git status` is clean.** All rebrand work is committed and pushed.
+**GitHub organization migration complete; Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live).**
 
-**Rebrand plan progress — all 7 phases complete.**
-
-All 7 rebrand phases were completed in the prior session (commits
-`548fe0f`–`f9068b6`). Three subsequent commits (`8c332a5`, `41057d3`,
-`10b199f`) synced the trackers and added a Stop hook.
-
-`origin/main` is in sync with local `HEAD` (`363b6c2`).
-
-**Live:** https://vespor.app (primary; scholr-in.vercel.app as fallback).
+- **Git:** remote `HEAD` is `42d5787` (waitlist page redesign). Working tree also has newer **uncommitted** changes: a real logo/wordmark component (`frontend/src/components/brand/logo.tsx`), Clerk auth theming (`frontend/src/lib/clerk-appearance.ts`), and a sign-in/sign-up page redesign — not yet committed, review before committing.
+- **Deploy status:** Commits `27840ac` (landing redesign) and `42d5787` (waitlist redesign) **are live** on https://vespor.app — deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Confirmed via Vercel API: deployment `dpl_BSD3hjD1G87R3vYdzhtiVg9GsUp8` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected.
+- **Repo transfer:** `devcnisham/vespor` → `gaphatch-com/vespor.app` (completed Jul 14). Local git remote updated to `https://github.com/gaphatch-com/vespor.app.git`.
+- **Org setup:** New GitHub org `gaphatch-com` created; 4 collaborators invited (ayhammsthfa, Lxzeroo, nishhaamm-sketch, sumayyahilal20-oss) — all invites still **pending**. "Vespor" team created in org with `push` access to the repo.
+- **Branch protection:** Not possible on GitHub Free plan (needs Pro/Team). No branch protection on `main`.
+- **Code owners:** Added `.github/CODEOWNERS` (informational only, can't be enforced without branch protection).
+- **Workflows:** Added `.github/workflows/auto-assign.yml` (auto-assigns new issues to author). Created 6 long-lived branches (`frontend`, `backend`, `ai`, `database`, `mobile-native`, `android-native`) for the intended workflow.
+- **GitHub Projects:** Created 3 boards — "Vespor Bug Tracker", "Vespor Feature Tracker", "Vespor Sprint Roadmap" — and migrated all issues/features/tasks from `docs/project-space/` into them.
+- **Live:** https://vespor.app (primary; scholr-in.vercel.app as fallback) — serving the `42d5787` build as of this session's manual deploy.
 
 **Resume commands:**
 ```bash
@@ -50,18 +52,47 @@ npm run build
 
 ---
 
-## NEXT STEP — Track B (external dashboards, manual, user-driven)
+## CRITICAL: Vercel auto-deploy gap — MUST FIX BEFORE NEXT SESSION
 
-The in-repo rebrand is complete. Remaining work is all outside this repo and
-needs dashboard access:
+**The problem:** Vercel's GitHub App integration was tied to the personal account `devcnisham`. When the repo was transferred to the org `gaphatch-com`, Vercel lost the connection. No new deployments were auto-triggered by pushes at `27840ac`, `42d5787`, or the earlier `45369c2`/`810cf02` commits.
 
-- **Vercel:** ✅ `vespor.app` domain live — DNS A/CNAME records configured at Namecheap, SSL issued, site serving at `https://vespor.app`. `NEXT_PUBLIC_APP_URL` updated in Vercel env vars + repo docs.
-- **Clerk:** rename the app — fold into the already-planned prod-Clerk + custom-domain migration, don't do it twice.
+**Confirmed via Vercel API:** deployments created by GitHub auto-deploy stopped after `810cf02`. **Workaround applied this session:** ran `vercel deploy --prod` directly from the repo root (the project has `rootDirectory: frontend` configured server-side, so it must be run from the repo root without `--cwd`, not from inside `frontend/`) — this succeeded and `vespor.app` now serves the `42d5787` build. This is a one-off manual fix, not a permanent solution — **the GitHub App still needs reconnecting** for auto-deploy-on-push to resume; otherwise every future session will need to repeat this manual `vercel deploy --prod` step.
+
+**Workaround (used this session):** manual deploy via CLI.
+```bash
+cd /Users/nishhaamm/Desktop/projects/vespor
+vercel deploy --prod
+# Note: must run from repo root (has rootDirectory: frontend configured server-side)
+# Do NOT use --cwd frontend/, and do NOT run from inside frontend/
+```
+
+**Permanent fix:** user must reconnect Vercel's GitHub App to the `gaphatch-com` org.
+1. Go to https://vercel.com/integrations/github (or the `vespor` project Settings → Git).
+2. Re-authorize the Vercel GitHub App for the `gaphatch-com` org.
+3. Confirm the app has push access to `gaphatch-com/vespor.app`.
+4. After reconnection, the next push to `main` will trigger a deployment.
+
+**Flag in next session:** check Vercel's deployment history to confirm auto-deploy has resumed.
+
+---
+
+## NEXT STEP — GitHub workflow + product work
+
+### Immediate (before next push to main)
+
+1. **Reconnect Vercel GitHub App** — see **CRITICAL: Vercel auto-deploy gap** section above. Without this, every push will require manual `vercel deploy --prod` to reach production.
+2. **Review landing/waitlist redesigns** — commits `27840ac` + `42d5787` redesign the homepage and waitlist as Indian-academic notebook/margin aesthetics. Verify the designs work on prod after Vercel auto-deploy is fixed.
+3. **Logo work** — a subagent was dispatched to design + implement a real logo (replacing the placeholder "V"). This work is still in progress / not yet reviewed or committed. Check the agent's status.
+
+### Track B (external dashboards, manual, user-driven)
+
+The GitHub org migration is complete. The in-repo work remaining is product-focused. External dashboard work (still deferred):
+
+- **Clerk:** rename the dev app + fold into the already-planned prod-Clerk + custom-domain migration.
 - **Supabase:** rename display name `scholr-beta`→`vespor-beta` (cosmetic).
-- **Resend:** set up `mail.vespor.app` fresh (**priority** — `EMAIL_FROM` in `email.ts` already points at `hello@vespor.app` as of Phase 2/3, so transactional email will silently fail until this domain is verified).
-- **Stripe/Razorpay:** name the product "Vespor Student Pro" when connecting these (not connected yet — zero migration cost).
+- **Resend:** set up `mail.vespor.app` fresh (**priority** — `EMAIL_FROM` in `email.ts` already points at `hello@vespor.app`, so transactional email will silently fail until verified).
+- **Stripe/Razorpay:** name the product "Vespor Student Pro" when connecting.
 - **WhatsApp Cloud API:** set Business profile display name to "Vespor" (not connected yet).
-- **GitHub:** optionally `gh repo rename devcnisham/scholr vespor` — deliberate separate action, changes the clone URL referenced in CI/docs.
 
 ### Deferred in-repo items (decided: leave for later; items are unchanged from the rebrand session)
 
@@ -84,35 +115,58 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 
 ---
 
-## FILES
+## FILES — This session (2026-07-14)
 
-**Committed (rebrand, all 7 phases):** `548fe0f` (web UI), `d28bcdc` (email/WhatsApp),
-`8595111` (domain strings), `7c25ab8` (npm packages), `a5a24ab` (docs sweep),
-`da01ffe` (mobile iOS+Android), `f9068b6` (final sweep). `git log --stat
-4c91212..HEAD` shows the full ~160-file diff.
+**Org migration & setup:**
+- `27840ac` (landing page redesign) — notebook-cover hero, margin rules, timetable-style feature cards, interactive bunk-calculator widget, perforation CSS utilities
+- `42d5787` (waitlist page redesign) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state
+- Added `.github/CODEOWNERS` (folder → owner mappings, informational)
+- Added `.github/workflows/auto-assign.yml` (auto-assigns new issues to author)
+- Created 6 long-lived branches: `frontend`, `backend`, `ai`, `database`, `mobile-native`, `android-native`
+- Created 3 GitHub Projects: Bug Tracker, Feature Tracker, Sprint Roadmap
+- Migrated 19 bugs, 39 features, 38 sprint tasks from `docs/project-space/` into GitHub Issues/Projects
+- Logo work delegated to subagent (in progress, not yet committed)
 
-**Committed (pre-rebrand, this session):** webhook fixes, `ProcessedWebhookEvent`
-model, 19 subagents, `workupdate.md`/`todayworkupdate.md` infrastructure —
-detailed in `workupdate.md` rows 95–136.
+**Prior session (rebrand):** `548fe0f`–`f9068b6` (all 7 phases) + tracker syncs through `43b49a0`.
 
 ---
 
-## CHANGED
+## CHANGED — This session (2026-07-14)
 
-All 7 rebrand phases are committed and pushed. See the commit table above and
-`workupdate.md` rows 132–138 for the full narrative. Pre-rebrand work
-(BUG-018/019, RISK-11, subagents) is in `workupdate.md` rows 95–131.
+**GitHub organization migration** (`devcnisham` → `gaphatch-com/`):
+- Created new org `gaphatch-com` with profile (Gaphatch, Tuenx, nisham@gaphatch.com, India).
+- Invited 4 collaborators (all invites **pending** acceptance as of EOD).
+- Transferred repo `devcnisham/vespor` → `gaphatch-com/vespor.app`.
+- Local git remote updated to `https://github.com/gaphatch-com/vespor.app.git`.
+- Added `.github/CODEOWNERS`, `.github/workflows/auto-assign.yml`, and 6 long-lived branches for team workflow.
+- Created 3 GitHub Projects and migrated all bugs/features/tasks from `docs/project-space/` into them.
+
+**Vercel integration broken** (not fixed, flagged for user):
+- GitHub App lost connection during org transfer. Auto-deploy stopped at commit `810cf02` (Jul 11).
+- Workaround deployed commits `27840ac` + `42d5787` via `vercel deploy --prod`.
+- User must reconnect GitHub App in Vercel settings.
+
+**Product work**:
+- Landing page (`27840ac`): redesigned with Indian-academic aesthetic — notebook-cover hero, rust-colored margin rule, subject-code feature tiles, Student ID pricing cards, margin-note testimonials, interactive bunk-calculator widget in hero.
+- Waitlist page (`42d5787`): redesigned as enrollment form — stream picker (checkbox-style), perforated dividers, Student ID card as success state.
+- Logo work: dispatched to subagent (design + implement real logo, fix old "S" icon). Still in progress / not yet reviewed.
+
+**Known gaps**:
+- Branch protection on `main` — not possible on GitHub Free plan (needs Pro).
+- 3 org member-privilege toggles silently refuse to change via API (members can delete repos, change visibility, invite outside collaborators) — stayed on Free plan.
+- Logo subagent work not yet reviewed or committed.
+
+See `workupdate.md` for full dated log and commit-by-commit appendix.
 
 ---
 
 ## FAILED ATTEMPTS / THINGS TO KNOW
 
-Historical notes from the rebrand session (not relevant to resuming dev):
-- BUG-018 fix took 3 attempts; see `workupdate.md` rows 113–131 for details.
-- A concurrent Claude Code session (PID 73913) was stopped mid-fix
-  — check `ps aux | grep claude` before resuming to avoid a race.
-- Two Phase 6 subagents initially returned "waiting on a background build"
-  instead of actual build output — when delegating build verification,
-  insist on the real pass/fail result.
-- The Phase 5 docs sweep missed updating `mobile-native/.gitignore`
-  for the renamed Xcode project — manually caught before commit.
+**This session:**
+- Logo subagent work is still in progress — do not assume it's committed/done until reviewed.
+- Vercel GitHub App reconnection is critical. Do not push to `main` expecting auto-deploy until this is fixed; use the manual `vercel deploy --prod` workaround instead.
+
+**Historical notes from the rebrand session:**
+- BUG-018 fix took 3 attempts; see `workupdate.md` for details.
+- Two Phase 6 subagents initially returned "waiting on a background build" instead of actual build output — when delegating build verification, insist on the real pass/fail result.
+- The Phase 5 docs sweep missed updating `mobile-native/.gitignore` for the renamed Xcode project — manually caught before commit.

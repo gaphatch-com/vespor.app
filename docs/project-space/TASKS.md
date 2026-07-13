@@ -38,6 +38,9 @@ _Last updated: 2026-07-10._
 - ✅ GitHub Actions dependency bumps merged: `actions/checkout` 4→7 (#4), `actions/setup-node` 4→6 (#1), `github/codeql-action` 3→4 (#2), `gitleaks/gitleaks-action` 2→3 (#3) — build/lint/gitleaks/audit all green; one real merge conflict in `ci.yml` resolved along the way
 - ✅ Added a standalone `/landing` route (`frontend/src/app/landing/page.tsx`, a copy of the homepage) at explicit request
 - ✅ **Vespor rebrand complete** — all 7 phases (web UI, email/WhatsApp, domain strings, npm packages, docs sweep, mobile rename iOS+Android, final sweep) committed and pushed. vespor.app domain live at https://vespor.app with DNS + SSL.
+- ✅ **Landing page redesigned** (Jul 14, `27840ac`) — notebook-cover hero, margin rule, subject-code feature tiles, student-ID pricing, margin-note testimonials, real interactive bunk-calculator widget.
+- ✅ **Waitlist page redesigned** (Jul 14, `42d5787`) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state.
+- ✅ **GitHub org migration** (Jul 14) — `devcnisham` → `gaphatch-com/vespor.app`, 4 collaborators invited, `.github/CODEOWNERS` + `.github/workflows/auto-assign.yml`, 6 long-lived branches, 3 GitHub Projects, all issues/features/tasks migrated.
 
 ## 🔴 To do — before MVP (2026-07-06)
 

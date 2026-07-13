@@ -3,9 +3,15 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-11._
+_Last updated: 2026-07-14._
 
 ---
+
+## 2026-07-14
+
+- `feat(landing)`: **landing page redesigned** — Indian-academic aesthetic (notebook cover hero, torn-paper edge, rust margin rule, subject-code timetable tiles, student-ID pricing cards, margin-note testimonials, real interactive bunk-calculator widget in hero). Added CSS utilities for torn-edge, ruled-lines, perforation. Commit `27840ac`.
+- `feat(waitlist)`: **waitlist page redesigned** — enrollment-form aesthetic (checkbox stream-picker, perforated dividers, Student ID card success state). Commit `42d5787`.
+- `chore(org)`: **GitHub org migration: `devcnisham` → `gaphatch-com/vespor.app`** — org created, 4 collaborators invited (pending), repo transferred + renamed, local git remote updated, `.github/CODEOWNERS` + `.github/workflows/auto-assign.yml` added, 6 long-lived branches created, 3 GitHub Projects created (Bug/Feature/Sprint), all issues/features/tasks from `docs/project-space/` migrated into GitHub Issues/Projects. ⚠️ Vercel GitHub App lost connection — auto-deploy stopped at `810cf02` (Jul 11); workaround: `vercel deploy --prod` from repo root; permanent fix: user reconnects GitHub App in Vercel settings.
 
 ## 2026-07-11
 

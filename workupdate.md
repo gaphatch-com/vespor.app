@@ -16,8 +16,8 @@
 **Every unit of work done on this project, organized by date first** — the
 main structure Sumayya asked for, so entries can be worked through
 chronologically instead of jumping between topic tabs. Covers the full
-history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
-(today, still in progress).
+history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
+(today, in progress).
 
 > **📄 PDF note:** print/export in landscape — an embedded print stylesheet
 > above requests it automatically in renderers that honor it (browser
@@ -41,16 +41,17 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-10
 
 ---
 
-## Project Status Snapshot (as of 2026-07-10)
+## Project Status Snapshot (as of 2026-07-14)
 
 **A quick-orientation view** — everything below this point is history (what's been done); this section is "where things stand right now," so anyone opening the file cold doesn't have to read the whole ledger first. Update this section's numbers whenever they change, not just add rows below it.
 
 | | |
 |---|---|
-| **Live URL** | https://vespor.app (primary; `scholr-in.vercel.app` is fallback) |
+| **Live URL** | https://vespor.app (primary; `vespor-in.vercel.app` is fallback) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit live** | `d001a71` (deploy `READY`; subsequent docs-only commits deployed without code changes) |
+| **Current commit (local)** | `42d5787` (waitlist redesign); **deployed** via manual `vercel deploy --prod` (Vercel's git auto-deploy broke Jul 14 when the GitHub App lost connection during org migration — still needs reconnecting for *future* pushes to auto-deploy). See Vercel Deploy Status below. |
+| **GitHub org** | `gaphatch-com/vespor.app` (transferred from `devcnisham/vespor` Jul 14) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `vespor.app` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |
 
@@ -90,7 +91,9 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 
 | What | Category |
 |---|---|
-| Production Clerk instance + custom domain `vespor.app` (DNS, `pk_live`/`sk_live`, webhook secret) | Auth |
+| **URGENT: Reconnect Vercel GitHub App** to `gaphatch-com` org (auto-deploy broken since Jul 14) | CI/DevOps |
+| Logo design + implementation (subagent in progress) | Web Feature |
+| Production Clerk instance + custom domain `vespor.ed.co` (DNS, `pk_live`/`sk_live`, webhook secret) | Auth |
 | Razorpay account/KYC approval → keys + webhook | Billing |
 | WhatsApp Cloud API Meta Business verification → keys | WhatsApp |
 | Resend key + verified domain + `CRON_SECRET` + `vercel.json` cron entry | Email |
@@ -102,7 +105,7 @@ Full detail: `docs/project-space/master-overview.md` §7, `docs/KEYS_NEEDED.md`.
 | On-device test (physical iOS + Android) + App Store/Play Store submission | Mobile (iOS), Mobile (Android) — Phase 2 |
 | Bump the Android Gradle wrapper (KGP 2.4 flags 8.11.1 as deprecated) | Mobile (Android) |
 | Rename `counfsAsAttended` typo in `mobile-native/Support/Models.swift` if that file is touched again | Mobile (iOS) — cosmetic, non-urgent |
-| **Track B — external Vespor rebrand dashboards** (Clerk, Supabase, Resend, Stripe/Razorpay, WhatsApp, GitHub repo) | Docs/Decisions |
+| **Track B — external Vespor rebrand dashboards** (Clerk, Supabase, Resend, Stripe/Razorpay, WhatsApp) | Docs/Decisions |
 
 Full detail + backlog: `docs/project-space/TASKS.md`.
 
@@ -176,6 +179,7 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 
 | ID | Date | Decision | Why | Status |
 |---|---|---|---|---|
+| DEC-014 | 2026-07-14 | **GitHub org `gaphatch-com`** — repo transferred from `devcnisham/vespor` to `gaphatch-com/vespor.app`; org-based collaboration model with team branches + CODEOWNERS. | Studio branding (Gaphatch); supports team workflow (Affan on frontend, Ayham on backend, Nisham overall lead); GitHub Projects for bug/feature/sprint tracking; long-lived branches (`frontend`, `backend`, ai/database/mobile) for scoped PRs. Planned for Beta to enable multi-contributor PRs without requiring main-branch write access. | ✅ Active |
 | DEC-013 | 2026-07-10 | **Primary URL = https://vespor.app** (custom domain live, DNS configured, SSL issued) | vespor.app domain bought and configured; clean branded URL instead of .vercel.app subdomain | ✅ Active |
 | DEC-012 | 2026-07-06 | MVP URL = `scholr-in.vercel.app` (dev Clerk) | `scholr.vercel.app` was taken; clean shareable URL without waiting on DNS | ✅ Active |
 | DEC-011 | 2026-07-06 | MVP ships on the dev Clerk instance; production Clerk → Beta | Prod Clerk needs controllable DNS a `.vercel.app` can't provide; dev instance verified 10/10 E2E | ✅ Active |
@@ -841,6 +845,12 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 147 | 2026-07-11 · Saturday · 00:07 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | CLAUDE.md; AGENTS.md; CONTRIBUTING.md (3 files) | `10b199f` — chore(docs): update build-location paths — scholr → vespor in CLAUDE.md, AGENTS.md, CONTRIBUTING.md |
 | 148 | 2026-07-11 · Saturday · 00:08 | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | HANDOFF.md (1 file) | `43b49a0` — docs(handoff): bump HEAD ref + update paths to vespor |
 | 149 | 2026-07-11 · Saturday | Direct push to `main` (no PR) | — none (pure-docs — lighter path) | 12 files across docs/project-space/, HANDOFF.md, workupdate.md, todayworkupdate.md | `9d13c1d` — docs: exhaustive tracker sync — HEAD 43b49a0, all docs current, 3 missing appendix entries added |
+| 150 | 2026-07-14 · Sunday · (this session) | Direct push to `main` (no PR) | — none (org/workflow setup — config + org infrastructure) | `.github/CODEOWNERS` (new); `.github/workflows/auto-assign.yml` (new); 6 long-lived branches (`frontend`, `backend`, `ai`, `database`, `mobile-native`, `android-native`); 3 GitHub Projects (`gaphatch-com/vespor.app`/projects: Bug Tracker, Feature Tracker, Sprint Roadmap); local git remote updated to `https://github.com/gaphatch-com/vespor.app.git` | GitHub org migration: `devcnisham` → `gaphatch-com`. Created new org with profile (Gaphatch, Tuenx, nisham@gaphatch.com, India). Invited 4 collaborators (all **pending** acceptance). Transferred repo from `devcnisham/vespor` → `gaphatch-com/vespor.app`. Added `.github/CODEOWNERS` (folder-to-owner mappings). Added `.github/workflows/auto-assign.yml` (auto-assigns issues to author). Created 6 long-lived branches for team workflow. Created 3 GitHub Projects and migrated all 19 bugs, 39 features, 38 sprint tasks from `docs/project-space/` into them. Known gap: branch protection requires GitHub Pro (not available on Free plan). |
+| 151 | 2026-07-14 · Sunday · (this session) | Direct push to `main` (no PR) | — none (UI redesign) | frontend/src/app/page.tsx; frontend/src/app/landing/page.tsx; frontend/src/components/landing/hero-bunk-widget.tsx (new); frontend/src/app/globals.css | `27840ac` — feat(landing): landing page redesigned with Indian-academic aesthetic. Hero: indigo notebook cover with torn-paper edge + rust margin rule with serif annotations. Features: subject-code timetable tiles (SUB101, ATN204, AI310, etc.). Pricing: student-ID-card style panels. Testimonials: margin-note style. **Signature:** real interactive Bunk Calculator widget in hero using actual `calculateBunk()` math, not a mockup. Added CSS utilities (torn-edge, ruled-lines, perforation). |
+| 152 | 2026-07-14 · Sunday · (this session) | Direct push to `main` (no PR) | — none (UI redesign) | frontend/src/app/waitlist/page.tsx | `42d5787` — feat(waitlist): waitlist page redesigned as enrollment form. Stream picker (checkbox-style), perforated dividers, Student ID card as success state (not generic checkmark). |
+| — | 2026-07-14 · Sunday · (this session, in progress) | — | — | frontend/src/ (~9 files) + public/icons/icon.svg (old "S" from Scholr, never updated) | **Logo work delegated to subagent** (frontend-engineer) — design + implement real logo (replacing placeholder "V" hardcoded across ~9 files) + fix real bug: `frontend/public/icons/icon.svg` still has old "S" from pre-rebrand "Scholr" name. Not yet committed / reviewed as of EOD. |
+| — | 2026-07-14 · Sunday · (this session, critical) | ⚠️ **GitHub App connection lost, worked around** | Vercel GitHub App was tied to personal account `devcnisham`. Broke during org transfer to `gaphatch-com`. No auto-deployments since commit `810cf02` (Jul 11). | Verified via Vercel API: deployment list showed `810cf02` as the last auto-triggered deployment. **Fixed for this session** via manual `vercel deploy --prod` from repo root (deployment `dpl_BSD3hjD1G87R3vYdzhtiVg9GsUp8`, READY, aliased to `vespor.app`) — commits `27840ac` + `42d5787` are now live. **Permanent fix still needed:** user must reconnect the GitHub App in Vercel settings (https://vercel.com/integrations/github or project Settings → Git) so future pushes auto-deploy again; until then, every session must repeat the manual `vercel deploy --prod` step. |
+| 153 | 2026-07-14 · Sunday · (this session) | Direct push to `main` (no PR) | — none (UI redesign) | frontend/src/lib/clerk-appearance.ts (new); frontend/src/components/layout/providers.tsx; frontend/src/app/(auth)/sign-in/[[...sign-in]]/page.tsx; frontend/src/app/(auth)/sign-up/[[...sign-up]]/page.tsx | Sign-in/sign-up pages redesigned to match the notebook/admit-card language: themed Clerk `appearance` config (CSS-variable-backed colors so it auto-adapts light/dark, hides Clerk's default header to avoid duplicate titles), each page wrapped in a bordered card with an eyebrow tag + serif-italic heading + perforation divider. Not yet committed — verify alongside the logo work above once it lands, since both touch nearby auth-page files. |
 
 ---
 

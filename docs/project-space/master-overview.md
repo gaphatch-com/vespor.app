@@ -2,18 +2,20 @@
 
 **One file that explains everything: what Vespor is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 11, 2026** — product status: live on **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback), AI on Groq, 10/10 E2E. Jul 10: Vespor rebrand all 7 phases complete; `vespor.app` custom domain live with DNS + SSL. Production Clerk deferred to Beta. Jul 9 added a **native Kotlin/Compose Android app** (`android-native/`) at core-surface parity with the iOS native app — builds green, launches, Clerk auth verified against the dev instance. See `WORKLOG.md`._
+_Last updated: **July 14, 2026** — product status: live on **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback), AI on Groq, 10/10 E2E. **Jul 14: GitHub org migration complete** (`devcnisham` → `gaphatch-com/vespor.app`); **landing + waitlist pages redesigned** with Indian-academic aesthetic; **Vercel GitHub App integration broken** (auto-deploy stopped Jul 11, workaround: `vercel deploy --prod`); logo work in progress. Jul 10: Vespor rebrand all 7 phases complete; `vespor.app` domain live with DNS + SSL. See `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---
 
 ## 1. TL;DR — where the app is RIGHT NOW
 
-- **The app is live**: **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback; `vespor-phi-opal.vercel.app` also serves the same build). Auto-deploys from `main`. Verified **10/10 E2E** on prod (Jul 6) incl. AI.
+- **The app is live**: **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback). ⚠️ **Auto-deploy broken since Jul 14** — Vercel's GitHub App lost connection during org migration (`devcnisham` → `gaphatch-com`). Workaround: manual `vercel deploy --prod`. Still serving Jul 11 build. **User must reconnect GitHub App** for auto-deploy to resume.
+- **Landing + waitlist pages redesigned (Jul 14)** — grounded in Indian-academic aesthetic: notebook-cover hero with torn-paper edge, rust margin rule with serif annotations, subject-code feature timetable tiles (SUB101, ATN204, AI310), student-ID-card pricing panels, real interactive bunk-calculator widget in hero. Waitlist styled as enrollment form with Student ID card success state. Commits `27840ac`, `42d5787` not yet deployed to prod.
 - **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`vespor.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
 - **Every MVP and Beta feature is built.** Auth (Clerk) and database (Supabase) are **connected and working**; AI runs on **Groq** (swapped from NVIDIA, whose free tier hung — needs `GROQ_API_KEY`). Sign-up is behind a **waitlist** on the landing page until launch.
 - **On Jul 3 the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
-- **What's actually left before Beta**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), production Clerk + custom domain, cross-browser/perf QA, record the demo video, flip off waitlist mode. MVP itself already shipped (Jul 6, 10/10 E2E).
+- **GitHub org migration complete (Jul 14):** org `gaphatch-com` created; repo transferred from `devcnisham/vespor` → `gaphatch-com/vespor.app`; 4 collaborators invited (pending); 6 long-lived branches + 3 GitHub Projects created for team workflow.
+- **What's actually left before Beta**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), reconnect Vercel GitHub App, fix logo + finalize designs, production Clerk + custom domain, cross-browser/perf QA, record the demo video, flip off waitlist mode. MVP itself already shipped (Jul 6, 10/10 E2E).
 - **Dates: MVP July 6, 2026 · Beta V1 August 1, 2026.**
 
 ---
@@ -39,11 +41,11 @@ An **"academic second brain"** web app for college students, **India-first**:
 
 | Thing              | URL / value                             | Notes                                                                                                         |
 | ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Production app** | **https://vespor.app**           | Primary URL (custom domain, DNS live, SSL issued). Fallback: https://vespor-in.vercel.app. Vercel project `vespor`, auto-deploys `main` |
+| **Production app** | **https://vespor.app**           | Primary URL (custom domain, DNS live, SSL issued). Fallback: https://vespor-in.vercel.app. Vercel project `vespor`. ⚠️ **Auto-deploy broken as of Jul 14** — GitHub App lost connection during org migration. Workaround: `vercel deploy --prod`. User must reconnect GitHub App in Vercel settings. |
 | ↳ auto alias       | https://vespor-phi-opal.vercel.app      | Vercel's auto-generated URL — same build, still serves                                                        |
 | Future Clerk prod domain | `vespor.ed.co`                          | Added to Vercel; needs DNS + production Clerk setup. **Deferred to Beta.**                                      |
 | ~~Old deployment~~ | ~~frontend-ashen-nu-40.vercel.app~~     | **Deleted Jul 4** — the redundant `frontend` Vercel project is gone; that URL now 404s. `vespor` is the only project. |
-| GitHub repo        | `devcnisham/vespor` (private)           | CI runs lint + typecheck + build + gitleaks + `npm audit` on every push/PR. CodeQL is wired but can't run — private-repo plan has no GitHub Advanced Security (RISK-10); no branch protection on `main` either (same plan tier) |
+| GitHub repo        | `gaphatch-com/vespor.app` (private)     | Org created Jul 14; transferred from `devcnisham/vespor` → `gaphatch-com/vespor.app`. CI runs lint + typecheck + build + gitleaks + `npm audit` on every push/PR. CodeQL wired but can't run — private-repo plan has no GitHub Advanced Security (RISK-10); no branch protection on `main` (same plan tier). 3 GitHub Projects created (Bug/Feature/Sprint tracking). |
 | Local dev          | http://localhost:3000 (`npm run dev`)   | Builds only from `/Users/nishhaamm/projects/vespor` (local SSD — **never** the `/Volumes/...` SMB share)      |
 | Founder dashboard  | `/admin` on the prod URL                | Clerk email allowlist (`ADMIN_EMAILS`) — sign in with a listed account; shows waitlist, usage, sales pipeline |
 | Waitlist page      | `/waitlist`                             | Landing CTA while `NEXT_PUBLIC_WAITLIST_MODE=true`; set `false` to restore sign-up                            |

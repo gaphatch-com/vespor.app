@@ -3,7 +3,44 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-11 (cont'd, 2)._
+_Last updated: 2026-07-14._
+
+---
+
+## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken
+
+**GitHub organization migration to `gaphatch-com`:**
+- Created new GitHub org `gaphatch-com` with profile (Gaphatch, Tuenx Technologies, nisham@gaphatch.com, India).
+- Invited 4 collaborators (ayhammsthfa, Lxzeroo, nishhaamm-sketch, sumayyahilal20-oss) — all invites **pending** as of EOD.
+- Transferred repo from `devcnisham/vespor` → `gaphatch-com/vespor.app`.
+- Updated local git remote to `https://github.com/gaphatch-com/vespor.app.git`.
+- Added `.github/CODEOWNERS` (folder-to-owner mappings: frontend → Affan + Nisham, backend → Ayham + Nisham, ai/database/mobile → Nisham, * → Nisham). Informational only (can't be enforced without branch protection, which requires GitHub Pro).
+- Added `.github/workflows/auto-assign.yml` (auto-assigns new issues to their author).
+- Created 6 long-lived branches for team workflow: `frontend`, `backend`, `ai`, `database`, `mobile-native`, `android-native`.
+- Created 3 GitHub Projects (linked to repo): "Vespor Bug Tracker", "Vespor Feature Tracker", "Vespor Sprint Roadmap".
+- Migrated all issues: 19 bugs (issues #47-65, renumbered after transfer), 39 features, 38 sprint tasks from `docs/project-space/` into GitHub Issues/Projects.
+- Known gap: branch protection needs GitHub Pro (not available on Free plan). 3 org member-privilege toggles silently refused to change via API.
+
+**Vercel GitHub integration broke** (critical — needs manual reconnection):
+- Vercel's GitHub App was tied to personal account; lost connection during org transfer.
+- Confirmed via Vercel API: no auto-deployments triggered since `810cf02` (Jul 11). Commits `27840ac`, `42d5787` are on `main` but not deployed to prod.
+- **Workaround (used this session):** manual deploy via `vercel deploy --prod` from repo root. Deployed both landing and waitlist redesigns this way.
+- **Permanent fix needed:** user must reconnect GitHub App in Vercel settings (https://vercel.com/integrations/github or project Settings → Git).
+
+**Product work:**
+- **Landing page redesign** (`27840ac`): complete visual overhaul grounded in Indian student academic ephemera. Hero: indigo "notebook cover" with torn-paper edge + rust-colored margin rule with serif annotations. Features: subject-code timetable tiles (SUB101, ATN204, AI310, etc.) instead of generic icons. Pricing: student-ID-card style panels. Testimonials: margin-note style. **Signature element:** real interactive Bunk Calculator widget in hero using actual `calculateBunk()` math from `lib/bunk-calculator.ts`, not a mockup. Added CSS utilities to `globals.css` (torn-edge, ruled-lines, perforation). Commit `27840ac`.
+- **Waitlist page redesign** (`42d5787`): styled as enrollment form with checkbox-stream-picker, perforated dividers, and Student ID card as success state (not generic checkmark). Commit `42d5787`.
+- **Logo work** (in progress): dispatched frontend-engineer subagent to design + implement real logo (replacing placeholder rotated-square "V" in ~9 files) + fix real bug found: `frontend/public/icons/icon.svg` still had old "S" from pre-rebrand "Scholr" name, never updated. Subagent work not yet reviewed / committed as of EOD.
+
+**Docs/trackers:**
+- HANDOFF.md updated with org migration, Vercel gap, and new product work.
+- WORKLOG.md (this entry).
+- Will update CHANGELOG.md, DECISIONS.md, TASKS.md, master-overview.md, workupdate.md per standing rule.
+
+**Status at EOD:**
+- Local `HEAD`: `42d5787` (waitlist redesign).
+- Production still serving Jul 11 build (last auto-deploy was `810cf02`).
+- Waiting for: Vercel GitHub App reconnection, logo subagent review, user feedback on landing/waitlist designs.
 
 ---
 

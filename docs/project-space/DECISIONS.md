@@ -3,12 +3,13 @@
 Key product & technical decisions and **why** — so the reasoning isn't lost. Lightweight ADR (Architecture Decision Record) style. Newest first.
 
 _Format: `DEC-###` · date · decision · why · status (✅ Active · ♻️ Superseded · ⏸ Revisit)._
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-14._
 
 ---
 
 | ID | Date | Decision | Why | Status |
 |---|---|---|---|---|
+| DEC-014 | 2026-07-14 | **GitHub org `gaphatch-com`** — repo transferred from `devcnisham/vespor` to `gaphatch-com/vespor.app`; org-based collaboration model with team branches + CODEOWNERS. | Studio branding (Gaphatch); supports team workflow (Affan on frontend, Ayham on backend, Nisham overall lead); GitHub Projects for bug/feature/sprint tracking; long-lived branches (`frontend`, `backend`, ai/database/mobile) for scoped PRs. Planned for Beta to enable multi-contributor PRs without requiring main-branch write access. | ✅ Active |
 | DEC-013 | 2026-07-10 | **Primary URL = https://vespor.app** (vespor.app domain live, DNS configured, SSL issued) | vespor.app domain bought and configured; clean branded URL instead of a .vercel.app subdomain. vespor-in.vercel.app remains as fallback. | ✅ Active |
 | DEC-012 | 2026-07-06 | **MVP URL = `vespor-in.vercel.app`** (dev Clerk) | `vespor.vercel.app` was taken; `vespor-in` fits India-first. Clean shareable URL without waiting on custom-domain DNS. | ✅ Active |
 | DEC-011 | 2026-07-06 | **MVP ships on the dev Clerk instance; production Clerk → Beta** | Production Clerk requires a domain with controllable DNS (`.vercel.app` can't). Dev instance works (verified 10/10 E2E); ~100-user cap is fine for a soft/investor MVP. Custom domain `vespor.ed.co` + prod Clerk land at Beta. | ✅ Active |
