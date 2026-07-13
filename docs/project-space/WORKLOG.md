@@ -42,8 +42,8 @@ _Last updated: 2026-07-14._
 - CHANGELOG.md, TASKS.md, WORKLOG.md, master-overview.md, workupdate.md synced.
 
 **Status at EOD:**
-- Local `HEAD`: `c0e504d` (favicon regenerated).
-- Production serving latest build (`dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`, READY, aliased to `vespor.app`).
+- Local `HEAD`: `ec09b33` (docs synced).
+- Production serving latest build (`dpl_2zM4Jb2a7aiNrRojKhfkDVLi1wWH`, READY, aliased to `vespor.app`).
 - Favicon verified: `/favicon.ico` (200) and `/icon.svg` (200) both serving correctly on prod.
 - Waiting for: Vercel GitHub App reconnection (auto-deploy still broken), 4 collaborator invite acceptances (still pending).
 

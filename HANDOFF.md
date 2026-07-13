@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `c0e504d` — favicon regenerated from icon.svg + explicit icons metadata, deployed `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4` to prod).**
+**Last updated: 2026-07-14 (HEAD `ec09b33` — docs synced, deployed `dpl_2zM4Jb2a7aiNrRojKhfkDVLi1wWH` to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
 `vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
