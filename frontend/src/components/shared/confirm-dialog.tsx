@@ -77,7 +77,7 @@ export function ConfirmDialogHost() {
   return (
     <AlertDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next: boolean) => {
         if (!next) settle(false)
       }}
     >
