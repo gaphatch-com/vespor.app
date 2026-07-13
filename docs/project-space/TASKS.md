@@ -40,7 +40,8 @@ _Last updated: 2026-07-10._
 - ✅ **Vespor rebrand complete** — all 7 phases (web UI, email/WhatsApp, domain strings, npm packages, docs sweep, mobile rename iOS+Android, final sweep) committed and pushed. vespor.app domain live at https://vespor.app with DNS + SSL.
 - ✅ **Logo & LogoMark component** (Jul 14, `9232281`) — new ticket-stub tile design with punch-notch + pen-stroke V (deployed).
 - ✅ **Clerk auth pages redesigned** (Jul 14, `f99d646`) — themed via CSS-variable-backed appearance config + admit-card-style wrappers (deployed).
-- ✅ **Auth overlap fixed** (Jul 14, `e07ff19`) — Clerk `<SignIn>` card overflow by 49px fixed (widened to `max-w-md` + CSS-object card appearance for Clerk CSS-in-JS specificity) + aurora background revealed behind auth pages + floating particles + card hover glow added.
+- ✅ **Auth overlap fixed** (Jul 14, `e07ff19`, `35838d3`) — Clerk `<SignIn>` card overflow by 49px fixed (widened to `max-w-md` + CSS-object card appearance for Clerk CSS-in-JS specificity) + aurora background revealed + floating particles + card hover glow (deployed).
+- ✅ **Favicon regenerated** (Jul 14, `c0e504d`) — old/corrupted `favicon.ico` replaced with fresh render from `icon.svg` via sharp + `icon.svg` added to `src/app/` for modern-browser SVG favicons + explicit `icons` metadata in layout (deployed).
 - ✅ **Landing page redesigned** (Jul 14, `27840ac`) — notebook-cover hero, margin rule, subject-code feature tiles, student-ID pricing, margin-note testimonials, real interactive bunk-calculator widget (deployed).
 - ✅ **Waitlist page redesigned** (Jul 14, `42d5787`) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state (deployed).
 - ✅ **GitHub org migration** (Jul 14) — `devcnisham` → `gaphatch-com/vespor.app`, 4 collaborators invited, `.github/CODEOWNERS` + `.github/workflows/auto-assign.yml`, 6 long-lived branches, 3 GitHub Projects, all issues/features/tasks migrated.

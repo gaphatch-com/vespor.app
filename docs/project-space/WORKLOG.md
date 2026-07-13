@@ -7,7 +7,7 @@ _Last updated: 2026-07-14._
 
 ---
 
-## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken, auth overlap fixed + interactive background
+## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken, auth overlap fixed + interactive background + favicon regenerated
 
 **GitHub organization migration to `gaphatch-com`:**
 
@@ -42,8 +42,9 @@ _Last updated: 2026-07-14._
 - CHANGELOG.md, TASKS.md, WORKLOG.md, master-overview.md, workupdate.md synced.
 
 **Status at EOD:**
-- Local `HEAD`: `35838d3` (interactive auth background).
-- Production serving latest build (`dpl_65zPU4NWVikQkoW2j9mSFoQtUGhK`, READY, aliased to `vespor.app`).
+- Local `HEAD`: `c0e504d` (favicon regenerated).
+- Production serving latest build (`dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`, READY, aliased to `vespor.app`).
+- Favicon verified: `/favicon.ico` (200) and `/icon.svg` (200) both serving correctly on prod.
 - Waiting for: Vercel GitHub App reconnection (auto-deploy still broken), 4 collaborator invite acceptances (still pending).
 
 ---

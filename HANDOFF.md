@@ -1,15 +1,16 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `35838d3` — auth overlap fixed + interactive background, deployed `dpl_65zPU4NWVikQkoW2j9mSFoQtUGhK` to prod).**
+**Last updated: 2026-07-14 (HEAD `c0e504d` — favicon regenerated from icon.svg + explicit icons metadata, deployed `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4` to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
 `vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
 Landing and waitlist pages redesigned with Indian-academic aesthetic (notebook cover, margin rules, bunk-calculator widget).
 Logo/wordmark redesigned (new `Logo` and `LogoMark` components, replacing placeholder "V" square across ~11 files).
-Clerk auth pages (sign-in/sign-up) redesigned with themed `clerk-appearance.ts` + admit-card-style wrappers; favicon regenerated.
+Clerk auth pages (sign-in/sign-up) redesigned with themed `clerk-appearance.ts` + admit-card-style wrappers.
 All work committed to `main` and deployed to production via manual `vercel deploy --prod`.
 - **Auth overlap fixed** (`e07ff19`): Clerk `<SignIn>` card was overflowing the `max-w-sm` wrapper by 49px — widened to `max-w-md` + switched card appearance to CSS-object for specificity over Clerk's CSS-in-JS + added `overflow-hidden` to clip residual shadows + removed `bg-surface` from auth layout to reveal animated AuroraBackground.
-- **Interactive auth background** (`35838d3`): added `FloatingParticles` component (12 ink/paper specks drifting upward) + card hover glow (primary→secondary→tertiary gradient) + `vespor-particle` CSS animation in `globals.css` with reduced-motion support. Deployed to prod, verified on sign-in, sign-up, waitlist, and landing pages.
+- **Interactive auth background** (`35838d3`): added `FloatingParticles` component (12 ink/paper specks drifting upward) + card hover glow (primary→secondary→tertiary gradient) + `vespor-particle` CSS animation in `globals.css` with reduced-motion support.
+- **Favicon regenerated** (`c0e504d`): old/corrupted `favicon.ico` replaced with fresh render from `icon.svg` using sharp (16×16 + 32×32 PNGs in ICO). Added `icon.svg` to `src/app/` for modern-browser SVG favicons. Added explicit `icons` metadata to `layout.tsx` (favicon.ico + icon.svg + apple icon). Deployed `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`, verified both `/favicon.ico` and `/icon.svg` return 200 on prod.
 
 ---
 
