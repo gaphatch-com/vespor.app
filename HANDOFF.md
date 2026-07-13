@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `2256255` — app icon/favicon swapped to new terracotta V logo, on top of universities expanded to 65, searchable college dropdown, full animation orchestration; deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` and later builds to prod).**
+**Last updated: 2026-07-14 (HEAD `431a99b` — doc/tracker sync on top of `2256255` app icon/favicon swap, universities expanded to 65, searchable college dropdown, full animation orchestration; deployed `dpl_HBMHMn6nSpaGGMfHcFPG1gLX5JfW` to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
 `vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
@@ -39,15 +39,15 @@ and added a Stop hook.
 
 **GitHub organization migration complete; Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live). Waitlist page redesigned with queue-token counter ticket aesthetic + full animation orchestration + searchable college picker. Universities registry expanded from 20 to 65 nationwide coverage. App icon/favicon swapped to the new terracotta V logo.**
 
-- **Git:** remote `HEAD` is `2256255` (app icon/favicon swapped to new terracotta V logo, on top of universities expanded, searchable college dropdown, full animation layer), committed + pushed. All landing/waitlist/logo/auth redesigns + animation/college-picker/icon enhancements are on `main`.
-- **Deploy status:** The redesigned waitlist page **is live** on https://vespor.app/waitlist. Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected.
+- **Git:** remote `HEAD` is `431a99b` (doc/tracker sync on top of `2256255` app icon/favicon swap, universities expanded, searchable college dropdown, full animation layer), committed + pushed. All landing/waitlist/logo/auth redesigns + animation/college-picker/icon enhancements are on `main`.
+- **Deploy status:** Live on https://vespor.app, including the new terracotta V favicon (verified `/favicon.ico` returns the new mark). Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_HBMHMn6nSpaGGMfHcFPG1gLX5JfW` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected; each session needs its own manual `vercel deploy --prod`.
 - **Repo transfer:** `devcnisham/vespor` → `gaphatch-com/vespor.app` (completed Jul 14). Local git remote updated to `https://github.com/gaphatch-com/vespor.app.git`.
 - **Org setup:** New GitHub org `gaphatch-com` created; 4 collaborators invited (ayhammsthfa, Lxzeroo, nishhaamm-sketch, sumayyahilal20-oss) — all invites still **pending**. "Vespor" team created in org with `push` access to the repo.
 - **Branch protection:** Not possible on GitHub Free plan (needs Pro/Team). No branch protection on `main`.
 - **Code owners:** Added `.github/CODEOWNERS` (informational only, can't be enforced without branch protection).
 - **Workflows:** Added `.github/workflows/auto-assign.yml` (auto-assigns new issues to author). Created 6 long-lived branches (`frontend`, `backend`, `ai`, `database`, `mobile-native`, `android-native`) for the intended workflow.
 - **GitHub Projects:** Created 3 boards — "Vespor Bug Tracker", "Vespor Feature Tracker", "Vespor Sprint Roadmap" — and migrated all issues/features/tasks from `docs/project-space/` into them.
-- **Live:** https://vespor.app (primary; scholr-in.vercel.app as fallback) — serving the `42d5787` build as of this session's manual deploy.
+- **Live:** https://vespor.app (primary; scholr-in.vercel.app as fallback) — serving the `431a99b` build (`dpl_HBMHMn6nSpaGGMfHcFPG1gLX5JfW`) as of this session's manual deploy.
 
 **Resume commands:**
 ```bash
