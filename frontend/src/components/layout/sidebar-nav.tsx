@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { navItems } from "@/lib/nav"
 import { cn } from "@/lib/utils"
+import { Logo } from "@/components/brand/logo"
 
 // Shared nav list used by both the desktop sidebar and the mobile sheet.
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -44,12 +45,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 export function SidebarBrand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-5 py-4">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground shadow-sm">
-        V
-      </div>
-      <span className="font-display text-xl font-extrabold tracking-tight text-foreground">
-        Vespor
-      </span>
+      <Logo size={36} />
     </Link>
   )
 }

@@ -11,6 +11,7 @@ import {
   LogOut,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { LogoMark } from "@/components/brand/logo"
 
 const items = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -51,9 +52,7 @@ export function AdminSidebar() {
       {/* Desktop rail */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface/70 backdrop-blur-xl md:flex">
         <Link href="/admin" className="flex items-center gap-2.5 px-5 py-4">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground shadow-sm">
-            S
-          </span>
+          <LogoMark size={36} aria-hidden />
           <span className="font-display text-xl font-extrabold tracking-tight">
             Admin
           </span>
@@ -83,9 +82,7 @@ export function AdminSidebar() {
 
       {/* Mobile top nav */}
       <div className="sticky top-0 z-30 flex items-center gap-1 overflow-x-auto border-b border-border bg-surface/80 px-2 py-2 backdrop-blur md:hidden">
-        <span className="mx-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground">
-          S
-        </span>
+        <LogoMark size={32} tilt={false} className="mx-2 shrink-0" aria-hidden />
         <NavLinks className="flex-row gap-1 px-0" />
       </div>
     </>

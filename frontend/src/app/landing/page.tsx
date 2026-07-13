@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
+import { Logo, LogoMark } from "@/components/brand/logo"
 
 // Auth-aware landing page. Signed-in users go to the dashboard; everyone else
 // sees the marketing page. auth() only runs once Clerk keys are configured.
@@ -120,12 +121,7 @@ export default async function Home() {
       <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 rotate-[-4deg] items-center justify-center rounded-md bg-primary font-display text-lg font-extrabold text-primary-foreground">
-              V
-            </span>
-            <span className="font-display text-xl font-extrabold tracking-tight">
-              Vespor
-            </span>
+            <Logo size={36} tilt />
           </Link>
           <nav className="hidden items-center gap-6 text-sm text-muted-foreground sm:flex">
             <Link href="/#features" className="hover:text-foreground">
@@ -231,9 +227,7 @@ export default async function Home() {
                 becomes
               </span>
               <span className="flex items-center gap-2 rounded-sm bg-primary px-4 py-2 font-display text-sm font-bold text-primary-foreground">
-                <span className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-primary-foreground/20 text-xs">
-                  V
-                </span>
+                <LogoMark size={20} className="rounded-[3px]" aria-hidden />
                 One subject library.
               </span>
             </div>
@@ -428,12 +422,7 @@ export default async function Home() {
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-extrabold text-primary-foreground">
-              V
-            </span>
-            <span className="font-display font-bold text-foreground">
-              Vespor
-            </span>
+            <Logo size={28} textClassName="font-bold" />
           </div>
           <p>
             © {new Date().getFullYear()} Vespor. Your academic second brain.

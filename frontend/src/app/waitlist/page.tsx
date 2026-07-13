@@ -16,6 +16,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { Logo, LogoMark } from "@/components/brand/logo"
 
 const STREAMS = [
   { id: "ENGINEERING", label: "Engineering", icon: Cog },
@@ -76,12 +77,7 @@ export default function WaitlistPage() {
       <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 rotate-[-4deg] items-center justify-center rounded-md bg-primary font-display text-lg font-extrabold text-primary-foreground">
-              V
-            </span>
-            <span className="font-display text-xl font-extrabold tracking-tight">
-              Vespor
-            </span>
+            <Logo size={36} tilt />
           </Link>
           <Button asChild variant="ghost" size="sm">
             <Link href="/">
@@ -139,9 +135,7 @@ export default function WaitlistPage() {
                 <div className="perforation mt-4" />
 
                 <div className="mt-6 flex items-center gap-4">
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md bg-primary font-display text-2xl font-extrabold text-primary-foreground">
-                    V
-                  </span>
+                  <LogoMark size={64} aria-hidden />
                   <div className="min-w-0">
                     <p className="truncate font-display text-lg font-bold">
                       {email}

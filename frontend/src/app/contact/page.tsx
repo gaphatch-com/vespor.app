@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowLeft, Mail, MessageCircle, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Logo } from "@/components/brand/logo"
 
 const SUPPORT_EMAIL = "hello@vespor.app"
 
@@ -33,12 +34,7 @@ export default function ContactPage() {
       <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">
-              V
-            </span>
-            <span className="font-display text-xl font-extrabold tracking-tight">
-              Vespor
-            </span>
+            <Logo size={36} />
           </Link>
           <Button asChild variant="ghost" size="sm">
             <Link href="/">
