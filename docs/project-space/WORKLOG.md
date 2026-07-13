@@ -7,7 +7,9 @@ _Last updated: 2026-07-14._
 
 ---
 
-## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken, auth overlap fixed
+## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken, auth overlap fixed + interactive background
+
+**GitHub organization migration to `gaphatch-com`:**
 
 **GitHub organization migration to `gaphatch-com`:**
 - Created new GitHub org `gaphatch-com` with profile (Gaphatch, Tuenx Technologies, nisham@gaphatch.com, India).
@@ -32,16 +34,17 @@ _Last updated: 2026-07-14._
 - **Clerk auth pages redesign** (`f99d646`): themed sign-in/sign-up via new CSS-variable-backed `frontend/src/lib/clerk-appearance.ts` (auto-adapts light/dark) + matching admit-card-style page wrappers for both. Commit `f99d646`.
 - **Landing page redesign** (`27840ac`): complete visual overhaul grounded in Indian student academic ephemera. Hero: indigo "notebook cover" with torn-paper edge + rust-colored margin rule with serif annotations. Features: subject-code timetable tiles (SUB101, ATN204, AI310, etc.) instead of generic icons. Pricing: student-ID-card style panels. Testimonials: margin-note style. **Signature element:** real interactive Bunk Calculator widget in hero using actual `calculateBunk()` math from `lib/bunk-calculator.ts`, not a mockup. Added CSS utilities to `globals.css` (torn-edge, ruled-lines, perforation). Commit `27840ac`.
 - **Waitlist page redesign** (`42d5787`): styled as enrollment form with checkbox-stream-picker, perforated dividers, and Student ID card as success state (not generic checkmark). Commit `42d5787`.
+- **Auth overlap fix** (`e07ff19`): Clerk `<SignIn>` card overflowed `max-w-sm` (384px) by 49px because Clerk renders at 400px default via CSS-in-JS. Fixed by widening to `max-w-md` (448px) + converting `card` appearance to CSS object (higher specificity beats Clerk's injected styles for `box-shadow`/`width`) + `overflow-hidden` on wrapper. Also removed `bg-surface` from auth layout to reveal animated AuroraBackground. Commit `e07ff19`.
+- **Interactive auth background** (`35838d3`): new `FloatingParticles` component (12 ink/paper specks drifting upward with `@keyframes vespor-particle`), card hover glow (primary→secondary→tertiary gradient on `group-hover/card`), reduced-motion support. Deployed `dpl_65zPU4NWVikQkoW2j9mSFoQtUGhK` to prod, verified sign-in, sign-up, waitlist, and landing pages all render correctly.
 
 **Docs/trackers:**
-- HANDOFF.md updated with org migration, Vercel gap, and new product work.
-- WORKLOG.md (this entry).
-- Will update CHANGELOG.md, DECISIONS.md, TASKS.md, master-overview.md, workupdate.md per standing rule.
+- HANDOFF.md updated with latest HEAD, deploy ID, and all work items.
+- CHANGELOG.md, TASKS.md, WORKLOG.md, master-overview.md, workupdate.md synced.
 
 **Status at EOD:**
-- Local `HEAD`: `42d5787` (waitlist redesign).
-- Production still serving Jul 11 build (last auto-deploy was `810cf02`).
-- Waiting for: Vercel GitHub App reconnection, logo subagent review, user feedback on landing/waitlist designs.
+- Local `HEAD`: `35838d3` (interactive auth background).
+- Production serving latest build (`dpl_65zPU4NWVikQkoW2j9mSFoQtUGhK`, READY, aliased to `vespor.app`).
+- Waiting for: Vercel GitHub App reconnection (auto-deploy still broken), 4 collaborator invite acceptances (still pending).
 
 ---
 
