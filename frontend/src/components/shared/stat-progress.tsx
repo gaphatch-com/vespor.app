@@ -3,9 +3,10 @@ import * as React from "react"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 
-export interface StatProgressProps
-  extends React.ComponentPropsWithoutRef<typeof Progress> {
+export interface StatProgressProps {
   className?: string
+  style?: React.CSSProperties
+  value?: number
   /** Hex or CSS-var color override for the fill, e.g. a per-subject color. */
   color?: string
 }
