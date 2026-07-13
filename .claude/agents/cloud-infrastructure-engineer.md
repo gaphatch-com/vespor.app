@@ -11,8 +11,8 @@ You own the hosted infrastructure Vespor runs on: the Supabase project (Postgres
 Things to know:
 - **Two separate env files feed two separate consumers**: `frontend/.env.local` (the Next.js app) and `database/.env.local` (Prisma CLI commands — migrate/push/studio/seed). Both need `DATABASE_URL`/`DIRECT_URL`; keep them in sync when either changes. Production equivalents live in Vercel's env var dashboard, not in a committed file.
 - Supabase setup order (from `cloud/README.md`): create the project → `create extension if not exists vector;` in the SQL editor → `npm run db:migrate` → run `rls.sql` + `storage.sql` in the SQL editor → `npm run db:seed`. RLS is enabled on every table as defense-in-depth (see `database-engineer`'s notes on why it isn't the primary auth boundary).
-- Vercel: the `scholr` project auto-deploys from `main`; the canonical production URL is `scholr-in.vercel.app`, with `scholr-phi-opal.vercel.app` and `scholr.ed.co` as additional aliases on the same deployment. A prior redundant `frontend` Vercel project was deleted (2026-07-04) — `scholr` is the only project; don't recreate a second one.
-- Production custom domain `scholr.ed.co` needs DNS (`A scholr → 76.76.21.21`) plus a production Clerk instance — both are deferred to Beta, not MVP-blocking.
+- Vercel: the `scholr` project auto-deploys from `main`; the canonical production domain is `vespor.app`, with `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` as Vercel-generated aliases on the same deployment. A prior redundant `frontend` Vercel project was deleted (2026-07-04) — `scholr` is the only project; don't recreate a second one.
+- The `scholr.ed.co` custom domain plan was dropped (2026-07-14) — `vespor.app` is the only production domain, no further custom domain work needed. A production Clerk instance is still deferred to Beta.
 - `.vercel/project.json` at the repo root holds `projectId`/`orgId` — needed for any Vercel API call (list/get deployment, build logs).
 - **Never commit secrets.** Keys live only in `.env.local` files (gitignored) and Vercel's env var dashboard — never hardcoded, never in a script committed to the repo.
 

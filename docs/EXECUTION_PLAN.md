@@ -73,7 +73,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 
 - [x] **Supabase** ✅ connected (project `jhzlyipurjooqclnlijk` · ap-northeast-1): 44 tables + pgvector + **RLS on all 44** + storage + **20 universities** seeded
 - [x] **Vercel** ✅ deployed & live → **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` also serves; Supabase env wired)
-- [x] **Clerk** ✅ connected (dev instance, Jul 3) → sign-in + data access verified E2E on prod. Production Clerk instance + `CLERK_WEBHOOK_SECRET` deferred to Beta (needs custom domain)
+- [x] **Clerk** ✅ connected (dev instance, Jul 3) → sign-in + data access verified E2E on prod. Production Clerk instance + `CLERK_WEBHOOK_SECRET` deferred to Beta (uses `vespor.app`, no separate custom domain needed — that plan was dropped 2026-07-14)
 - [x] **Groq** ✅ `GROQ_API_KEY` set → AI tools live on prod (swapped from NVIDIA, whose free tier hung — #43)
 - [ ] **Stripe** secret key + price IDs + register webhook → billing go-live (code built, guarded)
 - [ ] **Razorpay / WhatsApp / Resend / Sentry / PostHog** → Beta features (see §4)
@@ -116,8 +116,8 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 | **B5 — AI explainer** | Feynman-style concept explainer | AI key | ✅ built (`/api/ai/explain`) |
 | **B6 — Emails** | Resend: welcome, task digest, upgrade confirmation | Resend key | ✅ built & guarded (welcome/upgrade/digest + cron); pending key + domain |
 | **B7 — Monitoring + perf** | Sentry, PostHog, skeletons, error boundaries, Lighthouse ≥ 85 | Sentry/PostHog keys | ✅ Sentry + PostHog wired & guarded; perf/Lighthouse pass still open |
-| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial reviews | all | 🟡 MVP-scope E2E QA ✅ done (10/10, Jul 6) + security/code review clean (Jul 4); custom domain + cross-browser QA + production Clerk still owed for Beta |
-| **🚀 Beta V1 release** | Full product live | B1–B8 | 🟡 MVP already live; Beta blocked on Razorpay/WhatsApp/Resend/Sentry/PostHog keys + production Clerk + custom domain |
+| **B8 — Final QA + deploy** | Cross-browser, custom domain, staging→prod, adversarial reviews | all | 🟡 MVP-scope E2E QA ✅ done (10/10, Jul 6) + security/code review clean (Jul 4); custom domain ✅ done (`vespor.app`, Jul 10); cross-browser QA + production Clerk still owed for Beta |
+| **🚀 Beta V1 release** | Full product live | B1–B8 | 🟡 MVP already live; Beta blocked on Razorpay/WhatsApp/Resend/Sentry/PostHog keys + production Clerk |
 
 > **Phase 2+ (post-Beta, not in scope):** lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Telegram, mind maps, gamification, teacher mode, institution mode. (Tables already exist in the schema.)
 
@@ -127,7 +127,7 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 
 **MVP is shipped and live** (`vespor.app`, Jul 6, 10/10 E2E). What remains is Beta:
 
-1. **Production Clerk instance + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`.
+1. **Production Clerk instance** — prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`. (The `scholr.ed.co` custom domain plan was dropped 2026-07-14 — `vespor.app` is the only production domain.)
 2. **Run the DB migration** — the WhatsApp bot added `verifyCode` / `codeExpiresAt` to `WhatsappAccount`; run `npm run db:migrate` before that feature works live.
 3. **Set the remaining keys:** Stripe secret + price IDs + register webhook; Razorpay + WhatsApp approvals + keys + webhooks; Resend key + domain; Sentry/PostHog DSNs; `CRON_SECRET` + `vercel.json` cron.
 4. **Demo video + one-pager**, decide waitlist-vs-open sign-up for launch day.

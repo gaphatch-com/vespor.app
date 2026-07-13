@@ -37,7 +37,7 @@ _Last updated: 2026-07-11._
 ## 🚀 Beta V1 — 2026-08-01 (Engineering + Medical)
 
 **Everything in MVP, plus:**
-- ⬜ **Production Clerk instance** + custom domain `vespor.ed.co` (DNS `A vespor → 76.76.21.21`, prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`) 🚫 for scale
+- ⬜ **Production Clerk instance** (`pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`) 🚫 for scale — the `vespor.ed.co` custom domain plan was dropped 2026-07-14, `vespor.app` is the only production domain
 - ⬜ Razorpay live (approval + keys + webhook) 🚫 for paid
 - ⬜ WhatsApp bot live (Meta approval + keys) 🚫 for the ⭐ feature
 - ⬜ Resend emails (key + domain + `CRON_SECRET`)

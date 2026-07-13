@@ -3,7 +3,7 @@
 Every feature and its journey: **requested → planned → built → shipped**. Scope authority is the PRD; this tracks status + history.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done (built) · 🚀 Shipped (live in prod) · ⛔ Blocked
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-14._
 
 ---
 
@@ -53,6 +53,8 @@ _Last updated: 2026-07-10._
 | FEAT-026 | Capacitor `mobile/` app removed (superseded by native iOS + Android) | mobile | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `8e983e7` |
 | FEAT-027 | **Vespor rebrand — all 7 phases** (web UI, email/WhatsApp, domain strings, npm packages, docs sweep, mobile rename iOS+Android, final sweep) | repo-wide | 🚀 Shipped | 2026-07-10 | 2026-07-10 | `548fe0f`–`f9068b6` |
 | FEAT-028 | **vespor.app domain live** — DNS, SSL, primary URL migrated to https://vespor.app | infra/deploy | 🚀 Shipped | 2026-07-10 | 2026-07-10 | `d001a71` |
+| FEAT-029 | **Waitlist animation layer** — full orchestration (staggered page load, split-flap digit reveal, tear/drop transition, micro-interactions on stream picker + inputs, ambient counter-notice texture). All animation gated by `prefers-reduced-motion`. Builds on the queue-token aesthetic from FEAT-030. | frontend | 🚀 Shipped | 2026-07-14 | 2026-07-14 | `0477000` |
+| FEAT-030 | **Searchable college dropdown + nationwide universities registry** — replaced free-text college field with `ComboBox` picker over 65 Indian universities (expanded from 20), backed by `/api/universities`. Top matches on focus, filters as you type, falls back to free text if offline. Covers deep Karnataka + all underrepresented states + all major IITs/NITs. | frontend/database | 🚀 Shipped | 2026-07-14 | 2026-07-14 | `4734916` · `0b0da9c` |
 
 ## Backlog / post-Beta (Phase 2+ — schema already supports)
 

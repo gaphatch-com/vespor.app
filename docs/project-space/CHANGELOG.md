@@ -7,6 +7,16 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd, III)
+
+- `redesign(brand)`: **App icon/favicon swapped to new terracotta V logo** — rebuilt as a vector (`#C97254`) matching a user-supplied reference mark, reusing the existing rounded-square + notch mask technique with a bold symmetric white "V". Regenerated `favicon.ico` (16×16 + 32×32). Fixes the browser tab showing the old indigo mark rendering dark/indistinct at small size (mistaken for the Vercel logo). In-app primary theme color untouched. Commit `2256255`.
+
+## 2026-07-14 (cont'd, II)
+
+- `feat(db)`: **Universities registry expanded from 20 to 65** — deeper Karnataka coverage (RVCE, PES, BMSCE, MSRIT, NITK Surathkal, IIIT Bangalore, VTU, Bangalore University, Christ, Jain, Mangalore University, Yenepoya, MITE) plus broader national spread (states with zero entries now covered: Kerala, Gujarat, Punjab, Odisha, Assam, Jharkhand, Uttarakhand, Andhra Pradesh, Goa, Chhattisgarh, J&K) and missing IITs/NITs (Kharagpur, Roorkee, Guwahati, BHU Varanasi, Hyderabad, Patna, Warangal, Rourkela, Calicut, MNIT Jaipur, MANIT Bhopal). Seeded via `npm run db:seed`, confirmed all 65 universities resolving through `/api/universities`. Commit `0b0da9c`.
+- `feat(waitlist)`: **Searchable college dropdown backed by universities API** — replaced free-text "College" field with a `ComboBox` picker over `/api/universities` (same pattern as onboarding). Shows top matches on focus, filters as you type, falls back to free text if college not in list or registry offline. Commit `4734916`.
+- `redesign(waitlist)`: **Waitlist page orchestrated into a full animation layer** — builds on the queue-token concept with staggered page-load sequence, split-flap departure-board digit reveal (replacing slot-machine roll), tear/drop transition at issue moment with punched-chad scatter, and micro-interactions on stream picker + input fields. Own ambient texture (scrolling counter-notice ticker + window glow) distinct from auth pages' ink-particle motif. All animation gated by `prefers-reduced-motion`. Token number remains real `waitlistEntry` count. Commit `0477000`.
+
 ## 2026-07-14 (cont'd)
 
 - `redesign(waitlist)`: **Waitlist page rebuilt as queue-token counter ticket** — new signature element: a punched ticket-booklet spine (`PunchHoles` component) along the form card's left edge. On submit, "prints" a real token number (the actual row count from `prisma.waitlistEntry.count()` at signup time) with a brief digit-roll reveal animation (respects `prefers-reduced-motion`). API response now includes genuine `token` count in POST response. Verified: `eslint` + `tsc --noEmit` clean; tested full submit flow against real Supabase DB via curl. Commit `cb39b39`. Deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` to prod, verified live at https://vespor.app/waitlist.

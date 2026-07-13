@@ -7,6 +7,35 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd, III) — App icon/favicon swapped to new terracotta V logo
+
+**Replaced the app icon and favicon with a new logo mark supplied by the user:**
+- User reported the browser tab icon looked like the Vercel logo. It was actually the old indigo `#3525cd` "V" mark rendering dark and indistinct at 16px — easy to mistake for Vercel's triangle at that size.
+- Reference asset was a screenshot at only 122×126px — too low-res to use directly for crisp favicon/PWA icons. Sampled its exact fill color (`#C97254`, terracotta) and proportions, then rebuilt the mark as a vector using the same rounded-square + top notch mask technique already in place, with a bold symmetric white "V" stroke.
+- Updated `frontend/src/app/icon.svg` and `frontend/public/icons/icon.svg` (tab icon, apple touch icon, PWA manifest icon) and regenerated `frontend/src/app/favicon.ico` (16×16 + 32×32) from the new mark.
+- Left the in-app primary theme color (`#3525cd`, used across buttons/UI per the MD3 design tokens) untouched — scoped strictly to the standalone logo mark, not a UI rebrand.
+- Commit: `2256255`. Deployed via manual `vercel deploy --prod` (see CRITICAL: Vercel auto-deploy gap in `HANDOFF.md` — GitHub App integration is still disconnected post org-migration).
+
+---
+
+## 2026-07-14 (cont'd, II) — Waitlist animation layer + nationwide college registry
+
+**Waitlist redesign completed with full animation orchestration and nationwide college picker:**
+- **Universities registry expanded from 20 → 65.** Added deeper Karnataka coverage (13 major colleges: RVCE, PES, BMSCE, MSRIT, NITK Surathkal, IIIT Bangalore, VTU, Bangalore University, Christ, Jain, Mangalore University, Yenepoya, MITE) plus filled in states with zero entries (Kerala, Gujarat, Punjab, Odisha, Assam, Jharkhand, Uttarakhand, Andhra Pradesh, Goa, Chhattisgarh, J&K) and missing IITs/NITs (Kharagpur, Roorkee, Guwahati, BHU Varanasi, Hyderabad, Patna, Warangal, Rourkela, Calicut, MNIT Jaipur, MANIT Bhopal). Seeded via `npm run db:seed` — confirmed all 65 universities resolve correctly through `/api/universities`.
+- **Searchable college dropdown.** Replaced free-text "College" field with a `ComboBox` picker backed by `/api/universities` (same pattern already proven in onboarding). Shows top matches on focus, filters dynamically as you type, and gracefully falls back to free text if a college isn't in the registry yet or the API is offline.
+- **Full animation orchestration.** Builds on the queue-token concept (previous commit) with:
+  - Staggered page-load sequence — elements fade in with cascading delays.
+  - Split-flap departure-board digit reveal (bus-stand/hospital counter style) replacing the single slot-machine roll — each digit flips independently.
+  - Tear/drop transition at the issue-token moment with punched-chad scatter effect — holistic visual metaphor.
+  - Micro-interactions on stream picker + input fields — hover effects, focus states, subtle field validations.
+  - Own ambient texture layer (scrolling counter-notice ticker + window glow) kept distinct from auth pages' ink-particle motif.
+  - Accessibility: **all animation gated by `prefers-reduced-motion`** in both CSS and JS-timed sequences.
+  - Token number integrity: still the real `waitlistEntry` count, never fabricated.
+- **Verification:** `eslint` + `tsc --noEmit` clean on all changed files; tested animation respect for reduced-motion flag across all interactive states.
+- **Commits:** `0b0da9c` (DB), `4734916` (college picker), `0477000` (animation layer).
+
+---
+
 ## 2026-07-14 (cont'd) — Waitlist redesign: queue-token counter ticket
 
 **Waitlist page completely redesigned:**

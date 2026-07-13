@@ -97,10 +97,10 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
-**Live:** https://vespor.app (primary; `scholr-in.vercel.app`, `scholr-phi-opal.vercel.app`, and `scholr.ed.co` also serve. Vercel `scholr` project — Git auto-deploys from `main`). Auth is the **dev Clerk instance** for the MVP; production Clerk + custom domain `scholr.ed.co` are deferred to Beta. AI runs on **Groq**. Full state: `docs/project-space/`.
+**Live:** https://vespor.app (primary; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` also serve as Vercel-generated aliases. Vercel `scholr` project — Git auto-deploys from `main`). `vespor.app` is the only domain in use — the `scholr.ed.co` custom domain plan was dropped (2026-07-14, `vespor.app` is enough). Auth is the **dev Clerk instance** for the MVP; production Clerk is deferred to Beta. AI runs on **Groq**. Full state: `docs/project-space/`.
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
-- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 45 tables + pgvector + RLS on all + storage + 20 universities.
+- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 46 tables + pgvector + RLS on all + storage + 65 universities.
 - ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams — all built & deployed.
 - ✅ **Mobile is native-only.** The Capacitor WebView app (`mobile/`) was removed Jul 9 — **native SwiftUI iOS** (`mobile-native/`) and **native Kotlin/Compose Android** (`android-native/`) are the mobile path, both built and committed, core-surface parity (Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings).
 - ✅ **Security hardening:** rate limiting + Zod `.strict()` validation on all 39 API routes; CI runs lint, `tsc --noEmit`, `prisma validate`, build, and a report-only `npm audit` on every push/PR. CodeQL is wired but can't run on this private repo without a GitHub Advanced Security plan upgrade (not a merge blocker — there's also no branch protection on `main` at this plan tier).

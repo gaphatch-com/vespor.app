@@ -3,14 +3,14 @@
 What's done, what's in progress, what's left — grouped by milestone. Detailed feature history is in [`FEATURES.md`](./FEATURES.md); this is the actionable board.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-14._
 
 ---
 
 ## ✅ Done
 
 - ✅ Monorepo scaffold (Next.js 14, TS, Tailwind, shadcn, CI) — Sprint 1
-- ✅ Supabase connected: 44 tables + pgvector + RLS + storage + 20 universities
+- ✅ Supabase connected: 45 tables + pgvector + RLS + storage + 65 universities (expanded from 20 nationwide coverage)
 - ✅ Clerk auth wired (middleware, webhook → user sync, `useUser`)
 - ✅ Onboarding + app shell + dashboard
 - ✅ Subjects / Notes / Files / Tasks (CRUD)
@@ -45,6 +45,10 @@ _Last updated: 2026-07-10._
 - ✅ **Landing page redesigned** (Jul 14, `27840ac`) — notebook-cover hero, margin rule, subject-code feature tiles, student-ID pricing, margin-note testimonials, real interactive bunk-calculator widget (deployed).
 - ✅ **Waitlist page redesigned** (Jul 14, `42d5787`) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state (deployed).
 - ✅ **GitHub org migration** (Jul 14) — `devcnisham` → `gaphatch-com/vespor.app`, 4 collaborators invited, `.github/CODEOWNERS` + `.github/workflows/auto-assign.yml`, 6 long-lived branches, 3 GitHub Projects, all issues/features/tasks migrated.
+- ✅ **Waitlist animation orchestration** (Jul 14, `0477000`) — full layer (staggered page load, split-flap digit reveal, tear/drop transition, micro-interactions on stream picker + inputs). All animation gated by `prefers-reduced-motion`. Deployed to prod.
+- ✅ **Searchable college dropdown** (Jul 14, `4734916`) — replaced free-text college field with `ComboBox` picker backed by `/api/universities`. Shows top matches on focus, filters as you type, falls back to free text if offline. Deployed to prod.
+- ✅ **Universities registry expanded to 65** (Jul 14, `0b0da9c`) — deep Karnataka coverage (13 colleges) + nationwide spread (all underrepresented states + major IITs/NITs). Seeded via `npm run db:seed`, verified through `/api/universities` API.
+- ✅ **App icon/favicon swapped to new terracotta V logo** (Jul 14, `2256255`) — replaced the old indigo mark (was rendering dark/indistinct at 16px, mistaken for the Vercel logo) with a vector rebuild of the user-supplied logo (`#C97254`, same rounded-square + notch mask technique). Deployed to prod.
 
 ## 🔴 To do — before MVP (2026-07-06)
 
@@ -53,11 +57,11 @@ _Last updated: 2026-07-10._
 - ✅ Live on **vespor-in.vercel.app** (dev Clerk — fine for MVP)
 - ⬜ **Demo video + one-pager**
 - ⬜ **Decide waitlist vs open sign-up** for launch day (`NEXT_PUBLIC_WAITLIST_MODE`)
-- ↪ Production Clerk + `CLERK_WEBHOOK_SECRET` → **moved to Beta** (needs custom domain)
+- ↪ Production Clerk + `CLERK_WEBHOOK_SECRET` → **moved to Beta**
 
 ## 🟡 To do — before Beta (2026-08-01)
 
-- ⬜ **Production Clerk instance + custom domain `vespor.ed.co`** — DNS `A vespor → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
+- ⬜ **Production Clerk instance** — Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`. (The `vespor.ed.co` custom domain plan was dropped 2026-07-14 — `vespor.app` is the only production domain, no DNS work needed here.)
 - ⬜ **Razorpay** — start account/KYC application (slow approval) → keys + webhook
 - ⬜ **WhatsApp Cloud API** — start Meta Business verification (slow) → keys; confirm DB `verifyCode` fields
 - ⬜ **Resend** — key + verified domain + `CRON_SECRET` + `vercel.json` cron

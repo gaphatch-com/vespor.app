@@ -29,9 +29,9 @@ _Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 - [ ] **Decide waitlist vs open sign-up** (`NEXT_PUBLIC_WAITLIST_MODE`)
 
 ## 🔵 Before Beta (Aug 1)
-- [ ] **Production Clerk + custom domain `scholr.ed.co`** — DNS `A scholr → 76.76.21.21`, Clerk prod instance, send me `pk_live`/`sk_live`/`whsec` (I do the Vercel wiring)
+- [x] ~~Production Clerk + custom domain `scholr.ed.co`~~ — custom domain plan dropped 2026-07-14 (`vespor.app` is enough); production Clerk instance (`pk_live`/`sk_live`/`whsec`) still needed
 - [ ] **Start Razorpay + WhatsApp applications NOW** (slow approvals — the critical path; RISK-01)
-- [ ] Oversee: Resend, Sentry/PostHog, community, custom domain, medical-mode polish
+- [ ] Oversee: Resend, Sentry/PostHog, community, medical-mode polish
 - [ ] Legal: get Privacy/ToS drafts lawyer-reviewed (`../../legal/`)
 - [ ] Pick beachhead college/city
 

@@ -11,11 +11,11 @@ _Deeper detail lives in `docs/` — this file is the map. The living trackers (f
 
 - **The app is live**: **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback). ⚠️ **Auto-deploy broken since Jul 14** — Vercel's GitHub App lost connection during org migration (`devcnisham` → `gaphatch-com`). Workaround: manual `vercel deploy --prod`. Currently serving latest build (`dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`). **User must reconnect GitHub App** for auto-deploy to resume.
 - **Landing + waitlist + logo + auth pages redesigned + interactive bg + favicon (Jul 14, all deployed)** — grounded in Indian-academic aesthetic: landing has notebook-cover hero with torn-paper edge, rust margin rule, subject-code feature tiles, student-ID pricing, bunk-calculator widget. Waitlist styled as enrollment form with Student ID card success state. Logo redesigned as ticket-stub tile with punch-notch + pen-stroke V (replaces placeholder across ~11 files). Auth pages (sign-in/sign-up) themed with CSS-variable-backed Clerk appearance + admit-card-style wrappers + AuroraBackground + FloatingParticles + card hover glow. Favicon regenerated from icon.svg with proper SVG + ICO + metadata. Commits through `c0e504d`.
-- **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk + custom domain (`vespor.ed.co`) deferred to Beta** — a `.vercel.app` URL can't hold the DNS records production Clerk needs.
+- **Auth = dev Clerk instance** for the MVP (works, ~100-user cap, "development" mode). **Production Clerk deferred to Beta.** The `vespor.ed.co` custom domain plan was dropped (2026-07-14) — `vespor.app` is the only production domain going forward.
 - **Every MVP and Beta feature is built.** Auth (Clerk) and database (Supabase) are **connected and working**; AI runs on **Groq** (swapped from NVIDIA, whose free tier hung — needs `GROQ_API_KEY`). Sign-up is behind a **waitlist** on the landing page until launch.
 - **On Jul 3 the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
 - **GitHub org migration complete (Jul 14):** org `gaphatch-com` created; repo transferred from `devcnisham/vespor` → `gaphatch-com/vespor.app`; 4 collaborators invited (pending); 6 long-lived branches + 3 GitHub Projects created for team workflow.
-- **What's actually left before Beta**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), reconnect Vercel GitHub App, fix logo + finalize designs, production Clerk + custom domain, cross-browser/perf QA, record the demo video, flip off waitlist mode. MVP itself already shipped (Jul 6, 10/10 E2E).
+- **What's actually left before Beta**: connect the money + messaging services (Stripe, Razorpay, WhatsApp, Resend, Sentry/PostHog keys), reconnect Vercel GitHub App, production Clerk instance, cross-browser/perf QA, record the demo video, flip off waitlist mode. MVP itself already shipped (Jul 6, 10/10 E2E).
 - **Dates: MVP July 6, 2026 · Beta V1 August 1, 2026.**
 
 ---
@@ -129,7 +129,7 @@ npm run db:seed:demo # demo data
 ## 6. Database (Supabase)
 
 - **Project**: `jhzlyipurjooqclnlijk` (ap-northeast-1) — dashboard: https://supabase.com/dashboard/project/jhzlyipurjooqclnlijk
-- **44 tables** + pgvector + **RLS enabled on all** + Storage bucket `vespor-files` + 20 universities seeded
+- **46 tables** + pgvector + **RLS enabled on all** + Storage bucket `vespor-files` + 65 universities seeded (expanded Jul 14 from 20 with nationwide coverage: deep Karnataka, all underrepresented states, major IITs/NITs)
 - Core models: `User` (plan FREE/PRO) → `StudentProfile` (university, branch, year, **stream**) · `Subject` → `Note`/`File`/`Task`/`AttendanceRecord` · `CommunityFile` (stream-stamped) · `Subscription` · `WhatsappAccount` · `WaitlistEntry` · `AiUsage` · plus tables reserved for post-Beta features (lectures, PYQ, OCR, gamification, teacher/institution modes)
 - **`StudentStream` enum**: `ENGINEERING | MEDICAL | COMMERCE (reserved) | OTHER` — `null` profile stream = "never asked", treated as OTHER everywhere
 - Schema is fully pushed as of Jul 3 (streams columns + waitlist table live). **`db:push` is only needed again when the schema changes** — it is not a routine task.
@@ -203,12 +203,12 @@ npm run db:seed:demo # demo data
 
 ### Before Beta (August 1)
 
-5. **Production Clerk instance** + custom domain (`vespor.ed.co`) — moved here: `.vercel.app` can't hold prod-Clerk DNS. Needs DNS `A vespor → 76.76.21.21`, Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`
+5. **Production Clerk instance** — Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`. (The `vespor.ed.co` custom domain plan was dropped 2026-07-14 — `vespor.app` is the only production domain, no DNS work needed here.)
 6. **Stripe** keys + webhook → billing live · **Razorpay** approval + keys (start now — slow)
 7. **WhatsApp** Meta approval + keys (start now — slow) → bot live
 8. **Resend** key + domain → emails + `CRON_SECRET` cron
 9. **Sentry + PostHog** keys → monitoring live · Lighthouse ≥ 85 perf pass
-10. Cross-browser QA, custom domain, medical-mode content polish
+10. Cross-browser QA, medical-mode content polish
 11. Pick the beachhead college/city (open founder decision). _(Deleting the deprecated Vercel `frontend` project is done — see Jul 4 in §8.)_
 
 ### Post-Beta (Phase 2 — schema already supports these)

@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `cb39b39` — waitlist redesign, deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` to prod).**
+**Last updated: 2026-07-14 (HEAD `2256255` — app icon/favicon swapped to new terracotta V logo, on top of universities expanded to 65, searchable college dropdown, full animation orchestration; deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` and later builds to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
 `vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
@@ -12,6 +12,7 @@ All work committed to `main` and deployed to production via manual `vercel deplo
 - **Auth overlap fixed** (`e07ff19`): Clerk `<SignIn>` card was overflowing the `max-w-sm` wrapper by 49px — widened to `max-w-md` + switched card appearance to CSS-object for specificity over Clerk's CSS-in-JS + added `overflow-hidden` to clip residual shadows + removed `bg-surface` from auth layout to reveal animated AuroraBackground.
 - **Interactive auth background** (`35838d3`): added `FloatingParticles` component (12 ink/paper specks drifting upward) + card hover glow (primary→secondary→tertiary gradient) + `vespor-particle` CSS animation in `globals.css` with reduced-motion support.
 - **Favicon regenerated** (`c0e504d`): old/corrupted `favicon.ico` replaced with fresh render from `icon.svg` using sharp (16×16 + 32×32 PNGs in ICO). Added `icon.svg` to `src/app/` for modern-browser SVG favicons. Added explicit `icons` metadata to `layout.tsx` (favicon.ico + icon.svg + apple icon). Deployed `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`, verified both `/favicon.ico` and `/icon.svg` return 200 on prod.
+- **App icon/favicon swapped to new terracotta V logo** (`2256255`): user reported the tab icon looked like the Vercel logo — it was actually the indigo `#3525cd` mark from the `c0e504d` regeneration above, rendering dark/indistinct at 16px. Reference asset was a 122×126px screenshot, too low-res to use directly, so rebuilt as a vector: sampled color `#C97254` (terracotta) and shape, reused the same rounded-square + notch mask technique, bold symmetric white "V". Updated `frontend/src/app/icon.svg`, `frontend/public/icons/icon.svg`, regenerated `frontend/src/app/favicon.ico`. In-app primary theme color (`#3525cd`) untouched.
 
 ---
 
@@ -36,9 +37,9 @@ and added a Stop hook.
 
 ## CURRENT STATE — READ THIS FIRST
 
-**GitHub organization migration complete; Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live). Waitlist page redesigned with queue-token counter ticket aesthetic.**
+**GitHub organization migration complete; Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live). Waitlist page redesigned with queue-token counter ticket aesthetic + full animation orchestration + searchable college picker. Universities registry expanded from 20 to 65 nationwide coverage. App icon/favicon swapped to the new terracotta V logo.**
 
-- **Git:** remote `HEAD` is `cb39b39` (waitlist redesign — queue-token counter ticket), committed + pushed. All landing/waitlist/logo/auth redesigns are on `main`.
+- **Git:** remote `HEAD` is `2256255` (app icon/favicon swapped to new terracotta V logo, on top of universities expanded, searchable college dropdown, full animation layer), committed + pushed. All landing/waitlist/logo/auth redesigns + animation/college-picker/icon enhancements are on `main`.
 - **Deploy status:** The redesigned waitlist page **is live** on https://vespor.app/waitlist. Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected.
 - **Repo transfer:** `devcnisham/vespor` → `gaphatch-com/vespor.app` (completed Jul 14). Local git remote updated to `https://github.com/gaphatch-com/vespor.app.git`.
 - **Org setup:** New GitHub org `gaphatch-com` created; 4 collaborators invited (ayhammsthfa, Lxzeroo, nishhaamm-sketch, sumayyahilal20-oss) — all invites still **pending**. "Vespor" team created in org with `push` access to the repo.
@@ -122,8 +123,14 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 
 ## FILES — This session (2026-07-14)
 
-**Waitlist redesign:**
-- `cb39b39` (waitlist page redesign — new) — queue-token counter ticket aesthetic, punched-spine card, real token number from DB with digit-roll animation, API returns true count
+**App icon/favicon swap:**
+- `2256255` (frontend) — replaced `icon.svg` (src/app + public/icons) and regenerated `favicon.ico` with the new terracotta (`#C97254`) V logo mark
+
+**Waitlist redesign final phase — animation + college picker + universities expansion:**
+- `0b0da9c` (database) — universities registry expanded from 20 to 65 with nationwide coverage (deep Karnataka, underrepresented states, major IITs/NITs)
+- `4734916` (frontend) — searchable college dropdown picker (`ComboBox` backed by `/api/universities`, matches onboarding pattern, falls back to free text if offline)
+- `0477000` (frontend) — full animation orchestration (staggered page load, split-flap departure-board digit reveal, tear/drop transition, micro-interactions, ambient counter-notice texture, all gated by `prefers-reduced-motion`)
+- `cb39b39` (waitlist page redesign — base) — queue-token counter ticket aesthetic, punched-spine card, real token number from DB with digit-roll animation, API returns true count
 
 **Earlier in this session (org migration & setup):**
 - `27840ac` (landing page redesign) — notebook-cover hero, margin rules, timetable-style feature cards, interactive bunk-calculator widget, perforation CSS utilities
@@ -141,7 +148,19 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 
 ## CHANGED — This session (2026-07-14)
 
-**Waitlist redesign** (new):
+**App icon/favicon swap** (new):
+
+- **App icon/favicon** (`2256255`): user flagged the browser tab icon looked like the Vercel logo — actually the old indigo (`#3525cd`) mark rendering dark/indistinct at 16px. Reference logo was a 122×126px screenshot, too low-res to use directly, so rebuilt as a vector: sampled color (`#C97254`, terracotta) and shape, reused the existing rounded-square + top-notch mask technique, bold symmetric white "V" stroke. Updated `frontend/src/app/icon.svg` + `frontend/public/icons/icon.svg`, regenerated `frontend/src/app/favicon.ico` (16×16 + 32×32). In-app primary theme color (`#3525cd`) untouched — scoped to the standalone logo mark only.
+
+**Waitlist redesign final phase — animation orchestration + searchable college picker + universities expansion** (new):
+
+- **Universities registry** (`0b0da9c`): expanded from 20 to 65. Deep Karnataka coverage (13 colleges: RVCE, PES, BMSCE, MSRIT, NITK Surathkal, IIIT Bangalore, VTU, Bangalore University, Christ, Jain, Mangalore University, Yenepoya, MITE) + nationwide spread (filled all zero-coverage states: Kerala, Gujarat, Punjab, Odisha, Assam, Jharkhand, Uttarakhand, Andhra Pradesh, Goa, Chhattisgarh, J&K) + missing IITs/NITs (Kharagpur, Roorkee, Guwahati, BHU Varanasi, Hyderabad, Patna, Warangal, Rourkela, Calicut, MNIT Jaipur, MANIT Bhopal). Seeded via `npm run db:seed`, verified all 65 resolving through `/api/universities`.
+
+- **Searchable college dropdown** (`4734916`): replaced free-text college field with `ComboBox` picker over `/api/universities`. Shows top matches on focus, filters as you type, falls back to free text if registry offline. Same pattern as onboarding wizard. Verified: `eslint` + `tsc --noEmit` clean; tested against expanded 65-university registry.
+
+- **Waitlist animation orchestration** (`0477000`): full animation layer built on the queue-token aesthetic (previous commit). Staggered page-load sequence, split-flap departure-board digit reveal (bus-stand counter style) replacing the single slot-machine roll, tear/drop transition at issue moment with punched-chad scatter, micro-interactions on stream picker + input fields. Own ambient texture (scrolling counter-notice ticker + window glow) distinct from auth pages' ink-particle motif. All animations gated by `prefers-reduced-motion` in CSS and JS-timed sequences. Token number remains real `waitlistEntry` count. Verified: `eslint` + `tsc --noEmit` clean; tested animation respect for reduced-motion flag.
+
+**Base waitlist redesign** (from earlier this session):
 - Waitlist page (`cb39b39`): completely redesigned from the enrollment-form treatment into a queue-token counter ticket. Signature element: a punched ticket-booklet spine along the left edge of the form card. On successful submission, the modal shows a real token number (the actual `prisma.waitlistEntry.count()` at signup time) with a brief digit-roll reveal animation that respects `prefers-reduced-motion`. API response now includes the genuine token count. Verified: `eslint` and `tsc --noEmit` clean; full curl test against real Supabase DB. Deployed via manual `vercel deploy --prod` → `dpl_28PeoJJKdycNTfJdr8zkra18EAbw`, confirmed live at https://vespor.app/waitlist.
 
 **Earlier in this session (GitHub org migration, other redesigns, auth fixes)**:

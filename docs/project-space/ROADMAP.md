@@ -28,7 +28,7 @@ Jun 26 ─────────── Jul 6 ───────────
 - ✅ All MVP features built + deployed · streams shipped · AI live (Groq) · admin hardened
 - ✅ Live on **vespor.app** (custom domain live, DNS + SSL) · 10/10 E2E · AI on Groq
 - ✅ **Vespor rebrand complete** — all 7 phases landed on main
-- ↪ Production Clerk + custom domain (`vespor.ed.co`) **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS)
+- ↪ Production Clerk **moved to Beta** — the `vespor.ed.co` custom domain plan was dropped 2026-07-14 (`vespor.app` is enough)
 - ⬜ Demo video + one-pager
 - ⬜ Waitlist-vs-open-signup launch decision
 → See [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) for the go/no-go gates.
@@ -39,7 +39,7 @@ Everything in MVP **plus**:
 - **Medical mode** content polish (streams infra already shipped)
 - **Community library** (shipped) · **Razorpay** (India/UPI) · **WhatsApp bot** · **Resend** emails · **Sentry + PostHog**
 - ⚠️ **Start now — slow approvals:** Razorpay (KYC) + WhatsApp (Meta Business verification)
-- Perf pass (Lighthouse ≥ 85) · cross-browser QA · custom domain
+- Perf pass (Lighthouse ≥ 85) · cross-browser QA
 - Pick beachhead college/city (founder decision)
 
 ## Phase 2+ (post-Beta, schema already supports)

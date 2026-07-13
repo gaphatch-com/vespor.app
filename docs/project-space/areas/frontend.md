@@ -2,7 +2,7 @@
 
 Next.js 14 App Router (`frontend/src/app`), shadcn/ui + Tailwind 3.4, Zustand + TanStack Query, TipTap.
 
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-14._
 
 ---
 
@@ -22,6 +22,15 @@ _Last updated: 2026-07-10._
 - Community page: **stream filter dropdown** (defaults to the user's own stream) + per-row **stream badge** (#36); fixed the COMMERCE `<select>` fallback (#40, BUG-002).
 - Admin: `(panel)/layout.tsx` now Clerk-gated (signed-out → sign-in; non-admin → "Not authorized"); sidebar sign-out via Clerk `<SignOutButton>` (#39).
 - `use-user` / `use-community`: `stream` added to types + query keys.
+
+## Changed Jul 14 — waitlist redesign final phase + college picker
+
+- **Waitlist page animation orchestration** (`0477000`): full animation layer (staggered page load, split-flap departure-board digit reveal, tear/drop transition at issue moment, micro-interactions on stream picker + inputs). Ambient counter-notice ticker + window glow. All animations gated by `prefers-reduced-motion`.
+- **Searchable college dropdown** (`4734916`): replaced free-text college field with `ComboBox` picker backed by `/api/universities` (same pattern as onboarding). Shows top matches on focus, filters as you type, falls back to free text if offline.
+- **Logo & LogoMark redesign** (`9232281`): ticket-stub tile design with punch-notch + pen-stroke V, replaces placeholder "V" across dashboard, sidebar, navbar, topbar, email headers (~11 files).
+- **Clerk auth pages themeing** (`f99d646`): new CSS-variable-backed Clerk appearance config in `lib/clerk-appearance.ts`, auto-adapts to light/dark theme. Sign-in/sign-up wrappers styled as admit cards.
+- **Auth layout fixes** (`e07ff19`, `35838d3`): Clerk `<SignIn>` card overflow fixed (widened to `max-w-md`, card appearance as CSS object for Clerk CSS-in-JS specificity), aurora background revealed, `FloatingParticles` component (12 ink/paper specks drifting upward), card hover glow (primary→secondary→tertiary gradient), reduced-motion support.
+- **Favicon regeneration** (`c0e504d`): old/corrupted `favicon.ico` replaced with fresh render from `icon.svg` via sharp (16×16 + 32×32), added `icon.svg` to `src/app/` for modern SVG favicons, explicit `icons` metadata in layout.
 
 ## Changed Jul 9 — perf pass (`6d8ef9a`)
 

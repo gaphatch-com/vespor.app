@@ -19,7 +19,7 @@ _Last updated: Jul 6, 2026 — **MVP shipped and live**; the Clerk-keys blocker 
 | Effective runway | Done: **Jul 6 MVP**. ~26 days to **Aug 1 Beta V1**. |
 | Hard deadlines | **Jul 6** — MVP release ✅ done · **Aug 1** — Beta V1 release. |
 
-**Current gate:** none for MVP — it's live. For Beta: production Clerk instance + custom domain (`vespor.app` is live, `scholr.ed.co` also serves), plus Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys (all guarded, code-complete). Full detail: `docs/project-space/TASKS.md`.
+**Current gate:** none for MVP — it's live on `vespor.app` (the only production domain — the `scholr.ed.co` custom domain plan was dropped 2026-07-14, `vespor.app` is enough). For Beta: production Clerk instance, plus Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys (all guarded, code-complete). Full detail: `docs/project-space/TASKS.md`.
 
 **Golden rule:** if a sprint slips, cut polish (S5) scope, never cut the foundation (S1) or the demo "wow" (bunk calc + AI flashcards + WhatsApp).
 
