@@ -7,7 +7,7 @@ _Last updated: 2026-07-14._
 
 ---
 
-## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken
+## 2026-07-14 — GitHub org migration, landing/waitlist redesigns, Vercel auto-deploy broken, auth overlap fixed
 
 **GitHub organization migration to `gaphatch-com`:**
 - Created new GitHub org `gaphatch-com` with profile (Gaphatch, Tuenx Technologies, nisham@gaphatch.com, India).
@@ -27,10 +27,11 @@ _Last updated: 2026-07-14._
 - **Workaround (used this session):** manual deploy via `vercel deploy --prod` from repo root. Deployed both landing and waitlist redesigns this way.
 - **Permanent fix needed:** user must reconnect GitHub App in Vercel settings (https://vercel.com/integrations/github or project Settings → Git).
 
-**Product work:**
+**Product work (all committed & deployed):**
+- **Logo & LogoMark component** (`9232281`): new ticket-stub tile design with punch-notch + hand-drawn pen-stroke V replaces placeholder rotated-square "V" across ~11 files (dashboard, sidebar, navbar, topbar, email headers, etc.). Fixed stale pre-rebrand "S" icon in `icon.svg` and `admin-sidebar.tsx`. Regenerated multi-resolution favicon (previously non-existent). Commit `9232281`.
+- **Clerk auth pages redesign** (`f99d646`): themed sign-in/sign-up via new CSS-variable-backed `frontend/src/lib/clerk-appearance.ts` (auto-adapts light/dark) + matching admit-card-style page wrappers for both. Commit `f99d646`.
 - **Landing page redesign** (`27840ac`): complete visual overhaul grounded in Indian student academic ephemera. Hero: indigo "notebook cover" with torn-paper edge + rust-colored margin rule with serif annotations. Features: subject-code timetable tiles (SUB101, ATN204, AI310, etc.) instead of generic icons. Pricing: student-ID-card style panels. Testimonials: margin-note style. **Signature element:** real interactive Bunk Calculator widget in hero using actual `calculateBunk()` math from `lib/bunk-calculator.ts`, not a mockup. Added CSS utilities to `globals.css` (torn-edge, ruled-lines, perforation). Commit `27840ac`.
 - **Waitlist page redesign** (`42d5787`): styled as enrollment form with checkbox-stream-picker, perforated dividers, and Student ID card as success state (not generic checkmark). Commit `42d5787`.
-- **Logo work** (in progress): dispatched frontend-engineer subagent to design + implement real logo (replacing placeholder rotated-square "V" in ~9 files) + fix real bug found: `frontend/public/icons/icon.svg` still had old "S" from pre-rebrand "Scholr" name, never updated. Subagent work not yet reviewed / committed as of EOD.
 
 **Docs/trackers:**
 - HANDOFF.md updated with org migration, Vercel gap, and new product work.

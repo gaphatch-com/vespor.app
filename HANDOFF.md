@@ -1,11 +1,14 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `42d5787` — GitHub org migration complete, Vercel auto-deploy broken [needs reconnection], landing/waitlist redesigned, logo work in progress).**
+**Last updated: 2026-07-14 (HEAD `e07ff19` — GitHub org migration complete, Vercel auto-deploy broken [needs reconnection], landing/waitlist/logo/auth redesigned, auth overlap fixed, all deployed to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
 `vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
 Landing and waitlist pages redesigned with Indian-academic aesthetic (notebook cover, margin rules, bunk-calculator widget).
-Logo design/implementation delegated to a subagent — still in progress.
+Logo/wordmark redesigned (new `Logo` and `LogoMark` components, replacing placeholder "V" square across ~11 files).
+Clerk auth pages (sign-in/sign-up) redesigned with themed `clerk-appearance.ts` + admit-card-style wrappers; favicon regenerated.
+All three work items committed to `main` and deployed to production via manual `vercel deploy --prod`.
+- Auth overlap fixed (`e07ff19`): Clerk `<SignIn>` card was overflowing the `max-w-sm` wrapper by 49px — widened to `max-w-md` + switched card appearance to CSS-object for specificity over Clerk's CSS-in-JS + added `overflow-hidden` to clip residual shadows + removed `bg-surface` from auth layout to reveal animated AuroraBackground.
 
 ---
 
@@ -32,8 +35,8 @@ and added a Stop hook.
 
 **GitHub organization migration complete; Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live).**
 
-- **Git:** remote `HEAD` is `42d5787` (waitlist page redesign). Working tree also has newer **uncommitted** changes: a real logo/wordmark component (`frontend/src/components/brand/logo.tsx`), Clerk auth theming (`frontend/src/lib/clerk-appearance.ts`), and a sign-in/sign-up page redesign — not yet committed, review before committing.
-- **Deploy status:** Commits `27840ac` (landing redesign) and `42d5787` (waitlist redesign) **are live** on https://vespor.app — deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Confirmed via Vercel API: deployment `dpl_BSD3hjD1G87R3vYdzhtiVg9GsUp8` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected.
+- **Git:** remote `HEAD` is `f99d646` (auth theming), committed + pushed. All landing/waitlist/logo/auth redesigns are on `main`.
+- **Deploy status:** All 3 commits — landing redesign (`27840ac`), waitlist redesign (`42d5787`), logo (`9232281`), auth theming (`f99d646`) — **are live** on https://vespor.app. Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_7yw8gCCw3fEskDgDVipzKs3cPVmt` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected.
 - **Repo transfer:** `devcnisham/vespor` → `gaphatch-com/vespor.app` (completed Jul 14). Local git remote updated to `https://github.com/gaphatch-com/vespor.app.git`.
 - **Org setup:** New GitHub org `gaphatch-com` created; 4 collaborators invited (ayhammsthfa, Lxzeroo, nishhaamm-sketch, sumayyahilal20-oss) — all invites still **pending**. "Vespor" team created in org with `push` access to the repo.
 - **Branch protection:** Not possible on GitHub Free plan (needs Pro/Team). No branch protection on `main`.
@@ -81,8 +84,7 @@ vercel deploy --prod
 ### Immediate (before next push to main)
 
 1. **Reconnect Vercel GitHub App** — see **CRITICAL: Vercel auto-deploy gap** section above. Without this, every push will require manual `vercel deploy --prod` to reach production.
-2. **Review landing/waitlist redesigns** — commits `27840ac` + `42d5787` redesign the homepage and waitlist as Indian-academic notebook/margin aesthetics. Verify the designs work on prod after Vercel auto-deploy is fixed.
-3. **Logo work** — a subagent was dispatched to design + implement a real logo (replacing the placeholder "V"). This work is still in progress / not yet reviewed or committed. Check the agent's status.
+2. **Review landing/waitlist/logo/auth designs on prod** — commits `27840ac` (landing), `42d5787` (waitlist), `9232281` (logo/icon fixes), `f99d646` (auth theming) are all live at https://vespor.app. Verify they render correctly on desktop and mobile.
 
 ### Track B (external dashboards, manual, user-driven)
 
@@ -147,14 +149,14 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 - User must reconnect GitHub App in Vercel settings.
 
 **Product work**:
-- Landing page (`27840ac`): redesigned with Indian-academic aesthetic — notebook-cover hero, rust-colored margin rule, subject-code feature tiles, Student ID pricing cards, margin-note testimonials, interactive bunk-calculator widget in hero.
-- Waitlist page (`42d5787`): redesigned as enrollment form — stream picker (checkbox-style), perforated dividers, Student ID card as success state.
-- Logo work: dispatched to subagent (design + implement real logo, fix old "S" icon). Still in progress / not yet reviewed.
+- Landing page (`27840ac`): redesigned with Indian-academic aesthetic — notebook-cover hero, rust-colored margin rule, subject-code feature tiles, Student ID pricing cards, margin-note testimonials, interactive bunk-calculator widget in hero. Deployed.
+- Waitlist page (`42d5787`): redesigned as enrollment form — stream picker (checkbox-style), perforated dividers, Student ID card as success state. Deployed.
+- Logo/LogoMark components (`9232281`): new ticket-stub tile design with punch-notch + hand-drawn pen-stroke V; replaces placeholder "V" square across ~11 files (dashboard, sidebar, navbar, email headers, etc.). Also fixed stale pre-rebrand "S" icon in `icon.svg` and `admin-sidebar.tsx`, regenerated multi-res favicon. Deployed.
+- Auth pages redesign (`f99d646`): themed Clerk sign-in/sign-up via CSS-variable-backed `clerk-appearance.ts` (auto-adapts light/dark) + admit-card-style page wrappers for both pages. Deployed.
 
 **Known gaps**:
 - Branch protection on `main` — not possible on GitHub Free plan (needs Pro).
 - 3 org member-privilege toggles silently refuse to change via API (members can delete repos, change visibility, invite outside collaborators) — stayed on Free plan.
-- Logo subagent work not yet reviewed or committed.
 
 See `workupdate.md` for full dated log and commit-by-commit appendix.
 

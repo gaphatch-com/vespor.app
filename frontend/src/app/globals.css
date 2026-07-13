@@ -155,6 +155,37 @@
 .animate-vespor-drift {
   animation: vespor-drift 30s ease-in-out infinite alternate;
 }
+
+/* Auth page — floating ink/paper specks */
+@keyframes vespor-particle {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.18;
+  }
+  80% {
+    opacity: 0.06;
+  }
+  100% {
+    transform: translateY(-100vh) scale(0.4);
+    opacity: 0;
+  }
+}
+.animate-vespor-particle {
+  animation: vespor-particle 8s ease-in infinite;
+}
+
+/* Auth card — subtle border shimmer */
+@keyframes vespor-card-shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
 .vespor-spotlight {
   background: radial-gradient(
     1100px 560px at 50% -12%,
@@ -186,7 +217,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-vespor-float,
-  .animate-vespor-drift {
+  .animate-vespor-drift,
+  .animate-vespor-particle {
     animation: none;
   }
 }

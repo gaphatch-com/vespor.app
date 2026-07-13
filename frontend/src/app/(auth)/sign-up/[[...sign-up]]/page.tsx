@@ -6,9 +6,11 @@ export default function SignUpPage() {
     return <AuthNotConfigured />
   }
   return (
-    <div className="w-full max-w-md">
-      <div className="rounded-lg border border-border bg-surface overflow-hidden p-6 sm:p-8">
-        <div className="flex items-center justify-between">
+    <div className="w-full max-w-md relative group/card">
+      {/* Subtle animated glow behind the card */}
+      <div className="absolute -inset-[1px] rounded-lg bg-gradient-to-r from-primary/30 via-secondary/30 to-tertiary/30 opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 blur-sm -z-10" />
+      <div className="rounded-lg border border-border bg-surface overflow-hidden p-6 sm:p-8 relative">
+        <div className="flex items-center justify-between relative z-10">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
             New enrollment
           </span>
@@ -16,10 +18,10 @@ export default function SignUpPage() {
             Free to join
           </span>
         </div>
-        <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight">
+        <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight relative z-10">
           Start your <span className="font-serif-accent italic">second brain.</span>
         </h1>
-        <div className="perforation my-5" />
+        <div className="perforation my-5 relative z-10" />
         <SignUp />
       </div>
     </div>
