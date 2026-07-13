@@ -32,6 +32,13 @@ export const metadata: Metadata = {
   description:
     "Notes, attendance tracking, AI study tools, and a WhatsApp bot — all in one platform. Built for Indian college students.",
   applicationName: "Vespor",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/icon.svg",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

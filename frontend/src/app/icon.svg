@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Vespor">
+  <mask id="notch">
+    <rect x="0" y="0" width="512" height="512" rx="114" fill="#fff"/>
+    <circle cx="341" cy="0" r="57" fill="#000"/>
+  </mask>
+  <rect width="512" height="512" rx="114" fill="#3525cd" mask="url(#notch)"/>
+  <path d="M128 128 L242 384" stroke="#ffffff" stroke-width="100" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M242 384 L356 128" stroke="#ffffff" stroke-width="57" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
