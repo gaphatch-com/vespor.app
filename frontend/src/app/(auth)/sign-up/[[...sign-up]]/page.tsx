@@ -6,8 +6,8 @@ export default function SignUpPage() {
     return <AuthNotConfigured />
   }
   return (
-    <div className="w-full max-w-sm">
-      <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+    <div className="w-full max-w-md">
+      <div className="rounded-lg border border-border bg-surface overflow-hidden p-6 sm:p-8">
         <div className="flex items-center justify-between">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
             New enrollment
