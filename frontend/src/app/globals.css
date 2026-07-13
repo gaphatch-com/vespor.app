@@ -179,7 +179,8 @@
 
 /* Auth card — subtle border shimmer */
 @keyframes vespor-card-shimmer {
-  0%, 100% {
+  0%,
+  100% {
     background-position: 0% 50%;
   }
   50% {
@@ -273,4 +274,248 @@
   background-repeat: repeat-x;
   background-position: center;
   height: 2px;
+}
+
+/* ── Waitlist "token counter" motifs ─────────────────────────────────
+   Own texture for the waitlist page — a counter-window lamp glow and a
+   departure-board call sequence, distinct from the auth pages' ink
+   particles and the landing page's torn-edge/timetable devices. */
+
+/* Generic staggered load-in: pair with an inline animation-delay. */
+@keyframes vespor-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.vespor-reveal {
+  opacity: 0;
+  animation: vespor-rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* "Now issuing" badge lands like a rubber stamp hitting the page. */
+@keyframes vespor-stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(2deg);
+  }
+  80% {
+    transform: scale(1.03) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+.vespor-stamp-in {
+  animation: vespor-stamp-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Same stamp feel, smaller amplitude — for the stream-picker buttons. */
+@keyframes vespor-stamp-select {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(0.93) rotate(-1.5deg);
+  }
+  70% {
+    transform: scale(1.04) rotate(1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.vespor-stamp-select {
+  animation: vespor-stamp-select 0.32s ease-out;
+}
+
+/* Pen-underline draw beneath the serif-accent headline. */
+@keyframes vespor-underline-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.vespor-underline-draw {
+  transform-origin: left;
+  animation: vespor-underline-draw 0.5s ease-out both;
+}
+
+/* Checklist badges pop in like a stamped tick. */
+@keyframes vespor-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.vespor-check-pop {
+  animation: vespor-check-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Ticket card settling onto the counter on first load. */
+@keyframes vespor-ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-2deg) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+.vespor-ticket-in {
+  animation: vespor-ticket-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Form ticket tearing away at the moment a token is issued. */
+@keyframes vespor-ticket-tear {
+  from {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) rotate(-4deg) scale(0.94);
+  }
+}
+.vespor-ticket-tear {
+  animation: vespor-ticket-tear 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* The issued stub dropping into the dispenser tray. */
+@keyframes vespor-ticket-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-3deg) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(4px) rotate(2deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(1.5deg) scale(1);
+  }
+}
+.vespor-ticket-drop {
+  animation: vespor-ticket-drop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Punched-hole "chad" scattering once, when a ticket is torn off. */
+@keyframes vespor-chad-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(60px) rotate(160deg);
+    opacity: 0;
+  }
+}
+.vespor-chad {
+  animation: vespor-chad-fall 0.9s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* Split-flap character flip — one leaf per tick, departure-board style. */
+@keyframes vespor-flap-flip {
+  0% {
+    transform: rotateX(0deg);
+  }
+  50% {
+    transform: rotateX(-90deg);
+  }
+  51% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+.vespor-flap-inner {
+  display: inline-block;
+  animation: vespor-flap-flip 0.16s linear;
+}
+
+/* Scrolling counter-notice ticker, seamless via a duplicated track. */
+@keyframes vespor-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.vespor-marquee-track {
+  animation: vespor-marquee 24s linear infinite;
+}
+
+/* Soft breathing "window is open" indicator dot. */
+@keyframes vespor-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--tertiary) / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 5px hsl(var(--tertiary) / 0);
+  }
+}
+.vespor-pulse-glow {
+  animation: vespor-pulse-glow 2.2s ease-out infinite;
+}
+
+/* Ambient lamp glow behind the ticket, like light through a booth window. */
+@keyframes vespor-window-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.05);
+  }
+}
+.vespor-window-glow {
+  animation: vespor-window-glow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vespor-reveal,
+  .vespor-stamp-in,
+  .vespor-stamp-select,
+  .vespor-underline-draw,
+  .vespor-check-pop,
+  .vespor-ticket-in,
+  .vespor-ticket-tear,
+  .vespor-ticket-drop,
+  .vespor-chad,
+  .vespor-flap-inner {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .vespor-marquee-track,
+  .vespor-pulse-glow,
+  .vespor-window-glow {
+    animation: none;
+  }
 }
