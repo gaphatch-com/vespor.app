@@ -5,7 +5,10 @@ import crypto from "crypto"
 // (the secret_token set on setWebhook, echoed back in each update's header),
 // TELEGRAM_BOT_USERNAME (for the t.me deep link).
 
-const API_BASE = "https://api.telegram.org"
+// Bot API endpoint. Defaults to Telegram's cloud API; set TELEGRAM_API_BASE_URL
+// to a self-hosted tdlib/telegram-bot-api server
+// (https://github.com/tdlib/telegram-bot-api) for higher limits + local file access.
+const API_BASE = process.env.TELEGRAM_API_BASE_URL || "https://api.telegram.org"
 
 export function telegramConfigured() {
   return Boolean(process.env.TELEGRAM_BOT_TOKEN)
