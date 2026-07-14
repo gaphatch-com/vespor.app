@@ -72,10 +72,8 @@ export default function LaunchingSoonPage() {
   const { signOut } = useClerk()
   const { user, isLoaded } = useUser()
   const [countdown, setCountdown] = useState<Countdown | null>(null)
-  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    setHydrated(true)
     setCountdown(calcCountdown())
     const interval = setInterval(() => {
       setCountdown(calcCountdown())
