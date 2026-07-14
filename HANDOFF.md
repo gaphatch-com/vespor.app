@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign). MERGED to `main` (HEAD `d7da498`, includes Dependabot deps bump #143) and redeployed — `main` == prod. Full session writeup: `summarizechat.md`.**
+**Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign + START of the app/dashboard redesign). All merged to `main` (HEAD `92015f6`, incl. deps bump #143) and live — `main` == prod. Full writeup: `summarizechat.md`. The app redesign is IN PROGRESS — resume per `summarizechat.md` → "App (dashboard) redesign" + the approved plan `~/.claude/plans/tender-cooking-papert.md`.**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod` (every deploy is manual).
 
@@ -21,8 +21,15 @@ Vercel GitHub App integration broke during the migration — auto-deploy stopped
 - **CI unbroke** (was red on every main commit): `(dashboard)/layout.tsx` set to
   `force-dynamic` (fixes `next build` without Clerk env); secret-scan switched to
   the free gitleaks CLI + `.gitleaks.toml` (allowlists public `pk_*` keys).
-- **TODO**: merge PR #144; rotate the dev `sk_test` (pasted in chat); fix the
-  stale CLERK_PRODUCTION_SETUP.md premise.
+- **App/dashboard redesign STARTED** (calm elevation, student pages only): shared
+  `.glass` shell (sidebar/topbar) + new `PageHeader` adopted on 9 of 14 pages with
+  mono "register" eyebrows + `tabular-nums` meta. NOT done: `subjects/[id]`,
+  `notes/[id]`, `ai/chat`, `ai/flashcards/[id]`, `ai/quiz/[id]`, card reference
+  tags, and any visual verification (user not signed in yet). Resume per
+  `summarizechat.md` + plan `~/.claude/plans/tender-cooking-papert.md`.
+- **TODO**: finish the app redesign; rotate the dev `sk_test` (pasted in chat,
+  deferred by user); rewrite the stale `docs/CLERK_PRODUCTION_SETUP.md` body.
+  (PR #144 merge — DONE.)
 
 **Prior session (Jul 14, AM) — HEAD `8835a4a`:** full dashboard redesign + admin
 panel unified on the design system; security audit (13 findings fixed);

@@ -1,10 +1,16 @@
 # Session summary — Clerk auth fix + public-site redesign (2026-07-14)
 
-> For the next session: this file captures what happened in the
-> `claude/clerk-auth-ui-redesign-3736d9` session end to end, so you can pick up
-> without re-deriving context. Branch: **`claude/clerk-auth-ui-redesign-3736d9`**,
-> PR: **[#144](https://github.com/gaphatch-com/vespor.app/pull/144)** (open, CI green
-> except the CodeQL/GHAS check which is a plan limitation, not code).
+> For the next session: this file captures the `clerk-auth-ui-redesign` session
+> end to end, so you can pick up without re-deriving context. All work is
+> **merged to `main`** (HEAD `92015f6`) and **live on prod** — `main` == prod.
+> PR [#144](https://github.com/gaphatch-com/vespor.app/pull/144) was squash-merged
+> early; later commits + the app-redesign work were fast-forwarded onto `main`
+> directly. CI on `main` is green except the CodeQL/GHAS check (plan limitation,
+> not code).
+>
+> **Two phases:** (1) public-site redesign + the blank-sign-in fix (done); (2) the
+> authenticated **app (dashboard) redesign — STARTED, not finished** (see the
+> "App redesign" section below for exactly where it stands).
 
 ## TL;DR
 
@@ -111,17 +117,51 @@ note saved: `claude-browser-pane-no-page-js`.)
   Clerk keys** (pk + sk) the user pasted in chat — **rotate that sk_test secret**
   (exposed in chat; never committed).
 
+## App (dashboard) redesign — STARTED, resume here
+
+Goal (user-approved plan at `~/.claude/plans/tender-cooking-papert.md`): bring the
+**14 student app pages** to the public-site bar with **calm elevation** — consistent
+shell + headers + the document motif as tasteful accents (NOT heavy admit-card
+framing). Admin panel out of scope. User picked "subtle register accents."
+
+**Design direction (confirmed):** app = "your study desk" (your own working papers,
+vs the public site's presented documents). Signature = the `NotchCard` notch on a
+faint register ruling. Coral used once/twice per screen; status via amber/green;
+Manrope + `tabular-nums` for numbers; mono eyebrows/serials; serif reserved for the
+dashboard welcome only.
+
+**Done (committed, on `main`, deployed):**
+- **Phase A — shell + primitive:** sidebar + topbar now use the shared `.glass`
+  utility + `.safe-top` (matches the public `SiteHeader`). New
+  `components/layout/page-header.tsx` (mono eyebrow + title + subtitle + action).
+- **Phase B (partial) — `PageHeader` adopted on 9 pages:** dashboard, subjects,
+  notes, files, tasks, attendance, community, settings, ai. Eyebrows are
+  subject-world labels (Library, Notebook, Locker, Planner, Register, Commons,
+  Account, Study tools, Overview). Mono/`tabular-nums` on note + file meta.
+
+**NOT done yet (resume here):**
+- Detail/editor pages still on ad-hoc headers: `subjects/[id]`, `notes/[id]`
+  (editor), `ai/chat`, `ai/flashcards/[id]`, `ai/quiz/[id]`.
+- Deeper "subtle register accents": reference tags on cards (e.g. a subject card
+  reading `CS-201 · 42 notes · 78%`), faint ruled dividers between sections.
+- **No visual verification yet.** The user is **not signed in** in the connected
+  Chrome, so none of the app pages have been screenshotted — Phase A + B were
+  build-verified only. Next session: have the user sign in at vespor.app (admin
+  `devc.nisham@gmail.com` → reaches `/dashboard`), then screenshot each page in
+  light + dark + 375px mobile via `mcp__claude-in-chrome__*` and refine.
+
 ## Open / next steps
 
-1. **Merge PR #144** → `main` (keeps main == prod, lands CI fixes).
-2. **Rotate the dev Clerk secret key** (was pasted in chat).
-3. **Correct `docs/CLERK_PRODUCTION_SETUP.md`** — its premise (dev instance can't
-   serve the custom domain) is wrong; the real issue was CSP. Production Clerk is
-   still a nice-to-have for Beta (no "Development mode" badge, higher limits) but
-   is NOT required for sign-in to work.
-4. Optional: carry the glass header + theme toggle into the authenticated
-   **dashboard** shell; the 16 dashboard/admin pages were untouched this session
-   (recently redesigned in `8835a4a`, and need a signed-in session to verify).
+1. **Finish the app redesign** — see the "App (dashboard) redesign" section above
+   (detail/editor pages + card reference tags + visual verification once signed in).
+2. **Rotate the dev Clerk secret key** (was pasted in chat) — user is deferring this
+   until the site work wraps. It's a Clerk-dashboard action (roll `sk_test`), then
+   update `CLERK_SECRET_KEY` in Vercel (Production) + local `.env.local`.
+3. **Correct `docs/CLERK_PRODUCTION_SETUP.md`** — a correction banner was added, but
+   the body still states the wrong premise (dev instance can't serve the custom
+   domain). The real issue was CSP; production Clerk is a Beta nice-to-have, not the
+   fix. Rewrite the body when convenient.
+4. ~~Merge PR #144~~ **DONE** — merged/fast-forwarded to `main`; `main` == prod.
 
 ## Verified in a real browser this session
 
