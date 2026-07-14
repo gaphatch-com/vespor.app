@@ -2,7 +2,7 @@
 
 **One file that explains everything: what Vespor is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 14, 2026** — product status: live on **https://vespor.app** (primary; `vespor-in.vercel.app` as fallback), AI on Groq, 10/10 E2E. **Jul 14: GitHub org migration complete** (`devcnisham` → `gaphatch-com/vespor.app`); **landing + waitlist + logo + auth pages redesigned + interactive auth background + favicon regenerated** with Indian-academic aesthetic (all deployed, `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`); **Vercel GitHub App integration broken** (auto-deploy stopped Jul 11, workaround: `vercel deploy --prod`). Jul 10: Vespor rebrand all 7 phases complete; `vespor.app` domain live with DNS + SSL. See `WORKLOG.md`._
+_Last updated: **July 14, 2026** — product status: live on **https://vespor.app** (primary), AI on Groq, 10/10 E2E. **Jul 14: security audit (13 findings fixed) + launch-gating + primary color → warm coral orange + SSR timer + all docs synced.** Deployed `dpl_EZDVcQcEfBfhCfod1zjENz3RiLKU`. Vercel auto-deploy broken since org migration — workaround: `vercel deploy --prod`. See `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---

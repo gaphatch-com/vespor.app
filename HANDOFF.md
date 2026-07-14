@@ -1,21 +1,19 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `ab2334b` — comprehensive security audit + 13 fixes + launch-gating + TanStack Query cross-user cache fix, deployed `dpl_7zwQaWn883sUbSUpEC7KAnzrUK7C` to prod).**
+**Last updated: 2026-07-14 (HEAD `3239df5` — primary color changed from blue to warm coral orange, SSR-safe timer, sign-out fix, forced dark theme; deployed `dpl_EZDVcQcEfBfhCfod1zjENz3RiLKU` to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
-Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
-`vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
+Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod`.
 
-**Today's session (Jul 14) — security review + fixes + launch-gating:**
-- Full security audit across 4 dimensions: IDOR/auth gaps, secret leaks, webhooks/CSRF, AI rate limits
-- **13 findings total** — 1 HIGH, 6 medium, 6 low; all critical/medium/low fixed, 2 low deferred
-- **HIGH fix: TanStack Query cross-user cache leak** — all 9 hooks now include Clerk user.id in query keys
-- **Launch-gating**: `/launching-soon` page with live Aug 1 countdown; middleware redirects all non-admin users; only `devc.nisham@gmail.com` can access dashboard
-- 10 security fixes across 20+ API routes + 9 hooks + next.config.mjs (CSP header)
-- 7 TOCTOU fixes replacing `findFirst`+`update`/`delete` with atomic `updateMany`/`deleteMany`
-- AI TOCTOU fix: `logAiUsage` moved before AI call in all 5 AI routes
-- CSP header added to next.config.mjs
-- Missing Radix UI packages installed for shadcn components
-- All docs synced; deployed `dpl_7zwQaWn883sUbSUpEC7KAnzrUK7C`
+**Today's session (Jul 14) — complete summary:**
+- **Security audit**: 4 dimensions, 13 findings (1 HIGH, 6 medium, 6 low) — all fixed except 2 low deferred
+- **TanStack Query cross-user cache leak** (HIGH): all 9 hooks now include Clerk user.id in query keys
+- **10+ API route fixes**: IDOR, TOCTOU (updateMany/deleteMany), rate-limit key collision, Zod validation, timingSafeEqual
+- **Launch-gating**: `/launching-soon` page with live Aug 1 split-flap countdown; middleware redirects non-admins; `devc.nisham@gmail.com` only for dashboard
+- **CSP header** added to next.config.mjs
+- **Theme**: forced dark mode, primary color changed to warm coral orange (#C97254) in both modes
+- **UI fixes**: SSR-safe countdown timer (no flicker), sign-out redirect, auth overlap fix, floating particles, card glow
+- **Infra**: missing Radix UI packages installed, .next cache issues resolved
+- **Deployed**: `dpl_EZDVcQcEfBfhCfod1zjENz3RiLKU` → https://vespor.app
 
 ---
 

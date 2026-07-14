@@ -42,7 +42,8 @@ _Last updated: 2026-07-14._
 - ✅ **Clerk auth pages redesigned** (Jul 14, `f99d646`) — themed via CSS-variable-backed appearance config + admit-card-style wrappers (deployed).
 - ✅ **Auth overlap fixed** (Jul 14, `e07ff19`, `35838d3`) — Clerk `<SignIn>` card overflow by 49px fixed (widened to `max-w-md` + CSS-object card appearance for Clerk CSS-in-JS specificity) + aurora background revealed + floating particles + card hover glow (deployed).
 - ✅ **Favicon regenerated** (Jul 14, `c0e504d`, `2256255`) — terracotta V logo, proper SVG/ICO + metadata (deployed).
-- ✅ **Security audit** (Jul 14, `ee23dd8`–`ab2334b`) — 4-dimension review: 13 findings, all critical/medium fixed (IDOR, TOCTOU, rate-limit, CSP, TanStack cross-user cache). Launch-gating + `/launching-soon` page. (deployed `dpl_7zwQaWn883sUbSUpEC7KAnzrUK7C`)
+- ✅ **Security audit** (Jul 14, `ee23dd8`–`ab2334b`) — 4-dimension review: 13 findings, all critical/medium fixed (IDOR, TOCTOU, rate-limit, CSP, TanStack cross-user cache). Launch-gating + `/launching-soon` page. (deployed)
+- ✅ **Primary color → orange + theme fixes** (Jul 14, `3239df5`) — light mode primary blue→coral (#C97254), forced dark theme, SSR-safe countdown timer, sign-out redirect fix. (deployed `dpl_EZDVcQcEfBfhCfod1zjENz3RiLKU`)
 - ✅ **Landing page redesigned** (Jul 14, `27840ac`) — notebook-cover hero, margin rule, subject-code feature tiles, student-ID pricing, margin-note testimonials, real interactive bunk-calculator widget (deployed).
 - ✅ **Waitlist page redesigned** (Jul 14, `42d5787`) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state (deployed).
 - ✅ **GitHub org migration** (Jul 14) — `devcnisham` → `gaphatch-com/vespor.app`, 4 collaborators invited, `.github/CODEOWNERS` + `.github/workflows/auto-assign.yml`, 6 long-lived branches, 3 GitHub Projects, all issues/features/tasks migrated.

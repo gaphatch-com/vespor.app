@@ -7,6 +7,15 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd, V) — Primary color orange + timer SSR fix + sign-out fix
+
+- **Primary color changed to warm coral**: light mode `--primary` from blue (#3525cd) to coral (#C97254), matching dark mode
+- **Theme**: `forcedTheme="dark"` bypasses localStorage/OS preference; `enableSystem` removed
+- **Timer SSR fix**: countdown initializes null, renders `--` placeholders, then hydrates smoothly — no flicker
+- **Sign-out**: changed to `signOut({ redirectUrl: "/" })` for reliable Clerk-managed redirect
+- **Deployed**: `dpl_EZDVcQcEfBfhCfod1zjENz3RiLKU` → https://vespor.app
+- **HEAD**: `3239df5`
+
 ## 2026-07-14 (cont'd, IV) — Security audit + launch-gating + session ending
 
 **Comprehensive 4-dimension security audit:**
