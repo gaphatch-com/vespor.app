@@ -96,6 +96,10 @@
   }
   html {
     @apply bg-background;
+    /* Prevent stray decorative elements (aurora blobs, rotated cards) from
+       causing horizontal scroll on mobile. `clip` doesn't create a scroll
+       container, so `position: sticky` headers keep working. */
+    overflow-x: clip;
   }
   body {
     @apply text-foreground;
