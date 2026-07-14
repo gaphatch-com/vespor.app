@@ -5,6 +5,15 @@ What's done, what's in progress, what's left — grouped by milestone. Detailed 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
 _Last updated: 2026-07-14._
 
+## ✅ Done — session (Jul 14, Telegram/DeepSeek + reconciliation + db:push)
+
+- ✅ **AI Groq → DeepSeek** (`deepseek-chat`, OpenAI-compatible) — resolves BUG-009.
+- ✅ **Telegram bot** added (universal, free + Pro) + **WhatsApp** made **Pro-only** (link route 403 + settings gate; `PLAN_LIMITS.telegramBot` both, `whatsappBot` Pro). Bot API base configurable (`TELEGRAM_API_BASE_URL`) for self-hosting `tdlib/telegram-bot-api`.
+- ✅ **`db:push` applied** — `telegram_accounts` table created on Supabase (verified "in sync"). Bot just needs a token to go live.
+- ✅ **Reconciled onto the parallel `main` redesign** (rebase, not force-push) — kept its CSP fixes + glass shell + public pages, layered on the verdict-hero dashboard + grouped sidebar + backend + `/refund`·`/about`. Unified on one `PageHeader`. Shipped to prod.
+- ✅ **iOS + Android API base → `vespor.app`** (was `scholr-in.vercel.app`).
+- ✅ **`database/tsconfig.json` hardened** (Node `lib`/`types`, `resolveJsonModule`, consistent-casing).
+
 ## ✅ Done — session (Jul 14, "The Register" app redesign)
 
 - ✅ **Full authenticated-app redesign — "The Register"** (all 16 pages + shell). New identity: the app as a student's living academic register, extending the public-page document language inward. Foundation (`globals.css` ledger motifs + `components/register/{register-header,ledger-row,verdict}`), sidebar rebuilt as a grouped register index with coral binding-tab, mono `Register / <section>` breadcrumb in top/admin bars. Signature: **bunk-verdict hero** on the dashboard (SAFE/ATTEND stamp + "skip N more", from `useAttendanceSummary`) replacing the generic stat rings. `RegisterHeader` applied to every page. lint + tsc + build all clean. Not yet committed/deployed.
@@ -96,7 +105,7 @@ _Last updated: 2026-07-14._
 
 - ⬜ Lecture + Whisper · PYQ intelligence · screenshot OCR · AI tutor/RAG
 - ⬜ Commerce stream mode (un-reserve) · Teacher mode · Institution mode
-- ⬜ Telegram bot · gamification
+- ✅ Telegram bot (built Jul 14 — free + Pro; awaiting bot token) · ⬜ gamification
 - ⬜ Housekeeping: rebase + merge Dependabot #45 (minor-and-patch group, 14 updates) — GH-Actions bumps (#1–#4) already merged
 - ✅ **Wired `DataStore.swift` into the iOS app** (Jul 14) — replaced the 5 per-view ViewModels + `SessionStore` with the shared `DataStore` (owned by `MainTabView`, injected via `.environment`, `prefetchAll()` on sign-in for instant tab-switches + optimistic mutations + SWR caching). Added `LoadState` projections so views were near drop-in. Attendance tab now derives each bunk verdict locally from prefetched data (dropped the per-tab `/api/attendance/summary` call). Deleted `SubjectsViewModel.swift`, `TasksViewModel.swift`, `AttendanceViewModel.swift`; regenerated the Xcode project; **`xcodebuild` BUILD SUCCEEDED** on the iOS 26 Simulator SDK.
 - ⬜ Native mobile feature parity: AI tools, community, billing, WhatsApp on both `mobile-native/` + `android-native/`

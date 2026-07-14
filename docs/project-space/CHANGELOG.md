@@ -7,6 +7,16 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd, VI — reconciliation, header unify, Telegram self-host, db:push)
+
+- `merge`: **Reconciled "The Register" session onto the parallel redesign already on `main`.** The push found `main` 23 commits ahead (another session's glass shell + `PageHeader` calm-elevation + CSP sign-in fixes + `/features`·`/news`). Rebased instead of force-pushing; resolved 21 conflicts **additively** — kept remote's fixes + public pages, layered on the verdict-hero dashboard, grouped register sidebar, ledger CSS, DeepSeek + Telegram/WhatsApp bots, `/refund`·`/about`, iOS DataStore. Commit `95446c1`.
+- `refactor(ui)`: **Unified on one `PageHeader`** — the dashboard dropped my near-identical `RegisterHeader` (deleted) so every app page opens the same way. `70aa6f8`.
+- `feat(telegram)`: **Bot API base configurable** via `TELEGRAM_API_BASE_URL` (default `api.telegram.org`) to allow self-hosting a `tdlib/telegram-bot-api` server. `e127deb`.
+- `chore(db)`: **`db:push` applied** — `telegram_accounts` table created on Supabase ("in sync", verified); enum + default synced. The Telegram bot's DB is now provisioned (still needs a bot token to go live).
+- `fix(link)`: iOS + Android API base `scholr-in.vercel.app` → **`vespor.app`**.
+- `chore(ts)`: **Hardened `database/tsconfig.json`** — explicit Node `lib`/`types` (no leaked DOM globals), `resolveJsonModule`, `forceConsistentCasingInFileNames` (matches `backend`); `tsc` clean.
+- Deployed to prod throughout (`dpl_35Nb…`, `…oxuhy…`, `…ciu0…`, READY, aliased to vespor.app).
+
 ## 2026-07-14 (cont'd, V — PM: sign-in fix + public redesign + app-redesign start)
 
 - `fix(csp)`: **Root-caused + fixed the blank sign-in on vespor.app.** It was a broken CSP in `next.config.mjs` (`script-src ... 'strict-dynamic' 'nonce-'`, an empty static nonce) that blocked ALL client JS (ClerkJS + hydration) in real browsers — **not** the dev Clerk instance, which works fine on the custom domain. Removed `'strict-dynamic' 'nonce-'` → `'self' 'unsafe-inline'` + host allowlist; added `img.clerk.com` to `img-src` (provider logos were CSP-blocked). Verified live in a real browser. Commits `5e33fe1`, `f311e41`.
