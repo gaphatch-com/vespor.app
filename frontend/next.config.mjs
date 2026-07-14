@@ -32,14 +32,20 @@ const securityHeaders = [
       // below — 'self' 'unsafe-inline' + explicit host allowlist — is the correct
       // one. (A proper nonce-based CSP would require generating a per-request
       // nonce in middleware and is a separate hardening task.)
-      "script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app",
+      // Clerk hosts: *.clerk.accounts.dev = DEV instance (localhost); clerk.vespor.app
+      // = PROD instance Frontend API (loads ClerkJS + all /v1 calls) — required once
+      // pk_live is live or sign-in is CSP-blocked (blank widget). challenges.cloudflare.com
+      // = Clerk's bot-protection (Turnstile) widget on sign-up.
+      "script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
+      // ClerkJS spins up web workers from blob: URLs.
+      "worker-src 'self' blob:",
       // img.clerk.com serves Clerk's social-provider logos (Google, etc.) and
       // user avatars — without it those images are CSP-blocked and render broken.
-      "img-src 'self' data: blob: https://*.clerk.accounts.dev https://img.clerk.com https://*.supabase.co https://*.stripe.com https://*.razorpay.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://*.vercel.app",
-      "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:",
-      "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.stripe.com https://js.stripe.com https://*.razorpay.com",
+      "img-src 'self' data: blob: https://*.clerk.accounts.dev https://clerk.vespor.app https://img.clerk.com https://*.supabase.co https://*.stripe.com https://*.razorpay.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://*.vercel.app",
+      "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:",
+      "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.stripe.com https://js.stripe.com https://*.razorpay.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
