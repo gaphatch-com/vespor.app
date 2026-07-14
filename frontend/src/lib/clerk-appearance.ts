@@ -46,7 +46,9 @@ export const clerkAppearance: Appearance = {
     },
     header: "hidden",
     logoBox: "hidden",
-    main: "py-1",
+    // Extra top room so the social button's "last used" badge clears the
+    // perforation above it.
+    main: "pt-4 pb-1",
     // Flatten the branded footer strip (its tinted background boxes in the frame).
     footer: {
       background: "transparent",
