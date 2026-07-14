@@ -89,14 +89,17 @@ export default function FlashcardStudyPage() {
       </div>
 
       <div>
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
-          Register · Flashcards
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
+          Flashcards
         </span>
         <h1 className="font-display text-xl font-extrabold">{deck.title}</h1>
       </div>
 
       {/* Card */}
-      <NotchCard size="lg" className="transition hover:border-primary/40">
+      <NotchCard
+        size="lg"
+        className="warm-shadow pressable transition hover:border-primary/40"
+      >
         <button
           onClick={() => setFlipped((f) => !f)}
           className="flex min-h-64 w-full flex-col items-center justify-center gap-3 p-8 text-center"

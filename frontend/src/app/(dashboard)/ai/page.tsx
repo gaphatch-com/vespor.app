@@ -191,7 +191,10 @@ export default function AiToolsPage() {
           return (
             <NotchCard
               key={m.key}
-              className={cn("flex flex-col", isOpen && "sm:col-span-2")}
+              className={cn(
+                "warm-shadow flex flex-col",
+                isOpen && "sm:col-span-2"
+              )}
             >
               <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
                 <div className="flex items-start gap-3">
@@ -342,7 +345,7 @@ export default function AiToolsPage() {
               <NotchCard
                 key={d.id}
                 size="sm"
-                className="cursor-pointer p-4 transition hover:border-primary/40"
+                className="warm-shadow pressable cursor-pointer p-4 transition hover:border-primary/40"
                 onClick={() => router.push(`/ai/flashcards/${d.id}`)}
               >
                 <div className="flex items-center justify-between">

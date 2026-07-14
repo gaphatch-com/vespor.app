@@ -4,11 +4,12 @@ What could hurt the launch, how likely, how bad, and what we're doing about it. 
 
 **Likelihood / Impact:** 🟢 Low · 🟡 Med · 🔴 High
 **Status:** 🔵 Watching · 🟠 Mitigating · ✅ Closed
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-15._
 
 ---
 
 | ID | Risk | Like. | Impact | Mitigation | Owner | Status |
+| RISK-12 | **Scope creep — iOS-parity feature integration + redesign is BEYOND the Beta V1 PRD** — founder-directed workstream running in parallel with launch prep (prod Clerk, payments, legal). Could distract from Aug 1 launch blockers if not clearly partitioned | 🟡 | 🔴 | **Partition explicitly**: track iOS-parity in `docs/IOS_PARITY_REDESIGN_PLAN.md` §4 phases; land behind current allowlist (only 2 admins), iterate freely; Aug 1 launch blockers (prod Clerk P1, payments P2, legal P5) are independent + unaffected. This workstream does NOT redefine "Beta V1 done." Resume testing/hardening/launch sequence without waiting for Phase 3+ (mastery scoring, whiteboard, etc.). | Founder | 🟠 Mitigating |
 |---|---|---|---|---|---|---|
 | RISK-01 | **Slow approvals block Beta** — Razorpay KYC + WhatsApp (Meta) verification take weeks; Beta depends on both | 🔴 | 🔴 | **Start applications now** (Jul); code already built + guarded so it's just keys on arrival | Founder | 🟠 Mitigating |
 | RISK-02 | **AI provider reliability + key** — on **DeepSeek** now (was Groq/NVIDIA); AI is guarded/down until `DEEPSEEK_API_KEY` is set in Vercel, and latency/quota needs watching under real load | 🟡 | 🔴 | 45s timeout + graceful 502 + logging (DEC-009); provider-swappable client (DEC-016); set the key + monitor, swap if it degrades | Founder | 🔵 Watching |

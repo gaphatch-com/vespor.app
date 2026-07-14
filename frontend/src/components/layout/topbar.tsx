@@ -12,7 +12,7 @@ export function TopBar() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const pathname = usePathname()
 
-  // Current register section, most-specific match (so /ai/chat → "Ask Vespor").
+  // Current section, most-specific match (so /ai/chat → "Ask Vespor").
   const section = navItems
     .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
     .reduce<(typeof navItems)[number] | null>(
@@ -21,7 +21,7 @@ export function TopBar() {
     )
 
   return (
-    <header className="glass safe-top sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border px-4 md:px-6">
+    <header className="glass safe-top sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-border px-4 md:px-6">
       <Button
         variant="ghost"
         size="icon"
@@ -32,11 +32,9 @@ export function TopBar() {
         <Menu className="h-5 w-5" />
       </Button>
 
-      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-        <span className="text-primary">Register</span>
-        <span aria-hidden className="text-border">/</span>
-        <span className="text-foreground/80">{section?.label ?? "Home"}</span>
-      </div>
+      <span className="font-display text-base font-semibold tracking-tight text-foreground">
+        {section?.label ?? "Home"}
+      </span>
 
       <div className="flex-1" />
 

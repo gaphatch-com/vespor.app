@@ -1,0 +1,101 @@
+import { NextResponse } from "next/server"
+import { z } from "zod"
+import { prisma } from "@/lib/prisma"
+import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+
+type Params = { params: { id: string } }
+
+// .strict() rejects any field not listed here.
+const LessonBody = z
+  .object({
+    title: z.string().trim().min(1).max(300).optional(),
+    completed: z.boolean().optional(),
+    order: z.number().int().min(0).optional(),
+  })
+  .strict()
+
+// PATCH /api/lessons/[id] — update a lesson in a module the current user owns.
+export async function PATCH(req: Request, { params }: Params) {
+  if (!serviceConfigured()) {
+    return NextResponse.json(
+      { error: "Service not configured" },
+      { status: 503 }
+    )
+  }
+  const userId = await getCurrentUserId()
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  const limit = checkRateLimit(
+    `${userId}:lessons:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  let raw: unknown
+  try {
+    raw = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+  }
+  const parsed = LessonBody.safeParse(raw)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 })
+  }
+  const body = parsed.data
+
+  // Lesson has no direct userId — verify ownership via its module before touching it.
+  const owned = await prisma.lesson.findFirst({
+    where: { id: params.id, module: { userId } },
+    select: { id: true },
+  })
+  if (!owned) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
+
+  const lesson = await prisma.lesson.update({
+    where: { id: params.id },
+    data: {
+      title: body.title?.trim() || undefined,
+      completed: body.completed ?? undefined,
+      order: body.order ?? undefined,
+    },
+  })
+  return NextResponse.json(lesson)
+}
+
+// DELETE /api/lessons/[id]
+export async function DELETE(_req: Request, { params }: Params) {
+  if (!serviceConfigured()) {
+    return NextResponse.json(
+      { error: "Service not configured" },
+      { status: 503 }
+    )
+  }
+  const userId = await getCurrentUserId()
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  const limit = checkRateLimit(
+    `${userId}:lessons:write`,
+    RATE_LIMITS.write.limit,
+    RATE_LIMITS.write.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  // Lesson has no direct userId — verify ownership via its module before deleting.
+  const owned = await prisma.lesson.findFirst({
+    where: { id: params.id, module: { userId } },
+    select: { id: true },
+  })
+  if (!owned) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
+
+  await prisma.lesson.delete({ where: { id: params.id } })
+  return NextResponse.json({ ok: true })
+}

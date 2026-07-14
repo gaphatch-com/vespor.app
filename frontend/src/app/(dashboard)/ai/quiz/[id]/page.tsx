@@ -51,9 +51,9 @@ export default function QuizPage() {
           <ArrowLeft className="h-4 w-4" /> AI tools
         </Button>
 
-        <div className="rounded-2xl border border-border bg-surface p-6 text-center">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
-            Register · Quiz result
+        <div className="warm-shadow rounded-2xl border border-border bg-card p-6 text-center">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
+            Quiz result
           </p>
           <p className="mt-1 font-display text-4xl font-extrabold text-foreground">
             {quiz.score} / {quiz.total}
@@ -69,7 +69,7 @@ export default function QuizPage() {
           {quiz.questions.map((q, i) => (
             <div
               key={q.id}
-              className="rounded-xl border border-border bg-surface p-4"
+              className="warm-shadow rounded-xl border border-border bg-card p-4"
             >
               <p className="mb-3 text-sm font-medium text-foreground">
                 {i + 1}. {q.question}
@@ -151,7 +151,7 @@ export default function QuizPage() {
         />
       </div>
 
-      <NotchCard size="lg" className="p-6">
+      <NotchCard size="lg" className="warm-shadow p-6">
         <p className="mb-4 font-medium text-foreground">{q.question}</p>
         <div className="flex flex-col gap-2">
           {q.options.map((opt, oi) => (

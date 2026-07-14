@@ -1,6 +1,20 @@
 # Vespor — Handoff
 
-**Session end 2026-07-14 (evening, latest).** Everything committed + pushed to `main` (HEAD `e39c4a5`) and deployed to prod through `0c5a977` (live on https://vespor.app). Commits `8edab7f` (CSP prep) + docs are on `main` but **not yet deployed** — the CSP rides along with the Clerk key-swap deploy, which needs one anyway.
+**Session end 2026-07-15 (latest).** iOS-parity feature integration + "Warm Paper" redesign **IN WORKING TREE** (not yet committed/deployed). Schema committed + db:push done; 13 API routes + 5 new pages + redesigned shell + new deps all in working tree. Quality gates pending before commit.
+
+**CURRENT STATE (2026-07-15):**
+- **Live on prod:** `https://vespor.app` (HEAD `a3bb7ad` via previous sessions)
+- **In working tree (uncommitted):** Warm Paper design system (new tokens, Fraunces serif, capsule nav), 5 new schema models (StudySession, Module, Lesson, Formula, ClassSlot), SRS flashcard fields, 13 new API routes, 5 new pages (Focus, Review, Timetable, Toolbox, Planner), dashboard heatmap + mastery rings, note checklists, AI chat entity-creation, 5 new deps (framer-motion, katex, canvas-confetti, @tiptap/*). Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–2.
+- **Quality gates status:** Pending (lint, tsc, build, `/code-review high`, `/security-review` before commit).
+- **Auth:** Dev Clerk instance, access locked to 2 people. Production Clerk deferred to Beta.
+- **AI:** DeepSeek (`deepseek-v4-flash`), `DEEPSEEK_API_KEY` set, global token budget capped, thinking mode disabled.
+- **Next immediate action:** run quality gates, commit large working-tree change, deploy to prod via `vercel deploy --prod` (auto-deploy still broken post-org migration).
+
+**Scope note:** iOS-parity redesign is founder-directed work BEYOND the Beta V1 PRD. Aug 1 launch blockers (prod Clerk P1, payments, legal) remain independent and unaffected. Land this redesign behind current allowlist (only 2 admins), iterate freely, and launch with whatever tier is stable.
+
+---
+
+**Session end 2026-07-14 (evening, prior session).** Everything committed + pushed to `main` (HEAD `e39c4a5`) and deployed to prod through `0c5a977` (live on https://vespor.app). Commits `8edab7f` (CSP prep) + docs are on `main` but **not yet deployed** — the CSP rides along with the Clerk key-swap deploy, which needs one anyway.
 
 > 🔴 **#1 ACTION — prod Clerk migration (dashboard 404s for EVERYONE).** Root cause found this session: prod runs a Clerk **dev** instance (`pk_test`) — client-side sign-in works, but middleware `auth()` sees signed-out on vespor.app (`x-clerk-auth-reason: protect-rewrite, dev-browser-missing`) → `auth.protect()` rewrites `/dashboard`/`/onboarding` to **404 for all users, founders included**. This is NOT the allowlist (that would 307 to /launching-soon). ⚠️ The correction note atop `docs/CLERK_PRODUCTION_SETUP.md` ("dev instance works fine on vespor.app") is itself wrong — true only for widget *rendering* (CSP fix), not server-side protected routes; rewrite it when prod Clerk lands. **Founder steps (dashboard-only, can't be done by agent):** create Production instance (domain vespor.app) → add CNAMEs at the third-party DNS host (NOT Vercel-managed) → enable Google with *custom* Google Cloud OAuth creds + email/password → hand over `pk_live`/`sk_live`. **Then agent:** swap the 2 Vercel env vars, re-apply allowlist restriction on the prod instance, `vercel deploy --prod`, verify /dashboard 200. CSP already pre-fixed (`8edab7f`: clerk.vespor.app + challenges.cloudflare.com + worker-src blob:). Prod instance starts with an empty user table (everyone re-signs-up; email-based allowlist carries over).
 

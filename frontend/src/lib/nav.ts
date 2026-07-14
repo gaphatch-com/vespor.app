@@ -5,6 +5,11 @@ import {
   FolderOpen,
   CheckSquare,
   CalendarCheck,
+  CalendarDays,
+  Timer,
+  Target,
+  Layers,
+  Wrench,
   Sparkles,
   MessageSquare,
   Users,
@@ -12,7 +17,12 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-export type NavGroup = "Study" | "Intelligence" | "Campus" | "Account"
+export type NavGroup =
+  | "Study"
+  | "Practice"
+  | "Intelligence"
+  | "Campus"
+  | "Account"
 
 export type NavItem = {
   label: string
@@ -21,7 +31,7 @@ export type NavItem = {
   group: NavGroup
 }
 
-// Primary sidebar navigation, grouped like the tabbed sections of a register.
+// Primary sidebar navigation, grouped by area of the app.
 // Routes are built out across MVP phases M2–M6; links may 404 until their page lands.
 export const navItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, group: "Study" },
@@ -30,6 +40,11 @@ export const navItems: NavItem[] = [
   { label: "Files", href: "/files", icon: FolderOpen, group: "Study" },
   { label: "Tasks", href: "/tasks", icon: CheckSquare, group: "Study" },
   { label: "Attendance", href: "/attendance", icon: CalendarCheck, group: "Study" },
+  { label: "Timetable", href: "/timetable", icon: CalendarDays, group: "Study" },
+  { label: "Focus", href: "/focus", icon: Timer, group: "Practice" },
+  { label: "Planner", href: "/planner", icon: Target, group: "Practice" },
+  { label: "Review", href: "/review", icon: Layers, group: "Practice" },
+  { label: "Toolbox", href: "/toolbox", icon: Wrench, group: "Practice" },
   { label: "Ask Vespor", href: "/ai/chat", icon: MessageSquare, group: "Intelligence" },
   { label: "AI Tools", href: "/ai", icon: Sparkles, group: "Intelligence" },
   { label: "Community", href: "/community", icon: Users, group: "Campus" },
@@ -39,6 +54,7 @@ export const navItems: NavItem[] = [
 // Render order for the grouped sidebar.
 export const navGroupOrder: NavGroup[] = [
   "Study",
+  "Practice",
   "Intelligence",
   "Campus",
   "Account",

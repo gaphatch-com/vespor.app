@@ -145,8 +145,8 @@ export default function NoteEditorPage() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
-          Register · Note
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
+          Note
         </span>
         <Input
           value={title}

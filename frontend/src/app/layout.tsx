@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next"
-import { Manrope, Inter, Instrument_Serif } from "next/font/google"
+import { Fraunces, Inter, Instrument_Serif } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
 import { PWARegister } from "@/components/layout/pwa-register"
 import { AuroraBackground } from "@/components/layout/aurora-background"
 
-const manrope = Manrope({
+// Display serif for headings and big numerals — the web counterpart of the
+// iOS app's Copernicus-like display face. Variable font with optical sizing.
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-manrope",
+  variable: "--font-display",
   display: "swap",
+  axes: ["opsz"],
 })
 
 const inter = Inter({
@@ -51,7 +53,7 @@ export const viewport: Viewport = {
   // Light by default (the app defaults to light); ThemeColorMeta re-syncs this
   // to the dark surface when the user toggles dark mode, so the iOS status-bar
   // area always matches the header instead of staying black.
-  themeColor: "#f7f7fb",
+  themeColor: "#FAF9F5",
   width: "device-width",
   initialScale: 1,
 }
@@ -64,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${manrope.variable} ${inter.variable} ${instrumentSerif.variable} font-sans antialiased`}
+        className={`${fraunces.variable} ${inter.variable} ${instrumentSerif.variable} font-sans antialiased`}
       >
         <AuroraBackground />
         <Providers>{children}</Providers>

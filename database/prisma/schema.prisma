@@ -1,5 +1,6 @@
 // Vespor — Prisma schema (Beta V1)
-// 45 models across Core (5) + Student (27) + Teacher/Phase 2 (8) + Institution/Phase 3 (4) + Waitlist (1).
+// 52 models across Core + Student + Teacher/Phase 2 + Institution/Phase 3 + Waitlist.
+// Student layer includes iOS-parity additions: StudySession, Module, Lesson, Formula, ClassSlot.
 // Postgres on Supabase with pgvector. RLS is enabled separately via prisma/rls.sql.
 // Conventions: PascalCase models -> snake_case tables (@@map); camelCase fields -> snake_case columns (@map).
 
@@ -164,6 +165,10 @@ model User {
   studyGroupsCreated StudyGroup[]
   groupMemberships   GroupMember[]
   achievements       Achievement[]
+  studySessions      StudySession[]
+  modules            Module[]
+  formulas           Formula[]
+  classSlots         ClassSlot[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -298,6 +303,10 @@ model Subject {
   aiConversations   AiConversation[]
   forumPosts        ForumPost[]
   storageFiles      StorageFile[]
+  studySessions     StudySession[]
+  modules           Module[]
+  formulas          Formula[]
+  classSlots        ClassSlot[]
 
   @@index([userId])
   @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
@@ -406,12 +415,21 @@ model Flashcard {
   back         String
   difficulty   CardDifficulty @default(MEDIUM)
   lastReviewed DateTime?      @map("last_reviewed")
+  // SRS (spaced repetition) scheduling fields — all defaulted so existing rows
+  // stay valid. Flashcard has no direct userId (scoped via deck -> user), so
+  // the due-date index is composite on deckId, matching how the rest of this
+  // model is scoped.
+  dueDate      DateTime?      @map("due_date")
+  intervalDays Int            @default(0) @map("interval_days")
+  ease         Float          @default(2.5)
+  reps         Int            @default(0)
   createdAt    DateTime       @default(now()) @map("created_at")
   updatedAt    DateTime       @updatedAt @map("updated_at")
 
   deck FlashcardDeck @relation(fields: [deckId], references: [id], onDelete: Cascade)
 
   @@index([deckId])
+  @@index([deckId, dueDate])
   @@map("flashcards")
 }
 
@@ -781,6 +799,102 @@ model Achievement {
 
   @@index([userId])
   @@map("achievements")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — iOS parity additions
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Focus-timer session — source for streak/heatmap views. subjectId is
+// optional (a session need not be tied to a subject) and SetNull on delete so
+// history survives a subject being removed.
+model StudySession {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  subjectId String?   @map("subject_id")
+  minutes   Int
+  date      DateTime  @default(now())
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@map("study_sessions")
+}
+
+// Per-subject course outline: Module groups Lessons for progress tracking.
+model Module {
+  id        String   @id @default(cuid())
+  subjectId String   @map("subject_id")
+  userId    String   @map("user_id")
+  title     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  subject Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("modules")
+}
+
+model Lesson {
+  id        String   @id @default(cuid())
+  moduleId  String   @map("module_id")
+  title     String
+  completed Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([moduleId])
+  @@map("lessons")
+}
+
+// Per-subject LaTeX cheat-sheet entry.
+model Formula {
+  id        String   @id @default(cuid())
+  subjectId String   @map("subject_id")
+  userId    String   @map("user_id")
+  title     String
+  latex     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("formulas")
+}
+
+// Student's personal weekly timetable, per Subject. Distinct from
+// TimetableSlot (which belongs to a teacher's Course) — do not merge these.
+model ClassSlot {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  subjectId String    @map("subject_id")
+  day       DayOfWeek
+  startTime String    @map("start_time")
+  endTime   String    @map("end_time")
+  room      String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId, day])
+  @@index([subjectId])
+  @@map("class_slots")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,216 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { CheckCircle2 } from "lucide-react"
+import { toast } from "sonner"
+import { PageHeader } from "@/components/layout/page-header"
+import { NotchCard } from "@/components/ui/notch-card"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { EmptyState } from "@/components/shared/empty-state"
+import {
+  useReviewQueue,
+  useSubmitReview,
+  type ReviewCard,
+  type ReviewGrade,
+} from "@/hooks/use-review"
+
+const GRADES: { grade: ReviewGrade; label: string; className: string }[] = [
+  {
+    grade: 2,
+    label: "Again",
+    className:
+      "border border-destructive/40 bg-transparent text-destructive shadow-none hover:bg-destructive/10",
+  },
+  {
+    grade: 3,
+    label: "Hard",
+    className: "bg-secondary text-secondary-foreground hover:bg-secondary/90",
+  },
+  {
+    grade: 4,
+    label: "Good",
+    className: "bg-primary text-primary-foreground hover:bg-primary/90",
+  },
+  {
+    grade: 5,
+    label: "Easy",
+    className: "bg-tertiary text-tertiary-foreground hover:bg-tertiary/90",
+  },
+]
+
+function FlipCard({
+  card,
+  flipped,
+  onFlip,
+}: {
+  card: ReviewCard
+  flipped: boolean
+  onFlip: () => void
+}) {
+  const reduceMotion = useReducedMotion()
+
+  if (reduceMotion) {
+    return (
+      <NotchCard
+        size="lg"
+        onClick={onFlip}
+        className="warm-shadow-lg flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center p-8 text-center"
+      >
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={flipped ? "back" : "front"}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="font-display text-xl font-semibold text-foreground"
+          >
+            {flipped ? card.back : card.front}
+          </motion.p>
+        </AnimatePresence>
+      </NotchCard>
+    )
+  }
+
+  return (
+    <div className="w-full" style={{ perspective: 1400 }}>
+      <motion.div
+        onClick={onFlip}
+        className="relative min-h-[260px] w-full cursor-pointer"
+        style={{ transformStyle: "preserve-3d" }}
+        animate={{ rotateY: flipped ? 180 : 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <NotchCard
+          size="lg"
+          corner="top-right"
+          className="warm-shadow-lg absolute inset-0 flex flex-col items-center justify-center p-8 text-center"
+          style={{ backfaceVisibility: "hidden" }}
+        >
+          <p className="font-display text-xl font-semibold text-foreground">
+            {card.front}
+          </p>
+        </NotchCard>
+        <NotchCard
+          size="lg"
+          corner="top-left"
+          className="warm-shadow-lg absolute inset-0 flex flex-col items-center justify-center p-8 text-center"
+          style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
+        >
+          <p className="font-display text-xl font-semibold text-foreground">
+            {card.back}
+          </p>
+        </NotchCard>
+      </motion.div>
+    </div>
+  )
+}
+
+export default function ReviewPage() {
+  const { data, isLoading } = useReviewQueue()
+  const submitReview = useSubmitReview()
+
+  const [queue, setQueue] = useState<ReviewCard[]>([])
+  const [initialCount, setInitialCount] = useState(0)
+  const [flipped, setFlipped] = useState(false)
+  const [initialized, setInitialized] = useState(false)
+
+  useEffect(() => {
+    if (data && !initialized) {
+      setQueue(data)
+      setInitialCount(data.length)
+      setInitialized(true)
+    }
+  }, [data, initialized])
+
+  const current = queue[0]
+  const doneCount = initialCount - queue.length
+
+  function grade(g: ReviewGrade) {
+    if (!current) return
+    submitReview.mutate(
+      { id: current.id, grade: g },
+      {
+        onError: () =>
+          toast.error("Couldn't save that review. It'll come up again."),
+      }
+    )
+    // "Again" (grade < 3) relearns within this session: send the card to the
+    // back of the queue instead of clearing it. The server reads fresh card
+    // state on each grade, so re-grading it later stays SM-2-correct.
+    setQueue((q) => (g < 3 ? [...q.slice(1), q[0]] : q.slice(1)))
+    setFlipped(false)
+  }
+
+  if (isLoading || !initialized) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col gap-6">
+        <PageHeader
+          eyebrow="Spaced repetition"
+          title="Review"
+          subtitle="Clear today's deck, one card at a time."
+        />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto flex max-w-lg flex-col gap-6">
+      <PageHeader
+        eyebrow="Spaced repetition"
+        title="Review"
+        subtitle="Clear today's deck, one card at a time."
+      />
+
+      {!current ? (
+        <EmptyState
+          icon={CheckCircle2}
+          title="You're all caught up"
+          description="No cards due for review right now. Check back tomorrow."
+        />
+      ) : (
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-muted-foreground">
+              {doneCount} / {initialCount}
+            </span>
+            <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-300"
+                style={{ width: `${(doneCount / initialCount) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          <FlipCard
+            card={current}
+            flipped={flipped}
+            onFlip={() => setFlipped((f) => !f)}
+          />
+
+          {!flipped ? (
+            <p className="text-center text-sm text-muted-foreground">
+              Tap the card to reveal the answer
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {GRADES.map((g) => (
+                <Button
+                  key={g.grade}
+                  type="button"
+                  className={g.className}
+                  onClick={() => grade(g.grade)}
+                >
+                  {g.label}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

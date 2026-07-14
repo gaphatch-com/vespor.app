@@ -117,7 +117,7 @@ export default function SettingsPage() {
 
         {/* Profile + account */}
         <TabsContent value="profile" className="flex flex-col gap-6">
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader>
               <CardTitle className="text-base">Profile</CardTitle>
             </CardHeader>
@@ -164,7 +164,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader>
               <CardTitle className="text-base">Account</CardTitle>
             </CardHeader>
@@ -188,7 +188,7 @@ export default function SettingsPage() {
 
         {/* Plan + storage */}
         <TabsContent value="plan" className="flex flex-col gap-6">
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <CardTitle className="text-base">Plan</CardTitle>
               <Badge variant={isPro ? "default" : "secondary"}>
@@ -205,7 +205,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader>
               <CardTitle className="text-base">Storage</CardTitle>
             </CardHeader>
@@ -235,7 +235,7 @@ export default function SettingsPage() {
 
         {/* Preferences: stream + appearance */}
         <TabsContent value="preferences" className="flex flex-col gap-6">
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader>
               <CardTitle className="text-base">Stream</CardTitle>
             </CardHeader>
@@ -251,7 +251,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader>
               <CardTitle className="text-base">Appearance</CardTitle>
             </CardHeader>
@@ -280,7 +280,7 @@ export default function SettingsPage() {
 
         {/* Integrations */}
         <TabsContent value="integrations" className="flex flex-col gap-6">
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <CardTitle className="text-base">Telegram bot</CardTitle>
               <Badge variant="secondary">Free</Badge>
@@ -290,7 +290,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="warm-shadow">
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <CardTitle className="text-base">WhatsApp bot</CardTitle>
               <Badge variant={isPro ? "default" : "secondary"}>

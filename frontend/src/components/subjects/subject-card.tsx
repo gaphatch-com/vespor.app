@@ -6,7 +6,7 @@ import { CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { NotchCard } from "@/components/ui/notch-card"
-import { StatProgress } from "@/components/shared/stat-progress"
+import { MasteryRing } from "@/components/shared/mastery-ring"
 import type { Subject } from "@/hooks/use-subjects"
 
 export function SubjectCard({
@@ -18,11 +18,14 @@ export function SubjectCard({
   onEdit: () => void
   onDelete: () => void
 }) {
-  const color = subject.color ?? "#3525cd"
+  const color = subject.color ?? "#C96442"
   const mastery = Math.round(subject.masteryScore)
 
   return (
-    <NotchCard size="sm" className="group relative overflow-hidden">
+    <NotchCard
+      size="sm"
+      className="warm-shadow tilt-hover group relative overflow-hidden"
+    >
       <div
         className="absolute inset-x-0 top-0 h-1"
         style={{ backgroundColor: color }}
@@ -40,21 +43,10 @@ export function SubjectCard({
               <p className="text-xs text-muted-foreground">{subject.code}</p>
             ) : null}
           </div>
-          <span
-            className="h-8 w-8 shrink-0 rounded-lg"
-            style={{ backgroundColor: `${color}1a` }}
-            aria-hidden
-          />
+          <MasteryRing percent={mastery} color={color} size={40} />
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <div>
-          <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-            <span>Mastery</span>
-            <span>{mastery}%</span>
-          </div>
-          <StatProgress value={mastery} color={color} className="h-1.5" />
-        </div>
         <div className="flex items-center justify-between">
           {subject.creditHours ? (
             <Badge variant="secondary">{subject.creditHours} credits</Badge>

@@ -5,8 +5,8 @@ import { useTheme } from "next-themes"
 
 // Surface colors per theme — keep in sync with --surface in globals.css.
 const THEME_COLORS = {
-  light: "#f7f7fb",
-  dark: "#0a0a0a",
+  light: "#FAF9F5",
+  dark: "#1F1E1D",
 }
 
 /**

@@ -12,9 +12,10 @@ import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/layout/page-header"
-import { LedgerRow } from "@/components/register/ledger-row"
-import { VerdictStamp } from "@/components/register/verdict"
-import { StatProgress } from "@/components/shared/stat-progress"
+import { ListRow } from "@/components/shared/list-row"
+import { VerdictBadge } from "@/components/shared/verdict-badge"
+import { MasteryRing } from "@/components/shared/mastery-ring"
+import { StudyHeatmap } from "@/components/dashboard/study-heatmap"
 import { useSubjects } from "@/hooks/use-subjects"
 import { useTasks } from "@/hooks/use-tasks"
 import { useUser } from "@/hooks/use-user"
@@ -105,7 +106,7 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
-        eyebrow="Term register · Overview"
+        eyebrow="Overview"
         title={greeting}
         action={
           <Button asChild size="sm">
@@ -131,7 +132,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Verdict hero — the signature */}
-      <NotchCard className="relative overflow-hidden">
+      <NotchCard className="warm-shadow relative overflow-hidden">
         <div
           aria-hidden
           className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-primary via-secondary to-primary"
@@ -151,7 +152,7 @@ export default function DashboardPage() {
                 </p>
               )}
             </div>
-            <VerdictStamp safe={allSafe} hasData={hasData} className="sm:mt-1" />
+            <VerdictBadge safe={allSafe} hasData={hasData} className="sm:mt-1" />
           </div>
 
           <div className="hidden h-16 w-px bg-border sm:block" />
@@ -175,7 +176,7 @@ export default function DashboardPage() {
       {/* Agenda + roll call */}
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Today's agenda */}
-        <NotchCard className="p-5 lg:col-span-2">
+        <NotchCard className="warm-shadow p-5 lg:col-span-2">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
               Today&apos;s agenda
@@ -195,7 +196,7 @@ export default function DashboardPage() {
                   ? subjectById.get(task.subjectId)
                   : null
                 return (
-                  <LedgerRow
+                  <ListRow
                     key={task.id}
                     index={i + 1}
                     title={task.title}
@@ -223,7 +224,7 @@ export default function DashboardPage() {
         </NotchCard>
 
         {/* Roll call — subjects */}
-        <NotchCard className="p-5">
+        <NotchCard className="warm-shadow p-5">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
               Roll call
@@ -247,30 +248,17 @@ export default function DashboardPage() {
                 const att = summaryBySubject.get(subject.id)
                 const mastery = Math.round(subject.masteryScore)
                 return (
-                  <LedgerRow
+                  <ListRow
                     key={subject.id}
                     leading={
-                      <span
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-[11px] font-bold"
-                        style={{
-                          backgroundColor: `${subject.color ?? "#C97254"}22`,
-                          color: subject.color ?? "#C97254",
-                        }}
-                      >
-                        {subject.name.slice(0, 2).toUpperCase()}
-                      </span>
+                      <MasteryRing
+                        percent={mastery}
+                        color={subject.color ?? "#C96442"}
+                        size={32}
+                      />
                     }
                     title={subject.name}
-                    meta={
-                      <span className="flex items-center gap-1.5">
-                        <StatProgress
-                          value={mastery}
-                          color={subject.color ?? "#C97254"}
-                          className="h-1 w-16"
-                        />
-                        {mastery}% mastery
-                      </span>
-                    }
+                    meta={`${mastery}% mastery`}
                     trailing={
                       att && att.total > 0 ? (
                         <span
@@ -300,6 +288,9 @@ export default function DashboardPage() {
         </NotchCard>
       </div>
 
+      {/* Study activity */}
+      <StudyHeatmap />
+
       {/* Quick actions */}
       <div className="grid gap-3 sm:grid-cols-3">
         {[
@@ -325,7 +316,7 @@ export default function DashboardPage() {
           <Link
             key={a.href}
             href={a.href}
-            className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary/40"
+            className="pressable warm-shadow group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary/40"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <a.icon className="h-[18px] w-[18px]" />

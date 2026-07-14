@@ -66,7 +66,7 @@ export default function AttendancePage() {
   if (!subjects || subjects.length === 0) {
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <PageHeader eyebrow="Register" title="Attendance" />
+        <PageHeader eyebrow="Bunk calculator" title="Attendance" />
         <EmptyState
           icon={CalendarCheck}
           title="No subjects yet"
@@ -83,7 +83,7 @@ export default function AttendancePage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
-        eyebrow="Register"
+        eyebrow="Bunk calculator"
         title="Attendance"
         subtitle="Mark each class and know exactly when you can bunk."
       />
@@ -107,7 +107,7 @@ export default function AttendancePage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: mark + history */}
-        <NotchCard>
+        <NotchCard className="warm-shadow">
           <CardHeader>
             <CardTitle className="text-base">Mark today</CardTitle>
           </CardHeader>
@@ -189,7 +189,7 @@ export default function AttendancePage() {
         </NotchCard>
 
         {/* Right: bunk calculator */}
-        <Card>
+        <Card className="warm-shadow">
           <CardHeader>
             <CardTitle className="text-base">Bunk calculator</CardTitle>
           </CardHeader>

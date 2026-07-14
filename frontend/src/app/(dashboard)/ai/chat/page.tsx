@@ -5,8 +5,17 @@ import { ArrowUp, Plus, Sparkles, Square } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  ActionConfirm,
+  type ProposedAction,
+} from "@/components/ai/action-confirm"
 
 type Msg = { role: "user" | "assistant"; content: string }
+
+// Only spend a second (non-streaming) AI call on messages that read like a
+// create request — plain questions never hit the intent endpoint.
+const CREATE_INTENT =
+  /\b(add|create|new|make|remind|schedule|set\s?up|jot|note\s?down|track|put|log)\b/i
 
 const SUGGESTIONS = [
   "Explain the difference between TCP and UDP simply",
@@ -19,8 +28,36 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState("")
   const [streaming, setStreaming] = useState(false)
+  const [pendingAction, setPendingAction] = useState<ProposedAction | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
+  // Monotonic token identifying the latest send. A detection call carries the
+  // token of the send that spawned it and only applies its result if that's
+  // still the current turn — so a superseded/cleared conversation can't pop a
+  // stale "create" card.
+  const sendTokenRef = useRef(0)
+
+  // Ask the intent endpoint whether the message is a create request. Silent by
+  // design — a detection miss must never disrupt the chat reply itself.
+  async function detectAction(message: string, history: Msg[], token: number) {
+    try {
+      const context = history
+        .slice(-6, -1)
+        .map((m) => `${m.role}: ${m.content}`)
+        .join("\n")
+        .slice(0, 4000)
+      const res = await fetch("/api/ai/chat/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, context: context || undefined }),
+      })
+      if (!res.ok) return
+      const j = (await res.json()) as { action: ProposedAction | null }
+      if (j.action && sendTokenRef.current === token) setPendingAction(j.action)
+    } catch {
+      // ignore — intent detection is best-effort
+    }
+  }
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -33,6 +70,8 @@ export default function ChatPage() {
     const content = text.trim()
     if (!content || streaming) return
     setInput("")
+    setPendingAction(null)
+    const token = ++sendTokenRef.current
 
     const next: Msg[] = [...messages, { role: "user", content }]
     setMessages([...next, { role: "assistant", content: "" }])
@@ -83,6 +122,12 @@ export default function ChatPage() {
     } finally {
       setStreaming(false)
       abortRef.current = null
+      // Fire intent detection AFTER unlocking the composer (don't block the
+      // reply on it), keyword-gated to save an AI call. The token guard drops
+      // its result if the turn was superseded before it returns.
+      if (!controller.signal.aborted && CREATE_INTENT.test(content)) {
+        void detectAction(content, next, token)
+      }
     }
   }
 
@@ -108,8 +153,8 @@ export default function ChatPage() {
             <Sparkles className="h-4 w-4" />
           </span>
           <div>
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary">
-              Register · Ask Vespor
+            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-secondary/80">
+              AI copilot
             </span>
             <h1 className="font-display text-lg font-bold text-foreground">
               Ask Vespor
@@ -123,6 +168,9 @@ export default function ChatPage() {
             onClick={() => {
               stop()
               setMessages([])
+              setPendingAction(null)
+              // Invalidate any in-flight detection from the cleared thread.
+              sendTokenRef.current++
             }}
           >
             <Plus className="h-4 w-4" /> New chat
@@ -180,6 +228,17 @@ export default function ChatPage() {
                 </div>
               )
             )}
+            {pendingAction ? (
+              <div className="flex gap-3">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+                <ActionConfirm
+                  action={pendingAction}
+                  onDone={() => setPendingAction(null)}
+                />
+              </div>
+            ) : null}
           </div>
         )}
       </div>

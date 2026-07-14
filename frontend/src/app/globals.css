@@ -4,89 +4,93 @@
 
 @layer base {
   :root {
-    /* Vespor MD3 palette mapped to shadcn tokens (HSL) */
-    --background: 0 0% 100%;
-    --foreground: 245 30% 8%; /* text primary #0f0e1a */
+    /* "Warm Paper" — the cross-platform Vespor palette, shared with the native
+       iOS app (Theme.swift). Warm cream surfaces, white cards, coral primary. */
+    --background: 48 33% 97%; /* paper #FAF9F5 */
+    --foreground: 36 6% 16%; /* ink #2B2926 */
 
-    --surface: 240 33% 98%; /* page surface #f7f7fb */
+    --surface: 48 33% 97%; /* page surface #FAF9F5 */
 
     --card: 0 0% 100%;
-    --card-foreground: 245 30% 8%;
+    --card-foreground: 36 6% 16%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 245 30% 8%;
+    --popover-foreground: 36 6% 16%;
 
-    --primary: 14 68% 46%; /* deep burnt coral */
+    --primary: 15 56% 52%; /* coral #C96442 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 28 68% 46%; /* warm amber */
+    --secondary: 25 61% 43%; /* amber #B0632B */
     --secondary-foreground: 0 0% 100%;
 
-    --tertiary: 161 45% 42%; /* muted green */
+    --tertiary: 138 21% 39%; /* green #4F7A5C (success) */
     --tertiary-foreground: 0 0% 100%;
 
-    --muted: 240 33% 97%;
-    --muted-foreground: 243 10% 39%; /* text secondary #5b5a6e */
+    --muted: 45 24% 94%;
+    --muted-foreground: 42 5% 41%; /* text secondary #6E6B64 */
 
-    --accent: 240 33% 96%;
-    --accent-foreground: 245 30% 8%;
+    --accent: 45 24% 93%;
+    --accent-foreground: 36 6% 16%;
 
     --destructive: 0 72% 51%; /* #dc2626 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 245 27% 91%; /* #e4e3ef */
-    --input: 245 27% 91%;
-    --ring: 247 72% 47%;
+    --border: 42 25% 90%; /* #EBE7DE */
+    --input: 42 25% 90%;
+    --ring: 15 56% 52%;
 
-    --chart-1: 247 72% 47%;
-    --chart-2: 26 100% 31%;
-    --chart-3: 161 100% 16%;
-    --chart-4: 262 60% 50%;
-    --chart-5: 24 75% 40%;
+    /* Subject palette (6) — coral, blue, green, amber, purple, pink */
+    --chart-1: 15 56% 52%; /* coral #C96442 */
+    --chart-2: 204 38% 39%; /* blue #3E6B8A */
+    --chart-3: 138 21% 39%; /* green #4F7A5C */
+    --chart-4: 25 61% 43%; /* amber #B0632B */
+    --chart-5: 267 28% 49%; /* purple #7A5AA0 */
+    --chart-6: 336 40% 52%; /* pink #B5527A */
 
     --radius: 0.75rem;
   }
 
   .dark {
-    /* True-black theme with a warm (non-blue) coral accent, Claude-style */
-    --background: 0 0% 4%; /* near-black */
-    --foreground: 40 12% 94%; /* warm off-white */
+    /* Warm charcoal — never blue-black. Mirrors iOS dark tokens. */
+    --background: 30 3% 12%; /* #1F1E1D */
+    --foreground: 44 30% 93%; /* #F2EFE7 */
 
-    --surface: 0 0% 6%;
+    --surface: 30 3% 12%;
 
-    --card: 0 0% 8%;
-    --card-foreground: 40 12% 94%;
+    --card: 40 4% 16%; /* #2B2A28 */
+    --card-foreground: 44 30% 93%;
 
-    --popover: 0 0% 8%;
-    --popover-foreground: 40 12% 94%;
+    --popover: 40 4% 16%;
+    --popover-foreground: 44 30% 93%;
 
-    --primary: 14 68% 46%; /* deep burnt coral */
+    --primary: 15 63% 60%; /* coral #D97757 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 28 68% 46%; /* warm amber */
+    --secondary: 29 55% 52%; /* amber #C8813F */
     --secondary-foreground: 0 0% 100%;
 
-    --tertiary: 161 45% 42%; /* muted green (success) */
+    --tertiary: 138 21% 53%; /* green #6FA07E (success) */
     --tertiary-foreground: 0 0% 100%;
 
-    --muted: 0 0% 13%;
-    --muted-foreground: 40 6% 64%;
+    --muted: 40 4% 19%;
+    --muted-foreground: 43 9% 68%; /* #B4B0A6 */
 
-    --accent: 0 0% 15%;
-    --accent-foreground: 40 12% 94%;
+    --accent: 40 4% 21%;
+    --accent-foreground: 44 30% 93%;
 
-    --destructive: 0 62% 50%;
+    --destructive: 0 62% 52%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 16%;
-    --input: 0 0% 16%;
-    --ring: 14 68% 46%;
+    --border: 43 6% 21%; /* #3A3833 */
+    --input: 43 6% 21%;
+    --ring: 15 63% 60%;
 
-    --chart-1: 14 63% 57%;
-    --chart-2: 28 68% 52%;
-    --chart-3: 161 45% 48%;
-    --chart-4: 40 35% 62%;
-    --chart-5: 24 60% 55%;
+    --chart-1: 15 63% 60%; /* coral #D97757 */
+    --chart-2: 204 38% 52%;
+    --chart-3: 138 21% 53%;
+    --chart-4: 29 55% 52%;
+    --chart-5: 267 28% 60%;
+    --chart-6: 336 40% 62%;
   }
 }
 
@@ -112,7 +116,8 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-manrope), system-ui, sans-serif;
+    font-family: var(--font-display), Georgia, serif;
+    font-optical-sizing: auto;
   }
 }
 
@@ -214,8 +219,8 @@
 }
 .vespor-grid-bg {
   background-image:
-    linear-gradient(to right, hsl(240 20% 60% / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(240 20% 60% / 0.06) 1px, transparent 1px);
+    linear-gradient(to right, hsl(40 15% 50% / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(40 15% 50% / 0.06) 1px, transparent 1px);
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(
     ellipse at center,
@@ -644,36 +649,64 @@
   }
 }
 
-/* ── Register (authenticated app) motifs ───────────────────────────────
-   The dashboard is the student's living academic register. These extend the
-   public-page document identity (notch / perforation / margin-rule) inward. */
+/* ── Warm Paper (authenticated app) ────────────────────────────────────
+   The app's card-on-paper depth system, shared with the native iOS app:
+   layered white cards on cream, soft warm shadows, quiet 1px borders. */
 
-/* A ruled ledger row: dashed underline + a paper-tint hover, the way a line
-   in an attendance register reads. Used by agenda / roll-call / list rows. */
-.ledger-row {
-  border-bottom: 1px dashed hsl(var(--border));
+/* Default elevated-card shadow — warm-tinted, never grey-blue. */
+.warm-shadow {
+  box-shadow:
+    0 1px 2px hsl(36 20% 10% / 0.04),
+    0 6px 20px -8px hsl(36 20% 10% / 0.08);
+}
+.warm-shadow-lg {
+  box-shadow:
+    0 2px 4px hsl(36 20% 10% / 0.05),
+    0 16px 40px -12px hsl(36 20% 10% / 0.14);
+}
+.dark .warm-shadow {
+  box-shadow:
+    0 1px 2px hsl(0 0% 0% / 0.25),
+    0 6px 20px -8px hsl(0 0% 0% / 0.4);
+}
+.dark .warm-shadow-lg {
+  box-shadow:
+    0 2px 4px hsl(0 0% 0% / 0.3),
+    0 16px 40px -12px hsl(0 0% 0% / 0.5);
+}
+
+/* Press affordance — everything tappable settles down 1px when pressed. */
+.pressable {
   transition:
-    background-color 0.15s ease,
-    padding-left 0.15s ease;
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
-.ledger-row:last-child {
-  border-bottom: 0;
-}
-.ledger-row:hover {
-  background-color: hsl(var(--primary) / 0.04);
+.pressable:active {
+  transform: translateY(1px) scale(0.98);
 }
 
-/* Faint horizontal ruling inside a ledger card (like register paper). */
-.ledger-paper {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent,
-    transparent 43px,
-    hsl(var(--border) / 0.5) 44px
-  );
+/* Card hover lift + faint 3D tilt (subject cards, quick actions). */
+.tilt-hover {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+@media (hover: hover) {
+  .tilt-hover:hover {
+    transform: perspective(900px) rotateX(1.4deg) translateY(-2px);
+    box-shadow:
+      0 2px 4px hsl(36 20% 10% / 0.05),
+      0 16px 40px -12px hsl(36 20% 10% / 0.14);
+  }
+  .dark .tilt-hover:hover {
+    box-shadow:
+      0 2px 4px hsl(0 0% 0% / 0.3),
+      0 16px 40px -12px hsl(0 0% 0% / 0.5);
+  }
 }
 
-/* The section masthead's coral title rule — a short, deliberate ink stroke. */
+/* Admin panel accents (kept out of the student app's vocabulary). */
 .register-rule {
   height: 3px;
   width: 2.75rem;
@@ -684,26 +717,6 @@
     hsl(var(--secondary))
   );
 }
-
-/* Verdict / status stamp — mono, uppercase, bordered, tilted like an inked
-   register stamp. Colour comes from the caller via `color` (currentColor). */
-.register-stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  border: 1.5px solid currentColor;
-  border-radius: 5px;
-  padding: 0.15rem 0.55rem;
-  font-family:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transform: rotate(-2.4deg);
-}
-
-/* Active sidebar index row: a coral binding-tab on the left edge. */
 .register-tab {
   position: relative;
 }
@@ -719,7 +732,7 @@
   transform: translateY(-50%);
 }
 
-/* One-shot count-up reveal for the big ledger numerals. */
+/* One-shot rise-in for big display numerals. */
 @keyframes register-tick-in {
   from {
     opacity: 0;
@@ -735,12 +748,60 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ledger-row {
+  .pressable,
+  .tilt-hover {
     transition: none;
+  }
+  .pressable:active,
+  .tilt-hover:hover {
+    transform: none;
   }
   .register-tick-in {
     animation: none;
     opacity: 1;
     transform: none;
   }
+}
+
+/* ── Note editor: TipTap task list (checklist) ──────────────────────────
+   Scoped to `.note-editor-content` (the class on NoteEditor's
+   `EditorContent`) so it never leaks into other ProseMirror-free surfaces.
+   TaskList/TaskItem render `<ul data-type="taskList"><li data-checked>` with
+   a `<label><input type="checkbox"><span></span></label>` + content `<div>`
+   per list item — this un-bullets the list, lays each item out as a row,
+   and themes the checkbox with the brand tokens instead of the UA default. */
+.note-editor-content ul[data-type="taskList"] {
+  margin: 0.25rem 0;
+  padding-left: 0;
+  list-style: none;
+}
+.note-editor-content ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.note-editor-content ul[data-type="taskList"] li > label {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  user-select: none;
+}
+.note-editor-content ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.note-editor-content ul[data-type="taskList"] li > div > p {
+  margin: 0;
+}
+.note-editor-content ul[data-type="taskList"] input[type="checkbox"] {
+  height: 1rem;
+  width: 1rem;
+  border-radius: 0.25rem;
+  border: 1px solid hsl(var(--border));
+  accent-color: hsl(var(--primary));
+  cursor: pointer;
+}
+.note-editor-content ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: hsl(var(--muted-foreground));
+  text-decoration: line-through;
+  text-decoration-color: hsl(var(--muted-foreground) / 0.6);
 }

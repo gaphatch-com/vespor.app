@@ -1,6 +1,8 @@
 import { type ReactNode } from "react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { TopBar } from "@/components/layout/topbar"
+import { BottomNav } from "@/components/layout/bottom-nav"
+import { PageTransition } from "@/components/layout/page-transition"
 import { ConfirmDialogHost } from "@/components/shared/confirm-dialog"
 
 // These pages are per-user and behind auth, so they must never be statically
@@ -16,8 +18,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex min-h-screen flex-col md:pl-64">
         <TopBar />
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
+          <PageTransition>{children}</PageTransition>
+        </main>
       </div>
+      <BottomNav />
       <ConfirmDialogHost />
     </div>
   )

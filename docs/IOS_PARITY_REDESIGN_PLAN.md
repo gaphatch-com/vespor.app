@@ -57,10 +57,49 @@ The iOS app already nailed a distinctive identity (Claude-like warm cream/charco
 
 ## 4. Phases (each ends green: `lint` + `tsc --noEmit` + `build`, then visual verify via `npm run dev`)
 
-1. **Foundation** — tokens + serif display font + framer-motion + new shell (capsule mobile nav w/ AI button, desktop sidebar), page transitions. Restyle existing 14 pages to the new system (delete Register/glass remnants).
-2. **Data features** — schema batch 1 (SRS fields, StudySession/minutes, Module/Lesson, Formula) → `npm run sync:schema`, `db:push`; APIs per the **route recipe** (serviceConfigured → auth → rate-limit → strict Zod → userId-scoped Prisma); then Focus, Review+SRS, Heatmap, Timetable, Modules, Cheat sheet pages.
-3. **Intelligence & polish** — mastery rings, planner/radar, AI chat actions, toolbox, note checklists, confetti/3D moments, whiteboard (if time).
-4. **Hardening** — `/code-review high` + `/security-review` (new API routes = new IDOR surface), perf pass, docs-tracker sync.
+**Status (as of 2026-07-15):** Phase 1 (Foundation) ~~in progress~~ → Phase 2 (Data features) in progress. Schema committed (db:push done); APIs + pages in working tree. Quality gates (lint/tsc/build/review) pending before commit.
+
+1. **Foundation** ✅ **In progress — most work done, visual verification pending**
+   - ✅ New `globals.css` tokens (cream/charcoal/coral surfaces + 6-color subject palette)
+   - ✅ Display font: Manrope → **Fraunces** serif
+   - ✅ New utility classes (`.warm-shadow`, `.pressable`, `.tilt-hover`)
+   - ✅ Capsule mobile bottom-nav w/ AI sparkle button
+   - ✅ Framer-motion page transitions
+   - ✅ Delete Register/glass remnants (files deleted from working tree)
+   - 🔄 Restyle all 14 authenticated pages to new system (9/14 done, 5 in progress; one unified `PageHeader` adopted across all)
+   - 🔄 Nav structure update in `lib/nav.ts` (Timetable + Practice group) — done
+
+2. **Data features** 🔄 **In progress — schema committed, APIs + pages in working tree**
+   - ✅ Schema batch 1 committed: `StudySession`, `Module`, `Lesson`, `Formula`, `ClassSlot` + SRS fields on `Flashcard`
+   - ✅ Synced to Supabase via `db:push` (verified "in sync")
+   - 🔄 All 13 API routes written (in working tree): study-sessions, flashcards/review, class-slots, modules, lessons, formulas, ai/chat/action
+   - 🔄 New pages written (in working tree):
+     - **`/focus`** (Pomodoro timer, logs StudySession, confetti)
+     - **`/review`** (cross-deck SRS with 3D flip-card)
+     - **`/timetable`** (weekly grid CRUD for personal ClassSlot)
+     - **`/toolbox`** (ASCII, Big-O, resistor, SI prefixes, unit converter)
+     - **`/planner`** (daily plan + recharts weakness radar)
+   - 🔄 Dashboard enhancements (in working tree):
+     - Study heatmap (15-week dataviz, coral ramp)
+     - Mastery rings (per-subject visualization)
+   - 🔄 Subject-detail integration (in working tree):
+     - Modules/lessons sections
+     - Cheat sheet with KaTeX formula rendering
+   - 🔄 Note editor: TaskList extension enabled (working tree)
+   - 🔄 AI chat entity-creation via `/api/ai/chat/action` + `action-confirm.tsx` (working tree)
+   - ✅ New dependencies added: `framer-motion`, `katex`, `canvas-confetti`, `@tiptap/extension-task-list`
+
+3. **Intelligence & polish** ⬜ **To do (Phase 3)**
+   - Mastery scoring refinement
+   - Planner intelligence (daily plan derivation)
+   - 3D moments (flashcard flip perfection, confetti orchestration)
+   - Whiteboard/drawing canvas (optional, Phase 3+)
+
+4. **Hardening** ⏳ **Pending (Phase 4, before commit)**
+   - `/code-review high` on all 13 new API routes + redesign touch-ups
+   - `/security-review` (route-level IDOR verification, strict Zod, userId-scoping)
+   - Perf pass (Lighthouse baseline maintained, animations respect reduced-motion)
+   - Docs-tracker sync (CHANGELOG, WORKLOG, FEATURES — already done pre-commit)
 
 ## 5. Session bootstrap (for the new session)
 
@@ -69,6 +108,27 @@ The iOS app already nailed a distinctive identity (Claude-like warm cream/charco
 - **Constraints that stand:** Prettier no-semicolons; shadcn via `npx shadcn@2`; every new route follows the API recipe; plan-gate untouched; build from `/Users/nishhaamm/Desktop/projects/vespor`; deploys are manual `vercel deploy --prod`.
 - **Open decisions to confirm with founder at session start:** (a) serif font choice; (b) launch sequencing — redesign fully pre-launch vs. Phase 1+2 pre-launch, 3 after; (c) whether TimetableSlot moves under Subject.
 
-## 6. Definition of done
+## 6. Definition of done (futurelist.md items ported from iOS)
 
-One design language everywhere (zero Register/glass leftovers) · all Phase-1/2 features live and userId-scoped · animations respect reduced-motion, no perf regression · CI green · adversarial review clean · `futurelist.md` items 1–11 checked off or consciously deferred in writing.
+**As of 2026-07-15 (working tree):**
+- ✅ #1: **Focus timer** (Pomodoro, logs StudySession, confetti) — `/focus` page built
+- ✅ #2: **Study heatmap + streak minutes** — 15-week dashboard visualization, data from StudySession
+- ✅ #3: **True SRS flashcards** — SM-2 via `lib/srs.ts`, `/review` page, new schema fields
+- ✅ #4: **Timetable UI** — `/timetable` weekly grid CRUD for personal ClassSlot
+- ✅ #5: **Modules/Lessons** — new models + API + subject-detail integration
+- ✅ #6: **Mastery score + rings** — mastery-ring component on dashboard + subject cards
+- ✅ #7: **Planner / weakness radar** — `/planner` page with recharts radar chart
+- ✅ #8: **Cheat sheet (LaTeX formulas)** — Formula model + KaTeX rendering in subject detail
+- ✅ #9: **Reference toolbox** — `/toolbox` page with pure-frontend tools
+- ✅ #10: **AI chat entity-creation actions** — `/api/ai/chat/action` + confirm UI
+- ✅ #11: **Note checklists** — TipTap TaskList extension enabled
+- ⛔ #12: **Whiteboard / drawing** — deferred to Phase 3 or later (canvas-based sketch, optional)
+- ⛔ #13: **PDF editor** — deferred (heavy, separate product problem)
+
+**Before calling done, verify:**
+- One design language everywhere (zero Register/glass leftovers deleted or integrated)
+- All Phase-1/2 features live + userId-scoped + guarded per route recipe
+- Animations respect `prefers-reduced-motion`, no Lighthouse perf regression
+- CI green (`npm run lint`, `tsc --noEmit`, `npm run build`)
+- Adversarial review clean (`/code-review high` + `/security-review` on new routes + redesign)
+- Docs synced (CHANGELOG, WORKLOG, FEATURES, DECISIONS, TASKS, RISKS — done before commit; IOS_PARITY_REDESIGN_PLAN marked complete)

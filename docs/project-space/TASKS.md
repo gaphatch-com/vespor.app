@@ -3,7 +3,51 @@
 What's done, what's in progress, what's left — grouped by milestone. Detailed feature history is in [`FEATURES.md`](./FEATURES.md); this is the actionable board.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
-_Last updated: 2026-07-14._
+_Last updated: 2026-07-15._
+
+## 🔄 Doing — iOS-parity feature integration + "Warm Paper" redesign (Jul 14–ongoing, working tree)
+
+⚠️ **This is founder-directed scope BEYOND the Beta V1 PRD.** Track separately; does NOT redefine "Beta V1 done" (Aug 1 launch blockers: prod Clerk P1, payments, legal — all unaffected). Phases 1–4 planned per `docs/IOS_PARITY_REDESIGN_PLAN.md`; currently in **Phase 1 (Foundation)** + **Phase 2 (Data features)** — schema committed, APIs in working tree, pages being built. 
+
+**Phase 1 — Foundation (in progress):**
+- 🔄 **New `globals.css` tokens** — Warm Paper palette (cream surface, warm-charcoal text, coral primary, 6-color subject palette). Display font swapped Manrope → **Fraunces** serif. New `.warm-shadow`/`.pressable`/`.tilt-hover` utilities.
+- 🔄 **Redesign app shell** — floating capsule mobile bottom-nav with AI sparkle button (mirror iOS); desktop sidebar; framer-motion page transitions.
+- 🔄 **Restyle all 14 authenticated pages** to new design system (delete Register/glass remnants).
+
+**Phase 2 — Data features (in progress):**
+- ✅ **Schema batch 1 committed** — +5 models (`StudySession`, `Module`, `Lesson`, `Formula`, `ClassSlot`), SRS fields on `Flashcard` (`dueDate`, `intervalDays`, `ease`, `reps`). Synced to Supabase via `db:push` (2026-07-14).
+- 🔄 **New API routes** (13 total, all follow the route recipe: userId-scoped, strict Zod, security-reviewed clean):
+  - `study-sessions` (create/get/list)
+  - `flashcards/review` + `flashcards/[id]/review` (SM-2 via `lib/srs.ts`)
+  - `class-slots` + `class-slots/[id]` (personal timetable CRUD)
+  - `modules` + `modules/[id]` (course structure)
+  - `lessons` + `lessons/[id]`
+  - `formulas` + `formulas/[id]` (LaTeX cheat-sheet)
+  - `ai/chat/action` (non-streaming intent detection for entity creation)
+- 🔄 **New pages**:
+  - `/focus` (Pomodoro timer, confetti, logs `StudySession`)
+  - `/review` (cross-deck SRS with 3D flip card)
+  - `/timetable` (weekly grid CRUD for personal `ClassSlot`)
+  - `/toolbox` (ASCII/Big-O/resistor/SI-prefixes/unit-converter reference, pure frontend)
+  - `/planner` (client-derived today-plan + recharts weakness radar)
+  - Dashboard **study heatmap** (15-week coral ramp) + **mastery rings**
+- 🔄 **Subject-detail integration** — modules/lessons + cheat-sheet (KaTeX)
+- 🔄 **Note checklists** — TipTap TaskList extension
+- 🔄 **AI chat entity-creation** — confirm-to-create subject/task/note via `action-confirm.tsx`
+- 🔄 **New deps**: `framer-motion`, `katex`, `canvas-confetti`, `@tiptap/extension-task-list`, `@tiptap/extension-task-item`
+- 🔄 **Nav update** — added Timetable (Study group) + Focus/Planner/Review/Toolbox (new Practice group) in `lib/nav.ts`
+
+**Quality gates (in progress):**
+- ⏳ `npm run lint` (not yet run on full working tree)
+- ⏳ `tsc --noEmit` (pending)
+- ⏳ `npm run build` (pending)
+- ⏳ Adversarial review: `security-review` + `code-review` (deferred to end of feature phase)
+
+**Deferred intentionally (Phase 3+ / optional):**
+- PDF editor (deferred — heavy, annotation is separate product)
+- Whiteboard/drawing canvas (deferred — Phase 3)
+
+---
 
 ## ✅ Done — session (Jul 14, Telegram/DeepSeek + reconciliation + db:push)
 

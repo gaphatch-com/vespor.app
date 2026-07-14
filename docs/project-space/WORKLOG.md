@@ -3,7 +3,97 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-14._
+_Last updated: 2026-07-15._
+
+---
+
+## 2026-07-15 — iOS-parity feature integration + "Warm Paper" redesign foundation (WIP in working tree)
+
+**Scope:** Founder-directed workstream BEYOND the Beta V1 PRD (Aug 1 launch blockers — prod Clerk, payments, legal — all independent and unaffected). Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–2. Currently in working tree (not yet committed/deployed); trackers updated to reflect in-progress status.
+
+**Design foundation ("Warm Paper" — unify web + iOS):**
+- **New `globals.css` tokens:** cream surface #FAF9F5, warm-charcoal text #1F1E1D, coral primary #C96442, 6-color subject palette (coral, amber, green, pink, blue, purple). Both light + dark themed via CSS vars.
+- **Display font swapped:** Manrope (headings) → **Fraunces** serif via `next/font` (matches iOS app's serif numerals).
+- **New utility classes:** `.warm-shadow` (soft shadow), `.pressable` (pressed-down translate), `.tilt-hover` (3D perspective tilt on pointer).
+- **Signature moves deleted:** the half-finished "Register" ledger direction (deleted `components/register/ledger-row.tsx` + `verdict.tsx`) and the "calm elevation" glass direction (both are replaced by one system).
+
+**Redesigned shell + new pages (Phase 1 + Phase 2 start):**
+- Floating **capsule mobile bottom-nav** with center AI sparkle button (mirroring iOS pattern); desktop sidebar retained.
+- Framer-motion **page transitions** (AnimatePresence + shared-layout for card→detail expansion).
+- New nav structure in `lib/nav.ts`: added **Timetable** (Study group) + new **Practice group** (Focus, Review, Planner, Toolbox).
+- **All 14 authenticated pages restyled** to the new Warm Paper system (9 of them already have unified `PageHeader`; 5 more in progress).
+
+**Schema additions (Phase 2 committed, APIs in working tree):**
+- 5 new models: `StudySession` (userId, minutes, date), `Module` (course structure), `Lesson` (under Module), `Formula` (LaTeX cheat-sheet), `ClassSlot` (personal per-Subject timetable, distinct from Course `TimetableSlot`).
+- **SRS flashcard fields**: `Flashcard` extended with `dueDate`, `intervalDays`, `ease`, `reps` to enable SM-2 grading.
+- **Synced to Supabase** via `db:push` (verified "in sync," all tables created).
+
+**13 new API routes (working tree, all follow the mandated recipe: userId-scoped, strict Zod, guarded, security-clean):**
+- `study-sessions` (POST create, GET user's sessions)
+- `flashcards/review` (POST increment counter), `flashcards/[id]/review` (SM-2 grading via new `lib/srs.ts`)
+- `class-slots` (CRUD personal timetable), `class-slots/[id]`
+- `modules` (CRUD), `modules/[id]`
+- `lessons` (CRUD), `lessons/[id]`
+- `formulas` (CRUD LaTeX), `formulas/[id]`
+- `ai/chat/action` (POST non-streaming intent detection for entity creation — JSON-mode on DeepSeek, decision DEC-018)
+
+**New pages + features (working tree):**
+- **`/focus`** — Pomodoro timer, logs `StudySession` minutes, confetti burst on completion.
+- **`/review`** — cross-deck SRS flashcard review with 3D flip card (`rotateY`), daily due-date filtering.
+- **`/timetable`** — weekly grid CRUD for personal `ClassSlot` per subject.
+- **`/toolbox`** — reference quick-tools (ASCII chart, Big-O notation, resistor color code, SI prefixes, unit converter); pure frontend, zero schema.
+- **`/planner`** — client-derived daily plan (tasks + SRS-due + attendance) + weakness radar chart (recharts, per `dataviz` skill).
+- **Dashboard heatmap** — 15-week study-session dataviz with coral ramp (derived from `StudySession` minutes/day).
+- **Dashboard + subject-cards mastery rings** — per-subject mastery score visualization.
+- **Subject detail** — modules/lessons sections + cheat-sheet subsection (KaTeX formula rendering via new `katex` dep).
+- **Note editor** — enabled TipTap **TaskList extension** (note checklists) via new `@tiptap/extension-task-list` + `@tiptap/extension-task-item` deps.
+- **AI chat** — entity-creation actions (subject/task/note) via `/api/ai/chat/action`, confirm-to-create UI in `components/ai/action-confirm.tsx`.
+
+**New components (working tree):**
+- `components/layout/bottom-nav.tsx` (floating capsule with AI button)
+- `components/layout/page-transition.tsx` (framer-motion AnimatePresence wrapper)
+- `components/shared/mastery-ring.tsx`, `verdict-badge.tsx`, `list-row.tsx` (reusable shared UI)
+- `components/dashboard/study-heatmap.tsx` (dataviz)
+- `components/subjects/modules-section.tsx`, `cheat-sheet-section.tsx`, `timetable/*` (per page)
+- `components/planner/*` (daily plan + radar logic)
+- `components/toolbox/*` (reference tool groups)
+- `components/ai/action-confirm.tsx` (entity-creation confirmation)
+
+**New dependencies (in `frontend/package.json`):**
+- `framer-motion` (page transitions + micro-interactions)
+- `katex` (LaTeX formula rendering)
+- `canvas-confetti` (celebration moments)
+- `@tiptap/extension-task-list`, `@tiptap/extension-task-item` (note checklists)
+
+**New libraries (shared):**
+- `lib/srs.ts` (SM-2 spaced-repetition grading algorithm, interval + ease + reps clamped)
+
+**New hooks:**
+- `use-study-sessions.ts`, `use-flashcards.ts`, `use-review.ts`, `use-class-slots.ts`, `use-modules.ts`, `use-formulas.ts` (TanStack Query wrappers)
+
+**Decisions made (logged in DECISIONS.md):**
+- **DEC-020:** "Warm Paper" is the single cross-platform design language (unifies web + iOS + Android); replaces Register/glass fragmentation.
+- **DEC-019:** Personal `ClassSlot` model (per-Subject) is distinct from Course `TimetableSlot` (institutional layer).
+- **DEC-018:** AI chat entity-creation uses JSON-mode, not tool-calling (more reliable on smaller models).
+
+**Quality gates (pending, will run before commit):**
+- ⏳ `npm run lint` (full working tree)
+- ⏳ `tsc --noEmit` (full working tree)
+- ⏳ `npm run build` (route manifest, full compilation)
+- ⏳ `/code-review high` (13 new routes + design-system touch-ups)
+- ⏳ `/security-review` (13 routes = 13 new IDOR surface points to verify)
+
+**Deferred intentionally (logged in IOS_PARITY_REDESIGN_PLAN.md §6 DOD):**
+- **PDF editor** (heavy, deferred — annotation is a separate product problem)
+- **Whiteboard/drawing canvas** (deferred to Phase 3 or later)
+
+**Next steps before commit:**
+1. Run quality gates (lint, tsc, build green).
+2. Run `/code-review high` + `/security-review` pre-deployment gate.
+3. Verify app works end-to-end via `npm run dev` (founder sign-in, navigate all new pages, test Focus/Review/SRS).
+4. Commit the working tree (one large commit, or split by concern — founder's call).
+5. Deploy via `vercel deploy --prod` (auto-deploy still broken post-org migration).
+6. Update `docs/IOS_PARITY_REDESIGN_PLAN.md` §6 DOD to mark items 1–11 shipped.
 
 ---
 

@@ -8,11 +8,15 @@ import {
   ListTodo,
   File as FileIcon,
   CalendarCheck,
+  ListChecks,
+  Sigma,
 } from "lucide-react"
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ModulesSection } from "@/components/subjects/modules-section"
+import { CheatSheetSection } from "@/components/subjects/cheat-sheet-section"
 import { type Subject } from "@/hooks/use-subjects"
 import { useNotes } from "@/hooks/use-notes"
 import { useTasks } from "@/hooks/use-tasks"
@@ -79,13 +83,13 @@ export default function SubjectDetailPage({
       <div className="flex items-center gap-3">
         <span
           className="flex h-12 w-12 items-center justify-center rounded-xl text-lg font-extrabold text-white"
-          style={{ background: subject.color || "#3525cd" }}
+          style={{ background: subject.color || "#C96442" }}
         >
           {subject.name.slice(0, 1).toUpperCase()}
         </span>
         <div>
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
-            Register · Subject
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
+            Subject
           </span>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
             {subject.name}
@@ -98,7 +102,7 @@ export default function SubjectDetailPage({
       </div>
 
       {/* Notes */}
-      <NotchCard>
+      <NotchCard className="warm-shadow">
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <FileText className="h-4 w-4 text-primary" /> Notes (
@@ -126,7 +130,7 @@ export default function SubjectDetailPage({
       </NotchCard>
 
       {/* Tasks */}
-      <NotchCard>
+      <NotchCard className="warm-shadow">
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <ListTodo className="h-4 w-4 text-secondary" /> Open tasks (
@@ -149,8 +153,32 @@ export default function SubjectDetailPage({
         </CardContent>
       </NotchCard>
 
+      {/* Modules */}
+      <NotchCard className="warm-shadow">
+        <CardHeader className="space-y-0">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ListChecks className="h-4 w-4 text-primary" /> Modules
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ModulesSection subjectId={id} />
+        </CardContent>
+      </NotchCard>
+
+      {/* Cheat sheet */}
+      <NotchCard className="warm-shadow">
+        <CardHeader className="space-y-0">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Sigma className="h-4 w-4 text-secondary" /> Cheat sheet
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CheatSheetSection subjectId={id} />
+        </CardContent>
+      </NotchCard>
+
       {/* Files */}
-      <NotchCard>
+      <NotchCard className="warm-shadow">
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <FileIcon className="h-4 w-4 text-tertiary" /> Files (
@@ -180,7 +208,7 @@ export default function SubjectDetailPage({
       </NotchCard>
 
       {/* Attendance link */}
-      <NotchCard>
+      <NotchCard className="warm-shadow">
         <CardContent className="flex items-center justify-between py-4">
           <span className="flex items-center gap-2 text-sm font-medium text-foreground">
             <CalendarCheck className="h-4 w-4 text-primary" /> Attendance & bunk

@@ -67,7 +67,7 @@ export default function NotesPage() {
             <NotchCard
               key={note.id}
               size="sm"
-              className="overflow-hidden p-0 transition hover:border-primary/40"
+              className="warm-shadow pressable overflow-hidden p-0 transition hover:border-primary/40"
             >
               <button
                 onClick={() => router.push(`/notes/${note.id}`)}

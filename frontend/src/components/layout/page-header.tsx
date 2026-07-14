@@ -20,7 +20,7 @@ export function PageHeader({ eyebrow, title, subtitle, action }: PageHeaderProps
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
             {eyebrow}
           </span>
         ) : null}

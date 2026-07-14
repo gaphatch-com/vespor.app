@@ -212,7 +212,7 @@ export default function CommunityPage() {
 
       {/* Pending upload composer */}
       {pendingFile ? (
-        <NotchCard className="flex flex-col gap-3 p-4">
+        <NotchCard className="warm-shadow flex flex-col gap-3 p-4">
           <p className="text-sm text-muted-foreground">
             Sharing{" "}
             <span className="font-medium text-foreground">
@@ -300,7 +300,7 @@ export default function CommunityPage() {
           ))}
         </div>
       ) : (
-        <Card>
+        <Card className="warm-shadow">
           <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
               <BookMarked className="h-6 w-6 text-primary" />
