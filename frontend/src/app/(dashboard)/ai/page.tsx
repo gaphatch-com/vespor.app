@@ -2,14 +2,29 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { BrainCircuit, Layers, ListChecks, Sparkles, Wand2 } from "lucide-react"
+import { BrainCircuit, Layers, ListChecks, Sparkles, X } from "lucide-react"
 import { toast } from "sonner"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ExplanationView } from "@/components/ai/explanation-view"
 import { MindMapView } from "@/components/ai/mindmap-view"
 import { useSubjects } from "@/hooks/use-subjects"
+import { cn } from "@/lib/utils"
 import {
   useAiUsage,
   useDecks,
@@ -23,15 +38,42 @@ import {
 
 type Mode = "flashcards" | "quiz" | "explain" | "mindmap"
 
-const MODES: { key: Mode; label: string; icon: typeof Layers }[] = [
-  { key: "flashcards", label: "Flashcards", icon: Layers },
-  { key: "quiz", label: "Quiz", icon: ListChecks },
-  { key: "explain", label: "Explainer", icon: Sparkles },
-  { key: "mindmap", label: "Mind map", icon: BrainCircuit },
+const MODES: {
+  key: Mode
+  label: string
+  description: string
+  icon: typeof Layers
+  generateLabel: string
+}[] = [
+  {
+    key: "flashcards",
+    label: "Flashcards",
+    description: "Turn your notes into spaced-repetition flashcards.",
+    icon: Layers,
+    generateLabel: "Generate flashcards",
+  },
+  {
+    key: "quiz",
+    label: "Quiz",
+    description: "Generate a multiple-choice quiz from your notes.",
+    icon: ListChecks,
+    generateLabel: "Generate quiz",
+  },
+  {
+    key: "explain",
+    label: "Explainer",
+    description: "Get a clear, leveled explanation of any topic.",
+    icon: Sparkles,
+    generateLabel: "Explain it",
+  },
+  {
+    key: "mindmap",
+    label: "Mind map",
+    description: "Visualize a topic as a branching mind map.",
+    icon: BrainCircuit,
+    generateLabel: "Build mind map",
+  },
 ]
-
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 export default function AiToolsPage() {
   const router = useRouter()
@@ -43,7 +85,7 @@ export default function AiToolsPage() {
   const explain = useExplain()
   const mindmap = useMindMap()
 
-  const [mode, setMode] = useState<Mode>("flashcards")
+  const [expandedMode, setExpandedMode] = useState<Mode | null>(null)
   const [text, setText] = useState("")
   const [count, setCount] = useState(10)
   const [subjectId, setSubjectId] = useState("")
@@ -57,10 +99,16 @@ export default function AiToolsPage() {
     explain.isPending ||
     mindmap.isPending
 
-  const needsNotes = mode === "flashcards" || mode === "quiz"
-  const showsResultInline = mode === "explain" || mode === "mindmap"
+  const needsNotes = expandedMode === "flashcards" || expandedMode === "quiz"
+  const showsResultInline =
+    expandedMode === "explain" || expandedMode === "mindmap"
+
+  function toggleMode(key: Mode) {
+    setExpandedMode((current) => (current === key ? null : key))
+  }
 
   async function onGenerate() {
+    if (!expandedMode) return
     const min = needsNotes ? 40 : 3
     if (text.trim().length < min) {
       toast.error(
@@ -73,21 +121,21 @@ export default function AiToolsPage() {
     setExplanation(null)
     setMindMapData(null)
     try {
-      if (mode === "flashcards") {
+      if (expandedMode === "flashcards") {
         const { deckId } = await genCards.mutateAsync({
           sourceText: text,
           cardCount: count,
           subjectId: subjectId || null,
         })
         router.push(`/ai/flashcards/${deckId}`)
-      } else if (mode === "quiz") {
+      } else if (expandedMode === "quiz") {
         const { sessionId } = await genQuiz.mutateAsync({
           sourceText: text,
           questionCount: Math.min(count, 15),
           subjectId: subjectId || null,
         })
         router.push(`/ai/quiz/${sessionId}`)
-      } else if (mode === "explain") {
+      } else if (expandedMode === "explain") {
         const { explanation: exp } = await explain.mutateAsync({
           topic: text,
           level,
@@ -102,15 +150,8 @@ export default function AiToolsPage() {
     }
   }
 
-  const generateLabel = {
-    flashcards: "Generate flashcards",
-    quiz: "Generate quiz",
-    explain: "Explain it",
-    mindmap: "Build mind map",
-  }[mode]
-
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <div>
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
           AI study tools
@@ -136,111 +177,155 @@ export default function AiToolsPage() {
         )
       ) : null}
 
-      {/* Generator */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Wand2 className="h-4 w-4 text-primary" /> Generate from your notes
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2">
-            {MODES.map((m) => {
-              const Icon = m.icon
-              return (
-                <Button
-                  key={m.key}
-                  type="button"
-                  variant={mode === m.key ? "default" : "secondary"}
-                  size="sm"
-                  onClick={() => setMode(m.key)}
-                >
-                  <Icon className="h-4 w-4" /> {m.label}
-                </Button>
-              )
-            })}
-          </div>
+      {/* Entry-point cards */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {MODES.map((m) => {
+          const Icon = m.icon
+          const isOpen = expandedMode === m.key
+          const modeNeedsNotes = m.key === "flashcards" || m.key === "quiz"
+          const modePending =
+            isOpen &&
+            ((m.key === "flashcards" && genCards.isPending) ||
+              (m.key === "quiz" && genQuiz.isPending) ||
+              (m.key === "explain" && explain.isPending) ||
+              (m.key === "mindmap" && mindmap.isPending))
 
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={
-              needsNotes
-                ? "Paste your notes or any text here…"
-                : "Type a topic (e.g. “Newton's laws”) or paste notes…"
-            }
-            rows={needsNotes ? 7 : 4}
-            className={fieldClass}
-          />
+          return (
+            <NotchCard
+              key={m.key}
+              className={cn("flex flex-col", isOpen && "sm:col-span-2")}
+            >
+              <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base">{m.label}</CardTitle>
+                    <CardDescription className="mt-1">
+                      {m.description}
+                    </CardDescription>
+                  </div>
+                </div>
+                {isOpen ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => toggleMode(m.key)}
+                    aria-label="Collapse"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                ) : null}
+              </CardHeader>
+              <CardContent className="flex flex-1 flex-col gap-4">
+                {isOpen ? (
+                  <>
+                    <Textarea
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                      placeholder={
+                        modeNeedsNotes
+                          ? "Paste your notes or any text here…"
+                          : "Type a topic (e.g. “Newton's laws”) or paste notes…"
+                      }
+                      rows={modeNeedsNotes ? 7 : 4}
+                    />
 
-          {needsNotes ? (
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">
-                  {mode === "flashcards" ? "Cards" : "Questions"}: {count}
-                </label>
-                <input
-                  type="range"
-                  min={3}
-                  max={mode === "flashcards" ? 20 : 15}
-                  value={Math.min(count, mode === "flashcards" ? 20 : 15)}
-                  onChange={(e) => setCount(Number(e.target.value))}
-                  className="accent-primary"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">
-                  Subject (optional)
-                </label>
-                <select
-                  value={subjectId}
-                  onChange={(e) => setSubjectId(e.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">None</option>
-                  {(subjects ?? []).map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          ) : null}
+                    {modeNeedsNotes ? (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-medium text-muted-foreground">
+                            {m.key === "flashcards" ? "Cards" : "Questions"}:{" "}
+                            {count}
+                          </label>
+                          <input
+                            type="range"
+                            min={3}
+                            max={m.key === "flashcards" ? 20 : 15}
+                            value={Math.min(
+                              count,
+                              m.key === "flashcards" ? 20 : 15
+                            )}
+                            onChange={(e) => setCount(Number(e.target.value))}
+                            className="accent-primary"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-medium text-muted-foreground">
+                            Subject (optional)
+                          </label>
+                          <Select
+                            value={subjectId || "none"}
+                            onValueChange={(v) =>
+                              setSubjectId(v === "none" ? "" : v)
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="None" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">None</SelectItem>
+                              {(subjects ?? []).map((s) => (
+                                <SelectItem key={s.id} value={s.id}>
+                                  {s.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    ) : null}
 
-          {mode === "explain" ? (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                Level:
-              </span>
-              {(["beginner", "advanced"] as const).map((l) => (
-                <Button
-                  key={l}
-                  type="button"
-                  size="sm"
-                  variant={level === l ? "default" : "secondary"}
-                  onClick={() => setLevel(l)}
-                  className="capitalize"
-                >
-                  {l}
-                </Button>
-              ))}
-            </div>
-          ) : null}
+                    {m.key === "explain" ? (
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground">
+                          Level:
+                        </span>
+                        {(["beginner", "advanced"] as const).map((l) => (
+                          <Button
+                            key={l}
+                            type="button"
+                            size="sm"
+                            variant={level === l ? "default" : "secondary"}
+                            onClick={() => setLevel(l)}
+                            className="capitalize"
+                          >
+                            {l}
+                          </Button>
+                        ))}
+                      </div>
+                    ) : null}
 
-          <Button onClick={onGenerate} disabled={pending}>
-            <Sparkles className="h-4 w-4" />
-            {pending ? "Generating…" : generateLabel}
-          </Button>
-        </CardContent>
-      </Card>
+                    <Button onClick={onGenerate} disabled={pending}>
+                      <Sparkles className="h-4 w-4" />
+                      {modePending ? "Generating…" : m.generateLabel}
+                    </Button>
 
-      {/* Inline results (explainer / mind map) */}
-      {showsResultInline && pending ? (
-        <Skeleton className="h-64 w-full rounded-2xl" />
-      ) : null}
-      {explanation ? <ExplanationView data={explanation} /> : null}
-      {mindMapData ? <MindMapView data={mindMapData} /> : null}
+                    {showsResultInline && modePending ? (
+                      <Skeleton className="h-64 w-full rounded-2xl" />
+                    ) : null}
+                    {m.key === "explain" && explanation ? (
+                      <ExplanationView data={explanation} />
+                    ) : null}
+                    {m.key === "mindmap" && mindMapData ? (
+                      <MindMapView data={mindMapData} />
+                    ) : null}
+                  </>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    className="mt-auto self-start"
+                    onClick={() => toggleMode(m.key)}
+                  >
+                    <Sparkles className="h-4 w-4" /> Generate
+                  </Button>
+                )}
+              </CardContent>
+            </NotchCard>
+          )
+        })}
+      </div>
 
       {/* Recent decks */}
       <div>
@@ -256,19 +341,22 @@ export default function AiToolsPage() {
         ) : decks && decks.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {decks.map((d) => (
-              <button
+              <NotchCard
                 key={d.id}
+                size="sm"
+                className="cursor-pointer p-4 transition hover:border-primary/40"
                 onClick={() => router.push(`/ai/flashcards/${d.id}`)}
-                className="flex items-center justify-between rounded-xl border border-border bg-surface p-4 text-left transition hover:border-primary/40"
               >
-                <div>
-                  <p className="font-medium text-foreground">{d.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {d.cardCount} cards
-                  </p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-foreground">{d.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {d.cardCount} cards
+                    </p>
+                  </div>
+                  <Layers className="h-5 w-5 text-muted-foreground" />
                 </div>
-                <Layers className="h-5 w-5 text-muted-foreground" />
-              </button>
+              </NotchCard>
             ))}
           </div>
         ) : (

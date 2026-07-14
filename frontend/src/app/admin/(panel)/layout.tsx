@@ -3,6 +3,8 @@ import { auth } from "@clerk/nextjs/server"
 import { SignOutButton } from "@clerk/nextjs"
 import { adminConfigured, isAdminSession } from "@/lib/admin-auth"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
+import { AdminTopBar } from "@/components/admin/admin-topbar"
+import { ConfirmDialogHost } from "@/components/shared/confirm-dialog"
 
 export const dynamic = "force-dynamic"
 
@@ -59,11 +61,15 @@ export default async function AdminPanelLayout({
   return (
     <div className="min-h-screen bg-surface text-foreground">
       <AdminSidebar />
-      <main className="md:pl-64">
-        <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6">
-          {children}
-        </div>
-      </main>
+      <div className="flex min-h-screen flex-col md:pl-64">
+        <AdminTopBar />
+        <main className="flex-1">
+          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6">
+            {children}
+          </div>
+        </main>
+      </div>
+      <ConfirmDialogHost />
     </div>
   )
 }

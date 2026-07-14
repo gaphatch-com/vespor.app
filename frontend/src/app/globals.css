@@ -276,6 +276,49 @@
   height: 2px;
 }
 
+/* ── App-wide notch signature (NotchCard) ─────────────────────────────
+   Same geometry as the logo mark's SVG mask (rounded-square + a circle
+   subtracted from one corner) — reused as the one recurring structural
+   signature on content cards across the authenticated app. Size variants
+   scale the punched-circle radius/offset; corner variant flips the cut. */
+.vespor-notch {
+  --notch-r: 10px;
+  --notch-x: 14px;
+  --notch-y: 14px;
+  mask-image: radial-gradient(
+    circle var(--notch-r) at calc(100% - var(--notch-x)) var(--notch-y),
+    transparent 99%,
+    black 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle var(--notch-r) at calc(100% - var(--notch-x)) var(--notch-y),
+    transparent 99%,
+    black 100%
+  );
+}
+.vespor-notch[data-notch-size="sm"] {
+  --notch-r: 7px;
+  --notch-x: 10px;
+  --notch-y: 10px;
+}
+.vespor-notch[data-notch-size="lg"] {
+  --notch-r: 13px;
+  --notch-x: 18px;
+  --notch-y: 18px;
+}
+.vespor-notch[data-notch-corner="top-left"] {
+  mask-image: radial-gradient(
+    circle var(--notch-r) at var(--notch-x) var(--notch-y),
+    transparent 99%,
+    black 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle var(--notch-r) at var(--notch-x) var(--notch-y),
+    transparent 99%,
+    black 100%
+  );
+}
+
 /* ── Waitlist "token counter" motifs ─────────────────────────────────
    Own texture for the waitlist page — a counter-window lamp glow and a
    departure-board call sequence, distinct from the auth pages' ink

@@ -1,28 +1,17 @@
 // Shared presentational pieces for the founder dashboard (server-safe).
 
-export const fmt = new Intl.NumberFormat("en-IN")
+import { ClipboardList } from "lucide-react"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { EmptyState } from "@/components/shared/empty-state"
 
-export function StatTile({
-  label,
-  value,
-  hint,
-}: {
-  label: string
-  value: string
-  hint?: string
-}) {
-  return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1 font-display text-2xl font-extrabold tabular-nums">
-        {value}
-      </p>
-      {hint ? (
-        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
-      ) : null}
-    </div>
-  )
-}
+export const fmt = new Intl.NumberFormat("en-IN")
 
 export function BreakdownBars({
   rows,
@@ -95,52 +84,52 @@ export function WaitlistTable({
     OTHER: "Other",
   }
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead>
-          <tr className="border-b border-border text-xs text-muted-foreground">
-            <th className="px-4 py-3 font-medium">Email</th>
-            <th className="px-4 py-3 font-medium">Stream</th>
-            <th className="px-4 py-3 font-medium">College</th>
-            <th className="px-4 py-3 font-medium">Source</th>
-            <th className="px-4 py-3 font-medium">When</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+      <Table className="min-w-[640px]">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Email</TableHead>
+            <TableHead>Stream</TableHead>
+            <TableHead>College</TableHead>
+            <TableHead>Source</TableHead>
+            <TableHead>When</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {entries.map((e) => (
-            <tr key={e.id} className="border-b border-border last:border-0">
-              <td className="px-4 py-2.5 font-medium">{e.email}</td>
-              <td className="px-4 py-2.5 text-muted-foreground">
+            <TableRow key={e.id}>
+              <TableCell className="font-medium">{e.email}</TableCell>
+              <TableCell className="text-muted-foreground">
                 {labels[e.stream || ""] || "—"}
-              </td>
-              <td className="px-4 py-2.5 text-muted-foreground">
+              </TableCell>
+              <TableCell className="text-muted-foreground">
                 {e.college || "—"}
-              </td>
-              <td className="px-4 py-2.5 text-muted-foreground">
+              </TableCell>
+              <TableCell className="text-muted-foreground">
                 {e.source || "—"}
-              </td>
-              <td className="px-4 py-2.5 text-muted-foreground">
+              </TableCell>
+              <TableCell className="text-muted-foreground">
                 {e.createdAt.toLocaleString("en-IN", {
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
           {entries.length === 0 ? (
-            <tr>
-              <td
-                colSpan={5}
-                className="px-4 py-8 text-center text-muted-foreground"
-              >
-                No signups yet — share{" "}
-                <span className="font-medium text-foreground">/waitlist</span>{" "}
-                to get the first ones in.
-              </td>
-            </tr>
+            <TableRow>
+              <TableCell colSpan={5}>
+                <EmptyState
+                  variant="row"
+                  icon={ClipboardList}
+                  title="No signups yet"
+                  description="Share /waitlist to get the first ones in."
+                />
+              </TableCell>
+            </TableRow>
           ) : null}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { NotchCard } from "@/components/ui/notch-card"
 import {
   useCreateTask,
   useUpdateTask,
@@ -92,80 +93,84 @@ export function TaskDialog({
           <DialogTitle>{isEdit ? "Edit task" : "Add task"}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 py-2">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-foreground">Title</label>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Submit assignment 2"
-              autoFocus
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-foreground">
-              Details
-            </label>
-            <textarea
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-              placeholder="Optional notes…"
-              rows={2}
-              className={fieldClass}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+        <NotchCard size="sm" className="bg-surface p-4 shadow-none">
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-foreground">
-                Due date
+                Title
               </label>
-              <input
-                type="date"
-                value={dueAt}
-                onChange={(e) => setDueAt(e.target.value)}
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Submit assignment 2"
+                autoFocus
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground">
+                Details
+              </label>
+              <textarea
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="Optional notes…"
+                rows={2}
                 className={fieldClass}
               />
             </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Due date
+                </label>
+                <input
+                  type="date"
+                  value={dueAt}
+                  onChange={(e) => setDueAt(e.target.value)}
+                  className={fieldClass}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Subject
+                </label>
+                <select
+                  value={subjectId}
+                  onChange={(e) => setSubjectId(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">No subject</option>
+                  {(subjects ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-foreground">
-                Subject
+                Priority
               </label>
-              <select
-                value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
-                className={fieldClass}
-              >
-                <option value="">No subject</option>
-                {(subjects ?? []).map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
+              <div className="flex gap-2">
+                {PRIORITIES.map((p) => (
+                  <Button
+                    key={p}
+                    type="button"
+                    size="sm"
+                    variant={priority === p ? "default" : "secondary"}
+                    onClick={() => setPriority(p)}
+                  >
+                    {p.charAt(0) + p.slice(1).toLowerCase()}
+                  </Button>
                 ))}
-              </select>
+              </div>
             </div>
           </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-foreground">
-              Priority
-            </label>
-            <div className="flex gap-2">
-              {PRIORITIES.map((p) => (
-                <Button
-                  key={p}
-                  type="button"
-                  size="sm"
-                  variant={priority === p ? "default" : "secondary"}
-                  onClick={() => setPriority(p)}
-                >
-                  {p.charAt(0) + p.slice(1).toLowerCase()}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </div>
+        </NotchCard>
 
         <div className="flex justify-end gap-2">
           <Button

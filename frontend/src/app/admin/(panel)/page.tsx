@@ -9,19 +9,31 @@ import {
   BreakdownBars,
   fmt,
   Section,
-  StatTile,
   WaitlistTable,
 } from "@/components/admin/ui"
+import { StatCard } from "@/components/shared/stat-card"
 
 export const dynamic = "force-dynamic"
 
 const externalLinks = [
-  { label: "Vercel (deploys, web analytics)", href: "https://vercel.com/dashboard" },
-  { label: "Supabase (database, storage)", href: "https://supabase.com/dashboard/project/jhzlyipurjooqclnlijk" },
-  { label: "PostHog (product analytics, funnels)", href: "https://app.posthog.com" },
+  {
+    label: "Vercel (deploys, web analytics)",
+    href: "https://vercel.com/dashboard",
+  },
+  {
+    label: "Supabase (database, storage)",
+    href: "https://supabase.com/dashboard/project/jhzlyipurjooqclnlijk",
+  },
+  {
+    label: "PostHog (product analytics, funnels)",
+    href: "https://app.posthog.com",
+  },
   { label: "Sentry (errors)", href: "https://sentry.io" },
   { label: "Stripe (global billing)", href: "https://dashboard.stripe.com" },
-  { label: "Razorpay (India/UPI billing)", href: "https://dashboard.razorpay.com" },
+  {
+    label: "Razorpay (India/UPI billing)",
+    href: "https://dashboard.razorpay.com",
+  },
 ]
 
 export default async function AdminDashboardPage() {
@@ -37,19 +49,22 @@ export default async function AdminDashboardPage() {
         <div className="flex items-center gap-3 rounded-xl border border-secondary/40 bg-secondary/10 p-4 text-sm">
           <TriangleAlert className="h-4 w-4 shrink-0 text-secondary" />
           <p>
-            The <code>waitlist_entries</code> table doesn&apos;t exist yet —
-            run <code>npm run db:push</code> to create it. Waitlist numbers
-            below will show 0 until then.
+            The <code>waitlist_entries</code> table doesn&apos;t exist yet — run{" "}
+            <code>npm run db:push</code> to create it. Waitlist numbers below
+            will show 0 until then.
           </p>
         </div>
       ) : null}
 
       <Section title="Waitlist">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile label="Total signups" value={fmt.format(waitlist.total)} />
-          <StatTile label="Last 24 hours" value={fmt.format(waitlist.last24h)} />
-          <StatTile label="Last 7 days" value={fmt.format(waitlist.last7d)} />
-          <StatTile
+          <StatCard label="Total signups" value={fmt.format(waitlist.total)} />
+          <StatCard
+            label="Last 24 hours"
+            value={fmt.format(waitlist.last24h)}
+          />
+          <StatCard label="Last 7 days" value={fmt.format(waitlist.last7d)} />
+          <StatCard
             label="App accounts"
             value={fmt.format(product.users)}
             hint="conversion target once sign-up opens"
@@ -69,16 +84,16 @@ export default async function AdminDashboardPage() {
 
       <Section title="Product usage">
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-7">
-          <StatTile label="Users" value={fmt.format(product.users)} />
-          <StatTile label="Subjects" value={fmt.format(product.subjects)} />
-          <StatTile label="Notes" value={fmt.format(product.notes)} />
-          <StatTile label="Tasks" value={fmt.format(product.tasks)} />
-          <StatTile label="Files" value={fmt.format(product.files)} />
-          <StatTile
+          <StatCard label="Users" value={fmt.format(product.users)} />
+          <StatCard label="Subjects" value={fmt.format(product.subjects)} />
+          <StatCard label="Notes" value={fmt.format(product.notes)} />
+          <StatCard label="Tasks" value={fmt.format(product.tasks)} />
+          <StatCard label="Files" value={fmt.format(product.files)} />
+          <StatCard
             label="AI generations"
             value={fmt.format(product.aiGenerations)}
           />
-          <StatTile
+          <StatCard
             label="WhatsApp linked"
             value={fmt.format(product.whatsappLinked)}
           />
@@ -87,15 +102,15 @@ export default async function AdminDashboardPage() {
 
       <Section title="Sales pipeline">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <StatTile label="Active Pro" value={fmt.format(sales.activePro)} />
-          <StatTile
+          <StatCard label="Active Pro" value={fmt.format(sales.activePro)} />
+          <StatCard
             label="Est. MRR"
             value={`₹${fmt.format(sales.mrr)}`}
             hint="active Pro × ₹99"
           />
-          <StatTile label="Trialing" value={fmt.format(sales.trialing)} />
-          <StatTile label="Past due" value={fmt.format(sales.pastDue)} />
-          <StatTile label="Churned" value={fmt.format(sales.churned)} />
+          <StatCard label="Trialing" value={fmt.format(sales.trialing)} />
+          <StatCard label="Past due" value={fmt.format(sales.pastDue)} />
+          <StatCard label="Churned" value={fmt.format(sales.churned)} />
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           Authoritative revenue lives in Stripe/Razorpay — these are DB-side

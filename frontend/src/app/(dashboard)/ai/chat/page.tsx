@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { ArrowUp, Plus, Sparkles, Square } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 
 type Msg = { role: "user" | "assistant"; content: string }
 
@@ -186,13 +187,13 @@ export default function ChatPage() {
       {/* Composer */}
       <div className="pt-2">
         <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface/70 p-2 backdrop-blur">
-          <textarea
+          <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="Ask Vespor anything…"
             rows={1}
-            className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none"
+            className="max-h-40 min-h-0 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm shadow-none outline-none focus-visible:ring-0"
           />
           {streaming ? (
             <Button

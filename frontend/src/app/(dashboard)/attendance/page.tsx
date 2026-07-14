@@ -1,11 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { CalendarCheck, Check, Clock, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { NotchCard } from "@/components/ui/notch-card"
+import { EmptyState } from "@/components/shared/empty-state"
 import { BunkCalculator } from "@/components/attendance/bunk-calculator"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
@@ -26,6 +29,7 @@ const STATUS_META: Record<
 }
 
 export default function AttendancePage() {
+  const router = useRouter()
   const { data: subjects } = useSubjects()
   const [picked, setPicked] = useState<string | null>(null)
   const activeId = picked ?? subjects?.[0]?.id ?? null
@@ -64,14 +68,15 @@ export default function AttendancePage() {
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
           Attendance
         </h1>
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-16 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-            <CalendarCheck className="h-6 w-6 text-muted-foreground" />
-          </span>
-          <p className="text-sm text-muted-foreground">
-            Add a subject first, then track its attendance here.
-          </p>
-        </div>
+        <EmptyState
+          icon={CalendarCheck}
+          title="No subjects yet"
+          description="Add a subject first, then track its attendance here."
+          action={{
+            label: "Add a subject",
+            onClick: () => router.push("/subjects"),
+          }}
+        />
       </div>
     )
   }
@@ -93,10 +98,10 @@ export default function AttendancePage() {
           <button
             key={s.id}
             onClick={() => setPicked(s.id)}
-            className={`rounded-full border px-3 py-1.5 text-sm transition ${
+            className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
               s.id === activeId
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-surface text-foreground hover:bg-muted"
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted"
             }`}
           >
             {s.name}
@@ -106,7 +111,7 @@ export default function AttendancePage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: mark + history */}
-        <Card>
+        <NotchCard>
           <CardHeader>
             <CardTitle className="text-base">Mark today</CardTitle>
           </CardHeader>
@@ -185,7 +190,7 @@ export default function AttendancePage() {
               )}
             </div>
           </CardContent>
-        </Card>
+        </NotchCard>
 
         {/* Right: bunk calculator */}
         <Card>

@@ -1,10 +1,12 @@
 "use client"
 
 import { BookOpen, CheckSquare, Flame, Target } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { NotchCard } from "@/components/ui/notch-card"
+import { StatCard } from "@/components/shared/stat-card"
+import { StatProgress } from "@/components/shared/stat-progress"
 import { ActivityChart } from "@/components/dashboard/activity-chart"
-import { StatRing } from "@/components/dashboard/stat-ring"
 import { useSubjects } from "@/hooks/use-subjects"
 import { useTasks } from "@/hooks/use-tasks"
 import { useUser } from "@/hooks/use-user"
@@ -76,21 +78,21 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {rings.map((r) => (
-          <StatRing key={r.label} {...r} />
+          <StatCard key={r.label} variant="ring" {...r} />
         ))}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <NotchCard className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base">Weekly activity</CardTitle>
           </CardHeader>
           <CardContent>
             <ActivityChart />
           </CardContent>
-        </Card>
+        </NotchCard>
 
-        <Card>
+        <NotchCard>
           <CardHeader>
             <CardTitle className="text-base">Subject mastery</CardTitle>
           </CardHeader>
@@ -112,15 +114,11 @@ export default function DashboardPage() {
                       </span>
                       <span className="text-muted-foreground">{mastery}%</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${mastery}%`,
-                          backgroundColor: subject.color ?? "#3525cd",
-                        }}
-                      />
-                    </div>
+                    <StatProgress
+                      value={mastery}
+                      color={subject.color ?? "#3525cd"}
+                      className="h-1.5"
+                    />
                   </div>
                 )
               })
@@ -130,7 +128,7 @@ export default function DashboardPage() {
               </p>
             )}
           </CardContent>
-        </Card>
+        </NotchCard>
       </div>
     </div>
   )

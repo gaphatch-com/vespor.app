@@ -4,10 +4,10 @@ import {
   BreakdownBars,
   fmt,
   Section,
-  StatTile,
   WaitlistTable,
 } from "@/components/admin/ui"
 import { Button } from "@/components/ui/button"
+import { StatCard } from "@/components/shared/stat-card"
 
 export const dynamic = "force-dynamic"
 
@@ -26,9 +26,9 @@ export default async function AdminWaitlistPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile label="Total signups" value={fmt.format(waitlist.total)} />
-        <StatTile label="Last 24 hours" value={fmt.format(waitlist.last24h)} />
-        <StatTile label="Last 7 days" value={fmt.format(waitlist.last7d)} />
+        <StatCard label="Total signups" value={fmt.format(waitlist.total)} />
+        <StatCard label="Last 24 hours" value={fmt.format(waitlist.last24h)} />
+        <StatCard label="Last 7 days" value={fmt.format(waitlist.last7d)} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { AttendanceRing } from "@/components/attendance/attendance-ring"
+import { StatCard } from "@/components/shared/stat-card"
+import { StatProgress } from "@/components/shared/stat-progress"
 import { calculateBunk } from "@/lib/bunk-calculator"
 
 export function BunkCalculator({
@@ -22,14 +23,22 @@ export function BunkCalculator({
   const projected = result.projectedPercentage(whatIf)
 
   const healthy = result.percentage >= localThreshold
+  const ringColor =
+    result.percentage >= localThreshold
+      ? "hsl(var(--tertiary))"
+      : result.percentage >= localThreshold - 5
+        ? "hsl(var(--secondary))"
+        : "hsl(var(--destructive))"
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <AttendanceRing
-        percentage={result.percentage}
-        threshold={localThreshold}
-        attended={attended}
-        total={total}
+      <StatCard
+        variant="ring"
+        percent={result.percentage}
+        display={`${Math.round(result.percentage)}%`}
+        caption={`${attended} / ${total} attended`}
+        color={ringColor}
+        size={168}
       />
 
       {total === 0 ? (
@@ -108,6 +117,15 @@ export function BunkCalculator({
               {Math.round(projected)}%
             </span>
           </div>
+          <StatProgress
+            value={projected}
+            color={
+              projected >= localThreshold
+                ? "hsl(var(--tertiary))"
+                : "hsl(var(--destructive))"
+            }
+            className="mt-2 h-1.5"
+          />
         </div>
       ) : null}
     </div>

@@ -1,6 +1,7 @@
 import { type ReactNode } from "react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { TopBar } from "@/components/layout/topbar"
+import { ConfirmDialogHost } from "@/components/shared/confirm-dialog"
 
 // App shell for all signed-in pages. Route protection is handled by middleware.ts.
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -11,6 +12,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <TopBar />
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>
+      <ConfirmDialogHost />
     </div>
   )
 }

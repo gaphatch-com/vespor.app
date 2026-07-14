@@ -1,12 +1,19 @@
 import { ExternalLink } from "lucide-react"
 import { loadSalesStats } from "@/lib/admin-stats"
-import { fmt, Section, StatTile } from "@/components/admin/ui"
+import { fmt, Section } from "@/components/admin/ui"
+import { StatCard } from "@/components/shared/stat-card"
 
 export const dynamic = "force-dynamic"
 
 const billingLinks = [
-  { label: "Stripe dashboard (global cards)", href: "https://dashboard.stripe.com" },
-  { label: "Razorpay dashboard (India / UPI)", href: "https://dashboard.razorpay.com" },
+  {
+    label: "Stripe dashboard (global cards)",
+    href: "https://dashboard.stripe.com",
+  },
+  {
+    label: "Razorpay dashboard (India / UPI)",
+    href: "https://dashboard.razorpay.com",
+  },
 ]
 
 export default async function AdminSalesPage() {
@@ -17,15 +24,15 @@ export default async function AdminSalesPage() {
       <h1 className="font-display text-2xl font-extrabold">Sales pipeline</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatTile label="Active Pro" value={fmt.format(sales.activePro)} />
-        <StatTile
+        <StatCard label="Active Pro" value={fmt.format(sales.activePro)} />
+        <StatCard
           label="Est. MRR"
           value={`₹${fmt.format(sales.mrr)}`}
           hint="active Pro × ₹99"
         />
-        <StatTile label="Trialing" value={fmt.format(sales.trialing)} />
-        <StatTile label="Past due" value={fmt.format(sales.pastDue)} />
-        <StatTile label="Churned" value={fmt.format(sales.churned)} />
+        <StatCard label="Trialing" value={fmt.format(sales.trialing)} />
+        <StatCard label="Past due" value={fmt.format(sales.pastDue)} />
+        <StatCard label="Churned" value={fmt.format(sales.churned)} />
       </div>
       <p className="text-xs text-muted-foreground">
         These are DB-side subscription states (synced by the Stripe/Razorpay

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NoteEditor } from "@/components/notes/note-editor"
+import { useConfirm } from "@/components/shared/confirm-dialog"
 import { useNote, useUpdateNote, useDeleteNote } from "@/hooks/use-notes"
 
 export default function NoteEditorPage() {
@@ -17,6 +18,7 @@ export default function NoteEditorPage() {
   const { data: note, isLoading } = useNote(id)
   const update = useUpdateNote()
   const del = useDeleteNote()
+  const confirm = useConfirm()
 
   const [title, setTitle] = useState("")
   const [tags, setTags] = useState("")
@@ -73,7 +75,14 @@ export default function NoteEditorPage() {
   }
 
   async function onDelete() {
-    if (!window.confirm("Delete this note? This can't be undone.")) return
+    if (
+      !(await confirm({
+        title: "Delete note?",
+        description: "This can't be undone.",
+        destructive: true,
+      }))
+    )
+      return
     try {
       await del.mutateAsync(id)
       toast.success("Note deleted")

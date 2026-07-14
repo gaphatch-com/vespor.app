@@ -5,6 +5,8 @@ import { BookOpen, Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EmptyState } from "@/components/shared/empty-state"
+import { useConfirm } from "@/components/shared/confirm-dialog"
 import { SubjectCard } from "@/components/subjects/subject-card"
 import { SubjectDialog } from "@/components/subjects/subject-dialog"
 import {
@@ -16,6 +18,7 @@ import {
 export default function SubjectsPage() {
   const { data: subjects, isLoading } = useSubjects()
   const del = useDeleteSubject()
+  const confirm = useConfirm()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Subject | null>(null)
 
@@ -30,7 +33,13 @@ export default function SubjectsPage() {
   }
 
   async function onDelete(subject: Subject) {
-    if (!window.confirm(`Delete "${subject.name}"? This can't be undone.`))
+    if (
+      !(await confirm({
+        title: `Delete "${subject.name}"?`,
+        description: "This can't be undone.",
+        destructive: true,
+      }))
+    )
       return
     try {
       await del.mutateAsync(subject.id)
@@ -75,21 +84,13 @@ export default function SubjectsPage() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-16 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-            <BookOpen className="h-6 w-6 text-muted-foreground" />
-          </span>
-          <div>
-            <p className="font-medium text-foreground">No subjects yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add your first subject to start organizing.
-            </p>
-          </div>
-          <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" />
-            Add subject
-          </Button>
-        </div>
+        <EmptyState
+          variant="ticket"
+          icon={BookOpen}
+          title="No subjects yet"
+          description="Add your first subject to start organizing your notes, tasks, files, and attendance."
+          action={{ label: "Add subject", onClick: openCreate }}
+        />
       )}
 
       <SubjectDialog

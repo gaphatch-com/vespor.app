@@ -6,6 +6,7 @@ import { ArrowLeft, Check, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { NotchCard } from "@/components/ui/notch-card"
 import { useQuiz, useSubmitQuiz } from "@/hooks/use-ai"
 
 export default function QuizPage() {
@@ -148,7 +149,7 @@ export default function QuizPage() {
         />
       </div>
 
-      <div className="rounded-2xl border border-border bg-surface p-6">
+      <NotchCard size="lg" className="p-6">
         <p className="mb-4 font-medium text-foreground">{q.question}</p>
         <div className="flex flex-col gap-2">
           {q.options.map((opt, oi) => (
@@ -165,7 +166,7 @@ export default function QuizPage() {
             </button>
           ))}
         </div>
-      </div>
+      </NotchCard>
 
       <div className="flex items-center justify-between">
         <Button

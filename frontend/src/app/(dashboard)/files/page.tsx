@@ -5,6 +5,9 @@ import { Download, File as FileIcon, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StatProgress } from "@/components/shared/stat-progress"
+import { EmptyState } from "@/components/shared/empty-state"
+import { useConfirm } from "@/components/shared/confirm-dialog"
 import {
   useFiles,
   useUploadFile,
@@ -18,6 +21,7 @@ export default function FilesPage() {
   const { data, isLoading } = useFiles()
   const upload = useUploadFile()
   const del = useDeleteFile()
+  const confirm = useConfirm()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -39,7 +43,14 @@ export default function FilesPage() {
   }
 
   async function onDelete(file: StorageFile) {
-    if (!window.confirm(`Delete "${file.name}"?`)) return
+    if (
+      !(await confirm({
+        title: "Delete file?",
+        description: `"${file.name}" will be permanently removed. This can't be undone.`,
+        destructive: true,
+      }))
+    )
+      return
     try {
       await del.mutateAsync(file.id)
     } catch {
@@ -74,12 +85,11 @@ export default function FilesPage() {
             {formatBytes(used)} / {formatBytes(limit)}
           </span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className={`h-full rounded-full ${pct > 90 ? "bg-destructive" : "bg-primary"}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+        <StatProgress
+          value={pct}
+          color={pct > 90 ? "hsl(var(--destructive))" : undefined}
+          className="h-1.5"
+        />
       </div>
 
       {/* Upload zone */}
@@ -164,9 +174,15 @@ export default function FilesPage() {
           ))}
         </div>
       ) : (
-        <p className="text-center text-sm text-muted-foreground">
-          No files yet — upload your first above.
-        </p>
+        <EmptyState
+          icon={FileIcon}
+          title="No files yet"
+          description="Upload PDFs, slides, and images to keep them all in one place."
+          action={{
+            label: "Upload a file",
+            onClick: () => inputRef.current?.click(),
+          }}
+        />
       )}
     </div>
   )

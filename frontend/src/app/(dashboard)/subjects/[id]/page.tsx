@@ -9,7 +9,8 @@ import {
   File as FileIcon,
   CalendarCheck,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { type Subject } from "@/hooks/use-subjects"
@@ -94,7 +95,7 @@ export default function SubjectDetailPage({
       </div>
 
       {/* Notes */}
-      <Card>
+      <NotchCard>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <FileText className="h-4 w-4 text-primary" /> Notes (
@@ -119,10 +120,10 @@ export default function SubjectDetailPage({
             <p className="text-sm text-muted-foreground">No notes yet.</p>
           )}
         </CardContent>
-      </Card>
+      </NotchCard>
 
       {/* Tasks */}
-      <Card>
+      <NotchCard>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <ListTodo className="h-4 w-4 text-secondary" /> Open tasks (
@@ -143,10 +144,10 @@ export default function SubjectDetailPage({
             <p className="text-sm text-muted-foreground">No open tasks.</p>
           )}
         </CardContent>
-      </Card>
+      </NotchCard>
 
       {/* Files */}
-      <Card>
+      <NotchCard>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <FileIcon className="h-4 w-4 text-tertiary" /> Files (
@@ -173,10 +174,10 @@ export default function SubjectDetailPage({
             <p className="text-sm text-muted-foreground">No files yet.</p>
           )}
         </CardContent>
-      </Card>
+      </NotchCard>
 
       {/* Attendance link */}
-      <Card>
+      <NotchCard>
         <CardContent className="flex items-center justify-between py-4">
           <span className="flex items-center gap-2 text-sm font-medium text-foreground">
             <CalendarCheck className="h-4 w-4 text-primary" /> Attendance & bunk
@@ -186,7 +187,7 @@ export default function SubjectDetailPage({
             <Link href="/attendance">Open</Link>
           </Button>
         </CardContent>
-      </Card>
+      </NotchCard>
     </div>
   )
 }

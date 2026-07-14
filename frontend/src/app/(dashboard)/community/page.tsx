@@ -13,10 +13,18 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { Card, CardContent } from "@/components/ui/card"
+import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { formatBytes } from "@/hooks/use-files"
 import { useUser } from "@/hooks/use-user"
 import { STREAMS, type StreamValue } from "@/components/shared/stream-picker"
@@ -168,72 +176,80 @@ export default function CommunityPage() {
             className="pl-9"
           />
         </form>
-        <select
-          value={stream}
-          onChange={(e) => setStreamChoice(e.target.value as StreamValue | "")}
-          className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+        <Select
+          value={stream || "all"}
+          onValueChange={(v) =>
+            setStreamChoice(v === "all" ? "" : (v as StreamValue))
+          }
         >
-          <option value="">All streams</option>
-          {STREAMS.filter((s) => s.enabled).map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <select
-          value={universityId}
-          onChange={(e) => setUniversityId(e.target.value)}
-          className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+          <SelectTrigger className="h-10 w-[150px] bg-surface">
+            <SelectValue placeholder="All streams" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All streams</SelectItem>
+            {STREAMS.filter((s) => s.enabled).map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={universityId || "all"}
+          onValueChange={(v) => setUniversityId(v === "all" ? "" : v)}
         >
-          <option value="">All universities</option>
-          {universities.map((u) => (
-            <option key={u.id} value={u.id}>
-              {u.shortName || u.name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger className="h-10 w-[180px] bg-surface">
+            <SelectValue placeholder="All universities" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All universities</SelectItem>
+            {universities.map((u) => (
+              <SelectItem key={u.id} value={u.id}>
+                {u.shortName || u.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Pending upload composer */}
       {pendingFile ? (
-        <Card>
-          <CardContent className="flex flex-col gap-3 py-4">
-            <p className="text-sm text-muted-foreground">
-              Sharing{" "}
-              <span className="font-medium text-foreground">
-                {pendingFile.name}
-              </span>{" "}
-              ({formatBytes(pendingFile.size)})
-            </p>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Give it a clear title"
-            />
-            <div className="flex gap-2">
-              <Button
-                onClick={submitUpload}
-                disabled={!title.trim() || upload.isPending}
-              >
-                {upload.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Upload className="h-4 w-4" />
-                )}
-                Share
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setPendingFile(null)
-                  setTitle("")
-                }}
-              >
-                Cancel
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <NotchCard className="flex flex-col gap-3 p-4">
+          <p className="text-sm text-muted-foreground">
+            Sharing{" "}
+            <span className="font-medium text-foreground">
+              {pendingFile.name}
+            </span>{" "}
+            ({formatBytes(pendingFile.size)})
+          </p>
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Give it a clear title"
+          />
+          <div className="flex gap-2">
+            <Button
+              onClick={submitUpload}
+              disabled={!title.trim() || upload.isPending}
+            >
+              {upload.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              Share
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setPendingFile(null)
+                setTitle("")
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </NotchCard>
       ) : null}
 
       {/* List */}

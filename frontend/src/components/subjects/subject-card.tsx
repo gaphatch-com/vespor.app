@@ -2,9 +2,11 @@
 
 import Link from "next/link"
 import { Pencil, Trash2 } from "lucide-react"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { NotchCard } from "@/components/ui/notch-card"
+import { StatProgress } from "@/components/shared/stat-progress"
 import type { Subject } from "@/hooks/use-subjects"
 
 export function SubjectCard({
@@ -20,7 +22,7 @@ export function SubjectCard({
   const mastery = Math.round(subject.masteryScore)
 
   return (
-    <Card className="group relative overflow-hidden">
+    <NotchCard size="sm" className="group relative overflow-hidden">
       <div
         className="absolute inset-x-0 top-0 h-1"
         style={{ backgroundColor: color }}
@@ -51,12 +53,7 @@ export function SubjectCard({
             <span>Mastery</span>
             <span>{mastery}%</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full"
-              style={{ width: `${mastery}%`, backgroundColor: color }}
-            />
-          </div>
+          <StatProgress value={mastery} color={color} className="h-1.5" />
         </div>
         <div className="flex items-center justify-between">
           {subject.creditHours ? (
@@ -84,6 +81,6 @@ export function SubjectCard({
           </div>
         </div>
       </CardContent>
-    </Card>
+    </NotchCard>
   )
 }

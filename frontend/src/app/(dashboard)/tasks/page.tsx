@@ -9,6 +9,7 @@ import { TaskItem } from "@/components/tasks/task-item"
 import { TaskDialog } from "@/components/tasks/task-dialog"
 import { TaskBoard } from "@/components/tasks/task-board"
 import { TaskCalendar } from "@/components/tasks/task-calendar"
+import { EmptyState } from "@/components/shared/empty-state"
 import {
   useTasks,
   useUpdateTask,
@@ -94,7 +95,7 @@ export default function TasksPage() {
       </div>
 
       {/* View switcher */}
-      <div className="flex w-fit gap-1 rounded-lg border border-border bg-background/40 p-1">
+      <div className="flex w-fit gap-1 rounded-lg bg-muted p-1">
         {VIEWS.map((v) => {
           const Icon = v.icon
           return (
@@ -103,7 +104,7 @@ export default function TasksPage() {
               onClick={() => setView(v.key)}
               className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition ${
                 view === v.key
-                  ? "bg-surface font-medium text-foreground shadow-sm"
+                  ? "bg-card font-medium text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -168,21 +169,12 @@ export default function TasksPage() {
           </div>
         )
       ) : (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-16 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-            <CheckSquare className="h-6 w-6 text-muted-foreground" />
-          </span>
-          <div>
-            <p className="font-medium text-foreground">No tasks yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add your first deadline or to-do.
-            </p>
-          </div>
-          <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" />
-            Add task
-          </Button>
-        </div>
+        <EmptyState
+          icon={CheckSquare}
+          title="No tasks yet"
+          description="Add your first deadline or to-do."
+          action={{ label: "Add task", onClick: openCreate }}
+        />
       )}
 
       <TaskDialog

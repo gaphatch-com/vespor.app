@@ -6,6 +6,8 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { NotchCard } from "@/components/ui/notch-card"
+import { useConfirm } from "@/components/shared/confirm-dialog"
 import { useDeck, useDeleteDeck } from "@/hooks/use-ai"
 
 export default function FlashcardStudyPage() {
@@ -13,6 +15,7 @@ export default function FlashcardStudyPage() {
   const router = useRouter()
   const { data: deck, isLoading } = useDeck(id)
   const del = useDeleteDeck()
+  const confirm = useConfirm()
 
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
@@ -45,7 +48,16 @@ export default function FlashcardStudyPage() {
   }
 
   async function onDelete() {
-    if (!window.confirm(`Delete "${deck!.title}"?`)) return
+    if (
+      !(await confirm({
+        title: `Delete "${deck!.title}"?`,
+        description:
+          "This will permanently delete this deck and its flashcards. This can't be undone.",
+        confirmLabel: "Delete",
+        destructive: true,
+      }))
+    )
+      return
     try {
       await del.mutateAsync(id)
       router.push("/ai")
@@ -79,20 +91,22 @@ export default function FlashcardStudyPage() {
       <h1 className="font-display text-xl font-extrabold">{deck.title}</h1>
 
       {/* Card */}
-      <button
-        onClick={() => setFlipped((f) => !f)}
-        className="flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-8 text-center shadow-sm transition hover:border-primary/40"
-      >
-        <span className="text-xs uppercase tracking-wide text-muted-foreground">
-          {flipped ? "Answer" : "Question"}
-        </span>
-        <p className="text-lg font-medium text-foreground">
-          {flipped ? card.back : card.front}
-        </p>
-        <span className="mt-2 text-xs text-muted-foreground">
-          Tap to {flipped ? "see question" : "reveal answer"}
-        </span>
-      </button>
+      <NotchCard size="lg" className="transition hover:border-primary/40">
+        <button
+          onClick={() => setFlipped((f) => !f)}
+          className="flex min-h-64 w-full flex-col items-center justify-center gap-3 p-8 text-center"
+        >
+          <span className="text-xs uppercase tracking-wide text-muted-foreground">
+            {flipped ? "Answer" : "Question"}
+          </span>
+          <p className="text-lg font-medium text-foreground">
+            {flipped ? card.back : card.front}
+          </p>
+          <span className="mt-2 text-xs text-muted-foreground">
+            Tap to {flipped ? "see question" : "reveal answer"}
+          </span>
+        </button>
+      </NotchCard>
 
       {/* Nav */}
       <div className="flex items-center justify-between">
