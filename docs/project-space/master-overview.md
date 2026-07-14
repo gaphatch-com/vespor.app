@@ -2,7 +2,7 @@
 
 **One file that explains everything: what Vespor is, what's built, what's live, what's left, how it all fits together.**
 
-_Last updated: **July 14, 2026** — product status: live on **https://vespor.app** (primary), AI on Groq, 10/10 E2E. **Jul 14: security audit (13 findings fixed) + launch-gating + primary color → warm coral orange + SSR timer + all docs synced.** Deployed `dpl_EZDVcQcEfBfhCfod1zjENz3RiLKU`. Vercel auto-deploy broken since org migration — workaround: `vercel deploy --prod`. See `WORKLOG.md`._
+_Last updated: **July 14, 2026** — product status: live on **https://vespor.app** (primary), AI on Groq, 10/10 E2E. **Jul 14 (cont'd): full dashboard redesign + admin panel unified on design system (NotchCard/StatCard/EmptyState/StatProgress foundation applied across 16 app pages + admin, 2 files deleted, review + build clean).** Deployed `dpl_CBHhp1fm3yA7eRjcMsrseNhPH1QP`. Vercel auto-deploy broken since org migration — workaround: `vercel deploy --prod`. See `WORKLOG.md`._
 _Deeper detail lives in `docs/` — this file is the map. The living trackers (features, tasks, bugs, changelog, worklog) sit beside it in [`docs/project-space/`](./README.md). Update this file when big things change._
 
 ---

@@ -7,6 +7,10 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd, IV)
+
+- `redesign(dashboard)`: **Unified all 16 authenticated app pages + admin panel on the shared design system** — applied the `NotchCard` / `StatCard` / `EmptyState` / `ConfirmDialog` / `StatProgress` design-system foundation (committed earlier) across Dashboard, Subjects (list+detail), Notes (list+editor), Files, Tasks, Attendance, AI Chat/Flashcards/Quiz/Tools, Settings (split into 4-tab `Tabs` layout), Community, and Admin panel (added new `AdminTopBar` + `AdminSidebar` from `admin-nav.ts` + shadcn `Table` + `Select` replacements). Deleted superseded `stat-ring.tsx` and `attendance-ring.tsx` (zero remaining callers). Fixed missing `.vespor-notch` CSS utility in `globals.css` (mask-based corner-notch with size/corner variants). Ran mandatory pre-deploy review gate: `security-reviewer` zero findings (admin allowlist untouched, no XSS, window.confirm→useConfirm() guard behavior preserved), `code-reviewer` found 2 low findings (Prettier wrap + missing ConfirmDialogHost in admin layout), both fixed. Verified: `npm run lint` ✅, `tsc --noEmit` ✅, `npm run build` succeeds (~70 routes). Commit `8835a4a` (27 files changed, 991 insertions, 843 deletions; 2 files deleted). Deployed `dpl_CBHhp1fm3yA7eRjcMsrseNhPH1QP` to prod via `vercel deploy --prod`, status `READY`, verified live at https://vespor.app.
+
 ## 2026-07-14 (cont'd, III)
 
 - `redesign(brand)`: **App icon/favicon swapped to new terracotta V logo** — rebuilt as a vector (`#C97254`) matching a user-supplied reference mark, reusing the existing rounded-square + notch mask technique with a bold symmetric white "V". Regenerated `favicon.ico` (16×16 + 32×32). Fixes the browser tab showing the old indigo mark rendering dark/indistinct at small size (mistaken for the Vercel logo). In-app primary theme color untouched. Commit `2256255`.

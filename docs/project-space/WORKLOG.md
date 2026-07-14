@@ -7,6 +7,27 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd, VI) — Full dashboard redesign + admin panel unification
+
+**Complete visual overhaul of all 16 authenticated app pages + admin dashboard — applied design-system foundation across the entire app surface:**
+- **Design-system components applied**: `NotchCard` (card wrapper with signature corner-notch), `StatCard` (stat tile with ring/flat variants), `EmptyState` (dashed border + centered icon/message), `ConfirmDialog` + `useConfirm()` hook (replaced all `window.confirm` calls), `StatProgress` (storage/usage meters)
+- **Pages updated (6 parallel subagents, 2–3 pages each)**:
+  - Dashboard + Subjects list/detail: `StatRing` → `StatCard variant="ring"`, card → `NotchCard`, empty states → `EmptyState`, confirms → `useConfirm()`
+  - Notes (list+editor) + Files: note cards wrapped in `NotchCard`, storage meters → `StatProgress`, empty states → `EmptyState`, confirms → `useConfirm()`
+  - Tasks + Attendance: view-switcher retoken, task dialog → `NotchCard`, `AttendanceRing` (a 3rd duplicate ring) retired in favor of `StatCard` (file deleted)
+  - AI Chat/Flashcards/Quiz: chat composer → shadcn `Textarea`, flip-card → `NotchCard`, quiz question → `NotchCard`; already polished, least change needed
+  - AI Tools + Settings: Tools split 4-mode form into 4 distinct entry-point `NotchCard`s; Settings converted 7 stacked cards → 4-tab shadcn `Tabs` (Profile, Plan & Storage, Preferences, Integrations)
+  - Community + Admin: `<select>`s → shadcn `Select`, admin got new `AdminTopBar` (theme toggle + account menu) + `AdminSidebar` from `admin-nav.ts` + shadcn `Table` primitives (replaced hand-rolled), `StatTile` → `StatCard variant="flat"`
+- **Bug fix found during build**: `.vespor-notch` CSS utility (mask-based corner-notch, signature to NotchCard) had never been added to `globals.css` — cards rendered without it. Added with size (`sm`/`md`/`lg`) and corner (`top-right`/`top-left`) variants.
+- **Cleanup**: Deleted `frontend/src/components/dashboard/stat-ring.tsx` and `frontend/src/components/attendance/attendance-ring.tsx` (verified zero remaining callers via grep)
+- **Pre-deploy review gate (mandatory)**: `security-reviewer` → zero findings (admin auth allowlist untouched, no XSS surface introduced, `window.confirm`→`useConfirm()` migrations preserved fail-closed guards on all 4 call sites, no data-fetching/mutation/auth logic changed). `code-reviewer` → 2 low findings (Prettier line-wrap in settings/page.tsx, missing `ConfirmDialogHost` in admin layout), both fixed immediately.
+- **Verification**: `npm run lint` clean, `tsc --noEmit` clean, `npm run build` succeeds (~70 routes prerender without errors)
+- **Commit**: `8835a4a` (27 files changed, 991 insertions, 843 deletions; 2 files deleted). Pushed cleanly, no divergence from `origin/main`.
+- **Deployed**: `vercel deploy --prod` → deployment `dpl_CBHhp1fm3yA7eRjcMsrseNhPH1QP`, status `READY`, aliased to https://vespor.app. Verified live: `/` and `/sign-in` both return `200`.
+- **Scope**: Explicitly excluded `(auth)` sign-in/sign-up, `/waitlist`, root/landing marketing pages (those redesigned in earlier sessions); focused on daily-use app + admin panel, applying same brand tokens/motifs but toned down for information-dense screens per explicit user decision ("shared brand, toned down" + "unify light/dark" + "include admin" + "foundation first, then all pages").
+
+---
+
 ## 2026-07-14 (cont'd, V) — Primary color orange + timer SSR fix + sign-out fix
 
 - **Primary color changed to warm coral**: light mode `--primary` from blue (#3525cd) to coral (#C97254), matching dark mode
