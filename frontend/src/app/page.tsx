@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
+import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Logo, LogoMark } from "@/components/brand/logo"
 
 // Auth-aware landing page. Signed-in users go to the launching-soon countdown;
@@ -136,7 +137,8 @@ export default async function Home() {
               Contact
             </Link>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <ThemeToggle />
             <Button asChild variant="ghost" size="sm">
               <Link href="/sign-in">Sign in</Link>
             </Button>
