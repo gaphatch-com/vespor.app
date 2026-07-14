@@ -6,6 +6,7 @@ import { CalendarCheck, Check, Clock, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/layout/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NotchCard } from "@/components/ui/notch-card"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -65,9 +66,7 @@ export default function AttendancePage() {
   if (!subjects || subjects.length === 0) {
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          Attendance
-        </h1>
+        <PageHeader eyebrow="Register" title="Attendance" />
         <EmptyState
           icon={CalendarCheck}
           title="No subjects yet"
@@ -83,14 +82,11 @@ export default function AttendancePage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          Attendance
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Mark each class and know exactly when you can bunk.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Register"
+        title="Attendance"
+        subtitle="Mark each class and know exactly when you can bunk."
+      />
 
       {/* Subject selector */}
       <div className="flex flex-wrap gap-2">

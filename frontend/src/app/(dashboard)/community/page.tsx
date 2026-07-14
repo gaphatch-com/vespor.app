@@ -15,6 +15,7 @@ import { toast } from "sonner"
 import { Card, CardContent } from "@/components/ui/card"
 import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/layout/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -118,46 +119,43 @@ export default function CommunityPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-            Community
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Notes, cheat-sheets, and papers shared by students.
-          </p>
-        </div>
-        {canUpload ? (
-          <Button
-            onClick={() => inputRef.current?.click()}
-            disabled={upload.isPending}
-          >
-            {upload.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Upload className="h-4 w-4" />
-            )}
-            Share a file
-          </Button>
-        ) : (
-          <Badge variant="secondary" className="gap-1">
-            <Lock className="h-3 w-3" /> Uploading is Pro
-          </Badge>
-        )}
-        <input
-          ref={inputRef}
-          type="file"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) {
-              setPendingFile(f)
-              setTitle(f.name.replace(/\.[^.]+$/, ""))
-            }
-            e.target.value = ""
-          }}
-        />
-      </div>
+      <PageHeader
+        eyebrow="Commons"
+        title="Community"
+        subtitle="Notes, cheat-sheets, and papers shared by students."
+        action={
+          canUpload ? (
+            <Button
+              onClick={() => inputRef.current?.click()}
+              disabled={upload.isPending}
+            >
+              {upload.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              Share a file
+            </Button>
+          ) : (
+            <Badge variant="secondary" className="gap-1">
+              <Lock className="h-3 w-3" /> Uploading is Pro
+            </Badge>
+          )
+        }
+      />
+      <input
+        ref={inputRef}
+        type="file"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (f) {
+            setPendingFile(f)
+            setTitle(f.name.replace(/\.[^.]+$/, ""))
+          }
+          e.target.value = ""
+        }}
+      />
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2">

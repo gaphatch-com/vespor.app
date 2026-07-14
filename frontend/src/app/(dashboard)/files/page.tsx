@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatProgress } from "@/components/shared/stat-progress"
 import { EmptyState } from "@/components/shared/empty-state"
+import { PageHeader } from "@/components/layout/page-header"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import {
   useFiles,
@@ -68,20 +69,17 @@ export default function FilesPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          Files
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Upload PDFs, slides, and images — organized in one place.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Locker"
+        title="Files"
+        subtitle="Upload PDFs, slides, and images — organized in one place."
+      />
 
       {/* Storage meter */}
       <div>
         <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
           <span>Storage</span>
-          <span>
+          <span className="font-mono tabular-nums">
             {formatBytes(used)} / {formatBytes(limit)}
           </span>
         </div>
@@ -146,7 +144,7 @@ export default function FilesPage() {
                 <p className="truncate text-sm font-medium text-foreground">
                   {file.name}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
                   {formatBytes(file.size)} ·{" "}
                   {new Date(file.createdAt).toLocaleDateString()}
                 </p>

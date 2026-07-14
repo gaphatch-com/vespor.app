@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card"
 import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/layout/page-header"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
@@ -152,14 +153,11 @@ export default function AiToolsPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          AI study tools
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Turn your notes into flashcards, quizzes, explainers, and mind maps.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Study tools"
+        title="AI study tools"
+        subtitle="Turn your notes into flashcards, quizzes, explainers, and mind maps."
+      />
 
       {/* Usage banner */}
       {usage ? (

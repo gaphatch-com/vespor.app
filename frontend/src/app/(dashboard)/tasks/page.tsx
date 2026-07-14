@@ -10,6 +10,7 @@ import { TaskDialog } from "@/components/tasks/task-dialog"
 import { TaskBoard } from "@/components/tasks/task-board"
 import { TaskCalendar } from "@/components/tasks/task-calendar"
 import { EmptyState } from "@/components/shared/empty-state"
+import { PageHeader } from "@/components/layout/page-header"
 import {
   useTasks,
   useUpdateTask,
@@ -79,20 +80,17 @@ export default function TasksPage() {
         view === "list" ? "max-w-3xl" : "max-w-5xl"
       }`}
     >
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-            Tasks
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Assignments, deadlines, and to-dos.
-          </p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          Add task
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Planner"
+        title="Tasks"
+        subtitle="Assignments, deadlines, and to-dos."
+        action={
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            Add task
+          </Button>
+        }
+      />
 
       {/* View switcher */}
       <div className="flex w-fit gap-1 rounded-lg bg-muted p-1">

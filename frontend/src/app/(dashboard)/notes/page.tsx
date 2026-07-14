@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NotchCard } from "@/components/ui/notch-card"
 import { EmptyState } from "@/components/shared/empty-state"
+import { PageHeader } from "@/components/layout/page-header"
 import { useNotes, useCreateNote } from "@/hooks/use-notes"
 
 export default function NotesPage() {
@@ -32,20 +33,17 @@ export default function NotesPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-            Notes
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Rich notes, auto-saved as you type.
-          </p>
-        </div>
-        <Button onClick={onNew} disabled={create.isPending}>
-          <Plus className="h-4 w-4" />
-          New note
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Notebook"
+        title="Notes"
+        subtitle="Rich notes, auto-saved as you type."
+        action={
+          <Button onClick={onNew} disabled={create.isPending}>
+            <Plus className="h-4 w-4" />
+            New note
+          </Button>
+        }
+      />
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -93,7 +91,7 @@ export default function NotesPage() {
                     </span>
                   ))}
                 </div>
-                <span className="text-xs text-muted-foreground">
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                   {new Date(note.updatedAt).toLocaleDateString()}
                 </span>
               </button>
