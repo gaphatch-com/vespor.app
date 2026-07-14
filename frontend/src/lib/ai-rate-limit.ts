@@ -4,6 +4,23 @@ import type { Plan } from "@prisma/client"
 // Free users get 3 AI generations per day (across all AI features). Pro = unlimited.
 export const FREE_DAILY_LIMIT = 3
 
+// Global safety cap on total AI token spend across ALL users (a cost guard while
+// we trial DeepSeek). Retune via the AI_TOKEN_BUDGET env var (in tokens); a value
+// <= 0 or non-numeric disables the cap. Default 100M (~$1-2 on DeepSeek at
+// observed blended rates). Enforced by summing the tokens column of every
+// ai_usage_logs row — which only works because routes now backfill the real
+// token count via recordAiTokens() after each call (see logAiUsage below).
+export const AI_TOKEN_BUDGET = Number(process.env.AI_TOKEN_BUDGET ?? 100_000_000)
+
+export async function checkGlobalAiBudget() {
+  if (!Number.isFinite(AI_TOKEN_BUDGET) || AI_TOKEN_BUDGET <= 0) {
+    return { allowed: true, used: 0, budget: Infinity }
+  }
+  const agg = await prisma.aiUsageLog.aggregate({ _sum: { tokens: true } })
+  const used = agg._sum.tokens ?? 0
+  return { allowed: used < AI_TOKEN_BUDGET, used, budget: AI_TOKEN_BUDGET }
+}
+
 export async function checkAiLimit(userId: string, plan: Plan) {
   if (plan === "PRO") {
     return { allowed: true, used: 0, limit: Infinity, pro: true }
@@ -21,12 +38,25 @@ export async function checkAiLimit(userId: string, plan: Plan) {
   }
 }
 
+// Reserves a usage row (returns it so the caller can backfill real tokens once
+// the model call completes). Called with tokens=0 up front, ahead of the slow
+// AI call, so the per-user daily COUNT can't be raced (TOCTOU).
 export async function logAiUsage(
   userId: string,
   feature: string,
   tokens: number
 ) {
-  await prisma.aiUsageLog.create({ data: { userId, feature, tokens } })
+  return prisma.aiUsageLog.create({ data: { userId, feature, tokens } })
+}
+
+// Backfills the real token count onto a reserved row after the model responds.
+// Best-effort: never throws (esp. important for the chat route, where it runs
+// after the response has already begun streaming to the client).
+export async function recordAiTokens(id: string, tokens: number) {
+  if (!tokens || tokens <= 0) return
+  await prisma.aiUsageLog
+    .update({ where: { id }, data: { tokens } })
+    .catch(() => {})
 }
 
 // Chat gets its own, higher daily allowance (a conversation burns many turns).

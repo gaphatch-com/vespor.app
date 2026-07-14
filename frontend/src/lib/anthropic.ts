@@ -3,7 +3,10 @@
 // To swap providers (e.g. Groq, Gemini), change ENDPOINT + MODEL + the auth
 // env var below; the request/response shape is the OpenAI chat format.
 const ENDPOINT = "https://api.deepseek.com/v1/chat/completions"
-const MODEL = "deepseek-chat"
+// Overridable via DEEPSEEK_MODEL so the model can be swapped without a code
+// change. NOTE: "deepseek-chat" is deprecated on 2026-07-24 — set
+// DEEPSEEK_MODEL=deepseek-v4-flash (its same-price successor) before then.
+const MODEL = process.env.DEEPSEEK_MODEL || "deepseek-chat"
 
 // Abort a stuck upstream call rather than letting it run to the serverless
 // function limit (~300s). When the provider works, completions return in well
@@ -99,6 +102,9 @@ export async function streamChat(
       temperature: 0.6,
       max_tokens: maxTokens,
       stream: true,
+      // Emit a final usage chunk so the caller can record real token spend
+      // (needed for the global AI_TOKEN_BUDGET cap).
+      stream_options: { include_usage: true },
     }),
     signal: AbortSignal.timeout(AI_TIMEOUT_MS),
   })

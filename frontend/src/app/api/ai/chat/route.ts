@@ -6,7 +6,12 @@ import {
   serviceConfigured,
 } from "@/lib/api-auth"
 import { aiConfigured, streamChat, type ChatMessage } from "@/lib/anthropic"
-import { checkChatLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import {
+  checkChatLimit,
+  checkGlobalAiBudget,
+  logAiUsage,
+  recordAiTokens,
+} from "@/lib/ai-rate-limit"
 import { streamPersona } from "@/lib/stream-persona"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
@@ -72,8 +77,17 @@ export async function POST(req: Request) {
     )
   }
 
+  // Global token-budget cost guard (shared across all users).
+  const budget = await checkGlobalAiBudget()
+  if (!budget.allowed) {
+    return NextResponse.json(
+      { error: "AI is temporarily unavailable (usage cap reached)." },
+      { status: 503 }
+    )
+  }
+
   // Log immediately (before the AI call) to prevent TOCTOU race conditions.
-  await logAiUsage(user.id, "chat", 0)
+  const usage = await logAiUsage(user.id, "chat", 0)
 
   let raw: unknown
   try {
@@ -131,11 +145,15 @@ export async function POST(req: Request) {
   const decoder = new TextDecoder()
   const encoder = new TextEncoder()
   let buffer = ""
+  // The final SSE chunk (stream_options.include_usage) carries total_tokens;
+  // captured here and backfilled once the stream ends, for the budget cap.
+  let capturedTokens = 0
 
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       const { done, value } = await reader.read()
       if (done) {
+        void recordAiTokens(usage.id, capturedTokens)
         controller.close()
         return
       }
@@ -147,13 +165,16 @@ export async function POST(req: Request) {
         if (!trimmed.startsWith("data:")) continue
         const data = trimmed.slice(5).trim()
         if (data === "[DONE]") {
+          void recordAiTokens(usage.id, capturedTokens)
           controller.close()
           return
         }
         try {
           const json = JSON.parse(data) as {
             choices?: { delta?: { content?: string } }[]
+            usage?: { total_tokens?: number }
           }
+          if (json.usage?.total_tokens) capturedTokens = json.usage.total_tokens
           const token = json.choices?.[0]?.delta?.content
           if (token) controller.enqueue(encoder.encode(token))
         } catch {

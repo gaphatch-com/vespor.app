@@ -7,7 +7,12 @@ import {
   serviceConfigured,
 } from "@/lib/api-auth"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
-import { checkAiLimit, logAiUsage } from "@/lib/ai-rate-limit"
+import {
+  checkAiLimit,
+  checkGlobalAiBudget,
+  logAiUsage,
+  recordAiTokens,
+} from "@/lib/ai-rate-limit"
 import { streamPersona } from "@/lib/stream-persona"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
@@ -67,8 +72,17 @@ export async function POST(req: Request) {
     )
   }
 
+  // Global token-budget cost guard (shared across all users).
+  const budget = await checkGlobalAiBudget()
+  if (!budget.allowed) {
+    return NextResponse.json(
+      { error: "AI is temporarily unavailable (usage cap reached)." },
+      { status: 503 }
+    )
+  }
+
   // Log immediately (before the AI call) to prevent TOCTOU race conditions.
-  await logAiUsage(user.id, "quiz", 0)
+  const usage = await logAiUsage(user.id, "quiz", 0)
 
   let raw: unknown
   try {
@@ -102,6 +116,9 @@ export async function POST(req: Request) {
       { status: 502 }
     )
   }
+
+  // Backfill the real token count onto the reserved row for the budget cap.
+  await recordAiTokens(usage.id, result.tokens)
 
   const questions = (result.data.questions ?? [])
     .filter(
