@@ -72,6 +72,9 @@ export const clerkAppearance: Appearance = {
     socialButtonsBlockButton: "border-border hover:bg-accent",
     socialButtonsBlockButtonText: "font-medium text-foreground",
     socialButtonsBlockButtonArrow: "text-muted-foreground",
+    // Clerk sticks a "last used" chip on the returning user's provider button; it
+    // pokes past our clipped frame edge and reads as broken, so hide it.
+    lastAuthenticationStrategyBadge: { display: "none" },
     identityPreviewEditButton: "text-primary",
     formResendCodeLink: "text-primary",
     otpCodeFieldInput: "border-border",

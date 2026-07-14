@@ -127,11 +127,14 @@ export default async function Home() {
             <Logo size={36} tilt />
           </Link>
           <nav className="hidden items-center gap-6 text-sm text-muted-foreground sm:flex">
-            <Link href="/#features" className="hover:text-foreground">
+            <Link href="/features" className="hover:text-foreground">
               Features
             </Link>
             <Link href="/pricing" className="hover:text-foreground">
               Pricing
+            </Link>
+            <Link href="/news" className="hover:text-foreground">
+              News
             </Link>
             <Link href="/contact" className="hover:text-foreground">
               Contact
