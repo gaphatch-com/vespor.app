@@ -29,7 +29,7 @@ _Last updated: 2026-07-14._
 
 ## To-do
 
-- ⬜ Confirm WhatsApp `WhatsappAccount.verifyCode` / `codeExpiresAt` fields exist when connecting WhatsApp (should be covered by the Jul 3 full-schema push — verify at connect time).
+- ✅ **`TelegramAccount` model added + `db:push` applied** (Jul 14) — `telegram_accounts` table live on Supabase (`chatId`, `verifyCode`, `codeExpiresAt`); `BotPlatform` enum now `{ TELEGRAM, WHATSAPP }`. `WhatsappAccount` retained (Pro channel).
 - 🔵 Later: Commerce data paths (enum value exists, un-reserve post-Beta).
 
 ## Watch-outs

@@ -25,7 +25,7 @@ From founder-side testing and the production E2E pass (2026-07-04):
 
 | Date | Source | Observation | Type | Theme | Action | Status |
 |---|---|---|---|---|---|---|
-| 2026-07-04 | Prod E2E | AI tools failed on production (provider outage) | 🐞 Bug | AI reliability | Logged as BUG-004; swapped to Groq (#43) | ✅ Closed |
+| 2026-07-04 | Prod E2E | AI tools failed on production (provider outage) | 🐞 Bug | AI reliability | Logged as BUG-004; swapped to DeepSeek (#43) | ✅ Closed |
 | 2026-07-04 | Prod E2E | AI request hung minutes before failing | 🐞 Bug | AI UX | Logged as BUG-005; 45s timeout guard (#42) | ✅ Closed |
 | 2026-07-04 | Code review | Community filter breaks for COMMERCE profile | 🐞 Bug | Community | Logged as BUG-002; fixed (#40) | ✅ Closed |
 | 2026-07-04 | Security review | Admin password too weak for a founder dashboard | 😟 Complaint | Security | Logged as BUG-003; Clerk allowlist (#39) | ✅ Closed |
@@ -34,5 +34,5 @@ From founder-side testing and the production E2E pass (2026-07-04):
 
 ## Themes to watch (update as patterns emerge)
 
-- **AI reliability** — free-tier provider stability (Groq now; monitor).
+- **AI reliability** — free-tier provider stability (DeepSeek now; monitor).
 - _(add themes here as feedback accumulates: attendance, pricing, speed, onboarding…)_

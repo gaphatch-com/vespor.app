@@ -9,7 +9,7 @@ _Updated: 2026-07-04 · MVP 2026-07-06 · Beta 2026-08-01._
 ---
 
 ## 🔴 Now — before MVP (Jul 6)
-- [ ] **Full authenticated E2E test pass** on prod ([`TEST_CHECKLIST.md`](./TEST_CHECKLIST.md)) — sign-up → onboarding → subjects → notes → files → tasks → attendance → **AI tools** (now live on Groq) → community → settings
+- [ ] **Full authenticated E2E test pass** on prod ([`TEST_CHECKLIST.md`](./TEST_CHECKLIST.md)) — sign-up → onboarding → subjects → notes → files → tasks → attendance → **AI tools** (now live on DeepSeek) → community → settings
 - [ ] Log every issue in [`../../project-space/BUGS.md`](../../project-space/BUGS.md) with the next `BUG-###`, severity, screenshot
 - [ ] Re-test the recently-fixed bugs (BUG-002 community filter, BUG-004/005 AI) and confirm closed
 - [ ] Manage the **waitlist**; draft the launch email ([`EMAIL_TEMPLATES.md`](./EMAIL_TEMPLATES.md))

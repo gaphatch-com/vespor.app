@@ -84,7 +84,7 @@ These don't block current work, but their approval takes days and they block Spr
 
 > **Messaging (updated 2026-07-14):** the bot now has two channels. **Telegram is the universal channel** (free + Pro) — create a bot with **@BotFather**, then set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_USERNAME` (and `db:push` to create the `telegram_accounts` table). **WhatsApp is Pro-only** and still needs Meta business verification + the `WHATSAPP_*` keys above.
 >
-> **AI (updated 2026-07-14):** the provider is **DeepSeek** (`deepseek-chat`, OpenAI-compatible) — get a `DEEPSEEK_API_KEY` from platform.deepseek.com (replaces the earlier Groq `GROQ_API_KEY`).
+> **AI (updated 2026-07-14):** the provider is **DeepSeek** (`deepseek-chat`, OpenAI-compatible) — get a `DEEPSEEK_API_KEY` from platform.deepseek.com (replaces the earlier Groq `DEEPSEEK_API_KEY`).
 
 ---
 

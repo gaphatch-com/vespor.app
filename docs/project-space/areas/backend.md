@@ -20,7 +20,8 @@ _Last updated: 2026-07-10._
 - `onboarding/complete`: validates + persists `stream` (#38).
 - `community` GET: `?stream=` filter (OTHER matches legacy null); POST: **stamps `stream`** from uploader profile at upload (#36).
 - `admin-auth`: rewritten from password/cookie to **Clerk email allowlist** (`ADMIN_EMAILS`, verified-email check) (#39); deleted `api/admin/{login,logout}`.
-- AI client (`anthropic.ts`): provider **NVIDIA → Groq**; added **45s `AbortSignal` timeout** (#42) + **upstream-error logging** (#41).
+- AI client (`anthropic.ts`): provider **NVIDIA → Groq → DeepSeek** (`deepseek-chat`, Jul 14); **45s `AbortSignal` timeout** (#42) + **upstream-error logging** (#41).
+- **Telegram bot** (Jul 14): `lib/telegram.ts` + `lib/telegram-bot.ts`, routes `api/webhooks/telegram` (secret-token auth + `update_id` dedup) + `api/telegram/link`; universal channel. **WhatsApp** (`lib/whatsapp*.ts`, `api/webhooks/whatsapp` + `api/whatsapp/link`) is now **Pro-gated** (link POST 403s free users).
 
 ## Changed Jul 9 — perf pass (`6d8ef9a`)
 

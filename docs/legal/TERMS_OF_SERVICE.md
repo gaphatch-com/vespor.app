@@ -20,13 +20,13 @@ You must be **[18+ / 17+ — confirm]** and able to form a binding contract. [Ad
 - Auth is handled by [Clerk]; you also agree to any applicable third-party terms.
 
 ## 4. The service
-Vespor provides academic organization, attendance tracking, AI study tools, a community library, and an optional WhatsApp bot. Features may change, and some are limited to paid plans.
+Vespor provides academic organization, attendance tracking, AI study tools, a community library, and an optional chat bot — Telegram (all plans) and WhatsApp (Student Pro). Features may change, and some are limited to paid plans.
 
 ## 5. Plans, billing & refunds
 - **Free** and **Student Pro (₹99/month or ₹799/year)** as described at [pricing URL].
 - Payments are processed by **[Razorpay / Stripe]**; you agree to their terms.
-- Subscriptions **auto-renew** until cancelled; cancel anytime via [profile/settings or processor portal].
-- **Refunds:** [state your refund policy clearly — required for consumer compliance].
+- Subscriptions **auto-renew** until cancelled; cancel anytime in Settings. You keep Pro until the end of the current billing period.
+- **Refunds:** subscription fees are generally non-refundable (you keep full access for the period paid); genuine erroneous/duplicate charges are refunded within 7 days on request. See our published Cancellation & Refund Policy (`/refund`), and nothing limits your statutory consumer rights.
 - We may change prices with prior notice; changes apply to the next billing cycle.
 - **"Unlimited" AI** on Pro is subject to **fair-use limits** to prevent abuse; we may rate-limit or contact users with excessive usage.
 
@@ -36,7 +36,7 @@ You agree **not** to:
 - Misuse AI features (e.g., generating harmful, illegal, or abusive content).
 - Cheat in violation of your institution's academic-integrity rules — Vespor is a study aid; you are responsible for how you use its output.
 - Attempt to breach security, scrape, reverse-engineer, or overload the service.
-- Resell or misuse the WhatsApp bot or spam through it.
+- Resell or misuse the Telegram/WhatsApp bot or spam through it.
 
 ## 7. User & community content
 - **You own your content.** You grant us a limited license to host, process, and display it to operate the service.

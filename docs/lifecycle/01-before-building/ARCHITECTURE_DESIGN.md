@@ -26,7 +26,7 @@ _Phase 1 · Before building · Owner: Eng · Status: baseline (design intent)_
    Supabase Postgres       Supabase Storage              AI providers
    (+ pgvector, RLS)       (files, images)               Anthropic Claude
         │                                                OpenAI (embeddings/Whisper)
-        ▼                                                Groq (Llama 3.3 70B)
+        ▼                                                DeepSeek (deepseek-chat)
    Prisma (schema)
         │
         ▼
@@ -40,7 +40,7 @@ _Phase 1 · Before building · Owner: Eng · Status: baseline (design intent)_
 - **API**: Next.js route handlers + server actions for app data; `backend/` Express scaffold reserved for the WhatsApp webhook and long-running/async jobs.
 - **Data**: Supabase Postgres with pgvector for semantic search; Prisma as schema/ORM. Canonical schema in `database/prisma/schema.prisma`, synced into `frontend/prisma/` via `npm run sync:schema`.
 - **Storage**: Supabase Storage buckets for user files and OCR images.
-- **AI**: **Groq** (Llama 3.3 70B, free tier) for study tools/explainer/chat (provider-swappable client); OpenAI embeddings for semantic search + Whisper for audio (Phase 2).
+- **AI**: **DeepSeek** (Llama 3.3 70B, free tier) for study tools/explainer/chat (provider-swappable client); OpenAI embeddings for semantic search + Whisper for audio (Phase 2).
 - **Auth**: Clerk v6 (pinned — v7 requires Next 15).
 - **Billing**: Stripe (cards/global) + Razorpay (India/UPI).
 - **Comms**: Resend (email), WhatsApp Cloud API (bot + reminders).

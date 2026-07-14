@@ -40,8 +40,10 @@ _Phase 2 · After building · Owner: Eng/DB · Status: living_
 | Table | Purpose |
 |-------|---------|
 | `community_items` | Shared notes/materials, discoverable by subject/university. |
-| `whatsapp_links` | Number ↔ user mapping for the bot. |
-| `notifications` / reminders | Scheduled reminders (email/WhatsApp). |
+| `telegram_accounts` | Telegram `chatId` ↔ user mapping for the bot (universal channel; created via `db:push` Jul 14). |
+| `whatsapp_accounts` | Phone ↔ user mapping for the bot (Pro-only channel). |
+| `bot_messages` | Inbound/outbound bot log; `platform` enum `{ TELEGRAM, WHATSAPP }`. |
+| `notifications` / reminders | Scheduled reminders (email/chat). |
 
 > The full 44-table set includes teacher/institution-facing tables (courses, submissions, timetable_slots, announcements, etc.) staged for later tiers — see `docs/Vespor_PRD_BetaV1.md` §data model.
 

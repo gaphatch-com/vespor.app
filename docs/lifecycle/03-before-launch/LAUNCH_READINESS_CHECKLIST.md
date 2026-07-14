@@ -20,7 +20,7 @@ _Phase 3 · Before launching · Owner: Founder/Eng lead · Status: gate_
 ## 3. Services connected (keys live)
 - [x] Supabase (`jhzlyipurjooqclnlijk`) — 44 tables, RLS, storage, pgvector.
 - [ ] Clerk API keys (sign-in + user data) — **currently the blocking M0 step**.
-- [x] Groq (AI provider — Llama 3.3 70B).
+- [ ] DeepSeek (AI provider — `deepseek-chat`; was Groq). ⚠️ set `DEEPSEEK_API_KEY` in Vercel or AI is guarded/down.
 - [ ] Stripe (global cards).
 - [ ] Razorpay (India/UPI) — approval can be slow; confirm live.
 - [ ] WhatsApp Cloud API — approval slow; confirm number + templates approved.
@@ -35,9 +35,9 @@ _Phase 3 · Before launching · Owner: Founder/Eng lead · Status: gate_
 - [ ] Rate limiting live on AI + auth-sensitive routes.
 
 ## 5. Legal & compliance (launch-blocking)
-- [ ] Privacy Policy + Terms of Service published and linked.
+- [x] Privacy Policy + Terms of Service **built & linked** — live at `/privacy`, `/terms` (footers). ⬜ still need lawyer review before public launch.
 - [ ] DPDP-aligned consent + data handling (India).
-- [ ] Payment/refund policy published.
+- [x] Payment/refund policy **built** — live at `/refund` (Cancellation & Refund). ⬜ lawyer review pending.
 - [ ] Cookie/analytics disclosure (PostHog).
 - [ ] Provider data-handling disclosed (AI, WhatsApp).
 

@@ -102,7 +102,7 @@ _Last updated: 2026-07-11. Update a sketch when a screen's layout changes materi
 │                                   [ ✨ Generate/Explain ]│
 │  ── results (cards / questions / sections / map) ──      │
 └─────────────────────────────────────────────────────────┘
-   Powered by Groq (llama-3.3-70b-versatile). Chat = "Ask Vespor".
+   Powered by DeepSeek (deepseek-chat). Chat = "Ask Vespor".
 ```
 
 ## Community (`/community`)

@@ -16,7 +16,7 @@ _Last updated: 2026-07-11._
 | **Community library** | Peer-shared notes/papers, filtered by university + stream. Upload is Pro-gated; files stamped with the uploader's stream. |
 | **Waitlist mode** | Pre-launch state (`NEXT_PUBLIC_WAITLIST_MODE=true`) — landing CTAs point to `/waitlist` instead of sign-up. Flip to `false` to open. |
 | **Guarded** | A service integration written to no-op / return 503 until its keys exist, so the app builds and runs before that service is connected. |
-| **Provider-swappable (AI)** | `lib/anthropic.ts` uses the OpenAI chat format, so switching AI vendor = change ENDPOINT + MODEL + auth env var only (now Groq; was NVIDIA). |
+| **Provider-swappable (AI)** | `lib/anthropic.ts` uses the OpenAI chat format, so switching AI vendor = change ENDPOINT + MODEL + auth env var only (now DeepSeek; was NVIDIA). |
 | **Sync schema** | `npm run sync:schema` copies the canonical `database/prisma/schema.prisma` into `frontend/prisma/` for deploys. |
 | **db:push** | `npm run db:push` — apply schema changes to the live Supabase DB. **Not routine** — only when the schema changes. |
 | **Gaphatch / Tuenx** | Gaphatch = the venture studio operating Vespor; Tuenx Technologies Pvt. Ltd. = the holding company. |

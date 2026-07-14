@@ -6,8 +6,10 @@ _Phase 3 · Before launching · Owner: Founder (+ counsel) · Status: living_
 
 ## Must be live before launch (blocking)
 
-- [ ] **Privacy Policy** — published + linked in footer, signup, and app. (`docs/legal/PRIVACY_POLICY.md`)
-- [ ] **Terms of Service** — published + accepted at signup. (`docs/legal/TERMS_OF_SERVICE.md`)
+- [x] **Privacy Policy** — built & linked in footers, live at `/privacy` (source: `docs/legal/PRIVACY_POLICY.md`). ⬜ lawyer review pending.
+- [x] **Terms of Service** — built & linked, live at `/terms` (source: `docs/legal/TERMS_OF_SERVICE.md`). ⬜ accept-at-signup + lawyer review pending.
+- [x] **Cancellation & Refund Policy** — built, live at `/refund` (source: `docs/legal/REFUND_POLICY.md`). ⬜ lawyer review pending.
+- [x] **About** page — live at `/about`.
 - [ ] **Refund/cancellation policy** — required for payments (Razorpay/Stripe).
 - [ ] **Cookie / analytics disclosure** — PostHog usage disclosed.
 - [ ] **Provider data-handling disclosure** — AI (Anthropic/OpenAI/NIM) and WhatsApp data flows disclosed.
@@ -48,7 +50,7 @@ _Phase 3 · Before launching · Owner: Founder (+ counsel) · Status: living_
 
 ## Data processing agreements
 
-- [ ] DPAs/terms reviewed for: Supabase, Vercel, Clerk, Anthropic, OpenAI, Stripe, Razorpay, Resend, Meta/WhatsApp, PostHog, Sentry.
+- [ ] DPAs/terms reviewed for: Supabase, Vercel, Clerk, **DeepSeek** (AI), Stripe, Razorpay, Resend, **Telegram**, Meta/WhatsApp, PostHog, Sentry.
 
 ## Pre-launch sign-off
 

@@ -19,7 +19,7 @@ Vespor is intended for college students **[aged 18+ / 17+ — confirm your minim
 - Account: name, email (via our auth provider), password handled by the auth provider.
 - Academic profile: university, branch, year, batch.
 - Content: notes, uploaded files, tasks, attendance records, subjects, community uploads.
-- WhatsApp: phone number (if you link the WhatsApp bot) and bot message content.
+- Chat bot: your Telegram chat/account identifier (if you link the Telegram bot) or phone number (if you link the WhatsApp bot, available on Student Pro), plus bot message content.
 - Payment: handled by our payment processors; we receive subscription status, not full card details.
 
 **Collected automatically:**
@@ -29,19 +29,19 @@ Vespor is intended for college students **[aged 18+ / 17+ — confirm your minim
 ## 4. How we use your data
 - Provide and operate the service (organize your academic content, attendance, AI tools).
 - Generate AI study material (flashcards, quizzes, explanations) from content you submit.
-- Operate the WhatsApp bot you opt into.
+- Operate the Telegram bot (all plans) or WhatsApp bot (Student Pro) you opt into.
 - Process subscriptions and payments.
 - Improve the product, monitor performance, prevent abuse, and provide support.
 - Send service and (with consent) marketing communications.
 
 ## 5. AI processing
-When you use AI features, the content you submit (e.g., notes, text, questions) is sent to our **third-party AI providers** [name them, e.g. Anthropic, OpenAI] to generate output. [State your position on whether such content is used for model training by those providers — confirm against their current terms — and your data-handling commitments.]
+When you use AI features, the content you submit (e.g., notes, text, questions) is sent to our **third-party AI provider (DeepSeek)** to generate output. That content is used only to produce your result; [confirm DeepSeek's current terms on model training and state your data-handling commitments].
 
 ## 6. Third-party processors (Data Processors)
 We share data with vendors only as needed to run Vespor, including [confirm and list]:
-- **Auth:** [Clerk] · **Database/storage:** [Supabase] · **Hosting:** [Vercel]
-- **AI:** [Anthropic, OpenAI] · **Payments:** [Razorpay, Stripe]
-- **Messaging:** [WhatsApp/Meta, Resend] · **Analytics/monitoring:** [PostHog, Sentry]
+- **Auth:** Clerk · **Database/storage:** Supabase · **Hosting:** Vercel
+- **AI:** DeepSeek · **Payments:** Razorpay, Stripe
+- **Messaging:** Telegram, WhatsApp (Meta), Resend · **Analytics/monitoring:** PostHog, Sentry
 
 Each processes data under its own terms and our agreements. [Link a sub-processor list.]
 

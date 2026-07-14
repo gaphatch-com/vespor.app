@@ -7,7 +7,7 @@ _Phase 2 · After building · Owner: Eng/Security · Status: living_
 | Threat | Impact | Control |
 |--------|--------|---------|
 | **IDOR / cross-user reads** | One student reads another's notes/attendance | RLS on every table keyed to user id; integration tests. |
-| **Webhook forgery** | Fake payment → free Pro; spoofed WhatsApp msgs | Verify signatures (Stripe, Razorpay, WhatsApp, Clerk); reject on mismatch. |
+| **Webhook forgery** | Fake payment → free Pro; spoofed bot msgs | Verify signatures (Stripe, Razorpay, WhatsApp HMAC, Clerk) + Telegram secret-token header; `update_id`/`message.id` dedup; reject on mismatch. |
 | **Secret leakage** | Provider keys exposed to browser | No secrets in `NEXT_PUBLIC_`; server-only `supabase-server.ts`; `.env.local` gitignored. |
 | **AI abuse / cost blowup** | Runaway spend, DoS | Per-tier rate limits; `ai_usage` logging; server-side keys only. |
 | **File abuse** | Malicious uploads | Type/size validation; scoped storage buckets; signed URLs. |
@@ -28,7 +28,7 @@ _Phase 2 · After building · Owner: Eng/Security · Status: living_
 ### Data protection
 - TLS everywhere (Vercel/Supabase managed).
 - Storage buckets scoped; access via signed URLs.
-- Minimize PII; WhatsApp number stored only for linked users.
+- Minimize PII; Telegram chatId / WhatsApp number stored only for linked users.
 
 ### Webhooks
 - All inbound webhooks verify provider signatures before processing.
@@ -39,7 +39,7 @@ _Phase 2 · After building · Owner: Eng/Security · Status: living_
 - Student data is theirs: isolated per user, never sold.
 - **Deletion:** user can delete account → cascade rows + storage objects.
 - **Export:** provide data export on request (roadmap).
-- **AI:** user material sent to AI providers only to fulfill the user's request; document provider data handling in the privacy policy.
+- **AI:** user material sent to our AI provider (**DeepSeek**) only to fulfill the user's request; document provider data handling in the privacy policy.
 - India-first data expectations; see [../03-before-launch/LEGAL_COMPLIANCE.md](../03-before-launch/LEGAL_COMPLIANCE.md) (DPDP Act, etc.).
 
 ## Security review cadence

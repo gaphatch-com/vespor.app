@@ -51,7 +51,7 @@ _Phase 2 · After building · Owner: Eng · Status: living_
 | POST | `/api/ai/mindmap` | `{ topic / sourceText }` | mindmap structure |
 | POST | `/api/ai/chat` | `{ messages }` | copilot reply (streamed) |
 
-> Backing model: **Groq** (Llama 3.3 70B) for all AI study tools + chat; the client (`lib/anthropic.ts`) is provider-swappable. Always call system-side; never expose provider keys to the client.
+> Backing model: **DeepSeek** (`deepseek-chat`, OpenAI-compatible) for all AI study tools + chat; the client (`lib/anthropic.ts`) is provider-swappable (was Groq). Needs `DEEPSEEK_API_KEY`. Always call system-side; never expose provider keys to the client.
 
 ### PYQ (planned)
 | Method | Path | Body | Returns |
@@ -72,7 +72,8 @@ _Phase 2 · After building · Owner: Eng · Status: living_
 | Clerk | `/api/webhooks/clerk` | Svix signature |
 | Stripe | `/api/webhooks/stripe` | Stripe signature (`stripe-signature`) |
 | Razorpay | `/api/webhooks/razorpay` | HMAC (`x-razorpay-signature`) |
-| WhatsApp | `backend` `/webhooks/whatsapp` | verify token (GET) + payload signature (POST) |
+| Telegram | `/api/webhooks/telegram` | secret-token header (`X-Telegram-Bot-Api-Secret-Token`) + `update_id` dedup. Universal channel (free + Pro). `/api/telegram/link` issues the one-time link code. |
+| WhatsApp | `/api/webhooks/whatsapp` | verify token (GET) + payload signature (POST). Pro-only channel — `/api/whatsapp/link` POST 403s for free users. |
 
 ## Error codes
 

@@ -12,7 +12,7 @@ _Last updated: Jul 6, 2026 — **MVP shipped and live**; the Clerk-keys blocker 
 
 | Fact | Detail |
 |------|--------|
-| Repo state | **MVP live in production**: **https://vespor.app** (also `scholr-in.vercel.app`, Vercel `scholr` project, auto-deploys from `main`). Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built & verified E2E on prod (10/10, Jul 6): onboarding, app shell, dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **Groq**), student streams, admin dashboard, settings, pricing + contact, landing page, **Stripe billing** (code built & guarded, pending keys), and a **native SwiftUI iOS app (`mobile-native/`)**, iOS-simulator-verified. |
+| Repo state | **MVP live in production**: **https://vespor.app** (also `scholr-in.vercel.app`, Vercel `scholr` project, auto-deploys from `main`). Supabase connected (project `jhzlyipurjooqclnlijk`): 44 tables + pgvector + RLS on all + storage + 20 universities. Built & verified E2E on prod (10/10, Jul 6): onboarding, app shell, dashboard, subjects (CRUD + 5-subject free gate), notes (TipTap), files (Storage), tasks, attendance + bunk calculator, AI suite (flashcards, quiz, explainer, mindmap, chat — via **DeepSeek**), student streams, admin dashboard, settings, pricing + contact, landing page, **Stripe billing** (code built & guarded, pending keys), and a **native SwiftUI iOS app (`mobile-native/`)**, iOS-simulator-verified. |
 | Build location | **`/Users/nishhaamm/projects/scholr`** (local SSD). The SMB share `/Volumes/os-projects/...` is an abandoned backup — npm/Next corrupt over it. |
 | Progress | S1 ✅ · S2 ✅ (incl. subject-detail `[id]` page) · S3 ✅ · S4 ✅ (community, Stripe + Razorpay, WhatsApp bot, profile/settings — all built & guarded) · S5 ✅ landing · monitoring · emails · demo seed · native iOS (SwiftUI, verified in Simulator) · full E2E QA (10/10 on prod) · ⬜ perf/Lighthouse pass still open. **MVP shipped Jul 6; remaining Beta work is service keys (Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog) + production Clerk/custom domain.** |
 | Actual today | Jul 6, 2026 — MVP release day, shipped. |
@@ -188,7 +188,7 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 ### Sprint 3 — Attendance + AI Study Tools (D15–21)
 - [x] **D15** Attendance: page, CRUD API (`/api/attendance` + `[id]` + `settings`), mark present/absent/late, history
 - [x] **D16 ⭐** Bunk calculator: `bunk-calculator.ts` math, ring UI, threshold/"what if", summary — **math should still be re-verified by hand in Review #3**
-- [x] **D17 ⭐** AI flashcards: `/api/ai/flashcards/generate`, rate limiting (`ai_usage_logs`), generator + deck mgmt + flip UI. _Note: AI provider is **Groq** (Llama 3.3 70B), not Claude._
+- [x] **D17 ⭐** AI flashcards: `/api/ai/flashcards/generate`, rate limiting (`ai_usage_logs`), generator + deck mgmt + flip UI. _Note: AI provider is **DeepSeek** (`deepseek-chat`, OpenAI-compatible; was Groq), not Claude — set `DEEPSEEK_API_KEY`._
 - [x] **D18** AI quiz: `/api/ai/quiz/generate` + submit, results/review flow, quiz history
 - [x] **D19** AI explainer: `/api/ai/explain`, modes, study-tools hub. _(Also built beyond plan: `/api/ai/mindmap` + `/api/ai/chat` copilot.)_
 - [~] **D20–21** Buffer: rate-limit lib (`ai-rate-limit.ts`) ✅, streaming/loading states ✅; centralized validation not formally audited
@@ -248,8 +248,11 @@ S5  Landing → Mobile → Sentry/PostHog → Emails → Seed → QA → Deploy 
 2. Add billing / credits.
 3. Hand me: `ANTHROPIC_API_KEY` (`sk-ant-…`).
 
-### 5.5 ⏰ WhatsApp Cloud API (Meta) — *START NOW, used Sprint 4 Day 25*
-> Slow: needs a Meta Business account + app review. Begin in Sprint 1.
+### 5.5a ✅ Telegram Bot API — *the primary/universal bot channel (free + Pro), added Jul 14*
+> Fast to set up (no approval): chat **@BotFather** → `/newbot` → get `TELEGRAM_BOT_TOKEN`. Choose a `TELEGRAM_WEBHOOK_SECRET` (any secret; echoed in the `X-Telegram-Bot-Api-Secret-Token` header). Note the bot username → `TELEGRAM_BOT_USERNAME` (for the `t.me/<bot>?start=<code>` deep link). Register the webhook (`setWebhook` with `url=https://vespor.app/api/webhooks/telegram` + `secret_token`). DB `telegram_accounts` table already created (`db:push`, Jul 14). Optional self-host via `TELEGRAM_API_BASE_URL` (`tdlib/telegram-bot-api`).
+
+### 5.5b ⏰ WhatsApp Cloud API (Meta) — *Pro-only channel; slow approval, START NOW*
+> Slow: needs a Meta Business account + app review. Begin in Sprint 1. (WhatsApp is gated to Student Pro; Telegram above covers the free tier.)
 1. **developers.facebook.com** → **My Apps → Create App** → type **Business**.
 2. Add the **WhatsApp** product. This creates a test number + a **Business Account**.
 3. From WhatsApp → API Setup: note **Phone Number ID**, generate a **temporary access token** (we'll later make a permanent system-user token).

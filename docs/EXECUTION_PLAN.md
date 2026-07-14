@@ -40,7 +40,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] **Dashboard** (stats, streak, mastery, weekly chart, task widget)
 - [x] **Subjects** (CRUD + free-tier 5-subject gate) · **Notes** (TipTap) · **Files** (Supabase Storage) · **Tasks**
 - [x] **Attendance + bunk calculator** ⭐
-- [x] **AI suite** (flashcards, quiz, explainer, mindmap, chat copilot) — via **Groq** (Llama 3.3 70B); rate-limited per tier
+- [x] **AI suite** (flashcards, quiz, explainer, mindmap, chat copilot) — via **DeepSeek** (Llama 3.3 70B); rate-limited per tier
 - [x] **Stripe billing** (checkout, portal, signature-verified webhook, `plan-gate`) — guarded until keys
 - [x] **Landing page**, pricing + contact pages, settings
 - [x] **Mobile** — native SwiftUI iOS app (`mobile-native/`) + native Kotlin/Compose Android app (`android-native/`)
@@ -74,7 +74,7 @@ NOW ──▶ get keys ──▶ finish foundation ──▶ MVP features ──
 - [x] **Supabase** ✅ connected (project `jhzlyipurjooqclnlijk` · ap-northeast-1): 44 tables + pgvector + **RLS on all 44** + storage + **20 universities** seeded
 - [x] **Vercel** ✅ deployed & live → **https://scholr-in.vercel.app** (primary; `scholr-phi-opal.vercel.app` also serves; Supabase env wired)
 - [x] **Clerk** ✅ connected (dev instance, Jul 3) → sign-in + data access verified E2E on prod. Production Clerk instance + `CLERK_WEBHOOK_SECRET` deferred to Beta (uses `vespor.app`, no separate custom domain needed — that plan was dropped 2026-07-14)
-- [x] **Groq** ✅ `GROQ_API_KEY` set → AI tools live on prod (swapped from NVIDIA, whose free tier hung — #43)
+- [x] **DeepSeek** ✅ `DEEPSEEK_API_KEY` set → AI tools live on prod (swapped from NVIDIA, whose free tier hung — #43)
 - [ ] **Stripe** secret key + price IDs + register webhook → billing go-live (code built, guarded)
 - [ ] **Razorpay / WhatsApp / Resend / Sentry / PostHog** → Beta features (see §4)
 
@@ -96,7 +96,7 @@ PostHog/Sentry, AI explainer/tutor, lecture/OCR/PYQ, teacher/institution modes.
 | **M2 — Dashboard + subjects** | Home dashboard on real data; subject library CRUD + detail page | M1 | ✅ built & deployed, including the subject **detail `[id]` page** (notes/tasks/files/attendance) |
 | **M3 — Notes + files + tasks** | TipTap notes; Supabase Storage upload; task tracker | M2 | ✅ built |
 | **M4 — Attendance + bunk calc ⭐** | Mark present/absent/late; per-subject ring; "safe to bunk?" + projection | M2 | ✅ built |
-| **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built & live on **Groq** (`GROQ_API_KEY` set) |
+| **M5 — AI study tools ⭐** | Flashcard generator + quiz + explainer + mindmap + chat; free-tier gating (3/day) | M3, AI key | ✅ built & live on **DeepSeek** (`DEEPSEEK_API_KEY` set) |
 | **M6 — Billing** | Stripe subscription, webhook → `subscriptions`, free→Pro, AI gating, portal | M0, Stripe keys | ✅ code built & guarded; **pending live keys + webhook registration** (Beta) |
 | **M7 — Landing + QA** | Landing page; mobile pass; seed demo account; E2E test; deploy | all above | ✅ landing live; demo seed ✅ (`db:seed:demo`); **E2E QA ✅ 10/10 on prod (Jul 6)**; ad-hoc adversarial reviews done Jul 4 (clean) |
 | **🚀 MVP release** | Live URL · demo video · one-pager | M7 | ✅ **shipped Jul 6** on `scholr-in.vercel.app`; demo video + one-pager still open (go-to-market, not a blocker) |

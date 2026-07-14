@@ -2,7 +2,7 @@
 
 Study-tool generation. Client: `frontend/src/lib/anthropic.ts` (provider-swappable, OpenAI chat format).
 
-**Provider:** **Groq** — `llama-3.3-70b-versatile`, endpoint `api.groq.com`, auth `GROQ_API_KEY`. _(Was NVIDIA NIM; swapped Jul 4 — its free tier hung on completions.)_
+**Provider:** **DeepSeek** — `deepseek-chat`, endpoint `api.deepseek.com/v1`, auth `DEEPSEEK_API_KEY`. _(History: NVIDIA NIM → Groq (Jul 4) → DeepSeek (Jul 14). OpenAI-compatible, so each swap was just ENDPOINT + MODEL + auth env.)_ ⚠️ AI is guarded until `DEEPSEEK_API_KEY` is set in Vercel.
 _Last updated: 2026-07-11._
 
 ---
@@ -23,10 +23,10 @@ _Last updated: 2026-07-11._
 
 ## To-do
 
-- ⬜ **Monitor Groq free-tier reliability** (BUG-009) — watch latency/queueing under real load; upgrade tier or swap if it degrades.
+- ✅ **BUG-009 resolved** — swapped Groq → DeepSeek (Jul 14); the 45s timeout guard stays. Monitor DeepSeek latency/quota under real load.
 - 🔵 Later: AI tutor / RAG over the student's own material (pgvector ready); tune rate limits with real usage.
 
 ## Watch-outs
 
-- Provider is swappable in one file (`anthropic.ts`): ENDPOINT + MODEL + `GROQ_API_KEY`. `ANTHROPIC_API_KEY` is available locally as an alternate.
+- Provider is swappable in one file (`anthropic.ts`): ENDPOINT + MODEL + `DEEPSEEK_API_KEY`. `ANTHROPIC_API_KEY` is available locally as an alternate.
 - History: **NVIDIA 401** (bad key) then **hang** (BUG-004/005) — always keep the timeout guard + logging so the next provider hiccup is diagnosable, not a silent 502.

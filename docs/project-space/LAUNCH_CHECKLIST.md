@@ -13,7 +13,7 @@ _Last updated: 2026-07-14._
 
 **Product**
 - ✅ Core flows work on prod: auth → onboarding → subjects → notes → files → tasks → attendance
-- ✅ AI study tools generate on prod (Groq)
+- ✅ AI study tools generate on prod (DeepSeek)
 - ✅ Mobile-responsive (web/PWA) — sideways-scroll + iOS status-bar issues fixed 2026-07-14
 - ✅ **Full authenticated E2E re-run — 10/10 on prod (Jul 6), AI live**
 

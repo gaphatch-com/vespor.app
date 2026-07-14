@@ -10,7 +10,7 @@ _Phase 2 · After building · Owner: Eng · Status: living (update as code chang
 - ✅ **Supabase connected** — project `jhzlyipurjooqclnlijk`: 44 tables + pgvector + RLS on all tables + storage + 20 seeded universities.
 - ✅ **Auth scaffolding** (Clerk), onboarding + app shell.
 - ✅ **Dashboard + subject library (CRUD)** built & deployed.
-- ✅ **AI study tools** — flashcards + quiz + explainer + mindmap + chat wired to **Groq** (Llama 3.3 70B, free tier); provider-swappable in `lib/anthropic.ts`.
+- ✅ **AI study tools** — flashcards + quiz + explainer + mindmap + chat wired to **DeepSeek** (`deepseek-chat`, OpenAI-compatible; was Groq); provider-swappable in `lib/anthropic.ts` (needs `DEEPSEEK_API_KEY`).
 - ✅ **AI chat copilot** (Claude-style) + true-black theme; premium UI (aurora background, dark default).
 - ⏳ **Clerk API keys** — next step to enable real sign-in + user data.
 - ⬜ Stripe/Razorpay billing (M6), WhatsApp bot, PYQ Intelligence, OCR/Graveyard, community library (later sprints).
@@ -52,7 +52,7 @@ docs/             PRDs, BUILD_PLAN, EXECUTION_PLAN, lifecycle/
 
 ## Providers & clients (guarded until keyed)
 
-Providers/clients are written to no-op or guard until env keys exist, so the app builds before every service is connected. Connection order per `docs/BUILD_PLAN.md §5`: Supabase ✅ → Clerk ⏳ → Anthropic ✅ → Stripe/Razorpay → WhatsApp/Resend.
+Providers/clients are written to no-op or guard until env keys exist, so the app builds before every service is connected. Connection order per `docs/BUILD_PLAN.md §5`: Supabase ✅ → Clerk ⏳ → DeepSeek (AI) ⏳ → Stripe/Razorpay → Telegram (free) / WhatsApp (Pro) / Resend.
 
 ## Build & path notes
 

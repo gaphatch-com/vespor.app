@@ -25,8 +25,8 @@ Jun 26 ─────────── Jul 6 ───────────
 ## Now → MVP (2026-07-06)
 
 **Status: app live on https://vespor.app; all features built, rebrand complete.**
-- ✅ All MVP features built + deployed · streams shipped · AI live (Groq) · admin hardened
-- ✅ Live on **vespor.app** (custom domain live, DNS + SSL) · 10/10 E2E · AI on Groq
+- ✅ All MVP features built + deployed · streams shipped · AI live (DeepSeek) · admin hardened
+- ✅ Live on **vespor.app** (custom domain live, DNS + SSL) · 10/10 E2E · AI on DeepSeek
 - ✅ **Vespor rebrand complete** — all 7 phases landed on main
 - ↪ Production Clerk **moved to Beta** — the `vespor.ed.co` custom domain plan was dropped 2026-07-14 (`vespor.app` is enough)
 - ⬜ Demo video + one-pager

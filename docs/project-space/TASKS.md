@@ -23,7 +23,7 @@ _Last updated: 2026-07-14._
 - ✅ **Public legal + About pages built** — `/privacy`, `/terms`, `/refund`, `/about` (shared `components/legal/legal-layout.tsx`, academic-document identity). Wired into all public footers (home, pricing, contact) + added to middleware launch-whitelist. Content drawn from `docs/legal/*` + `docs/ABOUT.md`. **Legal pages still need lawyer review before public launch** (registered address, grievance officer, dates are default/known values). Unblocks Razorpay/Stripe onboarding (both require public policy URLs). lint + tsc + build clean.
 - ✅ **Task-digest cron wired** — added `frontend/vercel.json` with the daily `0 3 * * *` schedule the `/api/cron/task-digest` route documented (inert until `CRON_SECRET` + Resend land).
 - ✅ **WhatsApp env-name bug fixed** — `lib/whatsapp.ts` read `WHATSAPP_TOKEN` but every doc + `.env.example` uses `WHATSAPP_ACCESS_TOKEN`; the bot would have failed to configure at key-drop. Code now matches the canonical name.
-- ✅ **`GROQ_API_KEY` added to `.env.example`** — the active AI provider was undocumented in the template.
+- ✅ **`DEEPSEEK_API_KEY` added to `.env.example`** — the active AI provider was undocumented in the template.
 
 ---
 
@@ -74,7 +74,7 @@ _Last updated: 2026-07-14._
 
 ## 🔴 To do — before MVP (2026-07-06)
 
-- ⛔ **AI: [DONE] Groq live** — was the blocker; now working. _(Monitor free-tier reliability.)_
+- ⛔ **AI: [DONE] provider swapped Groq → DeepSeek** (Jul 14) — code done; ⚠️ needs `DEEPSEEK_API_KEY` set in Vercel or AI is guarded/down.
 - ✅ **Full authenticated E2E re-run** — 10/10 on prod (Jul 6), AI live
 - ✅ Live on **vespor-in.vercel.app** (dev Clerk — fine for MVP)
 - ⬜ **Demo video + one-pager**

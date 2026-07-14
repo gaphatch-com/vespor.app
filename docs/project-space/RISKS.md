@@ -11,7 +11,7 @@ _Last updated: 2026-07-10._
 | ID | Risk | Like. | Impact | Mitigation | Owner | Status |
 |---|---|---|---|---|---|---|
 | RISK-01 | **Slow approvals block Beta** — Razorpay KYC + WhatsApp (Meta) verification take weeks; Beta depends on both | 🔴 | 🔴 | **Start applications now** (Jul); code already built + guarded so it's just keys on arrival | Founder | 🟠 Mitigating |
-| RISK-02 | **AI provider reliability** — free-tier Groq may throttle/queue under real load (NVIDIA already failed this way) | 🟡 | 🔴 | 45s timeout + graceful 502 + logging (DEC-009); provider-swappable client; upgrade tier or swap if it degrades (BUG-009) | Founder | 🔵 Watching |
+| RISK-02 | **AI provider reliability + key** — on **DeepSeek** now (was Groq/NVIDIA); AI is guarded/down until `DEEPSEEK_API_KEY` is set in Vercel, and latency/quota needs watching under real load | 🟡 | 🔴 | 45s timeout + graceful 502 + logging (DEC-009); provider-swappable client (DEC-016); set the key + monitor, swap if it degrades | Founder | 🔵 Watching |
 | RISK-03 | **Clerk prod migration** — MVP ships on dev `pk_test` (≈100-user cap, "development" mode); prod instance needs custom-domain DNS | 🟡 | 🟡 | **Deferred to Beta** (DEC-011) — dev instance verified working (10/10 E2E); prod Clerk + `vespor.ed.co` before scaling. Downgraded: no longer MVP-blocking | Founder | 🔵 Watching |
 | RISK-04 | **Timeline compression** — MVP Jul 6 is ~2 days out; launch-prep tasks remain | 🟡 | 🟡 | Protect scope (PRD is truth); cut polish before features; `LAUNCH_CHECKLIST.md` gates | Founder | 🔵 Watching |
 | RISK-05 | **Bus factor** — founder is also lead dev; small team | 🟡 | 🟡 | In-repo `project-space/` tracking so state isn't in one head; clear per-area owners (`../TEAM.md`) | Founder | 🔵 Watching |
