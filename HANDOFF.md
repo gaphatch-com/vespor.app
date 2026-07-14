@@ -1,16 +1,16 @@
 # Vespor — Handoff
 
-**Session end 2026-07-15 (latest).** iOS-parity feature integration + "Warm Paper" redesign **IN WORKING TREE** (not yet committed/deployed). Schema committed + db:push done; 13 API routes + 5 new pages + redesigned shell + new deps all in working tree. Quality gates pending before commit.
+**Session end 2026-07-15 (latest).** iOS-parity feature integration + "Warm Paper" redesign **SHIPPED — committed, pushed, and LIVE on prod.** Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–4 in full.
 
 **CURRENT STATE (2026-07-15):**
-- **Live on prod:** `https://vespor.app` (HEAD `a3bb7ad` via previous sessions)
-- **In working tree (uncommitted):** Warm Paper design system (new tokens, Fraunces serif, capsule nav), 5 new schema models (StudySession, Module, Lesson, Formula, ClassSlot), SRS flashcard fields, 13 new API routes, 5 new pages (Focus, Review, Timetable, Toolbox, Planner), dashboard heatmap + mastery rings, note checklists, AI chat entity-creation, 5 new deps (framer-motion, katex, canvas-confetti, @tiptap/*). Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–2.
-- **Quality gates status:** Pending (lint, tsc, build, `/code-review high`, `/security-review` before commit).
-- **Auth:** Dev Clerk instance, access locked to 2 people. Production Clerk deferred to Beta.
-- **AI:** DeepSeek (`deepseek-v4-flash`), `DEEPSEEK_API_KEY` set, global token budget capped, thinking mode disabled.
-- **Next immediate action:** run quality gates, commit large working-tree change, deploy to prod via `vercel deploy --prod` (auto-deploy still broken post-org migration).
+- **Live on prod:** `https://vespor.app` — HEAD `96c286f`, deploy `dpl_B3RsyCmBxEweugFWojQq44Y2Q8z4` (READY, aliased). Verified `/`, `/toolbox`, `/features` → 200. Deployed via `vercel deploy --prod` from repo root (auto-deploy still broken post-org-migration).
+- **Shipped this session (all on `main`):** Warm Paper design system (new tokens, **Fraunces** display serif, coral `#C96442`, 6-color subject palette, capsule mobile bottom-nav w/ center AI button, framer-motion page transitions; retired Register/glass, all 16 authed pages restyled). 5 new schema models (StudySession, Module, Lesson, Formula, personal ClassSlot) + Flashcard SRS fields (`db:push` applied to Supabase). 13 new userId-scoped API routes (incl. SM-2 `lib/srs.ts`). 5 new pages (Focus, Review, Timetable, Toolbox, Planner) + dashboard study heatmap + mastery rings + subject-detail modules/cheat-sheet (KaTeX) + note checklists + AI chat entity-creation (confirm-to-create). 4 new deps (framer-motion, katex, canvas-confetti, @tiptap task-list/task-item).
+- **Quality gates:** ✅ lint + tsc + `next build` green (72 pages). **Adversarial review done:** security-review **clean** (no High/Medium — all routes IDOR-safe, incl. flashcard-via-deck + lesson-via-module joins); code-review findings **all fixed** (UTC→local heatmap bucketing, planner calendar-day compare, wall-clock focus timer, chat intent-detection race, modules `progress` contract, "Again" cards relearn in-session, SM-2 ease/interval clamp).
+- **Auth:** Dev Clerk instance, access locked to 2 people. Production Clerk deferred to Beta — **still the #1 launch action** (see the 2026-07-14 note below: `/dashboard` + `/onboarding` 404 for everyone until `pk_live` lands; the other authed pages are not in the protected matcher and serve fine).
+- **AI:** DeepSeek (`deepseek-v4-flash`), global token budget capped, thinking mode disabled.
+- **Not verified (needs a signed-in session):** the interactive authed behavior — focus timer, SRS flip/grade, heatmap/rings with real data, AI confirm-to-create writing an entity. Sign in at `vespor.app/sign-in` (blocked until prod Clerk) or `localhost:3000/sign-in` to click through.
 
-**Scope note:** iOS-parity redesign is founder-directed work BEYOND the Beta V1 PRD. Aug 1 launch blockers (prod Clerk P1, payments, legal) remain independent and unaffected. Land this redesign behind current allowlist (only 2 admins), iterate freely, and launch with whatever tier is stable.
+**Scope note:** iOS-parity redesign is founder-directed work BEYOND the Beta V1 PRD. Aug 1 launch blockers (prod Clerk P1, payments, legal) remain independent and unaffected. It shipped behind the current allowlist (only 2 admins can sign up), so it's live-but-gated — iterate freely.
 
 ---
 
