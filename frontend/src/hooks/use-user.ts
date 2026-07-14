@@ -1,6 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
+import { useUser as useClerkUser } from "@clerk/nextjs"
 import type { Subscription, User } from "@/types"
 
 export type CurrentUser = User & {
@@ -29,8 +30,10 @@ async function fetchCurrentUser(): Promise<CurrentUser | null> {
 
 // Current signed-in user's DB record. Returns null when signed out / not yet synced.
 export function useUser() {
+  const { user: clerkUser } = useClerkUser()
+
   return useQuery({
-    queryKey: ["user", "me"],
+    queryKey: ["user", "me", clerkUser?.id],
     queryFn: fetchCurrentUser,
     staleTime: 5 * 60 * 1000,
   })

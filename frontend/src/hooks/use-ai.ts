@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useUser } from "@clerk/nextjs"
 
 async function errorMessage(res: Response, fallback: string) {
   const j = (await res.json().catch(() => ({}))) as { error?: string }
@@ -16,8 +17,10 @@ export type AiUsage = {
 }
 
 export function useAiUsage() {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["ai-usage"],
+    queryKey: ["ai-usage", user?.id],
     queryFn: async (): Promise<AiUsage> => {
       const res = await fetch("/api/ai/usage")
       if (!res.ok) return { used: 0, limit: 3, pro: false, aiReady: false }
@@ -38,8 +41,10 @@ export type Flashcard = { id: string; front: string; back: string }
 export type DeckWithCards = Deck & { flashcards: Flashcard[] }
 
 export function useDecks() {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["decks"],
+    queryKey: ["decks", user?.id],
     queryFn: async (): Promise<Deck[]> => {
       const res = await fetch("/api/flashcards")
       if (res.status === 401 || res.status === 503) return []
@@ -51,8 +56,10 @@ export function useDecks() {
 }
 
 export function useDeck(id: string) {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["deck", id],
+    queryKey: ["deck", user?.id, id],
     queryFn: async (): Promise<DeckWithCards | null> => {
       const res = await fetch(`/api/flashcards/${id}`)
       if (res.status === 404) return null
@@ -64,6 +71,7 @@ export function useDeck(id: string) {
 
 export function useGenerateFlashcards() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       sourceText: string
@@ -80,21 +88,23 @@ export function useGenerateFlashcards() {
       return res.json()
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["decks"] })
-      qc.invalidateQueries({ queryKey: ["ai-usage"] })
+      qc.invalidateQueries({ queryKey: ["decks", user?.id] })
+      qc.invalidateQueries({ queryKey: ["ai-usage", user?.id] })
     },
   })
 }
 
 export function useDeleteDeck() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/flashcards/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Delete failed")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["decks"] }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["decks", user?.id] }),
   })
 }
 
@@ -117,6 +127,7 @@ export type QuizData = {
 
 export function useGenerateQuiz() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       sourceText: string
@@ -131,13 +142,15 @@ export function useGenerateQuiz() {
       if (!res.ok) throw new Error(await errorMessage(res, "Generation failed"))
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage", user?.id] }),
   })
 }
 
 export function useQuiz(id: string) {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["quiz", id],
+    queryKey: ["quiz", user?.id, id],
     queryFn: async (): Promise<QuizData | null> => {
       const res = await fetch(`/api/quiz/${id}`)
       if (res.status === 404) return null
@@ -149,6 +162,7 @@ export function useQuiz(id: string) {
 
 export function useSubmitQuiz(id: string) {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (
       answers: { questionId: string; selectedIndex: number }[]
@@ -162,8 +176,8 @@ export function useSubmitQuiz(id: string) {
       return res.json()
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["quiz", id] })
-      qc.invalidateQueries({ queryKey: ["ai-usage"] })
+      qc.invalidateQueries({ queryKey: ["quiz", user?.id, id] })
+      qc.invalidateQueries({ queryKey: ["ai-usage", user?.id] })
     },
   })
 }
@@ -179,6 +193,7 @@ export type Explanation = {
 
 export function useExplain() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       topic: string
@@ -192,7 +207,7 @@ export function useExplain() {
       if (!res.ok) throw new Error(await errorMessage(res, "Generation failed"))
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage", user?.id] }),
   })
 }
 
@@ -204,6 +219,7 @@ export type MindMap = {
 
 export function useMindMap() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       topic: string
@@ -216,6 +232,6 @@ export function useMindMap() {
       if (!res.ok) throw new Error(await errorMessage(res, "Generation failed"))
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-usage", user?.id] }),
   })
 }

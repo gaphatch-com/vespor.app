@@ -81,15 +81,19 @@ export default function LaunchingSoonPage() {
     return () => clearInterval(interval)
   }, [])
 
-  // Admin bypass: devc.nisham@gmail.com sees a "Go to Dashboard" link.
+  // Admin bypass: allowlisted admins see a "Go to Dashboard" link.
   // The middleware also checks ADMIN_EMAILS via clerkClient, so the button
   // below is a UX shortcut — the middleware would redirect back if the user
   // were not an admin.
+  const adminEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
   const isAdmin =
     isLoaded &&
     user?.emailAddresses.some(
       (e) =>
-        e.emailAddress.toLowerCase() === "devc.nisham@gmail.com" &&
+        adminEmails.includes(e.emailAddress.toLowerCase()) &&
         e.verification?.status === "verified"
     )
 

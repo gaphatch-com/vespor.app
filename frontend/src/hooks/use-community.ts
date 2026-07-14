@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useUser } from "@clerk/nextjs"
 import type { StreamValue } from "@/components/shared/stream-picker"
 
 export type CommunityFile = {
@@ -42,9 +43,12 @@ export function useCommunity(params: {
   q?: string
   stream?: StreamValue
 }) {
+  const { user } = useUser()
+
   return useQuery({
     queryKey: [
       "community",
+      user?.id,
       params.universityId ?? "",
       params.q ?? "",
       params.stream ?? "",
@@ -56,6 +60,7 @@ export function useCommunity(params: {
 
 export function useUploadCommunity() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       file: File
@@ -75,7 +80,8 @@ export function useUploadCommunity() {
       }
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["community", user?.id] }),
   })
 }
 

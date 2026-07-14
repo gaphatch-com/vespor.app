@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useUser } from "@clerk/nextjs"
 
 export type Subject = {
   id: string
@@ -29,8 +30,10 @@ async function fetchSubjects(): Promise<Subject[]> {
 }
 
 export function useSubjects() {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["subjects"],
+    queryKey: ["subjects", user?.id],
     queryFn: fetchSubjects,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -39,6 +42,7 @@ export function useSubjects() {
 
 export function useCreateSubject() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: SubjectInput) => {
       const res = await fetch("/api/subjects", {
@@ -49,12 +53,14 @@ export function useCreateSubject() {
       if (!res.ok) throw new Error("Failed to create subject")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["subjects"] }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["subjects", user?.id] }),
   })
 }
 
 export function useUpdateSubject() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async ({ id, ...input }: SubjectInput & { id: string }) => {
       const res = await fetch(`/api/subjects/${id}`, {
@@ -65,18 +71,21 @@ export function useUpdateSubject() {
       if (!res.ok) throw new Error("Failed to update subject")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["subjects"] }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["subjects", user?.id] }),
   })
 }
 
 export function useDeleteSubject() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/subjects/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Failed to delete subject")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["subjects"] }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["subjects", user?.id] }),
   })
 }

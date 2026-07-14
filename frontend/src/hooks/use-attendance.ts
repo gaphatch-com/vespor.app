@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useUser } from "@clerk/nextjs"
 
 export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE"
 
@@ -46,8 +47,10 @@ async function fetchAttendanceSummary(): Promise<AttendanceSummary[]> {
 }
 
 export function useAttendance(subjectId: string | null) {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["attendance", subjectId],
+    queryKey: ["attendance", user?.id, subjectId],
     queryFn: () => fetchAttendance(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
@@ -58,8 +61,10 @@ export function useAttendance(subjectId: string | null) {
 /// Batch endpoint — fetches attendance % + bunk stats for ALL subjects in
 /// a single round-trip.  Use this for overview/list views to avoid N+1.
 export function useAttendanceSummary() {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["attendance", "summary"],
+    queryKey: ["attendance", user?.id, "summary"],
     queryFn: fetchAttendanceSummary,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -68,6 +73,7 @@ export function useAttendanceSummary() {
 
 export function useMarkAttendance() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       subjectId: string
@@ -83,12 +89,15 @@ export function useMarkAttendance() {
       return res.json()
     },
     onSuccess: (_d, vars) =>
-      qc.invalidateQueries({ queryKey: ["attendance", vars.subjectId] }),
+      qc.invalidateQueries({
+        queryKey: ["attendance", user?.id, vars.subjectId],
+      }),
   })
 }
 
 export function useDeleteAttendance(subjectId: string | null) {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/attendance/${id}`, { method: "DELETE" })
@@ -96,12 +105,13 @@ export function useDeleteAttendance(subjectId: string | null) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["attendance", subjectId] }),
+      qc.invalidateQueries({ queryKey: ["attendance", user?.id, subjectId] }),
   })
 }
 
 export function useSetThreshold() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: { subjectId: string; minThreshold: number }) => {
       const res = await fetch("/api/attendance/settings", {
@@ -113,6 +123,8 @@ export function useSetThreshold() {
       return res.json()
     },
     onSuccess: (_d, vars) =>
-      qc.invalidateQueries({ queryKey: ["attendance", vars.subjectId] }),
+      qc.invalidateQueries({
+        queryKey: ["attendance", user?.id, vars.subjectId],
+      }),
   })
 }

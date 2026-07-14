@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useUser } from "@clerk/nextjs"
 
 export type NoteSummary = {
   id: string
@@ -24,8 +25,10 @@ async function fetchNotes(): Promise<NoteSummary[]> {
 }
 
 export function useNotes() {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["notes"],
+    queryKey: ["notes", user?.id],
     queryFn: fetchNotes,
     staleTime: 30 * 1000,
   })
@@ -39,8 +42,10 @@ async function fetchNote(id: string): Promise<Note | null> {
 }
 
 export function useNote(id: string) {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["note", id],
+    queryKey: ["note", user?.id, id],
     queryFn: () => fetchNote(id),
     staleTime: 10 * 1000,
   })
@@ -48,6 +53,7 @@ export function useNote(id: string) {
 
 export function useCreateNote() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (
       input: { title?: string; subjectId?: string | null } = {}
@@ -60,12 +66,14 @@ export function useCreateNote() {
       if (!res.ok) throw new Error("Failed to create note")
       return res.json() as Promise<Note>
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notes"] }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["notes", user?.id] }),
   })
 }
 
 export function useUpdateNote() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -87,20 +95,22 @@ export function useUpdateNote() {
       return res.json()
     },
     onSuccess: (_d, vars) => {
-      qc.invalidateQueries({ queryKey: ["notes"] })
-      qc.invalidateQueries({ queryKey: ["note", vars.id] })
+      qc.invalidateQueries({ queryKey: ["notes", user?.id] })
+      qc.invalidateQueries({ queryKey: ["note", user?.id, vars.id] })
     },
   })
 }
 
 export function useDeleteNote() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/notes/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Failed to delete note")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notes"] }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["notes", user?.id] }),
   })
 }

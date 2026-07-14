@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useUser } from "@clerk/nextjs"
 
 export type StorageFile = {
   id: string
@@ -24,8 +25,10 @@ async function fetchFiles(): Promise<FilesData> {
 }
 
 export function useFiles() {
+  const { user } = useUser()
+
   return useQuery({
-    queryKey: ["files"],
+    queryKey: ["files", user?.id],
     queryFn: fetchFiles,
     staleTime: 30 * 1000,
   })
@@ -33,6 +36,7 @@ export function useFiles() {
 
 export function useUploadFile() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (file: File) => {
       const form = new FormData()
@@ -44,19 +48,20 @@ export function useUploadFile() {
       }
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["files"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["files", user?.id] }),
   })
 }
 
 export function useDeleteFile() {
   const qc = useQueryClient()
+  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/files/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Delete failed")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["files"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["files", user?.id] }),
   })
 }
 
