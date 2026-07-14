@@ -38,3 +38,11 @@ next-env.d.ts
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Agent-skill install artifacts (skills are installed globally in ~/.claude;
+# these are per-project side-effects of skill/CLI installers — keep out of the repo)
+.agents/
+.aider-desk/
+.continue/
+.roo/
+skills-lock.json
