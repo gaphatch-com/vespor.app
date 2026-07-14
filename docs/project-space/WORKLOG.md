@@ -7,6 +7,24 @@ _Last updated: 2026-07-14._
 
 ---
 
+## 2026-07-14 (cont'd, IV) — Security audit + launch-gating + session ending
+
+**Comprehensive 4-dimension security audit:**
+- IDOR/auth gaps: 2 findings (attendance GET threshold leak, 4 routes subjectId unchecked) — fixed
+- Secret leaks: 3 findings (missing CSP, TOCTOU PATCH/DELETE, TOCTOU AI limit) — all fixed
+- Webhooks/CSRF: 4 findings (notes rate-limit key collision, AI chat Zod, WhatsApp timingSafeEqual, per-instance rate limiter) — 3 fixed, 1 documented
+- AI rate limits: 4 findings (TOCTOU daily limit, in-memory burst limiter, chat 25/day discrepancy, Pro no cost cap) — 1 fixed, 1 documented, 2 deferred
+- **HIGH: TanStack Query cross-user cache leak** — all 9 hooks now include Clerk user.id in query keys
+
+**Launch-gating implemented:**
+- New `/launching-soon` page with live split-flap countdown to Aug 1, 2026
+- Middleware redirects all non-admin users → `/launching-soon`
+- Only `devc.nisham@gmail.com` can access dashboard for testing
+- `NEXT_PUBLIC_ADMIN_EMAILS` env var for client-side admin check
+
+**Deployed:** `dpl_7zwQaWn883sUbSUpEC7KAnzrUK7C` → https://vespor.app
+**HEAD:** `ab2334b`
+
 ## 2026-07-14 (cont'd, III) — App icon/favicon swapped to new terracotta V logo
 
 **Replaced the app icon and favicon with a new logo mark supplied by the user:**

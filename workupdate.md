@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
 | **Live URL** | https://vespor.app (primary; `vespor-in.vercel.app` is fallback) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit (local)** | `cb39b39` (waitlist redesigned) — all redesigns (landing, original waitlist, auth, new waitlist) + auth overlap fix + floating particles + card glow + proper favicon **deployed** via manual `vercel deploy --prod` (deployment `dpl_28PeoJJKdycNTfJdr8zkra18EAbw` READY, aliased to `vespor.app`). Vercel's git auto-deploy broke Jul 14 when the GitHub App lost connection during org migration — still needs reconnecting for *future* pushes to auto-deploy. See Vercel Deploy Status below. |
+| **Current commit (local)** | `ab2334b` (TanStack cross-user cache fix) — all redesigns + security audit (13 findings, all critical/medium fixed) + launch-gating + CSP header **deployed** via manual `vercel deploy --prod` (deployment `dpl_7zwQaWn883sUbSUpEC7KAnzrUK7C` READY, aliased to `vespor.app`). Vercel's git auto-deploy broke Jul 14 — still needs reconnecting. |
 | **GitHub org** | `gaphatch-com/vespor.app` (transferred from `devcnisham/vespor` Jul 14) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`); production Clerk + `vespor.app` DNS deferred to Beta |
 | **AI provider** | Groq (Llama 3.3 70B `versatile`) |

@@ -152,14 +152,16 @@ export default function LaunchingSoonPage() {
             </Button>
           </div>
         ) : (
-          <Button
-            variant="ghost"
-            className="mt-6 text-muted-foreground hover:text-foreground"
-            onClick={() => signOut({ redirectUrl: "/" })}
-          >
-            <LogOut className="mr-2 h-4 w-4" />
-            Sign out
-          </Button>
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => signOut({ redirectUrl: "/" })}
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Sign out
+            </Button>
+          </div>
         )}
       </div>
     </main>

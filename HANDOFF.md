@@ -1,18 +1,21 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `431a99b` — doc/tracker sync on top of `2256255` app icon/favicon swap, universities expanded to 65, searchable college dropdown, full animation orchestration; deployed `dpl_HBMHMn6nSpaGGMfHcFPG1gLX5JfW` to prod).**
+**Last updated: 2026-07-14 (HEAD `ab2334b` — comprehensive security audit + 13 fixes + launch-gating + TanStack Query cross-user cache fix, deployed `dpl_7zwQaWn883sUbSUpEC7KAnzrUK7C` to prod).**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: deploy via
 `vercel deploy --prod` from repo root. See **CRITICAL: Vercel auto-deploy gap** section below.
-Landing and waitlist pages redesigned with Indian-academic aesthetic (notebook cover, margin rules, bunk-calculator widget).
-Logo/wordmark redesigned (new `Logo` and `LogoMark` components, replacing placeholder "V" square across ~11 files).
-Clerk auth pages (sign-in/sign-up) redesigned with themed `clerk-appearance.ts` + admit-card-style wrappers.
-All work committed to `main` and deployed to production via manual `vercel deploy --prod`.
-- **Waitlist page redesigned** (`cb39b39`): transformed from enrollment form to queue-token counter ticket. New signature element: a punched ticket-booklet spine (`PunchHoles` component) along the left edge of the form card. On submit, "prints" a real token number (the actual row count from `prisma.waitlistEntry.count()` at signup time) with a brief digit-roll reveal animation (respects `prefers-reduced-motion`). API response now returns genuine `token` count. Verified: `eslint` and `tsc --noEmit` clean; tested full submit flow against real Supabase DB via curl. Deployed `dpl_28PeoJJKdycNTfJdr8zkra18EAbw`, verified live at https://vespor.app/waitlist.
-- **Auth overlap fixed** (`e07ff19`): Clerk `<SignIn>` card was overflowing the `max-w-sm` wrapper by 49px — widened to `max-w-md` + switched card appearance to CSS-object for specificity over Clerk's CSS-in-JS + added `overflow-hidden` to clip residual shadows + removed `bg-surface` from auth layout to reveal animated AuroraBackground.
-- **Interactive auth background** (`35838d3`): added `FloatingParticles` component (12 ink/paper specks drifting upward) + card hover glow (primary→secondary→tertiary gradient) + `vespor-particle` CSS animation in `globals.css` with reduced-motion support.
-- **Favicon regenerated** (`c0e504d`): old/corrupted `favicon.ico` replaced with fresh render from `icon.svg` using sharp (16×16 + 32×32 PNGs in ICO). Added `icon.svg` to `src/app/` for modern-browser SVG favicons. Added explicit `icons` metadata to `layout.tsx` (favicon.ico + icon.svg + apple icon). Deployed `dpl_F4tmo2ViZnepNTckGgBtCmU4HFm4`, verified both `/favicon.ico` and `/icon.svg` return 200 on prod.
-- **App icon/favicon swapped to new terracotta V logo** (`2256255`): user reported the tab icon looked like the Vercel logo — it was actually the indigo `#3525cd` mark from the `c0e504d` regeneration above, rendering dark/indistinct at 16px. Reference asset was a 122×126px screenshot, too low-res to use directly, so rebuilt as a vector: sampled color `#C97254` (terracotta) and shape, reused the same rounded-square + notch mask technique, bold symmetric white "V". Updated `frontend/src/app/icon.svg`, `frontend/public/icons/icon.svg`, regenerated `frontend/src/app/favicon.ico`. In-app primary theme color (`#3525cd`) untouched.
+
+**Today's session (Jul 14) — security review + fixes + launch-gating:**
+- Full security audit across 4 dimensions: IDOR/auth gaps, secret leaks, webhooks/CSRF, AI rate limits
+- **13 findings total** — 1 HIGH, 6 medium, 6 low; all critical/medium/low fixed, 2 low deferred
+- **HIGH fix: TanStack Query cross-user cache leak** — all 9 hooks now include Clerk user.id in query keys
+- **Launch-gating**: `/launching-soon` page with live Aug 1 countdown; middleware redirects all non-admin users; only `devc.nisham@gmail.com` can access dashboard
+- 10 security fixes across 20+ API routes + 9 hooks + next.config.mjs (CSP header)
+- 7 TOCTOU fixes replacing `findFirst`+`update`/`delete` with atomic `updateMany`/`deleteMany`
+- AI TOCTOU fix: `logAiUsage` moved before AI call in all 5 AI routes
+- CSP header added to next.config.mjs
+- Missing Radix UI packages installed for shadcn components
+- All docs synced; deployed `dpl_7zwQaWn883sUbSUpEC7KAnzrUK7C`
 
 ---
 
