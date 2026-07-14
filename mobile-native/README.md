@@ -3,7 +3,7 @@
 A **native SwiftUI** iOS app for Vespor — distinct from the Capacitor WebView
 wrapper in [`../mobile/`](../mobile). This one reimplements the core screens
 natively and talks to the **same Next.js API** the web app uses
-(`scholr-in.vercel.app`), authenticating with the **native Clerk iOS SDK**.
+(`vespor.app`), authenticating with the **native Clerk iOS SDK**.
 
 > The Capacitor app in `../mobile/` remains the shipped MVP mobile app. This is a
 > parallel, independent workspace you can iterate on without touching it.
@@ -46,7 +46,7 @@ Two build settings drive the app (defined in `project.yml`, surfaced via
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| `API_BASE_URL` | `https://scholr-in.vercel.app` | The Vespor backend. |
+| `API_BASE_URL` | `https://vespor.app` | The Vespor backend. |
 | `CLERK_PUBLISHABLE_KEY` | _(empty)_ | Dev Clerk publishable key (`pk_test_…`). Publishable keys are safe in a client. |
 
 Until a Clerk key is set, the app builds and launches showing a **setup screen**

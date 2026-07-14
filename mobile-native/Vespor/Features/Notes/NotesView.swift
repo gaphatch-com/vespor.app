@@ -1,70 +1,37 @@
 import SwiftUI
-import Observation
-
-@MainActor
-@Observable
-final class NotesViewModel {
-  var state: LoadState<[Note]> = .loading
-  /// When set, only notes for this subject are shown.
-  var subjectId: String?
-
-  init(subjectId: String? = nil) { self.subjectId = subjectId }
-
-  struct CreateBody: Encodable {
-    var title: String
-    var subjectId: String?
-  }
-
-  func load() async {
-    // Fast path: skip the spinner if we already have cached data.
-    if case .loaded = state { /* refresh silently */ }
-    else { state = .loading }
-    do {
-      let all: [Note] = try await APIClient.shared.get("/api/notes")
-      let filtered = subjectId == nil ? all : all.filter { $0.subjectId == subjectId }
-      state = .loaded(filtered)
-    } catch {
-      if case .loaded = state { return } // keep stale data
-      state = .failed(error.localizedDescription)
-    }
-  }
-
-  @discardableResult
-  func create(title: String) async throws -> Note {
-    let body = CreateBody(title: title, subjectId: subjectId)
-    let created: Note = try await APIClient.shared.post("/api/notes", body: body)
-    await load()
-    return created
-  }
-
-  func delete(_ note: Note) async {
-    do {
-      try await APIClient.shared.delete("/api/notes/\(note.id)")
-      await load()
-    } catch {
-      await load()
-    }
-  }
-}
 
 struct NotesView: View {
-  @State private var vm: NotesViewModel
+  @Environment(DataStore.self) private var store
+  /// When set, only notes for this subject are shown.
+  var subjectId: String?
+  var embedded = false
   @State private var creating = false
   @State private var newTitle = ""
-  var embedded = false
 
   init(subjectId: String? = nil, embedded: Bool = false) {
-    _vm = State(initialValue: NotesViewModel(subjectId: subjectId))
+    self.subjectId = subjectId
     self.embedded = embedded
+  }
+
+  /// The shared store holds every note; scope to this subject when embedded.
+  private var scopedState: LoadState<[Note]> {
+    switch store.notesState {
+    case let .loaded(all):
+      return .loaded(subjectId == nil ? all : all.filter { $0.subjectId == subjectId })
+    case let .failed(message):
+      return .failed(message)
+    case .loading:
+      return .loading
+    }
   }
 
   var body: some View {
     Group {
-      switch vm.state {
+      switch scopedState {
       case .loading:
         ProgressView().tint(.vesporPrimary).frame(maxWidth: .infinity, minHeight: 200)
       case let .failed(message):
-        ErrorStateView(message: message) { Task { await vm.load() } }
+        ErrorStateView(message: message) { Task { await store.refreshNotes() } }
       case let .loaded(notes):
         if notes.isEmpty {
           EmptyStateView(
@@ -90,12 +57,17 @@ struct NotesView: View {
       Button("Create") {
         let title = newTitle.trimmingCharacters(in: .whitespaces)
         newTitle = ""
-        Task { try? await vm.create(title: title.isEmpty ? "Untitled note" : title) }
+        Task {
+          try? await store.createNote(
+            title: title.isEmpty ? "Untitled note" : title,
+            subjectId: subjectId
+          )
+        }
       }
       Button("Cancel", role: .cancel) { newTitle = "" }
     }
-    .task { await vm.load() }
-    .refreshable { await vm.load() }
+    .task { await store.refreshNotes() }
+    .refreshable { await store.refreshNotes() }
   }
 
   private func content(_ notes: [Note]) -> some View {
@@ -104,7 +76,7 @@ struct NotesView: View {
         ForEach(notes) { note in
           NoteRow(note: note)
             .swipeActions {
-              Button(role: .destructive) { Task { await vm.delete(note) } } label: {
+              Button(role: .destructive) { Task { await store.deleteNote(note) } } label: {
                 Label("Delete", systemImage: "trash")
               }
             }

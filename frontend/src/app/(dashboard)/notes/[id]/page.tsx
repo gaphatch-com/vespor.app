@@ -120,7 +120,7 @@ export default function NoteEditorPage() {
           <ArrowLeft className="h-4 w-4" /> Notes
         </Button>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             {saved ? "Saved" : "Saving…"}
           </span>
           <Button
@@ -144,12 +144,17 @@ export default function NoteEditorPage() {
         </div>
       </div>
 
-      <Input
-        value={title}
-        onChange={(e) => onTitleChange(e.target.value)}
-        placeholder="Note title"
-        className="border-none px-0 font-display text-2xl font-extrabold shadow-none focus-visible:ring-0"
-      />
+      <div className="flex flex-col gap-1">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+          Register · Note
+        </span>
+        <Input
+          value={title}
+          onChange={(e) => onTitleChange(e.target.value)}
+          placeholder="Note title"
+          className="border-none px-0 font-display text-2xl font-extrabold shadow-none focus-visible:ring-0"
+        />
+      </div>
 
       <Input
         value={tags}

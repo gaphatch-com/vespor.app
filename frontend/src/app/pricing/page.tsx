@@ -17,6 +17,7 @@ const freePerks = [
   "Notes, files & tasks",
   "Attendance + bunk calculator",
   "3 AI generations / day",
+  "Telegram bot",
   "Browse the community library",
   "1 GB storage",
 ]
@@ -24,7 +25,7 @@ const freePerks = [
 const proPerks = [
   "Unlimited subjects",
   "Unlimited AI flashcards, quizzes & explainers",
-  "WhatsApp bot",
+  "Telegram + WhatsApp bot",
   "Upload to the community",
   "Priority support",
   "10 GB storage",
@@ -146,7 +147,7 @@ export default function PricingPage() {
           Simple, student-priced.
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Start free. Upgrade when you want unlimited AI and the WhatsApp bot.
+          Start free. Upgrade when you want unlimited AI and the Telegram bot.
         </p>
       </section>
 

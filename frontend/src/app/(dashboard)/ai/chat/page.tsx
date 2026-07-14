@@ -108,12 +108,12 @@ export default function ChatPage() {
             <Sparkles className="h-4 w-4" />
           </span>
           <div>
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary">
+              Register · Ask Vespor
+            </span>
             <h1 className="font-display text-lg font-bold text-foreground">
               Ask Vespor
             </h1>
-            <p className="text-xs text-muted-foreground">
-              Your AI study copilot
-            </p>
           </div>
         </div>
         {!empty ? (

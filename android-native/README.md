@@ -6,7 +6,7 @@ in [`../mobile-native/`](../mobile-native), and is separate from the Capacitor
 WebView wrapper in [`../mobile/`](../mobile) (the shipped MVP mobile app).
 
 It reuses the **same Next.js backend** as the web and iOS apps
-(`scholr-in.vercel.app`) and signs in with the **official Clerk Android SDK**,
+(`vespor.app`) and signs in with the **official Clerk Android SDK**,
 sending the Clerk session JWT as a Bearer token — so all server-side auth +
 Supabase RLS rules apply unchanged.
 

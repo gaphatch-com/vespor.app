@@ -17,7 +17,12 @@ export default async function AdminWaitlistPage() {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-extrabold">Waitlist</h1>
+        <div>
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+            Founder register · Waitlist
+          </span>
+          <h1 className="font-display text-2xl font-extrabold">Waitlist</h1>
+        </div>
         <Button asChild variant="secondary" size="sm">
           <a href="/api/admin/waitlist/export">
             <Download className="h-4 w-4" /> Export CSV

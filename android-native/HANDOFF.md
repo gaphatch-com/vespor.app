@@ -16,7 +16,7 @@ Compose (Material 3)**. It is **distinct** from the Capacitor WebView wrapper in
 untouched) and mirrors the native iOS app screen-for-screen. It:
 
 - Reimplements the core daily-use screens natively in Compose.
-- Talks to the **same Next.js API** the web + iOS apps use (`scholr-in.vercel.app`).
+- Talks to the **same Next.js API** the web + iOS apps use (`vespor.app`).
 - Authenticates with the **official Clerk Android SDK** (`com.clerk`), sending the
   Clerk session JWT as `Authorization: Bearer <token>` on every request — so the
   same server-side auth + Supabase RLS rules apply, no new backend needed.
@@ -90,7 +90,7 @@ Two values drive the app — defined in `gradle.properties`, surfaced through
 
 | Property | Default | Notes |
 | --- | --- | --- |
-| `VESPOR_API_BASE_URL` | `https://scholr-in.vercel.app` | The Vespor backend. |
+| `VESPOR_API_BASE_URL` | `https://vespor.app` | The Vespor backend. |
 | `VESPOR_CLERK_PUBLISHABLE_KEY` | dev `pk_test_…` | Blank ⇒ setup screen. |
 
 `applicationId` = `com.vespor.android`, `minSdk` 24, `targetSdk` 35, `compileSdk` 36.
@@ -206,4 +206,4 @@ android-native/
 - iOS counterpart (native SwiftUI): [`../mobile-native/`](../mobile-native)
 - Capacitor app (shipped MVP mobile): [`../mobile/`](../mobile)
 - Web/backend source of truth: repo root `CLAUDE.md`, `docs/project-space/`
-- Live backend: https://scholr-in.vercel.app (dev Clerk instance)
+- Live backend: https://vespor.app (dev Clerk instance)

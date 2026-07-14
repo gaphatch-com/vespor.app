@@ -61,7 +61,7 @@ export function waitlistEmail() {
     subject: "You're on the Vespor waitlist 🎓",
     html: shell(
       "You're on the list!",
-      `<p>Thanks for signing up — Vespor is your academic second brain: subjects, notes, attendance with a bunk calculator, AI study tools, and a WhatsApp bot.</p>
+      `<p>Thanks for signing up — Vespor is your academic second brain: subjects, notes, attendance with a bunk calculator, AI study tools, and a Telegram bot.</p>
        <p>We're launching soon for Indian college students. You'll be among the first to get access.</p>`,
       "You're receiving this because you joined the Vespor waitlist."
     ),
@@ -73,7 +73,7 @@ export function upgradeEmail(name?: string | null) {
     subject: "You're on Student Pro ⭐",
     html: shell(
       "Welcome to Student Pro",
-      `<p>Thanks${name ? `, ${name}` : ""}! You now have unlimited AI, 10 GB storage, community uploads, and the WhatsApp bot.</p>
+      `<p>Thanks${name ? `, ${name}` : ""}! You now have unlimited AI, 10 GB storage, community uploads, and the Telegram bot.</p>
        <p>Happy studying.</p>`
     ),
   }

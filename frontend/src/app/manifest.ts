@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Vespor — Your Academic Second Brain",
     short_name: "Vespor",
     description:
-      "Notes, attendance with a bunk calculator, AI study tools, and a WhatsApp bot — all in one place.",
+      "Notes, attendance with a bunk calculator, AI study tools, and a Telegram bot — all in one place.",
     start_url: "/",
     scope: "/",
     display: "standalone",

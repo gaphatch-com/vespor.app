@@ -14,7 +14,7 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit"
 
-// WhatsApp Cloud API webhook (BUILD_PLAN §5.5).
+// WhatsApp Cloud API webhook (Pro-only channel; BUILD_PLAN §5.5).
 // GET  — Meta's verification handshake (hub.challenge).
 // POST — incoming messages; signature-verified with WHATSAPP_APP_SECRET.
 
@@ -103,6 +103,7 @@ export async function POST(req: Request) {
       await prisma.botMessage.create({
         data: {
           userId: account?.userId ?? null,
+          platform: "WHATSAPP",
           direction: "INBOUND",
           content: text.slice(0, 2000),
           command:
@@ -115,6 +116,7 @@ export async function POST(req: Request) {
       await prisma.botMessage.create({
         data: {
           userId: account?.userId ?? null,
+          platform: "WHATSAPP",
           direction: "OUTBOUND",
           content: reply.slice(0, 2000),
         },

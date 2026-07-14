@@ -1,18 +1,18 @@
 import SwiftUI
 
 struct SubjectsView: View {
-  @State private var vm = SubjectsViewModel()
+  @Environment(DataStore.self) private var store
   @State private var showingCreate = false
 
   var body: some View {
     NavigationStack {
       Group {
-        switch vm.state {
+        switch store.subjectsState {
         case .loading:
           ProgressView().tint(.vesporPrimary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .failed(message):
-          ErrorStateView(message: message) { Task { await vm.load() } }
+          ErrorStateView(message: message) { Task { await store.refreshSubjects() } }
         case let .loaded(subjects):
           if subjects.isEmpty {
             EmptyStateView(
@@ -35,11 +35,11 @@ struct SubjectsView: View {
       }
       .sheet(isPresented: $showingCreate) {
         SubjectEditorView { name, code, credits, color in
-          try await vm.create(name: name, code: code, creditHours: credits, color: color)
+          try await store.createSubject(name: name, code: code, creditHours: credits, color: color)
         }
       }
-      .task { await vm.load() }
-      .refreshable { await vm.load() }
+      .task { await store.refreshSubjects() }
+      .refreshable { await store.refreshSubjects() }
     }
   }
 

@@ -2,8 +2,9 @@ import { prisma } from "@/lib/prisma"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
 import { calculateBunk } from "@/lib/bunk-calculator"
 
-// WhatsApp command router. Given a sender phone + message text, returns the
-// reply string. Pure logic + DB — the webhook handles send + logging.
+// WhatsApp command router (Pro-only channel). Given a sender phone + message
+// text, returns the reply string. Pure logic + DB — the webhook handles send +
+// logging. Mirrors lib/telegram-bot.ts.
 
 const HELP = [
   "👋 Vespor bot commands:",

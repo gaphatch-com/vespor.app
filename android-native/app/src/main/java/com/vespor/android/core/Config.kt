@@ -18,7 +18,7 @@ object Config {
   /** Whether Clerk has a usable key configured. */
   val clerkConfigured: Boolean = clerkPublishableKey.startsWith("pk_")
 
-  /** Host portion of the backend URL, for display (e.g. "scholr-in.vercel.app"). */
+  /** Host portion of the backend URL, for display (e.g. "vespor.app"). */
   val apiHost: String =
     apiBaseUrl.substringAfter("://").substringBefore('/')
 }

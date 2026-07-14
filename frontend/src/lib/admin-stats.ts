@@ -85,7 +85,7 @@ export async function loadWaitlistStats(latestCount = 50) {
 }
 
 export async function loadProductStats() {
-  const [users, subjects, notes, tasks, files, aiGenerations, whatsappLinked] =
+  const [users, subjects, notes, tasks, files, aiGenerations, telegramLinked] =
     await Promise.all([
       safe(0, () => prisma.user.count()),
       safe(0, () => prisma.subject.count()),
@@ -94,10 +94,10 @@ export async function loadProductStats() {
       safe(0, () => prisma.storageFile.count()),
       safe(0, () => prisma.aiUsageLog.count()),
       safe(0, () =>
-        prisma.whatsappAccount.count({ where: { verified: true } })
+        prisma.telegramAccount.count({ where: { verified: true } })
       ),
     ])
-  return { users, subjects, notes, tasks, files, aiGenerations, whatsappLinked }
+  return { users, subjects, notes, tasks, files, aiGenerations, telegramLinked }
 }
 
 export async function loadSalesStats() {

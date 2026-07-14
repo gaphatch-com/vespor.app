@@ -12,7 +12,7 @@ plugins {
 fun prop(name: String, default: String): String =
   (project.findProperty(name) as String?)?.trim().takeUnless { it.isNullOrEmpty() } ?: default
 
-val vesporApiBaseUrl = prop("VESPOR_API_BASE_URL", "https://scholr-in.vercel.app")
+val vesporApiBaseUrl = prop("VESPOR_API_BASE_URL", "https://vespor.app")
 val vesporClerkPublishableKey = prop("VESPOR_CLERK_PUBLISHABLE_KEY", "")
 
 android {

@@ -1,17 +1,17 @@
 import SwiftUI
 
 struct TasksView: View {
-  @State private var vm = TasksViewModel()
+  @Environment(DataStore.self) private var store
   @State private var showingCreate = false
 
   var body: some View {
     NavigationStack {
       Group {
-        switch vm.state {
+        switch store.tasksState {
         case .loading:
           ProgressView().tint(.vesporPrimary).frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .failed(message):
-          ErrorStateView(message: message) { Task { await vm.load() } }
+          ErrorStateView(message: message) { Task { await store.refreshTasks() } }
         case let .loaded(tasks):
           if tasks.isEmpty {
             EmptyStateView(
@@ -34,11 +34,11 @@ struct TasksView: View {
       }
       .sheet(isPresented: $showingCreate) {
         TaskEditorView { title, details, dueAt, priority in
-          try await vm.create(title: title, details: details, dueAt: dueAt, priority: priority, subjectId: nil)
+          try await store.createTask(title: title, details: details, dueAt: dueAt, priority: priority, subjectId: nil)
         }
       }
-      .task { await vm.load() }
-      .refreshable { await vm.load() }
+      .task { await store.refreshTasks() }
+      .refreshable { await store.refreshTasks() }
     }
   }
 
@@ -61,9 +61,9 @@ struct TasksView: View {
   }
 
   private func row(_ task: TaskItem) -> some View {
-    TaskRow(task: task) { Task { await vm.toggle(task) } }
+    TaskRow(task: task) { Task { await store.toggleTask(task) } }
       .swipeActions {
-        Button(role: .destructive) { Task { await vm.delete(task) } } label: {
+        Button(role: .destructive) { Task { await store.deleteTask(task) } } label: {
           Label("Delete", systemImage: "trash")
         }
       }

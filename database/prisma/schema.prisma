@@ -72,6 +72,7 @@ enum CardDifficulty {
 }
 
 enum BotPlatform {
+  TELEGRAM
   WHATSAPP
 }
 
@@ -150,6 +151,7 @@ model User {
   aiUsageLogs        AiUsageLog[]
   streaks            Streak[]
   communityFiles     CommunityFile[]
+  telegramAccounts   TelegramAccount[]
   whatsappAccounts   WhatsappAccount[]
   botMessages        BotMessage[]
   reminders          Reminder[]
@@ -504,6 +506,26 @@ model CommunityFile {
   @@map("community_files")
 }
 
+model TelegramAccount {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  // Telegram chat id — null until the user completes /start <code> linking.
+  chatId        String?   @unique @map("chat_id")
+  verified      Boolean   @default(false)
+  verifyCode    String?   @unique @map("verify_code")
+  codeExpiresAt DateTime? @map("code_expires_at")
+  linkedAt      DateTime? @map("linked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("telegram_accounts")
+}
+
+// WhatsApp is a Pro-only channel (Telegram is available to everyone). See
+// PLAN_LIMITS in lib/plan-gate.ts.
 model WhatsappAccount {
   id            String    @id @default(cuid())
   userId        String    @map("user_id")
@@ -524,7 +546,7 @@ model WhatsappAccount {
 model BotMessage {
   id        String           @id @default(cuid())
   userId    String?          @map("user_id")
-  platform  BotPlatform      @default(WHATSAPP)
+  platform  BotPlatform      @default(TELEGRAM)
   direction MessageDirection
   content   String
   command   String?

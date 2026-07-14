@@ -1,7 +1,9 @@
 "use client"
 
 import { Menu, LogOut } from "lucide-react"
+import { usePathname } from "next/navigation"
 import { useUser, SignOutButton } from "@clerk/nextjs"
+import { adminNavItems } from "@/lib/admin-nav"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -36,6 +38,13 @@ export function AdminTopBar() {
   const { user } = useUser()
   const email = user?.primaryEmailAddress?.emailAddress
   const name = user?.fullName
+  const pathname = usePathname()
+  const section = adminNavItems
+    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
+    .reduce<(typeof adminNavItems)[number] | null>(
+      (best, i) => (!best || i.href.length > best.href.length ? i : best),
+      null
+    )
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-surface/80 px-4 backdrop-blur md:px-6">
@@ -48,6 +57,12 @@ export function AdminTopBar() {
       >
         <Menu className="h-5 w-5" />
       </Button>
+
+      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="text-primary">Admin</span>
+        <span aria-hidden className="text-border">/</span>
+        <span className="text-foreground/80">{section?.label ?? "Overview"}</span>
+      </div>
 
       <div className="flex-1" />
 

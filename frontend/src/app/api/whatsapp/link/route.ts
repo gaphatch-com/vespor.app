@@ -2,12 +2,18 @@ import crypto from "crypto"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import {
+  getCurrentUserId,
+  getOrCreateCurrentUser,
+  serviceConfigured,
+} from "@/lib/api-auth"
+import { limitsFor } from "@/lib/plan-gate"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
-// Manage the current user's WhatsApp link.
+// Manage the current user's WhatsApp link. WhatsApp is a Pro-only channel
+// (Telegram is available to everyone — see /api/telegram/link).
 // GET    — current link status.
-// POST   — register a phone + issue a 6-digit code to text to the bot.
+// POST   — register a phone + issue a 6-digit code to text to the bot (Pro only).
 // DELETE — unlink.
 
 // .strict() rejects any field not listed here.
@@ -57,10 +63,22 @@ export async function POST(req: Request) {
       { status: 503 }
     )
   }
-  const userId = await getCurrentUserId()
-  if (!userId) {
+  const user = await getOrCreateCurrentUser()
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  // WhatsApp is Pro-only; free users get Telegram instead.
+  if (!limitsFor(user.plan).whatsappBot) {
+    return NextResponse.json(
+      {
+        error:
+          "The WhatsApp bot is a Student Pro feature. The free plan includes the Telegram bot.",
+      },
+      { status: 403 }
+    )
+  }
+  const userId = user.id
 
   const limit = checkRateLimit(
     `${userId}:whatsapp:write`,

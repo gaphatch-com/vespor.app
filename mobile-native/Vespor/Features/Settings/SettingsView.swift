@@ -4,7 +4,7 @@ import ClerkKitUI
 
 struct SettingsView: View {
   @Environment(Clerk.self) private var clerk
-  @Environment(SessionStore.self) private var session
+  @Environment(DataStore.self) private var store
   @State private var signingOut = false
 
   var body: some View {
@@ -21,7 +21,7 @@ struct SettingsView: View {
       }
       .vesporBackground()
       .navigationTitle("Settings")
-      .task { await session.loadIfNeeded() }
+      .task { await store.refreshUser() }
     }
   }
 
@@ -32,10 +32,10 @@ struct SettingsView: View {
         UserButton()
           .frame(width: 48, height: 48)
         VStack(alignment: .leading, spacing: 3) {
-          Text(session.user?.displayName ?? clerk.user?.firstName ?? "Your account")
+          Text(store.user?.displayName ?? clerk.user?.firstName ?? "Your account")
             .font(.vesporHeadline)
             .foregroundStyle(Color.vesporForeground)
-          if let email = session.user?.email {
+          if let email = store.user?.email {
             Text(email).font(.vesporCaption).foregroundStyle(Color.vesporMutedForeground)
           }
         }
@@ -49,16 +49,16 @@ struct SettingsView: View {
       VStack(alignment: .leading, spacing: 8) {
         Text("Plan").font(.vesporHeadline).foregroundStyle(Color.vesporForeground)
         HStack {
-          Chip(text: session.user?.isPro == true ? "Student Pro" : "Free",
-               tint: session.user?.isPro == true ? .vesporSecondary : .vesporMutedForeground)
+          Chip(text: store.user?.isPro == true ? "Student Pro" : "Free",
+               tint: store.user?.isPro == true ? .vesporSecondary : .vesporMutedForeground)
           Spacer()
-          if session.user?.isPro != true {
+          if store.user?.isPro != true {
             Text("₹99/mo to upgrade")
               .font(.vesporCaption)
               .foregroundStyle(Color.vesporMutedForeground)
           }
         }
-        if let stream = session.user?.studentProfile?.stream,
+        if let stream = store.user?.studentProfile?.stream,
            let s = StudentStream(rawValue: stream) {
           Divider().overlay(Color.vesporBorder)
           HStack {
@@ -73,8 +73,8 @@ struct SettingsView: View {
 
   @ViewBuilder
   private var storageCard: some View {
-    if let used = session.user?.storageUsed {
-      let cap = (session.user?.isPro == true ? 10.0 : 1.0) * 1024 * 1024 * 1024
+    if let used = store.user?.storageUsed {
+      let cap = (store.user?.isPro == true ? 10.0 : 1.0) * 1024 * 1024 * 1024
       VesporCard {
         VStack(alignment: .leading, spacing: 8) {
           Text("Storage").font(.vesporHeadline).foregroundStyle(Color.vesporForeground)

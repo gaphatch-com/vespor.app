@@ -23,7 +23,7 @@ Capacitor WebView wrapper in [`../mobile/`](../mobile), which remains the shippe
 MVP mobile app and is untouched. This app:
 
 - Reimplements the core daily-use screens natively.
-- Talks to the **same Next.js API** the web app uses (`scholr-in.vercel.app`).
+- Talks to the **same Next.js API** the web app uses (`vespor.app`).
 - Authenticates with the **native Clerk iOS SDK**, sending the Clerk session JWT
   as `Authorization: Bearer <token>` on every request — so the same server-side
   auth + Supabase RLS rules apply, no new backend needed.
@@ -97,7 +97,7 @@ Two build settings drive the app — defined in `project.yml`, surfaced through
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| `API_BASE_URL` | `https://scholr-in.vercel.app` | The Vespor backend. |
+| `API_BASE_URL` | `https://vespor.app` | The Vespor backend. |
 | `CLERK_PUBLISHABLE_KEY` | _(empty)_ | Dev Clerk publishable key. Empty ⇒ setup screen. |
 
 Bundle id `com.vespor.native`, deployment target iOS 17.0, Clerk SDK pinned
@@ -223,4 +223,4 @@ real hygiene but was **not** the cause of 6a.)
 - User docs: [`README.md`](./README.md)
 - Web/backend source of truth: repo root `CLAUDE.md`, `docs/project-space/`
 - Android counterpart (native Kotlin/Compose): [`../android-native/`](../android-native)
-- Live backend: https://scholr-in.vercel.app (dev Clerk instance)
+- Live backend: https://vespor.app (dev Clerk instance)

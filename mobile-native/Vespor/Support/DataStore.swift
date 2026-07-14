@@ -278,4 +278,62 @@ final class DataStore {
   private func end(_ key: String) {
     inFlight.remove(key)
   }
+
+  // MARK: - Overview convenience
+
+  /// Attendance tab: ensure subjects are loaded, then refresh every subject's
+  /// attendance so the per-subject bunk verdicts are ready to render.
+  func refreshOverview() async {
+    await refreshSubjects()
+    await refreshAllAttendance()
+  }
+}
+
+// MARK: - LoadState projections
+//
+// The views render with the shared `LoadState` enum (loading / loaded / failed).
+// DataStore stores each resource as `value?` + `error?`; these computed
+// projections adapt that to the enum the views already switch on, so wiring a
+// screen to the store is a near drop-in for its old view model.
+
+extension DataStore {
+  var subjectsState: LoadState<[Subject]> {
+    if let subjects { return .loaded(subjects) }
+    if let subjectsError { return .failed(subjectsError) }
+    return .loading
+  }
+
+  var tasksState: LoadState<[TaskItem]> {
+    if let tasks { return .loaded(tasks) }
+    if let tasksError { return .failed(tasksError) }
+    return .loading
+  }
+
+  var notesState: LoadState<[Note]> {
+    if let notes { return .loaded(notes) }
+    if let notesError { return .failed(notesError) }
+    return .loading
+  }
+
+  func attendanceState(for subjectId: String) -> LoadState<AttendanceResponse> {
+    if let value = attendanceBySubject[subjectId] { return .loaded(value) }
+    if let error = attendanceErrors[subjectId] { return .failed(error) }
+    return .loading
+  }
+
+  /// The dashboard needs subjects and tasks. Show data as soon as either has
+  /// loaded; only fail on a cold miss where nothing loaded and something errored.
+  var dashboardState: LoadState<Bool> {
+    if subjects != nil || tasks != nil { return .loaded(true) }
+    if let error = subjectsError ?? tasksError { return .failed(error) }
+    return .loading
+  }
+
+  var openTasks: [TaskItem] {
+    (tasks ?? [])
+      .filter { !$0.completed }
+      .sorted { ($0.dueAt ?? .distantFuture) < ($1.dueAt ?? .distantFuture) }
+  }
+
+  var dueSoon: [TaskItem] { Array(openTasks.prefix(4)) }
 }

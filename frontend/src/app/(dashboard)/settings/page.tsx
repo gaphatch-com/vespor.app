@@ -25,6 +25,7 @@ import {
   StreamPicker,
   type StreamValue,
 } from "@/components/shared/stream-picker"
+import { TelegramLink } from "@/components/shared/telegram-link"
 import { WhatsAppLink } from "@/components/shared/whatsapp-link"
 import { StatProgress } from "@/components/shared/stat-progress"
 import { Badge } from "@/components/ui/badge"
@@ -280,11 +281,31 @@ export default function SettingsPage() {
         {/* Integrations */}
         <TabsContent value="integrations" className="flex flex-col gap-6">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-base">WhatsApp bot</CardTitle>
+            <CardHeader className="flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-base">Telegram bot</CardTitle>
+              <Badge variant="secondary">Free</Badge>
             </CardHeader>
             <CardContent>
-              <WhatsAppLink />
+              <TelegramLink />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-base">WhatsApp bot</CardTitle>
+              <Badge variant={isPro ? "default" : "secondary"}>
+                {isPro ? "Student Pro" : "Pro only"}
+              </Badge>
+            </CardHeader>
+            <CardContent>
+              {isPro ? (
+                <WhatsAppLink />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  The WhatsApp bot is part of Student Pro. The Telegram bot above
+                  is included on every plan.
+                </p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

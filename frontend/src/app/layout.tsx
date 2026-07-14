@@ -30,7 +30,7 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   title: "Vespor — Your Academic Second Brain",
   description:
-    "Notes, attendance tracking, AI study tools, and a WhatsApp bot — all in one platform. Built for Indian college students.",
+    "Notes, attendance tracking, AI study tools, and a Telegram bot — all in one platform. Built for Indian college students.",
   applicationName: "Vespor",
   icons: {
     icon: [

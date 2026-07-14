@@ -21,7 +21,12 @@ export default async function AdminSalesPage() {
 
   return (
     <>
-      <h1 className="font-display text-2xl font-extrabold">Sales pipeline</h1>
+      <div>
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+          Founder register · Sales
+        </span>
+        <h1 className="font-display text-2xl font-extrabold">Sales pipeline</h1>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Active Pro" value={fmt.format(sales.activePro)} />

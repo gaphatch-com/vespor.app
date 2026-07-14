@@ -84,6 +84,9 @@ export default function SubjectDetailPage({
           {subject.name.slice(0, 1).toUpperCase()}
         </span>
         <div>
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+            Register · Subject
+          </span>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
             {subject.name}
           </h1>

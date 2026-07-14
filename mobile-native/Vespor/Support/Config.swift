@@ -8,8 +8,8 @@ import Foundation
 enum Config {
   /// Base URL of the Vespor backend (the same Next.js API routes the web app uses).
   static let apiBaseURL: URL = {
-    let raw = infoString("VesporAPIBaseURL") ?? "https://scholr-in.vercel.app"
-    return URL(string: raw) ?? URL(string: "https://scholr-in.vercel.app")!
+    let raw = infoString("VesporAPIBaseURL") ?? "https://vespor.app"
+    return URL(string: raw) ?? URL(string: "https://vespor.app")!
   }()
 
   /// Clerk publishable key. Empty until provided — auth stays gated behind the

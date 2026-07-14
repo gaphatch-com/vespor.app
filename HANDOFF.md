@@ -1,6 +1,11 @@
 # Vespor — Handoff
 
 **Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign + START of the app/dashboard redesign). All merged to `main` (HEAD `92015f6`, incl. deps bump #143) and live — `main` == prod. Full writeup: `summarizechat.md`. The app redesign is IN PROGRESS — resume per `summarizechat.md` → "App (dashboard) redesign" + the approved plan `docs/APP_REDESIGN_PLAN.md`.**
+**Last updated: 2026-07-14 (latest session — big multi-part change, committed together).**
+
+**This session (on top of `8835a4a`):** (1) **"The Register" full app redesign** — all 16 authenticated pages + sidebar/topbar shell reframed as an academic register; dashboard now opens with the **bunk-verdict hero**; shared `components/register/*` + `globals.css` ledger motifs. (2) **Public legal/about pages** — `/privacy` `/terms` `/refund` `/about` (shared `LegalLayout`), wired into footers + middleware whitelist (⚠️ legal pages need lawyer review before public launch). (3) **AI Groq → DeepSeek** (`deepseek-chat`; resolves BUG-009). (4) **Messaging** — added **Telegram bot** (universal, all plans); **WhatsApp** is now **Pro-only** (link route + settings gated on plan). Schema gained `TelegramAccount`; ⏳ `db:push` needed for `telegram_accounts` when the bot token lands. (5) **Native iOS `DataStore` wired in** (xcodebuild passed). (6) Blocked-integration prep: `vercel.json` cron, `.env.example` (DeepSeek + Telegram + WhatsApp). All gates green: `prisma validate` / `tsc` / `next lint` / `npm run build`. Vercel auto-deploy still broken — deployed via `vercel deploy --prod`.
+
+**Prior baseline: HEAD `8835a4a` — full dashboard redesign + admin panel unified on design-system foundation (superseded by "The Register" above); deployed `dpl_CBHhp1fm3yA7eRjcMsrseNhPH1QP`.**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod` (every deploy is manual).
 

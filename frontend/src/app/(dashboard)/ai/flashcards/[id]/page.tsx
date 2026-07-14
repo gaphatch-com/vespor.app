@@ -88,7 +88,12 @@ export default function FlashcardStudyPage() {
         </div>
       </div>
 
-      <h1 className="font-display text-xl font-extrabold">{deck.title}</h1>
+      <div>
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+          Register · Flashcards
+        </span>
+        <h1 className="font-display text-xl font-extrabold">{deck.title}</h1>
+      </div>
 
       {/* Card */}
       <NotchCard size="lg" className="transition hover:border-primary/40">

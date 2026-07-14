@@ -643,3 +643,104 @@
     animation: none;
   }
 }
+
+/* ── Register (authenticated app) motifs ───────────────────────────────
+   The dashboard is the student's living academic register. These extend the
+   public-page document identity (notch / perforation / margin-rule) inward. */
+
+/* A ruled ledger row: dashed underline + a paper-tint hover, the way a line
+   in an attendance register reads. Used by agenda / roll-call / list rows. */
+.ledger-row {
+  border-bottom: 1px dashed hsl(var(--border));
+  transition:
+    background-color 0.15s ease,
+    padding-left 0.15s ease;
+}
+.ledger-row:last-child {
+  border-bottom: 0;
+}
+.ledger-row:hover {
+  background-color: hsl(var(--primary) / 0.04);
+}
+
+/* Faint horizontal ruling inside a ledger card (like register paper). */
+.ledger-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 43px,
+    hsl(var(--border) / 0.5) 44px
+  );
+}
+
+/* The section masthead's coral title rule — a short, deliberate ink stroke. */
+.register-rule {
+  height: 3px;
+  width: 2.75rem;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--primary)),
+    hsl(var(--secondary))
+  );
+}
+
+/* Verdict / status stamp — mono, uppercase, bordered, tilted like an inked
+   register stamp. Colour comes from the caller via `color` (currentColor). */
+.register-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  padding: 0.15rem 0.55rem;
+  font-family:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-2.4deg);
+}
+
+/* Active sidebar index row: a coral binding-tab on the left edge. */
+.register-tab {
+  position: relative;
+}
+.register-tab::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 50%;
+  height: 60%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: hsl(var(--primary));
+  transform: translateY(-50%);
+}
+
+/* One-shot count-up reveal for the big ledger numerals. */
+@keyframes register-tick-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.register-tick-in {
+  animation: register-tick-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledger-row {
+    transition: none;
+  }
+  .register-tick-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

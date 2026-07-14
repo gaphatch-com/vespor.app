@@ -52,8 +52,10 @@ export default function QuizPage() {
         </Button>
 
         <div className="rounded-2xl border border-border bg-surface p-6 text-center">
-          <p className="text-sm text-muted-foreground">Your score</p>
-          <p className="font-display text-4xl font-extrabold text-foreground">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
+            Register · Quiz result
+          </p>
+          <p className="mt-1 font-display text-4xl font-extrabold text-foreground">
             {quiz.score} / {quiz.total}
           </p>
           <p

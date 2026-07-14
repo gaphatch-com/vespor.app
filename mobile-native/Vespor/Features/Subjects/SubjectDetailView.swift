@@ -2,11 +2,10 @@ import SwiftUI
 
 struct SubjectDetailView: View {
   let subject: Subject
-  @State private var attendance: AttendanceViewModel
+  @Environment(DataStore.self) private var store
 
   init(subject: Subject) {
     self.subject = subject
-    _attendance = State(initialValue: AttendanceViewModel(subject: subject))
   }
 
   var body: some View {
@@ -21,7 +20,7 @@ struct SubjectDetailView: View {
     .vesporBackground()
     .navigationTitle(subject.name)
     .navigationBarTitleDisplayMode(.inline)
-    .task { await attendance.load() }
+    .task { await store.loadAttendance(subjectId: subject.id) }
   }
 
   private var header: some View {
@@ -54,7 +53,7 @@ struct SubjectDetailView: View {
     } label: {
       VesporCard {
         HStack(spacing: 16) {
-          if let bunk = attendance.bunk {
+          if let bunk = store.bunk(for: subject.id) {
             ProgressRing(
               progress: bunk.percentage / 100,
               tint: bunk.isSafe ? .vesporTertiary : .vesporDestructive,

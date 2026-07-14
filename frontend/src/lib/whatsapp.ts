@@ -1,15 +1,15 @@
 import crypto from "crypto"
 
-// WhatsApp Cloud API helper. Guarded so the app builds/runs before the number
-// is approved (BUILD_PLAN §5.5). Env: WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID,
-// WHATSAPP_VERIFY_TOKEN (webhook GET handshake), WHATSAPP_APP_SECRET (payload
-// signature).
+// WhatsApp Cloud API helper. Pro-only channel (Telegram is the universal one).
+// Guarded so the app builds/runs before the number is approved (BUILD_PLAN §5.5).
+// Env: WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN
+// (webhook GET handshake), WHATSAPP_APP_SECRET (payload signature).
 
 const GRAPH_VERSION = "v21.0"
 
 export function whatsappConfigured() {
   return Boolean(
-    process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
+    process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
   )
 }
 
@@ -24,7 +24,7 @@ export async function sendWhatsAppMessage(to: string, text: string) {
     {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
+        Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -62,11 +62,8 @@ export function verifyWhatsAppSignature(
 
 // ── Webhook replay/dedup cache ────────────────────────────────────────
 // Map+TTL "bucket" pattern, same as the auth cache in api-auth.ts and the
-// rate limiter in rate-limit.ts — WhatsApp isn't connected yet (guarded,
-// not live), duplication here just double-sends a reply rather than
-// touching money or data integrity, so a per-instance in-memory cache is
-// proportionate rather than paying for persistent/distributed state ahead
-// of real multi-instance concurrency (see RISK-11).
+// rate limiter in rate-limit.ts. Per-instance in-memory is proportionate here
+// (guarded, not live) — see RISK-11.
 const DEDUP_TTL_MS = 10 * 60 * 1000 // covers Meta's webhook retry window
 const seenMessageIds = new Map<string, number>()
 

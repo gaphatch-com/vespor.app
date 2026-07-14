@@ -466,7 +466,7 @@ export default function WaitlistPage() {
               style={{ animationDelay: "380ms" }}
             >
               Vespor is your academic second brain — notes, files, deadlines,
-              attendance with a bunk calculator, AI study tools, and a WhatsApp
+              attendance with a bunk calculator, AI study tools, and a Telegram
               bot. Leave your details at the counter and we&apos;ll call you in
               first.
             </p>

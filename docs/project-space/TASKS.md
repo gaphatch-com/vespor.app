@@ -5,6 +5,17 @@ What's done, what's in progress, what's left — grouped by milestone. Detailed 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
 _Last updated: 2026-07-14._
 
+## ✅ Done — session (Jul 14, "The Register" app redesign)
+
+- ✅ **Full authenticated-app redesign — "The Register"** (all 16 pages + shell). New identity: the app as a student's living academic register, extending the public-page document language inward. Foundation (`globals.css` ledger motifs + `components/register/{register-header,ledger-row,verdict}`), sidebar rebuilt as a grouped register index with coral binding-tab, mono `Register / <section>` breadcrumb in top/admin bars. Signature: **bunk-verdict hero** on the dashboard (SAFE/ATTEND stamp + "skip N more", from `useAttendanceSummary`) replacing the generic stat rings. `RegisterHeader` applied to every page. lint + tsc + build all clean. Not yet committed/deployed.
+
+## ✅ Done — session (Jul 14, legal/about pages + integration prep)
+
+- ✅ **Public legal + About pages built** — `/privacy`, `/terms`, `/refund`, `/about` (shared `components/legal/legal-layout.tsx`, academic-document identity). Wired into all public footers (home, pricing, contact) + added to middleware launch-whitelist. Content drawn from `docs/legal/*` + `docs/ABOUT.md`. **Legal pages still need lawyer review before public launch** (registered address, grievance officer, dates are default/known values). Unblocks Razorpay/Stripe onboarding (both require public policy URLs). lint + tsc + build clean.
+- ✅ **Task-digest cron wired** — added `frontend/vercel.json` with the daily `0 3 * * *` schedule the `/api/cron/task-digest` route documented (inert until `CRON_SECRET` + Resend land).
+- ✅ **WhatsApp env-name bug fixed** — `lib/whatsapp.ts` read `WHATSAPP_TOKEN` but every doc + `.env.example` uses `WHATSAPP_ACCESS_TOKEN`; the bot would have failed to configure at key-drop. Code now matches the canonical name.
+- ✅ **`GROQ_API_KEY` added to `.env.example`** — the active AI provider was undocumented in the template.
+
 ---
 
 ## ✅ Done
@@ -66,7 +77,7 @@ _Last updated: 2026-07-14._
 - ⬜ **Production Clerk instance** — Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`. (The `vespor.ed.co` custom domain plan was dropped 2026-07-14 — `vespor.app` is the only production domain, no DNS work needed here.)
 - ⬜ **Razorpay** — start account/KYC application (slow approval) → keys + webhook
 - ⬜ **WhatsApp Cloud API** — start Meta Business verification (slow) → keys; confirm DB `verifyCode` fields
-- ⬜ **Resend** — key + verified domain + `CRON_SECRET` + `vercel.json` cron
+- ⬜ **Resend** — key + verified domain + `CRON_SECRET` (✅ `vercel.json` cron entry now added)
 - ⬜ **Sentry + PostHog** — DSNs/keys
 - ⬜ Lighthouse ≥ 85 perf pass · cross-browser QA
 - ⬜ Medical-mode content polish · pick beachhead college/city (founder decision)
@@ -87,7 +98,7 @@ _Last updated: 2026-07-14._
 - ⬜ Commerce stream mode (un-reserve) · Teacher mode · Institution mode
 - ⬜ Telegram bot · gamification
 - ⬜ Housekeeping: rebase + merge Dependabot #45 (minor-and-patch group, 14 updates) — GH-Actions bumps (#1–#4) already merged
-- ⬜ Wire `mobile-native/Vespor/Support/DataStore.swift` into views, or delete it (currently unused)
+- ✅ **Wired `DataStore.swift` into the iOS app** (Jul 14) — replaced the 5 per-view ViewModels + `SessionStore` with the shared `DataStore` (owned by `MainTabView`, injected via `.environment`, `prefetchAll()` on sign-in for instant tab-switches + optimistic mutations + SWR caching). Added `LoadState` projections so views were near drop-in. Attendance tab now derives each bunk verdict locally from prefetched data (dropped the per-tab `/api/attendance/summary` call). Deleted `SubjectsViewModel.swift`, `TasksViewModel.swift`, `AttendanceViewModel.swift`; regenerated the Xcode project; **`xcodebuild` BUILD SUCCEEDED** on the iOS 26 Simulator SDK.
 - ⬜ Native mobile feature parity: AI tools, community, billing, WhatsApp on both `mobile-native/` + `android-native/`
 - ⬜ Native mobile store submission (App Store / Play Store) — signing, listings, review
 

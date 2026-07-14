@@ -8,12 +8,15 @@ export const PLAN_LIMITS = {
     maxSubjects: 5,
     storageBytes: 1 * 1024 * 1024 * 1024, // 1 GB
     communityUpload: false,
+    // Telegram bot is available to everyone; WhatsApp is Pro-only.
+    telegramBot: true,
     whatsappBot: false,
   },
   PRO: {
     maxSubjects: Infinity,
     storageBytes: 10 * 1024 * 1024 * 1024, // 10 GB
     communityUpload: true,
+    telegramBot: true,
     whatsappBot: true,
   },
 } as const

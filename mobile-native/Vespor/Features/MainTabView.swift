@@ -1,31 +1,10 @@
 import SwiftUI
-import Observation
-
-/// Loads and caches the signed-in user's profile for screens that need it
-/// (dashboard greeting, settings). Injected into the environment.
-@MainActor
-@Observable
-final class SessionStore {
-  var user: CurrentUser?
-  var loadFailed = false
-
-  func loadIfNeeded() async {
-    guard user == nil else { return }
-    await reload()
-  }
-
-  func reload() async {
-    do {
-      user = try await APIClient.shared.get("/api/user/me")
-      loadFailed = false
-    } catch {
-      loadFailed = true
-    }
-  }
-}
 
 struct MainTabView: View {
-  @State private var session = SessionStore()
+  // Single source of truth for the signed-in session's data. Owned here so it
+  // lives for the whole signed-in session and resets on sign-out, and injected
+  // into the environment so every tab reads from the same cache.
+  @State private var store = DataStore()
 
   var body: some View {
     TabView {
@@ -44,7 +23,9 @@ struct MainTabView: View {
       SettingsView()
         .tabItem { Label("Settings", systemImage: "gearshape.fill") }
     }
-    .environment(session)
-    .task { await session.loadIfNeeded() }
+    .environment(store)
+    // Prefetch user + subjects + tasks + notes + attendance in parallel on
+    // sign-in, so every tab is populated before it's first opened.
+    .task { await store.prefetchAll() }
   }
 }

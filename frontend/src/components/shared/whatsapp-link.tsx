@@ -13,8 +13,8 @@ import {
   useUnlinkWhatsApp,
 } from "@/hooks/use-whatsapp"
 
-// Settings section to link/unlink the WhatsApp bot. Shows a 6-digit code the
-// user texts to the bot to confirm the number.
+// Settings section to link/unlink the WhatsApp bot (Pro-only channel). Shows a
+// 6-digit code the user texts to the bot to confirm the number.
 export function WhatsAppLink() {
   const qc = useQueryClient()
   const { data } = useWhatsApp()

@@ -51,7 +51,6 @@ export function useUnlinkWhatsApp() {
       if (!res.ok) throw new Error("Could not unlink")
       return res.json()
     },
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["whatsapp", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["whatsapp", user?.id] }),
   })
 }

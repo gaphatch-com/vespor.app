@@ -11,8 +11,13 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop rail */}
+      {/* Desktop rail — the register's binding */}
       <aside className="glass safe-top fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border md:flex">
+        {/* Coral binding edge */}
+        <div
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-primary via-secondary to-primary/40"
+        />
         <SidebarBrand />
         <div className="mt-2 flex-1 overflow-y-auto pb-6">
           <SidebarNav />

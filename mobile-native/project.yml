@@ -13,7 +13,7 @@ packages:
 settings:
   base:
     # Backend the native app talks to (same Next.js API routes the web app uses).
-    API_BASE_URL: "https://scholr-in.vercel.app"
+    API_BASE_URL: "https://vespor.app"
     # Clerk publishable key (dev instance). Left empty so the project builds
     # out-of-the-box; set it here (or in Xcode build settings) to enable auth.
     # Publishable keys are safe to ship in a client — they are not secrets.

@@ -45,6 +45,16 @@ export default async function AdminDashboardPage() {
 
   return (
     <>
+      <div>
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+          Founder register · Overview
+        </span>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">
+          Dashboard
+        </h1>
+        <div className="register-rule mt-3" />
+      </div>
+
       {!waitlist.ready ? (
         <div className="flex items-center gap-3 rounded-xl border border-secondary/40 bg-secondary/10 p-4 text-sm">
           <TriangleAlert className="h-4 w-4 shrink-0 text-secondary" />
@@ -94,8 +104,8 @@ export default async function AdminDashboardPage() {
             value={fmt.format(product.aiGenerations)}
           />
           <StatCard
-            label="WhatsApp linked"
-            value={fmt.format(product.whatsappLinked)}
+            label="Telegram linked"
+            value={fmt.format(product.telegramLinked)}
           />
         </div>
       </Section>

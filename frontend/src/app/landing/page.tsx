@@ -62,7 +62,7 @@ export default async function Home() {
     },
     {
       code: "WA 204",
-      title: "WhatsApp Bot",
+      title: "Telegram Bot",
       icon: MessageCircle,
       body: "Save a note, ask the AI, or check a bunk count — right from the app you already live in.",
     },
@@ -90,7 +90,7 @@ export default async function Home() {
   const proPerks = [
     "Unlimited subjects",
     "Unlimited AI flashcards & quizzes",
-    "WhatsApp bot",
+    "Telegram bot",
     "Upload to the community",
     "10 GB storage",
   ]

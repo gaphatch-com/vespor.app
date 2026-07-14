@@ -1,35 +1,52 @@
 import SwiftUI
 
 struct AttendanceDetailView: View {
-  @State private var vm: AttendanceViewModel
+  let subject: Subject
+  @Environment(DataStore.self) private var store
   @State private var projectionBunks = 1
+  @State private var marking = false
+  @State private var actionError: String?
 
-  init(subject: Subject) {
-    _vm = State(initialValue: AttendanceViewModel(subject: subject))
-  }
+  init(subject: Subject) { self.subject = subject }
+
+  private var response: AttendanceResponse? { store.attendanceBySubject[subject.id] }
+  private var bunk: BunkResult? { store.bunk(for: subject.id) }
 
   var body: some View {
     ScrollView {
       VStack(spacing: Metric.gap) {
-        switch vm.state {
+        switch store.attendanceState(for: subject.id) {
         case .loading:
           ProgressView().tint(.vesporPrimary).padding(40)
         case let .failed(message):
-          ErrorStateView(message: message) { Task { await vm.load() } }
+          ErrorStateView(message: message) {
+            Task { await store.refreshAttendance(subjectId: subject.id) }
+          }
         case .loaded:
-          if let bunk = vm.bunk { summary(bunk) }
+          if let bunk { summary(bunk) }
           markCard
-          if let bunk = vm.bunk, bunk.total > 0 { projection(bunk) }
+          if let bunk, bunk.total > 0 { projection(bunk) }
           history
         }
       }
       .padding(16)
     }
     .vesporBackground()
-    .navigationTitle(vm.subject.name)
+    .navigationTitle(subject.name)
     .navigationBarTitleDisplayMode(.inline)
-    .task { await vm.load() }
-    .refreshable { await vm.load() }
+    .task { await store.loadAttendance(subjectId: subject.id) }
+    .refreshable { await store.refreshAttendance(subjectId: subject.id) }
+  }
+
+  private func mark(_ status: AttendanceStatus) async {
+    marking = true
+    actionError = nil
+    do {
+      try await store.markAttendance(subjectId: subject.id, status: status)
+    } catch {
+      actionError = error.localizedDescription
+    }
+    marking = false
   }
 
   // MARK: Summary (the bunk verdict)
@@ -86,7 +103,7 @@ struct AttendanceDetailView: View {
         HStack(spacing: 10) {
           ForEach(AttendanceStatus.allCases, id: \.self) { status in
             Button {
-              Task { await vm.mark(status) }
+              Task { await mark(status) }
             } label: {
               Text(status.label)
                 .font(.vesporCaption.weight(.semibold))
@@ -96,11 +113,11 @@ struct AttendanceDetailView: View {
                 .foregroundStyle(status.tint)
                 .clipShape(RoundedRectangle(cornerRadius: Metric.radiusSmall, style: .continuous))
             }
-            .disabled(vm.marking)
+            .disabled(marking)
           }
         }
-        if let error = vm.actionError {
-          Text(error).font(.vesporCaption).foregroundStyle(Color.vesporDestructive)
+        if let actionError {
+          Text(actionError).font(.vesporCaption).foregroundStyle(Color.vesporDestructive)
         }
       }
     }
@@ -131,7 +148,7 @@ struct AttendanceDetailView: View {
 
   @ViewBuilder
   private var history: some View {
-    if let records = vm.response?.records, !records.isEmpty {
+    if let records = response?.records, !records.isEmpty {
       VesporCard {
         VStack(alignment: .leading, spacing: 10) {
           Text("Recent").font(.vesporHeadline).foregroundStyle(Color.vesporForeground)
@@ -152,46 +169,25 @@ struct AttendanceDetailView: View {
   }
 }
 
-// MARK: - Attendance tab: list of subjects
-
-// MARK: - Attendance tab (batched — 1 API call, not N)
-
-@MainActor
-@Observable
-final class AttendanceOverviewViewModel {
-  var subjects: [Subject] = []
-  var summaries: [String: AttendanceSummary] = [:] // subjectId → summary
-  var state: LoadState<Bool> = .loading
-
-  func load() async {
-    // Fast path: skip the spinner if we already have cached data.
-    let hasData = !subjects.isEmpty
-    if !hasData { state = .loading }
-    do {
-      async let s: [Subject] = APIClient.shared.get("/api/subjects")
-      async let a: [AttendanceSummary] = APIClient.shared.get("/api/attendance/summary")
-      subjects = try await s
-      summaries = Dictionary(uniqueKeysWithValues: (try await a).map { ($0.subjectId, $0) })
-      state = .loaded(true)
-    } catch {
-      if !hasData { state = .failed(error.localizedDescription) }
-    }
-  }
-}
+// MARK: - Attendance tab: list of subjects with their bunk verdict
+//
+// Reads the per-subject attendance the store prefetched on sign-in and computes
+// each verdict locally with BunkCalculator (the same logic the detail view uses),
+// so the tab needs no extra per-subject network calls.
 
 struct AttendanceOverviewView: View {
-  @State private var vm = AttendanceOverviewViewModel()
+  @Environment(DataStore.self) private var store
 
   var body: some View {
     NavigationStack {
       Group {
-        switch vm.state {
+        switch store.subjectsState {
         case .loading:
           ProgressView().tint(.vesporPrimary).frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .failed(message):
-          ErrorStateView(message: message) { Task { await vm.load() } }
-        case .loaded:
-          if vm.subjects.isEmpty {
+          ErrorStateView(message: message) { Task { await store.refreshOverview() } }
+        case let .loaded(subjects):
+          if subjects.isEmpty {
             EmptyStateView(
               systemImage: "chart.pie",
               title: "No subjects to track",
@@ -200,9 +196,9 @@ struct AttendanceOverviewView: View {
           } else {
             ScrollView {
               LazyVStack(spacing: Metric.gap) {
-                ForEach(vm.subjects) { subject in
+                ForEach(subjects) { subject in
                   NavigationLink(value: subject) {
-                    AttendanceSubjectRow(subject: subject, summary: vm.summaries[subject.id])
+                    AttendanceSubjectRow(subject: subject, bunk: store.bunk(for: subject.id))
                   }
                   .buttonStyle(.plain)
                 }
@@ -215,37 +211,37 @@ struct AttendanceOverviewView: View {
       }
       .vesporBackground()
       .navigationTitle("Attendance")
-      .task { await vm.load() }
-      .refreshable { await vm.load() }
+      .task { await store.refreshOverview() }
+      .refreshable { await store.refreshOverview() }
     }
   }
 }
 
-/// A subject row with pre-loaded attendance summary (no lazy fetch needed).
+/// A subject row with its pre-loaded bunk verdict (no lazy fetch needed).
 struct AttendanceSubjectRow: View {
   let subject: Subject
-  let summary: AttendanceSummary?
+  let bunk: BunkResult?
 
   var body: some View {
     VesporCard {
       HStack(spacing: 14) {
-        if let summary {
+        if let bunk {
           ProgressRing(
-            progress: summary.percentage / 100,
-            tint: summary.isSafe ? .vesporTertiary : .vesporDestructive,
+            progress: bunk.percentage / 100,
+            tint: bunk.isSafe ? .vesporTertiary : .vesporDestructive,
             lineWidth: 6,
             size: 48,
-            label: Fmt.percent(summary.percentage)
+            label: Fmt.percent(bunk.percentage)
           )
         } else {
           ProgressRing(progress: 0, tint: .vesporBorder, lineWidth: 6, size: 48, label: "–")
         }
         VStack(alignment: .leading, spacing: 3) {
           Text(subject.name).font(.vesporHeadline).foregroundStyle(Color.vesporForeground)
-          if let summary {
-            Text(summary.total == 0
+          if let bunk {
+            Text(bunk.total == 0
                  ? "No classes logged yet"
-                 : (summary.isSafe ? "Can skip \(summary.canBunk) more" : "Attend \(summary.mustAttend) more"))
+                 : (bunk.isSafe ? "Can skip \(bunk.canBunk) more" : "Attend \(bunk.mustAttend) more"))
               .font(.vesporCaption)
               .foregroundStyle(Color.vesporMutedForeground)
           } else {
