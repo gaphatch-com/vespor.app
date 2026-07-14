@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign + START of the app/dashboard redesign). All merged to `main` (HEAD `92015f6`, incl. deps bump #143) and live — `main` == prod. Full writeup: `summarizechat.md`. The app redesign is IN PROGRESS — resume per `summarizechat.md` → "App (dashboard) redesign" + the approved plan `~/.claude/plans/tender-cooking-papert.md`.**
+**Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign + START of the app/dashboard redesign). All merged to `main` (HEAD `92015f6`, incl. deps bump #143) and live — `main` == prod. Full writeup: `summarizechat.md`. The app redesign is IN PROGRESS — resume per `summarizechat.md` → "App (dashboard) redesign" + the approved plan `docs/APP_REDESIGN_PLAN.md`.**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod` (every deploy is manual).
 
@@ -26,7 +26,7 @@ Vercel GitHub App integration broke during the migration — auto-deploy stopped
   mono "register" eyebrows + `tabular-nums` meta. NOT done: `subjects/[id]`,
   `notes/[id]`, `ai/chat`, `ai/flashcards/[id]`, `ai/quiz/[id]`, card reference
   tags, and any visual verification (user not signed in yet). Resume per
-  `summarizechat.md` + plan `~/.claude/plans/tender-cooking-papert.md`.
+  `summarizechat.md` + plan `docs/APP_REDESIGN_PLAN.md`.
 - **TODO**: finish the app redesign; rotate the dev `sk_test` (pasted in chat,
   deferred by user); rewrite the stale `docs/CLERK_PRODUCTION_SETUP.md` body.
   (PR #144 merge — DONE.)

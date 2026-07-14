@@ -119,7 +119,7 @@ note saved: `claude-browser-pane-no-page-js`.)
 
 ## App (dashboard) redesign — STARTED, resume here
 
-Goal (user-approved plan at `~/.claude/plans/tender-cooking-papert.md`): bring the
+Goal (user-approved plan at `docs/APP_REDESIGN_PLAN.md`): bring the
 **14 student app pages** to the public-site bar with **calm elevation** — consistent
 shell + headers + the document motif as tasteful accents (NOT heavy admit-card
 framing). Admin panel out of scope. User picked "subtle register accents."
