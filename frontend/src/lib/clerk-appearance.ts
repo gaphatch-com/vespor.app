@@ -19,21 +19,42 @@ export const clerkAppearance: Appearance = {
   },
   elements: {
     rootBox: "w-full",
-    // The `card` uses a CSS object rather than class strings for properties
-    // (box-shadow, width) that Clerk's CSS-in-JS re-injects and would otherwise
-    // override our Tailwind classes. CSS objects are applied by Clerk with
-    // higher specificity and reliably beat the defaults.
-    card: {
+    // The widget renders inside our own "admit card" frame, so Clerk's own card
+    // chrome must be fully neutralized — otherwise you get a card-within-a-card
+    // that overflows the frame. Clerk v5's structure is rootBox > cardBox > card;
+    // `cardBox` is the element that carries the shadow/border/background, so it
+    // MUST be flattened too (styling only `card` leaves cardBox's default chrome
+    // visible). CSS objects (not class strings) are used because Clerk re-injects
+    // these properties via CSS-in-JS and would override Tailwind classes.
+    cardBox: {
       boxShadow: "none",
+      border: "none",
+      borderRadius: "0",
+      backgroundColor: "transparent",
       width: "100%",
       minWidth: "0",
-      padding: "0",
-      backgroundColor: "transparent",
+    },
+    card: {
+      boxShadow: "none",
       border: "none",
+      borderRadius: "0",
+      backgroundColor: "transparent",
+      padding: "0",
+      margin: "0",
+      width: "100%",
+      minWidth: "0",
     },
     header: "hidden",
-    main: "py-2",
-    footer: "pt-4 pb-0 px-0",
+    logoBox: "hidden",
+    main: "py-1",
+    // Flatten the branded footer strip (its tinted background boxes in the frame).
+    footer: {
+      background: "transparent",
+      backgroundImage: "none",
+      borderTop: "none",
+      boxShadow: "none",
+      padding: "1rem 0 0",
+    },
     footerAction: "text-center",
     footerActionText: "text-muted-foreground text-sm",
     footerActionLink: "text-primary hover:text-primary/80 font-medium text-sm",
