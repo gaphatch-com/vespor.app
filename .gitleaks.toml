@@ -1,0 +1,15 @@
+# Gitleaks configuration for Vespor.
+# Extends the default ruleset (which catches real secrets like Clerk secret keys,
+# AWS keys, private keys, etc.) and allowlists values that are public by design.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public-by-design values that are safe to commit."
+# Clerk PUBLISHABLE keys (pk_test_/pk_live_) are intended to be embedded in
+# clients (web + native apps) — they are not secrets. Clerk SECRET keys
+# (sk_test_/sk_live_) are deliberately NOT allowlisted and will still fail.
+regexes = [
+  '''pk_(test|live)_[A-Za-z0-9/+=_-]+''',
+]

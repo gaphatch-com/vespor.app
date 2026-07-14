@@ -1,11 +1,16 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useClerk, useUser } from "@clerk/nextjs"
 import Link from "next/link"
-import { LogOut, ArrowRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
+import { LaunchActions } from "@/components/launching-soon/launch-actions"
+
+// Clerk hooks would crash the page if auth isn't configured, so the sign-out /
+// admin controls are gated behind this guard (same convention as the rest of
+// the app). Without Clerk, the page still renders — it just offers "Back home".
+const clerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
 // August 1, 2026 at 00:00 IST (UTC+5:30)
 const LAUNCH_DATE = new Date("2026-08-01T00:00:00+05:30")
@@ -69,8 +74,6 @@ function DigitSlot({ value, label }: { value: string; label: string }) {
 }
 
 export default function LaunchingSoonPage() {
-  const { signOut } = useClerk()
-  const { user, isLoaded } = useUser()
   const [countdown, setCountdown] = useState<Countdown | null>(null)
 
   useEffect(() => {
@@ -80,22 +83,6 @@ export default function LaunchingSoonPage() {
     }, 1000)
     return () => clearInterval(interval)
   }, [])
-
-  // Admin bypass: allowlisted admins see a "Go to Dashboard" link.
-  // The middleware also checks ADMIN_EMAILS via clerkClient, so the button
-  // below is a UX shortcut — the middleware would redirect back if the user
-  // were not an admin.
-  const adminEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-  const isAdmin =
-    isLoaded &&
-    user?.emailAddresses.some(
-      (e) =>
-        adminEmails.includes(e.emailAddress.toLowerCase()) &&
-        e.verification?.status === "verified"
-    )
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-surface px-4">
@@ -134,32 +121,14 @@ export default function LaunchingSoonPage() {
           ready.
         </p>
 
-        {isAdmin ? (
-          <div className="mt-6 flex flex-col items-center gap-3">
-            <Button asChild className="w-full">
-              <Link href="/dashboard">
-                Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={() => signOut({ redirectUrl: "/" })}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Sign out
-            </Button>
-          </div>
+        {clerkConfigured ? (
+          <LaunchActions />
         ) : (
           <div className="mt-6 flex flex-col items-center gap-3">
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => signOut({ redirectUrl: "/" })}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Sign out
+            <Button asChild variant="outline" className="w-full">
+              <Link href="/">
+                Back to home <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
             </Button>
           </div>
         )}
