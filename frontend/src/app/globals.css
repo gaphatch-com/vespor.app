@@ -276,6 +276,29 @@
   height: 2px;
 }
 
+/* Security-paper crosshatch for the admit-card auth surface — fine engraved
+   hairlines like a real hall ticket / certificate, fading toward the base. */
+.admit-guilloche::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      60deg,
+      hsl(var(--primary) / 0.05) 0 1px,
+      transparent 1px 9px
+    ),
+    repeating-linear-gradient(
+      -60deg,
+      hsl(var(--foreground) / 0.04) 0 1px,
+      transparent 1px 11px
+    );
+  -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, black, transparent 80%);
+  mask-image: radial-gradient(130% 100% at 50% 0%, black, transparent 80%);
+}
+
 /* ── App-wide notch signature (NotchCard) ─────────────────────────────
    Same geometry as the logo mark's SVG mask (rounded-square + a circle
    subtracted from one corner) — reused as the one recurring structural
