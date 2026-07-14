@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
+import { LaunchCountdown } from "@/components/shared/launch-countdown"
 import { Logo, LogoMark } from "@/components/brand/logo"
 
 // Auth-aware landing page. Signed-in users go to the launching-soon countdown;
@@ -391,6 +392,23 @@ export default async function Home() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Countdown — departure board to launch day */}
+      <section className="border-t border-border bg-surface">
+        <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">
+            Doors open
+          </span>
+          <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Launching <span className="text-primary">August 1, 2026</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-muted-foreground">
+            Join the waitlist now and you&rsquo;re first through the gate — free
+            Student Pro during the beta.
+          </p>
+          <LaunchCountdown className="mt-10" />
         </div>
       </section>
 

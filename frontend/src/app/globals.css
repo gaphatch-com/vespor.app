@@ -16,7 +16,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 245 30% 8%;
 
-    --primary: 14 63% 57%; /* warm coral #C97254 */
+    --primary: 14 68% 46%; /* deep burnt coral */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 28 68% 46%; /* warm amber */
@@ -60,7 +60,7 @@
     --popover: 0 0% 8%;
     --popover-foreground: 40 12% 94%;
 
-    --primary: 14 63% 57%; /* warm coral */
+    --primary: 14 68% 46%; /* deep burnt coral */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 28 68% 46%; /* warm amber */
@@ -80,7 +80,7 @@
 
     --border: 0 0% 16%;
     --input: 0 0% 16%;
-    --ring: 14 63% 57%;
+    --ring: 14 68% 46%;
 
     --chart-1: 14 63% 57%;
     --chart-2: 28 68% 52%;

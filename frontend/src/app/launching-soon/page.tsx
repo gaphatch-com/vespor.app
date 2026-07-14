@@ -1,89 +1,18 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
 import { LaunchActions } from "@/components/launching-soon/launch-actions"
+import { LaunchCountdown } from "@/components/shared/launch-countdown"
 
 // Clerk hooks would crash the page if auth isn't configured, so the sign-out /
 // admin controls are gated behind this guard (same convention as the rest of
 // the app). Without Clerk, the page still renders — it just offers "Back home".
 const clerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
-// August 1, 2026 at 00:00 IST (UTC+5:30)
-const LAUNCH_DATE = new Date("2026-08-01T00:00:00+05:30")
-
-interface Countdown {
-  days: number
-  hours: number
-  minutes: number
-  seconds: number
-}
-
-function calcCountdown(): Countdown {
-  const diff = Math.max(0, LAUNCH_DATE.getTime() - Date.now())
-  return {
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((diff / (1000 * 60)) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  }
-}
-
-function pad(n: number): string {
-  return n.toString().padStart(2, "0")
-}
-
-/** A single split-flap departure-board digit slot. */
-function DigitSlot({ value, label }: { value: string; label: string }) {
-  // tick increments whenever the value changes, triggering a re-mount + flip
-  const [tick, setTick] = useState(0)
-  const prevRef = useRef(value)
-
-  useEffect(() => {
-    if (prevRef.current !== value) {
-      prevRef.current = value
-      setTick((t) => t + 1)
-    }
-  }, [value])
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex items-center gap-[3px]">
-        {value.split("").map((d, i) => (
-          <div
-            key={`${i}`}
-            className="flex h-[68px] w-[46px] items-center justify-center rounded-[6px] border border-border bg-muted shadow-sm sm:h-[84px] sm:w-[54px]"
-          >
-            <span
-              key={`${i}-${tick}`}
-              className="vespor-flap-inner font-display text-3xl font-extrabold tabular-nums leading-none sm:text-4xl"
-            >
-              {d}
-            </span>
-          </div>
-        ))}
-      </div>
-      <span className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-        {label}
-      </span>
-    </div>
-  )
-}
-
 export default function LaunchingSoonPage() {
-  const [countdown, setCountdown] = useState<Countdown | null>(null)
-
-  useEffect(() => {
-    setCountdown(calcCountdown())
-    const interval = setInterval(() => {
-      setCountdown(calcCountdown())
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-surface px-4">
       {/* Ambient mesh background */}
@@ -98,21 +27,14 @@ export default function LaunchingSoonPage() {
         </div>
 
         <h1 className="mt-6 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Launching{" "}
-          <span className="text-primary">August 1, 2026</span>
+          Launching <span className="text-primary">August 1, 2026</span>
         </h1>
 
         <p className="mt-2 text-center text-sm text-muted-foreground">
           We&rsquo;re putting the final touches on your academic second brain.
         </p>
 
-        {/* Countdown — placeholder during SSR to avoid hydration mismatch */}
-        <div className="mt-8 flex justify-center gap-3 sm:gap-4">
-          <DigitSlot value={countdown ? pad(countdown.days) : "--"} label="Days" />
-          <DigitSlot value={countdown ? pad(countdown.hours) : "--"} label="Hours" />
-          <DigitSlot value={countdown ? pad(countdown.minutes) : "--"} label="Minutes" />
-          <DigitSlot value={countdown ? pad(countdown.seconds) : "--"} label="Seconds" />
-        </div>
+        <LaunchCountdown className="mt-8" />
 
         <div className="perforation my-8" />
 

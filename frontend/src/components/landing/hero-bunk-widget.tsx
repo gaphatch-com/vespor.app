@@ -16,7 +16,7 @@ export function HeroBunkWidget() {
 
   return (
     <div className="relative mx-auto w-full max-w-sm rotate-[1.5deg] select-none sm:rotate-2">
-      <div className="rounded-lg border border-border bg-surface p-6 shadow-[0_18px_50px_-15px_hsl(var(--foreground)/0.35)] sm:p-7">
+      <div className="rounded-lg border border-border bg-surface p-6 text-foreground shadow-[0_18px_50px_-15px_hsl(var(--foreground)/0.35)] sm:p-7">
         <div className="flex items-center justify-between">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
             Attendance slip
