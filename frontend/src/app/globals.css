@@ -276,6 +276,30 @@
   height: 2px;
 }
 
+/* Attendance-register ruling for the landing hero — faint ledger rows + period
+   columns behind the headline, so the hero field reads as the register the
+   product is built around (the 75% rule). Fades out so the bunk widget leads. */
+.hero-register::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 43px,
+      hsl(var(--primary-foreground) / 0.08) 43px 44px
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0 91px,
+      hsl(var(--primary-foreground) / 0.06) 91px 92px
+    );
+  -webkit-mask-image: radial-gradient(115% 95% at 28% 38%, black, transparent 84%);
+  mask-image: radial-gradient(115% 95% at 28% 38%, black, transparent 84%);
+}
+
 /* Security-paper crosshatch for the admit-card auth surface — fine engraved
    hairlines like a real hall ticket / certificate, fading toward the base. */
 .admit-guilloche::before {

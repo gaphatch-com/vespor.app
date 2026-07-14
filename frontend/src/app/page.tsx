@@ -146,9 +146,9 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* Hero — indigo cover, torn edge into paper */}
-      <section className="relative overflow-hidden bg-primary text-primary-foreground">
-        <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-16 sm:px-6 sm:pt-20">
+      {/* Hero — register cover, torn edge into paper */}
+      <section className="hero-register relative overflow-hidden bg-primary text-primary-foreground">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-16 sm:px-6 sm:pt-20">
           <div className="margin-rule hidden sm:block" />
           <div className="grid items-center gap-14 sm:pl-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
             <div>
