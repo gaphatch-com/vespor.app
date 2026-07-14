@@ -43,6 +43,11 @@ export async function generateJson<T>(
       },
       body: JSON.stringify({
         model: MODEL,
+        // DeepSeek V4 models default to THINKING mode (streams reasoning_content
+        // with content:null, burns extra tokens, and can truncate/empty the
+        // real answer under our max_tokens cap). We want fast, cheap,
+        // JSON-only completions, so disable it.
+        thinking: { type: "disabled" },
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
@@ -98,6 +103,10 @@ export async function streamChat(
     },
     body: JSON.stringify({
       model: MODEL,
+      // Disable V4 thinking mode — otherwise the stream sends reasoning_content
+      // (content:null) and the chat route, which reads only delta.content,
+      // renders nothing until thinking ends (and may truncate the answer).
+      thinking: { type: "disabled" },
       messages,
       temperature: 0.6,
       max_tokens: maxTokens,
