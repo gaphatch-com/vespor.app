@@ -145,7 +145,7 @@ export default function LaunchingSoonPage() {
               variant="ghost"
               size="sm"
               className="text-muted-foreground hover:text-foreground"
-              onClick={() => signOut({ redirectUrl: "/" })}
+              onClick={() => signOut(() => (window.location.href = "/"))}
             >
               <LogOut className="mr-2 h-4 w-4" />
               Sign out
@@ -156,7 +156,7 @@ export default function LaunchingSoonPage() {
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => signOut({ redirectUrl: "/" })}
+              onClick={() => signOut(() => (window.location.href = "/"))}
             >
               <LogOut className="mr-2 h-4 w-4" />
               Sign out
