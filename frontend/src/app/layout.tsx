@@ -48,7 +48,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  // Light by default (the app defaults to light); ThemeColorMeta re-syncs this
+  // to the dark surface when the user toggles dark mode, so the iOS status-bar
+  // area always matches the header instead of staying black.
+  themeColor: "#f7f7fb",
   width: "device-width",
   initialScale: 1,
 }

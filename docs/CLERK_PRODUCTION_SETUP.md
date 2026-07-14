@@ -1,5 +1,14 @@
 # Clerk production setup — fixing blank sign-in on vespor.app
 
+> **⚠️ CORRECTION (2026-07-14):** the premise below is WRONG. The blank sign-in
+> was **not** caused by the dev Clerk instance on a custom domain — the dev
+> instance works fine on vespor.app. The real cause was a broken CSP
+> (`'strict-dynamic' 'nonce-'`) in `next.config.mjs` that blocked ClerkJS; that
+> has been fixed. Moving to a **production** Clerk instance is still worthwhile
+> for Beta (removes the "Development mode" badge, higher limits, own domain), so
+> the steps below remain a useful setup guide — just note it is NOT the fix for
+> the blank widget. See `summarizechat.md`.
+
 ## Why sign-in is blank on vespor.app
 
 The site is served with a Clerk **development** instance

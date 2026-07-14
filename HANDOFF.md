@@ -1,19 +1,33 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 (HEAD `8835a4a` — full dashboard redesign + admin panel unified on design-system foundation, 27 files changed, 2 deleted, pre-deploy review clean; deployed `dpl_CBHhp1fm3yA7eRjcMsrseNhPH1QP` to prod).**
+**Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign). Work is on branch `claude/clerk-auth-ui-redesign-3736d9` / PR [#144](https://github.com/gaphatch-com/vespor.app/pull/144), deployed to prod directly. `main` is BEHIND — merge PR #144 to sync. Full session writeup: `summarizechat.md`.**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
-Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod`.
+Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod` (every deploy is manual).
 
-**Today's session (Jul 14) — complete summary:**
-- **Security audit**: 4 dimensions, 13 findings (1 HIGH, 6 medium, 6 low) — all fixed except 2 low deferred
-- **TanStack Query cross-user cache leak** (HIGH): all 9 hooks now include Clerk user.id in query keys
-- **10+ API route fixes**: IDOR, TOCTOU (updateMany/deleteMany), rate-limit key collision, Zod validation, timingSafeEqual
-- **Launch-gating**: `/launching-soon` page with live Aug 1 split-flap countdown; middleware redirects non-admins; `devc.nisham@gmail.com` only for dashboard
-- **CSP header** added to next.config.mjs
-- **Theme**: forced dark mode, primary color changed to warm coral orange (#C97254) in both modes
-- **UI fixes**: SSR-safe countdown timer (no flicker), sign-out redirect, auth overlap fix, floating particles, card glow
-- **Infra**: missing Radix UI packages installed, .next cache issues resolved
-- **Deployed**: `dpl_EZDVcQcEfBfhCfod1zjENz3RiLKU` → https://vespor.app
+**Latest session (Jul 14, PM) — blank sign-in root-caused + public redesign:**
+- **Blank sign-in was a broken CSP, NOT the dev Clerk instance.** `next.config.mjs`
+  had `script-src ... 'strict-dynamic' 'nonce-'` (empty static nonce) which blocks
+  ALL client JS (ClerkJS + hydration) in real browsers. Removed it → `script-src
+  'self' 'unsafe-inline'` + host allowlist. Added `img.clerk.com` to `img-src`
+  (provider logos). **The dev Clerk instance is fine on vespor.app** — so
+  `docs/CLERK_PRODUCTION_SETUP.md` is now OUTDATED (wrong premise).
+- **Auth redesign**: admit-card sign-in/up + Clerk-load fallback; flattened Clerk
+  `cardBox`/`card`; hid the "last used" chip.
+- **Theme**: removed `forcedTheme="dark"` (toggle now works, in header), deepened
+  `--primary` to `14 68% 46%`, `ThemeColorMeta` syncs the iOS status-bar color.
+- **New pages**: `/features` (live attendance + flashcard demos), `/news`,
+  `/privacy`, `/terms`. Shared `SiteHeader` (iOS glass + mobile menu) + `SiteFooter`.
+- **Mobile**: `overflow-x: clip` (no sideways scroll), safe-area helpers.
+- **CI unbroke** (was red on every main commit): `(dashboard)/layout.tsx` set to
+  `force-dynamic` (fixes `next build` without Clerk env); secret-scan switched to
+  the free gitleaks CLI + `.gitleaks.toml` (allowlists public `pk_*` keys).
+- **TODO**: merge PR #144; rotate the dev `sk_test` (pasted in chat); fix the
+  stale CLERK_PRODUCTION_SETUP.md premise.
+
+**Prior session (Jul 14, AM) — HEAD `8835a4a`:** full dashboard redesign + admin
+panel unified on the design system; security audit (13 findings fixed);
+launch-gating + `/launching-soon`; CSP header added (the one that later broke
+sign-in); forced-dark theme + coral primary.
 
 ---
 

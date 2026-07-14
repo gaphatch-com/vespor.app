@@ -8,6 +8,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { ThemeProvider } from "next-themes"
 import { Toaster } from "@/components/ui/sonner"
 import { AnalyticsProvider } from "@/components/layout/analytics-provider"
+import { ThemeColorMeta } from "@/components/layout/theme-color-meta"
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -30,6 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
         enableSystem={false}
         disableTransitionOnChange
       >
+        <ThemeColorMeta />
         {children}
         <Toaster richColors position="top-right" />
         <Suspense fallback={null}>

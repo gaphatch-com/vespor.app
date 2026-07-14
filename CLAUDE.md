@@ -97,7 +97,9 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
-**Live:** https://vespor.app (primary; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` also serve as Vercel-generated aliases. Vercel `scholr` project — Git auto-deploys from `main`). `vespor.app` is the only domain in use — the `scholr.ed.co` custom domain plan was dropped (2026-07-14, `vespor.app` is enough). Auth is the **dev Clerk instance** for the MVP; production Clerk is deferred to Beta. AI runs on **Groq**. Full state: `docs/project-space/`.
+> **Session note (2026-07-14 PM):** the "blank sign-in on vespor.app" was a **broken CSP** in `next.config.mjs` (`script-src ... 'strict-dynamic' 'nonce-'` with an empty static nonce blocked ClerkJS + all hydration), NOT the dev Clerk instance — the dev instance works fine on the custom domain. Fixed + added `img.clerk.com` to `img-src`. Also: public-site redesign (admit-card auth, `/features` with live demos, `/news`, `/privacy`, `/terms`, shared glass `SiteHeader`/`SiteFooter`, working theme toggle, darker `--primary 14 68% 46%`, mobile overflow fix). This work is on branch `claude/clerk-auth-ui-redesign-3736d9` / PR #144, deployed to prod; **`main` is behind — merge PR #144**. `docs/CLERK_PRODUCTION_SETUP.md` is now stale (wrong premise). Full writeup: `summarizechat.md`. Vercel auto-deploy still broken → `vercel deploy --prod`.
+
+**Live:** https://vespor.app (primary; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` also serve as Vercel-generated aliases. Vercel `scholr` project — Git auto-deploys from `main`). `vespor.app` is the only domain in use — the `scholr.ed.co` custom domain plan was dropped (2026-07-14, `vespor.app` is enough). Auth is the **dev Clerk instance** for the MVP (works fine on the prod domain; production Clerk deferred to Beta). AI runs on **Groq**. Full state: `docs/project-space/`.
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
 - ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 46 tables + pgvector + RLS on all + storage + 65 universities.
