@@ -1,6 +1,6 @@
 # Vespor — Handoff
 
-**Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign). Work is on branch `claude/clerk-auth-ui-redesign-3736d9` / PR [#144](https://github.com/gaphatch-com/vespor.app/pull/144), deployed to prod directly. `main` is BEHIND — merge PR #144 to sync. Full session writeup: `summarizechat.md`.**
+**Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign). MERGED to `main` (HEAD `d7da498`, includes Dependabot deps bump #143) and redeployed — `main` == prod. Full session writeup: `summarizechat.md`.**
 GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to `gaphatch-com/vespor.app`.
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod` (every deploy is manual).
 
