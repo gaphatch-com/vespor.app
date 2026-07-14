@@ -2,8 +2,10 @@
 
 The specific gates that must be green to ship — distinct from the general [`TASKS.md`](./TASKS.md) board. A red **blocking** gate = no launch. Complements the fuller `../lifecycle/03-before-launch/LAUNCH_READINESS_CHECKLIST.md`.
 
-**Legend:** ✅ Done · ⬜ Open · 🚫 Blocking (must be ✅ to ship)
-_Last updated: 2026-07-11._
+**Legend:** ✅ Done · 🟡 In progress / partial · ⬜ Open · 🚫 Blocking (must be ✅ to ship)
+_Last updated: 2026-07-14._
+
+> **Changes since 2026-07-11:** Public site fully **redesigned** (admit-card auth, glass shell, light/dark toggle, darker coral) + new pages `/features` (live demos), `/news`, `/privacy`, `/terms`. **Blank sign-in fixed** — it was a broken CSP, **not** the dev Clerk instance (the dev instance works fine on vespor.app). App/dashboard **redesign started** (see `docs/APP_REDESIGN_PLAN.md`). CI on `main` unbroke (build + secret-scan). Full writeup: `summarizechat.md`.
 
 ---
 
@@ -12,41 +14,45 @@ _Last updated: 2026-07-11._
 **Product**
 - ✅ Core flows work on prod: auth → onboarding → subjects → notes → files → tasks → attendance
 - ✅ AI study tools generate on prod (Groq)
-- ✅ Mobile-responsive (web/PWA)
+- ✅ Mobile-responsive (web/PWA) — sideways-scroll + iOS status-bar issues fixed 2026-07-14
 - ✅ **Full authenticated E2E re-run — 10/10 on prod (Jul 6), AI live**
 
 **Infra / auth**
-- ✅ Live on **vespor.app** (dev Clerk instance — fine for MVP: ~100-user cap, "development" mode)
-- ↪ Production Clerk instance + `CLERK_WEBHOOK_SECRET` → **moved to Beta** (`.vercel.app` can't hold prod-Clerk DNS; needs `vespor.ed.co`)
-- ✅ Supabase live (44 tables + RLS + storage)
+- ✅ Live on **vespor.app** (dev Clerk instance — fine for MVP and confirmed working on the prod domain; ~100-user cap + "Development mode" badge are the only limits)
+- ✅ **Sign-in works** — the blank-widget bug (broken CSP `'strict-dynamic' 'nonce-'`) was fixed 2026-07-14; ClerkJS + Google logo load
+- ↪ Production Clerk instance + `CLERK_WEBHOOK_SECRET` → **Beta** (for scale + removing the dev badge; NOT required for sign-in to function)
+- ✅ Supabase live (46 tables + RLS + storage; 65 universities)
 - ✅ Admin dashboard secured (Clerk allowlist)
 
 **Quality / security**
-- ✅ Security review clean · code review clean (1 finding fixed)
+- ✅ Security review clean · code review clean
 - ✅ No open 🔴 Blocker bugs ([`BUGS.md`](./BUGS.md))
+- ✅ CI green on `main` (build + secret-scan + audit; CodeQL is a GHAS-plan limitation, non-blocking)
 
 **Go-to-market**
 - ⬜ Demo video + one-pager
-- ⬜ Decide: waitlist vs open sign-up (`NEXT_PUBLIC_WAITLIST_MODE`)
-- ✅ Landing + pricing pages live
+- 🟡 Waitlist vs open sign-up — **currently in waitlist mode** (`NEXT_PUBLIC_WAITLIST_MODE` ≠ `false`, CTAs → `/waitlist`); flip to `false` to open direct sign-up at launch
+- ✅ Landing + pricing **fully redesigned & live**; also `/features`, `/news`, `/privacy`, `/terms`, `/contact`
 
-**MVP go/no-go:** ✅ **technically ready to ship** on `vespor-in.vercel.app` (dev Clerk). Only the two go-to-market items (demo, waitlist decision) are open — neither blocks the app.
+**MVP go/no-go:** ✅ **Live and working** on `vespor.app` (dev Clerk). Only the two go-to-market items (demo, final waitlist decision) are open — neither blocks the app.
 
 ---
 
 ## 🚀 Beta V1 — 2026-08-01 (Engineering + Medical)
 
 **Everything in MVP, plus:**
-- ⬜ **Production Clerk instance** (`pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`) 🚫 for scale — the `vespor.ed.co` custom domain plan was dropped 2026-07-14, `vespor.app` is the only production domain
-- ⬜ Razorpay live (approval + keys + webhook) 🚫 for paid
-- ⬜ WhatsApp bot live (Meta approval + keys) 🚫 for the ⭐ feature
+- ⬜ **Production Clerk instance** (`pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`) 🚫 for scale — removes the dev badge + raises the user cap. (Sign-in already works on the dev instance, so this is about scale, not function.) Guide: `docs/CLERK_PRODUCTION_SETUP.md` (note: its "why" section is stale — the blank sign-in was CSP, not the dev instance).
+- ⬜ Razorpay live (approval + keys + webhook) 🚫 for paid — **slow approval, start now**
+- ⬜ WhatsApp bot live (Meta approval + keys) 🚫 for the ⭐ feature — **slow approval, start now**
 - ⬜ Resend emails (key + domain + `CRON_SECRET`)
 - ⬜ Sentry + PostHog (DSNs/keys)
 - ⬜ Medical-mode content polish
 - ⬜ Perf: Lighthouse ≥ 85 · cross-browser QA
-- ⬜ Custom domain
-- ⬜ Legal: Privacy Policy + ToS lawyer-reviewed (`../legal/`)
+- ✅ Production domain — `vespor.app` is the only domain (the `vespor.ed.co` plan was dropped 2026-07-14; no separate custom domain needed)
+- 🟡 Legal: Privacy Policy + ToS **drafted in-app** (`/privacy`, `/terms`) — still need **lawyer review**
 - ⬜ Beachhead college/city chosen
+- 🟡 **App/dashboard redesign** — started (calm elevation, 9/14 student pages on the shared shell + `PageHeader`); finish per `docs/APP_REDESIGN_PLAN.md`
+- ⬜ **Rotate the dev Clerk `sk_test`** (exposed in chat 2026-07-14) before/at Beta — Clerk dashboard → roll → update Vercel + local `.env.local`
 
 **Beta go/no-go:** full product live; all 🚫 green.
 
