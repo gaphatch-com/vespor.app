@@ -10,7 +10,7 @@ export function TopBar() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-surface/80 px-4 backdrop-blur md:px-6">
+    <header className="glass safe-top sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border px-4 md:px-6">
       <Button
         variant="ghost"
         size="icon"

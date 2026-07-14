@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { NotchCard } from "@/components/ui/notch-card"
 import { StatCard } from "@/components/shared/stat-card"
 import { StatProgress } from "@/components/shared/stat-progress"
+import { PageHeader } from "@/components/layout/page-header"
 import { ActivityChart } from "@/components/dashboard/activity-chart"
 import { useSubjects } from "@/hooks/use-subjects"
 import { useTasks } from "@/hooks/use-tasks"
@@ -67,14 +68,15 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <div>
-        <h1 className="font-serif-accent text-3xl italic tracking-tight text-foreground">
-          {user?.name ? `Welcome back, ${user.name}` : "Welcome back"}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Here&apos;s your study overview.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Overview"
+        title={
+          <span className="font-serif-accent font-normal italic">
+            {user?.name ? `Welcome back, ${user.name}` : "Welcome back"}
+          </span>
+        }
+        subtitle="Here's your study overview."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {rings.map((r) => (

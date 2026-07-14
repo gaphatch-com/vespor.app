@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
+import { PageHeader } from "@/components/layout/page-header"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { SubjectCard } from "@/components/subjects/subject-card"
 import { SubjectDialog } from "@/components/subjects/subject-dialog"
@@ -51,20 +52,17 @@ export default function SubjectsPage() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-            Subjects
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Organize everything you study, by subject.
-          </p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          Add subject
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Library"
+        title="Subjects"
+        subtitle="Organize everything you study, by subject."
+        action={
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            Add subject
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

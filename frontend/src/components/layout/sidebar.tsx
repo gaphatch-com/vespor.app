@@ -12,7 +12,7 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop rail */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface/70 backdrop-blur-xl md:flex">
+      <aside className="glass safe-top fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border md:flex">
         <SidebarBrand />
         <div className="mt-2 flex-1 overflow-y-auto pb-6">
           <SidebarNav />
