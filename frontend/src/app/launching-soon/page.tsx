@@ -71,9 +71,11 @@ function DigitSlot({ value, label }: { value: string; label: string }) {
 export default function LaunchingSoonPage() {
   const { signOut } = useClerk()
   const { user, isLoaded } = useUser()
-  const [countdown, setCountdown] = useState<Countdown>(calcCountdown)
+  const [countdown, setCountdown] = useState<Countdown | null>(null)
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
+    setHydrated(true)
     setCountdown(calcCountdown())
     const interval = setInterval(() => {
       setCountdown(calcCountdown())
@@ -119,12 +121,12 @@ export default function LaunchingSoonPage() {
           We&rsquo;re putting the final touches on your academic second brain.
         </p>
 
-        {/* Countdown */}
+        {/* Countdown — placeholder during SSR to avoid hydration mismatch */}
         <div className="mt-8 flex justify-center gap-3 sm:gap-4">
-          <DigitSlot value={pad(countdown.days)} label="Days" />
-          <DigitSlot value={pad(countdown.hours)} label="Hours" />
-          <DigitSlot value={pad(countdown.minutes)} label="Minutes" />
-          <DigitSlot value={pad(countdown.seconds)} label="Seconds" />
+          <DigitSlot value={countdown ? pad(countdown.days) : "--"} label="Days" />
+          <DigitSlot value={countdown ? pad(countdown.hours) : "--"} label="Hours" />
+          <DigitSlot value={countdown ? pad(countdown.minutes) : "--"} label="Minutes" />
+          <DigitSlot value={countdown ? pad(countdown.seconds) : "--"} label="Seconds" />
         </div>
 
         <div className="perforation my-8" />
