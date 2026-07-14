@@ -1,8 +1,10 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import { ArrowLeft, Check, Sparkles } from "lucide-react"
+import { Check, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Logo, LogoMark } from "@/components/brand/logo"
+import { LogoMark } from "@/components/brand/logo"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
 
 export const metadata: Metadata = {
   title: "Pricing · Vespor",
@@ -133,24 +135,7 @@ function TierCard({ tier, serial, price, unit, note, perks, cta, popular }: Tier
 export default function PricingPage() {
   return (
     <main className="flex min-h-screen flex-col bg-surface text-foreground">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <Logo size={36} />
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/">
-                <ArrowLeft className="h-4 w-4" /> Home
-              </Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/sign-up">Get started</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* Hero */}
       <section className="mx-auto max-w-2xl px-4 pb-6 pt-16 text-center sm:px-6">
@@ -212,20 +197,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mt-auto border-t border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          <span>© {new Date().getFullYear()} Vespor</span>
-          <div className="flex gap-4">
-            <Link href="/contact" className="hover:text-foreground">
-              Contact
-            </Link>
-            <Link href="/sign-up" className="hover:text-foreground">
-              Get started
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }

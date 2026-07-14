@@ -117,6 +117,20 @@
   .font-serif-accent {
     font-family: var(--font-serif), Georgia, "Times New Roman", serif;
   }
+  /* iOS-style frosted glass — translucent + blur + saturation, so page content
+     blends softly behind the sticky header as you scroll. */
+  .glass {
+    background-color: hsl(var(--surface) / 0.7);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+  }
+  /* Respect the notch / home indicator (matters in installed PWA mode). */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
   /* Warm coral → amber gradient text */
   .text-gradient {
     background-image: linear-gradient(

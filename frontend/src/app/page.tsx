@@ -14,8 +14,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
-import { Logo, LogoMark } from "@/components/brand/logo"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
+import { LogoMark } from "@/components/brand/logo"
 
 // Auth-aware landing page. Signed-in users go to the launching-soon countdown;
 // everyone else sees the marketing page. auth() only runs once Clerk keys are
@@ -120,37 +121,7 @@ export default async function Home() {
 
   return (
     <main className="flex min-h-screen flex-col text-foreground">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
-        <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <Logo size={36} tilt />
-          </Link>
-          <nav className="hidden items-center gap-6 text-sm text-muted-foreground sm:flex">
-            <Link href="/features" className="hover:text-foreground">
-              Features
-            </Link>
-            <Link href="/pricing" className="hover:text-foreground">
-              Pricing
-            </Link>
-            <Link href="/news" className="hover:text-foreground">
-              News
-            </Link>
-            <Link href="/contact" className="hover:text-foreground">
-              Contact
-            </Link>
-          </nav>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <ThemeToggle />
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href={ctaHref}>{ctaLabel}</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* Hero — register cover, torn edge into paper */}
       <section className="hero-register relative overflow-hidden bg-primary text-primary-foreground">
@@ -442,25 +413,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2">
-            <Logo size={28} textClassName="font-bold" />
-          </div>
-          <p>
-            © {new Date().getFullYear()} Vespor. Your academic second brain.
-          </p>
-          <div className="flex gap-4">
-            <Link href="/sign-in" className="hover:text-foreground">
-              Sign in
-            </Link>
-            <Link href={ctaHref} className="hover:text-foreground">
-              {ctaLabel}
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }

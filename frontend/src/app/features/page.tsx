@@ -1,15 +1,9 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  FileText,
-  MessageCircle,
-  Users,
-} from "lucide-react"
+import { ArrowRight, BookOpen, FileText, MessageCircle, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Logo } from "@/components/brand/logo"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
 import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
 import { FlashcardDemo } from "@/components/landing/flashcard-demo"
 
@@ -49,24 +43,7 @@ const more = [
 export default function FeaturesPage() {
   return (
     <main className="flex min-h-screen flex-col bg-surface text-foreground">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <Logo size={36} />
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/">
-                <ArrowLeft className="h-4 w-4" /> Home
-              </Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/waitlist">Join the waitlist</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* Hero */}
       <section className="mx-auto max-w-3xl px-4 pb-4 pt-16 text-center sm:px-6">
@@ -171,23 +148,7 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          <span>© {new Date().getFullYear()} Vespor</span>
-          <div className="flex gap-4">
-            <Link href="/news" className="hover:text-foreground">
-              News
-            </Link>
-            <Link href="/pricing" className="hover:text-foreground">
-              Pricing
-            </Link>
-            <Link href="/contact" className="hover:text-foreground">
-              Contact
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }

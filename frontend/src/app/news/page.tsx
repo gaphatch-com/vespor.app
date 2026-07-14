@@ -1,8 +1,9 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react"
+import { ArrowRight, CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Logo } from "@/components/brand/logo"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
 
 export const metadata: Metadata = {
   title: "News & Events · Vespor",
@@ -105,24 +106,7 @@ function NoticeCard({ date, tag, title, body }: Notice) {
 export default function NewsPage() {
   return (
     <main className="flex min-h-screen flex-col bg-surface text-foreground">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <Logo size={36} />
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/">
-                <ArrowLeft className="h-4 w-4" /> Home
-              </Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/waitlist">Join the waitlist</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* Hero */}
       <section className="mx-auto max-w-3xl px-4 pb-6 pt-16 text-center sm:px-6">
@@ -175,23 +159,7 @@ export default function NewsPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mt-auto border-t border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          <span>© {new Date().getFullYear()} Vespor</span>
-          <div className="flex gap-4">
-            <Link href="/features" className="hover:text-foreground">
-              Features
-            </Link>
-            <Link href="/pricing" className="hover:text-foreground">
-              Pricing
-            </Link>
-            <Link href="/contact" className="hover:text-foreground">
-              Contact
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }
