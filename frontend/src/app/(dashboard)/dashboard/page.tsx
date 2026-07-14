@@ -11,7 +11,7 @@ import {
 import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { RegisterHeader } from "@/components/register/register-header"
+import { PageHeader } from "@/components/layout/page-header"
 import { LedgerRow } from "@/components/register/ledger-row"
 import { VerdictStamp } from "@/components/register/verdict"
 import { StatProgress } from "@/components/shared/stat-progress"
@@ -104,7 +104,7 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <RegisterHeader
+      <PageHeader
         eyebrow="Term register · Overview"
         title={greeting}
         action={
