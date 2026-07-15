@@ -102,15 +102,15 @@ export function AsciiTable() {
         />
       </div>
 
-      <div className="max-h-[28rem] overflow-y-auto rounded-lg border border-border">
+      <div className="max-h-[28rem] overflow-y-auto rounded-md border border-border">
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-card">
             <TableRow>
-              <TableHead className="font-mono text-xs">Dec</TableHead>
-              <TableHead className="font-mono text-xs">Hex</TableHead>
-              <TableHead className="font-mono text-xs">Oct</TableHead>
-              <TableHead className="font-mono text-xs">Binary</TableHead>
-              <TableHead className="text-xs">Char</TableHead>
+              <TableHead className="label-mono">Dec</TableHead>
+              <TableHead className="label-mono">Hex</TableHead>
+              <TableHead className="label-mono">Oct</TableHead>
+              <TableHead className="label-mono">Binary</TableHead>
+              <TableHead className="label-mono">Char</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -123,20 +123,20 @@ export function AsciiTable() {
             ) : (
               rows.map((r) => (
                 <TableRow key={r.dec}>
-                  <TableCell className="font-mono tabular-nums">{r.dec}</TableCell>
-                  <TableCell className="font-mono tabular-nums text-muted-foreground">
+                  <TableCell className="readout">{r.dec}</TableCell>
+                  <TableCell className="readout text-muted-foreground">
                     0x{r.hex}
                   </TableCell>
-                  <TableCell className="font-mono tabular-nums text-muted-foreground">
+                  <TableCell className="readout text-muted-foreground">
                     {r.oct}
                   </TableCell>
-                  <TableCell className="font-mono tabular-nums text-muted-foreground">
+                  <TableCell className="readout text-muted-foreground">
                     {r.bin}
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-base">{r.char}</span>
+                    <span className="readout text-base text-primary">{r.char}</span>
                     {r.name ? (
-                      <span className="ml-2 text-xs text-muted-foreground">{r.name}</span>
+                      <span className="label-mono ml-2">{r.name}</span>
                     ) : null}
                   </TableCell>
                 </TableRow>

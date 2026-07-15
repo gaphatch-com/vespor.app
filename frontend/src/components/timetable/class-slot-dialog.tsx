@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { NotchCard } from "@/components/ui/notch-card"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
   useCreateClassSlot,
@@ -106,15 +105,17 @@ export function ClassSlotDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit class" : "Add class"}</DialogTitle>
+          <DialogTitle>
+            <span className="label-mono text-primary">
+              {isEdit ? "EDIT // CLASS SLOT" : "NEW // CLASS SLOT"}
+            </span>
+          </DialogTitle>
         </DialogHeader>
 
-        <NotchCard size="sm" className="bg-surface p-4 shadow-none">
+        <div className="panel tick-corners rounded-md p-4">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">
-                Subject
-              </label>
+              <label className="label-mono">SUBJECT</label>
               <select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
@@ -132,7 +133,7 @@ export function ClassSlotDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Day</label>
+              <label className="label-mono">DAY</label>
               <select
                 value={day}
                 onChange={(e) => setDay(e.target.value as DayOfWeek)}
@@ -148,33 +149,27 @@ export function ClassSlotDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-foreground">
-                  Starts
-                </label>
+                <label className="label-mono">STARTS</label>
                 <input
                   type="time"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  className={fieldClass}
+                  className={`readout ${fieldClass}`}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-foreground">
-                  Ends
-                </label>
+                <label className="label-mono">ENDS</label>
                 <input
                   type="time"
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
-                  className={fieldClass}
+                  className={`readout ${fieldClass}`}
                 />
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">
-                Room (optional)
-              </label>
+              <label className="label-mono">ROOM (OPTIONAL)</label>
               <Input
                 value={room}
                 onChange={(e) => setRoom(e.target.value)}
@@ -182,17 +177,18 @@ export function ClassSlotDialog({
               />
             </div>
           </div>
-        </NotchCard>
+        </div>
 
         <div className="flex justify-end gap-2">
           <Button
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={pending}
+            className="pressable"
           >
             Cancel
           </Button>
-          <Button onClick={onSubmit} disabled={pending}>
+          <Button onClick={onSubmit} disabled={pending} className="pressable">
             {pending ? "Saving…" : isEdit ? "Save" : "Add class"}
           </Button>
         </div>

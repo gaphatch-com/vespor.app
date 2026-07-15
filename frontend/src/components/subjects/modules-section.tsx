@@ -8,8 +8,6 @@ import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
-import { NotchCard } from "@/components/ui/notch-card"
-import { EmptyState } from "@/components/shared/empty-state"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { cn } from "@/lib/utils"
 import {
@@ -108,7 +106,7 @@ function ModuleCard({
   }
 
   return (
-    <NotchCard size="sm" className="p-4">
+    <div className="panel tick-corners rounded-md p-4">
       <div className="flex items-start justify-between gap-3">
         <button
           type="button"
@@ -126,7 +124,7 @@ function ModuleCard({
           </span>
         </button>
         <div className="flex shrink-0 items-center gap-3">
-          <span className="whitespace-nowrap text-xs text-muted-foreground">
+          <span className="readout whitespace-nowrap text-xs text-muted-foreground">
             {done}/{total}
           </span>
           <button
@@ -180,13 +178,14 @@ function ModuleCard({
               variant="secondary"
               disabled={createLesson.isPending || !lessonTitle.trim()}
               onClick={addLesson}
+              className="pressable"
             >
               <Plus className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
       ) : null}
-    </NotchCard>
+    </div>
   )
 }
 
@@ -214,8 +213,8 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-md" />
+        <Skeleton className="h-24 w-full rounded-md" />
       </div>
     )
   }
@@ -225,11 +224,14 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
   return (
     <div className="flex flex-col gap-3">
       {list.length === 0 ? (
-        <EmptyState
-          icon={ListChecks}
-          title="No modules yet"
-          description="Break this subject into modules and lessons to track your progress through it."
-        />
+        <div className="flex flex-col items-center gap-2 py-8 text-center">
+          <ListChecks className="h-6 w-6 text-muted-foreground/60" />
+          <p className="label-mono">NO MODULES YET</p>
+          <p className="max-w-sm text-sm text-muted-foreground">
+            Break this subject into modules and lessons to track your
+            progress through it.
+          </p>
+        </div>
       ) : (
         list.map((mod) => (
           <ModuleCard key={mod.id} subjectId={subjectId} module={mod} />
@@ -254,6 +256,7 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
           variant="secondary"
           disabled={createModule.isPending || !moduleTitle.trim()}
           onClick={addModule}
+          className="pressable"
         >
           <Plus className="h-4 w-4" />
           Add module

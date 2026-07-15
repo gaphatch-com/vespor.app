@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { useUser, SignOutButton } from "@clerk/nextjs"
 import { adminNavItems } from "@/lib/admin-nav"
 import { Button } from "@/components/ui/button"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -31,8 +32,7 @@ function initials(name?: string | null, email?: string | null) {
 
 // Admin equivalent of the main app's TopBar — same mobile-menu-trigger +
 // ThemeToggle shape, plus a simplified account menu (name/email + sign out)
-// since the admin panel previously had no theme toggle at all and buried
-// sign-out in the sidebar footer.
+// and a LIVE status lamp for the console.
 export function AdminTopBar() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const { user } = useUser()
@@ -51,20 +51,24 @@ export function AdminTopBar() {
       <Button
         variant="ghost"
         size="icon"
-        className="md:hidden"
+        className="pressable md:hidden"
         aria-label="Open menu"
         onClick={toggleSidebar}
       >
         <Menu className="h-5 w-5" />
       </Button>
 
-      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-        <span className="text-primary">Admin</span>
-        <span aria-hidden className="text-border">/</span>
-        <span className="text-foreground/80">{section?.label ?? "Overview"}</span>
+      <div className="label-mono flex items-center gap-2">
+        <span className="text-primary">ADMIN</span>
+        <span aria-hidden className="text-border">
+          /
+        </span>
+        <span>{(section?.label ?? "Overview").toUpperCase()}</span>
       </div>
 
       <div className="flex-1" />
+
+      <StatusLamp tone="live" label="LIVE" className="hidden sm:flex" />
 
       <ThemeToggle />
 
@@ -73,7 +77,7 @@ export function AdminTopBar() {
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full"
+            className="pressable rounded-full"
             aria-label="Account menu"
           >
             <Avatar className="h-8 w-8">

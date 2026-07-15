@@ -5,6 +5,7 @@ import { ArrowUp, Plus, Sparkles, Square } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { StatusLamp } from "@/components/control/status-lamp"
 import {
   ActionConfirm,
   type ProposedAction,
@@ -145,138 +146,152 @@ export default function ChatPage() {
   const empty = messages.length === 0
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8.5rem)] max-w-3xl flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-            <Sparkles className="h-4 w-4" />
+    <div className="mx-auto flex h-[calc(100dvh-8.5rem)] max-w-3xl flex-col gap-3">
+      {/* Boot header */}
+      <div className="cr-boot flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
+            <Sparkles className="h-[18px] w-[18px]" />
           </span>
           <div>
-            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-secondary/80">
-              AI copilot
-            </span>
+            <p className="label-mono text-primary">VESPOR // AI CONSOLE</p>
             <h1 className="font-display text-lg font-bold text-foreground">
               Ask Vespor
             </h1>
           </div>
         </div>
-        {!empty ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              stop()
-              setMessages([])
-              setPendingAction(null)
-              // Invalidate any in-flight detection from the cleared thread.
-              sendTokenRef.current++
-            }}
-          >
-            <Plus className="h-4 w-4" /> New chat
-          </Button>
-        ) : null}
+        <div className="flex items-center gap-3">
+          <StatusLamp
+            tone={streaming ? "live" : "idle"}
+            label={streaming ? "STREAMING" : "READY"}
+          />
+          {!empty ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="pressable"
+              onClick={() => {
+                stop()
+                setMessages([])
+                setPendingAction(null)
+                // Invalidate any in-flight detection from the cleared thread.
+                sendTokenRef.current++
+              }}
+            >
+              <Plus className="h-4 w-4" /> New chat
+            </Button>
+          ) : null}
+        </div>
       </div>
 
-      {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto">
-        {empty ? (
-          <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-            <div>
-              <h2 className="font-serif-accent text-3xl italic text-foreground">
-                How can I help you study?
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Ask anything — concepts, summaries, practice questions, plans.
-              </p>
+      {/* Console body */}
+      <div className="panel tick-corners relative flex flex-1 flex-col overflow-hidden rounded-md">
+        {/* Messages */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5">
+          {empty ? (
+            <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
+              <div className="grid-field pointer-events-none absolute inset-0 opacity-60" />
+              <div className="relative">
+                <p className="label-mono text-primary">READY // NO SESSION</p>
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  How can I help you{" "}
+                  <span className="text-glow text-primary">study</span>?
+                </h2>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Ask anything — concepts, summaries, practice questions,
+                  plans.
+                </p>
+              </div>
+              <div className="relative grid w-full max-w-xl gap-2 sm:grid-cols-2">
+                {SUGGESTIONS.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => send(s)}
+                    className="pressable rounded-md border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors hover:border-primary/50"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="grid w-full max-w-xl gap-2 sm:grid-cols-2">
-              {SUGGESTIONS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => send(s)}
-                  className="rounded-xl border border-border bg-surface/60 p-3 text-left text-sm text-foreground transition hover:border-primary/40"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-5 pb-4">
-            {messages.map((m, i) =>
-              m.role === "user" ? (
-                <div key={i} className="flex justify-end">
-                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground">
-                    {m.content}
+          ) : (
+            <div className="flex flex-col gap-5 pb-4">
+              {messages.map((m, i) =>
+                m.role === "user" ? (
+                  <div key={i} className="flex justify-end">
+                    <div className="max-w-[85%] whitespace-pre-wrap rounded-md rounded-br-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+                      {m.content}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div key={i} className="flex gap-3">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                ) : (
+                  <div key={i} className="flex gap-3">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded bg-primary/15 text-primary">
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                      {m.content || (
+                        <span className="inline-flex gap-1">
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-primary" />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              )}
+              {pendingAction ? (
+                <div className="flex gap-3">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded bg-primary/15 text-primary">
                     <Sparkles className="h-3.5 w-3.5" />
                   </span>
-                  <div className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-                    {m.content || (
-                      <span className="inline-flex gap-1">
-                        <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
-                        <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
-                        <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" />
-                      </span>
-                    )}
-                  </div>
+                  <ActionConfirm
+                    action={pendingAction}
+                    onDone={() => setPendingAction(null)}
+                  />
                 </div>
-              )
-            )}
-            {pendingAction ? (
-              <div className="flex gap-3">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </span>
-                <ActionConfirm
-                  action={pendingAction}
-                  onDone={() => setPendingAction(null)}
-                />
-              </div>
-            ) : null}
-          </div>
-        )}
-      </div>
-
-      {/* Composer */}
-      <div className="pt-2">
-        <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface/70 p-2 backdrop-blur">
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Ask Vespor anything…"
-            rows={1}
-            className="max-h-40 min-h-0 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm shadow-none outline-none focus-visible:ring-0"
-          />
-          {streaming ? (
-            <Button
-              size="icon"
-              variant="secondary"
-              onClick={stop}
-              aria-label="Stop"
-            >
-              <Square className="h-4 w-4" />
-            </Button>
-          ) : (
-            <Button
-              size="icon"
-              onClick={() => send(input)}
-              disabled={!input.trim()}
-              aria-label="Send"
-            >
-              <ArrowUp className="h-4 w-4" />
-            </Button>
+              ) : null}
+            </div>
           )}
         </div>
-        <p className="pt-1.5 text-center text-[11px] text-muted-foreground">
-          Vespor can make mistakes. Double-check important facts.
-        </p>
+
+        {/* Composer */}
+        <div className="border-t border-border p-3">
+          <div className="flex items-end gap-2 rounded-md border border-border bg-surface/70 p-2">
+            <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder="Ask Vespor anything…"
+              rows={1}
+              className="max-h-40 min-h-0 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm shadow-none outline-none focus-visible:ring-0"
+            />
+            {streaming ? (
+              <Button
+                size="icon"
+                variant="secondary"
+                className="pressable"
+                onClick={stop}
+                aria-label="Stop"
+              >
+                <Square className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button
+                size="icon"
+                className="pressable"
+                onClick={() => send(input)}
+                disabled={!input.trim()}
+                aria-label="Send"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+          <p className="label-mono pt-1.5 text-center">
+            VESPOR CAN MAKE MISTAKES — DOUBLE-CHECK IMPORTANT FACTS
+          </p>
+        </div>
       </div>
     </div>
   )

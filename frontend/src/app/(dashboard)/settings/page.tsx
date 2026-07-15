@@ -16,9 +16,9 @@ import {
   User as UserIcon,
 } from "lucide-react"
 import { toast } from "sonner"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { PageHeader } from "@/components/layout/page-header"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PlanActions } from "@/components/shared/plan-actions"
 import {
@@ -88,12 +88,24 @@ export default function SettingsPage() {
   const storagePct = Math.min(100, Math.round((used / limit) * 100))
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <PageHeader
-        eyebrow="Account"
-        title="Settings"
-        subtitle="Manage your profile, plan, and preferences."
-      />
+    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+      {/* Boot header */}
+      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="label-mono text-primary">VESPOR // ACCOUNT</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            Settings
+          </h1>
+          <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
+            Manage your profile, plan, and preferences.
+          </p>
+        </div>
+        <StatusLamp
+          tone={isPro ? "live" : "idle"}
+          label={isPro ? "STUDENT PRO" : "FREE PLAN"}
+          pulse={isPro}
+        />
+      </div>
 
       <Tabs defaultValue="profile" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
@@ -116,198 +128,166 @@ export default function SettingsPage() {
         </TabsList>
 
         {/* Profile + account */}
-        <TabsContent value="profile" className="flex flex-col gap-6">
-          <Card className="warm-shadow">
-            <CardHeader>
-              <CardTitle className="text-base">Profile</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <div className="flex items-center gap-4">
-                  <Skeleton className="h-14 w-14 rounded-full" />
-                  <div className="flex flex-col gap-2">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-48" />
-                  </div>
+        <TabsContent value="profile" className="flex flex-col gap-5">
+          <Panel title="PROFILE">
+            {isLoading ? (
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-14 w-14 rounded-full" />
+                <div className="flex flex-col gap-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-48" />
                 </div>
-              ) : (
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-14 w-14">
-                    {user?.avatarUrl ? (
-                      <AvatarImage
-                        src={user.avatarUrl}
-                        alt={user.name ?? "You"}
-                      />
-                    ) : null}
-                    <AvatarFallback>
-                      {initials(user?.name, user?.email)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">
-                      {user?.name ?? "Your account"}
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <Avatar className="h-14 w-14">
+                  {user?.avatarUrl ? (
+                    <AvatarImage src={user.avatarUrl} alt={user.name ?? "You"} />
+                  ) : null}
+                  <AvatarFallback>
+                    {initials(user?.name, user?.email)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-foreground">
+                    {user?.name ?? "Your account"}
+                  </p>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {user?.email ?? "—"}
+                  </p>
+                  {user?.studentProfile?.branch ? (
+                    <p className="label-mono mt-1">
+                      {user.studentProfile.branch}
+                      {user.studentProfile.year
+                        ? ` · YEAR ${user.studentProfile.year}`
+                        : ""}
                     </p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {user?.email ?? "—"}
-                    </p>
-                    {user?.studentProfile?.branch ? (
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {user.studentProfile.branch}
-                        {user.studentProfile.year
-                          ? ` · Year ${user.studentProfile.year}`
-                          : ""}
-                      </p>
-                    ) : null}
-                  </div>
+                  ) : null}
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              </div>
+            )}
+          </Panel>
 
-          <Card className="warm-shadow">
-            <CardHeader>
-              <CardTitle className="text-base">Account</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {hasClerk ? (
-                <SignOutButton>
-                  <Button variant="secondary">
-                    <LogOut className="h-4 w-4" /> Sign out
-                  </Button>
-                </SignOutButton>
-              ) : (
-                <Button variant="secondary" asChild>
-                  <Link href="/">
-                    <LogOut className="h-4 w-4" /> Sign out
-                  </Link>
+          <Panel title="ACCOUNT">
+            {hasClerk ? (
+              <SignOutButton>
+                <Button variant="secondary" className="pressable">
+                  <LogOut className="h-4 w-4" /> Sign out
                 </Button>
-              )}
-            </CardContent>
-          </Card>
+              </SignOutButton>
+            ) : (
+              <Button variant="secondary" className="pressable" asChild>
+                <Link href="/">
+                  <LogOut className="h-4 w-4" /> Sign out
+                </Link>
+              </Button>
+            )}
+          </Panel>
         </TabsContent>
 
         {/* Plan + storage */}
-        <TabsContent value="plan" className="flex flex-col gap-6">
-          <Card className="warm-shadow">
-            <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">Plan</CardTitle>
+        <TabsContent value="plan" className="flex flex-col gap-5">
+          <Panel
+            title="PLAN"
+            headerRight={
               <Badge variant={isPro ? "default" : "secondary"}>
                 {isPro ? "Student Pro" : "Free"}
               </Badge>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <p className="text-sm text-muted-foreground">
-                {isPro
-                  ? "You're on Student Pro — unlimited AI, larger storage, and priority features."
-                  : "You're on the Free plan. Upgrade to Student Pro for unlimited AI generations and more."}
-              </p>
-              <PlanActions isPro={isPro} />
-            </CardContent>
-          </Card>
+            }
+            bodyClassName="flex flex-col gap-3"
+          >
+            <p className="text-sm text-muted-foreground">
+              {isPro
+                ? "You're on Student Pro — unlimited AI, larger storage, and priority features."
+                : "You're on the Free plan. Upgrade to Student Pro for unlimited AI generations and more."}
+            </p>
+            <PlanActions isPro={isPro} />
+          </Panel>
 
-          <Card className="warm-shadow">
-            <CardHeader>
-              <CardTitle className="text-base">Storage</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Used</span>
-                <span>
-                  {formatBytes(used)} / {formatBytes(limit)}
-                </span>
-              </div>
-              <StatProgress
-                value={storagePct}
-                color={
-                  storagePct > 90
-                    ? "hsl(var(--destructive))"
-                    : "hsl(var(--primary))"
-                }
-              />
-              {!isPro ? (
-                <p className="text-xs text-muted-foreground">
-                  Free includes 1 GB. Upgrade to Pro for 10 GB.
-                </p>
-              ) : null}
-            </CardContent>
-          </Card>
+          <Panel title="STORAGE" bodyClassName="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="label-mono">USED</span>
+              <span className="readout text-xs text-muted-foreground">
+                {formatBytes(used)} / {formatBytes(limit)}
+              </span>
+            </div>
+            <StatProgress
+              value={storagePct}
+              color={
+                storagePct > 90
+                  ? "hsl(var(--destructive))"
+                  : "hsl(var(--primary))"
+              }
+            />
+            {!isPro ? (
+              <p className="text-xs text-muted-foreground">
+                Free includes 1 GB. Upgrade to Pro for 10 GB.
+              </p>
+            ) : null}
+          </Panel>
         </TabsContent>
 
         {/* Preferences: stream + appearance */}
-        <TabsContent value="preferences" className="flex flex-col gap-6">
-          <Card className="warm-shadow">
-            <CardHeader>
-              <CardTitle className="text-base">Stream</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <p className="text-sm text-muted-foreground">
-                Tailors AI study tools and the community library to your course.
-              </p>
-              <StreamPicker
-                value={currentStream}
-                onSelect={changeStream}
-                disabled={savingStream || isLoading}
-              />
-            </CardContent>
-          </Card>
+        <TabsContent value="preferences" className="flex flex-col gap-5">
+          <Panel title="STREAM" bodyClassName="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              Tailors AI study tools and the community library to your course.
+            </p>
+            <StreamPicker
+              value={currentStream}
+              onSelect={changeStream}
+              disabled={savingStream || isLoading}
+            />
+          </Panel>
 
-          <Card className="warm-shadow">
-            <CardHeader>
-              <CardTitle className="text-base">Appearance</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-3 gap-2">
-                {THEMES.map((t) => {
-                  const Icon = t.icon
-                  const active = theme === t.value
-                  return (
-                    <Button
-                      key={t.value}
-                      type="button"
-                      variant={active ? "default" : "outline"}
-                      onClick={() => setTheme(t.value)}
-                      className="flex h-auto flex-col gap-2 py-4"
-                    >
-                      <Icon className="h-5 w-5" />
-                      {t.label}
-                    </Button>
-                  )
-                })}
-              </div>
-            </CardContent>
-          </Card>
+          <Panel title="APPEARANCE">
+            <div className="grid grid-cols-3 gap-2">
+              {THEMES.map((t) => {
+                const Icon = t.icon
+                const active = theme === t.value
+                return (
+                  <Button
+                    key={t.value}
+                    type="button"
+                    variant={active ? "default" : "outline"}
+                    onClick={() => setTheme(t.value)}
+                    className="pressable flex h-auto flex-col gap-2 py-4"
+                  >
+                    <Icon className="h-5 w-5" />
+                    {t.label}
+                  </Button>
+                )
+              })}
+            </div>
+          </Panel>
         </TabsContent>
 
         {/* Integrations */}
-        <TabsContent value="integrations" className="flex flex-col gap-6">
-          <Card className="warm-shadow">
-            <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">Telegram bot</CardTitle>
-              <Badge variant="secondary">Free</Badge>
-            </CardHeader>
-            <CardContent>
-              <TelegramLink />
-            </CardContent>
-          </Card>
+        <TabsContent value="integrations" className="flex flex-col gap-5">
+          <Panel
+            title="TELEGRAM BOT"
+            headerRight={<Badge variant="secondary">Free</Badge>}
+          >
+            <TelegramLink />
+          </Panel>
 
-          <Card className="warm-shadow">
-            <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">WhatsApp bot</CardTitle>
+          <Panel
+            title="WHATSAPP BOT"
+            headerRight={
               <Badge variant={isPro ? "default" : "secondary"}>
                 {isPro ? "Student Pro" : "Pro only"}
               </Badge>
-            </CardHeader>
-            <CardContent>
-              {isPro ? (
-                <WhatsAppLink />
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  The WhatsApp bot is part of Student Pro. The Telegram bot above
-                  is included on every plan.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+            }
+          >
+            {isPro ? (
+              <WhatsAppLink />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                The WhatsApp bot is part of Student Pro. The Telegram bot above
+                is included on every plan.
+              </p>
+            )}
+          </Panel>
         </TabsContent>
       </Tabs>
     </div>

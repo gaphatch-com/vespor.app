@@ -4,10 +4,10 @@ import { useState } from "react"
 import { Circle } from "lucide-react"
 import type { Task, TaskPriority } from "@/hooks/use-tasks"
 
-const COLUMNS: { key: TaskPriority; label: string; accent: string }[] = [
-  { key: "HIGH", label: "High", accent: "bg-destructive" },
-  { key: "MEDIUM", label: "Medium", accent: "bg-secondary" },
-  { key: "LOW", label: "Low", accent: "bg-muted-foreground" },
+const COLUMNS: { key: TaskPriority; label: string; dot: string }[] = [
+  { key: "HIGH", label: "HIGH", dot: "bg-destructive" },
+  { key: "MEDIUM", label: "MEDIUM", dot: "bg-warning" },
+  { key: "LOW", label: "LOW", dot: "bg-tertiary" },
 ]
 
 function dueLabel(iso: string | null) {
@@ -20,8 +20,10 @@ function dueLabel(iso: string | null) {
   const overdue = due < today
   const isToday = due.getTime() === today.getTime()
   const label = isToday
-    ? "Today"
-    : d.toLocaleDateString(undefined, { month: "short", day: "numeric" })
+    ? "TODAY"
+    : d
+        .toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        .toUpperCase()
   return { label, overdue }
 }
 
@@ -44,6 +46,7 @@ export function TaskBoard({
     <div className="grid gap-4 sm:grid-cols-3">
       {COLUMNS.map((col) => {
         const items = open.filter((t) => t.priority === col.key)
+        const isOver = overCol === col.key
         return (
           <div
             key={col.key}
@@ -58,17 +61,24 @@ export function TaskBoard({
               setDragId(null)
               setOverCol(null)
             }}
-            className={`flex flex-col gap-2 rounded-xl border bg-background/40 p-3 transition ${
-              overCol === col.key ? "border-primary" : "border-border"
-            }`}
+            className="panel tick-corners relative flex flex-col gap-2 overflow-hidden rounded-md p-3 transition-colors"
+            style={
+              isOver
+                ? {
+                    borderColor: "hsl(var(--primary) / 0.6)",
+                    boxShadow:
+                      "inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 20px -2px hsl(var(--primary) / 0.5)",
+                  }
+                : undefined
+            }
           >
-            <div className="flex items-center gap-2 px-1">
-              <span className={`h-2 w-2 rounded-full ${col.accent}`} />
-              <span className="text-sm font-medium text-foreground">
-                {col.label}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {items.length}
+            <div className="flex items-center gap-2 border-b border-border px-1 pb-2">
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${col.dot}`}
+              />
+              <span className="label-mono flex-1">{col.label}</span>
+              <span className="readout text-xs text-muted-foreground">
+                {String(items.length).padStart(2, "0")}
               </span>
             </div>
 
@@ -81,7 +91,7 @@ export function TaskBoard({
                   onDragStart={() => setDragId(task.id)}
                   onDragEnd={() => setDragId(null)}
                   onClick={() => onEdit(task)}
-                  className={`group cursor-grab rounded-lg border border-border bg-surface p-3 active:cursor-grabbing ${
+                  className={`pressable group cursor-grab rounded-md border border-border bg-card p-3 transition-colors hover:border-primary/40 active:cursor-grabbing ${
                     dragId === task.id ? "opacity-50" : ""
                   }`}
                 >
@@ -102,9 +112,9 @@ export function TaskBoard({
                   </div>
                   {due ? (
                     <p
-                      className={`mt-2 pl-6 text-xs ${
+                      className={`readout mt-2 pl-6 text-xs ${
                         due.overdue
-                          ? "font-medium text-destructive"
+                          ? "font-semibold text-destructive"
                           : "text-muted-foreground"
                       }`}
                     >
@@ -116,8 +126,8 @@ export function TaskBoard({
             })}
 
             {items.length === 0 ? (
-              <p className="px-1 py-4 text-center text-xs text-muted-foreground">
-                Drop tasks here
+              <p className="label-mono px-1 py-4 text-center">
+                DROP TASKS HERE
               </p>
             ) : null}
           </div>

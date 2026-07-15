@@ -2,10 +2,9 @@
 
 import Link from "next/link"
 import { Pencil, Trash2 } from "lucide-react"
-import { CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
+import { TiltCard } from "@/components/control/tilt-card"
 import { MasteryRing } from "@/components/shared/mastery-ring"
 import type { Subject } from "@/hooks/use-subjects"
 
@@ -22,34 +21,33 @@ export function SubjectCard({
   const mastery = Math.round(subject.masteryScore)
 
   return (
-    <NotchCard
-      size="sm"
-      className="warm-shadow tilt-hover group relative overflow-hidden"
-    >
-      <div
-        className="absolute inset-x-0 top-0 h-1"
-        style={{ backgroundColor: color }}
-      />
-      <CardHeader className="pb-2">
+    <TiltCard max={4} className="h-full">
+      <Panel className="group h-full" bodyClassName="p-4">
+        {/* Signal strip — the subject's LED */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[3px]"
+          style={{ background: color, boxShadow: `0 0 10px ${color}` }}
+        />
+
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <Link
               href={`/subjects/${subject.id}`}
-              className="block truncate font-display text-base font-bold text-foreground hover:text-primary hover:underline"
+              className="block truncate font-display text-base font-bold text-foreground hover:text-primary"
             >
               {subject.name}
             </Link>
-            {subject.code ? (
-              <p className="text-xs text-muted-foreground">{subject.code}</p>
-            ) : null}
+            <p className="label-mono mt-1">{subject.code || "NO CODE"}</p>
           </div>
           <MasteryRing percent={mastery} color={color} size={40} />
         </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
+
+        <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
           {subject.creditHours ? (
-            <Badge variant="secondary">{subject.creditHours} credits</Badge>
+            <span className="label-mono rounded border border-border px-2 py-1">
+              {subject.creditHours} CREDITS
+            </span>
           ) : (
             <span />
           )}
@@ -59,20 +57,22 @@ export function SubjectCard({
               size="icon"
               onClick={onEdit}
               aria-label="Edit subject"
+              className="pressable h-8 w-8"
             >
-              <Pencil className="h-4 w-4" />
+              <Pencil className="h-3.5 w-3.5" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={onDelete}
               aria-label="Delete subject"
+              className="pressable h-8 w-8 text-muted-foreground hover:text-destructive"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
-      </CardContent>
-    </NotchCard>
+      </Panel>
+    </TiltCard>
   )
 }

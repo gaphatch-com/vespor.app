@@ -1,8 +1,8 @@
 "use client"
 
 import { Binary, CircuitBoard, Ruler, Sigma, Hash } from "lucide-react"
-import { PageHeader } from "@/components/layout/page-header"
-import { Card, CardContent } from "@/components/ui/card"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AsciiTable } from "@/components/toolbox/ascii-table"
 import { BigO } from "@/components/toolbox/big-o"
@@ -12,12 +12,20 @@ import { UnitConverter } from "@/components/toolbox/unit-converter"
 
 export default function ToolboxPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <PageHeader
-        eyebrow="Reference"
-        title="Toolbox"
-        subtitle="Quick engineering references — no lookups, no leaving the app."
-      />
+    <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      {/* Boot header */}
+      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="label-mono text-primary">REFERENCE // TOOLBOX</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            Toolbox
+          </h1>
+          <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
+            Quick engineering references — no lookups, no leaving the app.
+          </p>
+        </div>
+        <StatusLamp tone="live" label="LIVE" />
+      </div>
 
       <Tabs defaultValue="ascii" className="w-full">
         <TabsList className="grid w-full grid-cols-5">
@@ -44,43 +52,33 @@ export default function ToolboxPage() {
         </TabsList>
 
         <TabsContent value="ascii">
-          <Card className="warm-shadow">
-            <CardContent className="pt-6">
-              <AsciiTable />
-            </CardContent>
-          </Card>
+          <Panel title="ASCII // TABLE" bodyClassName="pt-5">
+            <AsciiTable />
+          </Panel>
         </TabsContent>
 
         <TabsContent value="big-o">
-          <Card className="warm-shadow">
-            <CardContent className="pt-6">
-              <BigO />
-            </CardContent>
-          </Card>
+          <Panel title="BIG-O // COMPLEXITY" bodyClassName="pt-5">
+            <BigO />
+          </Panel>
         </TabsContent>
 
         <TabsContent value="resistor">
-          <Card className="warm-shadow">
-            <CardContent className="pt-6">
-              <Resistor />
-            </CardContent>
-          </Card>
+          <Panel title="RESISTOR // COLOR CODE" bodyClassName="pt-5">
+            <Resistor />
+          </Panel>
         </TabsContent>
 
         <TabsContent value="si">
-          <Card className="warm-shadow">
-            <CardContent className="pt-6">
-              <SiPrefixes />
-            </CardContent>
-          </Card>
+          <Panel title="SI // PREFIXES" bodyClassName="pt-5">
+            <SiPrefixes />
+          </Panel>
         </TabsContent>
 
         <TabsContent value="units">
-          <Card className="warm-shadow">
-            <CardContent className="pt-6">
-              <UnitConverter />
-            </CardContent>
-          </Card>
+          <Panel title="UNIT // CONVERTER" bodyClassName="pt-5">
+            <UnitConverter />
+          </Panel>
         </TabsContent>
       </Tabs>
     </div>

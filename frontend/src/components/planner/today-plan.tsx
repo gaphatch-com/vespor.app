@@ -9,7 +9,7 @@ import {
   PartyPopper,
   type LucideIcon,
 } from "lucide-react"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ListRow } from "@/components/shared/list-row"
 import { useTasks } from "@/hooks/use-tasks"
@@ -100,18 +100,17 @@ export function TodayPlan() {
   items.sort((a, b) => a.rank - b.rank)
 
   return (
-    <NotchCard className="warm-shadow p-5">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
-          Today&apos;s plan
-        </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-          {items.length > 0 ? `${items.length} to clear` : "Clear"}
+    <Panel
+      title="TODAY // PLAN"
+      headerRight={
+        <span className="label-mono">
+          {items.length > 0 ? `${items.length} TO CLEAR` : "CLEAR"}
         </span>
-      </div>
-
+      }
+      bodyClassName="p-0"
+    >
       {isLoading ? (
-        <div className="flex flex-col gap-3 pt-2">
+        <div className="flex flex-col gap-3 p-4">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-5/6" />
           <Skeleton className="h-10 w-2/3" />
@@ -161,6 +160,6 @@ export function TodayPlan() {
           </p>
         </div>
       )}
-    </NotchCard>
+    </Panel>
   )
 }

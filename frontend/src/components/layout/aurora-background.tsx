@@ -1,5 +1,6 @@
-// Fixed ambient background: base color + animated gradient blobs, mesh, grid,
-// spotlight, and a subtle noise texture. Purely decorative (aria-hidden).
+// Fixed ambient "Control Room" backdrop: a deep instrument field — faint graph
+// grid, two slow phosphor glows, a drifting scanline, and fine noise. Purely
+// decorative (aria-hidden); all motion is CSS and reduced-motion-gated.
 export function AuroraBackground() {
   return (
     <div
@@ -7,48 +8,45 @@ export function AuroraBackground() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <div className="absolute inset-0 bg-background" />
-      <div className="absolute inset-0 vespor-spotlight" />
-      <div className="absolute inset-0 vespor-grid-bg" />
 
-      {/* Floating gradient blobs */}
+      {/* Graph-paper field, faded at the edges */}
+      <div className="absolute inset-0 grid-field opacity-70" />
+
+      {/* Phosphor glows — teal + electric blue, slow float */}
       <div
         className="animate-vespor-float absolute rounded-full blur-3xl"
         style={{
-          top: "-10%",
+          top: "-12%",
           left: "-8%",
+          width: 560,
+          height: 560,
+          background:
+            "radial-gradient(circle at 30% 30%, hsl(var(--primary) / 0.12), transparent 62%)",
+        }}
+      />
+      <div
+        className="animate-vespor-float absolute rounded-full blur-3xl"
+        style={{
+          bottom: "-16%",
+          right: "-10%",
           width: 520,
           height: 520,
           background:
-            "radial-gradient(circle at 30% 30%, hsl(14 63% 55% / 0.28), transparent 60%)",
-          animationDelay: "0s",
-        }}
-      />
-      <div
-        className="animate-vespor-float absolute rounded-full blur-3xl"
-        style={{
-          top: "28%",
-          right: "-10%",
-          width: 460,
-          height: 460,
-          background:
-            "radial-gradient(circle at 30% 30%, hsl(30 60% 52% / 0.2), transparent 60%)",
-          animationDelay: "-6s",
-        }}
-      />
-      <div
-        className="animate-vespor-float absolute rounded-full blur-3xl"
-        style={{
-          left: "30%",
-          bottom: "-15%",
-          width: 600,
-          height: 600,
-          background:
-            "radial-gradient(circle at 30% 30%, hsl(0 0% 55% / 0.12), transparent 60%)",
-          animationDelay: "-12s",
+            "radial-gradient(circle at 30% 30%, hsl(var(--secondary) / 0.1), transparent 62%)",
+          animationDelay: "-8s",
         }}
       />
 
-      <div className="animate-vespor-drift absolute inset-0 vespor-mesh-bg opacity-70" />
+      {/* Global scanline wash + a single drifting sweep */}
+      <div className="absolute inset-0 scanlines opacity-60" />
+      <div
+        className="cr-scan absolute inset-x-0 h-24 opacity-40"
+        style={{
+          background:
+            "linear-gradient(to bottom, transparent, hsl(var(--primary) / 0.05), transparent)",
+        }}
+      />
+
       <div className="absolute inset-0 vespor-noise mix-blend-overlay" />
     </div>
   )

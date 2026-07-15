@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
 import {
   useCreateTask,
   useUpdateTask,
@@ -20,6 +20,11 @@ import {
 import { useSubjects } from "@/hooks/use-subjects"
 
 const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH"]
+const PRIORITY_TONE: Record<TaskPriority, string> = {
+  LOW: "--tertiary",
+  MEDIUM: "--warning",
+  HIGH: "--destructive",
+}
 const fieldClass =
   "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
@@ -88,17 +93,16 @@ export function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined}>
+      <DialogContent aria-describedby={undefined} className="tick-corners">
         <DialogHeader>
+          <p className="label-mono">{isEdit ? "EDIT ENTRY" : "NEW ENTRY"}</p>
           <DialogTitle>{isEdit ? "Edit task" : "Add task"}</DialogTitle>
         </DialogHeader>
 
-        <NotchCard size="sm" className="bg-surface p-4 shadow-none">
+        <Panel ticks={false} bodyClassName="p-4">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">
-                Title
-              </label>
+              <label className="label-mono">Title</label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -108,9 +112,7 @@ export function TaskDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">
-                Details
-              </label>
+              <label className="label-mono">Details</label>
               <textarea
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
@@ -122,9 +124,7 @@ export function TaskDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-foreground">
-                  Due date
-                </label>
+                <label className="label-mono">Due date</label>
                 <input
                   type="date"
                   value={dueAt}
@@ -133,9 +133,7 @@ export function TaskDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-foreground">
-                  Subject
-                </label>
+                <label className="label-mono">Subject</label>
                 <select
                   value={subjectId}
                   onChange={(e) => setSubjectId(e.target.value)}
@@ -152,35 +150,48 @@ export function TaskDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">
-                Priority
-              </label>
+              <label className="label-mono">Priority</label>
               <div className="flex gap-2">
-                {PRIORITIES.map((p) => (
-                  <Button
-                    key={p}
-                    type="button"
-                    size="sm"
-                    variant={priority === p ? "default" : "secondary"}
-                    onClick={() => setPriority(p)}
-                  >
-                    {p.charAt(0) + p.slice(1).toLowerCase()}
-                  </Button>
-                ))}
+                {PRIORITIES.map((p) => {
+                  const active = priority === p
+                  const tone = PRIORITY_TONE[p]
+                  return (
+                    <Button
+                      key={p}
+                      type="button"
+                      size="sm"
+                      variant={active ? "default" : "secondary"}
+                      onClick={() => setPriority(p)}
+                      className="pressable font-mono text-xs uppercase tracking-wide"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: `hsl(var(${tone}) / 0.15)`,
+                              color: `hsl(var(${tone}))`,
+                              borderColor: `hsl(var(${tone}) / 0.4)`,
+                            }
+                          : undefined
+                      }
+                    >
+                      {p}
+                    </Button>
+                  )
+                })}
               </div>
             </div>
           </div>
-        </NotchCard>
+        </Panel>
 
         <div className="flex justify-end gap-2">
           <Button
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={pending}
+            className="pressable"
           >
             Cancel
           </Button>
-          <Button onClick={onSubmit} disabled={pending}>
+          <Button onClick={onSubmit} disabled={pending} className="pressable">
             {pending ? "Saving…" : isEdit ? "Save" : "Add task"}
           </Button>
         </div>

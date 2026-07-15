@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { StatCard } from "@/components/shared/stat-card"
-import { StatProgress } from "@/components/shared/stat-progress"
+import { Gauge } from "@/components/control/gauge"
+import type { LampTone } from "@/components/control/status-lamp"
 import { calculateBunk } from "@/lib/bunk-calculator"
+import { cn } from "@/lib/utils"
 
 export function BunkCalculator({
   attended,
@@ -22,50 +23,46 @@ export function BunkCalculator({
   const [whatIf, setWhatIf] = useState(1)
   const projected = result.projectedPercentage(whatIf)
 
-  const healthy = result.percentage >= localThreshold
-  const ringColor =
-    result.percentage >= localThreshold
-      ? "hsl(var(--tertiary))"
-      : result.percentage >= localThreshold - 5
-        ? "hsl(var(--secondary))"
-        : "hsl(var(--destructive))"
+  const hasData = total > 0
+  const healthy = hasData && result.percentage >= localThreshold
+  const tone: LampTone = !hasData ? "idle" : healthy ? "safe" : "danger"
+  const statusLabel = !hasData ? "NO DATA" : healthy ? "SAFE TO BUNK" : "ATTEND"
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      <StatCard
-        variant="ring"
-        percent={result.percentage}
-        display={`${Math.round(result.percentage)}%`}
-        caption={`${attended} / ${total} attended`}
-        color={ringColor}
-        size={168}
-      />
+    <div className="flex flex-col items-center gap-6">
+      <div className="grid-field">
+        <Gauge
+          value={result.percentage}
+          hasData={hasData}
+          caption={hasData ? `${attended} / ${total} ATTENDED` : "NO RECORDS"}
+          statusLabel={statusLabel}
+          tone={tone}
+          size={220}
+        />
+      </div>
 
-      {total === 0 ? (
-        <p className="text-center text-sm text-muted-foreground">
-          Mark a few classes to see your bunk status.
-        </p>
-      ) : (
+      {hasData ? (
         <div
-          className={`w-full rounded-lg border p-4 text-center ${
+          className={cn(
+            "w-full rounded-md border px-4 py-3 text-center",
             healthy
-              ? "border-tertiary/30 bg-tertiary/5"
-              : "border-destructive/30 bg-destructive/5"
-          }`}
+              ? "border-tertiary/30 bg-tertiary/10"
+              : "border-destructive/30 bg-destructive/10"
+          )}
         >
           {healthy ? (
-            <p className="text-sm">
-              ✅ You can bunk{" "}
-              <span className="font-display text-lg font-extrabold text-tertiary">
+            <p className="text-sm text-foreground">
+              You can bunk{" "}
+              <span className="readout text-lg font-bold text-tertiary">
                 {result.canBunk}
               </span>{" "}
               more {result.canBunk === 1 ? "class" : "classes"} and stay above{" "}
               {localThreshold}%.
             </p>
           ) : (
-            <p className="text-sm">
-              ⚠️ Attend{" "}
-              <span className="font-display text-lg font-extrabold text-destructive">
+            <p className="text-sm text-foreground">
+              Attend{" "}
+              <span className="readout text-lg font-bold text-destructive">
                 {result.mustAttend}
               </span>{" "}
               more {result.mustAttend === 1 ? "class" : "classes"} to reach{" "}
@@ -73,13 +70,19 @@ export function BunkCalculator({
             </p>
           )}
         </div>
+      ) : (
+        <p className="text-center text-sm text-muted-foreground">
+          Mark a few classes to see your bunk status.
+        </p>
       )}
 
-      {/* Threshold */}
+      {/* Threshold instrument */}
       <div className="w-full">
-        <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-          <span>Minimum required</span>
-          <span className="font-medium text-foreground">{localThreshold}%</span>
+        <div className="mb-1.5 flex items-center justify-between">
+          <span className="label-mono">MIN. REQUIRED</span>
+          <span className="readout text-sm font-semibold text-foreground">
+            {localThreshold}%
+          </span>
         </div>
         <input
           type="range"
@@ -94,38 +97,40 @@ export function BunkCalculator({
         />
       </div>
 
-      {/* What-if */}
-      {total > 0 ? (
-        <div className="w-full rounded-lg bg-muted/50 p-3">
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-muted-foreground">If I bunk</span>
+      {/* What-if instrument */}
+      {hasData ? (
+        <div className="w-full rounded-md border border-border bg-muted/20 p-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="label-mono">IF BUNK</span>
             <input
               type="number"
               min={0}
               value={whatIf}
               onChange={(e) => setWhatIf(Math.max(0, Number(e.target.value)))}
-              className="w-16 rounded-md border border-border bg-transparent px-2 py-1 text-center text-sm"
+              className="readout w-16 rounded-md border border-border bg-transparent px-2 py-1 text-center text-sm"
             />
-            <span className="text-muted-foreground">more →</span>
+            <span className="label-mono">MORE →</span>
             <span
-              className={`font-display font-bold ${
-                projected >= localThreshold
-                  ? "text-tertiary"
-                  : "text-destructive"
-              }`}
+              className={cn(
+                "readout font-bold",
+                projected >= localThreshold ? "text-tertiary" : "text-destructive"
+              )}
             >
               {Math.round(projected)}%
             </span>
           </div>
-          <StatProgress
-            value={projected}
-            color={
-              projected >= localThreshold
-                ? "hsl(var(--tertiary))"
-                : "hsl(var(--destructive))"
-            }
-            className="mt-2 h-1.5"
-          />
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full transition-[width] duration-300"
+              style={{
+                width: `${Math.min(100, Math.max(0, projected))}%`,
+                background:
+                  projected >= localThreshold
+                    ? "hsl(var(--tertiary))"
+                    : "hsl(var(--destructive))",
+              }}
+            />
+          </div>
         </div>
       ) : null}
     </div>

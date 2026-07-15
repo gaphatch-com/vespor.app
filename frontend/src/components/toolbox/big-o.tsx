@@ -37,14 +37,14 @@ export function BigO() {
       <p className="text-sm text-muted-foreground">
         Ranked best (fewest operations as <span className="font-mono">n</span> grows) to worst.
       </p>
-      <div className="overflow-hidden rounded-lg border border-border">
+      <div className="overflow-hidden rounded-md border border-border">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border bg-card text-left text-xs text-muted-foreground">
-              <th className="px-3 py-2 font-medium">Complexity</th>
-              <th className="px-3 py-2 font-medium">Name</th>
-              <th className="hidden px-3 py-2 font-medium sm:table-cell">Example</th>
-              <th className="px-3 py-2 font-medium">Growth</th>
+            <tr className="border-b border-border bg-card text-left">
+              <th className="label-mono px-3 py-2 font-medium">Complexity</th>
+              <th className="label-mono px-3 py-2 font-medium">Name</th>
+              <th className="label-mono hidden px-3 py-2 font-medium sm:table-cell">Example</th>
+              <th className="label-mono px-3 py-2 font-medium">Growth</th>
             </tr>
           </thead>
           <tbody>
@@ -52,7 +52,7 @@ export function BigO() {
               const meta = rankMeta(c.rank)
               return (
                 <tr key={c.notation} className="border-b border-border last:border-0">
-                  <td className="px-3 py-3 font-mono text-sm font-semibold tabular-nums">
+                  <td className="readout px-3 py-3 text-sm font-semibold text-primary">
                     {c.notation}
                   </td>
                   <td className="px-3 py-3 align-top">

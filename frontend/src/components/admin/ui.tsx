@@ -9,9 +9,34 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Panel } from "@/components/control/panel"
 import { EmptyState } from "@/components/shared/empty-state"
 
 export const fmt = new Intl.NumberFormat("en-IN")
+
+/** A single instrument readout tile — the admin KPI unit (label + big mono
+ * number + optional hint), replacing the old flat `StatCard`. */
+export function KpiReadout({
+  label,
+  value,
+  hint,
+}: {
+  label: string
+  value: string
+  hint?: string
+}) {
+  return (
+    <div className="panel tick-corners rounded-md px-4 py-3">
+      <p className="label-mono">{label}</p>
+      <p className="readout mt-1 font-display text-2xl font-bold text-foreground">
+        {value}
+      </p>
+      {hint ? (
+        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+      ) : null}
+    </div>
+  )
+}
 
 export function BreakdownBars({
   rows,
@@ -29,11 +54,11 @@ export function BreakdownBars({
           <span className="truncate text-muted-foreground">{r.label}</span>
           <span className="h-2.5 overflow-hidden rounded-full bg-primary/10">
             <span
-              className="block h-full rounded-full bg-primary"
+              className="glow-primary block h-full rounded-full bg-primary"
               style={{ width: `${(r.count / max) * 100}%` }}
             />
           </span>
-          <span className="text-right font-medium tabular-nums">
+          <span className="readout text-right font-medium">
             {fmt.format(r.count)}
           </span>
         </div>
@@ -57,7 +82,7 @@ export function Section({
   return (
     <section>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold">{title}</h2>
+        <p className="label-mono text-primary">{title}</p>
         {action}
       </div>
       {children}
@@ -84,7 +109,7 @@ export function WaitlistTable({
     OTHER: "Other",
   }
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+    <Panel bodyClassName="p-0" scan={entries.length > 0}>
       <Table className="min-w-[640px]">
         <TableHeader>
           <TableRow>
@@ -108,7 +133,7 @@ export function WaitlistTable({
               <TableCell className="text-muted-foreground">
                 {e.source || "—"}
               </TableCell>
-              <TableCell className="text-muted-foreground">
+              <TableCell className="readout text-muted-foreground">
                 {e.createdAt.toLocaleString("en-IN", {
                   dateStyle: "medium",
                   timeStyle: "short",
@@ -130,6 +155,6 @@ export function WaitlistTable({
           ) : null}
         </TableBody>
       </Table>
-    </div>
+    </Panel>
   )
 }

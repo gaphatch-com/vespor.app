@@ -9,13 +9,11 @@ import {
   Upload,
   BadgeCheck,
   Loader2,
-  Lock,
 } from "lucide-react"
 import { toast } from "sonner"
-import { Card, CardContent } from "@/components/ui/card"
-import { NotchCard } from "@/components/ui/notch-card"
 import { Button } from "@/components/ui/button"
-import { PageHeader } from "@/components/layout/page-header"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -118,31 +116,35 @@ export default function CommunityPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <PageHeader
-        eyebrow="Commons"
-        title="Community"
-        subtitle="Notes, cheat-sheets, and papers shared by students."
-        action={
-          canUpload ? (
-            <Button
-              onClick={() => inputRef.current?.click()}
-              disabled={upload.isPending}
-            >
-              {upload.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Upload className="h-4 w-4" />
-              )}
-              Share a file
-            </Button>
-          ) : (
-            <Badge variant="secondary" className="gap-1">
-              <Lock className="h-3 w-3" /> Uploading is Pro
-            </Badge>
-          )
-        }
-      />
+    <div className="mx-auto flex max-w-4xl flex-col gap-5">
+      {/* Boot header */}
+      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="label-mono text-primary">VESPOR // COMMONS</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            Community
+          </h1>
+          <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
+            Notes, cheat-sheets, and papers shared by students.
+          </p>
+        </div>
+        {canUpload ? (
+          <Button
+            className="pressable"
+            onClick={() => inputRef.current?.click()}
+            disabled={upload.isPending}
+          >
+            {upload.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            Share a file
+          </Button>
+        ) : (
+          <StatusLamp tone="warn" label="UPLOADING IS PRO" pulse={false} />
+        )}
+      </div>
       <input
         ref={inputRef}
         type="file"
@@ -212,7 +214,7 @@ export default function CommunityPage() {
 
       {/* Pending upload composer */}
       {pendingFile ? (
-        <NotchCard className="warm-shadow flex flex-col gap-3 p-4">
+        <Panel title="SHARE // NEW UPLOAD" bodyClassName="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
             Sharing{" "}
             <span className="font-medium text-foreground">
@@ -227,6 +229,7 @@ export default function CommunityPage() {
           />
           <div className="flex gap-2">
             <Button
+              className="pressable"
               onClick={submitUpload}
               disabled={!title.trim() || upload.isPending}
             >
@@ -239,6 +242,7 @@ export default function CommunityPage() {
             </Button>
             <Button
               variant="ghost"
+              className="pressable"
               onClick={() => {
                 setPendingFile(null)
                 setTitle("")
@@ -247,72 +251,81 @@ export default function CommunityPage() {
               Cancel
             </Button>
           </div>
-        </NotchCard>
+        </Panel>
       ) : null}
 
       {/* List */}
-      {isLoading ? (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-lg" />
-          ))}
-        </div>
-      ) : files.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          {files.map((f) => (
-            <div
-              key={f.id}
-              className="flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-3"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10">
-                <BookMarked className="h-5 w-5 text-primary" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate text-sm font-medium text-foreground">
-                  {f.title}
-                  {f.verified ? (
-                    <BadgeCheck className="h-4 w-4 shrink-0 text-tertiary" />
-                  ) : null}
-                  {f.stream ? (
-                    <Badge
-                      variant="secondary"
-                      className="shrink-0 px-1.5 py-0 text-[10px]"
-                    >
-                      {STREAM_LABELS[f.stream] ?? f.stream}
-                    </Badge>
-                  ) : null}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {f.uploader}
-                  {f.university ? ` · ${f.university}` : ""} ·{" "}
-                  {formatBytes(f.size)} · {f.downloads} downloads
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onDownload(f)}
-                aria-label="Download"
+      <Panel
+        title="LIBRARY"
+        bodyClassName="p-0"
+        headerRight={
+          files.length > 0 ? (
+            <span className="label-mono">{files.length} FILES</span>
+          ) : undefined
+        }
+      >
+        {isLoading ? (
+          <div className="flex flex-col gap-2 p-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-16 w-full rounded-md" />
+            ))}
+          </div>
+        ) : files.length > 0 ? (
+          <ul className="divide-y divide-border">
+            {files.map((f) => (
+              <li
+                key={f.id}
+                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
               >
-                <Download className="h-4 w-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <Card className="warm-shadow">
-          <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <BookMarked className="h-6 w-6 text-primary" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
+                  <BookMarked className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 truncate text-sm font-medium text-foreground">
+                    {f.title}
+                    {f.verified ? (
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-tertiary" />
+                    ) : null}
+                    {f.stream ? (
+                      <Badge
+                        variant="secondary"
+                        className="shrink-0 px-1.5 py-0 text-[10px]"
+                      >
+                        {STREAM_LABELS[f.stream] ?? f.stream}
+                      </Badge>
+                    ) : null}
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                    {f.uploader}
+                    {f.university ? ` · ${f.university}` : ""} ·{" "}
+                    {formatBytes(f.size)} · {f.downloads} downloads
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="pressable"
+                  onClick={() => onDownload(f)}
+                  aria-label="Download"
+                >
+                  <Download className="h-4 w-4" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex flex-col items-center gap-2 py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <BookMarked className="h-6 w-6" />
             </span>
             <p className="font-medium text-foreground">Nothing here yet</p>
             <p className="max-w-sm text-sm text-muted-foreground">
               Be the first to share notes with your campus.
               {!canUpload ? " Uploading is a Student Pro feature." : ""}
             </p>
-          </CardContent>
-        </Card>
-      )}
+          </div>
+        )}
+      </Panel>
     </div>
   )
 }

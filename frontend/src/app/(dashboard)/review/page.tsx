@@ -4,8 +4,8 @@ import { useEffect, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
-import { PageHeader } from "@/components/layout/page-header"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -40,6 +40,26 @@ const GRADES: { grade: ReviewGrade; label: string; className: string }[] = [
   },
 ]
 
+function CardFace({
+  children,
+  corner,
+  style,
+}: {
+  children: React.ReactNode
+  corner: "front" | "back"
+  style?: React.CSSProperties
+}) {
+  return (
+    <div
+      className="panel tick-corners absolute inset-0 flex flex-col items-center justify-center rounded-md p-8 text-center"
+      style={style}
+      data-face={corner}
+    >
+      {children}
+    </div>
+  )
+}
+
 function FlipCard({
   card,
   flipped,
@@ -53,10 +73,10 @@ function FlipCard({
 
   if (reduceMotion) {
     return (
-      <NotchCard
-        size="lg"
+      <button
+        type="button"
         onClick={onFlip}
-        className="warm-shadow-lg flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center p-8 text-center"
+        className="panel tick-corners scanlines flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-md p-8 text-center"
       >
         <AnimatePresence mode="wait">
           <motion.p
@@ -70,7 +90,7 @@ function FlipCard({
             {flipped ? card.back : card.front}
           </motion.p>
         </AnimatePresence>
-      </NotchCard>
+      </button>
     )
   }
 
@@ -83,26 +103,19 @@ function FlipCard({
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        <NotchCard
-          size="lg"
-          corner="top-right"
-          className="warm-shadow-lg absolute inset-0 flex flex-col items-center justify-center p-8 text-center"
-          style={{ backfaceVisibility: "hidden" }}
-        >
+        <CardFace corner="front" style={{ backfaceVisibility: "hidden" }}>
           <p className="font-display text-xl font-semibold text-foreground">
             {card.front}
           </p>
-        </NotchCard>
-        <NotchCard
-          size="lg"
-          corner="top-left"
-          className="warm-shadow-lg absolute inset-0 flex flex-col items-center justify-center p-8 text-center"
+        </CardFace>
+        <CardFace
+          corner="back"
           style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
         >
           <p className="font-display text-xl font-semibold text-foreground">
             {card.back}
           </p>
-        </NotchCard>
+        </CardFace>
       </motion.div>
     </div>
   )
@@ -144,26 +157,33 @@ export default function ReviewPage() {
     setFlipped(false)
   }
 
+  const header = (
+    <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p className="label-mono text-primary">SPACED REPETITION // DECK</p>
+        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          Review
+        </h1>
+      </div>
+      <StatusLamp
+        tone={!current ? "safe" : "live"}
+        label={!current ? "DECK CLEAR" : "REVIEWING"}
+      />
+    </div>
+  )
+
   if (isLoading || !initialized) {
     return (
-      <div className="mx-auto flex max-w-lg flex-col gap-6">
-        <PageHeader
-          eyebrow="Spaced repetition"
-          title="Review"
-          subtitle="Clear today's deck, one card at a time."
-        />
-        <Skeleton className="h-64 w-full rounded-2xl" />
+      <div className="mx-auto flex max-w-lg flex-col gap-5">
+        {header}
+        <Skeleton className="h-64 w-full rounded-md" />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-6">
-      <PageHeader
-        eyebrow="Spaced repetition"
-        title="Review"
-        subtitle="Clear today's deck, one card at a time."
-      />
+    <div className="mx-auto flex max-w-lg flex-col gap-5">
+      {header}
 
       {!current ? (
         <EmptyState
@@ -172,15 +192,19 @@ export default function ReviewPage() {
           description="No cards due for review right now. Check back tomorrow."
         />
       ) : (
-        <div className="flex flex-col gap-5">
+        <Panel title="REVIEW // DECK" bodyClassName="flex flex-col gap-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-muted-foreground">
-              {doneCount} / {initialCount}
+            <span className="label-mono">
+              {String(doneCount).padStart(2, "0")} /{" "}
+              {String(initialCount).padStart(2, "0")} CLEARED
             </span>
             <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-primary transition-[width] duration-300"
-                style={{ width: `${(doneCount / initialCount) * 100}%` }}
+                style={{
+                  width: `${(doneCount / initialCount) * 100}%`,
+                  boxShadow: "0 0 8px hsl(var(--primary) / 0.6)",
+                }}
               />
             </div>
           </div>
@@ -192,8 +216,8 @@ export default function ReviewPage() {
           />
 
           {!flipped ? (
-            <p className="text-center text-sm text-muted-foreground">
-              Tap the card to reveal the answer
+            <p className="label-mono text-center">
+              TAP THE CARD TO REVEAL THE ANSWER
             </p>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -201,7 +225,7 @@ export default function ReviewPage() {
                 <Button
                   key={g.grade}
                   type="button"
-                  className={g.className}
+                  className={`pressable ${g.className}`}
                   onClick={() => grade(g.grade)}
                 >
                   {g.label}
@@ -209,7 +233,7 @@ export default function ReviewPage() {
               ))}
             </div>
           )}
-        </div>
+        </Panel>
       )}
     </div>
   )

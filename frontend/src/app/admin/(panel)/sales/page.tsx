@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react"
 import { loadSalesStats } from "@/lib/admin-stats"
-import { fmt, Section } from "@/components/admin/ui"
-import { StatCard } from "@/components/shared/stat-card"
+import { fmt, KpiReadout, Section } from "@/components/admin/ui"
+import { StatusLamp } from "@/components/control/status-lamp"
 
 export const dynamic = "force-dynamic"
 
@@ -20,24 +20,27 @@ export default async function AdminSalesPage() {
   const sales = await loadSalesStats()
 
   return (
-    <>
-      <div>
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
-          Founder register · Sales
-        </span>
-        <h1 className="font-display text-2xl font-extrabold">Sales pipeline</h1>
+    <div className="flex flex-col gap-6">
+      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="label-mono text-primary">VESPOR // FOUNDER CONSOLE</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            Sales pipeline
+          </h1>
+        </div>
+        <StatusLamp tone="live" label="LIVE" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Active Pro" value={fmt.format(sales.activePro)} />
-        <StatCard
-          label="Est. MRR"
+        <KpiReadout label="ACTIVE PRO" value={fmt.format(sales.activePro)} />
+        <KpiReadout
+          label="EST. MRR"
           value={`₹${fmt.format(sales.mrr)}`}
           hint="active Pro × ₹99"
         />
-        <StatCard label="Trialing" value={fmt.format(sales.trialing)} />
-        <StatCard label="Past due" value={fmt.format(sales.pastDue)} />
-        <StatCard label="Churned" value={fmt.format(sales.churned)} />
+        <KpiReadout label="TRIALING" value={fmt.format(sales.trialing)} />
+        <KpiReadout label="PAST DUE" value={fmt.format(sales.pastDue)} />
+        <KpiReadout label="CHURNED" value={fmt.format(sales.churned)} />
       </div>
       <p className="text-xs text-muted-foreground">
         These are DB-side subscription states (synced by the Stripe/Razorpay
@@ -45,7 +48,7 @@ export default async function AdminSalesPage() {
         billing dashboards below. Pricing: ₹99/mo or ₹799/yr.
       </p>
 
-      <Section title="Billing dashboards">
+      <Section title="BILLING DASHBOARDS">
         <div className="grid gap-3 sm:grid-cols-2">
           {billingLinks.map((l) => (
             <a
@@ -53,7 +56,7 @@ export default async function AdminSalesPage() {
               href={l.href}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 text-sm transition hover:border-primary/40"
+              className="pressable flex items-center justify-between rounded-md border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary/40"
             >
               {l.label}
               <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -61,6 +64,6 @@ export default async function AdminSalesPage() {
           ))}
         </div>
       </Section>
-    </>
+    </div>
   )
 }

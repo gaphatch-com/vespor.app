@@ -1,31 +1,30 @@
 import type { Metadata, Viewport } from "next"
-import { Fraunces, Inter, Instrument_Serif } from "next/font/google"
+import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
 import { PWARegister } from "@/components/layout/pwa-register"
 import { AuroraBackground } from "@/components/layout/aurora-background"
 
-// Display serif for headings and big numerals — the web counterpart of the
-// iOS app's Copernicus-like display face. Variable font with optical sizing.
-const fraunces = Fraunces({
+// "Control Room" type system: an engineered grotesque for display, a mono for
+// every instrument readout (numerals, labels, eyebrows), Inter for body.
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
-  axes: ["opsz"],
+})
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
 })
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-inter",
-  display: "swap",
-})
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
   display: "swap",
 })
 
@@ -53,7 +52,7 @@ export const viewport: Viewport = {
   // Light by default (the app defaults to light); ThemeColorMeta re-syncs this
   // to the dark surface when the user toggles dark mode, so the iOS status-bar
   // area always matches the header instead of staying black.
-  themeColor: "#FAF9F5",
+  themeColor: "#0B0E14",
   width: "device-width",
   initialScale: 1,
 }
@@ -66,7 +65,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${fraunces.variable} ${inter.variable} ${instrumentSerif.variable} font-sans antialiased`}
+        className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable} font-sans antialiased`}
       >
         <AuroraBackground />
         <Providers>{children}</Providers>

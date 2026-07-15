@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   useStudySessions,
@@ -13,19 +13,20 @@ import { cn } from "@/lib/utils"
 const WEEKS = 15
 const DAYS_PER_WEEK = 7
 
-// Sequential single-hue ramp (minutes → intensity), validated with the
-// dataviz skill's ordinal palette checks. Empty day always falls back to the
-// neutral `border` token rather than a 6th ramp step.
-// Light: #F4E3DC → #A34E30 (pre-validated). Dark: #71462F → #EDA37F — run
-// through scripts/validate_palette.js "#71462f,#9a5537,#c26339,#e17847,#eda37f"
-// --mode dark --ordinal --surface "#1F1E1D" → ALL CHECKS PASS.
+// Sequential phosphor-teal ramp (minutes → intensity) — the same hue as the
+// Control Room `--primary` accent, so the heatmap reads as one more live
+// instrument readout rather than a separate palette. Empty day always falls
+// back to the neutral `border` token rather than a 6th ramp step.
+// Light: teal 172° tints from pale to the deep phosphor-teal primary.
+// Dark: teal 168° tints from dim housing-teal up to the bright phosphor
+// primary (#35E0C1), each step a brighter step of the same instrument glow.
 const BUCKET_CLASSES = [
   "bg-border", // 0 min — no activity
-  "bg-[#F4E3DC] dark:bg-[#71462F]", // 1–15 min
-  "bg-[#E9B9A6] dark:bg-[#9A5537]", // 16–30 min
-  "bg-[#DB8E71] dark:bg-[#C26339]", // 31–60 min
-  "bg-[#C96442] dark:bg-[#E17847]", // 61–120 min
-  "bg-[#A34E30] dark:bg-[#EDA37F]", // 120+ min
+  "bg-[hsl(172,55%,88%)] dark:bg-[hsl(168,35%,20%)]", // 1–15 min
+  "bg-[hsl(172,62%,74%)] dark:bg-[hsl(168,45%,30%)]", // 16–30 min
+  "bg-[hsl(172,70%,58%)] dark:bg-[hsl(168,55%,40%)]", // 31–60 min
+  "bg-[hsl(172,78%,42%)] dark:bg-[hsl(168,68%,48%)]", // 61–120 min
+  "bg-[hsl(172,84%,32%)] dark:bg-[hsl(168,78%,54%)]", // 120+ min
 ]
 
 const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""]
@@ -143,25 +144,24 @@ export function StudyHeatmap() {
 
   if (isLoading) {
     return (
-      <NotchCard size="sm" className="p-4 sm:p-5">
+      <Panel title="STUDY ACTIVITY" bodyClassName="p-4 sm:p-5">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="mt-4 h-24 w-full" />
-      </NotchCard>
+      </Panel>
     )
   }
 
   return (
-    <NotchCard size="sm" className="p-4 sm:p-5">
-      <div>
-        <h3 className="font-display text-sm font-semibold text-foreground">
-          Study activity
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {totalMinutes} min logged across the last 15 weeks
-        </p>
-      </div>
-
-      <div className="mt-4 overflow-x-auto">
+    <Panel
+      title="STUDY ACTIVITY // 15-WEEK LOG"
+      headerRight={
+        <span className="readout text-xs text-muted-foreground">
+          {totalMinutes} MIN
+        </span>
+      }
+      bodyClassName="p-4 sm:p-5"
+    >
+      <div className="overflow-x-auto">
         <div className="flex w-fit gap-[3px]">
           <div className="flex flex-col justify-between gap-[3px] pt-[15px] pr-1">
             {WEEKDAY_LABELS.map((label, i) => (
@@ -198,13 +198,13 @@ export function StudyHeatmap() {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
-        <span>Less</span>
+      <div className="label-mono mt-3 flex items-center justify-end gap-1.5">
+        <span>LESS</span>
         {BUCKET_CLASSES.map((cls, i) => (
           <div key={i} className={cn("h-3 w-3 rounded-[3px]", cls)} />
         ))}
-        <span>More</span>
+        <span>MORE</span>
       </div>
-    </NotchCard>
+    </Panel>
   )
 }

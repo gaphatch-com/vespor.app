@@ -1,9 +1,8 @@
 import { type ReactNode } from "react"
 
 interface PageHeaderProps {
-  /** Small mono uppercase eyebrow above the title — the calm document accent. */
+  /** Mono uppercase eyebrow above the title — the instrument label. */
   eyebrow?: string
-  /** Page title. ReactNode so a page can add a `font-serif-accent` word. */
   title: ReactNode
   subtitle?: string
   /** Right-aligned action(s), e.g. a primary button. */
@@ -11,20 +10,18 @@ interface PageHeaderProps {
 }
 
 /**
- * The one way every authenticated app page opens: a consistent eyebrow + title
- * + subtitle, with an optional action on the right. Replaces the ad-hoc
- * per-page headers so the app feels like one product.
+ * The Control Room page opener: a mono instrument label + `font-display` title
+ * + subtitle, with an optional action on the right. Shared across the app so
+ * every screen boots the same way.
  */
 export function PageHeader({ eyebrow, title, subtitle, action }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
-            {eyebrow}
-          </span>
+          <span className="label-mono text-primary">{eyebrow}</span>
         ) : null}
-        <h1 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-[28px]">
+        <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
           {title}
         </h1>
         {subtitle ? (

@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation"
 import { ExternalLink } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { LogoMark } from "@/components/brand/logo"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { adminNavItems } from "@/lib/admin-nav"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { useAppStore } from "@/store/app-store"
 
-// Shared nav list used by both the desktop sidebar and the mobile sheet —
-// mirrors the main app's SidebarNav pattern (components/layout/sidebar-nav.tsx).
+// Admin nav styled as an instrument channel list — mirrors the main app's
+// SidebarNav (components/layout/sidebar-nav.tsx): mono channel index per row,
+// phosphor left-edge bar on the active channel.
 function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
   const activeHref = adminNavItems
@@ -18,10 +20,8 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
     .reduce((best, i) => (i.href.length > best.length ? i.href : best), "")
 
   return (
-    <nav className="flex flex-col gap-0.5 px-3">
-      <p className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
-        Founder desk
-      </p>
+    <nav className="flex flex-col gap-0.5 px-2">
+      <p className="label-mono px-3 pb-1.5">Founder desk</p>
       {adminNavItems.map(({ href, label, icon: Icon }, i) => {
         const active = href === activeHref
         return (
@@ -31,24 +31,36 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "group relative flex items-center gap-2.5 rounded px-3 py-2 text-sm transition-colors",
               active
-                ? "register-tab bg-primary/10 text-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "bg-primary/10 text-foreground"
+                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             )}
           >
+            {active ? (
+              <span
+                aria-hidden
+                className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary"
+                style={{ boxShadow: "0 0 8px hsl(var(--primary))" }}
+              />
+            ) : null}
             <span
               className={cn(
-                "font-mono text-[10px] tabular-nums",
-                active ? "text-primary" : "text-muted-foreground/50"
+                "readout w-5 shrink-0 text-[10px]",
+                active
+                  ? "text-primary"
+                  : "text-muted-foreground/45 group-hover:text-muted-foreground"
               )}
             >
               {String(i + 1).padStart(2, "0")}
             </span>
             <Icon
-              className={cn("h-[18px] w-[18px]", active ? "text-primary" : "")}
+              className={cn(
+                "h-[18px] w-[18px] shrink-0 transition-colors",
+                active ? "text-primary" : ""
+              )}
             />
-            {label}
+            <span className="font-medium">{label}</span>
           </Link>
         )
       })}
@@ -58,27 +70,25 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function AdminSidebarBrand() {
   return (
-    <Link href="/admin" className="flex flex-col gap-1.5 px-5 py-4">
+    <Link href="/admin" className="flex flex-col gap-2 border-b border-border px-4 py-4">
       <div className="flex items-center gap-2.5">
-        <LogoMark size={32} aria-hidden />
-        <span className="font-display text-xl font-extrabold tracking-tight">
-          Admin
+        <LogoMark size={28} aria-hidden />
+        <span className="font-display text-sm font-bold tracking-tight text-foreground">
+          VESPOR ADMIN
         </span>
       </div>
-      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
-        Founder register · 2026
-      </span>
+      <StatusLamp tone="live" label="CONSOLE ONLINE" />
     </Link>
   )
 }
 
 function AdminSidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="flex flex-col gap-1 border-t border-border p-3">
+    <div className="flex flex-col gap-1 border-t border-border p-2">
       <Link
         href="/"
         onClick={onNavigate}
-        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="pressable flex items-center gap-2.5 rounded px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
       >
         <ExternalLink className="h-[18px] w-[18px]" />
         View site
@@ -97,8 +107,8 @@ export function AdminSidebar() {
 
   return (
     <>
-      {/* Desktop rail — the register's binding */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface/70 backdrop-blur-xl md:flex">
+      {/* Desktop rail — the console's instrument channel */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface/80 backdrop-blur-xl md:flex">
         <div
           aria-hidden
           className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-primary via-secondary to-primary/40"

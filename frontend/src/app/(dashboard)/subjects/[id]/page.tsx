@@ -11,8 +11,9 @@ import {
   ListChecks,
   Sigma,
 } from "lucide-react"
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
+import { Gauge } from "@/components/control/gauge"
+import { type LampTone } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ModulesSection } from "@/components/subjects/modules-section"
@@ -51,7 +52,7 @@ export default function SubjectDetailPage({
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-32 w-full rounded-lg" />
+        <Skeleton className="h-32 w-full rounded-md" />
       </div>
     )
   }
@@ -59,10 +60,11 @@ export default function SubjectDetailPage({
   if (!subject) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 py-16 text-center">
+        <p className="label-mono">SUBJECT // NOT FOUND</p>
         <p className="text-sm text-muted-foreground">
           Subject not found, or you don&apos;t have access to it.
         </p>
-        <Button asChild variant="secondary">
+        <Button asChild variant="secondary" className="pressable">
           <Link href="/subjects">
             <ArrowLeft className="h-4 w-4" /> Back to subjects
           </Link>
@@ -71,154 +73,199 @@ export default function SubjectDetailPage({
     )
   }
 
+  const mastery = Math.round(subject.masteryScore)
+  const masteryTone: LampTone =
+    mastery >= 70 ? "safe" : mastery >= 40 ? "warn" : "danger"
+  const masteryStatus =
+    mastery >= 70 ? "ON TRACK" : mastery >= 40 ? "NEEDS WORK" : "BEHIND"
+
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <Button asChild variant="ghost" size="sm" className="self-start">
+    <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <Button
+        asChild
+        variant="ghost"
+        size="sm"
+        className="pressable self-start"
+      >
         <Link href="/subjects">
           <ArrowLeft className="h-4 w-4" /> Subjects
         </Link>
       </Button>
 
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <span
-          className="flex h-12 w-12 items-center justify-center rounded-xl text-lg font-extrabold text-white"
-          style={{ background: subject.color || "#C96442" }}
-        >
-          {subject.name.slice(0, 1).toUpperCase()}
-        </span>
-        <div>
-          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
-            Subject
-          </span>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-            {subject.name}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {subject.code || "No code"} · Mastery{" "}
-            {Math.round(subject.masteryScore)}%
-          </p>
+      {/* Console header — the subject's instrument face */}
+      <Panel className="cr-boot" bodyClassName="p-5 sm:p-6">
+        <div className="grid items-center gap-6 sm:grid-cols-[1fr_auto]">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md text-lg font-extrabold text-white"
+              style={{
+                background: subject.color || "#C96442",
+                boxShadow: `0 0 16px ${subject.color || "#C96442"}66`,
+              }}
+            >
+              {subject.name.slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="label-mono text-primary">SUBJECT // CONSOLE</p>
+              <h1 className="mt-0.5 truncate font-display text-2xl font-bold tracking-tight text-foreground">
+                {subject.name}
+              </h1>
+              <p className="readout mt-0.5 text-xs text-muted-foreground">
+                {subject.code || "NO CODE"}
+              </p>
+            </div>
+          </div>
+          <div className="mx-auto sm:mx-0">
+            <Gauge
+              value={mastery}
+              size={104}
+              caption="MASTERY"
+              statusLabel={masteryStatus}
+              tone={masteryTone}
+            />
+          </div>
         </div>
-      </div>
+      </Panel>
 
       {/* Notes */}
-      <NotchCard className="warm-shadow">
-        <CardHeader className="flex-row items-center justify-between space-y-0">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <FileText className="h-4 w-4 text-primary" /> Notes (
-            {subjectNotes.length})
-          </CardTitle>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/notes">Open</Link>
-          </Button>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          {subjectNotes.length ? (
-            subjectNotes.slice(0, 5).map((n) => (
-              <Link
-                key={n.id}
-                href={`/notes/${n.id}`}
-                className="truncate rounded px-2 py-1.5 text-sm text-foreground hover:bg-muted"
-              >
-                {n.title}
-              </Link>
-            ))
-          ) : (
-            <p className="text-sm text-muted-foreground">No notes yet.</p>
-          )}
-        </CardContent>
-      </NotchCard>
+      <Panel
+        title="NOTES"
+        headerRight={
+          <span className="flex items-center gap-3">
+            <span className="readout text-xs text-muted-foreground">
+              {String(subjectNotes.length).padStart(2, "0")}
+            </span>
+            <Link href="/notes" className="label-mono hover:text-primary">
+              OPEN →
+            </Link>
+          </span>
+        }
+        bodyClassName="p-0"
+      >
+        {subjectNotes.length ? (
+          <ul className="divide-y divide-border">
+            {subjectNotes.slice(0, 5).map((n, i) => (
+              <li key={n.id}>
+                <Link
+                  href={`/notes/${n.id}`}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-muted/40"
+                >
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="readout text-xs text-muted-foreground">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{n.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+            No notes yet.
+          </p>
+        )}
+      </Panel>
 
       {/* Tasks */}
-      <NotchCard className="warm-shadow">
-        <CardHeader className="flex-row items-center justify-between space-y-0">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ListTodo className="h-4 w-4 text-secondary" /> Open tasks (
-            {subjectTasks.length})
-          </CardTitle>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/tasks">Open</Link>
-          </Button>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          {subjectTasks.length ? (
-            subjectTasks.slice(0, 5).map((t) => (
-              <div key={t.id} className="px-2 py-1.5 text-sm text-foreground">
-                {t.title}
-              </div>
-            ))
-          ) : (
-            <p className="text-sm text-muted-foreground">No open tasks.</p>
-          )}
-        </CardContent>
-      </NotchCard>
+      <Panel
+        title="OPEN TASKS"
+        headerRight={
+          <span className="flex items-center gap-3">
+            <span className="readout text-xs text-muted-foreground">
+              {String(subjectTasks.length).padStart(2, "0")}
+            </span>
+            <Link href="/tasks" className="label-mono hover:text-primary">
+              OPEN →
+            </Link>
+          </span>
+        }
+        bodyClassName="p-0"
+      >
+        {subjectTasks.length ? (
+          <ul className="divide-y divide-border">
+            {subjectTasks.slice(0, 5).map((t, i) => (
+              <li
+                key={t.id}
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground"
+              >
+                <ListTodo className="h-3.5 w-3.5 shrink-0 text-secondary" />
+                <span className="readout text-xs text-muted-foreground">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0 flex-1 truncate">{t.title}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+            No open tasks.
+          </p>
+        )}
+      </Panel>
 
       {/* Modules */}
-      <NotchCard className="warm-shadow">
-        <CardHeader className="space-y-0">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ListChecks className="h-4 w-4 text-primary" /> Modules
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ModulesSection subjectId={id} />
-        </CardContent>
-      </NotchCard>
+      <Panel
+        title="MODULES"
+        headerRight={<ListChecks className="h-4 w-4 text-primary" />}
+      >
+        <ModulesSection subjectId={id} />
+      </Panel>
 
       {/* Cheat sheet */}
-      <NotchCard className="warm-shadow">
-        <CardHeader className="space-y-0">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Sigma className="h-4 w-4 text-secondary" /> Cheat sheet
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <CheatSheetSection subjectId={id} />
-        </CardContent>
-      </NotchCard>
+      <Panel
+        title="CHEAT SHEET"
+        headerRight={<Sigma className="h-4 w-4 text-secondary" />}
+      >
+        <CheatSheetSection subjectId={id} />
+      </Panel>
 
       {/* Files */}
-      <NotchCard className="warm-shadow">
-        <CardHeader className="flex-row items-center justify-between space-y-0">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <FileIcon className="h-4 w-4 text-tertiary" /> Files (
-            {subjectFiles.length})
-          </CardTitle>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/files">Open</Link>
-          </Button>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          {subjectFiles.length ? (
-            subjectFiles.slice(0, 5).map((f) => (
-              <div
+      <Panel
+        title="FILES"
+        headerRight={
+          <span className="flex items-center gap-3">
+            <span className="readout text-xs text-muted-foreground">
+              {String(subjectFiles.length).padStart(2, "0")}
+            </span>
+            <Link href="/files" className="label-mono hover:text-primary">
+              OPEN →
+            </Link>
+          </span>
+        }
+        bodyClassName="p-0"
+      >
+        {subjectFiles.length ? (
+          <ul className="divide-y divide-border">
+            {subjectFiles.slice(0, 5).map((f) => (
+              <li
                 key={f.id}
-                className="flex justify-between px-2 py-1.5 text-sm text-foreground"
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground"
               >
-                <span className="truncate">{f.name}</span>
-                <span className="shrink-0 text-muted-foreground">
+                <FileIcon className="h-3.5 w-3.5 shrink-0 text-tertiary" />
+                <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                <span className="readout shrink-0 text-xs text-muted-foreground">
                   {formatBytes(f.size)}
                 </span>
-              </div>
-            ))
-          ) : (
-            <p className="text-sm text-muted-foreground">No files yet.</p>
-          )}
-        </CardContent>
-      </NotchCard>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+            No files yet.
+          </p>
+        )}
+      </Panel>
 
       {/* Attendance link */}
-      <NotchCard className="warm-shadow">
-        <CardContent className="flex items-center justify-between py-4">
-          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <CalendarCheck className="h-4 w-4 text-primary" /> Attendance & bunk
-            calculator
-          </span>
-          <Button asChild variant="secondary" size="sm">
-            <Link href="/attendance">Open</Link>
-          </Button>
-        </CardContent>
-      </NotchCard>
+      <Panel bodyClassName="flex items-center justify-between p-4">
+        <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+          <CalendarCheck className="h-4 w-4 text-primary" /> Attendance &amp;
+          bunk calculator
+        </span>
+        <Button asChild variant="secondary" size="sm" className="pressable">
+          <Link href="/attendance">Open</Link>
+        </Button>
+      </Panel>
     </div>
   )
 }

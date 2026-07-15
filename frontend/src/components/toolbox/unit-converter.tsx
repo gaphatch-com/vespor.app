@@ -94,17 +94,17 @@ export function UnitConverter() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="inline-flex w-full rounded-lg bg-muted p-1 sm:w-auto">
+      <div className="inline-flex w-full flex-wrap gap-2 sm:w-auto">
         {(Object.keys(CATEGORIES) as Category[]).map((key) => (
           <button
             key={key}
             type="button"
             onClick={() => onSwitchCategory(key)}
             className={cn(
-              "flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none",
+              "label-mono pressable flex-1 rounded-md border px-4 py-1.5 transition-colors sm:flex-none",
               category === key
-                ? "bg-background text-foreground shadow"
-                : "text-muted-foreground hover:text-foreground"
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
             )}
           >
             {CATEGORIES[key].label}
@@ -122,7 +122,7 @@ export function UnitConverter() {
               : formatNumber(base / u.toBase)
           return (
             <div key={u.key} className="flex flex-col gap-1.5">
-              <label htmlFor={`unit-${u.key}`} className="text-xs text-muted-foreground">
+              <label htmlFor={`unit-${u.key}`} className="label-mono">
                 {u.label}
               </label>
               <Input
@@ -130,7 +130,7 @@ export function UnitConverter() {
                 inputMode="decimal"
                 value={value}
                 onChange={(e) => onFieldChange(u.key, e.target.value)}
-                className="font-mono tabular-nums"
+                className="readout"
               />
             </div>
           )

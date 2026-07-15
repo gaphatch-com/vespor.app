@@ -8,10 +8,12 @@ import {
 import {
   BreakdownBars,
   fmt,
+  KpiReadout,
   Section,
   WaitlistTable,
 } from "@/components/admin/ui"
-import { StatCard } from "@/components/shared/stat-card"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
 
 export const dynamic = "force-dynamic"
 
@@ -44,20 +46,21 @@ export default async function AdminDashboardPage() {
   ])
 
   return (
-    <>
-      <div>
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
-          Founder register · Overview
-        </span>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight">
-          Dashboard
-        </h1>
-        <div className="register-rule mt-3" />
+    <div className="flex flex-col gap-8">
+      {/* Boot header */}
+      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="label-mono text-primary">VESPOR // FOUNDER CONSOLE</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            Dashboard
+          </h1>
+        </div>
+        <StatusLamp tone="live" label="LIVE" />
       </div>
 
       {!waitlist.ready ? (
-        <div className="flex items-center gap-3 rounded-xl border border-secondary/40 bg-secondary/10 p-4 text-sm">
-          <TriangleAlert className="h-4 w-4 shrink-0 text-secondary" />
+        <div className="cr-boot panel tick-corners flex items-center gap-3 rounded-md p-4 text-sm">
+          <TriangleAlert className="h-4 w-4 shrink-0 text-warning" />
           <p>
             The <code>waitlist_entries</code> table doesn&apos;t exist yet — run{" "}
             <code>npm run db:push</code> to create it. Waitlist numbers below
@@ -66,70 +69,71 @@ export default async function AdminDashboardPage() {
         </div>
       ) : null}
 
-      <Section title="Waitlist">
+      <Section title="WAITLIST">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Total signups" value={fmt.format(waitlist.total)} />
-          <StatCard
-            label="Last 24 hours"
+          <KpiReadout
+            label="TOTAL SIGNUPS"
+            value={fmt.format(waitlist.total)}
+          />
+          <KpiReadout
+            label="LAST 24 HOURS"
             value={fmt.format(waitlist.last24h)}
           />
-          <StatCard label="Last 7 days" value={fmt.format(waitlist.last7d)} />
-          <StatCard
-            label="App accounts"
+          <KpiReadout label="LAST 7 DAYS" value={fmt.format(waitlist.last7d)} />
+          <KpiReadout
+            label="APP ACCOUNTS"
             value={fmt.format(product.users)}
             hint="conversion target once sign-up opens"
           />
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-surface p-5">
-            <h3 className="mb-4 text-sm font-semibold">By stream</h3>
+          <Panel title="BY STREAM">
             <BreakdownBars rows={waitlist.byStream} />
-          </div>
-          <div className="rounded-2xl border border-border bg-surface p-5">
-            <h3 className="mb-4 text-sm font-semibold">Top colleges</h3>
+          </Panel>
+          <Panel title="TOP COLLEGES">
             <BreakdownBars rows={waitlist.topColleges} />
-          </div>
+          </Panel>
         </div>
       </Section>
 
-      <Section title="Product usage">
+      <Section title="PRODUCT USAGE">
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-7">
-          <StatCard label="Users" value={fmt.format(product.users)} />
-          <StatCard label="Subjects" value={fmt.format(product.subjects)} />
-          <StatCard label="Notes" value={fmt.format(product.notes)} />
-          <StatCard label="Tasks" value={fmt.format(product.tasks)} />
-          <StatCard label="Files" value={fmt.format(product.files)} />
-          <StatCard
-            label="AI generations"
+          <KpiReadout label="USERS" value={fmt.format(product.users)} />
+          <KpiReadout label="SUBJECTS" value={fmt.format(product.subjects)} />
+          <KpiReadout label="NOTES" value={fmt.format(product.notes)} />
+          <KpiReadout label="TASKS" value={fmt.format(product.tasks)} />
+          <KpiReadout label="FILES" value={fmt.format(product.files)} />
+          <KpiReadout
+            label="AI GENERATIONS"
             value={fmt.format(product.aiGenerations)}
           />
-          <StatCard
-            label="Telegram linked"
+          <KpiReadout
+            label="TELEGRAM LINKED"
             value={fmt.format(product.telegramLinked)}
           />
         </div>
       </Section>
 
-      <Section title="Sales pipeline">
+      <Section title="SALES PIPELINE">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <StatCard label="Active Pro" value={fmt.format(sales.activePro)} />
-          <StatCard
-            label="Est. MRR"
+          <KpiReadout label="ACTIVE PRO" value={fmt.format(sales.activePro)} />
+          <KpiReadout
+            label="EST. MRR"
             value={`₹${fmt.format(sales.mrr)}`}
             hint="active Pro × ₹99"
           />
-          <StatCard label="Trialing" value={fmt.format(sales.trialing)} />
-          <StatCard label="Past due" value={fmt.format(sales.pastDue)} />
-          <StatCard label="Churned" value={fmt.format(sales.churned)} />
+          <KpiReadout label="TRIALING" value={fmt.format(sales.trialing)} />
+          <KpiReadout label="PAST DUE" value={fmt.format(sales.pastDue)} />
+          <KpiReadout label="CHURNED" value={fmt.format(sales.churned)} />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-3 text-xs text-muted-foreground">
           Authoritative revenue lives in Stripe/Razorpay — these are DB-side
           subscription states.
         </p>
       </Section>
 
       <Section
-        title="Latest waitlist signups"
+        title="LATEST WAITLIST SIGNUPS"
         action={
           <div className="flex items-center gap-3 text-sm">
             <Link
@@ -150,7 +154,7 @@ export default async function AdminDashboardPage() {
         <WaitlistTable entries={waitlist.latest} />
       </Section>
 
-      <Section title="Deep analytics">
+      <Section title="DEEP ANALYTICS">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {externalLinks.map((l) => (
             <a
@@ -158,7 +162,7 @@ export default async function AdminDashboardPage() {
               href={l.href}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 text-sm transition hover:border-primary/40"
+              className="pressable flex items-center justify-between rounded-md border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary/40"
             >
               {l.label}
               <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -166,6 +170,6 @@ export default async function AdminDashboardPage() {
           ))}
         </div>
       </Section>
-    </>
+    </div>
   )
 }

@@ -8,12 +8,12 @@ import {
   FileText,
   BookOpen,
 } from "lucide-react"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
+import { Gauge } from "@/components/control/gauge"
+import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
+import { TiltCard } from "@/components/control/tilt-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PageHeader } from "@/components/layout/page-header"
-import { ListRow } from "@/components/shared/list-row"
-import { VerdictBadge } from "@/components/shared/verdict-badge"
 import { MasteryRing } from "@/components/shared/mastery-ring"
 import { StudyHeatmap } from "@/components/dashboard/study-heatmap"
 import { useSubjects } from "@/hooks/use-subjects"
@@ -40,7 +40,7 @@ export default function DashboardPage() {
   const subjectList = subjects ?? []
   const subjectById = new Map(subjectList.map((s) => [s.id, s]))
 
-  // ── Ledger tallies ──────────────────────────────────────────────
+  // ── Readouts ────────────────────────────────────────────────────
   const allTasks = tasks ?? []
   const openTasks = allTasks.filter((t) => !t.completed)
   const avgMastery = subjectList.length
@@ -52,10 +52,10 @@ export default function DashboardPage() {
   const streak = user?.streak ?? 0
 
   const tallies = [
-    { label: "Subjects", value: subjects ? String(subjectList.length) : "—" },
-    { label: "Open tasks", value: tasks ? String(openTasks.length) : "—" },
-    { label: "Streak", value: user ? `${streak}d` : "—" },
-    { label: "Avg. mastery", value: subjectList.length ? `${avgMastery}%` : "—" },
+    { label: "SUBJECTS", value: subjects ? String(subjectList.length) : "—" },
+    { label: "OPEN TASKS", value: tasks ? String(openTasks.length) : "—" },
+    { label: "STREAK", value: user ? `${streak}d` : "—" },
+    { label: "AVG MASTERY", value: subjectList.length ? `${avgMastery}%` : "—" },
   ]
 
   // ── The verdict (signature) ─────────────────────────────────────
@@ -73,6 +73,9 @@ export default function DashboardPage() {
     .filter((s) => s.isSafe)
     .sort((a, b) => a.canBunk - b.canBunk)[0]
   const worst = [...atRisk].sort((a, b) => b.mustAttend - a.mustAttend)[0]
+
+  const verdictTone: LampTone = !hasData ? "idle" : allSafe ? "safe" : "danger"
+  const verdictStatus = !hasData ? "NO DATA" : allSafe ? "SAFE TO BUNK" : "ATTEND"
 
   let verdictTitle: string
   let verdictBody: string
@@ -104,188 +107,211 @@ export default function DashboardPage() {
   const greeting = user?.name ? `Hi, ${user.name.split(" ")[0]}` : "Welcome back"
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <PageHeader
-        eyebrow="Overview"
-        title={greeting}
-        action={
-          <Button asChild size="sm">
+    <div className="mx-auto flex max-w-6xl flex-col gap-5">
+      {/* Boot header */}
+      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="label-mono text-primary">VESPOR // CONTROL</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            {greeting}
+          </h1>
+        </div>
+        <div className="flex items-center gap-4">
+          <StatusLamp tone="live" label="LIVE" />
+          <Button asChild size="sm" className="pressable">
             <Link href="/attendance">
               <CalendarCheck className="h-4 w-4" /> Mark attendance
             </Link>
           </Button>
-        }
-      />
+        </div>
+      </div>
 
-      {/* Ledger tally strip */}
-      <div className="grid grid-cols-2 divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x">
-        {tallies.map((t) => (
-          <div key={t.label} className="px-4 py-3.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-              {t.label}
-            </p>
-            <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-foreground">
+      {/* Readout strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {tallies.map((t, i) => (
+          <div
+            key={t.label}
+            className="cr-boot panel tick-corners rounded-md px-4 py-3"
+            style={{ animationDelay: `${0.05 * i + 0.1}s` }}
+          >
+            <p className="label-mono">{t.label}</p>
+            <p className="readout mt-1 font-display text-2xl font-bold text-foreground">
               {t.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Verdict hero — the signature */}
-      <NotchCard className="warm-shadow relative overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-primary via-secondary to-primary"
-        />
-        <div className="flex flex-col gap-5 py-6 pl-7 pr-6 sm:flex-row sm:items-center sm:gap-8 sm:pl-8">
-          {/* Overall % */}
-          <div className="flex items-center gap-4 sm:flex-col sm:items-start sm:gap-1">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                Overall
-              </p>
+      {/* Verdict hero — the signature instrument */}
+      <TiltCard max={4} className="cr-boot" >
+        <Panel
+          title="ATTENDANCE // BUNK VERDICT"
+          scan
+          headerRight={<StatusLamp tone={verdictTone} label={verdictStatus} />}
+          bodyClassName="p-5 sm:p-6"
+        >
+          <div className="grid items-center gap-6 md:grid-cols-[auto_1fr]">
+            <div className="mx-auto grid-field">
               {attendanceLoading ? (
-                <Skeleton className="mt-1 h-11 w-24" />
+                <Skeleton className="h-[240px] w-[240px] rounded-full" />
               ) : (
-                <p className="register-tick-in font-display text-5xl font-extrabold tabular-nums leading-none text-foreground">
-                  {hasData ? `${overallPct}%` : "—"}
-                </p>
+                <Gauge
+                  value={overallPct}
+                  hasData={hasData}
+                  caption="OVERALL"
+                  tone={verdictTone}
+                />
               )}
             </div>
-            <VerdictBadge safe={allSafe} hasData={hasData} className="sm:mt-1" />
+            <div className="min-w-0">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
+                {verdictTitle}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {verdictBody}
+              </p>
+              {atRisk.length > 0 ? (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {atRisk.slice(0, 4).map((s) => (
+                    <span
+                      key={s.subjectId}
+                      className="label-mono rounded border border-destructive/40 bg-destructive/10 px-2 py-1"
+                      style={{ color: "hsl(var(--destructive))" }}
+                    >
+                      {s.subjectName} +{s.mustAttend}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                className="pressable mt-5"
+              >
+                <Link href="/attendance">
+                  OPEN ATTENDANCE <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
-
-          <div className="hidden h-16 w-px bg-border sm:block" />
-
-          {/* Verdict copy */}
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-xl font-bold tracking-tight text-foreground">
-              {verdictTitle}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">{verdictBody}</p>
-          </div>
-
-          <Button asChild variant="secondary" size="sm" className="shrink-0 self-start sm:self-center">
-            <Link href="/attendance">
-              Open attendance <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-      </NotchCard>
+        </Panel>
+      </TiltCard>
 
       {/* Agenda + roll call */}
       <div className="grid gap-4 lg:grid-cols-3">
-        {/* Today's agenda */}
-        <NotchCard className="warm-shadow p-5 lg:col-span-2">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
-              Today&apos;s agenda
-            </h2>
-            <Link
-              href="/tasks"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              All tasks
+        <Panel
+          title="TODAY // AGENDA"
+          className="lg:col-span-2"
+          headerRight={
+            <Link href="/tasks" className="label-mono hover:text-primary">
+              ALL TASKS →
             </Link>
-          </div>
+          }
+          bodyClassName="p-0"
+        >
           {agenda.length > 0 ? (
-            <div>
+            <ul className="divide-y divide-border">
               {agenda.map((task, i) => {
                 const due = dueLabel(task.dueAt!)
                 const subj = task.subjectId
                   ? subjectById.get(task.subjectId)
                   : null
                 return (
-                  <ListRow
+                  <li
                     key={task.id}
-                    index={i + 1}
-                    title={task.title}
-                    meta={subj?.name}
-                    trailing={
-                      <span
-                        className={
-                          due.overdue
-                            ? "font-mono text-xs text-destructive"
-                            : "font-mono text-xs text-muted-foreground"
-                        }
-                      >
-                        {due.text}
+                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+                  >
+                    <span className="readout text-xs text-muted-foreground">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-foreground">
+                        {task.title}
                       </span>
-                    }
-                  />
+                      {subj ? (
+                        <span className="label-mono">{subj.name}</span>
+                      ) : null}
+                    </span>
+                    <span
+                      className={
+                        due.overdue
+                          ? "readout text-xs text-destructive"
+                          : "readout text-xs text-muted-foreground"
+                      }
+                    >
+                      {due.text}
+                    </span>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           ) : (
-            <p className="py-8 text-center text-sm text-muted-foreground">
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
               Nothing due. Add a task to see it on your agenda.
             </p>
           )}
-        </NotchCard>
+        </Panel>
 
-        {/* Roll call — subjects */}
-        <NotchCard className="warm-shadow p-5">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
-              Roll call
-            </h2>
-            <Link
-              href="/subjects"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              All
+        <Panel
+          title="ROLL CALL"
+          headerRight={
+            <Link href="/subjects" className="label-mono hover:text-primary">
+              ALL →
             </Link>
-          </div>
+          }
+          bodyClassName="p-0"
+        >
           {subjectsLoading ? (
-            <div className="flex flex-col gap-3 pt-2">
+            <div className="flex flex-col gap-3 p-4">
               <Skeleton className="h-8 w-full" />
               <Skeleton className="h-8 w-5/6" />
               <Skeleton className="h-8 w-2/3" />
             </div>
           ) : rollCall.length > 0 ? (
-            <div>
+            <ul className="divide-y divide-border">
               {rollCall.map((subject) => {
                 const att = summaryBySubject.get(subject.id)
                 const mastery = Math.round(subject.masteryScore)
                 return (
-                  <ListRow
+                  <li
                     key={subject.id}
-                    leading={
-                      <MasteryRing
-                        percent={mastery}
-                        color={subject.color ?? "#C96442"}
-                        size={32}
-                      />
-                    }
-                    title={subject.name}
-                    meta={`${mastery}% mastery`}
-                    trailing={
-                      att && att.total > 0 ? (
-                        <span
-                          className={
-                            att.isSafe
-                              ? "font-mono text-xs font-semibold text-tertiary"
-                              : "font-mono text-xs font-semibold text-destructive"
-                          }
-                        >
-                          {Math.round(att.percentage)}%
-                        </span>
-                      ) : (
-                        <span className="font-mono text-xs text-muted-foreground">
-                          —
-                        </span>
-                      )
-                    }
-                  />
+                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/40"
+                  >
+                    <MasteryRing
+                      percent={mastery}
+                      color={subject.color ?? "hsl(var(--primary))"}
+                      size={28}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                      {subject.name}
+                    </span>
+                    {att && att.total > 0 ? (
+                      <span
+                        className="readout text-xs font-semibold"
+                        style={{
+                          color: att.isSafe
+                            ? "hsl(var(--tertiary))"
+                            : "hsl(var(--destructive))",
+                        }}
+                      >
+                        {Math.round(att.percentage)}%
+                      </span>
+                    ) : (
+                      <span className="readout text-xs text-muted-foreground">
+                        —
+                      </span>
+                    )}
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           ) : (
-            <p className="py-8 text-center text-sm text-muted-foreground">
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
               Add subjects to build your roll call.
             </p>
           )}
-        </NotchCard>
+        </Panel>
       </div>
 
       {/* Study activity */}
@@ -298,36 +324,34 @@ export default function DashboardPage() {
             href: "/ai/chat",
             icon: MessageSquare,
             label: "Ask Vespor",
-            hint: "AI study copilot",
+            hint: "AI STUDY COPILOT",
           },
           {
             href: "/notes",
             icon: FileText,
             label: "New note",
-            hint: "Jot something down",
+            hint: "JOT SOMETHING DOWN",
           },
           {
             href: "/subjects",
             icon: BookOpen,
             label: "Add subject",
-            hint: "Organize a course",
+            hint: "ORGANIZE A COURSE",
           },
         ].map((a) => (
           <Link
             key={a.href}
             href={a.href}
-            className="pressable warm-shadow group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary/40"
+            className="panel pressable group flex items-center gap-3 rounded-md px-4 py-3.5 transition-colors hover:border-primary/50"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <span className="flex h-9 w-9 items-center justify-center rounded bg-primary/10 text-primary">
               <a.icon className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-foreground">
                 {a.label}
               </span>
-              <span className="block text-xs text-muted-foreground">
-                {a.hint}
-              </span>
+              <span className="label-mono">{a.hint}</span>
             </span>
             <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </Link>

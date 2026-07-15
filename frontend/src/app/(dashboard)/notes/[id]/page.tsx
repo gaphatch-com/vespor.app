@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NoteEditor } from "@/components/notes/note-editor"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { useNote, useUpdateNote, useDeleteNote } from "@/hooks/use-notes"
 
@@ -97,7 +98,7 @@ export default function NoteEditorPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-80 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-md" />
       </div>
     )
   }
@@ -105,7 +106,7 @@ export default function NoteEditorPage() {
   if (!note) {
     return (
       <div className="mx-auto max-w-3xl">
-        <Button variant="ghost" onClick={() => router.push("/notes")}>
+        <Button variant="ghost" className="pressable" onClick={() => router.push("/notes")}>
           <ArrowLeft className="h-4 w-4" /> Back to notes
         </Button>
         <p className="mt-6 text-sm text-muted-foreground">Note not found.</p>
@@ -115,20 +116,27 @@ export default function NoteEditorPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <Button variant="ghost" size="sm" onClick={() => router.push("/notes")}>
+      <div className="cr-boot flex items-center justify-between gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="pressable"
+          onClick={() => router.push("/notes")}
+        >
           <ArrowLeft className="h-4 w-4" /> Notes
         </Button>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            {saved ? "Saved" : "Saving…"}
-          </span>
+        <div className="flex items-center gap-3">
+          <StatusLamp
+            tone={saved ? "safe" : "warn"}
+            label={saved ? "SAVED" : "SAVING…"}
+            pulse={!saved}
+          />
           <Button
             variant="ghost"
             size="icon"
             onClick={togglePin}
             aria-label="Pin note"
-            className={pinned ? "text-primary" : "text-muted-foreground"}
+            className={`pressable ${pinned ? "text-primary" : "text-muted-foreground"}`}
           >
             <Pin className="h-4 w-4" />
           </Button>
@@ -137,22 +145,20 @@ export default function NoteEditorPage() {
             size="icon"
             onClick={onDelete}
             aria-label="Delete note"
-            className="text-muted-foreground hover:text-destructive"
+            className="pressable text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
-          Note
-        </span>
+      <div className="cr-boot flex flex-col gap-1" style={{ animationDelay: "0.05s" }}>
+        <p className="label-mono text-primary">NOTE // {id.slice(0, 8).toUpperCase()}</p>
         <Input
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           placeholder="Note title"
-          className="border-none px-0 font-display text-2xl font-extrabold shadow-none focus-visible:ring-0"
+          className="border-none px-0 font-display text-2xl font-bold shadow-none focus-visible:ring-0"
         />
       </div>
 
@@ -163,10 +169,12 @@ export default function NoteEditorPage() {
         className="h-8 border-none px-0 text-sm text-muted-foreground shadow-none focus-visible:ring-0"
       />
 
-      <NoteEditor
-        content={note.content}
-        onChange={(json) => scheduleSave({ content: json })}
-      />
+      <div className="cr-boot" style={{ animationDelay: "0.1s" }}>
+        <NoteEditor
+          content={note.content}
+          onChange={(json) => scheduleSave({ content: json })}
+        />
+      </div>
     </div>
   )
 }

@@ -1,8 +1,19 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import {
+  ArrowRight,
+  CalendarCheck,
+  Quote,
+  Send,
+  Sparkles,
+  Users,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Logo } from "@/components/brand/logo"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
+import { Reveal } from "@/components/landing/reveal"
 
 export const metadata: Metadata = {
   title: "About · Vespor",
@@ -39,206 +50,203 @@ const problems = [
 
 const differentiators = [
   {
-    icon: "🟣",
+    icon: CalendarCheck,
     title: "Bunk Calculator",
     body: "A real-time “how many classes can I safely skip?” counter that answers a question every student asks weekly — and drives word-of-mouth.",
   },
   {
-    icon: "🤖",
+    icon: Sparkles,
     title: "AI over your own material",
     body: "Flashcard decks and quizzes generated from your actual coursework in seconds, not a blank prompt box. The value compounds the more you use it.",
   },
   {
-    icon: "💬",
+    icon: Send,
     title: "Telegram Bot",
     body: "Save a note, ask the AI, or check a bunk count entirely from Telegram — nothing to install. A genuine distribution edge in India.",
   },
   {
-    icon: "🌐",
+    icon: Users,
     title: "College-specific community",
     body: "A shared, verified library of notes and PYQs filtered to your university and branch. Every upload makes it more valuable for the next student.",
   },
 ]
 
-function Kicker({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">
-      {children}
-    </span>
-  )
-}
-
 export default function AboutPage() {
   return (
-    <main className="flex min-h-screen flex-col bg-surface text-foreground">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <Logo size={36} />
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/">
-                <ArrowLeft className="h-4 w-4" /> Home
-              </Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/sign-up">Get started</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+    <main className="relative flex min-h-screen flex-col text-foreground">
+      <SiteHeader />
 
       {/* Hero */}
-      <section className="mx-auto w-full max-w-3xl px-4 pb-8 pt-16 sm:px-6">
-        <Kicker>About Vespor</Kicker>
-        <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-          The academic second brain for college students.
-        </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
-          One place where a student&rsquo;s entire academic life lives — every
-          subject, note, file, deadline, and attendance record — organized,
-          searchable, and made useful by AI. Built India-first, priced for
-          students at ₹99/month.
-        </p>
-        <div className="perforation mt-8" />
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
+        />
+        <div className="safe-top relative mx-auto w-full max-w-3xl px-4 pb-8 pt-16 sm:px-6">
+          <p className="label-mono text-secondary">SYSTEM LOG // ABOUT VESPOR</p>
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+            The academic{" "}
+            <span className="text-glow text-primary">second brain</span> for
+            college students.
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+            One place where a student&rsquo;s entire academic life lives —
+            every subject, note, file, deadline, and attendance record —
+            organized, searchable, and made useful by AI. Built India-first,
+            priced for students at ₹99/month.
+          </p>
+        </div>
       </section>
 
       {/* What Vespor is */}
-      <section className="mx-auto w-full max-w-3xl px-4 pb-14 sm:px-6">
-        <p className="text-muted-foreground">
-          Students don&rsquo;t lack tools — they drown in them. Notes live in one
-          app, files in another, deadlines in a third, study aids in a fourth,
-          and most of a student&rsquo;s real academic life happens in chaotic,
-          scrolling-away WhatsApp groups. Vespor collapses that sprawl into a
-          single, organized, intelligent home — then adds three things no single
-          competitor bundles together: a <strong>bunk calculator</strong>,{" "}
-          <strong>AI study tools trained on your own material</strong>, and a{" "}
-          <strong>Telegram-native interface</strong>.
-        </p>
+      <section className="border-t border-border">
+        <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
+          <Reveal>
+            <p className="max-w-2xl text-muted-foreground">
+              Students don&rsquo;t lack tools — they drown in them. Notes live
+              in one app, files in another, deadlines in a third, study aids
+              in a fourth, and most of a student&rsquo;s real academic life
+              happens in chaotic, scrolling-away WhatsApp groups. Vespor
+              collapses that sprawl into a single, organized, intelligent home
+              — then adds three things no single competitor bundles together:
+              a <strong className="text-foreground">bunk calculator</strong>,{" "}
+              <strong className="text-foreground">
+                AI study tools trained on your own material
+              </strong>
+              , and a{" "}
+              <strong className="text-foreground">
+                Telegram-native interface
+              </strong>
+              .
+            </p>
+          </Reveal>
+        </div>
       </section>
 
-      {/* The problem */}
-      <section className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
-        <Kicker>The problem · academic chaos</Kicker>
-        <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-          A typical student juggles 5–8 disconnected apps.
-        </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {problems.map((p) => (
-            <div
-              key={p.title}
-              className="relative overflow-hidden rounded-xl border border-border bg-background p-5"
-            >
-              <div
-                aria-hidden
-                className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary/70 to-secondary/70"
-              />
-              <p className="pl-2 font-medium text-foreground">{p.title}</p>
-              <p className="mt-1.5 pl-2 text-sm text-muted-foreground">
-                {p.body}
-              </p>
-            </div>
-          ))}
+      {/* System check — the problem */}
+      <section className="border-t border-border">
+        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+          <Reveal>
+            <p className="label-mono text-secondary">
+              SYSTEM CHECK // ACADEMIC CHAOS
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              A typical student juggles 5–8 disconnected apps.
+            </h2>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {problems.map((p, i) => (
+              <Reveal key={p.title} delay={0.04 * (i % 3)}>
+                <Panel className="h-full" bodyClassName="flex h-full flex-col gap-1.5">
+                  <StatusLamp
+                    tone="danger"
+                    label={p.title.toUpperCase()}
+                    pulse={false}
+                  />
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {p.body}
+                  </p>
+                </Panel>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Differentiators */}
-      <section className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
-        <Kicker>The moat · four things, together</Kicker>
-        <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-          No competitor has built all four.
-        </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {differentiators.map((d) => (
-            <div
-              key={d.title}
-              className="rounded-2xl border border-border bg-background p-6"
-            >
-              <span className="text-2xl">{d.icon}</span>
-              <p className="mt-3 font-display text-lg font-bold tracking-tight">
-                {d.title}
-              </p>
-              <p className="mt-1.5 text-sm text-muted-foreground">{d.body}</p>
-            </div>
-          ))}
+      <section className="border-t border-border">
+        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+          <Reveal>
+            <p className="label-mono text-secondary">
+              THE MOAT // FOUR THINGS, TOGETHER
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              No competitor has built all four.
+            </h2>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {differentiators.map(({ icon: Icon, title, body }, i) => (
+              <Reveal key={title} delay={0.05 * i}>
+                <Panel scan className="h-full" bodyClassName="flex h-full flex-col gap-3">
+                  <Icon className="h-5 w-5 text-primary" aria-hidden />
+                  <h3 className="font-display text-lg font-bold tracking-tight text-foreground">
+                    {title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">{body}</p>
+                </Panel>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Who it's for */}
-      <section className="mx-auto w-full max-w-3xl px-4 pb-14 sm:px-6">
-        <Kicker>Who it&rsquo;s for</Kicker>
-        <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Students first — then the ecosystem around them.
-        </h2>
-        <p className="mt-4 text-muted-foreground">
-          The daily user is a college student (17–25, all streams). The strategy
-          is bottom-up: win students first, then expand into the teachers and
-          institutions around them — toward a single academic ecosystem
-          connecting all three. We&rsquo;re launching in India, where the pain is
-          sharpest: attendance rules, PYQ culture, price sensitivity, and
-          chat-app ubiquity.
-        </p>
+      <section className="border-t border-border">
+        <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
+          <Reveal>
+            <p className="label-mono text-secondary">WHO IT&rsquo;S FOR</p>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Students first — then the ecosystem around them.
+            </h2>
+            <p className="mt-4 text-muted-foreground">
+              The daily user is a college student (17–25, all streams). The
+              strategy is bottom-up: win students first, then expand into the
+              teachers and institutions around them — toward a single
+              academic ecosystem connecting all three. We&rsquo;re launching
+              in India, where the pain is sharpest: attendance rules, PYQ
+              culture, price sensitivity, and chat-app ubiquity.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
       {/* Company */}
-      <section className="mx-auto w-full max-w-3xl px-4 pb-14 sm:px-6">
-        <div className="perforation mb-8" />
-        <Kicker>Company</Kicker>
-        <p className="mt-3 text-muted-foreground">
-          Vespor is built by <strong>Gaphatch</strong>, the digital venture
-          studio of <strong>Tuenx Technologies Pvt. Ltd.</strong>
-        </p>
-        <blockquote className="mt-6 border-l-2 border-primary pl-4 font-display text-lg font-semibold tracking-tight text-foreground">
-          Vespor is the single, organized, intelligent home for a
-          student&rsquo;s entire academic life — built to remove academic chaos,
-          not add another app to it.
-        </blockquote>
+      <section className="border-t border-border">
+        <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
+          <Reveal>
+            <p className="label-mono text-secondary">COMPANY</p>
+            <p className="mt-3 text-muted-foreground">
+              Vespor is built by <strong className="text-foreground">Gaphatch</strong>, the
+              digital venture studio of{" "}
+              <strong className="text-foreground">Tuenx Technologies Pvt. Ltd.</strong>
+            </p>
+            <Panel scan className="mt-6" bodyClassName="flex items-start gap-3">
+              <Quote className="mt-1 h-5 w-5 shrink-0 text-primary/70" aria-hidden />
+              <p className="font-display text-lg font-bold leading-snug tracking-tight text-foreground">
+                Vespor is the single, organized, intelligent home for a
+                student&rsquo;s entire academic life — built to remove
+                academic chaos, not add another app to it.
+              </p>
+            </Panel>
+          </Reveal>
+        </div>
       </section>
 
       {/* CTA */}
-      <section className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-primary/40 bg-background p-6 sm:flex-row sm:items-center">
-          <div>
-            <p className="font-display text-lg font-bold tracking-tight">
+      <section className="safe-bottom relative overflow-hidden border-t border-border">
+        <div
+          aria-hidden
+          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
+        />
+        <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+          <Reveal>
+            <StatusLamp tone="live" label="SYSTEMS READY" />
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Start free — upgrade when you want unlimited AI.
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
               Free forever, no credit card. Student Pro at ₹99/month.
             </p>
-          </div>
-          <Button asChild className="shrink-0">
-            <Link href="/sign-up">
-              Get started <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
+            <Button asChild size="lg" className="pressable mt-8 font-semibold">
+              <Link href="/sign-up">
+                Get started <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </Reveal>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mt-auto border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© {new Date().getFullYear()} Tuenx Technologies Pvt. Ltd.</span>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <Link href="/pricing" className="hover:text-foreground">
-              Pricing
-            </Link>
-            <Link href="/privacy" className="hover:text-foreground">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-foreground">
-              Terms
-            </Link>
-            <Link href="/refund" className="hover:text-foreground">
-              Refunds
-            </Link>
-            <Link href="/contact" className="hover:text-foreground">
-              Contact
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }

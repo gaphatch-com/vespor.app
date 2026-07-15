@@ -8,8 +8,6 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
-import { NotchCard } from "@/components/ui/notch-card"
-import { EmptyState } from "@/components/shared/empty-state"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import {
   useFormulas,
@@ -40,7 +38,7 @@ function FormulaCard({
   const html = useMemo(() => renderLatex(formula.latex), [formula.latex])
 
   return (
-    <NotchCard size="sm" className="group flex flex-col gap-2 p-4">
+    <div className="panel tick-corners group flex flex-col gap-2 rounded-md p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="truncate text-sm font-medium text-foreground">
           {formula.title}
@@ -60,7 +58,7 @@ function FormulaCard({
         // not raw user HTML, so this stays safe from injection.
         dangerouslySetInnerHTML={{ __html: html }}
       />
-    </NotchCard>
+    </div>
   )
 }
 
@@ -112,8 +110,8 @@ export function CheatSheetSection({ subjectId }: { subjectId: string }) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
-        <Skeleton className="h-20 w-full rounded-xl" />
-        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full rounded-md" />
+        <Skeleton className="h-20 w-full rounded-md" />
       </div>
     )
   }
@@ -123,11 +121,13 @@ export function CheatSheetSection({ subjectId }: { subjectId: string }) {
   return (
     <div className="flex flex-col gap-3">
       {list.length === 0 ? (
-        <EmptyState
-          icon={Sigma}
-          title="No formulas yet"
-          description="Build a quick-reference cheat sheet of formulas for this subject."
-        />
+        <div className="flex flex-col items-center gap-2 py-8 text-center">
+          <Sigma className="h-6 w-6 text-muted-foreground/60" />
+          <p className="label-mono">NO FORMULAS YET</p>
+          <p className="max-w-sm text-sm text-muted-foreground">
+            Build a quick-reference cheat sheet of formulas for this subject.
+          </p>
+        </div>
       ) : (
         list.map((formula) => (
           <FormulaCard
@@ -138,8 +138,8 @@ export function CheatSheetSection({ subjectId }: { subjectId: string }) {
         ))
       )}
 
-      <NotchCard size="sm" className="flex flex-col gap-3 p-4">
-        <p className="text-sm font-medium text-foreground">Add a formula</p>
+      <div className="panel tick-corners flex flex-col gap-3 rounded-md p-4">
+        <p className="label-mono">NEW FORMULA</p>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -153,21 +153,21 @@ export function CheatSheetSection({ subjectId }: { subjectId: string }) {
         />
         {latex.trim() ? (
           <div
-            className="overflow-x-auto rounded-md border border-dashed border-border px-3 py-2 text-foreground"
+            className="scanlines overflow-x-auto rounded-md border border-dashed border-border px-3 py-2 text-foreground"
             dangerouslySetInnerHTML={{ __html: previewHtml }}
           />
         ) : null}
         <Button
           type="button"
           variant="secondary"
-          className="self-start"
+          className="pressable self-start"
           disabled={create.isPending || !title.trim() || !latex.trim()}
           onClick={addFormula}
         >
           <Plus className="h-4 w-4" />
           Add formula
         </Button>
-      </NotchCard>
+      </div>
     </div>
   )
 }

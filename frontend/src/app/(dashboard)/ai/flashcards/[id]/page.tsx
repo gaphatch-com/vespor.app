@@ -6,7 +6,8 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { useDeck, useDeleteDeck } from "@/hooks/use-ai"
 
@@ -24,7 +25,7 @@ export default function FlashcardStudyPage() {
     return (
       <div className="mx-auto flex max-w-xl flex-col gap-4">
         <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-md" />
       </div>
     )
   }
@@ -68,67 +69,74 @@ export default function FlashcardStudyPage() {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="cr-boot flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={() => router.push("/ai")}>
           <ArrowLeft className="h-4 w-4" /> AI tools
         </Button>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">
-            Card {index + 1} of {cards.length}
+          <span className="readout text-xs text-muted-foreground">
+            {String(index + 1).padStart(2, "0")} /{" "}
+            {String(cards.length).padStart(2, "0")}
           </span>
           <Button
             variant="ghost"
             size="icon"
             onClick={onDelete}
             aria-label="Delete deck"
-            className="text-muted-foreground hover:text-destructive"
+            className="pressable text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div>
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-secondary/80">
-          Flashcards
-        </span>
-        <h1 className="font-display text-xl font-extrabold">{deck.title}</h1>
+      <div className="cr-boot">
+        <p className="label-mono text-secondary">FLASHCARDS</p>
+        <h1 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">
+          {deck.title}
+        </h1>
       </div>
 
-      {/* Card */}
-      <NotchCard
-        size="lg"
-        className="warm-shadow pressable transition hover:border-primary/40"
+      {/* Card instrument */}
+      <Panel
+        className="cr-boot"
+        bodyClassName="p-0"
+        headerRight={
+          <StatusLamp
+            tone={flipped ? "safe" : "live"}
+            label={flipped ? "ANSWER" : "QUESTION"}
+          />
+        }
       >
         <button
           onClick={() => setFlipped((f) => !f)}
-          className="flex min-h-64 w-full flex-col items-center justify-center gap-3 p-8 text-center"
+          className="pressable flex min-h-64 w-full flex-col items-center justify-center gap-3 p-8 text-center"
         >
-          <span className="text-xs uppercase tracking-wide text-muted-foreground">
-            {flipped ? "Answer" : "Question"}
-          </span>
           <p className="text-lg font-medium text-foreground">
             {flipped ? card.back : card.front}
           </p>
-          <span className="mt-2 text-xs text-muted-foreground">
-            Tap to {flipped ? "see question" : "reveal answer"}
+          <span className="label-mono">
+            TAP TO {flipped ? "SEE QUESTION" : "REVEAL ANSWER"}
           </span>
         </button>
-      </NotchCard>
+      </Panel>
 
       {/* Nav */}
       <div className="flex items-center justify-between">
         <Button
           variant="secondary"
+          className="pressable"
           onClick={() => go(-1)}
           disabled={index === 0}
         >
           <ChevronLeft className="h-4 w-4" /> Previous
         </Button>
         {index === cards.length - 1 ? (
-          <Button onClick={() => router.push("/ai")}>Done</Button>
+          <Button className="pressable" onClick={() => router.push("/ai")}>
+            Done
+          </Button>
         ) : (
-          <Button variant="secondary" onClick={() => go(1)}>
+          <Button variant="secondary" className="pressable" onClick={() => go(1)}>
             Next <ChevronRight className="h-4 w-4" />
           </Button>
         )}

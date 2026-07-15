@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import confetti from "canvas-confetti"
 import { Pause, Play, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
-import { PageHeader } from "@/components/layout/page-header"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
@@ -36,7 +36,7 @@ function fireConfetti() {
     spread: 70,
     startVelocity: 35,
     origin: { y: 0.6 },
-    colors: ["#C96442", "#B0632B", "#4F7A5C"],
+    colors: ["#35E0C1", "#5B9DFF", "#FFB020"],
   })
 }
 
@@ -136,18 +136,27 @@ export default function FocusPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
-      <PageHeader
-        eyebrow="Deep work"
-        title="Focus"
-        subtitle="A Pomodoro timer for focused study blocks."
-      />
+    <div className="mx-auto flex max-w-xl flex-col gap-5">
+      {/* Boot header */}
+      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="label-mono text-primary">DEEP WORK // TIMER</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            Focus
+          </h1>
+        </div>
+        <StatusLamp
+          tone={running ? (mode === "work" ? "live" : "safe") : "idle"}
+          label={running ? (mode === "work" ? "FOCUSING" : "ON BREAK") : "PAUSED"}
+        />
+      </div>
 
-      <NotchCard
-        size="lg"
-        className="warm-shadow flex flex-col items-center gap-6 p-6 sm:p-8"
+      <Panel
+        title="POMODORO // INSTRUMENT"
+        scan={running}
+        bodyClassName="flex flex-col items-center gap-6 p-6 sm:p-8"
       >
-        <div className="relative flex h-64 w-64 items-center justify-center">
+        <div className="grid-field relative flex h-64 w-64 items-center justify-center">
           <svg viewBox="0 0 240 240" className="h-64 w-64 -rotate-90">
             <circle
               cx={120}
@@ -168,14 +177,20 @@ export default function FocusPage() {
                 "fill-none transition-[stroke-dashoffset] duration-1000 ease-linear motion-reduce:transition-none",
                 mode === "work" ? "stroke-primary" : "stroke-tertiary"
               )}
+              style={{
+                filter:
+                  mode === "work"
+                    ? "drop-shadow(0 0 6px hsl(var(--primary) / 0.6))"
+                    : "drop-shadow(0 0 6px hsl(var(--tertiary) / 0.6))",
+              }}
             />
           </svg>
           <div className="absolute flex flex-col items-center">
-            <span className="font-display text-6xl font-bold tabular-nums text-foreground">
+            <span className="readout text-glow font-display text-6xl font-bold text-foreground">
               {formatTime(secondsLeft)}
             </span>
-            <span className="mt-1.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              {mode === "work" ? "Focus" : "Break"}
+            <span className="label-mono mt-1.5">
+              {mode === "work" ? "FOCUS" : "BREAK"}
             </span>
           </div>
         </div>
@@ -206,9 +221,7 @@ export default function FocusPage() {
 
         <div className="flex w-full flex-col gap-4 border-t border-border pt-5">
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">
-              Work length
-            </span>
+            <span className="label-mono">WORK LENGTH</span>
             <div className="flex gap-2">
               {PRESETS.map((m) => (
                 <Button
@@ -218,6 +231,7 @@ export default function FocusPage() {
                   variant={workMinutes === m ? "default" : "secondary"}
                   disabled={running}
                   onClick={() => selectPreset(m)}
+                  className="pressable"
                 >
                   {m} min
                 </Button>
@@ -226,9 +240,7 @@ export default function FocusPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
-              Subject (optional)
-            </label>
+            <label className="label-mono">SUBJECT (OPTIONAL)</label>
             <select
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}
@@ -243,14 +255,14 @@ export default function FocusPage() {
             </select>
           </div>
         </div>
-      </NotchCard>
+      </Panel>
 
-      <div className="flex items-center justify-between rounded-xl border border-border bg-card px-5 py-4">
-        <span className="text-sm text-muted-foreground">Logged today</span>
-        <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+      <Panel bodyClassName="flex items-center justify-between px-5 py-4">
+        <span className="label-mono">LOGGED TODAY</span>
+        <span className="readout font-display text-2xl font-bold text-foreground">
           {todayMinutes} min
         </span>
-      </div>
+      </Panel>
     </div>
   )
 }

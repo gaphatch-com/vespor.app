@@ -6,7 +6,7 @@ import type { ClassSlot } from "@/hooks/use-class-slots"
 
 /**
  * A single scheduled class — colored by subject, with a visible name label
- * (never color-alone) plus time and optional room.
+ * (never color-alone) plus a mono time readout and optional room.
  */
 export function ClassSlotBlock({
   slot,
@@ -19,13 +19,13 @@ export function ClassSlotBlock({
 }) {
   const color = slot.subject.color
   const style = color
-    ? { backgroundColor: `${color}22`, borderLeftColor: color }
+    ? { backgroundColor: `${color}1a`, borderLeftColor: color }
     : undefined
 
   return (
     <div
       className={cn(
-        "group relative rounded-lg border-l-[3px] px-2.5 py-2 pressable",
+        "group relative rounded-md border-l-[3px] border-border/60 bg-card px-2.5 py-2 pressable",
         !color && "border-l-primary bg-primary/10"
       )}
       style={style}
@@ -35,7 +35,7 @@ export function ClassSlotBlock({
           <p className="truncate text-sm font-medium text-foreground">
             {slot.subject.name}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="readout text-xs text-muted-foreground">
             {slot.startTime}–{slot.endTime}
             {slot.room ? ` · ${slot.room}` : ""}
           </p>

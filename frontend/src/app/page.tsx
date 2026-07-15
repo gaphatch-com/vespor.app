@@ -5,18 +5,23 @@ import {
   ArrowRight,
   BookOpen,
   CalendarCheck,
+  CalendarDays,
   Check,
   FileText,
-  MessageCircle,
+  Quote,
+  Send,
   Sparkles,
   Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
+import { Panel } from "@/components/control/panel"
+import { StatusLamp } from "@/components/control/status-lamp"
+import { TiltCard } from "@/components/control/tilt-card"
+import { BunkInstrument } from "@/components/landing/bunk-instrument"
+import { Reveal } from "@/components/landing/reveal"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
-import { LogoMark } from "@/components/brand/logo"
 
 // Auth-aware landing page. Signed-in users go to the launching-soon countdown;
 // everyone else sees the marketing page. auth() only runs once Clerk keys are
@@ -45,40 +50,52 @@ export default async function Home() {
 
   const subjects = [
     {
-      code: "SUB 101",
+      route: "/subjects",
       title: "Subject Library",
       icon: BookOpen,
+      starred: false,
       body: "Every course as its own hub — notes, files, and links, organized by subject instead of six different apps.",
     },
     {
-      code: "ATN 204",
+      route: "/attendance",
       title: "Bunk Calculator",
       icon: CalendarCheck,
-      body: "Mark attendance, see instantly how many classes you can safely skip and stay above 75%.",
       starred: true,
+      body: "Mark attendance, see instantly how many classes you can safely skip and stay above 75%.",
     },
     {
-      code: "AI 310",
+      route: "/timetable",
+      title: "Timetable",
+      icon: CalendarDays,
+      starred: false,
+      body: "Your weekly schedule, synced with attendance — see the next class and exactly what's riding on it.",
+    },
+    {
+      route: "/ai",
       title: "AI Study Tools",
       icon: Sparkles,
+      starred: false,
       body: "Flashcards and quizzes generated from your own notes in seconds — not a blank prompt box.",
     },
     {
-      code: "WA 204",
+      route: "Telegram ↔ app",
       title: "Telegram Bot",
-      icon: MessageCircle,
+      icon: Send,
+      starred: false,
       body: "Save a note, ask the AI, or check a bunk count — right from the app you already live in.",
     },
     {
-      code: "COM 220",
+      route: "/community",
       title: "College Community",
       icon: Users,
+      starred: false,
       body: "Verified notes and past-year papers from seniors and classmates at your own college.",
     },
     {
-      code: "NOT 150",
+      route: "/notes",
       title: "Rich Notes",
       icon: FileText,
+      starred: false,
       body: "A clean, auto-saving editor with tags and search, kept right next to the files for that subject.",
     },
   ]
@@ -120,38 +137,47 @@ export default async function Home() {
   ]
 
   return (
-    <main className="flex min-h-screen flex-col text-foreground">
+    <main className="relative flex min-h-screen flex-col text-foreground">
       <SiteHeader />
 
-      {/* Hero — register cover, torn edge into paper */}
-      <section className="hero-register relative overflow-hidden bg-primary text-primary-foreground">
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-16 sm:px-6 sm:pt-20">
-          <div className="margin-rule hidden sm:block" />
-          <div className="grid items-center gap-14 sm:pl-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+      {/* Hero — mission-control thesis: a live, draggable bunk-verdict instrument */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
+        />
+        <div className="safe-top relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-sm border border-primary-foreground/25 px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.18em] text-primary-foreground/80">
-                Academic second brain · India-first
-              </span>
-              <h1 className="mt-6 font-display text-5xl font-extrabold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl">
-                Save everything.
+              <div
+                className="cr-boot inline-flex items-center gap-2 rounded-sm border border-border bg-card/60 px-3 py-1.5"
+                style={{ animationDelay: "0s" }}
+              >
+                <StatusLamp tone="live" label="ACADEMIC OS // INDIA-FIRST" />
+              </div>
+              <h1
+                className="cr-boot mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+                style={{ animationDelay: "0.08s" }}
+              >
+                Every subject,
                 <br />
-                Attend smarter.
+                every class,
                 <br />
-                <span className="font-serif-accent italic text-primary-foreground/90">
-                  Study with AI.
-                </span>
+                <span className="text-glow text-primary">one live panel.</span>
               </h1>
-              <p className="mt-6 max-w-md text-lg text-primary-foreground/75">
+              <p
+                className="cr-boot mt-6 max-w-md text-base text-muted-foreground sm:text-lg"
+                style={{ animationDelay: "0.16s" }}
+              >
                 Notes, files, deadlines, and attendance — out of six apps and a
-                dozen WhatsApp groups, into one calm subject library.
+                dozen WhatsApp groups, onto one instrument panel that shows you
+                exactly where you stand.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button
-                  asChild
-                  size="lg"
-                  variant="secondary"
-                  className="font-semibold"
-                >
+              <div
+                className="cr-boot mt-8 flex flex-col gap-3 sm:flex-row"
+                style={{ animationDelay: "0.24s" }}
+              >
+                <Button asChild size="lg" className="pressable font-semibold">
                   <Link href={ctaHref}>
                     {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
                     <ArrowRight className="h-4 w-4" />
@@ -161,255 +187,274 @@ export default async function Home() {
                   asChild
                   size="lg"
                   variant="outline"
-                  className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                  className="pressable"
                 >
                   <Link href="/sign-in">I already have an account</Link>
                 </Button>
               </div>
-              <p className="mt-4 text-xs text-primary-foreground/60">
+              <p
+                className="cr-boot label-mono mt-4"
+                style={{ animationDelay: "0.3s" }}
+              >
                 {waitlistMode
                   ? "Launching soon · Early access for waitlist members"
                   : "Free forever plan · No credit card needed"}
               </p>
             </div>
 
-            <HeroBunkWidget />
+            <div className="cr-boot" style={{ animationDelay: "0.2s" }}>
+              <BunkInstrument />
+            </div>
           </div>
         </div>
-        <div className="torn-edge-surface" aria-hidden />
       </section>
 
-      {/* The chaos, today */}
-      <section className="bg-surface">
-        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="margin-rule hidden sm:block" />
-          <div className="sm:pl-16">
-            <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-              Right now, your academic life lives in—
+      {/* System check — the chaos, diagnosed */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <Reveal>
+            <p className="label-mono text-secondary">
+              SYSTEM CHECK // BEFORE VESPOR
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {chaos.map((item, i) => (
-                <span
-                  key={item}
-                  className="rounded-sm border border-border bg-background px-3.5 py-2 text-sm text-muted-foreground shadow-sm"
-                  style={{
-                    transform: `rotate(${(i % 2 === 0 ? -1 : 1) * (1.5 + (i % 3))}deg)`,
-                  }}
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-            <div className="mt-10 flex items-center gap-4">
-              <span className="font-serif-accent text-3xl italic text-muted-foreground">
-                becomes
-              </span>
-              <span className="flex items-center gap-2 rounded-sm bg-primary px-4 py-2 font-display text-sm font-bold text-primary-foreground">
-                <LogoMark size={20} className="rounded-[3px]" aria-hidden />
-                One subject library.
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features — timetable of subjects */}
-      <section id="features" className="ruled-lines border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="mb-12 max-w-2xl">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              One app, organized like your timetable.
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Right now, your academic life is running on seven different
+              systems.
             </h2>
-            <p className="mt-3 text-muted-foreground">
-              Six periods. Everything you actually need for the term.
-            </p>
-          </div>
-          <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-            {subjects.map(({ icon: Icon, title, body, code, starred }) => (
-              <div
-                key={title}
-                className="flex flex-col gap-3 bg-surface p-6"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-xs font-bold tracking-wider text-secondary">
-                    {code}
-                  </span>
-                  <Icon className="h-4 w-4 text-muted-foreground" />
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <div className="panel tick-corners mt-10 grid overflow-hidden rounded-md sm:grid-cols-2">
+              <div className="flex flex-col gap-4 border-b border-border p-6 sm:border-b-0 sm:border-r">
+                <StatusLamp
+                  tone="danger"
+                  label="LEGACY STACK // OFFLINE"
+                  pulse={false}
+                />
+                <div className="flex flex-wrap gap-2">
+                  {chaos.map((item) => (
+                    <span
+                      key={item}
+                      className="label-mono rounded border border-border px-2.5 py-1 text-muted-foreground/80"
+                    >
+                      {item}
+                    </span>
+                  ))}
                 </div>
-                <h3 className="font-display text-lg font-bold">
-                  {title}
-                  {starred && (
-                    <span className="ml-1.5 text-primary">★</span>
-                  )}
-                </h3>
-                <p className="text-sm text-muted-foreground">{body}</p>
               </div>
+              <div className="flex flex-col justify-center gap-3 p-6">
+                <StatusLamp tone="safe" label="VESPOR // ONE PANEL" />
+                <p className="text-sm text-muted-foreground">
+                  Subjects, notes, files, tasks, attendance, and AI — all
+                  reading from the same live panel.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Features — the instrument cluster */}
+      <section id="features" className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <Reveal>
+            <p className="label-mono text-secondary">
+              INSTRUMENT CLUSTER // WHAT&rsquo;S ON THE PANEL
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              One console, seven instruments.
+            </h2>
+            <p className="mt-3 max-w-xl text-muted-foreground">
+              Everything you actually need for the term — nothing you have to
+              configure.
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {subjects.map(({ icon: Icon, title, body, route, starred }, i) => (
+              <Reveal key={title} delay={0.05 * (i % 3)}>
+                <TiltCard max={4} className="h-full">
+                  <Panel
+                    title={route}
+                    scan={starred}
+                    headerRight={
+                      starred ? (
+                        <StatusLamp tone="live" label="SIGNATURE" />
+                      ) : undefined
+                    }
+                    className="h-full"
+                    bodyClassName="flex h-full flex-col gap-3"
+                  >
+                    <Icon className="h-5 w-5 text-primary" aria-hidden />
+                    <h3 className="font-display text-lg font-bold text-foreground">
+                      {title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{body}</p>
+                  </Panel>
+                </TiltCard>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Pricing — student ID cards */}
-      <section className="border-t border-border bg-surface">
-        <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Simple, student-priced.
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              Start free. Upgrade when you want the AI and the bot.
-            </p>
-          </div>
-          <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
-            {/* Free ID card */}
-            <div className="flex flex-col rounded-lg border border-border bg-background p-6">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  Student ID · Free
-                </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border font-display text-xs font-bold text-muted-foreground">
-                  F
-                </span>
-              </div>
-              <p className="mt-6 font-display text-3xl font-extrabold">
-                ₹0
-                <span className="text-base font-medium text-muted-foreground">
-                  {" "}
-                  / forever
-                </span>
+      {/* Pricing — access tiers */}
+      <section id="pricing" className="border-t border-border">
+        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+          <Reveal>
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="label-mono text-secondary">ACCESS TIERS</p>
+              <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Simple, student-priced.
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                Start free. Upgrade when you want the AI and the bot.
               </p>
-              <ul className="mt-6 flex flex-1 flex-col gap-3 text-sm">
-                {freePerks.map((p) => (
-                  <li key={p} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 shrink-0 text-tertiary" /> {p}
-                  </li>
-                ))}
-              </ul>
-              <div className="perforation my-6" />
-              <Button asChild variant="secondary">
-                <Link href={ctaHref}>{ctaLabel}</Link>
-              </Button>
             </div>
+          </Reveal>
 
-            {/* Pro ID card */}
-            <div className="relative flex flex-col rounded-lg border-2 border-primary bg-background p-6 shadow-lg">
-              <span className="absolute -top-3 left-6 rounded-sm bg-primary px-3 py-0.5 font-display text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
-                Valid — most popular
-              </span>
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  Student ID · Pro
-                </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-display text-xs font-bold text-primary-foreground">
-                  P
-                </span>
+          <div className="mx-auto mt-10 grid max-w-3xl gap-5 sm:grid-cols-2">
+            <Reveal>
+              <Panel
+                title="TIER // FREE"
+                headerRight={
+                  <StatusLamp tone="idle" label="STANDBY" pulse={false} />
+                }
+                className="h-full"
+                bodyClassName="flex h-full flex-col"
+              >
+                <p className="readout font-display text-4xl font-bold text-foreground">
+                  ₹0
+                  <span className="text-base font-medium text-muted-foreground">
+                    {" "}
+                    / forever
+                  </span>
+                </p>
+                <ul className="mt-6 flex flex-1 flex-col gap-3 text-sm">
+                  {freePerks.map((p) => (
+                    <li key={p} className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-tertiary" /> {p}
+                    </li>
+                  ))}
+                </ul>
+                <Button asChild variant="secondary" className="pressable mt-6">
+                  <Link href={ctaHref}>{ctaLabel}</Link>
+                </Button>
+              </Panel>
+            </Reveal>
+
+            <Reveal delay={0.08}>
+              <div className="rounded-md ring-1 ring-primary/50">
+                <Panel
+                  title="TIER // PRO"
+                  scan
+                  headerRight={<StatusLamp tone="live" label="MOST SELECTED" />}
+                  className="h-full"
+                  bodyClassName="flex h-full flex-col"
+                >
+                  <p className="readout font-display text-4xl font-bold text-foreground">
+                    ₹99
+                    <span className="text-base font-medium text-muted-foreground">
+                      {" "}
+                      / month
+                    </span>
+                  </p>
+                  <p className="label-mono mt-1">OR ₹799 / YEAR — SAVE 33%</p>
+                  <ul className="mt-6 flex flex-1 flex-col gap-3 text-sm">
+                    {proPerks.map((p) => (
+                      <li key={p} className="flex items-center gap-2">
+                        <Check className="h-4 w-4 shrink-0 text-primary" /> {p}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button asChild className="pressable mt-6">
+                    <Link href={ctaHref}>
+                      {waitlistMode
+                        ? "Join the waitlist"
+                        : "Start free, upgrade later"}
+                    </Link>
+                  </Button>
+                </Panel>
               </div>
-              <p className="mt-6 font-display text-3xl font-extrabold">
-                ₹99
-                <span className="text-base font-medium text-muted-foreground">
-                  {" "}
-                  / month
-                </span>
-              </p>
-              <p className="text-xs text-muted-foreground">
-                or ₹799/year — save 33%
-              </p>
-              <ul className="mt-6 flex flex-1 flex-col gap-3 text-sm">
-                {proPerks.map((p) => (
-                  <li key={p} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 shrink-0 text-primary" /> {p}
-                  </li>
-                ))}
-              </ul>
-              <div className="perforation my-6" />
-              <Button asChild>
-                <Link href={ctaHref}>
-                  {waitlistMode
-                    ? "Join the waitlist"
-                    : "Start free, upgrade later"}
-                </Link>
-              </Button>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Notes from students — margin annotations */}
-      <section className="border-t border-border bg-surface">
-        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="margin-rule hidden sm:block" />
-          <div className="sm:pl-16">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+      {/* Field reports — notes from students */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <Reveal>
+            <p className="label-mono text-secondary">
+              FIELD REPORTS // FROM STUDENTS
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Notes from students who tried it.
             </h2>
-            <div className="mt-10 grid gap-8 sm:grid-cols-3">
-              {notes.map((t, i) => (
-                <figure
-                  key={t.name}
-                  className="flex flex-col gap-3"
-                  style={{
-                    transform: `rotate(${i === 1 ? 0 : i === 0 ? -0.8 : 0.8}deg)`,
-                  }}
+          </Reveal>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {notes.map((t, i) => (
+              <Reveal key={t.name} delay={0.05 * i}>
+                <Panel
+                  className="h-full"
+                  bodyClassName="flex h-full flex-col gap-3"
                 >
-                  <span
-                    aria-hidden
-                    className="h-3 w-8 self-start rounded-[2px] bg-secondary/70"
-                  />
-                  <blockquote className="font-serif-accent text-xl italic leading-snug text-foreground">
-                    “{t.quote}”
-                  </blockquote>
-                  <figcaption className="text-xs text-muted-foreground">
-                    <span className="font-semibold text-foreground">
-                      {t.name}
-                    </span>{" "}
-                    · {t.meta}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+                  <Quote className="h-5 w-5 text-primary/70" aria-hidden />
+                  <p className="flex-1 text-sm leading-relaxed text-foreground">
+                    {t.quote}
+                  </p>
+                  <p className="label-mono">
+                    {t.name} — {t.meta}
+                  </p>
+                </Panel>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Countdown — departure board to launch day */}
-      <section className="border-t border-border bg-surface">
-        <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">
-            Doors open
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Launching <span className="text-primary">August 1, 2026</span>
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-            Join the waitlist now and you&rsquo;re first through the gate — free
-            Student Pro during the beta.
-          </p>
-          <LaunchCountdown className="mt-10" />
+      {/* Launch window — countdown */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
+          <Reveal>
+            <StatusLamp tone="warn" label="LAUNCH WINDOW // T-MINUS" />
+            <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Launching{" "}
+              <span className="text-glow text-primary">August 1, 2026</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-muted-foreground">
+              Join the waitlist now and you&rsquo;re first through the gate —
+              free Student Pro during the beta.
+            </p>
+            <LaunchCountdown className="mt-10" />
+          </Reveal>
         </div>
       </section>
 
-      {/* Final CTA — indigo bookend */}
-      <section className="relative overflow-hidden bg-primary text-primary-foreground">
-        <div className="torn-edge-surface -translate-y-full" aria-hidden />
-        <div className="mx-auto max-w-4xl px-4 pb-20 pt-4 text-center sm:px-6">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Your academic life, minus the chaos.
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-primary-foreground/75">
-            Join students getting organized, attending smarter, and studying
-            with AI.
-          </p>
-          <Button
-            asChild
-            size="lg"
-            variant="secondary"
-            className="mt-8 font-semibold"
-          >
-            <Link href={ctaHref}>
-              {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
+      {/* Final CTA */}
+      <section className="safe-bottom relative overflow-hidden border-t border-border">
+        <div
+          aria-hidden
+          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
+        />
+        <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+          <Reveal>
+            <StatusLamp tone="live" label="SYSTEMS READY" />
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Your academic life,{" "}
+              <span className="text-glow text-primary">minus the chaos.</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
+              Join students getting organized, attending smarter, and studying
+              with AI.
+            </p>
+            <Button asChild size="lg" className="pressable mt-8 font-semibold">
+              <Link href={ctaHref}>
+                {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </Reveal>
         </div>
       </section>
 

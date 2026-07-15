@@ -7,8 +7,8 @@ export default function SignUpPage() {
 
   return (
     <AdmitCard
-      kicker="New enrolment"
-      stamp="Free entry"
+      kicker="ACCESS TERMINAL"
+      stamp="NEW ENROLMENT"
       serial="VSP·26·NEW"
       title={<>Start your</>}
       accent="second brain."

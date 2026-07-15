@@ -54,28 +54,28 @@ function decimalString(exponent: number): string {
  */
 export function SiPrefixes() {
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
+    <div className="overflow-hidden rounded-md border border-border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-xs">Symbol</TableHead>
-            <TableHead className="text-xs">Name</TableHead>
-            <TableHead className="text-xs">Exponent</TableHead>
-            <TableHead className="text-xs">Decimal</TableHead>
+            <TableHead className="label-mono">Symbol</TableHead>
+            <TableHead className="label-mono">Name</TableHead>
+            <TableHead className="label-mono">Exponent</TableHead>
+            <TableHead className="label-mono">Decimal</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {PREFIXES.map((p) => (
             <TableRow
               key={p.symbol + p.exponent}
-              className={p.exponent === 0 ? "bg-muted/40" : undefined}
+              className={p.exponent === 0 ? "bg-primary/10" : undefined}
             >
-              <TableCell className="font-mono text-base font-semibold">{p.symbol}</TableCell>
+              <TableCell className="readout text-base font-semibold text-primary">{p.symbol}</TableCell>
               <TableCell>{p.name}</TableCell>
-              <TableCell className="font-mono tabular-nums text-muted-foreground">
+              <TableCell className="readout text-muted-foreground">
                 10<sup>{p.exponent >= 0 ? p.exponent : `−${-p.exponent}`}</sup>
               </TableCell>
-              <TableCell className="font-mono tabular-nums">{decimalString(p.exponent)}</TableCell>
+              <TableCell className="readout">{decimalString(p.exponent)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -35,11 +35,12 @@ export function NoteEditor({
   if (!editor) return null
 
   const btn = (active: boolean) =>
-    `h-8 w-8 ${active ? "bg-muted text-foreground" : "text-muted-foreground"}`
+    `pressable h-8 w-8 ${active ? "bg-primary/15 text-primary" : "text-muted-foreground"}`
 
   return (
-    <div className="rounded-xl border border-border bg-surface">
+    <div className="panel tick-corners rounded-md">
       <div className="flex flex-wrap items-center gap-1 border-b border-border p-2">
+        <span className="label-mono mr-2 hidden sm:inline">FORMAT</span>
         <Button
           type="button"
           variant="ghost"

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function RefundPage() {
   return (
     <LegalLayout
-      kicker="Legal · Refunds"
+      kicker="LEGAL // REFUNDS"
       title="Cancellation & Refund Policy"
       intro="How cancellations, billing periods, and refunds work for Student Pro."
     >

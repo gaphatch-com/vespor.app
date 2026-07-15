@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts"
-import { NotchCard } from "@/components/ui/notch-card"
+import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ListRow } from "@/components/shared/list-row"
@@ -43,8 +43,8 @@ export function WeaknessRadar() {
   if (isLoading) {
     return (
       <div className="grid gap-4 lg:grid-cols-3">
-        <Skeleton className="h-80 rounded-xl lg:col-span-2" />
-        <Skeleton className="h-80 rounded-xl" />
+        <Skeleton className="h-80 rounded-md lg:col-span-2" />
+        <Skeleton className="h-80 rounded-md" />
       </div>
     )
   }
@@ -62,11 +62,13 @@ export function WeaknessRadar() {
   return (
     <div className={canRadar ? "grid gap-4 lg:grid-cols-3" : "grid gap-4"}>
       {canRadar ? (
-        <NotchCard className="warm-shadow p-5 lg:col-span-2">
-          <h2 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
-            Weakness radar
-          </h2>
-          <p className="mb-2 text-xs text-muted-foreground">
+        <Panel
+          title="WEAKNESS RADAR"
+          scan
+          className="lg:col-span-2"
+          bodyClassName="flex flex-col gap-2"
+        >
+          <p className="text-xs text-muted-foreground">
             Mastery per subject — the dents are where to focus next.
           </p>
           <ResponsiveContainer width="100%" height={300}>
@@ -86,30 +88,32 @@ export function WeaknessRadar() {
                 dataKey="mastery"
                 stroke="hsl(var(--primary))"
                 fill="hsl(var(--primary))"
-                fillOpacity={0.18}
+                fillOpacity={0.22}
                 strokeWidth={2}
                 isAnimationActive={!reduceMotion}
+                style={{
+                  filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))",
+                }}
               />
               <Tooltip
                 cursor={{ stroke: "hsl(var(--border))" }}
                 contentStyle={{
-                  borderRadius: 8,
+                  borderRadius: 6,
                   border: "1px solid hsl(var(--border))",
+                  background: "hsl(var(--card))",
                   fontSize: 12,
+                  fontFamily: "var(--font-mono), ui-monospace, monospace",
                 }}
                 formatter={(value) => [`${value}%`, "Mastery"]}
               />
             </RadarChart>
           </ResponsiveContainer>
-        </NotchCard>
+        </Panel>
       ) : null}
 
-      <NotchCard className="warm-shadow p-5">
-        <h2 className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary">
-          Weakest subjects
-        </h2>
+      <Panel title="WEAKEST SUBJECTS" bodyClassName="p-0">
         {!canRadar ? (
-          <p className="mb-3 text-xs text-muted-foreground">
+          <p className="px-4 pt-4 text-xs text-muted-foreground">
             Add {MIN_RADAR_AXES - list.length} more subject
             {MIN_RADAR_AXES - list.length === 1 ? "" : "s"} to unlock the
             radar view.
@@ -123,20 +127,20 @@ export function WeaknessRadar() {
               leading={
                 <MasteryRing
                   percent={s.masteryScore}
-                  color={s.color ?? "#C96442"}
+                  color={s.color ?? "hsl(var(--primary))"}
                   size={28}
                 />
               }
               title={s.name}
               trailing={
-                <span className="font-mono text-xs font-semibold text-muted-foreground">
+                <span className="readout text-xs font-semibold text-muted-foreground">
                   {Math.round(s.masteryScore)}%
                 </span>
               }
             />
           ))}
         </div>
-      </NotchCard>
+      </Panel>
     </div>
   )
 }
