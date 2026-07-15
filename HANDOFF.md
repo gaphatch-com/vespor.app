@@ -1,6 +1,18 @@
 # Vespor — Handoff
 
-**Session end 2026-07-15 (latest).** iOS-parity feature integration + "Warm Paper" redesign **SHIPPED — committed, pushed, and LIVE on prod.** Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–4 in full.
+**Session end 2026-07-15 (LATEST — "Control Room" redesign).** The whole product was re-skinned from "Warm Paper" into a distinctive dark **mission-control / instrument** design language — with real **layout** changes on every page, not just recoloring. **SHIPPED — committed, pushed, LIVE on prod.** (The iOS-parity *features* below still stand; only the visual system changed on top of them.)
+
+- **Live on prod:** `https://vespor.app` — HEAD `dc74de9`, deploy `dpl_4CdYGHpsj9NLzjg1qPmWf7UvczV8` (READY, aliased). Verified `/`, `/pricing`, `/features` → 200 serving the new build. Deployed via `vercel deploy --prod` from repo root (auto-deploy still broken).
+- **Why:** the prior "Warm Paper" look (warm cream + Fraunces serif + coral) is one of the three calibrated AI-default clusters — founder flagged it as "looks AI-generated." Control Room is deliberately the opposite: dark blue-graphite housing (#0B0E14), a **phosphor-teal** live-readout accent (#35E0C1), electric-blue secondary, amber/red **status lamps**, **Space Grotesk** + **IBM Plex Mono** + Inter, and an instrument vocabulary (panels with registration ticks, scanlines, gauges, mono readouts, boot/lamp motion). App now defaults to the **dark** theme.
+- **New primitives:** `frontend/src/components/control/*` — `Panel`, the signature 270° spring-filled `Gauge` (the bunk-verdict hero on `/dashboard` + `/attendance`), `StatusLamp`, `CountUp`, 3D `TiltCard`. Tokens/utilities in `globals.css`; shell (sidebar channel-list console + instrument topbar + glowing AI button) rebuilt. Landing has a live interactive bunk-instrument hero.
+- **Scope:** every authed page + full public site + legal + waitlist + auth "access terminals" + admin console re-laid-out; all data/logic/API untouched. Gates: lint + tsc + `next build` green (72 pages). Built flagship-first (landing + dashboard), then propagated via 5 parallel agents.
+- **Minor cosmetic follow-ups (non-blocking):** Features embeds the landing demo widgets inside panels (slight frame-in-frame); the `SiteFooter` Legal column no longer links `/refund`; waitlist keeps a small confetti flourish. No adversarial security/code review was re-run on this visual-only pass (no new API/data surface).
+- **Direction choices (founder-approved):** "Control Room" over Paper Arcade / Kinetic Editorial; heavy motion + CSS/SVG 3D (no WebGL, to protect low-end Android perf).
+- The prod-Clerk blocker and the `/dashboard`+`/onboarding` 404-until-`pk_live` behavior below are UNCHANGED — still the #1 launch action.
+
+---
+
+**Session end 2026-07-15 (prior — iOS parity).** iOS-parity feature integration + "Warm Paper" redesign **SHIPPED — committed, pushed, and LIVE on prod.** Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–4 in full. (Visual "Warm Paper" layer superseded by Control Room above; the features remain.)
 
 **CURRENT STATE (2026-07-15):**
 - **Live on prod:** `https://vespor.app` — HEAD `96c286f`, deploy `dpl_B3RsyCmBxEweugFWojQq44Y2Q8z4` (READY, aliased). Verified `/`, `/toolbox`, `/features` → 200. Deployed via `vercel deploy --prod` from repo root (auto-deploy still broken post-org-migration).
