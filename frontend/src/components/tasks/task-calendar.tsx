@@ -59,7 +59,7 @@ export function TaskCalendar({
       {/* Month nav */}
       <div className="panel tick-corners flex items-center justify-between rounded-md px-4 py-2.5">
         <div>
-          <p className="label-mono">MONTH VIEW</p>
+          <p className="label-mono">Month</p>
           <h2 className="font-display text-lg font-bold text-foreground">
             {month.toLocaleDateString(undefined, {
               month: "long",
@@ -152,7 +152,7 @@ export function TaskCalendar({
       {unscheduled.length > 0 ? (
         <div className="panel tick-corners flex flex-col gap-2 rounded-md p-3">
           <p className="label-mono">
-            NO DUE DATE — {String(unscheduled.length).padStart(2, "0")}
+            No due date · {unscheduled.length}
           </p>
           <div className="flex flex-wrap gap-2">
             {unscheduled.map((t) => (

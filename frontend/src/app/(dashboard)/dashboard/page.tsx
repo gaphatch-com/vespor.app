@@ -10,8 +10,7 @@ import {
 } from "lucide-react"
 import { Panel } from "@/components/control/panel"
 import { Gauge } from "@/components/control/gauge"
-import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
-import { TiltCard } from "@/components/control/tilt-card"
+import { type LampTone } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { MasteryRing } from "@/components/shared/mastery-ring"
@@ -26,9 +25,9 @@ function dueLabel(iso: string): { text: string; overdue: boolean } {
   const now = new Date()
   const days = Math.round((due.getTime() - now.getTime()) / 86_400_000)
   if (days < 0) return { text: `${Math.abs(days)}d overdue`, overdue: true }
-  if (days === 0) return { text: "due today", overdue: false }
-  if (days === 1) return { text: "due tomorrow", overdue: false }
-  return { text: `in ${days}d`, overdue: false }
+  if (days === 0) return { text: "Due today", overdue: false }
+  if (days === 1) return { text: "Due tomorrow", overdue: false }
+  return { text: `In ${days} days`, overdue: false }
 }
 
 export default function DashboardPage() {
@@ -40,7 +39,7 @@ export default function DashboardPage() {
   const subjectList = subjects ?? []
   const subjectById = new Map(subjectList.map((s) => [s.id, s]))
 
-  // ── Readouts ────────────────────────────────────────────────────
+  // ── Stats ───────────────────────────────────────────────────────
   const allTasks = tasks ?? []
   const openTasks = allTasks.filter((t) => !t.completed)
   const avgMastery = subjectList.length
@@ -51,11 +50,14 @@ export default function DashboardPage() {
     : 0
   const streak = user?.streak ?? 0
 
-  const tallies = [
-    { label: "SUBJECTS", value: subjects ? String(subjectList.length) : "—" },
-    { label: "OPEN TASKS", value: tasks ? String(openTasks.length) : "—" },
-    { label: "STREAK", value: user ? `${streak}d` : "—" },
-    { label: "AVG MASTERY", value: subjectList.length ? `${avgMastery}%` : "—" },
+  const stats = [
+    { label: "Subjects", value: subjects ? String(subjectList.length) : "—" },
+    { label: "Open tasks", value: tasks ? String(openTasks.length) : "—" },
+    { label: "Day streak", value: user ? String(streak) : "—" },
+    {
+      label: "Avg. mastery",
+      value: subjectList.length ? `${avgMastery}%` : "—",
+    },
   ]
 
   // ── The verdict (signature) ─────────────────────────────────────
@@ -75,7 +77,11 @@ export default function DashboardPage() {
   const worst = [...atRisk].sort((a, b) => b.mustAttend - a.mustAttend)[0]
 
   const verdictTone: LampTone = !hasData ? "idle" : allSafe ? "safe" : "danger"
-  const verdictStatus = !hasData ? "NO DATA" : allSafe ? "SAFE TO BUNK" : "ATTEND"
+  const verdictStatus = !hasData
+    ? "No data yet"
+    : allSafe
+      ? "Safe to bunk"
+      : "Attendance at risk"
 
   let verdictTitle: string
   let verdictBody: string
@@ -101,118 +107,113 @@ export default function DashboardPage() {
     .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime())
     .slice(0, 5)
 
-  const rollCall = subjectList.slice(0, 6)
+  const topSubjects = subjectList.slice(0, 6)
   const summaryBySubject = new Map(rows.map((s) => [s.subjectId, s]))
 
-  const greeting = user?.name ? `Hi, ${user.name.split(" ")[0]}` : "Welcome back"
+  const greeting = user?.name
+    ? `Good to see you, ${user.name.split(" ")[0]}`
+    : "Good to see you"
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      {/* Boot header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // CONTROL</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             {greeting}
           </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Here&apos;s where your semester stands today.
+          </p>
         </div>
-        <div className="flex items-center gap-4">
-          <StatusLamp tone="live" label="LIVE" />
-          <Button asChild size="sm" className="pressable">
-            <Link href="/attendance">
-              <CalendarCheck className="h-4 w-4" /> Mark attendance
-            </Link>
-          </Button>
-        </div>
+        <Button asChild size="sm">
+          <Link href="/attendance">
+            <CalendarCheck className="h-4 w-4" /> Mark attendance
+          </Link>
+        </Button>
       </div>
 
-      {/* Readout strip */}
+      {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tallies.map((t, i) => (
-          <div
-            key={t.label}
-            className="cr-boot panel tick-corners rounded-md px-4 py-3"
-            style={{ animationDelay: `${0.05 * i + 0.1}s` }}
-          >
-            <p className="label-mono">{t.label}</p>
-            <p className="readout mt-1 font-display text-2xl font-bold text-foreground">
-              {t.value}
+        {stats.map((s) => (
+          <div key={s.label} className="panel rounded-xl px-4 py-3.5">
+            <p className="text-xs font-medium text-muted-foreground">
+              {s.label}
+            </p>
+            <p className="readout mt-1 font-display text-2xl font-semibold tracking-tight text-foreground">
+              {s.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Verdict hero — the signature instrument */}
-      <TiltCard max={4} className="cr-boot" >
-        <Panel
-          title="ATTENDANCE // BUNK VERDICT"
-          scan
-          headerRight={<StatusLamp tone={verdictTone} label={verdictStatus} />}
-          bodyClassName="p-5 sm:p-6"
-        >
-          <div className="grid items-center gap-6 md:grid-cols-[auto_1fr]">
-            <div className="mx-auto grid-field">
-              {attendanceLoading ? (
-                <Skeleton className="h-[240px] w-[240px] rounded-full" />
-              ) : (
-                <Gauge
-                  value={overallPct}
-                  hasData={hasData}
-                  caption="OVERALL"
-                  tone={verdictTone}
-                />
-              )}
-            </div>
-            <div className="min-w-0">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
-                {verdictTitle}
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                {verdictBody}
-              </p>
-              {atRisk.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {atRisk.slice(0, 4).map((s) => (
-                    <span
-                      key={s.subjectId}
-                      className="label-mono rounded border border-destructive/40 bg-destructive/10 px-2 py-1"
-                      style={{ color: "hsl(var(--destructive))" }}
-                    >
-                      {s.subjectName} +{s.mustAttend}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-              <Button
-                asChild
-                variant="secondary"
-                size="sm"
-                className="pressable mt-5"
-              >
-                <Link href="/attendance">
-                  OPEN ATTENDANCE <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
+      {/* Verdict — the one hero */}
+      <Panel bodyClassName="p-6 sm:p-8">
+        <div className="grid items-center gap-8 md:grid-cols-[auto_1fr]">
+          <div className="mx-auto">
+            {attendanceLoading ? (
+              <Skeleton className="h-[220px] w-[220px] rounded-full" />
+            ) : (
+              <Gauge
+                value={overallPct}
+                hasData={hasData}
+                caption="Overall attendance"
+                statusLabel={verdictStatus}
+                tone={verdictTone}
+              />
+            )}
           </div>
-        </Panel>
-      </TiltCard>
+          <div className="min-w-0 text-center md:text-left">
+            <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
+              {verdictTitle}
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground md:mx-0">
+              {verdictBody}
+            </p>
+            {atRisk.length > 0 ? (
+              <div className="mt-4 flex flex-wrap justify-center gap-1.5 md:justify-start">
+                {atRisk.slice(0, 4).map((s) => (
+                  <span
+                    key={s.subjectId}
+                    className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
+                  >
+                    {s.subjectName} · attend {s.mustAttend} more
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            <Button
+              asChild
+              variant="secondary"
+              size="sm"
+              className="mt-5"
+            >
+              <Link href="/attendance">
+                Open attendance <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </Panel>
 
-      {/* Agenda + roll call */}
+      {/* Agenda + subjects */}
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel
-          title="TODAY // AGENDA"
+          title="Today's agenda"
           className="lg:col-span-2"
           headerRight={
-            <Link href="/tasks" className="label-mono hover:text-primary">
-              ALL TASKS →
+            <Link
+              href="/tasks"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              All tasks
             </Link>
           }
-          bodyClassName="p-0"
+          bodyClassName="p-2 pt-3"
         >
           {agenda.length > 0 ? (
-            <ul className="divide-y divide-border">
-              {agenda.map((task, i) => {
+            <ul>
+              {agenda.map((task) => {
                 const due = dueLabel(task.dueAt!)
                 const subj = task.subjectId
                   ? subjectById.get(task.subjectId)
@@ -220,23 +221,22 @@ export default function DashboardPage() {
                 return (
                   <li
                     key={task.id}
-                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-muted/60"
                   >
-                    <span className="readout text-xs text-muted-foreground">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-foreground">
                         {task.title}
                       </span>
                       {subj ? (
-                        <span className="label-mono">{subj.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {subj.name}
+                        </span>
                       ) : null}
                     </span>
                     <span
                       className={
                         due.overdue
-                          ? "readout text-xs text-destructive"
+                          ? "readout text-xs font-medium text-destructive"
                           : "readout text-xs text-muted-foreground"
                       }
                     >
@@ -247,48 +247,51 @@ export default function DashboardPage() {
               })}
             </ul>
           ) : (
-            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-              Nothing due. Add a task to see it on your agenda.
+            <p className="px-3 py-10 text-center text-sm text-muted-foreground">
+              Nothing due. Add a task to see it here.
             </p>
           )}
         </Panel>
 
         <Panel
-          title="ROLL CALL"
+          title="Subjects"
           headerRight={
-            <Link href="/subjects" className="label-mono hover:text-primary">
-              ALL →
+            <Link
+              href="/subjects"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              All
             </Link>
           }
-          bodyClassName="p-0"
+          bodyClassName="p-2 pt-3"
         >
           {subjectsLoading ? (
-            <div className="flex flex-col gap-3 p-4">
+            <div className="flex flex-col gap-3 p-3">
               <Skeleton className="h-8 w-full" />
               <Skeleton className="h-8 w-5/6" />
               <Skeleton className="h-8 w-2/3" />
             </div>
-          ) : rollCall.length > 0 ? (
-            <ul className="divide-y divide-border">
-              {rollCall.map((subject) => {
+          ) : topSubjects.length > 0 ? (
+            <ul>
+              {topSubjects.map((subject) => {
                 const att = summaryBySubject.get(subject.id)
                 const mastery = Math.round(subject.masteryScore)
                 return (
                   <li
                     key={subject.id}
-                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/40"
+                    className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-muted/60"
                   >
                     <MasteryRing
                       percent={mastery}
                       color={subject.color ?? "hsl(var(--primary))"}
-                      size={28}
+                      size={26}
                     />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                       {subject.name}
                     </span>
                     {att && att.total > 0 ? (
                       <span
-                        className="readout text-xs font-semibold"
+                        className="readout text-xs font-medium"
                         style={{
                           color: att.isSafe
                             ? "hsl(var(--tertiary))"
@@ -307,8 +310,8 @@ export default function DashboardPage() {
               })}
             </ul>
           ) : (
-            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-              Add subjects to build your roll call.
+            <p className="px-3 py-10 text-center text-sm text-muted-foreground">
+              Add subjects to see them here.
             </p>
           )}
         </Panel>
@@ -324,36 +327,38 @@ export default function DashboardPage() {
             href: "/ai/chat",
             icon: MessageSquare,
             label: "Ask Vespor",
-            hint: "AI STUDY COPILOT",
+            hint: "Your AI study copilot",
           },
           {
             href: "/notes",
             icon: FileText,
             label: "New note",
-            hint: "JOT SOMETHING DOWN",
+            hint: "Jot something down",
           },
           {
             href: "/subjects",
             icon: BookOpen,
             label: "Add subject",
-            hint: "ORGANIZE A COURSE",
+            hint: "Organize a course",
           },
         ].map((a) => (
           <Link
             key={a.href}
             href={a.href}
-            className="panel pressable group flex items-center gap-3 rounded-md px-4 py-3.5 transition-colors hover:border-primary/50"
+            className="panel group flex items-center gap-3 rounded-xl px-4 py-3.5 transition-all duration-150 hover:-translate-y-px hover:border-primary/30"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded bg-primary/10 text-primary">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
               <a.icon className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold text-foreground">
+              <span className="block text-sm font-medium text-foreground">
                 {a.label}
               </span>
-              <span className="label-mono">{a.hint}</span>
+              <span className="block text-xs text-muted-foreground">
+                {a.hint}
+              </span>
             </span>
-            <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground/60 transition-transform duration-150 group-hover:translate-x-0.5" />
           </Link>
         ))}
       </div>

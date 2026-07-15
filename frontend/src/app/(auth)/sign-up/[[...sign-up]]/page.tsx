@@ -7,7 +7,7 @@ export default function SignUpPage() {
 
   return (
     <AdmitCard
-      kicker="ACCESS TERMINAL"
+      kicker="Create your account"
       stamp="NEW ENROLMENT"
       serial="VSP·26·NEW"
       title={<>Start your</>}

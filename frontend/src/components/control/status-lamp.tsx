@@ -13,13 +13,15 @@ const TONE_VAR: Record<LampTone, string> = {
 }
 
 /**
- * A small pulsing indicator lamp with a mono label — the panel status motif
- * (LIVE / SAFE / ATTEND / …). Colour is driven by a theme token so it works in
- * both themes; pulse is CSS and reduced-motion-gated via `.cr-lamp`.
+ * A quiet status indicator: a small solid dot plus a short label. Color comes
+ * from a semantic token; there is deliberately no pulse, glow, or animation —
+ * status should be legible, not theatrical. (The `pulse` prop is kept for
+ * call-site compatibility and ignored.)
  */
 export function StatusLamp({
   tone = "live",
   label,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   pulse = true,
   className,
 }: {
@@ -30,12 +32,18 @@ export function StatusLamp({
 }) {
   const color = `hsl(var(${TONE_VAR[tone]}))`
   return (
-    <span className={cn("label-mono inline-flex items-center gap-2", className)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-medium",
+        className
+      )}
+    >
       <span
-        className={cn("h-2 w-2 shrink-0 rounded-full", pulse && "cr-lamp")}
-        style={{ background: color, boxShadow: `0 0 8px ${color}` }}
+        aria-hidden
+        className="h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{ background: color }}
       />
-      <span style={{ color }}>{label}</span>
+      <span className="text-muted-foreground">{label}</span>
     </span>
   )
 }

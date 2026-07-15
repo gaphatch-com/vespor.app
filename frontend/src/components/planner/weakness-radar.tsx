@@ -43,8 +43,8 @@ export function WeaknessRadar() {
   if (isLoading) {
     return (
       <div className="grid gap-4 lg:grid-cols-3">
-        <Skeleton className="h-80 rounded-md lg:col-span-2" />
-        <Skeleton className="h-80 rounded-md" />
+        <Skeleton className="h-80 rounded-xl lg:col-span-2" />
+        <Skeleton className="h-80 rounded-xl" />
       </div>
     )
   }
@@ -63,8 +63,7 @@ export function WeaknessRadar() {
     <div className={canRadar ? "grid gap-4 lg:grid-cols-3" : "grid gap-4"}>
       {canRadar ? (
         <Panel
-          title="WEAKNESS RADAR"
-          scan
+          title="Mastery radar"
           className="lg:col-span-2"
           bodyClassName="flex flex-col gap-2"
         >
@@ -91,18 +90,14 @@ export function WeaknessRadar() {
                 fillOpacity={0.22}
                 strokeWidth={2}
                 isAnimationActive={!reduceMotion}
-                style={{
-                  filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))",
-                }}
               />
               <Tooltip
                 cursor={{ stroke: "hsl(var(--border))" }}
                 contentStyle={{
-                  borderRadius: 6,
+                  borderRadius: 8,
                   border: "1px solid hsl(var(--border))",
                   background: "hsl(var(--card))",
                   fontSize: 12,
-                  fontFamily: "var(--font-mono), ui-monospace, monospace",
                 }}
                 formatter={(value) => [`${value}%`, "Mastery"]}
               />
@@ -111,7 +106,7 @@ export function WeaknessRadar() {
         </Panel>
       ) : null}
 
-      <Panel title="WEAKEST SUBJECTS" bodyClassName="p-0">
+      <Panel title="Weakest subjects" bodyClassName="p-0">
         {!canRadar ? (
           <p className="px-4 pt-4 text-xs text-muted-foreground">
             Add {MIN_RADAR_AXES - list.length} more subject

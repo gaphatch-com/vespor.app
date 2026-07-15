@@ -36,7 +36,8 @@ const GRADES: { grade: ReviewGrade; label: string; className: string }[] = [
   {
     grade: 5,
     label: "Easy",
-    className: "bg-tertiary text-tertiary-foreground hover:bg-tertiary/90",
+    className:
+      "border border-tertiary/30 bg-tertiary/10 text-tertiary hover:bg-tertiary/20",
   },
 ]
 
@@ -51,7 +52,7 @@ function CardFace({
 }) {
   return (
     <div
-      className="panel tick-corners absolute inset-0 flex flex-col items-center justify-center rounded-md p-8 text-center"
+      className="panel absolute inset-0 flex flex-col items-center justify-center rounded-xl p-8 text-center"
       style={style}
       data-face={corner}
     >
@@ -76,7 +77,7 @@ function FlipCard({
       <button
         type="button"
         onClick={onFlip}
-        className="panel tick-corners scanlines flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-md p-8 text-center"
+        className="panel flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-xl p-8 text-center"
       >
         <AnimatePresence mode="wait">
           <motion.p
@@ -158,31 +159,33 @@ export default function ReviewPage() {
   }
 
   const header = (
-    <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="label-mono text-primary">SPACED REPETITION // DECK</p>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
           Review
         </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Spaced repetition for the cards you&apos;ve made.
+        </p>
       </div>
       <StatusLamp
         tone={!current ? "safe" : "live"}
-        label={!current ? "DECK CLEAR" : "REVIEWING"}
+        label={!current ? "Deck clear" : "Reviewing"}
       />
     </div>
   )
 
   if (isLoading || !initialized) {
     return (
-      <div className="mx-auto flex max-w-lg flex-col gap-5">
+      <div className="mx-auto flex max-w-lg flex-col gap-6">
         {header}
-        <Skeleton className="h-64 w-full rounded-md" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-5">
+    <div className="mx-auto flex max-w-lg flex-col gap-6">
       {header}
 
       {!current ? (
@@ -192,18 +195,16 @@ export default function ReviewPage() {
           description="No cards due for review right now. Check back tomorrow."
         />
       ) : (
-        <Panel title="REVIEW // DECK" bodyClassName="flex flex-col gap-5">
+        <Panel title="Flashcards" bodyClassName="flex flex-col gap-5">
           <div className="flex items-center justify-between">
-            <span className="label-mono">
-              {String(doneCount).padStart(2, "0")} /{" "}
-              {String(initialCount).padStart(2, "0")} CLEARED
+            <span className="text-xs font-medium text-muted-foreground">
+              {doneCount} of {initialCount} cleared
             </span>
             <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-primary transition-[width] duration-300"
                 style={{
                   width: `${(doneCount / initialCount) * 100}%`,
-                  boxShadow: "0 0 8px hsl(var(--primary) / 0.6)",
                 }}
               />
             </div>
@@ -216,8 +217,8 @@ export default function ReviewPage() {
           />
 
           {!flipped ? (
-            <p className="label-mono text-center">
-              TAP THE CARD TO REVEAL THE ANSWER
+            <p className="text-center text-xs font-medium text-muted-foreground">
+              Tap the card to reveal the answer
             </p>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -225,7 +226,7 @@ export default function ReviewPage() {
                 <Button
                   key={g.grade}
                   type="button"
-                  className={`pressable ${g.className}`}
+                  className={g.className}
                   onClick={() => grade(g.grade)}
                 >
                   {g.label}

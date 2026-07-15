@@ -2,8 +2,6 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { ArrowRight, CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Panel } from "@/components/control/panel"
-import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
@@ -17,12 +15,12 @@ export const metadata: Metadata = {
 type Tag = "Announcement" | "Update" | "Community" | "Launch" | "Webinar" | "Campus"
 
 const tagColor: Record<Tag, string> = {
-  Announcement: "text-primary border-primary/40",
-  Update: "text-secondary border-secondary/40",
-  Community: "text-tertiary border-tertiary/40",
-  Launch: "text-primary border-primary/40",
-  Webinar: "text-secondary border-secondary/40",
-  Campus: "text-tertiary border-tertiary/40",
+  Announcement: "text-primary bg-primary/10",
+  Update: "text-muted-foreground bg-muted",
+  Community: "text-tertiary bg-tertiary/10",
+  Launch: "text-primary bg-primary/10",
+  Webinar: "text-muted-foreground bg-muted",
+  Campus: "text-tertiary bg-tertiary/10",
 }
 
 interface Notice {
@@ -37,7 +35,7 @@ const news: Notice[] = [
     date: "Jul 2026",
     tag: "Announcement",
     title: "Vespor Beta V1 opens August 1",
-    body: "Early access rolls out to waitlist members first — join the list and you're first through the gate, with free Student Pro during the beta.",
+    body: "Early access rolls out to waitlist members first — join the list and you're first through the door, with free Student Pro during the beta.",
   },
   {
     date: "Jul 2026",
@@ -82,38 +80,37 @@ const events: Notice[] = [
 
 function NoticeCard({ date, tag, title, body }: Notice) {
   return (
-    <Panel
-      title={date}
-      headerRight={
+    <div className="panel rounded-xl p-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-medium text-muted-foreground">
+          {date}
+        </span>
         <span
-          className={`label-mono rounded border px-2 py-0.5 ${tagColor[tag]}`}
+          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tagColor[tag]}`}
         >
           {tag}
         </span>
-      }
-    >
-      <h3 className="font-display text-lg font-bold tracking-tight text-foreground">
+      </div>
+      <h3 className="mt-2 font-display text-lg font-semibold tracking-tight text-foreground">
         {title}
       </h3>
       <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
-    </Panel>
+    </div>
   )
 }
 
 export default function NewsPage() {
   return (
-    <main className="relative flex min-h-screen flex-col text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
-        />
-        <div className="safe-top relative mx-auto max-w-3xl px-4 pb-8 pt-16 text-center sm:px-6">
-          <p className="label-mono text-secondary">NOTICE BOARD // LOG</p>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+      <section>
+        <div className="safe-top mx-auto max-w-3xl px-4 pb-8 pt-16 text-center sm:px-6">
+          <p className="text-xs font-medium text-muted-foreground">
+            News &amp; events
+          </p>
+          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             News &amp; events
           </h1>
           <p className="mt-3 text-muted-foreground">
@@ -127,7 +124,9 @@ export default function NewsPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="label-mono text-secondary">LOG // LATEST NEWS</p>
+            <p className="text-xs font-medium text-muted-foreground">
+              Latest news
+            </p>
           </Reveal>
           <div className="mt-6 flex flex-col gap-4">
             {news.map((n, i) => (
@@ -143,8 +142,8 @@ export default function NewsPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="label-mono flex items-center gap-2 text-secondary">
-              <CalendarDays className="h-3.5 w-3.5" /> LOG // UPCOMING EVENTS
+            <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <CalendarDays className="h-3.5 w-3.5" /> Upcoming events
             </p>
           </Reveal>
           <div className="mt-6 flex flex-col gap-4">
@@ -156,16 +155,18 @@ export default function NewsPage() {
           </div>
 
           <Reveal delay={0.15}>
-            <div className="panel tick-corners mt-12 rounded-md p-6 text-center">
-              <StatusLamp tone="warn" label="LAUNCH WINDOW // T-MINUS" className="justify-center" />
-              <p className="mt-3 font-display text-lg font-bold text-foreground">
+            <div className="panel mt-12 rounded-xl p-6 text-center">
+              <p className="text-xs font-medium text-muted-foreground">
+                Opens August 1, 2026
+              </p>
+              <p className="mt-3 font-display text-lg font-semibold text-foreground">
                 Don&rsquo;t miss launch day.
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Join the waitlist and we&rsquo;ll email you the moment doors
                 open.
               </p>
-              <Button asChild className="pressable mt-5">
+              <Button asChild className="mt-5">
                 <Link href="/waitlist">
                   Join the waitlist <ArrowRight className="h-4 w-4" />
                 </Link>

@@ -50,7 +50,7 @@ export default async function AdminDashboardPage() {
       {/* Boot header */}
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // FOUNDER CONSOLE</p>
+          
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
             Dashboard
           </h1>
@@ -69,62 +69,62 @@ export default async function AdminDashboardPage() {
         </div>
       ) : null}
 
-      <Section title="WAITLIST">
+      <Section title="Waitlist">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <KpiReadout
-            label="TOTAL SIGNUPS"
+            label="Total signups"
             value={fmt.format(waitlist.total)}
           />
           <KpiReadout
-            label="LAST 24 HOURS"
+            label="Last 24 hours"
             value={fmt.format(waitlist.last24h)}
           />
-          <KpiReadout label="LAST 7 DAYS" value={fmt.format(waitlist.last7d)} />
+          <KpiReadout label="Last 7 days" value={fmt.format(waitlist.last7d)} />
           <KpiReadout
-            label="APP ACCOUNTS"
+            label="App accounts"
             value={fmt.format(product.users)}
             hint="conversion target once sign-up opens"
           />
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <Panel title="BY STREAM">
+          <Panel title="By stream">
             <BreakdownBars rows={waitlist.byStream} />
           </Panel>
-          <Panel title="TOP COLLEGES">
+          <Panel title="Top colleges">
             <BreakdownBars rows={waitlist.topColleges} />
           </Panel>
         </div>
       </Section>
 
-      <Section title="PRODUCT USAGE">
+      <Section title="Product usage">
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-7">
-          <KpiReadout label="USERS" value={fmt.format(product.users)} />
-          <KpiReadout label="SUBJECTS" value={fmt.format(product.subjects)} />
-          <KpiReadout label="NOTES" value={fmt.format(product.notes)} />
-          <KpiReadout label="TASKS" value={fmt.format(product.tasks)} />
-          <KpiReadout label="FILES" value={fmt.format(product.files)} />
+          <KpiReadout label="Users" value={fmt.format(product.users)} />
+          <KpiReadout label="Subjects" value={fmt.format(product.subjects)} />
+          <KpiReadout label="Notes" value={fmt.format(product.notes)} />
+          <KpiReadout label="Tasks" value={fmt.format(product.tasks)} />
+          <KpiReadout label="Files" value={fmt.format(product.files)} />
           <KpiReadout
-            label="AI GENERATIONS"
+            label="AI generations"
             value={fmt.format(product.aiGenerations)}
           />
           <KpiReadout
-            label="TELEGRAM LINKED"
+            label="Telegram linked"
             value={fmt.format(product.telegramLinked)}
           />
         </div>
       </Section>
 
-      <Section title="SALES PIPELINE">
+      <Section title="Sales pipeline">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <KpiReadout label="ACTIVE PRO" value={fmt.format(sales.activePro)} />
+          <KpiReadout label="Active Pro" value={fmt.format(sales.activePro)} />
           <KpiReadout
-            label="EST. MRR"
+            label="Est. MRR"
             value={`₹${fmt.format(sales.mrr)}`}
             hint="active Pro × ₹99"
           />
-          <KpiReadout label="TRIALING" value={fmt.format(sales.trialing)} />
-          <KpiReadout label="PAST DUE" value={fmt.format(sales.pastDue)} />
-          <KpiReadout label="CHURNED" value={fmt.format(sales.churned)} />
+          <KpiReadout label="Trialing" value={fmt.format(sales.trialing)} />
+          <KpiReadout label="Past due" value={fmt.format(sales.pastDue)} />
+          <KpiReadout label="Churned" value={fmt.format(sales.churned)} />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           Authoritative revenue lives in Stripe/Razorpay — these are DB-side
@@ -133,7 +133,7 @@ export default async function AdminDashboardPage() {
       </Section>
 
       <Section
-        title="LATEST WAITLIST SIGNUPS"
+        title="Latest waitlist signups"
         action={
           <div className="flex items-center gap-3 text-sm">
             <Link
@@ -154,7 +154,7 @@ export default async function AdminDashboardPage() {
         <WaitlistTable entries={waitlist.latest} />
       </Section>
 
-      <Section title="DEEP ANALYTICS">
+      <Section title="Deep analytics">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {externalLinks.map((l) => (
             <a

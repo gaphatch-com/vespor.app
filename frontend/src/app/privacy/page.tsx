@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalLayout kicker="LEGAL // PRIVACY" title="Privacy policy">
+    <LegalLayout kicker="Legal" title="Privacy policy">
       <LegalSection n={1} title="Who we are">
         <p>
           Vespor (“Vespor”, “we”, “us”) is an academic productivity app for

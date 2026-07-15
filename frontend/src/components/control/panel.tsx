@@ -2,13 +2,12 @@ import { type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 interface PanelProps {
-  /** Mono uppercase panel title (the instrument label). */
+  /** Section title, sentence case (e.g. "Today's agenda"). */
   title?: string
-  /** Right-aligned slot in the panel header — a StatusLamp, action, or value. */
+  /** Right-aligned slot in the header — a link, action, or status. */
   headerRight?: ReactNode
-  /** Draw corner registration ticks (the structural signature). Default true. */
+  /** Kept for call-site compatibility; decoration is retired. */
   ticks?: boolean
-  /** Overlay faint CRT scanlines on the panel body. */
   scan?: boolean
   className?: string
   bodyClassName?: string
@@ -16,39 +15,37 @@ interface PanelProps {
 }
 
 /**
- * The Control Room content container: a machined instrument panel — hairline
- * seam, inner top light, a mono header rail, and optional corner registration
- * ticks. The default surface for everything in the redesign.
+ * The one content container: a white card with a hairline border, a whisper of
+ * shadow, and an optional quiet header row. No decoration — hierarchy comes
+ * from type and spacing.
  */
 export function Panel({
   title,
   headerRight,
-  ticks = true,
-  scan = false,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  ticks,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  scan,
   className,
   bodyClassName,
   children,
 }: PanelProps) {
   return (
-    <section
-      className={cn(
-        "panel relative overflow-hidden rounded-md",
-        ticks && "tick-corners",
-        className
-      )}
-    >
-      {scan ? (
-        <div aria-hidden className="scanlines pointer-events-none absolute inset-0 opacity-50" />
-      ) : null}
-
+    <section className={cn("panel overflow-hidden rounded-xl", className)}>
       {title || headerRight ? (
-        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-          {title ? <h2 className="label-mono">{title}</h2> : <span />}
+        <header className="flex items-center justify-between gap-3 px-5 pb-0 pt-4">
+          {title ? (
+            <h2 className="text-[13px] font-semibold text-foreground">
+              {title}
+            </h2>
+          ) : (
+            <span />
+          )}
           {headerRight}
         </header>
       ) : null}
 
-      <div className={cn("relative p-4", bodyClassName)}>{children}</div>
+      <div className={cn("p-5", bodyClassName)}>{children}</div>
     </section>
   )
 }

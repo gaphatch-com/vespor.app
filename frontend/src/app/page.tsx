@@ -14,9 +14,7 @@ import {
   Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
-import { TiltCard } from "@/components/control/tilt-card"
 import { BunkInstrument } from "@/components/landing/bunk-instrument"
 import { Reveal } from "@/components/landing/reveal"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
@@ -38,64 +36,58 @@ export default async function Home() {
   const ctaHref = waitlistMode ? "/waitlist" : "/sign-up"
   const ctaLabel = waitlistMode ? "Join the waitlist" : "Get started"
 
-  const chaos = [
-    "Notion",
-    "Google Drive",
-    "6 WhatsApp groups",
-    "Quizlet",
-    "a Chegg tab",
-    "the screenshot graveyard",
-    "a PDF called “Untitled(3).pdf”",
+  const steps = [
+    {
+      step: "1",
+      title: "Add your subjects",
+      body: "Set up each course once — notes, files, and deadlines organize themselves underneath it.",
+    },
+    {
+      step: "2",
+      title: "Log a class in seconds",
+      body: "Mark attendance as you go. Vespor tracks the running percentage against your college's minimum.",
+    },
+    {
+      step: "3",
+      title: "Let it do the math",
+      body: "See exactly how many classes you can skip, and let AI turn your notes into flashcards before the exam.",
+    },
   ]
 
-  const subjects = [
+  const features = [
     {
-      route: "/subjects",
-      title: "Subject Library",
       icon: BookOpen,
-      starred: false,
+      title: "Subject library",
       body: "Every course as its own hub — notes, files, and links, organized by subject instead of six different apps.",
     },
     {
-      route: "/attendance",
-      title: "Bunk Calculator",
       icon: CalendarCheck,
-      starred: true,
-      body: "Mark attendance, see instantly how many classes you can safely skip and stay above 75%.",
+      title: "Bunk calculator",
+      body: "Mark attendance and see instantly how many classes you can safely skip and stay above 75%.",
     },
     {
-      route: "/timetable",
-      title: "Timetable",
       icon: CalendarDays,
-      starred: false,
+      title: "Timetable",
       body: "Your weekly schedule, synced with attendance — see the next class and exactly what's riding on it.",
     },
     {
-      route: "/ai",
-      title: "AI Study Tools",
       icon: Sparkles,
-      starred: false,
+      title: "AI study tools",
       body: "Flashcards and quizzes generated from your own notes in seconds — not a blank prompt box.",
     },
     {
-      route: "Telegram ↔ app",
-      title: "Telegram Bot",
       icon: Send,
-      starred: false,
+      title: "Telegram bot",
       body: "Save a note, ask the AI, or check a bunk count — right from the app you already live in.",
     },
     {
-      route: "/community",
-      title: "College Community",
       icon: Users,
-      starred: false,
+      title: "College community",
       body: "Verified notes and past-year papers from seniors and classmates at your own college.",
     },
     {
-      route: "/notes",
-      title: "Rich Notes",
       icon: FileText,
-      starred: false,
+      title: "Rich notes",
       body: "A clean, auto-saving editor with tags and search, kept right next to the files for that subject.",
     },
   ]
@@ -137,173 +129,128 @@ export default async function Home() {
   ]
 
   return (
-    <main className="relative flex min-h-screen flex-col text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
-      {/* Hero — mission-control thesis: a live, draggable bunk-verdict instrument */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
-        />
-        <div className="safe-top relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
+      {/* Hero */}
+      <section>
+        <div className="safe-top mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
             <div>
-              <div
-                className="cr-boot inline-flex items-center gap-2 rounded-sm border border-border bg-card/60 px-3 py-1.5"
-                style={{ animationDelay: "0s" }}
-              >
-                <StatusLamp tone="live" label="ACADEMIC OS // INDIA-FIRST" />
-              </div>
-              <h1
-                className="cr-boot mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
-                style={{ animationDelay: "0.08s" }}
-              >
-                Every subject,
-                <br />
-                every class,
-                <br />
-                <span className="text-glow text-primary">one live panel.</span>
+              <p className="text-xs font-medium text-muted-foreground">
+                Built for India&rsquo;s college students
+              </p>
+              <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
+                Know exactly when you can skip class.
               </h1>
-              <p
-                className="cr-boot mt-6 max-w-md text-base text-muted-foreground sm:text-lg"
-                style={{ animationDelay: "0.16s" }}
-              >
-                Notes, files, deadlines, and attendance — out of six apps and a
-                dozen WhatsApp groups, onto one instrument panel that shows you
+              <p className="mt-6 max-w-md text-base text-muted-foreground sm:text-lg">
+                Notes, files, deadlines, and attendance — out of six apps and
+                a dozen WhatsApp groups, into one calm place that shows you
                 exactly where you stand.
               </p>
-              <div
-                className="cr-boot mt-8 flex flex-col gap-3 sm:flex-row"
-                style={{ animationDelay: "0.24s" }}
-              >
-                <Button asChild size="lg" className="pressable font-semibold">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg">
                   <Link href={ctaHref}>
                     {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="pressable"
-                >
+                <Button asChild size="lg" variant="outline">
                   <Link href="/sign-in">I already have an account</Link>
                 </Button>
               </div>
-              <p
-                className="cr-boot label-mono mt-4"
-                style={{ animationDelay: "0.3s" }}
-              >
+              <p className="mt-4 text-xs font-medium text-muted-foreground">
                 {waitlistMode
                   ? "Launching soon · Early access for waitlist members"
                   : "Free forever plan · No credit card needed"}
               </p>
             </div>
 
-            <div className="cr-boot" style={{ animationDelay: "0.2s" }}>
+            <div>
               <BunkInstrument />
+              <p className="mt-3 text-center text-xs font-medium text-muted-foreground">
+                Try it — this is the real calculator, live.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* System check — the chaos, diagnosed */}
+      {/* How it works */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <p className="label-mono text-secondary">
-              SYSTEM CHECK // BEFORE VESPOR
+            <p className="text-xs font-medium text-muted-foreground">
+              How it works
             </p>
-            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Right now, your academic life is running on seven different
-              systems.
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Three steps from scattered to organized.
             </h2>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="panel tick-corners mt-10 grid overflow-hidden rounded-md sm:grid-cols-2">
-              <div className="flex flex-col gap-4 border-b border-border p-6 sm:border-b-0 sm:border-r">
-                <StatusLamp
-                  tone="danger"
-                  label="LEGACY STACK // OFFLINE"
-                  pulse={false}
-                />
-                <div className="flex flex-wrap gap-2">
-                  {chaos.map((item) => (
-                    <span
-                      key={item}
-                      className="label-mono rounded border border-border px-2.5 py-1 text-muted-foreground/80"
-                    >
-                      {item}
-                    </span>
-                  ))}
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {steps.map((s, i) => (
+              <Reveal key={s.title} delay={0.06 * i}>
+                <div className="panel h-full rounded-xl p-6">
+                  <span className="font-display text-2xl font-semibold text-primary">
+                    {s.step}
+                  </span>
+                  <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
+                    {s.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {s.body}
+                  </p>
                 </div>
-              </div>
-              <div className="flex flex-col justify-center gap-3 p-6">
-                <StatusLamp tone="safe" label="VESPOR // ONE PANEL" />
-                <p className="text-sm text-muted-foreground">
-                  Subjects, notes, files, tasks, attendance, and AI — all
-                  reading from the same live panel.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Features — the instrument cluster */}
-      <section id="features" className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <Reveal>
-            <p className="label-mono text-secondary">
-              INSTRUMENT CLUSTER // WHAT&rsquo;S ON THE PANEL
-            </p>
-            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              One console, seven instruments.
-            </h2>
-            <p className="mt-3 max-w-xl text-muted-foreground">
-              Everything you actually need for the term — nothing you have to
-              configure.
-            </p>
-          </Reveal>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {subjects.map(({ icon: Icon, title, body, route, starred }, i) => (
-              <Reveal key={title} delay={0.05 * (i % 3)}>
-                <TiltCard max={4} className="h-full">
-                  <Panel
-                    title={route}
-                    scan={starred}
-                    headerRight={
-                      starred ? (
-                        <StatusLamp tone="live" label="SIGNATURE" />
-                      ) : undefined
-                    }
-                    className="h-full"
-                    bodyClassName="flex h-full flex-col gap-3"
-                  >
-                    <Icon className="h-5 w-5 text-primary" aria-hidden />
-                    <h3 className="font-display text-lg font-bold text-foreground">
-                      {title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">{body}</p>
-                  </Panel>
-                </TiltCard>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Pricing — access tiers */}
+      {/* Features */}
+      <section id="features" className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <Reveal>
+            <p className="text-xs font-medium text-muted-foreground">
+              What&rsquo;s inside
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Everything you need for the term.
+            </h2>
+            <p className="mt-3 max-w-xl text-muted-foreground">
+              Nothing you have to configure — it&apos;s ready the moment you add
+              your first subject.
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map(({ icon: Icon, title, body }, i) => (
+              <Reveal key={title} delay={0.05 * (i % 3)}>
+                <div className="panel flex h-full flex-col gap-3 rounded-xl p-6">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
+                    <Icon className="h-[18px] w-[18px]" aria-hidden />
+                  </span>
+                  <h3 className="font-display text-lg font-semibold text-foreground">
+                    {title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">{body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
       <section id="pricing" className="border-t border-border">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6">
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
-              <p className="label-mono text-secondary">ACCESS TIERS</p>
-              <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <p className="text-xs font-medium text-muted-foreground">
+                Pricing
+              </p>
+              <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Simple, student-priced.
               </h2>
               <p className="mt-3 text-muted-foreground">
@@ -314,15 +261,11 @@ export default async function Home() {
 
           <div className="mx-auto mt-10 grid max-w-3xl gap-5 sm:grid-cols-2">
             <Reveal>
-              <Panel
-                title="TIER // FREE"
-                headerRight={
-                  <StatusLamp tone="idle" label="STANDBY" pulse={false} />
-                }
-                className="h-full"
-                bodyClassName="flex h-full flex-col"
-              >
-                <p className="readout font-display text-4xl font-bold text-foreground">
+              <div className="panel flex h-full flex-col rounded-xl p-6">
+                <p className="font-display text-2xl font-semibold text-foreground">
+                  Free
+                </p>
+                <p className="readout mt-1 font-display text-4xl font-semibold text-foreground">
                   ₹0
                   <span className="text-base font-medium text-muted-foreground">
                     {" "}
@@ -336,29 +279,33 @@ export default async function Home() {
                     </li>
                   ))}
                 </ul>
-                <Button asChild variant="secondary" className="pressable mt-6">
+                <Button asChild variant="secondary" className="mt-6">
                   <Link href={ctaHref}>{ctaLabel}</Link>
                 </Button>
-              </Panel>
+              </div>
             </Reveal>
 
             <Reveal delay={0.08}>
-              <div className="rounded-md ring-1 ring-primary/50">
-                <Panel
-                  title="TIER // PRO"
-                  scan
-                  headerRight={<StatusLamp tone="live" label="MOST SELECTED" />}
-                  className="h-full"
-                  bodyClassName="flex h-full flex-col"
-                >
-                  <p className="readout font-display text-4xl font-bold text-foreground">
+              <div className="relative h-full rounded-xl ring-1 ring-primary/30">
+                <div className="panel flex h-full flex-col rounded-xl p-6">
+                  <div className="flex items-center justify-between">
+                    <p className="font-display text-2xl font-semibold text-foreground">
+                      Student Pro
+                    </p>
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                      Popular
+                    </span>
+                  </div>
+                  <p className="readout mt-1 font-display text-4xl font-semibold text-foreground">
                     ₹99
                     <span className="text-base font-medium text-muted-foreground">
                       {" "}
                       / month
                     </span>
                   </p>
-                  <p className="label-mono mt-1">OR ₹799 / YEAR — SAVE 33%</p>
+                  <p className="mt-1 text-xs font-medium text-muted-foreground">
+                    or ₹799 / year — save 33%
+                  </p>
                   <ul className="mt-6 flex flex-1 flex-col gap-3 text-sm">
                     {proPerks.map((p) => (
                       <li key={p} className="flex items-center gap-2">
@@ -366,28 +313,28 @@ export default async function Home() {
                       </li>
                     ))}
                   </ul>
-                  <Button asChild className="pressable mt-6">
+                  <Button asChild className="mt-6">
                     <Link href={ctaHref}>
                       {waitlistMode
                         ? "Join the waitlist"
                         : "Start free, upgrade later"}
                     </Link>
                   </Button>
-                </Panel>
+                </div>
               </div>
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Field reports — notes from students */}
+      {/* Testimonials */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <p className="label-mono text-secondary">
-              FIELD REPORTS // FROM STUDENTS
+            <p className="text-xs font-medium text-muted-foreground">
+              From students
             </p>
-            <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Notes from students who tried it.
             </h2>
           </Reveal>
@@ -395,18 +342,15 @@ export default async function Home() {
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             {notes.map((t, i) => (
               <Reveal key={t.name} delay={0.05 * i}>
-                <Panel
-                  className="h-full"
-                  bodyClassName="flex h-full flex-col gap-3"
-                >
+                <div className="panel flex h-full flex-col gap-3 rounded-xl p-6">
                   <Quote className="h-5 w-5 text-primary/70" aria-hidden />
                   <p className="flex-1 text-sm leading-relaxed text-foreground">
                     {t.quote}
                   </p>
-                  <p className="label-mono">
+                  <p className="text-xs font-medium text-muted-foreground">
                     {t.name} — {t.meta}
                   </p>
-                </Panel>
+                </div>
               </Reveal>
             ))}
           </div>
@@ -415,15 +359,14 @@ export default async function Home() {
 
       {/* Launch window — countdown */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
           <Reveal>
-            <StatusLamp tone="warn" label="LAUNCH WINDOW // T-MINUS" />
-            <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Launching{" "}
-              <span className="text-glow text-primary">August 1, 2026</span>
+            <StatusLamp tone="live" label="Opens August 1, 2026" className="justify-center" />
+            <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Launching August 1, 2026.
             </h2>
             <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-              Join the waitlist now and you&rsquo;re first through the gate —
+              Join the waitlist now and you&rsquo;re first through the door —
               free Student Pro during the beta.
             </p>
             <LaunchCountdown className="mt-10" />
@@ -432,23 +375,17 @@ export default async function Home() {
       </section>
 
       {/* Final CTA */}
-      <section className="safe-bottom relative overflow-hidden border-t border-border">
-        <div
-          aria-hidden
-          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
-        />
-        <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+      <section className="safe-bottom border-t border-border">
+        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
           <Reveal>
-            <StatusLamp tone="live" label="SYSTEMS READY" />
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Your academic life,{" "}
-              <span className="text-glow text-primary">minus the chaos.</span>
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Your academic life, minus the chaos.
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
-              Join students getting organized, attending smarter, and studying
-              with AI.
+              Join students getting organized, attending smarter, and
+              studying with AI.
             </p>
-            <Button asChild size="lg" className="pressable mt-8 font-semibold">
+            <Button asChild size="lg" className="mt-8">
               <Link href={ctaHref}>
                 {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
                 <ArrowRight className="h-4 w-4" />

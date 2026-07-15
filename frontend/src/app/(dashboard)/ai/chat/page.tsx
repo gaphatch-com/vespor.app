@@ -147,29 +147,25 @@ export default function ChatPage() {
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-8.5rem)] max-w-3xl flex-col gap-3">
-      {/* Boot header */}
+      {/* Header */}
       <div className="cr-boot flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Sparkles className="h-[18px] w-[18px]" />
           </span>
-          <div>
-            <p className="label-mono text-primary">VESPOR // AI CONSOLE</p>
-            <h1 className="font-display text-lg font-bold text-foreground">
-              Ask Vespor
-            </h1>
-          </div>
+          <h1 className="font-display text-lg font-semibold text-foreground">
+            Ask Vespor
+          </h1>
         </div>
         <div className="flex items-center gap-3">
           <StatusLamp
             tone={streaming ? "live" : "idle"}
-            label={streaming ? "STREAMING" : "READY"}
+            label={streaming ? "Streaming" : "Ready"}
           />
           {!empty ? (
             <Button
               variant="secondary"
               size="sm"
-              className="pressable"
               onClick={() => {
                 stop()
                 setMessages([])
@@ -184,30 +180,27 @@ export default function ChatPage() {
         </div>
       </div>
 
-      {/* Console body */}
-      <div className="panel tick-corners relative flex flex-1 flex-col overflow-hidden rounded-md">
+      {/* Chat body */}
+      <div className="panel relative flex flex-1 flex-col overflow-hidden rounded-xl">
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5">
           {empty ? (
             <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-              <div className="grid-field pointer-events-none absolute inset-0 opacity-60" />
-              <div className="relative">
-                <p className="label-mono text-primary">READY // NO SESSION</p>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  How can I help you{" "}
-                  <span className="text-glow text-primary">study</span>?
+              <div>
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  How can I help you study?
                 </h2>
                 <p className="mt-1.5 text-sm text-muted-foreground">
                   Ask anything — concepts, summaries, practice questions,
                   plans.
                 </p>
               </div>
-              <div className="relative grid w-full max-w-xl gap-2 sm:grid-cols-2">
+              <div className="grid w-full max-w-xl gap-2 sm:grid-cols-2">
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="pressable rounded-md border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors hover:border-primary/50"
+                    className="rounded-xl border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors duration-150 hover:border-primary/50"
                   >
                     {s}
                   </button>
@@ -219,21 +212,21 @@ export default function ChatPage() {
               {messages.map((m, i) =>
                 m.role === "user" ? (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] whitespace-pre-wrap rounded-md rounded-br-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-primary px-4 py-2.5 text-sm text-primary-foreground">
                       {m.content}
                     </div>
                   </div>
                 ) : (
                   <div key={i} className="flex gap-3">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded bg-primary/15 text-primary">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
                       <Sparkles className="h-3.5 w-3.5" />
                     </span>
                     <div className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                       {m.content || (
                         <span className="inline-flex gap-1">
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-primary" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" />
                         </span>
                       )}
                     </div>
@@ -242,7 +235,7 @@ export default function ChatPage() {
               )}
               {pendingAction ? (
                 <div className="flex gap-3">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded bg-primary/15 text-primary">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
                     <Sparkles className="h-3.5 w-3.5" />
                   </span>
                   <ActionConfirm
@@ -257,7 +250,7 @@ export default function ChatPage() {
 
         {/* Composer */}
         <div className="border-t border-border p-3">
-          <div className="flex items-end gap-2 rounded-md border border-border bg-surface/70 p-2">
+          <div className="flex items-end gap-2 rounded-xl border border-border bg-surface/70 p-2 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-primary/30">
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -270,7 +263,6 @@ export default function ChatPage() {
               <Button
                 size="icon"
                 variant="secondary"
-                className="pressable"
                 onClick={stop}
                 aria-label="Stop"
               >
@@ -279,7 +271,6 @@ export default function ChatPage() {
             ) : (
               <Button
                 size="icon"
-                className="pressable"
                 onClick={() => send(input)}
                 disabled={!input.trim()}
                 aria-label="Send"
@@ -288,8 +279,8 @@ export default function ChatPage() {
               </Button>
             )}
           </div>
-          <p className="label-mono pt-1.5 text-center">
-            VESPOR CAN MAKE MISTAKES — DOUBLE-CHECK IMPORTANT FACTS
+          <p className="pt-1.5 text-center text-xs text-muted-foreground">
+            Vespor can make mistakes — double-check important facts.
           </p>
         </div>
       </div>

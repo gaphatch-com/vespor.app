@@ -98,7 +98,7 @@ export default function NoteEditorPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-80 w-full rounded-md" />
+        <Skeleton className="h-80 w-full rounded-xl" />
       </div>
     )
   }
@@ -106,7 +106,7 @@ export default function NoteEditorPage() {
   if (!note) {
     return (
       <div className="mx-auto max-w-3xl">
-        <Button variant="ghost" className="pressable" onClick={() => router.push("/notes")}>
+        <Button variant="ghost" onClick={() => router.push("/notes")}>
           <ArrowLeft className="h-4 w-4" /> Back to notes
         </Button>
         <p className="mt-6 text-sm text-muted-foreground">Note not found.</p>
@@ -115,12 +115,11 @@ export default function NoteEditorPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <div className="cr-boot flex items-center justify-between gap-2">
+    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
         <Button
           variant="ghost"
           size="sm"
-          className="pressable"
           onClick={() => router.push("/notes")}
         >
           <ArrowLeft className="h-4 w-4" /> Notes
@@ -128,15 +127,14 @@ export default function NoteEditorPage() {
         <div className="flex items-center gap-3">
           <StatusLamp
             tone={saved ? "safe" : "warn"}
-            label={saved ? "SAVED" : "SAVING…"}
-            pulse={!saved}
+            label={saved ? "Saved" : "Saving…"}
           />
           <Button
             variant="ghost"
             size="icon"
             onClick={togglePin}
             aria-label="Pin note"
-            className={`pressable ${pinned ? "text-primary" : "text-muted-foreground"}`}
+            className={pinned ? "text-primary" : "text-muted-foreground"}
           >
             <Pin className="h-4 w-4" />
           </Button>
@@ -145,20 +143,19 @@ export default function NoteEditorPage() {
             size="icon"
             onClick={onDelete}
             aria-label="Delete note"
-            className="pressable text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="cr-boot flex flex-col gap-1" style={{ animationDelay: "0.05s" }}>
-        <p className="label-mono text-primary">NOTE // {id.slice(0, 8).toUpperCase()}</p>
+      <div className="flex flex-col gap-1">
         <Input
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           placeholder="Note title"
-          className="border-none px-0 font-display text-2xl font-bold shadow-none focus-visible:ring-0"
+          className="border-none px-0 font-display text-2xl font-semibold tracking-tight shadow-none focus-visible:ring-0"
         />
       </div>
 
@@ -169,12 +166,10 @@ export default function NoteEditorPage() {
         className="h-8 border-none px-0 text-sm text-muted-foreground shadow-none focus-visible:ring-0"
       />
 
-      <div className="cr-boot" style={{ animationDelay: "0.1s" }}>
-        <NoteEditor
-          content={note.content}
-          onChange={(json) => scheduleSave({ content: json })}
-        />
-      </div>
+      <NoteEditor
+        content={note.content}
+        onChange={(json) => scheduleSave({ content: json })}
+      />
     </div>
   )
 }

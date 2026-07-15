@@ -2,8 +2,6 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Panel } from "@/components/control/panel"
-import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
@@ -54,18 +52,16 @@ const faqs = [
 
 export default function PricingPage() {
   return (
-    <main className="relative flex min-h-screen flex-col text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
-        />
-        <div className="safe-top relative mx-auto max-w-2xl px-4 pb-8 pt-16 text-center sm:px-6">
-          <p className="label-mono text-secondary">FEE STRUCTURE // 2026</p>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+      <section>
+        <div className="safe-top mx-auto max-w-2xl px-4 pb-8 pt-16 text-center sm:px-6">
+          <p className="text-xs font-medium text-muted-foreground">
+            Pricing
+          </p>
+          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             Simple, student-priced.
           </h1>
           <p className="mt-3 text-muted-foreground">
@@ -79,15 +75,11 @@ export default function PricingPage() {
       <section className="border-t border-border">
         <div className="mx-auto grid w-full max-w-3xl gap-5 px-4 py-14 sm:grid-cols-2 sm:px-6">
           <Reveal>
-            <Panel
-              title="TIER // FREE"
-              headerRight={
-                <StatusLamp tone="idle" label="STANDBY" pulse={false} />
-              }
-              className="h-full"
-              bodyClassName="flex h-full flex-col"
-            >
-              <p className="readout font-display text-4xl font-bold text-foreground">
+            <div className="panel flex h-full flex-col rounded-xl p-6">
+              <p className="font-display text-2xl font-semibold text-foreground">
+                Free
+              </p>
+              <p className="readout mt-1 font-display text-4xl font-semibold text-foreground">
                 ₹0
                 <span className="text-base font-medium text-muted-foreground">
                   {" "}
@@ -102,29 +94,33 @@ export default function PricingPage() {
                   </li>
                 ))}
               </ul>
-              <Button asChild variant="secondary" className="pressable mt-6">
+              <Button asChild variant="secondary" className="mt-6">
                 <Link href="/sign-up">Get started</Link>
               </Button>
-            </Panel>
+            </div>
           </Reveal>
 
           <Reveal delay={0.08}>
-            <div className="h-full rounded-md ring-1 ring-primary/50">
-              <Panel
-                title="TIER // PRO"
-                scan
-                headerRight={<StatusLamp tone="live" label="MOST SELECTED" />}
-                className="h-full"
-                bodyClassName="flex h-full flex-col"
-              >
-                <p className="readout font-display text-4xl font-bold text-foreground">
+            <div className="h-full rounded-xl ring-1 ring-primary/30">
+              <div className="panel flex h-full flex-col rounded-xl p-6">
+                <div className="flex items-center justify-between">
+                  <p className="font-display text-2xl font-semibold text-foreground">
+                    Student Pro
+                  </p>
+                  <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                    Popular
+                  </span>
+                </div>
+                <p className="readout mt-1 font-display text-4xl font-semibold text-foreground">
                   ₹99
                   <span className="text-base font-medium text-muted-foreground">
                     {" "}
                     / month
                   </span>
                 </p>
-                <p className="label-mono mt-1">OR ₹799 / YEAR — SAVE 33%</p>
+                <p className="mt-1 text-xs font-medium text-muted-foreground">
+                  or ₹799 / year — save 33%
+                </p>
                 <ul className="mt-6 flex flex-1 flex-col gap-3 text-sm">
                   {proPerks.map((p) => (
                     <li key={p} className="flex items-start gap-2.5">
@@ -133,10 +129,10 @@ export default function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <Button asChild className="pressable mt-6">
+                <Button asChild className="mt-6">
                   <Link href="/sign-up">Start free, upgrade later</Link>
                 </Button>
-              </Panel>
+              </div>
             </div>
           </Reveal>
         </div>
@@ -146,17 +142,19 @@ export default function PricingPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-2xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="label-mono text-center text-secondary">
-              READOUT // FREQUENTLY ASKED
+            <p className="text-center text-xs font-medium text-muted-foreground">
+              Frequently asked
             </p>
           </Reveal>
           <div className="mt-8 flex flex-col gap-3">
             {faqs.map((f, i) => (
               <Reveal key={f.q} delay={0.04 * i}>
-                <Panel title={String(i + 1).padStart(2, "0")}>
+                <div className="panel rounded-xl p-5">
                   <p className="font-medium text-foreground">{f.q}</p>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{f.a}</p>
-                </Panel>
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    {f.a}
+                  </p>
+                </div>
               </Reveal>
             ))}
           </div>

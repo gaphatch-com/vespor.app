@@ -23,7 +23,7 @@ export default async function AdminSalesPage() {
     <div className="flex flex-col gap-6">
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // FOUNDER CONSOLE</p>
+          
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
             Sales pipeline
           </h1>
@@ -32,15 +32,15 @@ export default async function AdminSalesPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <KpiReadout label="ACTIVE PRO" value={fmt.format(sales.activePro)} />
+        <KpiReadout label="Active Pro" value={fmt.format(sales.activePro)} />
         <KpiReadout
-          label="EST. MRR"
+          label="Est. MRR"
           value={`₹${fmt.format(sales.mrr)}`}
           hint="active Pro × ₹99"
         />
-        <KpiReadout label="TRIALING" value={fmt.format(sales.trialing)} />
-        <KpiReadout label="PAST DUE" value={fmt.format(sales.pastDue)} />
-        <KpiReadout label="CHURNED" value={fmt.format(sales.churned)} />
+        <KpiReadout label="Trialing" value={fmt.format(sales.trialing)} />
+        <KpiReadout label="Past due" value={fmt.format(sales.pastDue)} />
+        <KpiReadout label="Churned" value={fmt.format(sales.churned)} />
       </div>
       <p className="text-xs text-muted-foreground">
         These are DB-side subscription states (synced by the Stripe/Razorpay
@@ -48,7 +48,7 @@ export default async function AdminSalesPage() {
         billing dashboards below. Pricing: ₹99/mo or ₹799/yr.
       </p>
 
-      <Section title="BILLING DASHBOARDS">
+      <Section title="Billing dashboards">
         <div className="grid gap-3 sm:grid-cols-2">
           {billingLinks.map((l) => (
             <a

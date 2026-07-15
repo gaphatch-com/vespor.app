@@ -115,7 +115,7 @@ function BandSelect({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="label-mono">{label}</label>
+      <label className="text-xs font-medium text-muted-foreground">{label}</label>
       <Select value={String(index)} onValueChange={(v) => onChange(Number(v))}>
         <SelectTrigger>
           <SelectValue />
@@ -158,7 +158,7 @@ export function Resistor() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="panel tick-corners grid-field flex flex-col items-center gap-4 rounded-md p-6">
+      <div className="panel flex flex-col items-center gap-4 rounded-xl p-6">
         <svg
           viewBox="0 0 240 100"
           className="h-24 w-full max-w-sm"
@@ -184,10 +184,12 @@ export function Resistor() {
         </svg>
 
         <div className="text-center">
-          <div className="readout text-glow font-display text-3xl font-bold text-foreground">
+          <div className="readout font-display text-3xl font-semibold text-foreground">
             {formatOhms(resistance)}
           </div>
-          <div className="label-mono mt-1">±{band4.value}% TOLERANCE</div>
+          <div className="mt-1 text-xs font-medium text-muted-foreground">
+            ± {band4.value}% tolerance
+          </div>
         </div>
       </div>
 

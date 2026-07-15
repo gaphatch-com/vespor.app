@@ -105,77 +105,81 @@ export function ClassSlotDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>
-            <span className="label-mono text-primary">
-              {isEdit ? "EDIT // CLASS SLOT" : "NEW // CLASS SLOT"}
-            </span>
-          </DialogTitle>
+          <DialogTitle>{isEdit ? "Edit class" : "Add a class"}</DialogTitle>
         </DialogHeader>
 
-        <div className="panel tick-corners rounded-md p-4">
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="label-mono">SUBJECT</label>
-              <select
-                value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
-                className={fieldClass}
-              >
-                <option value="" disabled>
-                  Select a subject
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              Subject
+            </label>
+            <select
+              value={subjectId}
+              onChange={(e) => setSubjectId(e.target.value)}
+              className={fieldClass}
+            >
+              <option value="" disabled>
+                Select a subject
+              </option>
+              {(subjects ?? []).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
                 </option>
-                {(subjects ?? []).map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+              ))}
+            </select>
+          </div>
 
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              Day
+            </label>
+            <select
+              value={day}
+              onChange={(e) => setDay(e.target.value as DayOfWeek)}
+              className={fieldClass}
+            >
+              {DAYS.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">DAY</label>
-              <select
-                value={day}
-                onChange={(e) => setDay(e.target.value as DayOfWeek)}
-                className={fieldClass}
-              >
-                {DAYS.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="label-mono">STARTS</label>
-                <input
-                  type="time"
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className={`readout ${fieldClass}`}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="label-mono">ENDS</label>
-                <input
-                  type="time"
-                  value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
-                  className={`readout ${fieldClass}`}
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="label-mono">ROOM (OPTIONAL)</label>
-              <Input
-                value={room}
-                onChange={(e) => setRoom(e.target.value)}
-                placeholder="e.g. Block C, Room 204"
+              <label className="text-xs font-medium text-muted-foreground">
+                Starts
+              </label>
+              <input
+                type="time"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+                className={`readout ${fieldClass}`}
               />
             </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                Ends
+              </label>
+              <input
+                type="time"
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+                className={`readout ${fieldClass}`}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              Room (optional)
+            </label>
+            <Input
+              value={room}
+              onChange={(e) => setRoom(e.target.value)}
+              placeholder="e.g. Block C, Room 204"
+            />
           </div>
         </div>
 
@@ -184,11 +188,10 @@ export function ClassSlotDialog({
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={pending}
-            className="pressable"
           >
             Cancel
           </Button>
-          <Button onClick={onSubmit} disabled={pending} className="pressable">
+          <Button onClick={onSubmit} disabled={pending}>
             {pending ? "Saving…" : isEdit ? "Save" : "Add class"}
           </Button>
         </div>

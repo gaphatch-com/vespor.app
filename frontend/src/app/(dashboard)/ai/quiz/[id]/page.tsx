@@ -54,34 +54,28 @@ export default function QuizPage() {
         </Button>
 
         <Panel
-          scan
-          className="cr-boot"
           bodyClassName="p-6 text-center"
           headerRight={
             <StatusLamp
               tone={tone}
-              label={pct >= 60 ? "PASSED" : "BELOW LINE"}
+              label={pct >= 60 ? "Passed" : "Below the line"}
             />
           }
-          title="QUIZ // RESULT"
+          title="Quiz result"
         >
-          <p className="readout text-glow font-display text-4xl font-bold text-foreground">
+          <p className="readout font-display text-4xl font-semibold text-foreground">
             {quiz.score} / {quiz.total}
           </p>
           <p
-            className={`mt-1 label-mono ${pct >= 60 ? "text-tertiary" : "text-destructive"}`}
+            className={`mt-1 text-xs font-medium ${pct >= 60 ? "text-tertiary" : "text-destructive"}`}
           >
-            {pct}% · {pct >= 60 ? "NICE WORK" : "KEEP PRACTICING"}
+            {pct}% · {pct >= 60 ? "Nice work" : "Keep practicing"}
           </p>
         </Panel>
 
         <div className="flex flex-col gap-4">
           {quiz.questions.map((q, i) => (
-            <Panel
-              key={q.id}
-              className="cr-boot"
-              title={`Q${String(i + 1).padStart(2, "0")}`}
-            >
+            <Panel key={q.id} title={`Question ${i + 1}`}>
               <p className="mb-3 text-sm font-medium text-foreground">
                 {q.question}
               </p>
@@ -120,9 +114,7 @@ export default function QuizPage() {
             </Panel>
           ))}
         </div>
-        <Button className="pressable" onClick={() => router.push("/ai")}>
-          Back to AI tools
-        </Button>
+        <Button onClick={() => router.push("/ai")}>Back to AI tools</Button>
       </div>
     )
   }
@@ -159,21 +151,21 @@ export default function QuizPage() {
         </span>
       </div>
 
-      <div className="cr-boot h-1.5 w-full overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="glow-primary h-full rounded-full bg-primary transition-all"
+          className="h-full rounded-full bg-primary transition-all duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      <Panel className="cr-boot" bodyClassName="p-6" title="QUESTION">
+      <Panel bodyClassName="p-6" title="Question">
         <p className="mb-4 font-medium text-foreground">{q.question}</p>
         <div className="flex flex-col gap-2">
           {q.options.map((opt, oi) => (
             <button
               key={oi}
               onClick={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
-              className={`pressable rounded-md border px-4 py-2.5 text-left text-sm transition-colors ${
+              className={`rounded-xl border px-4 py-2.5 text-left text-sm transition-colors duration-150 ${
                 picked === oi
                   ? "border-primary bg-primary/5 text-foreground"
                   : "border-border hover:bg-muted"
@@ -188,7 +180,6 @@ export default function QuizPage() {
       <div className="flex items-center justify-between">
         <Button
           variant="secondary"
-          className="pressable"
           onClick={() => setCurrent((c) => Math.max(0, c - 1))}
           disabled={current === 0}
         >
@@ -196,7 +187,6 @@ export default function QuizPage() {
         </Button>
         {isLast ? (
           <Button
-            className="pressable"
             onClick={onSubmit}
             disabled={!allAnswered || submit.isPending}
           >
@@ -204,7 +194,6 @@ export default function QuizPage() {
           </Button>
         ) : (
           <Button
-            className="pressable"
             onClick={() => setCurrent((c) => c + 1)}
             disabled={picked === undefined}
           >

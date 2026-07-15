@@ -48,8 +48,8 @@ const TICKET_DIGITS = 6
 // list and footnote below), the way a real instrument readout loops its own
 // status line rather than advertising.
 const TICKER_ITEMS = [
-  "WINDOW 1 // ENROLLMENT OPEN",
-  "FREE TO JOIN",
+  "Enrollment open",
+  "Free to join",
   "ONE SIGNAL WHEN IT'S YOUR TURN",
   "NO SPAM, NO SPINNING WHEELS",
 ]
@@ -424,7 +424,7 @@ export default function WaitlistPage() {
               className="cr-boot inline-flex"
               style={{ animationDelay: "0.05s" }}
             >
-              <StatusLamp tone="live" label="NOW ISSUING TOKENS" />
+              <StatusLamp tone="live" label="Now issuing spots" />
             </div>
             <h1
               className="cr-boot mt-4 font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl"
@@ -477,10 +477,10 @@ export default function WaitlistPage() {
               {showChad && !reducedMotion && <ChadBurst />}
               <Panel
                 scan
-                title="ENROLLMENT TERMINAL"
-                headerRight={<StatusLamp tone="safe" label="ISSUED" />}
+                title="You are on the list"
+                headerRight={<StatusLamp tone="safe" label="Confirmed" />}
               >
-                <p className="label-mono">TOKEN NO.</p>
+                <p className="label-mono">Your number</p>
                 <div className="mt-2">
                   <DigitBoard token={token} reducedMotion={reducedMotion} />
                 </div>
@@ -518,8 +518,8 @@ export default function WaitlistPage() {
               )}
             >
               <Panel
-                title="ENROLLMENT TERMINAL // WINDOW 1"
-                headerRight={<StatusLamp tone="live" label="FREE TO JOIN" />}
+                title="Join the waitlist"
+                headerRight={<StatusLamp tone="live" label="Free to join" />}
               >
                 <form onSubmit={onSubmit} className="flex flex-col gap-5">
                   <div>

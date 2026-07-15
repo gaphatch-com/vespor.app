@@ -13,20 +13,16 @@ import { cn } from "@/lib/utils"
 const WEEKS = 15
 const DAYS_PER_WEEK = 7
 
-// Sequential phosphor-teal ramp (minutes → intensity) — the same hue as the
-// Control Room `--primary` accent, so the heatmap reads as one more live
-// instrument readout rather than a separate palette. Empty day always falls
-// back to the neutral `border` token rather than a 6th ramp step.
-// Light: teal 172° tints from pale to the deep phosphor-teal primary.
-// Dark: teal 168° tints from dim housing-teal up to the bright phosphor
-// primary (#35E0C1), each step a brighter step of the same instrument glow.
+// Sequential ramp (minutes → intensity) in the brand ultramarine — one hue,
+// light to dark, so intensity is the only variable. Empty day falls back to
+// the neutral `muted` token rather than a 6th ramp step.
 const BUCKET_CLASSES = [
-  "bg-border", // 0 min — no activity
-  "bg-[hsl(172,55%,88%)] dark:bg-[hsl(168,35%,20%)]", // 1–15 min
-  "bg-[hsl(172,62%,74%)] dark:bg-[hsl(168,45%,30%)]", // 16–30 min
-  "bg-[hsl(172,70%,58%)] dark:bg-[hsl(168,55%,40%)]", // 31–60 min
-  "bg-[hsl(172,78%,42%)] dark:bg-[hsl(168,68%,48%)]", // 61–120 min
-  "bg-[hsl(172,84%,32%)] dark:bg-[hsl(168,78%,54%)]", // 120+ min
+  "bg-muted", // 0 min — no activity
+  "bg-[hsl(228,70%,92%)] dark:bg-[hsl(228,35%,24%)]", // 1–15 min
+  "bg-[hsl(228,72%,82%)] dark:bg-[hsl(228,45%,34%)]", // 16–30 min
+  "bg-[hsl(228,73%,70%)] dark:bg-[hsl(228,60%,46%)]", // 31–60 min
+  "bg-[hsl(228,74%,61%)] dark:bg-[hsl(228,75%,58%)]", // 61–120 min
+  "bg-[hsl(228,74%,54%)] dark:bg-[hsl(228,90%,68%)]", // 120+ min
 ]
 
 const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""]
@@ -144,7 +140,7 @@ export function StudyHeatmap() {
 
   if (isLoading) {
     return (
-      <Panel title="STUDY ACTIVITY" bodyClassName="p-4 sm:p-5">
+      <Panel title="Study activity" bodyClassName="p-4 sm:p-5">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="mt-4 h-24 w-full" />
       </Panel>
@@ -153,10 +149,10 @@ export function StudyHeatmap() {
 
   return (
     <Panel
-      title="STUDY ACTIVITY // 15-WEEK LOG"
+      title="Study activity"
       headerRight={
         <span className="readout text-xs text-muted-foreground">
-          {totalMinutes} MIN
+          {totalMinutes} min in 15 weeks
         </span>
       }
       bodyClassName="p-4 sm:p-5"
@@ -198,12 +194,12 @@ export function StudyHeatmap() {
         </div>
       </div>
 
-      <div className="label-mono mt-3 flex items-center justify-end gap-1.5">
-        <span>LESS</span>
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
+        <span>Less</span>
         {BUCKET_CLASSES.map((cls, i) => (
           <div key={i} className={cn("h-3 w-3 rounded-[3px]", cls)} />
         ))}
-        <span>MORE</span>
+        <span>More</span>
       </div>
     </Panel>
   )

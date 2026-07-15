@@ -3,29 +3,23 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 export interface NotchCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Notch size — scales the punched-circle radius/offset. Defaults to "md". */
+  /** Kept for call-site compatibility; the corner notch is retired. */
   size?: "sm" | "md" | "lg"
-  /** Which corner the notch is punched from. Defaults to "top-right". */
   corner?: "top-right" | "top-left"
 }
 
 /**
- * `Card`, plus the ticket-stub corner notch used across the brand's
- * marketing surfaces (see `.vespor-notch` in globals.css and
- * `components/brand/logo.tsx` for the reference geometry). This is the
- * default content-card treatment for the authenticated app — reserve the
- * notch for cards like this, not for repeated small nav rows or list items.
+ * Formerly carried the brand's punched-corner mask; that decoration is
+ * retired. Now a plain content card — hairline border, whisper shadow —
+ * identical in voice to `.panel`. Kept under its old name so existing
+ * call sites don't churn.
  */
 export const NotchCard = React.forwardRef<HTMLDivElement, NotchCardProps>(
-  ({ className, size = "md", corner = "top-right", ...props }, ref) => (
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  ({ className, size, corner, ...props }, ref) => (
     <div
       ref={ref}
-      data-notch-size={size}
-      data-notch-corner={corner}
-      className={cn(
-        "vespor-notch rounded-xl border bg-card text-card-foreground shadow",
-        className
-      )}
+      className={cn("panel rounded-xl text-card-foreground", className)}
       {...props}
     />
   )

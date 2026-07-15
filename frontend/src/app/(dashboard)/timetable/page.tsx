@@ -6,7 +6,6 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
-import { StatusLamp } from "@/components/control/status-lamp"
 import { EmptyState } from "@/components/shared/empty-state"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { ClassSlotDialog } from "@/components/timetable/class-slot-dialog"
@@ -19,12 +18,12 @@ import {
 } from "@/hooks/use-class-slots"
 
 const DAY_COLUMNS: { value: DayOfWeek; label: string }[] = [
-  { value: "MON", label: "MON" },
-  { value: "TUE", label: "TUE" },
-  { value: "WED", label: "WED" },
-  { value: "THU", label: "THU" },
-  { value: "FRI", label: "FRI" },
-  { value: "SAT", label: "SAT" },
+  { value: "MON", label: "Mon" },
+  { value: "TUE", label: "Tue" },
+  { value: "WED", label: "Wed" },
+  { value: "THU", label: "Thu" },
+  { value: "FRI", label: "Fri" },
+  { value: "SAT", label: "Sat" },
 ]
 
 export default function TimetablePage() {
@@ -64,28 +63,26 @@ export default function TimetablePage() {
   const allSlots = slots ?? []
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      {/* Boot header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">WEEKLY PLAN // SCHEDULE</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             Timetable
           </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Your weekly class schedule, Monday to Saturday.
+          </p>
         </div>
-        <div className="flex items-center gap-4">
-          <StatusLamp tone="live" label="LIVE" />
-          <Button onClick={openCreate} size="sm" className="pressable">
-            <Plus className="h-4 w-4" />
-            Add class
-          </Button>
-        </div>
+        <Button onClick={openCreate} size="sm">
+          <Plus className="h-4 w-4" />
+          Add class
+        </Button>
       </div>
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
           {DAY_COLUMNS.map((d) => (
-            <Skeleton key={d.value} className="h-40 w-full rounded-md" />
+            <Skeleton key={d.value} className="h-40 w-full rounded-xl" />
           ))}
         </div>
       ) : allSlots.length === 0 ? (
@@ -96,23 +93,21 @@ export default function TimetablePage() {
           action={{ label: "Add class", onClick: openCreate }}
         />
       ) : (
-        <Panel title="SCHEDULE // MON–SAT" bodyClassName="p-3">
+        <Panel bodyClassName="p-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
-            {DAY_COLUMNS.map((d, i) => {
+            {DAY_COLUMNS.map((d) => {
               const daySlots = allSlots
                 .filter((s) => s.day === d.value)
                 .sort((a, b) => a.startTime.localeCompare(b.startTime))
               return (
-                <div
-                  key={d.value}
-                  className="cr-boot flex flex-col gap-2"
-                  style={{ animationDelay: `${0.04 * i}s` }}
-                >
-                  <span className="label-mono text-center">{d.label}</span>
-                  <div className="flex flex-col gap-2 rounded-md border border-dashed border-border p-2 sm:min-h-[10rem]">
+                <div key={d.value} className="flex flex-col gap-2">
+                  <span className="text-center text-xs font-medium text-muted-foreground">
+                    {d.label}
+                  </span>
+                  <div className="flex flex-col gap-2 rounded-lg border border-dashed border-border p-2 sm:min-h-[10rem]">
                     {daySlots.length === 0 ? (
-                      <p className="label-mono px-1 py-3 text-center">
-                        NO CLASSES
+                      <p className="px-1 py-3 text-center text-xs text-muted-foreground">
+                        No classes
                       </p>
                     ) : (
                       daySlots.map((slot) => (

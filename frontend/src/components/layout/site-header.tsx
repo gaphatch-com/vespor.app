@@ -5,7 +5,6 @@ import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/brand/logo"
-import { StatusLamp } from "@/components/control/status-lamp"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { cn } from "@/lib/utils"
 
@@ -21,8 +20,8 @@ const ctaHref = waitlistMode ? "/waitlist" : "/sign-up"
 const ctaLabel = waitlistMode ? "Join the waitlist" : "Get started"
 
 /**
- * Shared marketing header — a sticky, iOS-style frosted-glass bar so page
- * content blends softly behind it on scroll. Collapses to a hamburger menu on
+ * Shared marketing header — a sticky, frosted-glass bar so page content
+ * blends softly behind it on scroll. Collapses to a hamburger menu on
  * mobile. Used across every public page for a consistent, product-grade shell.
  */
 export function SiteHeader() {
@@ -31,20 +30,13 @@ export function SiteHeader() {
   return (
     <header className="glass safe-top sticky top-0 z-40 border-b border-border/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="flex items-center gap-2"
-            onClick={() => setOpen(false)}
-          >
-            <Logo size={34} />
-          </Link>
-          <StatusLamp
-            tone="live"
-            label="LIVE"
-            className="hidden border-l border-border pl-3 lg:inline-flex"
-          />
-        </div>
+        <Link
+          href="/"
+          className="flex items-center gap-2"
+          onClick={() => setOpen(false)}
+        >
+          <Logo size={34} />
+        </Link>
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-7 md:flex">
@@ -52,7 +44,7 @@ export function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground transition hover:text-primary"
+              className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               {l.label}
             </Link>
@@ -100,7 +92,7 @@ export function SiteHeader() {
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-2.5 font-mono text-sm font-medium uppercase tracking-wide text-foreground transition hover:bg-accent"
+              className="rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-accent"
             >
               {l.label}
             </Link>

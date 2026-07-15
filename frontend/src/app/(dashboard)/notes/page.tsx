@@ -7,7 +7,6 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
-import { StatusLamp } from "@/components/control/status-lamp"
 import { useNotes, useCreateNote } from "@/hooks/use-notes"
 
 export default function NotesPage() {
@@ -31,32 +30,23 @@ export default function NotesPage() {
   )
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5">
-      {/* Boot header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // NOTEBOOK</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             Notes
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Rich notes, auto-saved as you type.
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <StatusLamp
-            tone={all.length > 0 ? "live" : "idle"}
-            label={notes ? `${all.length} LOGGED` : "LOADING"}
-            pulse={all.length > 0}
-          />
-          <Button onClick={onNew} disabled={create.isPending} className="pressable">
-            <Plus className="h-4 w-4" />
-            New note
-          </Button>
-        </div>
+        <Button onClick={onNew} disabled={create.isPending} size="sm">
+          <Plus className="h-4 w-4" />
+          New note
+        </Button>
       </div>
 
-      <div className="panel tick-corners flex items-center gap-2 rounded-md px-3">
+      <div className="panel flex items-center gap-2 rounded-xl px-3">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
         <Input
           value={query}
@@ -74,20 +64,19 @@ export default function NotesPage() {
       {isLoading ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 w-full rounded-md" />
+            <Skeleton key={i} className="h-32 w-full rounded-xl" />
           ))}
         </div>
       ) : filtered.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          {filtered.map((note, i) => (
+          {filtered.map((note) => (
             <button
               key={note.id}
               onClick={() => router.push(`/notes/${note.id}`)}
-              style={{ animationDelay: `${Math.min(i, 8) * 0.04}s` }}
-              className="panel tick-corners pressable cr-boot flex flex-col gap-2 rounded-md p-4 text-left transition-colors hover:border-primary/50"
+              className="panel flex flex-col gap-2 rounded-xl p-4 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30"
             >
               <div className="flex items-start justify-between gap-2">
-                <h3 className="truncate font-display font-bold text-foreground">
+                <h3 className="truncate font-display text-sm font-semibold text-foreground">
                   {note.title}
                 </h3>
                 {note.pinned ? (
@@ -96,26 +85,26 @@ export default function NotesPage() {
               </div>
               <div className="flex flex-wrap gap-1">
                 {note.tags.map((t) => (
-                  <span key={t} className="label-mono rounded border border-border px-1.5 py-0.5">
+                  <span
+                    key={t}
+                    className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                  >
                     #{t}
                   </span>
                 ))}
               </div>
-              <span className="readout text-[11px] text-muted-foreground">
+              <span className="readout text-xs text-muted-foreground">
                 {new Date(note.updatedAt).toLocaleDateString()}
               </span>
             </button>
           ))}
         </div>
       ) : (
-        <div className="panel tick-corners grid-field cr-boot flex flex-col items-center gap-3 rounded-md px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="panel flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
             <FileText className="h-6 w-6" />
           </span>
-          <p className="label-mono">
-            {query ? "NO MATCHES" : "NO NOTES LOGGED"}
-          </p>
-          <h3 className="font-display text-lg font-bold text-foreground">
+          <h3 className="font-display text-lg font-semibold text-foreground">
             {query ? "Nothing matches your search" : "Create your first note"}
           </h3>
           <p className="max-w-sm text-sm text-muted-foreground">
@@ -124,7 +113,7 @@ export default function NotesPage() {
               : "Start building your academic second brain."}
           </p>
           {!query ? (
-            <Button onClick={onNew} className="pressable mt-2">
+            <Button onClick={onNew} className="mt-2">
               <Plus className="h-4 w-4" />
               New note
             </Button>

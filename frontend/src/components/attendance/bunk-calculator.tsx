@@ -26,20 +26,18 @@ export function BunkCalculator({
   const hasData = total > 0
   const healthy = hasData && result.percentage >= localThreshold
   const tone: LampTone = !hasData ? "idle" : healthy ? "safe" : "danger"
-  const statusLabel = !hasData ? "NO DATA" : healthy ? "SAFE TO BUNK" : "ATTEND"
+  const statusLabel = !hasData ? "No data" : healthy ? "Safe to bunk" : "Attend more"
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <div className="grid-field">
-        <Gauge
-          value={result.percentage}
-          hasData={hasData}
-          caption={hasData ? `${attended} / ${total} ATTENDED` : "NO RECORDS"}
-          statusLabel={statusLabel}
-          tone={tone}
-          size={220}
-        />
-      </div>
+      <Gauge
+        value={result.percentage}
+        hasData={hasData}
+        caption={hasData ? `${attended} of ${total} attended` : "No records"}
+        statusLabel={statusLabel}
+        tone={tone}
+        size={220}
+      />
 
       {hasData ? (
         <div
@@ -52,8 +50,8 @@ export function BunkCalculator({
         >
           {healthy ? (
             <p className="text-sm text-foreground">
-              You can bunk{" "}
-              <span className="readout text-lg font-bold text-tertiary">
+              You can skip{" "}
+              <span className="readout text-lg font-semibold text-tertiary">
                 {result.canBunk}
               </span>{" "}
               more {result.canBunk === 1 ? "class" : "classes"} and stay above{" "}
@@ -62,7 +60,7 @@ export function BunkCalculator({
           ) : (
             <p className="text-sm text-foreground">
               Attend{" "}
-              <span className="readout text-lg font-bold text-destructive">
+              <span className="readout text-lg font-semibold text-destructive">
                 {result.mustAttend}
               </span>{" "}
               more {result.mustAttend === 1 ? "class" : "classes"} to reach{" "}
@@ -76,10 +74,12 @@ export function BunkCalculator({
         </p>
       )}
 
-      {/* Threshold instrument */}
+      {/* Threshold slider */}
       <div className="w-full">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="label-mono">MIN. REQUIRED</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Minimum required
+          </span>
           <span className="readout text-sm font-semibold text-foreground">
             {localThreshold}%
           </span>
@@ -97,11 +97,13 @@ export function BunkCalculator({
         />
       </div>
 
-      {/* What-if instrument */}
+      {/* What-if */}
       {hasData ? (
         <div className="w-full rounded-md border border-border bg-muted/20 p-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="label-mono">IF BUNK</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              If I skip
+            </span>
             <input
               type="number"
               min={0}
@@ -109,10 +111,12 @@ export function BunkCalculator({
               onChange={(e) => setWhatIf(Math.max(0, Number(e.target.value)))}
               className="readout w-16 rounded-md border border-border bg-transparent px-2 py-1 text-center text-sm"
             />
-            <span className="label-mono">MORE →</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              more →
+            </span>
             <span
               className={cn(
-                "readout font-bold",
+                "readout font-semibold",
                 projected >= localThreshold ? "text-tertiary" : "text-destructive"
               )}
             >

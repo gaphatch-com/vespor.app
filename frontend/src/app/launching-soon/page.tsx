@@ -23,11 +23,11 @@ export default function LaunchingSoonPage() {
       />
 
       <div className="cr-boot relative mx-auto w-full max-w-lg">
-        <Panel scan title="LAUNCH CONSOLE // T-MINUS" bodyClassName="p-8 sm:p-10">
+        <Panel title="Launching soon" bodyClassName="p-8 sm:p-10">
           <div className="flex flex-col items-center text-center">
             <Logo size={44} showWordmark={false} />
 
-            <StatusLamp tone="warn" label="SYSTEMS BOOTING" className="mt-5" />
+            <StatusLamp tone="warn" label="Opening soon" className="mt-5" />
 
             <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Launching{" "}

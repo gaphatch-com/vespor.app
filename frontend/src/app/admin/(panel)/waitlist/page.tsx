@@ -20,7 +20,6 @@ export default async function AdminWaitlistPage() {
     <div className="flex flex-col gap-6">
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // FOUNDER CONSOLE</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
             Waitlist
           </h1>
@@ -37,21 +36,21 @@ export default async function AdminWaitlistPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <KpiReadout
-          label="TOTAL SIGNUPS"
+          label="Total signups"
           value={fmt.format(waitlist.total)}
         />
         <KpiReadout
-          label="LAST 24 HOURS"
+          label="Last 24 hours"
           value={fmt.format(waitlist.last24h)}
         />
-        <KpiReadout label="LAST 7 DAYS" value={fmt.format(waitlist.last7d)} />
+        <KpiReadout label="Last 7 days" value={fmt.format(waitlist.last7d)} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="BY STREAM">
+        <Panel title="By stream">
           <BreakdownBars rows={waitlist.byStream} />
         </Panel>
-        <Panel title="TOP COLLEGES">
+        <Panel title="Top colleges">
           <BreakdownBars rows={waitlist.topColleges} />
         </Panel>
       </div>

@@ -83,19 +83,18 @@ export function SubjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} className="tick-corners">
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
-          <p className="label-mono text-primary">
-            {isEdit ? "EDIT // SUBJECT" : "NEW // SUBJECT"}
-          </p>
-          <DialogTitle className="font-display text-xl font-bold tracking-tight">
+          <DialogTitle className="font-display text-xl font-semibold tracking-tight">
             {isEdit ? "Edit subject" : "Add subject"}
           </DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-4 py-2">
           <div className="flex flex-col gap-1.5">
-            <label className="label-mono">Name</label>
+            <label className="text-xs font-medium text-muted-foreground">
+              Name
+            </label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -105,7 +104,9 @@ export function SubjectDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">Code</label>
+              <label className="text-xs font-medium text-muted-foreground">
+                Code
+              </label>
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
@@ -113,7 +114,9 @@ export function SubjectDialog({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">Credit hours</label>
+              <label className="text-xs font-medium text-muted-foreground">
+                Credit hours
+              </label>
               <Input
                 type="number"
                 min="0"
@@ -125,7 +128,9 @@ export function SubjectDialog({
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="label-mono">Color</label>
+            <label className="text-xs font-medium text-muted-foreground">
+              Color
+            </label>
             <div className="flex flex-wrap gap-2.5">
               {COLORS.map((c) => (
                 <button
@@ -133,12 +138,12 @@ export function SubjectDialog({
                   type="button"
                   onClick={() => setColor(c)}
                   aria-label={`Choose color ${c}`}
-                  className="pressable h-7 w-7 rounded-full transition"
+                  className="h-7 w-7 rounded-full transition-shadow duration-150"
                   style={{
                     backgroundColor: c,
                     boxShadow:
                       color === c
-                        ? `0 0 0 2px hsl(var(--card)), 0 0 0 4px ${c}, 0 0 10px ${c}`
+                        ? `0 0 0 2px hsl(var(--card)), 0 0 0 4px ${c}`
                         : "none",
                   }}
                 />
@@ -152,11 +157,10 @@ export function SubjectDialog({
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={pending}
-            className="pressable"
           >
             Cancel
           </Button>
-          <Button onClick={onSubmit} disabled={pending} className="pressable">
+          <Button onClick={onSubmit} disabled={pending}>
             {pending ? "Saving…" : isEdit ? "Save" : "Add subject"}
           </Button>
         </div>

@@ -78,7 +78,7 @@ export function AdmitCard({
 
       {/* Console footnote */}
       <p className="label-mono mt-4 text-center">
-        VESPOR // ACADEMIC OS
+        Vespor
       </p>
     </div>
   )

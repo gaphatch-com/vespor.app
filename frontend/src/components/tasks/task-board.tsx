@@ -5,9 +5,9 @@ import { Circle } from "lucide-react"
 import type { Task, TaskPriority } from "@/hooks/use-tasks"
 
 const COLUMNS: { key: TaskPriority; label: string; dot: string }[] = [
-  { key: "HIGH", label: "HIGH", dot: "bg-destructive" },
-  { key: "MEDIUM", label: "MEDIUM", dot: "bg-warning" },
-  { key: "LOW", label: "LOW", dot: "bg-tertiary" },
+  { key: "HIGH", label: "High", dot: "bg-destructive" },
+  { key: "MEDIUM", label: "Medium", dot: "bg-warning" },
+  { key: "LOW", label: "Low", dot: "bg-tertiary" },
 ]
 
 function dueLabel(iso: string | null) {
@@ -20,10 +20,8 @@ function dueLabel(iso: string | null) {
   const overdue = due < today
   const isToday = due.getTime() === today.getTime()
   const label = isToday
-    ? "TODAY"
-    : d
-        .toLocaleDateString(undefined, { month: "short", day: "numeric" })
-        .toUpperCase()
+    ? "Today"
+    : d.toLocaleDateString(undefined, { month: "short", day: "numeric" })
   return { label, overdue }
 }
 
@@ -67,7 +65,7 @@ export function TaskBoard({
                 ? {
                     borderColor: "hsl(var(--primary) / 0.6)",
                     boxShadow:
-                      "inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 20px -2px hsl(var(--primary) / 0.5)",
+                      "0 0 0 1.5px hsl(var(--primary) / 0.5)",
                   }
                 : undefined
             }
@@ -78,7 +76,7 @@ export function TaskBoard({
               />
               <span className="label-mono flex-1">{col.label}</span>
               <span className="readout text-xs text-muted-foreground">
-                {String(items.length).padStart(2, "0")}
+                {items.length}
               </span>
             </div>
 
@@ -126,8 +124,8 @@ export function TaskBoard({
             })}
 
             {items.length === 0 ? (
-              <p className="label-mono px-1 py-4 text-center">
-                DROP TASKS HERE
+              <p className="px-1 py-4 text-center text-xs text-muted-foreground">
+                Drop tasks here
               </p>
             ) : null}
           </div>

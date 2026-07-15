@@ -58,10 +58,10 @@ export function SiPrefixes() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="label-mono">Symbol</TableHead>
-            <TableHead className="label-mono">Name</TableHead>
-            <TableHead className="label-mono">Exponent</TableHead>
-            <TableHead className="label-mono">Decimal</TableHead>
+            <TableHead className="text-xs font-medium text-muted-foreground">Symbol</TableHead>
+            <TableHead className="text-xs font-medium text-muted-foreground">Name</TableHead>
+            <TableHead className="text-xs font-medium text-muted-foreground">Exponent</TableHead>
+            <TableHead className="text-xs font-medium text-muted-foreground">Decimal</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

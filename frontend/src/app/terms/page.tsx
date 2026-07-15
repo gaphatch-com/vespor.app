@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalLayout kicker="LEGAL // TERMS" title="Terms of service">
+    <LegalLayout kicker="Legal" title="Terms of service">
       <LegalSection n={1} title="Agreement to terms">
         <p>
           By creating a Vespor account or using the app, you agree to these

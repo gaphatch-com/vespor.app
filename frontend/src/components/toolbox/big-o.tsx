@@ -22,7 +22,7 @@ const COMPLEXITIES: Complexity[] = [
 
 function rankMeta(rank: number) {
   if (rank <= 2) return { label: "Excellent", dot: "bg-tertiary", text: "text-tertiary" }
-  if (rank <= 4) return { label: "Fair", dot: "bg-secondary", text: "text-secondary" }
+  if (rank <= 4) return { label: "Fair", dot: "bg-warning", text: "text-warning" }
   return { label: "Slow", dot: "bg-destructive", text: "text-destructive" }
 }
 
@@ -41,10 +41,10 @@ export function BigO() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-card text-left">
-              <th className="label-mono px-3 py-2 font-medium">Complexity</th>
-              <th className="label-mono px-3 py-2 font-medium">Name</th>
-              <th className="label-mono hidden px-3 py-2 font-medium sm:table-cell">Example</th>
-              <th className="label-mono px-3 py-2 font-medium">Growth</th>
+              <th className="px-3 py-2 text-xs font-medium text-muted-foreground">Complexity</th>
+              <th className="px-3 py-2 text-xs font-medium text-muted-foreground">Name</th>
+              <th className="hidden px-3 py-2 text-xs font-medium text-muted-foreground sm:table-cell">Example</th>
+              <th className="px-3 py-2 text-xs font-medium text-muted-foreground">Growth</th>
             </tr>
           </thead>
           <tbody>

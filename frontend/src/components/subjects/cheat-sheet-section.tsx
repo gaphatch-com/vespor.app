@@ -123,7 +123,7 @@ export function CheatSheetSection({ subjectId }: { subjectId: string }) {
       {list.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-8 text-center">
           <Sigma className="h-6 w-6 text-muted-foreground/60" />
-          <p className="label-mono">NO FORMULAS YET</p>
+          <p className="label-mono">No formulas yet</p>
           <p className="max-w-sm text-sm text-muted-foreground">
             Build a quick-reference cheat sheet of formulas for this subject.
           </p>
@@ -139,7 +139,7 @@ export function CheatSheetSection({ subjectId }: { subjectId: string }) {
       )}
 
       <div className="panel tick-corners flex flex-col gap-3 rounded-md p-4">
-        <p className="label-mono">NEW FORMULA</p>
+        <p className="label-mono">Add a formula</p>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}

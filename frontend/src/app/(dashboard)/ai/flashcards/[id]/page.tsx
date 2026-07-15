@@ -83,40 +83,41 @@ export default function FlashcardStudyPage() {
             size="icon"
             onClick={onDelete}
             aria-label="Delete deck"
-            className="pressable text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="cr-boot">
-        <p className="label-mono text-secondary">FLASHCARDS</p>
-        <h1 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">
+      <div>
+        <p className="text-xs font-medium text-muted-foreground">
+          Flashcards
+        </p>
+        <h1 className="mt-1 font-display text-xl font-semibold tracking-tight text-foreground">
           {deck.title}
         </h1>
       </div>
 
-      {/* Card instrument */}
+      {/* Card */}
       <Panel
-        className="cr-boot"
         bodyClassName="p-0"
         headerRight={
           <StatusLamp
             tone={flipped ? "safe" : "live"}
-            label={flipped ? "ANSWER" : "QUESTION"}
+            label={flipped ? "Answer" : "Question"}
           />
         }
       >
         <button
           onClick={() => setFlipped((f) => !f)}
-          className="pressable flex min-h-64 w-full flex-col items-center justify-center gap-3 p-8 text-center"
+          className="flex min-h-64 w-full flex-col items-center justify-center gap-3 p-8 text-center"
         >
           <p className="text-lg font-medium text-foreground">
             {flipped ? card.back : card.front}
           </p>
-          <span className="label-mono">
-            TAP TO {flipped ? "SEE QUESTION" : "REVEAL ANSWER"}
+          <span className="text-xs text-muted-foreground">
+            Tap to {flipped ? "see the question" : "reveal the answer"}
           </span>
         </button>
       </Panel>
@@ -125,18 +126,15 @@ export default function FlashcardStudyPage() {
       <div className="flex items-center justify-between">
         <Button
           variant="secondary"
-          className="pressable"
           onClick={() => go(-1)}
           disabled={index === 0}
         >
           <ChevronLeft className="h-4 w-4" /> Previous
         </Button>
         {index === cards.length - 1 ? (
-          <Button className="pressable" onClick={() => router.push("/ai")}>
-            Done
-          </Button>
+          <Button onClick={() => router.push("/ai")}>Done</Button>
         ) : (
-          <Button variant="secondary" className="pressable" onClick={() => go(1)}>
+          <Button variant="secondary" onClick={() => go(1)}>
             Next <ChevronRight className="h-4 w-4" />
           </Button>
         )}

@@ -9,16 +9,16 @@ const PRIORITY_TAG: Record<
   { label: string; className: string }
 > = {
   HIGH: {
-    label: "HIGH",
-    className: "border-destructive/40 bg-destructive/10 text-destructive",
+    label: "High",
+    className: "bg-destructive/10 text-destructive",
   },
   MEDIUM: {
-    label: "MED",
-    className: "border-warning/40 bg-warning/10 text-warning",
+    label: "Medium",
+    className: "bg-warning/10 text-warning",
   },
   LOW: {
-    label: "LOW",
-    className: "border-tertiary/40 bg-tertiary/10 text-tertiary",
+    label: "Low",
+    className: "bg-tertiary/10 text-tertiary",
   },
 }
 
@@ -95,7 +95,7 @@ export function TaskItem({
       ) : null}
 
       <span
-        className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest ${tag.className}`}
+        className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${tag.className}`}
       >
         {tag.label}
       </span>

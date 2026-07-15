@@ -47,8 +47,7 @@ export function BottomNav() {
             aria-label="Ask Vespor"
             aria-current={aiActive ? "page" : undefined}
             className={cn(
-              "glow-primary -mt-6 flex h-14 w-14 items-center justify-center rounded-full text-primary-foreground transition-transform",
-              "bg-gradient-to-br from-primary to-secondary"
+              "-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform"
             )}
           >
             <Sparkles className="h-6 w-6" />

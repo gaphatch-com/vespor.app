@@ -5,7 +5,6 @@ import { Mail, MessageCircle, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Panel } from "@/components/control/panel"
-import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
@@ -32,17 +31,15 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
-      <section className="relative overflow-hidden border-b border-border">
-        <div
-          aria-hidden
-          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
-        />
-        <div className="safe-top relative mx-auto max-w-3xl px-4 pb-8 pt-16 text-center sm:px-6">
-          <p className="label-mono text-secondary">COMMS // ENQUIRY DESK</p>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+      <section className="border-b border-border">
+        <div className="safe-top mx-auto max-w-3xl px-4 pb-8 pt-16 text-center sm:px-6">
+          <p className="text-xs font-medium text-muted-foreground">
+            Contact
+          </p>
+          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             Get in touch
           </h1>
           <p className="mx-auto mt-3 max-w-md text-muted-foreground">
@@ -56,24 +53,24 @@ export default function ContactPage() {
         <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
           {/* Channels */}
           <Reveal className="flex flex-col gap-4">
-            <p className="label-mono text-secondary">OPEN CHANNELS</p>
+            <p className="text-xs font-medium text-muted-foreground">
+              Other ways to reach us
+            </p>
             <a href={`mailto:${SUPPORT_EMAIL}`}>
-              <Panel
-                className="transition hover:border-primary/40"
-                bodyClassName="flex items-center gap-3"
-              >
+              <div className="panel flex items-center gap-3 rounded-xl p-5 transition hover:border-primary/40">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                   <Mail className="h-5 w-5" />
                 </span>
                 <div>
                   <p className="font-medium text-foreground">Email us</p>
-                  <p className="text-sm text-muted-foreground">{SUPPORT_EMAIL}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {SUPPORT_EMAIL}
+                  </p>
                 </div>
-                <StatusLamp tone="live" label="OPEN" className="ml-auto" />
-              </Panel>
+              </div>
             </a>
 
-            <Panel bodyClassName="flex items-center gap-3">
+            <div className="panel flex items-center gap-3 rounded-xl p-5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-tertiary/10 text-tertiary">
                 <MessageCircle className="h-5 w-5" />
               </span>
@@ -83,25 +80,17 @@ export default function ContactPage() {
                   Chat support coming soon with the Vespor bot.
                 </p>
               </div>
-              <StatusLamp
-                tone="idle"
-                label="STANDBY"
-                pulse={false}
-                className="ml-auto"
-              />
-            </Panel>
+            </div>
           </Reveal>
 
           {/* Form */}
           <Reveal delay={0.08}>
-            <Panel
-              title="ENQUIRY // TRANSMIT"
-              headerRight={<span className="label-mono">REF · VSP·26·MSG</span>}
-              scan
-            >
+            <Panel title="Send a message">
               <form onSubmit={onSubmit} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="label-mono">Your name</label>
+                  <label className="text-xs font-medium text-muted-foreground">
+                    Your name
+                  </label>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -110,7 +99,9 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="label-mono">Email</label>
+                  <label className="text-xs font-medium text-muted-foreground">
+                    Email
+                  </label>
                   <Input
                     type="email"
                     value={email}
@@ -120,7 +111,9 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="label-mono">Message</label>
+                  <label className="text-xs font-medium text-muted-foreground">
+                    Message
+                  </label>
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
@@ -130,7 +123,7 @@ export default function ContactPage() {
                     className={fieldClass}
                   />
                 </div>
-                <Button type="submit" disabled={!message.trim()} className="pressable">
+                <Button type="submit" disabled={!message.trim()}>
                   <Send className="h-4 w-4" /> Send message
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">

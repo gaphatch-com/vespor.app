@@ -10,7 +10,6 @@ import { TaskDialog } from "@/components/tasks/task-dialog"
 import { TaskBoard } from "@/components/tasks/task-board"
 import { TaskCalendar } from "@/components/tasks/task-calendar"
 import { Panel } from "@/components/control/panel"
-import { StatusLamp } from "@/components/control/status-lamp"
 import {
   useTasks,
   useUpdateTask,
@@ -76,35 +75,28 @@ export default function TasksPage() {
 
   return (
     <div
-      className={`mx-auto flex flex-col gap-5 ${
+      className={`cr-boot mx-auto flex flex-col gap-6 ${
         view === "list" ? "max-w-3xl" : "max-w-5xl"
       }`}
     >
-      {/* Boot header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // PLANNER</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             Tasks
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Assignments, deadlines, and to-dos.
+          <p className="mt-1 text-sm text-muted-foreground">
+            {tasks
+              ? `${open.length} open assignment${open.length === 1 ? "" : "s"}.`
+              : "Assignments, deadlines, and to-dos."}
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <StatusLamp
-            tone={open.length > 0 ? "warn" : "safe"}
-            label={tasks ? `${open.length} OPEN` : "LOADING"}
-          />
-          <Button onClick={openCreate} className="pressable">
-            <Plus className="h-4 w-4" />
-            Add task
-          </Button>
-        </div>
+        <Button onClick={openCreate} size="sm">
+          <Plus className="h-4 w-4" />
+          Add task
+        </Button>
       </div>
 
-      {/* View switcher */}
-      <div className="panel tick-corners flex w-fit gap-1 rounded-md p-1">
+      <div className="panel flex w-fit gap-1 rounded-xl p-1">
         {VIEWS.map((v) => {
           const Icon = v.icon
           const active = view === v.key
@@ -112,16 +104,14 @@ export default function TasksPage() {
             <button
               key={v.key}
               onClick={() => setView(v.key)}
-              className={`pressable flex items-center gap-1.5 rounded px-3 py-1.5 text-sm transition-colors ${
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors duration-150 ${
                 active
-                  ? "bg-primary/15 font-medium text-primary"
+                  ? "bg-primary/10 font-medium text-primary"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="h-4 w-4" />
-              <span className="font-mono text-[11px] font-medium uppercase tracking-wide">
-                {v.label}
-              </span>
+              {v.label}
             </button>
           )
         })}
@@ -130,7 +120,7 @@ export default function TasksPage() {
       {isLoading ? (
         <div className="flex flex-col gap-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-14 w-full rounded-md" />
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
           ))}
         </div>
       ) : allTasks.length > 0 ? (
@@ -146,13 +136,13 @@ export default function TasksPage() {
         ) : (
           <div className="flex flex-col gap-4">
             <Panel
-              title="OPEN"
+              title="Open"
               headerRight={
                 <span className="readout text-xs text-muted-foreground">
-                  {String(open.length).padStart(2, "0")}
+                  {open.length}
                 </span>
               }
-              bodyClassName="flex flex-col gap-2 p-3"
+              bodyClassName="flex flex-col gap-1 p-2 pt-3"
             >
               {open.length > 0 ? (
                 open.map((task) => (
@@ -165,21 +155,21 @@ export default function TasksPage() {
                   />
                 ))
               ) : (
-                <p className="px-1 py-3 text-sm text-muted-foreground">
-                  All done — nice. 🎉
+                <p className="px-3 py-3 text-sm text-muted-foreground">
+                  All done — nice work.
                 </p>
               )}
             </Panel>
 
             {done.length > 0 ? (
               <Panel
-                title="COMPLETED"
+                title="Completed"
                 headerRight={
                   <span className="readout text-xs text-muted-foreground">
-                    {String(done.length).padStart(2, "0")}
+                    {done.length}
                   </span>
                 }
-                bodyClassName="flex flex-col gap-2 p-3"
+                bodyClassName="flex flex-col gap-1 p-2 pt-3"
               >
                 {done.map((task) => (
                   <TaskItem
@@ -195,18 +185,17 @@ export default function TasksPage() {
           </div>
         )
       ) : (
-        <div className="panel tick-corners grid-field cr-boot flex flex-col items-center gap-3 rounded-md px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="panel flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
             <CheckSquare className="h-6 w-6" />
           </span>
-          <p className="label-mono">NO TASKS YET</p>
-          <h3 className="font-display text-lg font-bold text-foreground">
+          <h3 className="font-display text-lg font-semibold text-foreground">
             Add your first deadline
           </h3>
           <p className="max-w-sm text-sm text-muted-foreground">
             Track assignments, deadlines, and to-dos in one queue.
           </p>
-          <Button onClick={openCreate} className="pressable mt-2">
+          <Button onClick={openCreate} className="mt-2">
             <Plus className="h-4 w-4" />
             Add task
           </Button>

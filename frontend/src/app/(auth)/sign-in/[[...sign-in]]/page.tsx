@@ -7,7 +7,7 @@ export default function SignInPage() {
 
   return (
     <AdmitCard
-      kicker="ACCESS TERMINAL"
+      kicker="Welcome back"
       stamp="RETURNING"
       serial="VSP·26·ENTRY"
       title={<>Pick up where you</>}

@@ -101,7 +101,7 @@ export function UnitConverter() {
             type="button"
             onClick={() => onSwitchCategory(key)}
             className={cn(
-              "label-mono pressable flex-1 rounded-md border px-4 py-1.5 transition-colors sm:flex-none",
+              "flex-1 rounded-md border px-4 py-1.5 text-sm font-medium transition-colors duration-150 sm:flex-none",
               category === key
                 ? "border-primary bg-primary/10 text-primary"
                 : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -122,7 +122,10 @@ export function UnitConverter() {
               : formatNumber(base / u.toBase)
           return (
             <div key={u.key} className="flex flex-col gap-1.5">
-              <label htmlFor={`unit-${u.key}`} className="label-mono">
+              <label
+                htmlFor={`unit-${u.key}`}
+                className="text-xs font-medium text-muted-foreground"
+              >
                 {u.label}
               </label>
               <Input

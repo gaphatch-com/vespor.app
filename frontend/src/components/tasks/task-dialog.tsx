@@ -93,13 +93,12 @@ export function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} className="tick-corners">
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
-          <p className="label-mono">{isEdit ? "EDIT ENTRY" : "NEW ENTRY"}</p>
           <DialogTitle>{isEdit ? "Edit task" : "Add task"}</DialogTitle>
         </DialogHeader>
 
-        <Panel ticks={false} bodyClassName="p-4">
+        <Panel bodyClassName="p-4">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="label-mono">Title</label>
@@ -162,18 +161,17 @@ export function TaskDialog({
                       size="sm"
                       variant={active ? "default" : "secondary"}
                       onClick={() => setPriority(p)}
-                      className="pressable font-mono text-xs uppercase tracking-wide"
+                      className="pressable text-xs"
                       style={
                         active
                           ? {
-                              backgroundColor: `hsl(var(${tone}) / 0.15)`,
+                              backgroundColor: `hsl(var(${tone}) / 0.12)`,
                               color: `hsl(var(${tone}))`,
-                              borderColor: `hsl(var(${tone}) / 0.4)`,
                             }
                           : undefined
                       }
                     >
-                      {p}
+                      {p.charAt(0) + p.slice(1).toLowerCase()}
                     </Button>
                   )
                 })}

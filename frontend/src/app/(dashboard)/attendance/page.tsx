@@ -7,7 +7,6 @@ import { toast } from "sonner"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
-import { TiltCard } from "@/components/control/tilt-card"
 import { EmptyState } from "@/components/shared/empty-state"
 import { BunkCalculator } from "@/components/attendance/bunk-calculator"
 import { useSubjects } from "@/hooks/use-subjects"
@@ -26,17 +25,17 @@ const STATUS_META: Record<
   { label: string; icon: typeof Check; className: string }
 > = {
   PRESENT: {
-    label: "PRESENT",
+    label: "Present",
     icon: Check,
     className: "border-tertiary/30 bg-tertiary/10 text-tertiary hover:bg-tertiary/20",
   },
   LATE: {
-    label: "LATE",
+    label: "Late",
     icon: Clock,
     className: "border-warning/30 bg-warning/10 text-warning hover:bg-warning/20",
   },
   ABSENT: {
-    label: "ABSENT",
+    label: "Absent",
     icon: X,
     className:
       "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20",
@@ -88,16 +87,13 @@ export default function AttendancePage() {
   if (!subjects || subjects.length === 0) {
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-5">
-        <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="label-mono text-primary">
-              ATTENDANCE // BUNK CALCULATOR
-            </p>
-            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
-              Attendance
-            </h1>
-          </div>
-          <StatusLamp tone="idle" label="NO SUBJECTS" pulse={false} />
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+            Attendance
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Track classes and see how many you can safely skip.
+          </p>
         </div>
         <EmptyState
           icon={CalendarCheck}
@@ -113,31 +109,24 @@ export default function AttendancePage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      {/* Boot header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="label-mono text-primary">
-            ATTENDANCE // BUNK CALCULATOR
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
-            Attendance
-          </h1>
-        </div>
-        <StatusLamp tone="live" label="LIVE" />
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <div>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+          Attendance
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Track classes and see how many you can safely skip.
+        </p>
       </div>
 
-      {/* Subject selector — instrument tabs */}
-      <div
-        className="cr-boot flex flex-wrap gap-2"
-        style={{ animationDelay: "0.06s" }}
-      >
+      {/* Subject selector */}
+      <div className="flex flex-wrap gap-2">
         {subjects.map((s) => (
           <button
             key={s.id}
             onClick={() => setPicked(s.id)}
             className={cn(
-              "label-mono pressable rounded-md border px-3 py-1.5 transition-colors",
+              "rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-150",
               s.id === activeId
                 ? "border-primary bg-primary/10 text-primary"
                 : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -151,10 +140,12 @@ export default function AttendancePage() {
       <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         {/* Left: mark + history */}
         <Panel
-          title="MARK TODAY"
+          title="Mark today's class"
           headerRight={
             activeSubject ? (
-              <span className="label-mono">{activeSubject.name}</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                {activeSubject.name}
+              </span>
             ) : undefined
           }
           bodyClassName="flex flex-col gap-4"
@@ -169,12 +160,12 @@ export default function AttendancePage() {
                   onClick={() => onMark(status)}
                   disabled={mark.isPending}
                   className={cn(
-                    "pressable flex flex-col items-center gap-1.5 rounded-md border py-5 transition-colors disabled:opacity-50",
+                    "flex flex-col items-center gap-1.5 rounded-md border py-5 transition-colors duration-150 disabled:opacity-50",
                     meta.className
                   )}
                 >
                   <meta.icon className="h-5 w-5" />
-                  <span className="label-mono" style={{ color: "inherit" }}>
+                  <span className="text-sm font-medium" style={{ color: "inherit" }}>
                     {meta.label}
                   </span>
                 </button>
@@ -183,7 +174,7 @@ export default function AttendancePage() {
           </div>
 
           <div className="flex flex-col gap-2 border-t border-border pt-4">
-            <p className="label-mono">HISTORY</p>
+            <p className="text-xs font-medium text-muted-foreground">History</p>
             {isLoading ? (
               <Skeleton className="h-24 w-full rounded-md" />
             ) : records.length > 0 ? (
@@ -204,7 +195,6 @@ export default function AttendancePage() {
                       <StatusLamp
                         tone={RECORD_LAMP[r.status]}
                         label={STATUS_META[r.status].label}
-                        pulse={false}
                       />
                       <button
                         onClick={() => onDelete(r.id)}
@@ -226,26 +216,24 @@ export default function AttendancePage() {
         </Panel>
 
         {/* Right: bunk verdict — the flagship gauge */}
-        <TiltCard max={4}>
-          <Panel title="BUNK VERDICT" scan bodyClassName="p-5 sm:p-6">
-            <BunkCalculator
-              attended={attended}
-              total={total}
-              threshold={threshold}
-              onThresholdCommit={(value) =>
-                activeId &&
-                setThreshold.mutate({
-                  subjectId: activeId,
-                  minThreshold: value,
-                })
-              }
-            />
-          </Panel>
-        </TiltCard>
+        <Panel title="Can you bunk?" bodyClassName="p-5 sm:p-6">
+          <BunkCalculator
+            attended={attended}
+            total={total}
+            threshold={threshold}
+            onThresholdCommit={(value) =>
+              activeId &&
+              setThreshold.mutate({
+                subjectId: activeId,
+                minThreshold: value,
+              })
+            }
+          />
+        </Panel>
       </div>
 
-      {/* Roll call — every subject, mini status lamps + mono % */}
-      <Panel title="ROLL CALL // ALL SUBJECTS" bodyClassName="p-0">
+      {/* Every subject, quiet rows */}
+      <Panel title="All subjects" bodyClassName="p-0">
         <ul className="divide-y divide-border">
           {subjects.map((s) => {
             const row = summary?.find((x) => x.subjectId === s.id)
@@ -256,21 +244,16 @@ export default function AttendancePage() {
                 ? "safe"
                 : "danger"
             const rowLabel = !hasRowData
-              ? "NO DATA"
+              ? "No data"
               : row!.isSafe
-                ? "SAFE"
-                : "AT RISK"
+                ? "Safe"
+                : "At risk"
             return (
               <li
                 key={s.id}
-                className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/40"
+                className="flex items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-muted/60"
               >
-                <StatusLamp
-                  tone={rowTone}
-                  label={rowLabel}
-                  pulse={hasRowData}
-                  className="w-24 shrink-0"
-                />
+                <StatusLamp tone={rowTone} label={rowLabel} className="w-20 shrink-0" />
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                   {s.name}
                 </span>

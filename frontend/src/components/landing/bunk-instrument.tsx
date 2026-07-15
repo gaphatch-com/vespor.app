@@ -5,7 +5,6 @@ import { calculateBunk } from "@/lib/bunk-calculator"
 import { Panel } from "@/components/control/panel"
 import { Gauge } from "@/components/control/gauge"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
-import { TiltCard } from "@/components/control/tilt-card"
 
 const THRESHOLD = 75
 
@@ -26,74 +25,72 @@ export function BunkInstrument() {
   const tone: LampTone = isSafe ? "safe" : "danger"
 
   return (
-    <TiltCard max={7} className="mx-auto w-full max-w-sm">
-      <Panel
-        title="ATTENDANCE // LIVE SIM"
-        scan
-        headerRight={
-          <StatusLamp tone={tone} label={isSafe ? "SAFE" : "AT RISK"} />
-        }
-        bodyClassName="flex flex-col items-center gap-5 p-5 sm:p-6"
-      >
-        <div className="grid-field rounded-md py-2">
-          <Gauge value={result.percentage} caption="OVERALL" size={196} />
-        </div>
+    <Panel
+      title="Bunk calculator"
+      headerRight={
+        <StatusLamp tone={tone} label={isSafe ? "Safe" : "At risk"} />
+      }
+      className="mx-auto w-full max-w-sm"
+      bodyClassName="flex flex-col items-center gap-5 p-5 sm:p-6"
+    >
+      <Gauge value={result.percentage} caption="Overall attendance" size={196} />
 
-        <p className="text-center text-sm text-muted-foreground">
-          {isSafe ? (
-            <>
-              Skip{" "}
-              <span className="readout font-semibold text-foreground">
-                {result.canBunk}
-              </span>{" "}
-              more and stay above {THRESHOLD}%.
-            </>
-          ) : (
-            <>
-              Attend the next{" "}
-              <span className="readout font-semibold text-foreground">
-                {result.mustAttend}
-              </span>{" "}
-              in a row to recover.
-            </>
-          )}
-        </p>
+      <p className="text-center text-sm text-muted-foreground">
+        {isSafe ? (
+          <>
+            Skip{" "}
+            <span className="readout font-semibold text-foreground">
+              {result.canBunk}
+            </span>{" "}
+            more and stay above {THRESHOLD}%.
+          </>
+        ) : (
+          <>
+            Attend the next{" "}
+            <span className="readout font-semibold text-foreground">
+              {result.mustAttend}
+            </span>{" "}
+            in a row to recover.
+          </>
+        )}
+      </p>
 
-        <div className="w-full space-y-4">
-          <label className="block">
-            <span className="label-mono mb-1.5 flex justify-between">
-              <span>Attended</span>
-              <span className="readout text-foreground">{safeAttended}</span>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={safeTotal}
-              value={safeAttended}
-              onChange={(e) => setAttended(Number(e.target.value))}
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
-              aria-label="Classes attended"
-            />
-          </label>
-          <label className="block">
-            <span className="label-mono mb-1.5 flex justify-between">
-              <span>Held so far</span>
-              <span className="readout text-foreground">{safeTotal}</span>
-            </span>
-            <input
-              type="range"
-              min={5}
-              max={60}
-              value={total}
-              onChange={(e) => setTotal(Number(e.target.value))}
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-secondary"
-              aria-label="Total classes held"
-            />
-          </label>
-        </div>
+      <div className="w-full space-y-4">
+        <label className="block">
+          <span className="mb-1.5 flex justify-between text-xs font-medium text-muted-foreground">
+            <span>Attended</span>
+            <span className="readout text-foreground">{safeAttended}</span>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={safeTotal}
+            value={safeAttended}
+            onChange={(e) => setAttended(Number(e.target.value))}
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
+            aria-label="Classes attended"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 flex justify-between text-xs font-medium text-muted-foreground">
+            <span>Classes held</span>
+            <span className="readout text-foreground">{safeTotal}</span>
+          </span>
+          <input
+            type="range"
+            min={5}
+            max={60}
+            value={total}
+            onChange={(e) => setTotal(Number(e.target.value))}
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
+            aria-label="Total classes held"
+          />
+        </label>
+      </div>
 
-        <p className="label-mono">Drag to simulate your own numbers</p>
-      </Panel>
-    </TiltCard>
+      <p className="text-xs font-medium text-muted-foreground">
+        Try it — drag the sliders to test your own numbers.
+      </p>
+    </Panel>
   )
 }

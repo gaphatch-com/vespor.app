@@ -30,7 +30,7 @@ function LessonRow({
   onDelete: () => void
 }) {
   return (
-    <div className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted/60">
+    <div className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-150 hover:bg-muted/60">
       <Checkbox
         checked={lesson.completed}
         onCheckedChange={(checked) => onToggle(checked === true)}
@@ -50,7 +50,7 @@ function LessonRow({
         type="button"
         onClick={onDelete}
         aria-label="Delete lesson"
-        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity duration-150 hover:text-destructive group-hover:opacity-100"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>
@@ -106,7 +106,7 @@ function ModuleCard({
   }
 
   return (
-    <div className="panel tick-corners rounded-md p-4">
+    <div className="rounded-lg border border-border p-4">
       <div className="flex items-start justify-between gap-3">
         <button
           type="button"
@@ -115,7 +115,7 @@ function ModuleCard({
         >
           <ChevronDown
             className={cn(
-              "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+              "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150",
               !open && "-rotate-90"
             )}
           />
@@ -178,7 +178,6 @@ function ModuleCard({
               variant="secondary"
               disabled={createLesson.isPending || !lessonTitle.trim()}
               onClick={addLesson}
-              className="pressable"
             >
               <Plus className="h-3.5 w-3.5" />
             </Button>
@@ -213,8 +212,8 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
-        <Skeleton className="h-24 w-full rounded-md" />
-        <Skeleton className="h-24 w-full rounded-md" />
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <Skeleton className="h-24 w-full rounded-lg" />
       </div>
     )
   }
@@ -226,7 +225,9 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
       {list.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-8 text-center">
           <ListChecks className="h-6 w-6 text-muted-foreground/60" />
-          <p className="label-mono">NO MODULES YET</p>
+          <p className="text-sm font-medium text-foreground">
+            No modules yet
+          </p>
           <p className="max-w-sm text-sm text-muted-foreground">
             Break this subject into modules and lessons to track your
             progress through it.
@@ -256,7 +257,6 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
           variant="secondary"
           disabled={createModule.isPending || !moduleTitle.trim()}
           onClick={addModule}
-          className="pressable"
         >
           <Plus className="h-4 w-4" />
           Add module

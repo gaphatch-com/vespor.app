@@ -92,7 +92,6 @@ export default function SettingsPage() {
       {/* Boot header */}
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // ACCOUNT</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
             Settings
           </h1>
@@ -129,7 +128,7 @@ export default function SettingsPage() {
 
         {/* Profile + account */}
         <TabsContent value="profile" className="flex flex-col gap-5">
-          <Panel title="PROFILE">
+          <Panel title="Profile">
             {isLoading ? (
               <div className="flex items-center gap-4">
                 <Skeleton className="h-14 w-14 rounded-full" />
@@ -168,7 +167,7 @@ export default function SettingsPage() {
             )}
           </Panel>
 
-          <Panel title="ACCOUNT">
+          <Panel title="Account">
             {hasClerk ? (
               <SignOutButton>
                 <Button variant="secondary" className="pressable">
@@ -188,7 +187,7 @@ export default function SettingsPage() {
         {/* Plan + storage */}
         <TabsContent value="plan" className="flex flex-col gap-5">
           <Panel
-            title="PLAN"
+            title="Plan"
             headerRight={
               <Badge variant={isPro ? "default" : "secondary"}>
                 {isPro ? "Student Pro" : "Free"}
@@ -204,7 +203,7 @@ export default function SettingsPage() {
             <PlanActions isPro={isPro} />
           </Panel>
 
-          <Panel title="STORAGE" bodyClassName="flex flex-col gap-2">
+          <Panel title="Storage" bodyClassName="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="label-mono">USED</span>
               <span className="readout text-xs text-muted-foreground">
@@ -229,7 +228,7 @@ export default function SettingsPage() {
 
         {/* Preferences: stream + appearance */}
         <TabsContent value="preferences" className="flex flex-col gap-5">
-          <Panel title="STREAM" bodyClassName="flex flex-col gap-3">
+          <Panel title="Stream" bodyClassName="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">
               Tailors AI study tools and the community library to your course.
             </p>
@@ -240,7 +239,7 @@ export default function SettingsPage() {
             />
           </Panel>
 
-          <Panel title="APPEARANCE">
+          <Panel title="Appearance">
             <div className="grid grid-cols-3 gap-2">
               {THEMES.map((t) => {
                 const Icon = t.icon
@@ -265,14 +264,14 @@ export default function SettingsPage() {
         {/* Integrations */}
         <TabsContent value="integrations" className="flex flex-col gap-5">
           <Panel
-            title="TELEGRAM BOT"
+            title="Telegram bot"
             headerRight={<Badge variant="secondary">Free</Badge>}
           >
             <TelegramLink />
           </Panel>
 
           <Panel
-            title="WHATSAPP BOT"
+            title="WhatsApp bot"
             headerRight={
               <Badge variant={isPro ? "default" : "secondary"}>
                 {isPro ? "Student Pro" : "Pro only"}

@@ -52,7 +52,7 @@ export default function SubjectDetailPage({
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-32 w-full rounded-md" />
+        <Skeleton className="h-32 w-full rounded-xl" />
       </div>
     )
   }
@@ -60,11 +60,10 @@ export default function SubjectDetailPage({
   if (!subject) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 py-16 text-center">
-        <p className="label-mono">SUBJECT // NOT FOUND</p>
         <p className="text-sm text-muted-foreground">
           Subject not found, or you don&apos;t have access to it.
         </p>
-        <Button asChild variant="secondary" className="pressable">
+        <Button asChild variant="secondary">
           <Link href="/subjects">
             <ArrowLeft className="h-4 w-4" /> Back to subjects
           </Link>
@@ -77,41 +76,31 @@ export default function SubjectDetailPage({
   const masteryTone: LampTone =
     mastery >= 70 ? "safe" : mastery >= 40 ? "warn" : "danger"
   const masteryStatus =
-    mastery >= 70 ? "ON TRACK" : mastery >= 40 ? "NEEDS WORK" : "BEHIND"
+    mastery >= 70 ? "On track" : mastery >= 40 ? "Needs work" : "Behind"
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <Button
-        asChild
-        variant="ghost"
-        size="sm"
-        className="pressable self-start"
-      >
+    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-6">
+      <Button asChild variant="ghost" size="sm" className="self-start">
         <Link href="/subjects">
           <ArrowLeft className="h-4 w-4" /> Subjects
         </Link>
       </Button>
 
-      {/* Console header — the subject's instrument face */}
-      <Panel className="cr-boot" bodyClassName="p-5 sm:p-6">
+      <Panel bodyClassName="p-5 sm:p-6">
         <div className="grid items-center gap-6 sm:grid-cols-[1fr_auto]">
           <div className="flex items-center gap-3">
             <span
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md text-lg font-extrabold text-white"
-              style={{
-                background: subject.color || "#C96442",
-                boxShadow: `0 0 16px ${subject.color || "#C96442"}66`,
-              }}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-white"
+              style={{ background: subject.color || "#3D5CE0" }}
             >
               {subject.name.slice(0, 1).toUpperCase()}
             </span>
             <div className="min-w-0">
-              <p className="label-mono text-primary">SUBJECT // CONSOLE</p>
-              <h1 className="mt-0.5 truncate font-display text-2xl font-bold tracking-tight text-foreground">
+              <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-foreground">
                 {subject.name}
               </h1>
-              <p className="readout mt-0.5 text-xs text-muted-foreground">
-                {subject.code || "NO CODE"}
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {subject.code || "No code"}
               </p>
             </div>
           </div>
@@ -119,7 +108,7 @@ export default function SubjectDetailPage({
             <Gauge
               value={mastery}
               size={104}
-              caption="MASTERY"
+              caption="Mastery"
               statusLabel={masteryStatus}
               tone={masteryTone}
             />
@@ -127,119 +116,117 @@ export default function SubjectDetailPage({
         </div>
       </Panel>
 
-      {/* Notes */}
       <Panel
-        title="NOTES"
+        title="Notes"
         headerRight={
           <span className="flex items-center gap-3">
             <span className="readout text-xs text-muted-foreground">
-              {String(subjectNotes.length).padStart(2, "0")}
+              {subjectNotes.length}
             </span>
-            <Link href="/notes" className="label-mono hover:text-primary">
-              OPEN →
+            <Link
+              href="/notes"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Open
             </Link>
           </span>
         }
-        bodyClassName="p-0"
+        bodyClassName="p-2 pt-3"
       >
         {subjectNotes.length ? (
-          <ul className="divide-y divide-border">
-            {subjectNotes.slice(0, 5).map((n, i) => (
+          <ul>
+            {subjectNotes.slice(0, 5).map((n) => (
               <li key={n.id}>
                 <Link
                   href={`/notes/${n.id}`}
-                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-muted/40"
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors duration-150 hover:bg-muted/60"
                 >
                   <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  <span className="readout text-xs text-muted-foreground">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
                   <span className="min-w-0 flex-1 truncate">{n.title}</span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
             No notes yet.
           </p>
         )}
       </Panel>
 
-      {/* Tasks */}
       <Panel
-        title="OPEN TASKS"
+        title="Open tasks"
         headerRight={
           <span className="flex items-center gap-3">
             <span className="readout text-xs text-muted-foreground">
-              {String(subjectTasks.length).padStart(2, "0")}
+              {subjectTasks.length}
             </span>
-            <Link href="/tasks" className="label-mono hover:text-primary">
-              OPEN →
+            <Link
+              href="/tasks"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Open
             </Link>
           </span>
         }
-        bodyClassName="p-0"
+        bodyClassName="p-2 pt-3"
       >
         {subjectTasks.length ? (
-          <ul className="divide-y divide-border">
-            {subjectTasks.slice(0, 5).map((t, i) => (
+          <ul>
+            {subjectTasks.slice(0, 5).map((t) => (
               <li
                 key={t.id}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground"
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground"
               >
-                <ListTodo className="h-3.5 w-3.5 shrink-0 text-secondary" />
-                <span className="readout text-xs text-muted-foreground">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+                <ListTodo className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{t.title}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
             No open tasks.
           </p>
         )}
       </Panel>
 
-      {/* Modules */}
       <Panel
-        title="MODULES"
-        headerRight={<ListChecks className="h-4 w-4 text-primary" />}
+        title="Modules"
+        headerRight={<ListChecks className="h-4 w-4 text-muted-foreground" />}
       >
         <ModulesSection subjectId={id} />
       </Panel>
 
-      {/* Cheat sheet */}
       <Panel
-        title="CHEAT SHEET"
-        headerRight={<Sigma className="h-4 w-4 text-secondary" />}
+        title="Cheat sheet"
+        headerRight={<Sigma className="h-4 w-4 text-muted-foreground" />}
       >
         <CheatSheetSection subjectId={id} />
       </Panel>
 
-      {/* Files */}
       <Panel
-        title="FILES"
+        title="Files"
         headerRight={
           <span className="flex items-center gap-3">
             <span className="readout text-xs text-muted-foreground">
-              {String(subjectFiles.length).padStart(2, "0")}
+              {subjectFiles.length}
             </span>
-            <Link href="/files" className="label-mono hover:text-primary">
-              OPEN →
+            <Link
+              href="/files"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Open
             </Link>
           </span>
         }
-        bodyClassName="p-0"
+        bodyClassName="p-2 pt-3"
       >
         {subjectFiles.length ? (
-          <ul className="divide-y divide-border">
+          <ul>
             {subjectFiles.slice(0, 5).map((f) => (
               <li
                 key={f.id}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground"
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground"
               >
                 <FileIcon className="h-3.5 w-3.5 shrink-0 text-tertiary" />
                 <span className="min-w-0 flex-1 truncate">{f.name}</span>
@@ -250,19 +237,18 @@ export default function SubjectDetailPage({
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
             No files yet.
           </p>
         )}
       </Panel>
 
-      {/* Attendance link */}
       <Panel bodyClassName="flex items-center justify-between p-4">
         <span className="flex items-center gap-2 text-sm font-medium text-foreground">
           <CalendarCheck className="h-4 w-4 text-primary" /> Attendance &amp;
           bunk calculator
         </span>
-        <Button asChild variant="secondary" size="sm" className="pressable">
+        <Button asChild variant="secondary" size="sm">
           <Link href="/attendance">Open</Link>
         </Button>
       </Panel>

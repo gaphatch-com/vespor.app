@@ -10,18 +10,19 @@ interface PageHeaderProps {
 }
 
 /**
- * The Control Room page opener: a mono instrument label + `font-display` title
- * + subtitle, with an optional action on the right. Shared across the app so
- * every screen boots the same way.
+ * The shared page opener: a quiet title + one-line subtitle, with an optional
+ * action on the right. Hierarchy comes from type, not decoration.
  */
 export function PageHeader({ eyebrow, title, subtitle, action }: PageHeaderProps) {
   return (
-    <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <span className="label-mono text-primary">{eyebrow}</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            {eyebrow}
+          </span>
         ) : null}
-        <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
         {subtitle ? (

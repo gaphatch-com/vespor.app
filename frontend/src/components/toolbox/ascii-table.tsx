@@ -106,11 +106,11 @@ export function AsciiTable() {
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-card">
             <TableRow>
-              <TableHead className="label-mono">Dec</TableHead>
-              <TableHead className="label-mono">Hex</TableHead>
-              <TableHead className="label-mono">Oct</TableHead>
-              <TableHead className="label-mono">Binary</TableHead>
-              <TableHead className="label-mono">Char</TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground">Dec</TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground">Hex</TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground">Oct</TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground">Binary</TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground">Char</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -136,7 +136,9 @@ export function AsciiTable() {
                   <TableCell>
                     <span className="readout text-base text-primary">{r.char}</span>
                     {r.name ? (
-                      <span className="label-mono ml-2">{r.name}</span>
+                      <span className="ml-2 text-xs font-medium text-muted-foreground">
+                        {r.name}
+                      </span>
                     ) : null}
                   </TableCell>
                 </TableRow>

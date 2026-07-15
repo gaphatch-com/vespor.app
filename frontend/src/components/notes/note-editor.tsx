@@ -40,7 +40,7 @@ export function NoteEditor({
   return (
     <div className="panel tick-corners rounded-md">
       <div className="flex flex-wrap items-center gap-1 border-b border-border p-2">
-        <span className="label-mono mr-2 hidden sm:inline">FORMAT</span>
+        <span className="label-mono mr-2 hidden sm:inline">Format</span>
         <Button
           type="button"
           variant="ghost"

@@ -4,102 +4,101 @@
 
 @layer base {
   :root {
-    /* "Control Room" — daylight instrument variant (light mode). Cool steel
-       whites, deep-teal phosphor accent, mono readouts. The dark theme below
-       is the primary identity. */
-    --background: 210 33% 97%; /* cool white #F3F6FA */
-    --foreground: 220 44% 11%; /* near-navy ink #10192B */
+    /* Quiet, craft-first product palette. White cards on a barely-cool page
+       surface, near-black ink, ONE ultramarine accent. Status colors are
+       functional (success/warning/danger), never decorative. */
+    --background: 0 0% 100%;
+    --foreground: 224 28% 12%; /* ink #171C2B */
 
-    --surface: 210 30% 95%;
+    --surface: 216 24% 98%; /* page canvas #F7F9FB */
 
     --card: 0 0% 100%;
-    --card-foreground: 220 44% 11%;
+    --card-foreground: 224 28% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 44% 11%;
+    --popover-foreground: 224 28% 12%;
 
-    --primary: 172 84% 32%; /* deep phosphor teal #0DA98F */
+    --primary: 228 74% 54%; /* ultramarine #3D5CE0 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 216 92% 52%; /* electric blue #1D6EF5 */
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 220 14% 94%; /* quiet gray action */
+    --secondary-foreground: 224 25% 18%;
 
-    --tertiary: 172 84% 32%; /* success = teal */
+    --tertiary: 152 52% 37%; /* success green #2D9066 */
     --tertiary-foreground: 0 0% 100%;
 
-    --warning: 32 95% 44%; /* signal amber */
+    --warning: 35 92% 44%;
     --warning-foreground: 0 0% 100%;
 
-    --muted: 210 26% 93%;
-    --muted-foreground: 218 16% 42%;
+    --muted: 220 15% 95%;
+    --muted-foreground: 222 11% 45%;
 
-    --accent: 210 28% 91%;
-    --accent-foreground: 220 44% 11%;
+    --accent: 220 15% 94%;
+    --accent-foreground: 224 28% 12%;
 
-    --destructive: 0 74% 51%;
+    --destructive: 4 74% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 26% 87%; /* panel seam */
-    --input: 214 26% 87%;
-    --ring: 172 84% 32%;
+    --border: 220 14% 90%;
+    --input: 220 14% 88%;
+    --ring: 228 74% 54%;
 
-    /* Subject palette (6) — teal, blue, violet, amber, pink, green */
-    --chart-1: 172 84% 32%;
-    --chart-2: 216 92% 52%;
-    --chart-3: 265 70% 55%;
-    --chart-4: 32 95% 44%;
-    --chart-5: 330 78% 52%;
-    --chart-6: 150 65% 38%;
+    /* Subject palette (6) — professional, evenly weighted */
+    --chart-1: 228 74% 54%; /* ultramarine */
+    --chart-2: 152 52% 40%; /* green */
+    --chart-3: 262 55% 56%; /* violet */
+    --chart-4: 35 92% 46%; /* amber */
+    --chart-5: 340 62% 54%; /* rose */
+    --chart-6: 192 70% 38%; /* cyan */
 
-    --radius: 0.375rem;
+    --radius: 0.625rem;
   }
 
   .dark {
-    /* "Control Room" — the primary identity. Deep blue-graphite housing (never
-       pure black), phosphor-teal live-readout accent, electric-blue secondary,
-       amber/red reserved as status lamps. */
-    --background: 222 34% 6%; /* #0B0E14 */
-    --foreground: 210 28% 92%; /* #E4EBF3 */
+    /* Same system, inverted with care — never pure black, borders do the
+       separating, the accent lightens just enough to hold contrast. */
+    --background: 225 18% 8%; /* #11141A */
+    --foreground: 220 24% 94%;
 
-    --surface: 221 30% 8%;
+    --surface: 225 16% 10%;
 
-    --card: 220 26% 11%; /* #161B24 */
-    --card-foreground: 210 28% 92%;
+    --card: 225 15% 12%;
+    --card-foreground: 220 24% 94%;
 
-    --popover: 220 28% 10%;
-    --popover-foreground: 210 28% 92%;
+    --popover: 225 15% 12%;
+    --popover-foreground: 220 24% 94%;
 
-    --primary: 168 78% 54%; /* phosphor teal #35E0C1 */
-    --primary-foreground: 222 44% 6%;
+    --primary: 228 90% 68%; /* ultramarine, lifted */
+    --primary-foreground: 228 40% 10%;
 
-    --secondary: 214 100% 68%; /* electric blue #5B9DFF */
-    --secondary-foreground: 222 44% 6%;
+    --secondary: 224 12% 18%;
+    --secondary-foreground: 220 20% 92%;
 
-    --tertiary: 168 78% 54%; /* success = teal */
-    --tertiary-foreground: 222 44% 6%;
+    --tertiary: 152 48% 52%;
+    --tertiary-foreground: 150 40% 8%;
 
-    --warning: 38 100% 58%; /* signal amber #FFB020 */
-    --warning-foreground: 222 44% 6%;
+    --warning: 38 92% 56%;
+    --warning-foreground: 35 45% 10%;
 
-    --muted: 220 18% 15%;
-    --muted-foreground: 215 16% 60%;
+    --muted: 224 13% 16%;
+    --muted-foreground: 221 10% 62%;
 
-    --accent: 220 20% 17%;
-    --accent-foreground: 210 28% 92%;
+    --accent: 224 13% 18%;
+    --accent-foreground: 220 24% 94%;
 
-    --destructive: 0 92% 68%; /* signal red #FF5C5C */
-    --destructive-foreground: 222 44% 6%;
+    --destructive: 4 80% 62%;
+    --destructive-foreground: 4 50% 10%;
 
-    --border: 220 16% 20%; /* panel seam #2A313D */
-    --input: 220 16% 20%;
-    --ring: 168 78% 54%;
+    --border: 224 12% 19%;
+    --input: 224 12% 22%;
+    --ring: 228 90% 68%;
 
-    --chart-1: 168 78% 54%; /* teal */
-    --chart-2: 214 100% 68%; /* blue */
-    --chart-3: 265 88% 74%; /* violet */
-    --chart-4: 38 100% 60%; /* amber */
-    --chart-5: 330 90% 70%; /* pink */
-    --chart-6: 150 70% 56%; /* green */
+    --chart-1: 228 90% 68%;
+    --chart-2: 152 48% 52%;
+    --chart-3: 262 60% 68%;
+    --chart-4: 38 92% 58%;
+    --chart-5: 340 65% 64%;
+    --chart-6: 192 65% 52%;
   }
 }
 
@@ -130,101 +129,49 @@
 }
 
 @layer utilities {
-  /* Control Room — instrument-panel material & motion system.
-     ────────────────────────────────────────────────────────── */
+  /* Craft system — quiet surfaces, felt-not-seen depth. Several class names
+     are kept from earlier passes (tick-corners, glow, scanlines, grid-field)
+     but intentionally neutralized so no page can reintroduce decoration. */
 
-  /* Legacy accent kept as a mono-uppercase "instrument label" so any lingering
-     usage still reads on-theme until every page is propagated. */
   .font-serif-accent {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    letter-spacing: 0.02em;
+    font-family: var(--font-display), system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 
-  /* A panel: elevated card with a hairline seam and a faint inner top light,
-     like a machined instrument face. */
+  /* The one card treatment: white surface, hairline border, whisper shadow. */
   .panel {
     background-color: hsl(var(--card));
     border: 1px solid hsl(var(--border));
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.04),
-      0 1px 2px hsl(222 40% 3% / 0.4),
-      0 12px 32px -16px hsl(222 40% 2% / 0.6);
+    box-shadow: 0 1px 2px hsl(224 30% 12% / 0.04);
   }
   .dark .panel {
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.05),
-      0 1px 2px hsl(0 0% 0% / 0.5),
-      0 16px 40px -20px hsl(0 0% 0% / 0.8);
+    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.2);
   }
 
-  /* Registration ticks — four corner crop-marks on a panel, the signature
-     structural motif (drafting/measurement paper). */
+  /* Neutralized decorations (kept as valid selectors, render nothing). */
   .tick-corners {
     position: relative;
   }
-  .tick-corners::before,
-  .tick-corners::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: 0 solid hsl(var(--primary) / 0.5);
-  }
-  .tick-corners::before {
-    top: 6px;
-    left: 6px;
-    width: 9px;
-    height: 9px;
-    border-top-width: 1.5px;
-    border-left-width: 1.5px;
-    inset: auto auto auto auto;
-  }
-  .tick-corners::after {
-    right: 6px;
-    bottom: 6px;
-    left: auto;
-    top: auto;
-    width: 9px;
-    height: 9px;
-    border-bottom-width: 1.5px;
-    border-right-width: 1.5px;
-  }
-
-  /* Phosphor glow — a live-readout halo for the accent (gauges, lamps). */
   .glow-primary {
-    box-shadow:
-      0 0 0 1px hsl(var(--primary) / 0.4),
-      0 0 20px -2px hsl(var(--primary) / 0.5);
+    box-shadow: none;
   }
   .text-glow {
-    text-shadow: 0 0 18px hsl(var(--primary) / 0.55);
+    text-shadow: none;
   }
-
-  /* CRT scanlines — a faint horizontal rule overlay for ambient panels. */
   .scanlines {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      hsl(var(--foreground) / 0.03) 0 1px,
-      transparent 1px 3px
-    );
+    background-image: none;
   }
-
-  /* Instrument grid field — a fine graph-paper backdrop, masked to fade out. */
   .grid-field {
-    background-image:
-      linear-gradient(to right, hsl(var(--primary) / 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--primary) / 0.06) 1px, transparent 1px);
-    background-size: 28px 28px;
-    -webkit-mask-image: radial-gradient(ellipse at center, black, transparent 75%);
-    mask-image: radial-gradient(ellipse at center, black, transparent 75%);
+    background-image: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  /* iOS-style frosted glass — translucent + blur + saturation, so page content
-     blends softly behind the sticky header as you scroll. */
+  /* Frosted header/nav surface. */
   .glass {
-    background-color: hsl(var(--surface) / 0.72);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
+    background-color: hsl(var(--background) / 0.8);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
   }
   /* Respect the notch / home indicator (matters in installed PWA mode). */
   .safe-top {
@@ -238,95 +185,49 @@
     background-image: linear-gradient(
       100deg,
       hsl(var(--primary)),
-      hsl(var(--secondary))
+      hsl(var(--chart-3))
     );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* Mono numeric with tabular figures — the instrument-readout default. */
+  /* Numeric data — tabular figures so columns of numbers align. */
   .readout {
-    font-family: var(--font-mono), ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
-  /* Mono uppercase micro-label — panel titles, field captions. */
+  /* Small caption label above a value or section. Quiet, sentence-friendly. */
   .label-mono {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: hsl(var(--muted-foreground));
   }
 }
 
-/* ── Control Room motion ─────────────────────────────────────────────── */
-@keyframes cr-lamp {
-  0%,
-  100% {
-    opacity: 1;
-    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.5);
-  }
-  50% {
-    opacity: 0.75;
-    box-shadow: 0 0 0 4px hsl(var(--primary) / 0);
-  }
-}
-.cr-lamp {
-  animation: cr-lamp 2s ease-in-out infinite;
-}
-@keyframes cr-scan {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(100%);
-  }
-}
-.cr-scan {
-  animation: cr-scan 5.5s linear infinite;
-}
+/* ── Motion — one subtle entrance, nothing ambient ───────────────────── */
 @keyframes cr-boot {
   from {
     opacity: 0;
-    transform: translateY(8px);
-    filter: blur(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 .cr-boot {
-  opacity: 0;
-  animation: cr-boot 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cr-boot 0.35s cubic-bezier(0.21, 1, 0.32, 1) both;
 }
-@keyframes cr-flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  94% {
-    opacity: 0.55;
-  }
-  96% {
-    opacity: 1;
-  }
-}
+/* Retired ambient effects — kept as no-ops so stale references render clean. */
+.cr-lamp,
+.cr-scan,
 .cr-flicker {
-  animation: cr-flicker 6s linear infinite;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cr-lamp,
-  .cr-scan,
-  .cr-boot,
-  .cr-flicker {
+  .cr-boot {
     animation: none;
     opacity: 1;
   }

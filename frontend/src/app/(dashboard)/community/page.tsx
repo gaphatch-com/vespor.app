@@ -116,21 +116,19 @@ export default function CommunityPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5">
-      {/* Boot header */}
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      {/* Header */}
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // COMMONS</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             Community
           </h1>
-          <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
+          <p className="mt-1 max-w-md text-sm text-muted-foreground">
             Notes, cheat-sheets, and papers shared by students.
           </p>
         </div>
         {canUpload ? (
           <Button
-            className="pressable"
             onClick={() => inputRef.current?.click()}
             disabled={upload.isPending}
           >
@@ -142,7 +140,7 @@ export default function CommunityPage() {
             Share a file
           </Button>
         ) : (
-          <StatusLamp tone="warn" label="UPLOADING IS PRO" pulse={false} />
+          <StatusLamp tone="warn" label="Uploading is Pro" />
         )}
       </div>
       <input
@@ -214,7 +212,7 @@ export default function CommunityPage() {
 
       {/* Pending upload composer */}
       {pendingFile ? (
-        <Panel title="SHARE // NEW UPLOAD" bodyClassName="flex flex-col gap-3">
+        <Panel title="Share a resource" bodyClassName="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
             Sharing{" "}
             <span className="font-medium text-foreground">
@@ -256,7 +254,7 @@ export default function CommunityPage() {
 
       {/* List */}
       <Panel
-        title="LIBRARY"
+        title="Library"
         bodyClassName="p-0"
         headerRight={
           files.length > 0 ? (

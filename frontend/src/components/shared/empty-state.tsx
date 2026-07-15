@@ -7,16 +7,15 @@ export interface EmptyStateProps {
   title: string
   description: string
   action?: { label: string; onClick: () => void }
-  /** "ticket" (default) is a full torn-edge/perforated card; "row" is a
-   * slimmer treatment for use inside a table's colspan empty-state cell. */
+  /** "ticket" (default) is a dashed-border card; "row" is a slimmer
+   * treatment for use inside a table's colspan empty-state cell. */
   variant?: "ticket" | "row"
   className?: string
 }
 
 /**
- * Shared empty state, built from the `torn-edge-surface` + `perforation`
- * utilities already used on the waitlist page — reused here rather than
- * reinvented, and toned down for daily-use screens.
+ * Shared empty state: a quiet dashed-border card that reads as an invitation
+ * to act — icon, plain title, one clarifying line, optional action.
  */
 export function EmptyState({
   icon: Icon,
@@ -53,22 +52,20 @@ export function EmptyState({
         className
       )}
     >
-      <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-          <Icon className="h-6 w-6 text-primary" />
+      <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/[0.08]">
+          <Icon className="h-5 w-5 text-primary" />
         </div>
-        <h3 className="font-serif-accent text-xl italic text-foreground">
+        <h3 className="font-display text-base font-semibold text-foreground">
           {title}
         </h3>
         <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
         {action ? (
-          <Button onClick={action.onClick} className="mt-2">
+          <Button onClick={action.onClick} size="sm" className="mt-2">
             {action.label}
           </Button>
         ) : null}
       </div>
-      <div className="perforation" aria-hidden />
-      <div className="torn-edge-surface" aria-hidden />
     </div>
   )
 }

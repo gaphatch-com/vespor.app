@@ -101,10 +101,10 @@ export function TodayPlan() {
 
   return (
     <Panel
-      title="TODAY // PLAN"
+      title="Today's plan"
       headerRight={
-        <span className="label-mono">
-          {items.length > 0 ? `${items.length} TO CLEAR` : "CLEAR"}
+        <span className="text-xs font-medium text-muted-foreground">
+          {items.length > 0 ? `${items.length} to clear` : "All clear"}
         </span>
       }
       bodyClassName="p-0"

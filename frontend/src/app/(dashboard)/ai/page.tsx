@@ -147,39 +147,36 @@ export default function AiToolsPage() {
 
   const quotaLabel = usage
     ? usage.pro
-      ? "PRO // UNLIMITED"
-      : `${usage.used} / ${usage.limit ?? 3} TODAY`
+      ? "Pro — unlimited"
+      : `${usage.used} of ${usage.limit ?? 3} today`
     : "—"
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5">
-      {/* Boot header */}
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      {/* Header */}
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // AI CONSOLE</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             AI study tools
           </h1>
-          <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Turn your notes into flashcards, quizzes, explainers, and mind
             maps.
           </p>
         </div>
         {usage ? (
-          <StatusLamp
-            tone={usage.pro ? "live" : "idle"}
-            label={quotaLabel}
-            pulse={usage.pro}
-          />
+          <StatusLamp tone={usage.pro ? "live" : "idle"} label={quotaLabel} />
         ) : null}
       </div>
 
-      {/* Quota readout — free plan only */}
+      {/* Quota — free plan only */}
       {usage && !usage.pro ? (
-        <div className="cr-boot panel tick-corners flex items-center justify-between rounded-md px-4 py-3">
+        <div className="panel flex items-center justify-between rounded-xl px-4 py-3.5">
           <div>
-            <p className="label-mono">DAILY QUOTA</p>
-            <p className="readout mt-1 font-display text-2xl font-bold text-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
+              Daily quota
+            </p>
+            <p className="readout mt-1 font-display text-2xl font-semibold text-foreground">
               {usage.used}
               <span className="text-base font-medium text-muted-foreground">
                 {" "}
@@ -195,7 +192,7 @@ export default function AiToolsPage() {
         </div>
       ) : null}
 
-      {/* Entry-point instrument panels */}
+      {/* Tools */}
       <div className="grid gap-4 sm:grid-cols-2">
         {MODES.map((m) => {
           const Icon = m.icon
@@ -208,30 +205,48 @@ export default function AiToolsPage() {
               (m.key === "explain" && explain.isPending) ||
               (m.key === "mindmap" && mindmap.isPending))
 
+          if (!isOpen) {
+            return (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => toggleMode(m.key)}
+                className="panel group flex items-start gap-3 rounded-xl p-5 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-foreground">
+                    {m.label}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {m.description}
+                  </span>
+                </span>
+              </button>
+            )
+          }
+
           return (
             <Panel
               key={m.key}
-              title={m.label.toUpperCase()}
-              scan={modePending}
+              title={m.label}
               headerRight={
-                isOpen ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleMode(m.key)}
-                    aria-label="Collapse"
-                    className="pressable text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                ) : (
-                  <StatusLamp tone="idle" label="STANDBY" pulse={false} />
-                )
+                <button
+                  type="button"
+                  onClick={() => toggleMode(m.key)}
+                  aria-label="Collapse"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               }
-              className={cn("flex flex-col", isOpen && "sm:col-span-2")}
+              className={cn("flex flex-col", "sm:col-span-2")}
               bodyClassName="flex flex-1 flex-col gap-4"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
                 <p className="text-sm text-muted-foreground">
@@ -239,108 +254,96 @@ export default function AiToolsPage() {
                 </p>
               </div>
 
-              {isOpen ? (
-                <>
-                  <Textarea
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder={
-                      modeNeedsNotes
-                        ? "Paste your notes or any text here…"
-                        : "Type a topic (e.g. “Newton's laws”) or paste notes…"
-                    }
-                    rows={modeNeedsNotes ? 7 : 4}
-                  />
+              <Textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={
+                  modeNeedsNotes
+                    ? "Paste your notes or any text here…"
+                    : "Type a topic (e.g. “Newton's laws”) or paste notes…"
+                }
+                rows={modeNeedsNotes ? 7 : 4}
+              />
 
-                  {modeNeedsNotes ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="flex flex-col gap-1.5">
-                        <label className="label-mono">
-                          {m.key === "flashcards" ? "CARDS" : "QUESTIONS"}:{" "}
-                          {count}
-                        </label>
-                        <input
-                          type="range"
-                          min={3}
-                          max={m.key === "flashcards" ? 20 : 15}
-                          value={Math.min(
-                            count,
-                            m.key === "flashcards" ? 20 : 15
-                          )}
-                          onChange={(e) => setCount(Number(e.target.value))}
-                          className="accent-primary"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <label className="label-mono">SUBJECT (OPTIONAL)</label>
-                        <Select
-                          value={subjectId || "none"}
-                          onValueChange={(v) =>
-                            setSubjectId(v === "none" ? "" : v)
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="None" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">None</SelectItem>
-                            {(subjects ?? []).map((s) => (
-                              <SelectItem key={s.id} value={s.id}>
-                                {s.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  ) : null}
+              {modeNeedsNotes ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">
+                      {m.key === "flashcards" ? "Cards" : "Questions"}:{" "}
+                      {count}
+                    </label>
+                    <input
+                      type="range"
+                      min={3}
+                      max={m.key === "flashcards" ? 20 : 15}
+                      value={Math.min(
+                        count,
+                        m.key === "flashcards" ? 20 : 15
+                      )}
+                      onChange={(e) => setCount(Number(e.target.value))}
+                      className="accent-primary"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">
+                      Subject (optional)
+                    </label>
+                    <Select
+                      value={subjectId || "none"}
+                      onValueChange={(v) =>
+                        setSubjectId(v === "none" ? "" : v)
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="None" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        {(subjects ?? []).map((s) => (
+                          <SelectItem key={s.id} value={s.id}>
+                            {s.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              ) : null}
 
-                  {m.key === "explain" ? (
-                    <div className="flex items-center gap-2">
-                      <span className="label-mono">LEVEL:</span>
-                      {(["beginner", "advanced"] as const).map((l) => (
-                        <Button
-                          key={l}
-                          type="button"
-                          size="sm"
-                          variant={level === l ? "default" : "secondary"}
-                          onClick={() => setLevel(l)}
-                          className="pressable capitalize"
-                        >
-                          {l}
-                        </Button>
-                      ))}
-                    </div>
-                  ) : null}
+              {m.key === "explain" ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Level
+                  </span>
+                  {(["beginner", "advanced"] as const).map((l) => (
+                    <Button
+                      key={l}
+                      type="button"
+                      size="sm"
+                      variant={level === l ? "default" : "secondary"}
+                      onClick={() => setLevel(l)}
+                      className="capitalize"
+                    >
+                      {l}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
 
-                  <Button
-                    onClick={onGenerate}
-                    disabled={pending}
-                    className="pressable"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    {modePending ? "Generating…" : m.generateLabel}
-                  </Button>
+              <Button onClick={onGenerate} disabled={pending}>
+                <Sparkles className="h-4 w-4" />
+                {modePending ? "Generating…" : m.generateLabel}
+              </Button>
 
-                  {showsResultInline && modePending ? (
-                    <Skeleton className="h-64 w-full rounded-md" />
-                  ) : null}
-                  {m.key === "explain" && explanation ? (
-                    <ExplanationView data={explanation} />
-                  ) : null}
-                  {m.key === "mindmap" && mindMapData ? (
-                    <MindMapView data={mindMapData} />
-                  ) : null}
-                </>
-              ) : (
-                <Button
-                  variant="secondary"
-                  className="pressable mt-auto self-start"
-                  onClick={() => toggleMode(m.key)}
-                >
-                  <Sparkles className="h-4 w-4" /> Generate
-                </Button>
-              )}
+              {showsResultInline && modePending ? (
+                <Skeleton className="h-64 w-full rounded-xl" />
+              ) : null}
+              {m.key === "explain" && explanation ? (
+                <ExplanationView data={explanation} />
+              ) : null}
+              {m.key === "mindmap" && mindMapData ? (
+                <MindMapView data={mindMapData} />
+              ) : null}
             </Panel>
           )
         })}
@@ -348,11 +351,13 @@ export default function AiToolsPage() {
 
       {/* Recent decks */}
       <Panel
-        title="YOUR FLASHCARD DECKS"
+        title="Your flashcard decks"
         bodyClassName="p-0"
         headerRight={
           decks && decks.length > 0 ? (
-            <span className="label-mono">{decks.length} TOTAL</span>
+            <span className="text-xs text-muted-foreground">
+              {decks.length} total
+            </span>
           ) : undefined
         }
       >
@@ -366,14 +371,16 @@ export default function AiToolsPage() {
             {decks.map((d) => (
               <li
                 key={d.id}
-                className="pressable flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+                className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60"
                 onClick={() => router.push(`/ai/flashcards/${d.id}`)}
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-foreground">
                     {d.title}
                   </p>
-                  <p className="label-mono">{d.cardCount} CARDS</p>
+                  <p className="text-xs text-muted-foreground">
+                    {d.cardCount} cards
+                  </p>
                 </div>
                 <Layers className="h-5 w-5 shrink-0 text-muted-foreground" />
               </li>

@@ -70,24 +70,21 @@ export default function FilesPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      {/* Boot header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-mono text-primary">VESPOR // LOCKER</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             Files
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Upload PDFs, slides, and images — organized in one place.
           </p>
         </div>
-        <StatusLamp tone={meterTone} label={`${pct}% USED`} />
+        <StatusLamp tone={meterTone} label={`${pct}% used`} />
       </div>
 
-      {/* Storage meter */}
       <Panel
-        title="STORAGE"
+        title="Storage"
         headerRight={
           <span className="readout text-xs text-muted-foreground">
             {formatBytes(used)} / {formatBytes(limit)}
@@ -107,7 +104,6 @@ export default function FilesPage() {
         />
       </Panel>
 
-      {/* Upload zone */}
       <button
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
@@ -120,17 +116,17 @@ export default function FilesPage() {
           setDragging(false)
           handleFiles(e.dataTransfer.files)
         }}
-        className={`panel tick-corners grid-field pressable flex flex-col items-center justify-center gap-2 rounded-md py-12 text-center transition-colors ${
+        className={`panel flex flex-col items-center justify-center gap-2 rounded-xl py-12 text-center transition-colors duration-150 ${
           dragging ? "border-primary/60" : ""
         }`}
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
           <Upload className="h-5 w-5" />
         </span>
         <p className="text-sm font-medium text-foreground">
           {upload.isPending ? "Uploading…" : "Click or drag files to upload"}
         </p>
-        <p className="label-mono">PDF · IMAGES · DOCS</p>
+        <p className="text-xs text-muted-foreground">PDFs, images, and docs</p>
         <input
           ref={inputRef}
           type="file"
@@ -140,48 +136,46 @@ export default function FilesPage() {
         />
       </button>
 
-      {/* File list */}
       {isLoading ? (
         <div className="flex flex-col gap-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-14 w-full rounded-md" />
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
           ))}
         </div>
       ) : files.length > 0 ? (
         <Panel
-          title="FILES"
+          title="Files"
           headerRight={
             <span className="readout text-xs text-muted-foreground">
-              {String(files.length).padStart(2, "0")}
+              {files.length}
             </span>
           }
-          bodyClassName="p-0"
+          bodyClassName="p-2 pt-3"
         >
-          <ul className="divide-y divide-border">
+          <ul>
             {files.map((file) => (
               <li
                 key={file.id}
-                className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/40"
+                className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-muted/60"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
                   <FileIcon className="h-4 w-4 text-muted-foreground" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-foreground">
                     {file.name}
                   </p>
-                  <p className="readout text-[11px] text-muted-foreground">
+                  <p className="readout text-xs text-muted-foreground">
                     {formatBytes(file.size)} ·{" "}
                     {new Date(file.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="flex shrink-0 gap-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => onDownload(file)}
                     aria-label="Download"
-                    className="pressable"
                   >
                     <Download className="h-4 w-4" />
                   </Button>
@@ -190,7 +184,7 @@ export default function FilesPage() {
                     size="icon"
                     onClick={() => onDelete(file)}
                     aria-label="Delete"
-                    className="pressable text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -200,21 +194,17 @@ export default function FilesPage() {
           </ul>
         </Panel>
       ) : (
-        <div className="panel tick-corners grid-field cr-boot flex flex-col items-center gap-3 rounded-md px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="panel flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
             <FileIcon className="h-6 w-6" />
           </span>
-          <p className="label-mono">NO FILES YET</p>
-          <h3 className="font-display text-lg font-bold text-foreground">
+          <h3 className="font-display text-lg font-semibold text-foreground">
             Upload your first file
           </h3>
           <p className="max-w-sm text-sm text-muted-foreground">
             PDFs, slides, and images — all in one place.
           </p>
-          <Button
-            onClick={() => inputRef.current?.click()}
-            className="pressable mt-2"
-          >
+          <Button onClick={() => inputRef.current?.click()} className="mt-2">
             <Upload className="h-4 w-4" />
             Upload a file
           </Button>
