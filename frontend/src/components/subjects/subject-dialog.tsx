@@ -16,15 +16,15 @@ import {
   type Subject,
 } from "@/hooks/use-subjects"
 
-// The shared 6-color subject palette (same as the native iOS app):
-// coral, amber, green, pink, blue, purple.
+// The 6-color subject palette — education teal leads, matching --chart-1..6:
+// teal, amber, green, violet, rose, blue.
 const COLORS = [
-  "#C96442",
-  "#B0632B",
-  "#4F7A5C",
-  "#B5527A",
-  "#3E6B8A",
-  "#7A5AA0",
+  "#0F766E",
+  "#D97706",
+  "#208A4E",
+  "#7C5CC4",
+  "#C93D6B",
+  "#1A6FB5",
 ]
 
 export function SubjectDialog({

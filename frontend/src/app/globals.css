@@ -4,101 +4,103 @@
 
 @layer base {
   :root {
-    /* Quiet, craft-first product palette. White cards on a barely-cool page
-       surface, near-black ink, ONE ultramarine accent. Status colors are
-       functional (success/warning/danger), never decorative. */
+    /* Education-teal flat system (ui-ux-pro-max: Flat Design + education
+       palette). White cards on a teal-tinted canvas, deep-teal ink, teal
+       primary with an amber course accent and grade-green success. Flat:
+       borders separate surfaces, shadows don't. */
     --background: 0 0% 100%;
-    --foreground: 224 28% 12%; /* ink #171C2B */
+    --foreground: 175 62% 16%; /* deep teal ink #10423D */
 
-    --surface: 216 24% 98%; /* page canvas #F7F9FB */
+    --surface: 166 60% 97%; /* teal-tinted canvas #F1FBF8 */
 
     --card: 0 0% 100%;
-    --card-foreground: 224 28% 12%;
+    --card-foreground: 175 62% 16%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 224 28% 12%;
+    --popover-foreground: 175 62% 16%;
 
-    --primary: 228 74% 54%; /* ultramarine #3D5CE0 */
+    --primary: 175 77% 26%; /* teal #0F766E (4.5:1+ on white) */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 94%; /* quiet gray action */
-    --secondary-foreground: 224 25% 18%;
+    --secondary: 168 45% 93%; /* quiet teal-tinted action */
+    --secondary-foreground: 175 55% 20%;
 
-    --tertiary: 152 52% 37%; /* success green #2D9066 */
+    --tertiary: 145 62% 33%; /* grade green #208A4E */
     --tertiary-foreground: 0 0% 100%;
 
-    --warning: 35 92% 44%;
+    --warning: 32 93% 42%; /* course amber #D97706 family */
     --warning-foreground: 0 0% 100%;
 
-    --muted: 220 15% 95%;
-    --muted-foreground: 222 11% 45%;
+    --muted: 168 32% 94%;
+    --muted-foreground: 178 15% 38%;
 
-    --accent: 220 15% 94%;
-    --accent-foreground: 224 28% 12%;
+    --accent: 168 38% 92%;
+    --accent-foreground: 175 62% 16%;
 
-    --destructive: 4 74% 52%;
+    --destructive: 0 72% 47%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 90%;
-    --input: 220 14% 88%;
-    --ring: 228 74% 54%;
+    --border: 168 30% 88%;
+    --input: 168 28% 84%;
+    --ring: 175 77% 26%;
 
-    /* Subject palette (6) — professional, evenly weighted */
-    --chart-1: 228 74% 54%; /* ultramarine */
-    --chart-2: 152 52% 40%; /* green */
-    --chart-3: 262 55% 56%; /* violet */
-    --chart-4: 35 92% 46%; /* amber */
-    --chart-5: 340 62% 54%; /* rose */
-    --chart-6: 192 70% 38%; /* cyan */
+    /* Subject palette (6) — education teal leads, course amber seconds */
+    --chart-1: 175 77% 30%; /* teal */
+    --chart-2: 32 93% 44%; /* amber */
+    --chart-3: 145 62% 35%; /* green */
+    --chart-4: 262 50% 54%; /* violet */
+    --chart-5: 340 60% 52%; /* rose */
+    --chart-6: 205 75% 40%; /* blue */
 
-    --radius: 0.625rem;
+    --radius: 0.5rem;
   }
 
   .dark {
-    /* Same system, inverted with care — never pure black, borders do the
-       separating, the accent lightens just enough to hold contrast. */
-    --background: 225 18% 8%; /* #11141A */
-    --foreground: 220 24% 94%;
+    /* Same system on teal-tinted charcoal — never pure black, borders do the
+       separating, teal lifts to hold contrast (light default per the skill;
+       this variant exists for the toggle and is tested independently). */
+    --background: 180 22% 7%; /* #0E1616 */
+    --foreground: 168 25% 92%;
 
-    --surface: 225 16% 10%;
+    --surface: 180 20% 9%;
 
-    --card: 225 15% 12%;
-    --card-foreground: 220 24% 94%;
+    --card: 179 18% 11%;
+    --card-foreground: 168 25% 92%;
 
-    --popover: 225 15% 12%;
-    --popover-foreground: 220 24% 94%;
+    --popover: 179 18% 11%;
+    --popover-foreground: 168 25% 92%;
 
-    --primary: 228 90% 68%; /* ultramarine, lifted */
-    --primary-foreground: 228 40% 10%;
+    --primary: 172 62% 55%; /* teal-400 range, dark text */
+    --primary-foreground: 178 60% 8%;
 
-    --secondary: 224 12% 18%;
-    --secondary-foreground: 220 20% 92%;
+    --secondary: 178 14% 17%;
+    --secondary-foreground: 168 22% 90%;
 
-    --tertiary: 152 48% 52%;
-    --tertiary-foreground: 150 40% 8%;
+    --tertiary: 145 50% 52%;
+    --tertiary-foreground: 148 45% 8%;
 
-    --warning: 38 92% 56%;
-    --warning-foreground: 35 45% 10%;
+    --warning: 36 90% 55%;
+    --warning-foreground: 34 50% 10%;
 
-    --muted: 224 13% 16%;
-    --muted-foreground: 221 10% 62%;
+    --muted: 178 14% 14%;
+    --muted-foreground: 172 10% 62%;
 
-    --accent: 224 13% 18%;
-    --accent-foreground: 220 24% 94%;
+    --accent: 178 14% 17%;
+    --accent-foreground: 168 25% 92%;
 
-    --destructive: 4 80% 62%;
-    --destructive-foreground: 4 50% 10%;
+    --destructive: 0 75% 62%;
+    --destructive-foreground: 0 50% 10%;
 
-    --border: 224 12% 19%;
-    --input: 224 12% 22%;
-    --ring: 228 90% 68%;
+    --border: 178 13% 18%;
+    --input: 178 13% 21%;
+    --ring: 172 62% 55%;
 
-    --chart-1: 228 90% 68%;
-    --chart-2: 152 48% 52%;
-    --chart-3: 262 60% 68%;
-    --chart-4: 38 92% 58%;
-    --chart-5: 340 65% 64%;
-    --chart-6: 192 65% 52%;
+    --chart-1: 172 62% 55%;
+    --chart-2: 36 90% 58%;
+    --chart-3: 145 50% 54%;
+    --chart-4: 262 55% 68%;
+    --chart-5: 340 62% 64%;
+    --chart-6: 205 70% 58%;
   }
 }
 
@@ -116,7 +118,7 @@
   body {
     @apply text-foreground;
     background: transparent;
-    font-family: var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-display), system-ui, sans-serif;
   }
   h1,
   h2,
@@ -138,14 +140,11 @@
     letter-spacing: -0.01em;
   }
 
-  /* The one card treatment: white surface, hairline border, whisper shadow. */
+  /* The one card treatment — flat: white surface + hairline border, no
+     shadow. Separation comes from the border and the tinted canvas. */
   .panel {
     background-color: hsl(var(--card));
     border: 1px solid hsl(var(--border));
-    box-shadow: 0 1px 2px hsl(224 30% 12% / 0.04);
-  }
-  .dark .panel {
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.2);
   }
 
   /* Neutralized decorations (kept as valid selectors, render nothing). */
@@ -728,35 +727,14 @@
   }
 }
 
-/* ── Warm Paper (authenticated app) ────────────────────────────────────
-   The app's card-on-paper depth system, shared with the native iOS app:
-   layered white cards on cream, soft warm shadows, quiet 1px borders. */
-
-/* Elevated-panel shadow (neutral, instrument-panel depth — no warm tint).
-   Named `warm-shadow` for back-compat with pages not yet propagated. */
-.warm-shadow {
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.03),
-    0 1px 2px hsl(222 40% 4% / 0.1),
-    0 8px 24px -12px hsl(222 40% 4% / 0.18);
-}
-.warm-shadow-lg {
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.04),
-    0 2px 4px hsl(222 40% 4% / 0.12),
-    0 18px 44px -16px hsl(222 40% 4% / 0.28);
-}
-.dark .warm-shadow {
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.05),
-    0 1px 2px hsl(0 0% 0% / 0.5),
-    0 10px 30px -16px hsl(0 0% 0% / 0.8);
-}
+/* ── Flat depth (authenticated app) ───────────────────────────────────
+   Flat Design: no drop shadows anywhere. The legacy shadow utilities are
+   kept as no-ops so stale references render flat. */
+.warm-shadow,
+.warm-shadow-lg,
+.dark .warm-shadow,
 .dark .warm-shadow-lg {
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.06),
-    0 2px 4px hsl(0 0% 0% / 0.55),
-    0 22px 50px -20px hsl(0 0% 0% / 0.9);
+  box-shadow: none;
 }
 
 /* Press affordance — everything tappable settles down 1px when pressed. */
@@ -770,23 +748,13 @@
 }
 
 /* Card hover lift + faint 3D tilt (subject cards, quick actions). */
+/* Flat hover: a border-color shift only — no lift, no shadow, no tilt. */
 .tilt-hover {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+  transition: border-color 0.15s ease;
 }
 @media (hover: hover) {
   .tilt-hover:hover {
-    transform: perspective(900px) rotateX(1.4deg) translateY(-2px);
-    box-shadow:
-      0 2px 4px hsl(36 20% 10% / 0.05),
-      0 16px 40px -12px hsl(36 20% 10% / 0.14);
-  }
-  .dark .tilt-hover:hover {
-    box-shadow:
-      0 2px 4px hsl(0 0% 0% / 0.3),
-      0 16px 40px -12px hsl(0 0% 0% / 0.5);
+    border-color: hsl(var(--primary) / 0.45);
   }
 }
 

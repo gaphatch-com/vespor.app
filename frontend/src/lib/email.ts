@@ -38,7 +38,7 @@ export async function sendEmail(opts: {
 
 function shell(title: string, body: string, footer?: string) {
   return `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111">
-    <div style="font-weight:800;font-size:20px;color:#C96442;margin-bottom:16px">Vespor</div>
+    <div style="font-weight:800;font-size:20px;color:#0F766E;margin-bottom:16px">Vespor</div>
     <h1 style="font-size:20px;margin:0 0 12px">${title}</h1>
     ${body}
     <p style="color:#888;font-size:12px;margin-top:24px">${footer || "You're receiving this because you have a Vespor account."}</p>
@@ -51,7 +51,7 @@ export function welcomeEmail(name?: string | null) {
     html: shell(
       `Welcome${name ? `, ${name}` : ""}!`,
       `<p>Your academic second brain is ready. Add your subjects, save your notes and files, track attendance with the bunk calculator, and study with AI.</p>
-       <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://vespor.app"}/dashboard" style="color:#C96442">Open your dashboard →</a></p>`
+       <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://vespor.app"}/dashboard" style="color:#0F766E">Open your dashboard →</a></p>`
     ),
   }
 }

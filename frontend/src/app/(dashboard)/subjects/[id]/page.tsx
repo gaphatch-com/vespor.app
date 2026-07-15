@@ -91,7 +91,7 @@ export default function SubjectDetailPage({
           <div className="flex items-center gap-3">
             <span
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-white"
-              style={{ background: subject.color || "#3D5CE0" }}
+              style={{ background: subject.color || "#0F766E" }}
             >
               {subject.name.slice(0, 1).toUpperCase()}
             </span>

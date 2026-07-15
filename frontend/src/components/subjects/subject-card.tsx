@@ -15,7 +15,7 @@ export function SubjectCard({
   onEdit: () => void
   onDelete: () => void
 }) {
-  const color = subject.color ?? "#3D5CE0"
+  const color = subject.color ?? "#0F766E"
   const mastery = Math.round(subject.masteryScore)
 
   return (
