@@ -15,7 +15,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { BunkInstrument } from "@/components/landing/bunk-instrument"
-import { WaitlistCount } from "@/components/landing/waitlist-count"
 import { JoinCta } from "@/components/landing/join-cta"
 import { Reveal } from "@/components/landing/reveal"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
@@ -159,19 +158,7 @@ export function MarketingPage() {
                   <Link href="/sign-in">I already have an account</Link>
                 </Button>
               </div>
-              <p className="mt-4 text-xs font-medium text-muted-foreground">
-                {waitlistMode ? (
-                  <>
-                    Launching soon · Early access for waitlist members
-                    <WaitlistCount
-                      suffix="already in line"
-                      className="ml-1.5 text-primary"
-                    />
-                  </>
-                ) : (
-                  "Free forever plan · No credit card needed"
-                )}
-              </p>
+              <JoinCta showButton={false} className="mt-10" />
             </div>
 
             <div>
@@ -452,10 +439,15 @@ export function MarketingPage() {
         />
         <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
           <Reveal>
-            <JoinCta
-              ctaHref={ctaHref}
-              ctaLabel={waitlistMode ? "Join now" : "Get started free"}
-            />
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Your academic life, minus the chaos.
+            </h2>
+            <Button asChild size="lg" className="mt-8">
+              <Link href={ctaHref}>
+                {waitlistMode ? "Join now" : "Get started free"}{" "}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
             <p className="mt-6 text-sm text-muted-foreground">
               Questions? Write to{" "}
               <a
