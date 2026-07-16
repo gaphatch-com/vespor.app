@@ -34,7 +34,18 @@ _Last updated: 2026-07-14._
 | FEAT-016 | Resend emails (welcome/upgrade/digest + cron) | backend | ✅ Done (guarded) | Sprint 5 | — | needs key + domain + CRON_SECRET |
 | FEAT-017 | Monitoring — Sentry + PostHog | infra | ✅ Done (guarded) | Sprint 5 | — | needs DSNs/keys |
 
-## Recently shipped (this cycle)
+## Recently shipped (this cycle, 2026-07-16)
+
+| ID | Feature | Area | Status | Requested | Shipped | Ref |
+|---|---|---|---|---|---|---|
+| FEAT-044 | **"Ember" design system — final cross-platform language** (dark-orange premium: warm near-black #121009 + burnt-orange hsl(14 68% 46%), Space Grotesk + DM Sans, `.ember-glow` signature in 3 places, kinso.ai-register landing). Supersedes "Warm Paper", "Control Room", Linear-register passes. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-16 | `fdd348e` |
+| FEAT-045 | **Waitlist live-count endpoint + shared counter component** — public `GET /api/waitlist`; 30s polling on landing hero + eyebrow; `WaitlistCount` component. | frontend/backend | 🚀 Shipped | 2026-07-16 | 2026-07-16 | `39c1e6c` |
+| FEAT-046 | **Waitlist page rebuild (kinso-style)** — Typeform single-question form; floating glass island header; stream+college fields optional in API (removed from UI). | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-16 | `39c1e6c` |
+| FEAT-047 | **Floating header pattern on landing** — extracted `components/landing/marketing-page.tsx` shared by `/` + `/landing` (latter no longer redirects); `/landing` now live. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-16 | `39c1e6c` |
+| FEAT-048 | **Launch-countdown mobile fix** — digit tiles resized for 375px viewport (removed 21px overflow); verified via Playwright mobile screenshots. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-16 | (in working tree) |
+| FEAT-049 | **Waitlist queue-position base offset** — `WAITLIST_BASE=9268` applied to both GET count and POST queue-position so landing hero, eyebrow, and success card all agree. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-16 | (in working tree) |
+
+## Recently shipped (prior cycle)
 
 | ID | Feature | Area | Status | Requested | Shipped | Ref |
 |---|---|---|---|---|---|---|

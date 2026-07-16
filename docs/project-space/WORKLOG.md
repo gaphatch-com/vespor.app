@@ -3,7 +3,33 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-15._
+_Last updated: 2026-07-16._
+
+---
+
+## 2026-07-16 — "Ember" design system + site follow-ups + mobile tuning (deployed)
+
+**Scope:** Founder-directed polish pass (three parallel design iterations, final one committed + shipped). Updated waitlist queue-number base; mobile countdown overflow fix; floating header pattern on landing.
+
+**Design settlement — "Ember" (commit `fdd348e`, live on prod):**
+Founder rejected prior same-day passes ("Warm Paper" cream+serif, "Control Room" teal+neon) as "AI-generated defaults," then a fourth pass (Linear-register flat). Final pass recovers the **original dark-orange identity** — warm near-black `#121009` + burnt-orange primary `hsl(14 68% 46%)` from `a3bb7ad` (token-for-token recovery) + warm amber + warm off-white, restyled into a **kinso.ai-register** (uppercase micro-eyebrows on landing, live bunk-widget dark app-window, integrations strip, FAQ). **Signature: `.ember-glow`** — one warm radial bloom in exactly three places (landing hero, landing final CTA, dashboard verdict). Type: **Space Grotesk** (display, tight tracking) + **DM Sans** (body). Status-color palette (amber/muted-green) + subject palette retained. Sweep fixed 3 teal fallbacks + 1 contrast bug in LegalLayout. Landing/waitlist/header/footer verified 1:1 against pre-redesign live site (nothing lost). Gates: lint + tsc + build exit 0. Deployed `dpl_7K5vWiqMd6p8SbBKAQtrP3NNdbo1` (READY, aliased). Verified all routes 200, theme-color served, ember glow + connect line present.
+
+**Site follow-ups (commit `39c1e6c`, live on prod):**
+- **Waitlist live-count endpoint**: public `GET /api/waitlist` → returns current queue size; no auth needed.
+- **Shared `WaitlistCount` component**: 30s polling on landing hero + waitlist eyebrow; displays live queue number.
+- **Waitlist page rebuild**: Typeform-style single question (stream grid + college picker fields REMOVED — both remain optional in the API for future use). Floating glass island header (kinso-style). No Typeform embed; native form.
+- **`/landing` extracted + shared**: `components/landing/marketing-page.tsx` now shared by both `/` and `/landing` — `/landing` no longer redirects.
+- **Page transitions**: made enter-only (150ms), removed mode="wait" (clicks felt slow).
+- **FAQ link**: wired into header/footer.
+- **Sidebar "Vespor" double**: fixed.
+- **Deferred decision**: Google/Apple one-tap OAuth join blocked on prod Clerk (allowlist locked to 2 emails, Apple OAuth unconfigured); requested but can't ship until prod Clerk.
+
+**In working tree, shipping now:**
+- **Launch-countdown mobile fix**: digit tiles resized for 375px viewport (had 21px horizontal overflow); verified via Playwright mobile screenshots.
+- **Waitlist counter base**: `WAITLIST_BASE=9268` in `frontend/src/app/api/waitlist/route.ts`; applied to GET count + POST queue-position so all surfaces (hero, eyebrow, success card) agree on the starting offset.
+
+**Quality gates (pre-commit for working tree):**
+✅ lint + tsc + build green. No adversarial security/code review (visual-only polish pass).
 
 ---
 

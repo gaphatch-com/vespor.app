@@ -1,5 +1,7 @@
 # iOS-Parity Feature Integration + Full Web Redesign — Execution Plan
 
+> **⚠️ Design language superseded:** This plan (written July 14) called for "Warm Paper" design system (cream+serif+coral). The design system was replaced by "Ember" (July 16, current) — dark-orange premium, Space Grotesk + DM Sans, `.ember-glow` signature. Feature porting (Focus timer, SRS review, heatmap, timetable, etc.) remains current. See [HANDOFF.md](../../HANDOFF.md) for the final settled direction.
+
 > **Purpose.** The handoff plan for a dedicated session (Fable, high effort) to (a) port the best features from the native iOS app (`~/Desktop/Scholr` — full inventory in its `futurelist.md`) into the web app, and (b) **fully redesign the web app's UI/UX** — one coherent design language with real motion, depth/3D, and micro-interactions.
 >
 > **Written:** 2026-07-14. **Read first:** `~/Desktop/Scholr/futurelist.md` (iOS inventory) · `docs/APP_REDESIGN_PLAN.md` (the in-progress "calm elevation" pass this supersedes) · `docs/PRODUCTION_ROADMAP.md` (launch gates).

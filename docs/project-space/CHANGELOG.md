@@ -3,7 +3,15 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-14._
+_Last updated: 2026-07-16._
+
+---
+
+## 2026-07-16 (polish + follow-ups)
+
+- `design(brand)`: **"Ember" design system settled and deployed.** Founder recovered the original dark-orange identity (warm near-black #121009 + burnt-orange hsl(14 68% 46%)) and rebuilt public site in kinso.ai register with space grotesk + DM Sans, one `.ember-glow` signature bloom (landing hero, landing final CTA, dashboard verdict), uppercase micro-eyebrows on landing, live bunk-calculator framed as dark app-window. Sweep fixed 3 teal fallbacks + 1 contrast bug. Deployed `dpl_7K5vWiqMd6p8SbBKAQtrP3NNdbo1`. `fdd348e`.
+- `feat(waitlist)`: **Live waitlist queue counter + floating header + Typeform-style page.** Public `GET /api/waitlist` endpoint (30s polling); shared `WaitlistCount` component on landing hero + eyebrow. Waitlist page rebuilt kinso-style (single-question form, stream+college picker fields optional in API); `/landing` extracted to shared `marketing-page.tsx` component. `39c1e6c`.
+- `fix(mobile)`: **Countdown digit tiles resized for 375px viewport** (had 21px overflow); waitlist counter base set to 9268 (`WAITLIST_BASE` applied to GET count + POST position). Mobile-verified via Playwright. (in working tree, shipping now)
 
 ---
 

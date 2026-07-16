@@ -1,5 +1,7 @@
 # Plan — Elevate the authenticated app (dashboard) to match the redesigned public site
 
+> **⚠️ Design language superseded:** The design system described here ("calm elevation" on July 14) was replaced by "Warm Paper" (July 15), which was then replaced by "Ember" (July 16, current). See [HANDOFF.md](../../HANDOFF.md) for the final settled direction.
+
 ## Context
 
 This session redesigned Vespor's **public site** into a cohesive "academic
