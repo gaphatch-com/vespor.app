@@ -1,6 +1,6 @@
 "use client"
 
-import { Menu } from "lucide-react"
+import { Menu, PanelLeft, PanelLeftClose } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useAppStore } from "@/store/app-store"
@@ -10,6 +10,8 @@ import { navItems } from "@/lib/nav"
 
 export function TopBar() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
+  const sidebarHidden = useAppStore((s) => s.sidebarHidden)
+  const toggleSidebarHidden = useAppStore((s) => s.toggleSidebarHidden)
   const pathname = usePathname()
 
   // Current section, most-specific match (so /ai/chat → "Ask Vespor").
@@ -30,6 +32,22 @@ export function TopBar() {
         onClick={toggleSidebar}
       >
         <Menu className="h-5 w-5" />
+      </Button>
+
+      {/* Desktop: hide/show the sidebar rail (preference persists) */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="hidden md:inline-flex"
+        aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
+        title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
+        onClick={toggleSidebarHidden}
+      >
+        {sidebarHidden ? (
+          <PanelLeft className="h-4 w-4" />
+        ) : (
+          <PanelLeftClose className="h-4 w-4" />
+        )}
       </Button>
 
       <span className="truncate text-sm font-medium text-foreground">

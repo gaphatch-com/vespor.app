@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { BunkInstrument } from "@/components/landing/bunk-instrument"
 import { WaitlistCount } from "@/components/landing/waitlist-count"
+import { JoinCta } from "@/components/landing/join-cta"
 import { Reveal } from "@/components/landing/reveal"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
 import { SiteHeader } from "@/components/layout/site-header"
@@ -451,19 +452,10 @@ export function MarketingPage() {
         />
         <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
           <Reveal>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Your academic life, minus the chaos.
-            </h2>
-            <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
-              Join students getting organized, attending smarter, and
-              studying with AI.
-            </p>
-            <Button asChild size="lg" className="mt-8">
-              <Link href={ctaHref}>
-                {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+            <JoinCta
+              ctaHref={ctaHref}
+              ctaLabel={waitlistMode ? "Join now" : "Get started free"}
+            />
             <p className="mt-6 text-sm text-muted-foreground">
               Questions? Write to{" "}
               <a

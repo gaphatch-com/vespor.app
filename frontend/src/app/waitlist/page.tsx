@@ -10,7 +10,7 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
-import { WaitlistCount } from "@/components/landing/waitlist-count"
+import { JoinCta } from "@/components/landing/join-cta"
 
 const perks = [
   "First in line for early access",
@@ -66,13 +66,8 @@ export default function WaitlistPage() {
         />
         <div className="safe-top relative mx-auto max-w-lg px-4 pb-20 pt-14 text-center sm:px-6 sm:pt-20">
           <Reveal>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
-              <WaitlistCount suffix="students in line" />
-            </p>
-            <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
-              Be first through the door.
-            </h1>
-            <p className="mx-auto mt-4 max-w-md text-base text-muted-foreground sm:text-lg">
+            <JoinCta showButton={false} />
+            <p className="mx-auto mt-5 max-w-md text-base text-muted-foreground sm:text-lg">
               Notes, attendance with a bunk calculator, AI study tools, and a
               Telegram bot — one place. Leave your email and we&rsquo;ll call
               you in first.
