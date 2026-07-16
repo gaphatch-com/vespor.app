@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation"
+import { MarketingPage } from "@/components/landing/marketing-page"
 
-// This route was a duplicate copy of the root marketing page and fell out of
-// date with each redesign. It now just points home.
+// Always shows the marketing page — no auth redirect — so /landing works as
+// a stable preview URL even while signed in.
 export default function LandingPage() {
-  redirect("/")
+  return <MarketingPage />
 }

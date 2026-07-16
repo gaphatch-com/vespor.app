@@ -1,41 +1,16 @@
 "use client"
 
-import { useMemo, useRef, useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
-import { useQuery } from "@tanstack/react-query"
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  Check,
-  ChevronDown,
-  Cog,
-  GraduationCap,
-  Loader2,
-  Stethoscope,
-} from "lucide-react"
+import { ArrowRight, Check, CornerDownLeft, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
 import { CountUp } from "@/components/control/count-up"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
-
-const STREAMS = [
-  { id: "ENGINEERING", label: "Engineering", icon: Cog },
-  { id: "MEDICAL", label: "Medical", icon: Stethoscope },
-  { id: "COMMERCE", label: "Commerce", icon: BriefcaseBusiness },
-  { id: "OTHER", label: "Other", icon: GraduationCap },
-]
-
-type University = {
-  id: string
-  name: string
-  shortName: string | null
-  city: string | null
-}
+import { WaitlistCount } from "@/components/landing/waitlist-count"
 
 const perks = [
   "First in line for early access",
@@ -43,123 +18,8 @@ const perks = [
   "Your college's community library, seeded first",
 ]
 
-// College field — a searchable dropdown over the real universities registry
-// (the same /api/universities list onboarding uses), falling back to
-// free text if a college isn't in the list yet or the registry is offline.
-function CollegePicker({
-  value,
-  onChange,
-}: {
-  value: string
-  onChange: (v: string) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const wrapRef = useRef<HTMLDivElement>(null)
-
-  const { data: universities = [] } = useQuery<University[]>({
-    queryKey: ["universities"],
-    queryFn: async () => {
-      const res = await fetch("/api/universities")
-      if (!res.ok) return []
-      return res.json()
-    },
-    staleTime: 5 * 60 * 1000,
-  })
-
-  const filtered = useMemo(() => {
-    const q = value.trim().toLowerCase()
-    if (!q) return universities.slice(0, 6)
-    return universities
-      .filter((u) =>
-        `${u.name} ${u.shortName ?? ""} ${u.city ?? ""}`
-          .toLowerCase()
-          .includes(q)
-      )
-      .slice(0, 6)
-  }, [universities, value])
-
-  useEffect(() => {
-    function onPointerDown(e: MouseEvent) {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", onPointerDown)
-    return () => document.removeEventListener("mousedown", onPointerDown)
-  }, [])
-
-  return (
-    <div ref={wrapRef} className="relative">
-      <div className="relative">
-        <Input
-          id="college"
-          placeholder="Search your college…"
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value)
-            setOpen(true)
-          }}
-          onFocus={() => setOpen(true)}
-          autoComplete="off"
-          className="peer pr-8"
-        />
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-transform",
-            open && "rotate-180"
-          )}
-        />
-        <span
-          aria-hidden
-          className="absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out peer-focus:scale-x-100"
-        />
-      </div>
-
-      {open && (
-        <div className="vespor-dropdown-in absolute z-20 mt-1.5 w-full overflow-hidden rounded-md border border-border bg-background shadow-lg">
-          {filtered.length > 0 ? (
-            <ul className="max-h-56 overflow-y-auto py-1">
-              {filtered.map((u) => (
-                <li key={u.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onChange(u.shortName ?? u.name)
-                      setOpen(false)
-                    }}
-                    className="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
-                  >
-                    <span>
-                      {u.name}
-                      {u.city ? (
-                        <span className="text-muted-foreground">
-                          {" "}
-                          · {u.city}
-                        </span>
-                      ) : null}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-3 py-2.5 text-xs text-muted-foreground">
-              {value.trim()
-                ? `No match — we'll use "${value.trim()}".`
-                : "Type to search, or enter your college."}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
 export default function WaitlistPage() {
   const [email, setEmail] = useState("")
-  const [stream, setStream] = useState<string | null>(null)
-  const [college, setCollege] = useState("")
   const [website, setWebsite] = useState("") // honeypot
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -175,7 +35,7 @@ export default function WaitlistPage() {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, stream, college, source, website }),
+        body: JSON.stringify({ email, source, website }),
       })
       if (res.ok) {
         const data = await res.json().catch(() => null)
@@ -194,15 +54,12 @@ export default function WaitlistPage() {
     }
   }
 
-  const streamLabel =
-    STREAMS.find((s) => s.id === stream)?.label ?? "Undeclared"
-
   return (
     <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero — the one ember moment, same language as the landing page */}
-      <section className="relative">
+      <section className="relative flex-1">
         <div
           aria-hidden
           className="ember-glow pointer-events-none absolute inset-x-0 top-0 h-[480px]"
@@ -210,16 +67,15 @@ export default function WaitlistPage() {
         <div className="safe-top relative mx-auto max-w-lg px-4 pb-20 pt-14 text-center sm:px-6 sm:pt-20">
           <Reveal>
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
-              Now issuing spots
+              <WaitlistCount suffix="students in line" />
             </p>
             <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
               Be first through the door.
             </h1>
             <p className="mx-auto mt-4 max-w-md text-base text-muted-foreground sm:text-lg">
-              Vespor is your academic second brain — notes, files, deadlines,
-              attendance with a bunk calculator, AI study tools, and a
-              Telegram bot. Leave your email and we&rsquo;ll call you in
-              first.
+              Notes, attendance with a bunk calculator, AI study tools, and a
+              Telegram bot — one place. Leave your email and we&rsquo;ll call
+              you in first.
             </p>
           </Reveal>
 
@@ -234,9 +90,9 @@ export default function WaitlistPage() {
           </Reveal>
 
           <Reveal delay={0.14}>
-            <div className="mt-10 text-left">
+            <div className="mt-12 text-left">
               {submitted && token !== null ? (
-                <div className="panel mx-auto max-w-sm rounded-xl p-6 text-center sm:p-8">
+                <div className="panel mx-auto max-w-md rounded-xl p-6 text-center sm:p-8">
                   <StatusLamp
                     tone="safe"
                     label="Confirmed"
@@ -249,15 +105,8 @@ export default function WaitlistPage() {
                     </span>{" "}
                     in line.
                   </p>
-
-                  <div className="my-6 border-t border-border" />
-
-                  <p className="truncate text-sm font-medium text-foreground">
+                  <p className="mt-1.5 truncate text-sm text-muted-foreground">
                     {email}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {streamLabel}
-                    {college ? ` · ${college}` : ""}
                   </p>
 
                   <p className="mt-5 text-xs text-muted-foreground">
@@ -270,89 +119,62 @@ export default function WaitlistPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="panel mx-auto max-w-sm rounded-xl p-6 sm:p-8">
-                  <form onSubmit={onSubmit} className="flex flex-col gap-5">
-                    <div>
-                      <label
-                        htmlFor="email"
-                        className="mb-1.5 block text-xs font-medium text-muted-foreground"
-                      >
-                        Email
-                      </label>
-                      <Input
-                        id="email"
-                        type="email"
-                        required
-                        placeholder="you@college.edu"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                      />
-                    </div>
-
-                    <div>
-                      <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-                        What are you studying?
-                      </p>
-                      <div className="grid grid-cols-2 gap-2">
-                        {STREAMS.map(({ id, label, icon: Icon }) => (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => setStream(id)}
-                            className={cn(
-                              "flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm transition-colors",
-                              stream === id
-                                ? "border-primary bg-primary/5 font-medium text-primary"
-                                : "border-border text-muted-foreground hover:border-primary/40"
-                            )}
-                          >
-                            <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="college"
-                        className="mb-1.5 block text-xs font-medium text-muted-foreground"
-                      >
-                        College{" "}
-                        <span className="font-normal normal-case text-muted-foreground">
-                          (optional)
-                        </span>
-                      </label>
-                      <CollegePicker value={college} onChange={setCollege} />
-                    </div>
-
-                    {/* Honeypot — hidden from humans, bots fill it */}
+                /* One question, asked big — nothing else to fill in. */
+                <form
+                  onSubmit={onSubmit}
+                  className="panel mx-auto max-w-md rounded-xl p-6 sm:p-8"
+                >
+                  <label
+                    htmlFor="email"
+                    className="block font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                  >
+                    What&rsquo;s your email?
+                  </label>
+                  <div className="mt-4 flex items-center gap-2 border-b-2 border-border transition-colors focus-within:border-primary">
                     <input
-                      type="text"
-                      name="website"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
-                      className="hidden"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      aria-hidden="true"
+                      id="email"
+                      type="email"
+                      required
+                      autoFocus
+                      placeholder="you@college.edu"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full bg-transparent py-2.5 text-lg text-foreground outline-none placeholder:text-muted-foreground/50"
                     />
-
-                    <Button type="submit" size="lg" disabled={submitting}>
+                    <Button
+                      type="submit"
+                      size="icon"
+                      disabled={submitting}
+                      aria-label="Join the waitlist"
+                      className="shrink-0"
+                    >
                       {submitting ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <>
-                          Join the waitlist <ArrowRight className="h-4 w-4" />
-                        </>
+                        <ArrowRight className="h-4 w-4" />
                       )}
                     </Button>
-                    <p className="text-center text-xs text-muted-foreground">
-                      No spam — we&apos;ll email you once, when it&apos;s your
-                      turn.
-                    </p>
-                  </form>
-                </div>
+                  </div>
+                  <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    press Enter <CornerDownLeft className="h-3 w-3" aria-hidden />
+                    <span className="mx-1" aria-hidden>
+                      ·
+                    </span>
+                    No spam — one email when it&apos;s your turn.
+                  </p>
+
+                  {/* Honeypot — hidden from humans, bots fill it */}
+                  <input
+                    type="text"
+                    name="website"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    className="hidden"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                  />
+                </form>
               )}
             </div>
           </Reveal>

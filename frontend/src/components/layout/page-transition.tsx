@@ -2,11 +2,11 @@
 
 import { type ReactNode } from "react"
 import { usePathname } from "next/navigation"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 
-// Calm fade + slight-rise transition between pages, keyed on the route so it
-// replays on every navigation. Transform/opacity only, and a no-op when the
-// user prefers reduced motion.
+// Enter-only page transition: the new route renders immediately and fades up
+// over 150ms. No exit animation — an exit wait (AnimatePresence mode="wait")
+// adds ~200ms of dead time to every click, which reads as a slow app.
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const reduceMotion = useReducedMotion()
@@ -14,16 +14,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
   if (reduceMotion) return <>{children}</>
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
   )
 }

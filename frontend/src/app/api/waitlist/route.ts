@@ -25,6 +25,30 @@ const WaitlistBody = z
   })
   .strict()
 
+// GET /api/waitlist — the live signup count, for the public social-proof
+// number on the waitlist page and landing hero. Read-only, briefly cached.
+export async function GET(req: Request) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return NextResponse.json({ count: 0 })
+  }
+  const limit = checkRateLimit(
+    `${getClientIp(req)}:waitlist:count`,
+    RATE_LIMITS.read.limit,
+    RATE_LIMITS.read.windowMs
+  )
+  if (!limit.allowed) return rateLimitResponse(limit)
+
+  try {
+    const count = await prisma.waitlistEntry.count()
+    return NextResponse.json(
+      { count },
+      { headers: { "Cache-Control": "public, max-age=30, s-maxage=60" } }
+    )
+  } catch {
+    return NextResponse.json({ count: 0 })
+  }
+}
+
 // Public pre-launch waitlist signup. Idempotent on email (repeat signups
 // succeed without revealing whether the email already existed).
 export async function POST(req: Request) {

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 const navLinks = [
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/news", label: "News" },
   { href: "/contact", label: "Contact" },
 ]
@@ -20,16 +21,17 @@ const ctaHref = waitlistMode ? "/waitlist" : "/sign-up"
 const ctaLabel = waitlistMode ? "Join the waitlist" : "Get started"
 
 /**
- * Shared marketing header — a sticky, frosted-glass bar so page content
- * blends softly behind it on scroll. Collapses to a hamburger menu on
- * mobile. Used across every public page for a consistent, product-grade shell.
+ * Shared marketing header — a floating frosted-glass island, detached from
+ * the top edge (kinso-style), so the page scrolls softly behind it.
+ * Collapses to a hamburger menu on mobile.
  */
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="glass safe-top sticky top-0 z-40 border-b border-border/60">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="safe-top sticky top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="glass warm-shadow-lg mx-auto max-w-5xl overflow-hidden rounded-2xl border border-border/60">
+      <div className="flex h-14 items-center justify-between px-4 sm:px-5">
         <Link
           href="/"
           className="flex items-center gap-2"
@@ -78,7 +80,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Mobile panel */}
+      {/* Mobile panel — drops inside the floating island */}
       <div
         className={cn(
           "overflow-hidden border-t border-border/60 md:hidden",
@@ -106,6 +108,7 @@ export function SiteHeader() {
             </Button>
           </div>
         </nav>
+      </div>
       </div>
     </header>
   )

@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { navItems, navGroupOrder } from "@/lib/nav"
 import { cn } from "@/lib/utils"
-import { Logo } from "@/components/brand/logo"
+import { LogoMark } from "@/components/brand/logo"
 
 // Shared nav for the desktop rail + mobile sheet. Quiet grouped list — the
 // active page gets a soft tinted pill and a colored icon, nothing else moves.
@@ -62,7 +62,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 export function SidebarBrand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-6 py-5">
-      <Logo size={26} />
+      <LogoMark size={26} aria-hidden />
       <span className="font-display text-[15px] font-semibold tracking-tight text-foreground">
         Vespor
       </span>
