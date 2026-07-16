@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { calculateBunk } from "@/lib/bunk-calculator"
-import { Panel } from "@/components/control/panel"
 import { Gauge } from "@/components/control/gauge"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 
@@ -25,14 +24,20 @@ export function BunkInstrument() {
   const tone: LampTone = isSafe ? "safe" : "danger"
 
   return (
-    <Panel
-      title="Bunk calculator"
-      headerRight={
+    <div className="warm-shadow-lg mx-auto w-full max-w-sm overflow-hidden rounded-xl border border-border bg-card">
+      {/* App-window chrome — the hero mockup framing */}
+      <div className="flex items-center gap-3 border-b border-border bg-muted/40 px-4 py-2.5">
+        <span aria-hidden className="flex gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-tertiary/70" />
+        </span>
+        <span className="flex-1 text-center text-xs font-medium text-muted-foreground">
+          vespor · attendance
+        </span>
         <StatusLamp tone={tone} label={isSafe ? "Safe" : "At risk"} />
-      }
-      className="mx-auto w-full max-w-sm"
-      bodyClassName="flex flex-col items-center gap-5 p-5 sm:p-6"
-    >
+      </div>
+      <div className="flex flex-col items-center gap-5 p-5 sm:p-6">
       <Gauge value={result.percentage} caption="Overall attendance" size={196} />
 
       <p className="text-center text-sm text-muted-foreground">
@@ -91,6 +96,7 @@ export function BunkInstrument() {
       <p className="text-xs font-medium text-muted-foreground">
         Try it — drag the sliders to test your own numbers.
       </p>
-    </Panel>
+      </div>
+    </div>
   )
 }

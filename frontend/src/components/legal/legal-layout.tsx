@@ -42,7 +42,9 @@ export function LegalLayout({
           className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
         />
         <div className="safe-top relative mx-auto w-full max-w-3xl px-4 pb-8 pt-16 sm:px-6">
-          <p className="label-mono text-secondary">{kicker}</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            {kicker}
+          </p>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
             {title}
           </h1>

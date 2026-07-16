@@ -29,12 +29,13 @@ function formatDue(iso: string | null) {
   today.setHours(0, 0, 0, 0)
   const due = new Date(d)
   due.setHours(0, 0, 0, 0)
-  const label = d
-    .toLocaleDateString(undefined, { month: "short", day: "numeric" })
-    .toUpperCase()
+  const label = d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  })
   const overdue = due < today
   const isToday = due.getTime() === today.getTime()
-  return { label: isToday ? "TODAY" : label, overdue }
+  return { label: isToday ? "Today" : label, overdue }
 }
 
 export function TaskItem({

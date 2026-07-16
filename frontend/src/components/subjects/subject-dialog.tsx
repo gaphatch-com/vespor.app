@@ -16,15 +16,15 @@ import {
   type Subject,
 } from "@/hooks/use-subjects"
 
-// The 6-color subject palette — education teal leads, matching --chart-1..6:
-// teal, amber, green, violet, rose, blue.
+// The 6-color subject palette — ember orange leads, matching --chart-1..6:
+// orange, amber, green, violet, rose, blue.
 const COLORS = [
-  "#0F766E",
-  "#D97706",
-  "#208A4E",
+  "#C4501F",
+  "#D98324",
+  "#3E8E68",
   "#7C5CC4",
   "#C93D6B",
-  "#1A6FB5",
+  "#3B77C2",
 ]
 
 export function SubjectDialog({

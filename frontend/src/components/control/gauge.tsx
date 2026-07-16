@@ -108,6 +108,7 @@ export function Gauge({
             strokeDasharray={`${arcLen} ${circ}`}
             style={{ strokeDashoffset: dashoffset }}
             transform={`rotate(${START} ${c} ${c})`}
+            filter="drop-shadow(0 0 8px hsl(var(--primary) / 0.45))"
           />
         ) : null}
       </svg>

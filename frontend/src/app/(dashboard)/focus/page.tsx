@@ -36,7 +36,7 @@ function fireConfetti() {
     spread: 70,
     startVelocity: 35,
     origin: { y: 0.6 },
-    colors: ["#0F766E", "#D97706", "#208A4E"],
+    colors: ["#C4501F", "#D98324", "#3E8E68"],
   })
 }
 

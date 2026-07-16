@@ -46,7 +46,7 @@ export default function FeaturesPage() {
       {/* Hero */}
       <section>
         <div className="safe-top mx-auto max-w-3xl px-4 pb-10 pt-16 text-center sm:px-6">
-          <p className="text-xs font-medium text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
             Live demos
           </p>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -63,7 +63,7 @@ export default function FeaturesPage() {
       <section className="border-t border-border">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
           <Reveal>
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               Attendance
             </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground">
@@ -90,7 +90,7 @@ export default function FeaturesPage() {
       <section className="border-t border-border">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
           <Reveal className="lg:order-2">
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               AI study tools
             </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground">
@@ -117,7 +117,7 @@ export default function FeaturesPage() {
       <section className="border-t border-border">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <Reveal>
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               And the rest
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

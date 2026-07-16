@@ -36,7 +36,7 @@ export default function ContactPage() {
 
       <section className="border-b border-border">
         <div className="safe-top mx-auto max-w-3xl px-4 pb-8 pt-16 text-center sm:px-6">
-          <p className="text-xs font-medium text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
             Contact
           </p>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -53,7 +53,7 @@ export default function ContactPage() {
         <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
           {/* Channels */}
           <Reveal className="flex flex-col gap-4">
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               Other ways to reach us
             </p>
             <a href={`mailto:${SUPPORT_EMAIL}`}>

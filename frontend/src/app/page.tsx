@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Check,
   FileText,
+  MessageCircle,
   Quote,
   Send,
   Sparkles,
@@ -132,12 +133,16 @@ export default async function Home() {
     <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
-      {/* Hero */}
-      <section>
-        <div className="safe-top mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
+      {/* Hero — the one ember moment */}
+      <section className="relative">
+        <div
+          aria-hidden
+          className="ember-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+        />
+        <div className="safe-top relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
             <div>
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Built for India&rsquo;s college students
               </p>
               <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
@@ -176,13 +181,36 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Works with the tools students already use */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              Works where you already are
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-medium text-muted-foreground">
+              <span className="flex items-center gap-2">
+                <Send className="h-4 w-4" aria-hidden /> Telegram
+              </span>
+              <span className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+              </span>
+              <span className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4" aria-hidden /> AI flashcards
+              </span>
+              <span className="flex items-center gap-2">
+                <Users className="h-4 w-4" aria-hidden /> 65+ colleges
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* How it works */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <p className="text-xs font-medium text-muted-foreground">
-              How it works
-            </p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">How it works</p>
             <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Three steps from scattered to organized.
             </h2>
@@ -212,9 +240,7 @@ export default async function Home() {
       <section id="features" className="border-t border-border">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <p className="text-xs font-medium text-muted-foreground">
-              What&rsquo;s inside
-            </p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">Features</p>
             <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Everything you need for the term.
             </h2>
@@ -247,9 +273,7 @@ export default async function Home() {
         <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6">
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-medium text-muted-foreground">
-                Pricing
-              </p>
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">Pricing</p>
               <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Simple, student-priced.
               </h2>
@@ -331,9 +355,7 @@ export default async function Home() {
       <section className="border-t border-border">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <p className="text-xs font-medium text-muted-foreground">
-              From students
-            </p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">From students</p>
             <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Notes from students who tried it.
             </h2>
@@ -349,6 +371,51 @@ export default async function Home() {
                   </p>
                   <p className="text-xs font-medium text-muted-foreground">
                     {t.name} — {t.meta}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+          <Reveal>
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+              FAQ
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Questions, answered.
+            </h2>
+          </Reveal>
+          <div className="mt-10 flex flex-col gap-4">
+            {[
+              {
+                q: "Is Vespor free?",
+                a: "Yes — the Free plan covers subjects, notes, files, tasks, and the bunk calculator, forever. Student Pro (₹99/mo) adds unlimited AI tools, the Telegram bot, and community uploads.",
+              },
+              {
+                q: "How does the bunk calculator work?",
+                a: "You mark attendance per subject; Vespor tracks your running percentage against your college's minimum (75% by default, adjustable per subject) and tells you exactly how many classes you can still skip — or how many you need to attend to recover.",
+              },
+              {
+                q: "Which colleges does it support?",
+                a: "Any college. The community library is organized by college — 65+ Indian universities are registered so far, and yours gets added the moment you join.",
+              },
+              {
+                q: "When does it launch?",
+                a: "Beta opens August 1, 2026. Waitlist members get in first, with free Student Pro during the beta.",
+              },
+            ].map((item, i) => (
+              <Reveal key={item.q} delay={0.05 * i}>
+                <div className="panel rounded-xl p-6">
+                  <h3 className="font-display text-base font-semibold text-foreground">
+                    {item.q}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {item.a}
                   </p>
                 </div>
               </Reveal>
@@ -374,9 +441,13 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="safe-bottom border-t border-border">
-        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+      {/* Final CTA — the ember returns */}
+      <section className="safe-bottom relative border-t border-border">
+        <div
+          aria-hidden
+          className="ember-glow pointer-events-none absolute inset-0"
+        />
+        <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
           <Reveal>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Your academic life, minus the chaos.
@@ -391,6 +462,23 @@ export default async function Home() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
+            <p className="mt-6 text-sm text-muted-foreground">
+              Questions? Write to{" "}
+              <a
+                href="mailto:hello@vespor.app"
+                className="font-medium text-primary hover:underline"
+              >
+                hello@vespor.app
+              </a>{" "}
+              or{" "}
+              <Link
+                href="/contact"
+                className="font-medium text-primary hover:underline"
+              >
+                get in touch
+              </Link>
+              .
+            </p>
           </Reveal>
         </div>
       </section>

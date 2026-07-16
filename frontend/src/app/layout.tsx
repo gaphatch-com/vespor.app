@@ -1,17 +1,24 @@
 import type { Metadata, Viewport } from "next"
-import { Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google"
+import { Space_Grotesk, DM_Sans, IBM_Plex_Mono } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
 import { PWARegister } from "@/components/layout/pwa-register"
 import { AuroraBackground } from "@/components/layout/aurora-background"
 
-// One family for everything (ui-ux-pro-max pairing for education SaaS):
-// Plus Jakarta Sans — friendly, modern, professional. Weight carries the
-// hierarchy; a mono exists only for real code.
-const jakarta = Plus_Jakarta_Sans({
+// "Ember" type system (ui-ux-pro-max pairing for tech/AI products):
+// Space Grotesk carries display with tight tracking, DM Sans carries body,
+// a mono exists only for real code and tabular data.
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-display",
+  display: "swap",
+})
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans-body",
   display: "swap",
 })
 
@@ -46,7 +53,7 @@ export const viewport: Viewport = {
   // Light by default (the app defaults to light); ThemeColorMeta re-syncs this
   // to the dark surface when the user toggles dark mode, so the iOS status-bar
   // area always matches the header instead of staying black.
-  themeColor: "#F1FBF8",
+  themeColor: "#121009",
   width: "device-width",
   initialScale: 1,
 }
@@ -59,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${jakarta.variable} ${plexMono.variable} font-sans antialiased`}
+        className={`${spaceGrotesk.variable} ${dmSans.variable} ${plexMono.variable} font-sans antialiased`}
       >
         <AuroraBackground />
         <Providers>{children}</Providers>

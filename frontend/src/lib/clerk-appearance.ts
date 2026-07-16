@@ -15,7 +15,7 @@ export const clerkAppearance: Appearance = {
     colorSuccess: "hsl(var(--tertiary))",
     colorShimmer: "hsl(var(--border))",
     borderRadius: "0.5rem",
-    fontFamily: "var(--font-display), system-ui, sans-serif",
+    fontFamily: "var(--font-sans-body), system-ui, sans-serif",
   },
   elements: {
     rootBox: "w-full",

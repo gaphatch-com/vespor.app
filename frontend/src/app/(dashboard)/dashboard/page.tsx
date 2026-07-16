@@ -148,8 +148,12 @@ export default function DashboardPage() {
       </div>
 
       {/* Verdict — the one hero */}
-      <Panel bodyClassName="p-6 sm:p-8">
-        <div className="grid items-center gap-8 md:grid-cols-[auto_1fr]">
+      <Panel className="relative" bodyClassName="p-6 sm:p-8">
+        <div
+          aria-hidden
+          className="ember-glow pointer-events-none absolute inset-0"
+        />
+        <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr]">
           <div className="mx-auto">
             {attendanceLoading ? (
               <Skeleton className="h-[220px] w-[220px] rounded-full" />

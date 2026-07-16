@@ -1,6 +1,6 @@
-// Fixed page backdrop. Deliberately almost nothing: the flat surface token
-// plus a whisper of tint at the very top of the viewport. Craft lives in the
-// content, not the wallpaper. Purely decorative (aria-hidden).
+// Fixed page backdrop: the flat surface token plus one soft warm ember bloom
+// at the top of the viewport — the theme's single ambient element. Static,
+// purely decorative (aria-hidden), reduced-motion safe by construction.
 export function AuroraBackground() {
   return (
     <div
@@ -9,10 +9,10 @@ export function AuroraBackground() {
     >
       <div className="absolute inset-0 bg-surface" />
       <div
-        className="absolute inset-x-0 top-0 h-[420px]"
+        className="absolute inset-x-0 top-[-20%] h-[560px]"
         style={{
           background:
-            "linear-gradient(to bottom, hsl(var(--primary) / 0.045), transparent)",
+            "radial-gradient(ellipse 60% 55% at 50% 0%, hsl(16 75% 46% / 0.10), transparent 70%)",
         }}
       />
     </div>
