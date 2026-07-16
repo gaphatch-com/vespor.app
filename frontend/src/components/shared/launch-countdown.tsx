@@ -45,18 +45,18 @@ function DigitSlot({ value, label }: { value: string; label: string }) {
         {value.split("").map((d, i) => (
           <div
             key={`${i}`}
-            className="flex h-[68px] w-[46px] items-center justify-center rounded-[6px] border border-border bg-muted shadow-sm sm:h-[84px] sm:w-[54px]"
+            className="flex h-[50px] w-[32px] items-center justify-center rounded-[6px] border border-border bg-muted shadow-sm sm:h-[84px] sm:w-[54px]"
           >
             <span
               key={`${i}-${tick}`}
-              className="vespor-flap-inner font-display text-3xl font-extrabold tabular-nums leading-none text-foreground sm:text-4xl"
+              className="vespor-flap-inner font-display text-2xl font-semibold tabular-nums leading-none text-foreground sm:text-4xl"
             >
               {d}
             </span>
           </div>
         ))}
       </div>
-      <span className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+      <span className="font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
         {label}
       </span>
     </div>
@@ -78,7 +78,7 @@ export function LaunchCountdown({ className }: { className?: string }) {
   }, [])
 
   return (
-    <div className={cn("flex justify-center gap-3 sm:gap-4", className)}>
+    <div className={cn("flex justify-center gap-2 sm:gap-4", className)}>
       <DigitSlot value={countdown ? pad(countdown.days) : "--"} label="Days" />
       <DigitSlot value={countdown ? pad(countdown.hours) : "--"} label="Hours" />
       <DigitSlot value={countdown ? pad(countdown.minutes) : "--"} label="Minutes" />

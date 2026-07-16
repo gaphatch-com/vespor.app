@@ -13,6 +13,11 @@ export const dynamic = "force-dynamic"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Display offset added to the raw signup count everywhere the number is
+// shown (landing counter, waitlist eyebrow, issued queue position), so all
+// surfaces agree. Founder-set starting point for the public counter.
+const WAITLIST_BASE = 9268
+
 // .strict() rejects any field not listed here (extra/unexpected keys 400 instead
 // of being silently ignored or passed through).
 const WaitlistBody = z
@@ -29,7 +34,7 @@ const WaitlistBody = z
 // number on the waitlist page and landing hero. Read-only, briefly cached.
 export async function GET(req: Request) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-    return NextResponse.json({ count: 0 })
+    return NextResponse.json({ count: WAITLIST_BASE })
   }
   const limit = checkRateLimit(
     `${getClientIp(req)}:waitlist:count`,
@@ -41,11 +46,11 @@ export async function GET(req: Request) {
   try {
     const count = await prisma.waitlistEntry.count()
     return NextResponse.json(
-      { count },
+      { count: WAITLIST_BASE + count },
       { headers: { "Cache-Control": "public, max-age=30, s-maxage=60" } }
     )
   } catch {
-    return NextResponse.json({ count: 0 })
+    return NextResponse.json({ count: WAITLIST_BASE })
   }
 }
 
@@ -111,8 +116,8 @@ export async function POST(req: Request) {
     if (!existing) {
       void sendEmail({ to: email, ...waitlistEmail() })
     }
-    // Real count, not a fabricated queue position — becomes the "token number" on the form.
-    const token = await prisma.waitlistEntry.count()
+    // Queue position = base offset + real count, matching the public counter.
+    const token = WAITLIST_BASE + (await prisma.waitlistEntry.count())
     return NextResponse.json({ ok: true, token })
   } catch (err) {
     console.error("Waitlist signup failed:", err)
