@@ -3,9 +3,15 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-16._
+_Last updated: 2026-07-17._
 
 ---
+
+## 2026-07-17 (final polish batch — mobile + counter + hero)
+
+- `fix(mobile)`: **Launch-countdown digit tiles resized for 375px viewport** (had 21px horizontal overflow). `e43a183`.
+- `feat(landing)`: **Kinso-style Join CTA component + hideable sidebar.** New `components/landing/join-cta.tsx` ("Join / 9,269 / others on the waitlist" — comma-formatted, counts up, 30s refresh); desktop sidebar now toggleable via PanelLeft topbar button, preference persisted via Zustand with `skipHydration`. New client `components/layout/app-shell.tsx` for dashboard sidebar state + layout delegation. `3b6ea18`.
+- `redesign(landing)`: **Hero simplified — Join stack moved directly under CTA buttons.** Removed "Launching soon · Early access · N already in line" microcopy; final CTA back to headline + Join now. Deployed `dpl_4uTfhD4BNHUU9YsSd2W7P8aqheeN`, verified prod screenshot (0px mobile overflow). `f38afc9`.
 
 ## 2026-07-16 (polish + follow-ups)
 

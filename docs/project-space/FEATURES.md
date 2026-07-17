@@ -34,7 +34,16 @@ _Last updated: 2026-07-14._
 | FEAT-016 | Resend emails (welcome/upgrade/digest + cron) | backend | ✅ Done (guarded) | Sprint 5 | — | needs key + domain + CRON_SECRET |
 | FEAT-017 | Monitoring — Sentry + PostHog | infra | ✅ Done (guarded) | Sprint 5 | — | needs DSNs/keys |
 
-## Recently shipped (this cycle, 2026-07-16)
+## Recently shipped (this cycle, 2026-07-17)
+
+| ID | Feature | Area | Status | Requested | Shipped | Ref |
+|---|---|---|---|---|---|---|
+| FEAT-050 | **Kinso-style Join CTA component** — new `components/landing/join-cta.tsx` floating counter card. Displays "Join / N / others on the waitlist" (comma-formatted, live-updated every 30s). Placed on landing hero. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-17 | `3b6ea18` |
+| FEAT-051 | **Hideable sidebar (desktop)** — new PanelLeft toggle in topbar; desktop sidebar now collapses/expands. User preference persisted via Zustand `skipHydration` to avoid hydration mismatch. New shared `components/layout/app-shell.tsx` for dashboard sidebar state + layout delegation. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-17 | `3b6ea18` |
+| FEAT-052 | **Landing hero simplified** — Join CTA stack moved directly under buttons; "Launching soon · Early access · N already in line" microcopy removed. Final CTA now headline + Join button only. Deployed `dpl_4uTfhD4BNHUU9YsSd2W7P8aqheeN`. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-17 | `f38afc9` |
+| FEAT-053 | **Launch-countdown mobile fix** — digit tiles resized for 375px viewport (removed 21px overflow); verified via Playwright mobile screenshots. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-17 | `e43a183` |
+
+## Recently shipped (prior cycle, 2026-07-16)
 
 | ID | Feature | Area | Status | Requested | Shipped | Ref |
 |---|---|---|---|---|---|---|

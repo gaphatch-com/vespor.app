@@ -3,7 +3,26 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-16._
+_Last updated: 2026-07-17._
+
+---
+
+## 2026-07-17 — Session-end polish batch (mobile fix, Join CTA, hero rework)
+
+**Scope:** Three final commits completed and deployed late 2026-07-16 night; appended to documentation 2026-07-17 to finalize session-end sync.
+
+**Mobile countdown fix (commit `e43a183`):**
+Launch-countdown digit tiles had 21px horizontal overflow on 375px mobile viewports. Resized grid + font-sizing to fit; verified via Playwright automated mobile screenshots (iPhone 12 mini). Deployed.
+
+**Join CTA component + hideable sidebar (commit `3b6ea18`):**
+- New `components/landing/join-cta.tsx` — floating "Join / 9,269 / others on the waitlist" counter card. Counts + refreshes every 30s; comma-formatted queue display.
+- Sidebar hideable: new `PanelLeft` toggle in topbar; user preference persisted via Zustand `skipHydration` (avoids hydration mismatch). New shared `components/layout/app-shell.tsx` client for state + layout delegation.
+
+**Landing hero rework (commit `f38afc9`):**
+Simplified: Join stack moved directly under CTA buttons. Removed "Launching soon · Early access · N already in line" microcopy. Final CTA is now just headline + Join button. Deployed `dpl_4uTfhD4BNHUU9YsSd2W7P8aqheeN`; verified prod (0px mobile overflow, full-bleed layout, live Verify all routes 200).
+
+**Quality gates:**
+✅ Mobile overflow verified via Playwright screenshots; Join counter live (30s polling, counts up); sidebar toggle persists. All surfaces (hero counter, eyebrow, success card) now use unified `WAITLIST_BASE=9268` offset.
 
 ---
 

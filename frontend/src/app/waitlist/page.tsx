@@ -10,6 +10,7 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
+import { LaunchCountdown } from "@/components/shared/launch-countdown"
 import { JoinCta } from "@/components/landing/join-cta"
 
 const perks = [
@@ -171,6 +172,15 @@ export default function WaitlistPage() {
                   />
                 </form>
               )}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.2}>
+            <div className="mt-10">
+              <LaunchCountdown compact />
+              <p className="mt-2.5 text-xs text-muted-foreground">
+                until launch — August 1, 2026
+              </p>
             </div>
           </Reveal>
         </div>

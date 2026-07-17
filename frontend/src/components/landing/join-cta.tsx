@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-const POLL_MS = 30_000
+const POLL_MS = 10_000
 
 /** The count, comma-formatted, counting up whenever the value changes. */
 function BigCount({ value }: { value: number }) {
@@ -60,6 +60,7 @@ export function JoinCta({
   showButton?: boolean
   className?: string
 }) {
+  const reduce = useReducedMotion()
   const [count, setCount] = useState<number | null>(null)
 
   useEffect(() => {
@@ -89,9 +90,15 @@ export function JoinCta({
       {count !== null ? (
         <h2 className="font-display font-semibold tracking-tight text-foreground">
           <span className="block text-2xl sm:text-3xl">Join</span>
-          <span className="readout block py-1 text-6xl leading-none text-primary sm:text-7xl">
+          <motion.span
+            className="readout block py-1 text-6xl leading-none text-primary sm:text-7xl"
+            animate={
+              reduce ? undefined : { opacity: [1, 0.82, 1], scale: [1, 1.015, 1] }
+            }
+            transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+          >
             <BigCount value={count} />
-          </span>
+          </motion.span>
           <span className="block text-2xl sm:text-3xl">
             others on the waitlist.
           </span>

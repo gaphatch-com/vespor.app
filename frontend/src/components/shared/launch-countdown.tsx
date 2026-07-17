@@ -28,7 +28,15 @@ function pad(n: number): string {
 }
 
 /** A single split-flap departure-board digit slot. */
-function DigitSlot({ value, label }: { value: string; label: string }) {
+function DigitSlot({
+  value,
+  label,
+  compact,
+}: {
+  value: string
+  label: string
+  compact?: boolean
+}) {
   const [tick, setTick] = useState(0)
   const prevRef = useRef(value)
 
@@ -40,23 +48,36 @@ function DigitSlot({ value, label }: { value: string; label: string }) {
   }, [value])
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className={cn("flex flex-col items-center", compact ? "gap-1" : "gap-2")}>
       <div className="flex items-center gap-[3px]">
         {value.split("").map((d, i) => (
           <div
             key={`${i}`}
-            className="flex h-[50px] w-[32px] items-center justify-center rounded-[6px] border border-border bg-muted shadow-sm sm:h-[84px] sm:w-[54px]"
+            className={cn(
+              "flex items-center justify-center rounded-[6px] border border-border bg-muted shadow-sm",
+              compact
+                ? "h-[34px] w-[24px]"
+                : "h-[50px] w-[32px] sm:h-[84px] sm:w-[54px]"
+            )}
           >
             <span
               key={`${i}-${tick}`}
-              className="vespor-flap-inner font-display text-2xl font-semibold tabular-nums leading-none text-foreground sm:text-4xl"
+              className={cn(
+                "vespor-flap-inner font-display font-semibold tabular-nums leading-none text-foreground",
+                compact ? "text-base" : "text-2xl sm:text-4xl"
+              )}
             >
               {d}
             </span>
           </div>
         ))}
       </div>
-      <span className="font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+      <span
+        className={cn(
+          "font-display font-semibold uppercase tracking-[0.18em] text-muted-foreground",
+          compact ? "text-[8px]" : "text-[10px]"
+        )}
+      >
         {label}
       </span>
     </div>
@@ -68,7 +89,14 @@ function DigitSlot({ value, label }: { value: string; label: string }) {
  * placeholders during SSR to avoid a hydration mismatch, then ticks each second.
  * Shared by /launching-soon and the marketing landing page.
  */
-export function LaunchCountdown({ className }: { className?: string }) {
+export function LaunchCountdown({
+  className,
+  compact = false,
+}: {
+  className?: string
+  /** Small inline variant — tiny tiles, for under CTAs/cards. */
+  compact?: boolean
+}) {
   const [countdown, setCountdown] = useState<Countdown | null>(null)
 
   useEffect(() => {
@@ -78,11 +106,17 @@ export function LaunchCountdown({ className }: { className?: string }) {
   }, [])
 
   return (
-    <div className={cn("flex justify-center gap-2 sm:gap-4", className)}>
-      <DigitSlot value={countdown ? pad(countdown.days) : "--"} label="Days" />
-      <DigitSlot value={countdown ? pad(countdown.hours) : "--"} label="Hours" />
-      <DigitSlot value={countdown ? pad(countdown.minutes) : "--"} label="Minutes" />
-      <DigitSlot value={countdown ? pad(countdown.seconds) : "--"} label="Seconds" />
+    <div
+      className={cn(
+        "flex justify-center",
+        compact ? "gap-1.5" : "gap-2 sm:gap-4",
+        className
+      )}
+    >
+      <DigitSlot value={countdown ? pad(countdown.days) : "--"} label="Days" compact={compact} />
+      <DigitSlot value={countdown ? pad(countdown.hours) : "--"} label="Hours" compact={compact} />
+      <DigitSlot value={countdown ? pad(countdown.minutes) : "--"} label="Minutes" compact={compact} />
+      <DigitSlot value={countdown ? pad(countdown.seconds) : "--"} label="Seconds" compact={compact} />
     </div>
   )
 }
