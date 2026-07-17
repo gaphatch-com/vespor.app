@@ -1,6 +1,33 @@
 # Vespor — Handoff
 
-**Session end 2026-07-16 (LATEST — "Ember": dark-orange premium, kinso.ai-class. THE SETTLED DIRECTION).** Founder-driven fifth pass, properly planned (plan mode + AskUserQuestion decisions) and approved. Restores the original **dark-orange identity** (recovered token-for-token from git `a3bb7ad`: warm near-black + burnt orange `hsl(14 68% 46%)` + warm amber + warm off-white) and rebuilds the public site in **kinso.ai's register**, driven by the `ui-ux-pro-max` skill's "Modern Dark" profile with founder-pinned colors. **SHIPPED — committed, pushed, LIVE on prod.**
+**Session end 2026-07-17 (LATEST — first founder visual pass over the SIGNED-IN app). SHIPPED — committed, pushed, LIVE on prod.** Every prior Ember note said the authenticated surfaces had never been visually verified. They have now been, against a real signed-in browser. HEAD `6b11011`, deploy `dpl_4ZpckrQkTg8yPuNuhavt3nsXPPVC` (Production, Ready), live on vespor.app.
+
+- **The finding that justifies the whole pass:** landing had `appearance-none` on **4/4** range inputs; the signed-in app on **0/2**. The public site got the Ember treatment, its signed-in twin didn't — mechanically provable, not a matter of taste.
+- **Fixed (all verified in a real signed-in browser, then verified live on prod):**
+  - **Slider tracks** (`components/attendance/bunk-calculator.tsx`, `app/(dashboard)/ai/page.tsx`) — were `w-full accent-primary`, so Chromium painted its **near-white default track** in the warm-dark theme. Now match the landing treatment: `h-1.5 appearance-none rounded-full bg-border`. Track paints `rgb(47,43,39)`.
+  - **Tab icons touched labels** — `TabsTrigger` in `components/ui/tabs.tsx` had no `gap-*` (measured **0px** on all 4 settings triggers; this copy predates upstream shadcn's `gap-1.5`). Added `gap-1.5` → 6px. Central fix: settings + toolbox.
+  - **Control-Room caps that survived the craft + Ember sweeps** — settings `STUDENT PRO`/`FREE PLAN`/`· YEAR 3` (while line 193 of the *same file* already said "Student Pro"); admit card `SERIAL // {serial}` (the retired `X // Y` eyebrow) + `RETURNING`/`NEW ENROLMENT`. All sentence-cased.
+  - **`admit-card.tsx` docblock** claimed it was a "Control Room **access terminal**" and described `glow-primary`/`tick-corners`/`text-glow` as live styling — they are **dead CSS no-ops**. Corrected, so the next person doesn't re-costume the auth page.
+  - **Dashboard Subjects list** showed two *unlabelled* metrics: ring = mastery (avg = the "Avg. mastery" card), right-hand % = attendance (avg = the gauge). Added a quiet sentence-case legend + `title` labels.
+  - **Dev CSP `'unsafe-eval'`** — `next dev` served a CSP without it, so **ClerkJS never mounted and sign-in was impossible on localhost** (`EvalError`, zero inputs). Added **development-only**; prod CSP header verified to still exclude it. (BUG-014.)
+- **Gates:** lint clean · tsc clean · `next build` exit 0 (72 pages) · `prisma validate` ok. Bugs logged BUG-014…017.
+- **What the pass found CLEAN:** zero horizontal overflow at 375px on all 15 authed pages; `.ember-glow` not spread (reserved rule holds); no `X // Y` eyebrow on any *authed* page (only the auth pages had one).
+- 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+**Traps this session hit — read before touching local tooling:**
+- **Another dev server on this machine steals port 3000.** The `gaphatch` project (also in this Vercel account) rebinds `:3000` when it frees up, and it **silently served its own 404 pages into a screenshot run** — nearly reported as Vespor findings. **Pin Vespor to another port** (`npx next dev -p 3100`) and assert the page is actually Vespor before trusting any localhost capture.
+- **This app's dev loads are slow enough to fool naive Playwright waits.** A `waitForFunction` on skeletons/placeholders passes *instantly* against the SSR shell; `innerText.length` is *constant* while skeletons show, so settle-detection locks onto the loading state. Both produce confident, wrong screenshots + one false "verified" pass (read "Free plan" on a PRO account). Use a **wait floor (~9s) + settle**, and assert real data (e.g. the user's name) before judging anything.
+- **`.vercel/project.json` is STALE** — it says `projectName: "scholr"` / `orgId: team_k0yFg9SJ02utvopCFTwy4uaQ`, an org the current CLI login (`devcnisham`) cannot even see. The real prod project is **`vespor` under `nishams-projects-12e66ec9`** (`vercel projects ls` → `vespor` → Latest Production URL `https://vespor.app`). Deploying still works; the file just lies.
+- **Auto-deploy is still broken** (confirmed, not assumed): the push to `main` triggered **no** deployment — `vercel ls vespor` showed only the manual CLI deploy. Keep using `vercel deploy --prod`.
+- **`db:seed:demo` is STALE** — it predates the iOS-parity models, so it seeds **no `studySessions` and no `studentProfile`**: the dashboard heatmap and mastery rings render empty for any demo/screenshot. Had to be topped up by hand to review populated surfaces. Worth fixing before any demo or press screenshot.
+
+**Open / deferred from this session:**
+- **Subject ring colours run purple/blue/teal** against Ember's "orange-led subject/chart palette" — left alone deliberately; it's a palette decision for the founder, not a bug.
+- Prod Clerk, payments/Resend/Sentry/PostHog keys, Telegram token, DeepSeek key rotation — all unchanged.
+
+---
+
+**Session end 2026-07-16 (prior — "Ember": dark-orange premium, kinso.ai-class. THE SETTLED DIRECTION).** Founder-driven fifth pass, properly planned (plan mode + AskUserQuestion decisions) and approved. Restores the original **dark-orange identity** (recovered token-for-token from git `a3bb7ad`: warm near-black + burnt orange `hsl(14 68% 46%)` + warm amber + warm off-white) and rebuilds the public site in **kinso.ai's register**, driven by the `ui-ux-pro-max` skill's "Modern Dark" profile with founder-pinned colors. **SHIPPED — committed, pushed, LIVE on prod.**
 
 **Follow-ups (2026-07-16 → 2026-07-17):**
 - **Site follow-ups** (`39c1e6c`): live waitlist counter (public `GET /api/waitlist`); Typeform-style single-question waitlist rebuild (kinso floating header, stream+college fields dropped from UI, still optional in API); `/landing` extracted to shared `marketing-page.tsx` (live, no longer redirects); page transitions entry-only 150ms (was mode="wait", felt slow); FAQ link wired; sidebar double-"Vespor" fixed.

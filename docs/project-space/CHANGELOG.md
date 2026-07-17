@@ -7,6 +7,12 @@ _Last updated: 2026-07-17._
 
 ---
 
+## 2026-07-17 (Ember signed-in pass — first founder visual pass on the authenticated app)
+
+- `fix(app)`: **Ember signed-in pass.** First visual pass over the authenticated surfaces, driven by real signed-in Playwright captures at 1440px + 375px (Clerk sign-in token → session, demo data seeded). The gap the pass existed to find showed up mechanically: landing had `appearance-none` on **4/4** range inputs, the signed-in app on **0/2**. Fixes: slider tracks now `appearance-none` + `bg-border` (were rendering Chromium's near-white default in the warm-dark theme); `TabsTrigger` gained `gap-1.5` (icons touched labels — measured 0px on all 4 settings triggers; fixes settings + toolbox centrally, matches upstream shadcn); Control-Room caps that survived the craft/Ember sweeps sentence-cased (`STUDENT PRO`/`FREE PLAN`/`· YEAR 3`, admit card `SERIAL // {serial}` + `RETURNING`/`NEW ENROLMENT`); dashboard Subjects list metrics labelled (ring = mastery, right % = attendance — previously two unlabelled metrics side by side); `admit-card.tsx` docblock corrected (it described the superseded Control Room language and called dead no-op utilities live styling). Also dev-only CSP `'unsafe-eval'` — ClerkJS never mounted on localhost so sign-in was impossible locally; prod CSP verified unchanged. Gates: lint + tsc + build exit 0 (72 pages) + prisma validate. Deployed `dpl_4ZpckrQkTg8yPuNuhavt3nsXPPVC`, verified live. `6b11011`.
+
+---
+
 ## 2026-07-17 (final polish batch — mobile + counter + hero, countdown refinement)
 
 - `fix(mobile)`: **Launch-countdown digit tiles resized for 375px viewport** (had 21px horizontal overflow). `e43a183`.

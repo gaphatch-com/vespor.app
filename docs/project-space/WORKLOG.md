@@ -7,6 +7,32 @@ _Last updated: 2026-07-17._
 
 ---
 
+## 2026-07-17 — Ember signed-in pass (first founder visual pass on the authenticated app)
+
+**Done.** The pass every prior handoff deferred: the signed-in surfaces, reviewed against a **real signed-in browser** rather than by reading code. Obtained a session the repeatable way — dev Clerk enforces MFA, so password login dead-ends at `/sign-in/factor-two`; the path that works is a **Clerk Backend API sign-in token** → `/sign-in?__clerk_ticket=…` → `storageState` for Playwright. Captured all 15 authed pages at 1440px + 375px, plus a mechanical audit (`X // Y` eyebrows, stray caps, `.ember-glow` spread, overflow, console errors).
+
+**The finding that justified the pass** — landing had `appearance-none` on **4/4** range inputs; the signed-in app on **0/2**. The public site got the Ember treatment; its signed-in twin didn't. Mechanical, not taste.
+
+**Shipped** (`6b11011`, 9 files): slider tracks → landing treatment (were Chromium's near-white default in a warm-dark theme); `TabsTrigger` `gap-1.5` (icons touched labels — 0px measured on all 4 settings triggers, predates upstream shadcn); Control-Room caps sentence-cased (`STUDENT PRO`/`FREE PLAN`/`· YEAR 3`; admit card `SERIAL // {serial}` + `RETURNING`/`NEW ENROLMENT`); `admit-card.tsx` docblock corrected (claimed "Control Room access terminal", called dead no-op utilities live styling); dashboard Subjects rings labelled (ring = mastery, right % = attendance — two unlabelled metrics side by side); dev-only CSP `'unsafe-eval'` (**ClerkJS never mounted ⇒ sign-in impossible on localhost**). Gates: lint · tsc · build exit 0 (72 pages) · prisma validate. BUG-014…017. Deployed `dpl_4ZpckrQkTg8yPuNuhavt3nsXPPVC`, verified live.
+
+**Clean:** 0px horizontal overflow at 375px across all 15 authed pages; `.ember-glow` not spread; no `X // Y` on any *authed* page.
+
+**Found — traps, all documented in `HANDOFF.md` + `summarizechat.md`:**
+- The **`gaphatch` dev server steals `:3000`** and silently served *its own 404s* into a capture run — nearly reported as Vespor findings. Caught by opening the PNG. Pin to `-p 3100` + assert the app is Vespor.
+- **Dev loads fool naive Playwright waits (twice)** — a skeleton/placeholder predicate passes instantly against the SSR shell; `innerText.length` is constant while skeletons show so settle-detection locks onto the loading state. Cost 3 discarded runs and one **false "verified" pass** (read "Free plan" on a PRO account). Use a wait floor + settle + assert real data.
+- A stray island graphic on every page was the **React Query Devtools** button — dev-only. Traced, not reported.
+- **`.vercel/project.json` is stale** (`scholr` / an org this login can't see); real prod project is `vespor` under `nishams-projects-12e66ec9`. An empty `Aliases` in `vercel inspect` is **not** a failed deploy.
+- **Auto-deploy confirmed still broken** — the push triggered no deployment; only the manual CLI one exists.
+- **`db:seed:demo` is stale** — predates the iOS-parity models, seeds no `studySessions`/`studentProfile`, so heatmap + mastery rings render empty for demos. Topped up by hand.
+
+**Cleanup:** throwaway Clerk user deleted, `ADMIN_EMAILS` reverted, orphaned Supabase rows removed.
+
+**Deferred (founder call):** subject ring colours run purple/blue/teal against Ember's "orange-led" palette — a palette decision, not a bug.
+
+**Next:** prod Clerk migration (still #1); founder eyes on the now-fixed signed-in surfaces; fix `db:seed:demo` for the new models.
+
+---
+
 ## 2026-07-17 — Session-end polish batch (mobile fix, Join CTA, hero rework)
 
 **Scope:** Three final commits completed and deployed late 2026-07-16 night; appended to documentation 2026-07-17 to finalize session-end sync.

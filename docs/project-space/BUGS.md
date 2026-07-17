@@ -4,7 +4,7 @@ Every bug that shows up goes here. When it's fixed, flip the status and add the 
 
 **Status:** 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened
 **Severity:** 🔴 Blocker · 🟠 Major · 🟡 Minor
-_Last updated: 2026-07-10._
+_Last updated: 2026-07-17._
 
 > **How to add one:** next `BUG-###` ID, today's date, what happened, where, severity, status `🆕 Open`. On fix: status `✅ Fixed` + fix date + PR.
 
@@ -38,3 +38,7 @@ _Last updated: 2026-07-10._
 | BUG-011 | 🟡 | 2026-07-02 | 2026-07-02 | gitleaks "scan for committed secrets" check failed with 403 (missing token permission) | Granted `pull-requests: read`. PR **#26** |
 | BUG-012 | 🟡 | 2026-07-02 | 2026-07-02 | `SignOutButton` on `/settings` crashed prerender before Clerk keys existed | Guarded on `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`. PR **#29** |
 | BUG-013 | 🟠 | 2026-07-02 | 2026-07-02 | WhatsApp OTP used a weak (non-CSPRNG) random code | Switched to CSPRNG. PR **#24** |
+| BUG-014 | 🟠 | 2026-07-17 | 2026-07-17 | **Sign-in impossible on localhost** — dev CSP lacked `'unsafe-eval'`, so ClerkJS never mounted (`EvalError: Refused to evaluate a string as JavaScript`); the form rendered zero inputs. Next dev/HMR + ClerkJS dev builds both need it; prod builds do not | Added `'unsafe-eval'` gated to `NODE_ENV === "development"` in `next.config.mjs`; prod CSP header verified to still exclude it. Commit `6b11011` |
+| BUG-015 | 🟡 | 2026-07-17 | 2026-07-17 | Bunk + AI count sliders rendered a near-white track in the warm-dark theme — `w-full accent-primary` only, so Chromium painted its default track. Landing's twin widgets were styled; the signed-in app's were not (4/4 vs 0/2 on `appearance-none`) | Matched the landing treatment: `h-1.5 appearance-none rounded-full bg-border`. Track now paints the `bg-border` token. Commit `6b11011` |
+| BUG-016 | 🟡 | 2026-07-17 | 2026-07-17 | Tab icons touched their labels (0px gap, measured on all 4 settings triggers) — `TabsTrigger` had `inline-flex items-center` with no `gap-*`; this copy predates upstream shadcn adding `gap-1.5`. Affected settings + toolbox (9 triggers) | Added `gap-1.5` to `TabsTrigger` in `components/ui/tabs.tsx`. Commit `6b11011` |
+| BUG-017 | 🟡 | 2026-07-17 | 2026-07-17 | Control-Room copy survived the craft + Ember sweeps: settings `STUDENT PRO`/`FREE PLAN`/`· YEAR 3` (while the same file already rendered "Student Pro"), and the auth admit card's retired `X // Y` eyebrow (`SERIAL // {serial}`) + `RETURNING`/`NEW ENROLMENT`. Violated the Ember rule (sentence case everywhere; uppercase micro-eyebrows landing-class only) | Sentence-cased all of it; `SERIAL // {serial}` → `Serial · {serial}`. `admit-card.tsx` docblock also corrected (it described the superseded Control Room language and called dead no-op utilities live styling). Commit `6b11011` |

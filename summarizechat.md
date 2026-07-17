@@ -1,106 +1,104 @@
-# Session summary — iOS-parity features + design marathon → "Ember" (2026-07-14 → 2026-07-17)
+# Session summary — first founder visual pass over the SIGNED-IN app (2026-07-17)
 
 > Next session: read `HANDOFF.md` top block first for current-state. This file =
-> narrative + decisions. Everything committed to `main`, LIVE on prod
-> (`main` == prod, deployed manually via `vercel deploy --prod` — auto-deploy
-> still broken).
+> narrative + what the traps cost. Everything committed to `main` (HEAD `6b11011`),
+> deployed `dpl_4ZpckrQkTg8yPuNuhavt3nsXPPVC`, LIVE on vespor.app.
 
 ## TL;DR
 
-Two big workstreams shipped:
+Every prior handoff carried the same line: *"signed-in surfaces never had a founder
+visual pass."* This session did that pass — against a **real signed-in browser**,
+not by reading code.
 
-1. **iOS-parity feature integration** (`docs/IOS_PARITY_REDESIGN_PLAN.md`
-   Phases 1–4): 5 new Prisma models (StudySession, Module, Lesson, Formula,
-   personal ClassSlot) + Flashcard SRS fields, applied to Supabase; 13 new
-   userId-scoped API routes (SM-2 in `lib/srs.ts`); pages /focus /review
-   /timetable /toolbox /planner; dashboard heatmap + mastery rings;
-   subject-detail modules + KaTeX cheat-sheet; note checklists; AI chat
-   entity-creation (confirm-before-create). Security review clean; code-review
-   findings fixed.
+The single finding that justifies it, and which no amount of code-reading would
+have produced as crisply:
 
-2. **Design marathon — 5 full passes in ~3 days, settled on "Ember":**
-   - "Warm Paper" (cream+serif+coral) → founder: "AI-generated"
-   - "Control Room" (dark+teal+scanlines) → founder: "AI-generated, like small boy prompted"
-   - "Quiet craft" (Linear-register light, ultramarine) → clean, not it
-   - "Education-teal flat" (ui-ux-pro-max palette) → brief
-   - **"Ember" — SETTLED**: dark default `#121009` warm near-black + original
-     burnt-orange `hsl(14 68% 46%)` (recovered from git `a3bb7ad`), Space
-     Grotesk + DM Sans, kinso.ai-register public site. Founder picked "premium
-     restrained" + live bunk widget as hero mockup.
+| | range inputs | `appearance-none` |
+|---|---|---|
+| landing (`hero-bunk-widget`, `bunk-instrument`) | 4 | **4 ✓** |
+| signed-in app (`bunk-calculator`, `ai/page`) | 2 | **0 ✗** |
 
-Then founder follow-ups (all live): kinso waitlist (single "What's your email?"
-question, no stream/college grid), live signup counter base **9268**, big
-"Join / 9,269 / others on the waitlist." stack in landing hero (live pulse +
-10s poll + count-up), floating glass island header, /landing = no-redirect
-preview URL, FAQ section + nav, hideable app sidebar (persisted), compact
-launch countdowns under join surfaces, mobile overflow fixed (Playwright-
-verified).
+The public site got the Ember treatment. Its signed-in twin didn't. Mechanical,
+not taste.
 
-## Design rules that STICK (do not relearn hard way)
+## Shipped (`6b11011`, 9 files, +36/−21)
 
-- Founder rejects AI-default clusters. `frontend-design` skill names 3:
-  cream+serif+terracotta, dark+neon, broadsheet. Hit first two before Ember.
-- **Ember standing rules** (also HANDOFF): sentence-case copy everywhere;
-  uppercase micro-eyebrows only on landing-class pages; `.ember-glow` only 3
-  places (landing hero, final CTA, dashboard verdict) — do not spread;
-  decoration utilities (`tick-corners`/`scanlines`/`grid-field`/`cr-lamp`) are
-  CSS no-ops, leave dead; `--secondary` = quiet action background, NEVER text
-  accent (caused real invisible-text bug in LegalLayout).
-- Token architecture = the asset. 3 of 5 repaints propagated ~80% via
-  `globals.css` tokens. Keep semantic.
-- Verify visually with Playwright at 375px (chromium via `npx playwright@1.49.1
-  install chromium`). Read the PNG. In-app preview pane does NOT run page JS —
-  never trust it for hydration/theme/Clerk.
+- **Slider tracks** — `w-full accent-primary` only ⇒ Chromium painted its **default
+  near-white track** in a warm-dark theme. Now the landing treatment
+  (`h-1.5 appearance-none rounded-full bg-border`); paints `rgb(47,43,39)`.
+- **Tab icons touched labels** — `TabsTrigger` had no `gap-*` (**0px**, measured on
+  all 4 settings triggers; predates upstream shadcn's `gap-1.5`). Added `gap-1.5`
+  → 6px. Central: settings + toolbox, 9 triggers.
+- **Control-Room caps that survived the craft + Ember sweeps** — settings
+  `STUDENT PRO`/`FREE PLAN`/`· YEAR 3` (while line 193 of the *same file* already
+  said "Student Pro"); admit card `SERIAL // {serial}` (the retired `X // Y`
+  eyebrow) + `RETURNING`/`NEW ENROLMENT`. All sentence-cased.
+- **`admit-card.tsx` docblock** — called itself a "Control Room **access terminal**"
+  and described `glow-primary`/`tick-corners`/`text-glow` as live styling. They're
+  **dead no-ops**. Corrected so nobody re-costumes the auth page.
+- **Dashboard rings labelled** — ring = mastery, right-hand % = attendance, both
+  previously unlabelled and adjacent. Quiet legend + `title` labels.
+- **Dev CSP `'unsafe-eval'`** — `next dev` served a CSP without it ⇒ **ClerkJS never
+  mounted, sign-in impossible on localhost** (`EvalError`, zero inputs). Dev-only;
+  prod CSP verified to still exclude it.
 
-## Latest state (2026-07-17 EOD)
+Gates: lint · tsc · build exit 0 (72 pages) · prisma validate. Bugs BUG-014…017.
+Clean: 0px overflow at 375px across all 15 authed pages; `.ember-glow` not spread.
 
-HEAD `c3019f2`, deploy `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E`, live vespor.app.
-Landing + waitlist Playwright-verified at 375px + 1440px — both 0px overflow,
-clean. Join stack + centered compact countdown on both; `JoinCta` number
-pulses (reduced-motion gated) + 10s poll.
+## How the signed-in session was obtained (repeatable)
 
-## Waitlist counter (how it works)
+Dev Clerk enforces MFA, so password login dead-ends at `/sign-in/factor-two`.
+The working path: **Clerk Backend API sign-in token (ticket)** →
+`/sign-in?__clerk_ticket=<token>` → session → `storageState` for Playwright.
+Throwaway user created via Backend API (bypasses the sign-up allowlist), email
+added to `ADMIN_EMAILS` (launch-gating redirects non-admins), demo data seeded.
+**All of it cleaned up afterwards** — Clerk user deleted, env reverted, orphaned
+Supabase rows removed.
 
-- `GET /api/waitlist` → `{count: WAITLIST_BASE + realCount}`, `WAITLIST_BASE=9268`
-  in `frontend/src/app/api/waitlist/route.ts`. POST returns same as queue token.
-- `components/landing/join-cta.tsx` = the "Join / N / others" stack (comma
-  count-up, live pulse, 10s poll). Used in landing hero + waitlist hero.
-- Google/Apple one-tap join = **deferred (DEC-023)**: dev Clerk allowlist
-  locked to 2 emails, Apple OAuth unconfigured. Revisit at prod Clerk.
+## Traps that cost real time — do not relearn
 
-## Open blockers (unchanged)
+1. **Another dev server steals :3000.** The `gaphatch` project (same Vercel account)
+   rebinds `:3000` when free and **silently served its own 404s into a screenshot
+   run** — "GAPHATCH/WORK/SERVICES" nearly got reported as Vespor CAPS violations.
+   Caught only by opening the PNG. **Pin to `-p 3100` and assert the page is
+   Vespor** before trusting any localhost capture.
+2. **This app's dev loads fool naive Playwright waits — twice.**
+   - `waitForFunction` on skeletons/placeholders **passes instantly** against the
+     SSR shell → screenshots mid-load.
+   - `innerText.length` is **constant while skeletons show** → settle-detection
+     locks onto the *loading* state.
+   Both produce confident, wrong output. Cost: 3 discarded capture runs and one
+   **false "verified" pass** (read "Free plan" on a PRO account). Fix: **wait floor
+   (~9s) + settle**, and assert real data (the user's name) before judging copy.
+3. **Verify before reporting.** A stray tropical-island graphic on every page looked
+   like a real artifact — it's the **React Query Devtools** button
+   (`providers.tsx:41`), dev-only, absent in prod. Traced instead of reported.
+4. **`.vercel/project.json` lies** — says `scholr`/`team_k0yFg9SJ02utvopCFTwy4uaQ`,
+   an org the CLI login (`devcnisham`) can't see. Real prod project is **`vespor`
+   under `nishams-projects-12e66ec9`** (`vercel projects ls` → Latest Production
+   URL `https://vespor.app`). An empty `Aliases` field in `vercel inspect` is **not**
+   evidence of a failed deploy — the preview URL is gated by deployment protection.
+5. **Auto-deploy is still broken** — *confirmed*, not assumed: the push triggered
+   **no** deployment; `vercel ls vespor` showed only the manual CLI one.
 
-- **Prod Clerk = #1 launch action.** `/dashboard` + `/onboarding` 404 on
+## Known-stale, worth fixing
+
+- **`db:seed:demo` predates the iOS-parity models** — seeds **no `studySessions`,
+  no `studentProfile`** ⇒ dashboard heatmap + mastery rings render **empty** for any
+  demo. Had to be topped up by hand. Fix before any demo or press screenshot.
+- **Subject ring colours** run purple/blue/teal against Ember's "orange-led"
+  palette. Left alone deliberately — founder's palette call, not a bug.
+
+## Blockers (unchanged)
+
+- 🔴 **Prod Clerk = #1 launch action.** `/dashboard` + `/onboarding` 404 on
   vespor.app for everyone until `pk_live` (founder dashboard steps in HANDOFF).
-  Signed-in surfaces NEVER had founder visual pass in any of 5 designs.
-- Vercel auto-deploy broken since org migration → every push needs manual
-  `vercel deploy --prod` from repo root. CLI polling dies on flaky net
-  (EPIPE/ETIMEDOUT); deployment usually completes — `vercel inspect <dpl_id>`
-  before re-deploy.
-- Pending keys: Stripe/Razorpay/Resend/Sentry/PostHog; Telegram bot token;
-  DeepSeek key rotation (transcript exposure).
-
-## Process notes
-
-- **Session-end protocol now a standing memory rule** (`~/.claude/.../memory/
-  session-end-docs-protocol.md`): at ~95% context or wrap-up, auto-run full
-  docs sync (project-space trackers, workupdate.md, HANDOFF.md, this file),
-  commit + push. No way to read context % — trigger on summarization event or
-  long-session feel.
-- Sub-agent fleet that worked: disjoint file batches, forbidden-list for shared
-  files, tsc+lint per agent (never parallel `next build`), one consolidated
-  build at end. During API-flaky windows agents die mid-run — resume via
-  SendMessage (progress monotonic) or take over by hand after repeated deaths.
-- Machine sometimes has runaway IDE processes pinning CPU → builds/tsc time
-  out. Check `ps aux` before blaming code.
-- `ui-ux-pro-max` skill installed globally (`~/.claude/skills/ui-ux-pro-max`);
-  `--design-system` generator drove teal + Ember passes (colors overridden by
-  founder brief where pinned).
+- Pending keys: Stripe/Razorpay/Resend/Sentry/PostHog; Telegram token; DeepSeek
+  key rotation.
 
 ## Kickoff for next session
 
-Read `HANDOFF.md` top block. Likely next moves in order:
-1. Prod Clerk migration (founder dashboard steps → agent swaps env vars,
-   re-applies allowlist, deploys, verifies /dashboard 200).
-2. Founder signed-in visual pass on Ember app surfaces; tune what reads off.
-3. Payments/Resend keys when they land (code guarded, ready).
+1. **Prod Clerk migration** — still #1; unblocks `/dashboard` for real users.
+2. Founder eyes on the Ember signed-in surfaces now that they're fixed + reviewable
+   (screenshots reproducible via the ticket flow above).
+3. Fix `db:seed:demo` for the new models — cheap, and every future screenshot needs it.
