@@ -23,7 +23,7 @@ _Last updated: 2026-07-17._
 - A stray island graphic on every page was the **React Query Devtools** button — dev-only. Traced, not reported.
 - **`.vercel/project.json` is stale** (`scholr` / an org this login can't see); real prod project is `vespor` under `nishams-projects-12e66ec9`. An empty `Aliases` in `vercel inspect` is **not** a failed deploy.
 - **Auto-deploy confirmed still broken** — the push triggered no deployment; only the manual CLI one exists.
-- **`db:seed:demo` is stale** — predates the iOS-parity models, seeds no `studySessions`/`studentProfile`, so heatmap + mastery rings render empty for demos. Topped up by hand.
+- **`db:seed:demo` was stale** — predated the iOS-parity models, so heatmap/`/timetable`/subject-detail rendered empty on a "seeded" account. **Fixed same session** (`9502340`): now seeds `StudentProfile`, `StudySession` (105 days = the API's `HEATMAP_DAYS`), `user.streak`, `Module`/`Lesson`, `Formula`, `ClassSlot`, Flashcard SRS state; wipe list extended (`StudySession.subjectId` is SetNull, so it survives the subject delete and must be cleared by `userId`). Verified signed-in + idempotent across two runs. Gotcha: `/api/flashcards/review` counts `dueDate: null` as **due** — unseeded cards were a flat pile of new cards, not an empty queue.
 
 **Cleanup:** throwaway Clerk user deleted, `ADMIN_EMAILS` reverted, orphaned Supabase rows removed.
 

@@ -83,9 +83,15 @@ Supabase rows removed.
 
 ## Known-stale, worth fixing
 
-- **`db:seed:demo` predates the iOS-parity models** — seeds **no `studySessions`,
-  no `studentProfile`** ⇒ dashboard heatmap + mastery rings render **empty** for any
-  demo. Had to be topped up by hand. Fix before any demo or press screenshot.
+- ~~`db:seed:demo` predates the iOS-parity models~~ — **FIXED same session**
+  (`9502340`). Now seeds `StudentProfile`, `StudySession` (105 days = the API's
+  `HEATMAP_DAYS`), `user.streak`, `Module`/`Lesson`, `Formula`, `ClassSlot` and
+  Flashcard SRS state; wipe list extended so it stays idempotent. Verified
+  signed-in: heatmap fills, streak 12, timetable 10 slots, modules 3/3, KaTeX
+  renders. Gotcha found while doing it: `/api/flashcards/review` counts
+  `dueDate: null` as **due**, so unseeded cards were never an *empty* queue —
+  they were one flat pile of new cards. (An early draft comment claimed
+  otherwise; corrected before commit.)
 - **Subject ring colours** run purple/blue/teal against Ember's "orange-led"
   palette. Left alone deliberately — founder's palette call, not a bug.
 
