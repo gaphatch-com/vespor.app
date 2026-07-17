@@ -42,6 +42,9 @@ _Last updated: 2026-07-14._
 | FEAT-051 | **Hideable sidebar (desktop)** — new PanelLeft toggle in topbar; desktop sidebar now collapses/expands. User preference persisted via Zustand `skipHydration` to avoid hydration mismatch. New shared `components/layout/app-shell.tsx` for dashboard sidebar state + layout delegation. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-17 | `3b6ea18` |
 | FEAT-052 | **Landing hero simplified** — Join CTA stack moved directly under buttons; "Launching soon · Early access · N already in line" microcopy removed. Final CTA now headline + Join button only. Deployed `dpl_4uTfhD4BNHUU9YsSd2W7P8aqheeN`. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-17 | `f38afc9` |
 | FEAT-053 | **Launch-countdown mobile fix** — digit tiles resized for 375px viewport (removed 21px overflow); verified via Playwright mobile screenshots. | frontend | 🚀 Shipped | 2026-07-16 | 2026-07-17 | `e43a183` |
+| FEAT-054 | **Compact LaunchCountdown variant** — new compact countdown component placed under landing hero Join stack AND under the waitlist join card for consistency. | frontend | 🚀 Shipped | 2026-07-17 | 2026-07-17 | `9b71d84` |
+| FEAT-055 | **Live-pulse counter on Join CTA** — `JoinCta` number now pulses with opacity+scale loop animation (reduced-motion gated); polling interval improved from 30s → **10s** for more live feel. Deployed `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E`. | frontend | 🚀 Shipped | 2026-07-17 | 2026-07-17 | `9b71d84` |
+| FEAT-056 | **Landing hero countdown centered** — countdown tiles shifted from left-aligned to center-aligned under the Join stack for visual balance. Mobile (375px) + desktop (1440px) verified via Playwright; 0px horizontal overflow on both. | frontend | 🚀 Shipped | 2026-07-17 | 2026-07-17 | `c3019f2` |
 
 ## Recently shipped (prior cycle, 2026-07-16)
 

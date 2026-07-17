@@ -7,11 +7,13 @@ _Last updated: 2026-07-17._
 
 ---
 
-## 2026-07-17 (final polish batch — mobile + counter + hero)
+## 2026-07-17 (final polish batch — mobile + counter + hero, countdown refinement)
 
 - `fix(mobile)`: **Launch-countdown digit tiles resized for 375px viewport** (had 21px horizontal overflow). `e43a183`.
 - `feat(landing)`: **Kinso-style Join CTA component + hideable sidebar.** New `components/landing/join-cta.tsx` ("Join / 9,269 / others on the waitlist" — comma-formatted, counts up, 30s refresh); desktop sidebar now toggleable via PanelLeft topbar button, preference persisted via Zustand with `skipHydration`. New client `components/layout/app-shell.tsx` for dashboard sidebar state + layout delegation. `3b6ea18`.
 - `redesign(landing)`: **Hero simplified — Join stack moved directly under CTA buttons.** Removed "Launching soon · Early access · N already in line" microcopy; final CTA back to headline + Join now. Deployed `dpl_4uTfhD4BNHUU9YsSd2W7P8aqheeN`, verified prod screenshot (0px mobile overflow). `f38afc9`.
+- `feat(landing)`: **Compact LaunchCountdown variant placed on landing hero + waitlist join card; JoinCta counter pulses (opacity+scale loop, reduced-motion gated); polling every 10s (was 30s).** Live counter refresh on landing + waitlist eyebrow. Deployed `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E`. `9b71d84`.
+- `fix(landing)`: **Landing hero countdown tiles centered** (was left-aligned). Mobile (375px) + desktop (1440px) full verified via Playwright; 0px horizontal overflow. `c3019f2`.
 
 ## 2026-07-16 (polish + follow-ups)
 

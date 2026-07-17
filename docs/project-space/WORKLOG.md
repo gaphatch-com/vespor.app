@@ -24,6 +24,20 @@ Simplified: Join stack moved directly under CTA buttons. Removed "Launching soon
 **Quality gates:**
 ✅ Mobile overflow verified via Playwright screenshots; Join counter live (30s polling, counts up); sidebar toggle persists. All surfaces (hero counter, eyebrow, success card) now use unified `WAITLIST_BASE=9268` offset.
 
+**Compact LaunchCountdown variant + live-pulse counter (commit `9b71d84`):**
+- New compact `LaunchCountdown` component variant placed under the landing hero Join stack AND under the waitlist join card.
+- `JoinCta` counter number now pulses with opacity+scale loop animation (reduced-motion gated).
+- Polling interval improved: 30s → **10s** for a more live feel on the queue counter.
+- Deployed `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E`; verified all routes 200.
+
+**Landing hero countdown centered (commit `c3019f2`):**
+- Countdown tiles shifted from left-aligned to **center-aligned** under the Join stack for visual balance.
+- Mobile + desktop verified via Playwright screenshots: landing + waitlist both **0px horizontal overflow**, layouts clean across 375px (iPhone 12 mini) and 1440px (desktop) viewports.
+- Deployed `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E` (same deploy continues); HEAD now `c3019f2`.
+
+**Quality gates (final):**
+✅ Full mobile (375px) + desktop (1440px) verification via Playwright screenshots; no horizontal overflow; countdown tiles centered; Join counter pulses on landing + waitlist; all 39 API routes responding 200; lint + tsc + build green; no security review needed (visual polish only).
+
 ---
 
 ## 2026-07-16 — "Ember" design system + site follow-ups + mobile tuning (deployed)

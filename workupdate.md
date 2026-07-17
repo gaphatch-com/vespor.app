@@ -47,10 +47,10 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
 
 | | |
 |---|---|
-| **Live URL** | https://vespor.app (primary; `vespor-in.vercel.app` is fallback). Latest deploy: `dpl_4uTfhD4BNHUU9YsSd2W7P8aqheeN` (2026-07-17, all routes 200) |
+| **Live URL** | https://vespor.app (primary; `vespor-in.vercel.app` is fallback). Latest deploy: `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E` (2026-07-17, HEAD `c3019f2`, mobile 375px + desktop 1440px verified via Playwright, 0px horizontal overflow, all routes 200) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit (local HEAD)** | `f38afc9` (redesign(landing): hero simplified — Join stack under buttons). In working tree (uncommitted): iOS-parity redesign Phase 1–2 (Warm Paper design system, 5 new schema models, 13 new API routes, 5 new pages, redesigned shell, new deps). Quality gates pending before commit. |
+| **Current commit (local HEAD)** | `c3019f2` (fix(landing): countdown tiles centered; mobile 375px + desktop 1440px verified, 0px overflow). Deployed `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E`. In working tree (uncommitted): iOS-parity redesign Phase 1–2 (Warm Paper design system, 5 new schema models, 13 new API routes, 5 new pages, redesigned shell, new deps). Quality gates pending before commit. |
 | **In working tree (WIP)** | Warm Paper design foundation (new tokens, Fraunces serif, capsule nav, page transitions), 5 new schema models (`StudySession`, `Module`, `Lesson`, `Formula`, `ClassSlot`), SRS flashcard fields, 13 new API routes (all userId-scoped + strict Zod), 5 new pages (Focus, Review, Timetable, Toolbox, Planner), dashboard heatmap + mastery rings, note checklists, AI chat entity-creation, 5 new deps. Schema already committed + db:push done; rest in working tree. Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–2. **Not yet deployed.** Quality gates (lint/tsc/build/review) pending before commit. |
 | **GitHub org** | `gaphatch-com/vespor.app` (transferred from `devcnisham/vespor` Jul 14) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`, access locked to 2 people); production Clerk deferred to Beta |

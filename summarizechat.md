@@ -52,6 +52,13 @@ verified).
   install chromium`). Read the PNG. In-app preview pane does NOT run page JS —
   never trust it for hydration/theme/Clerk.
 
+## Latest state (2026-07-17 EOD)
+
+HEAD `c3019f2`, deploy `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E`, live vespor.app.
+Landing + waitlist Playwright-verified at 375px + 1440px — both 0px overflow,
+clean. Join stack + centered compact countdown on both; `JoinCta` number
+pulses (reduced-motion gated) + 10s poll.
+
 ## Waitlist counter (how it works)
 
 - `GET /api/waitlist` → `{count: WAITLIST_BASE + realCount}`, `WAITLIST_BASE=9268`
