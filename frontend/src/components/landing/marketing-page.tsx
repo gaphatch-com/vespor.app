@@ -160,8 +160,8 @@ export function MarketingPage() {
               </div>
               <JoinCta showButton={false} className="mt-10" />
               <div className="mt-6">
-                <LaunchCountdown compact className="justify-center lg:justify-start" />
-                <p className="mt-2 text-center text-xs text-muted-foreground lg:text-left">
+                <LaunchCountdown compact className="justify-center" />
+                <p className="mt-2 text-center text-xs text-muted-foreground">
                   until launch — August 1, 2026
                 </p>
               </div>
