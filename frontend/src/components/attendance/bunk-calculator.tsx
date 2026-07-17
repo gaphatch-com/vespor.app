@@ -93,7 +93,7 @@ export function BunkCalculator({
           onChange={(e) => setLocalThreshold(Number(e.target.value))}
           onMouseUp={() => onThresholdCommit?.(localThreshold)}
           onTouchEnd={() => onThresholdCommit?.(localThreshold)}
-          className="w-full accent-primary"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
         />
       </div>
 

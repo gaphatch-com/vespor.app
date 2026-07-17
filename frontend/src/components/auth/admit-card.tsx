@@ -4,19 +4,21 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { cn } from "@/lib/utils"
 
 /**
- * The auth surface, styled as a Control Room **access terminal** — the
- * console a student authenticates against to reach the rest of the panel.
- * A mono kicker, a live status lamp standing in for the old issue-stamp, a
- * serial readout, and the "credentials" panel where the Clerk form (or its
- * fallback) sits — same instrument-panel language as the rest of the
- * redesigned public site (tick corners, mono labels, phosphor glow).
+ * The auth surface, styled as an admit card — a kicker, a status lamp standing
+ * in for the issue-stamp, a serial readout, and the "credentials" panel where
+ * the Clerk form (or its fallback) sits.
+ *
+ * Copy here is sentence case, per the Ember rule that uppercase micro-eyebrows
+ * are landing-class only. The `glow-primary`/`tick-corners`/`text-glow` classes
+ * below are leftovers from the retired Control Room pass and are CSS no-ops —
+ * they render nothing and are left dead deliberately.
  *
  * Presentational only (no hooks) so it can render on the server and still show
  * its full frame when auth is not configured — the form area just holds a
  * different child.
  */
 interface AdmitCardProps {
-  /** Small uppercase document label, e.g. "Access terminal". */
+  /** Small document label, e.g. "Welcome back". */
   kicker: string
   /** Status-lamp label, e.g. "Returning" / "New enrolment". */
   stamp: string
@@ -58,7 +60,7 @@ export function AdmitCard({
         <div className="relative px-6 py-7 sm:px-8 sm:py-8">
           {/* Serial row */}
           <div className="flex items-center justify-between gap-3">
-            <span className="label-mono">SERIAL // {serial}</span>
+            <span className="label-mono">Serial · {serial}</span>
             <LogoMark size={22} aria-hidden />
           </div>
 

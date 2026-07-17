@@ -281,7 +281,7 @@ export default function AiToolsPage() {
                         m.key === "flashcards" ? 20 : 15
                       )}
                       onChange={(e) => setCount(Number(e.target.value))}
-                      className="accent-primary"
+                      className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">

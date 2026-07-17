@@ -277,6 +277,10 @@ export default function DashboardPage() {
             </div>
           ) : topSubjects.length > 0 ? (
             <ul>
+              {/* Two different metrics sit on one row — say which is which. */}
+              <li className="px-3 pb-1 text-xs text-muted-foreground">
+                Ring shows mastery · number shows attendance
+              </li>
               {topSubjects.map((subject) => {
                 const att = summaryBySubject.get(subject.id)
                 const mastery = Math.round(subject.masteryScore)
@@ -285,17 +289,20 @@ export default function DashboardPage() {
                     key={subject.id}
                     className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-muted/60"
                   >
-                    <MasteryRing
-                      percent={mastery}
-                      color={subject.color ?? "hsl(var(--primary))"}
-                      size={26}
-                    />
+                    <span title={`Mastery ${mastery}%`} className="flex shrink-0">
+                      <MasteryRing
+                        percent={mastery}
+                        color={subject.color ?? "hsl(var(--primary))"}
+                        size={26}
+                      />
+                    </span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                       {subject.name}
                     </span>
                     {att && att.total > 0 ? (
                       <span
                         className="readout text-xs font-medium"
+                        title={`Attendance ${Math.round(att.percentage)}%`}
                         style={{
                           color: att.isSafe
                             ? "hsl(var(--tertiary))"

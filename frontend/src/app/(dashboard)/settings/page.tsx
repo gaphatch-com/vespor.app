@@ -101,7 +101,7 @@ export default function SettingsPage() {
         </div>
         <StatusLamp
           tone={isPro ? "live" : "idle"}
-          label={isPro ? "STUDENT PRO" : "FREE PLAN"}
+          label={isPro ? "Student Pro" : "Free plan"}
           pulse={isPro}
         />
       </div>
@@ -158,7 +158,7 @@ export default function SettingsPage() {
                     <p className="label-mono mt-1">
                       {user.studentProfile.branch}
                       {user.studentProfile.year
-                        ? ` · YEAR ${user.studentProfile.year}`
+                        ? ` · Year ${user.studentProfile.year}`
                         : ""}
                     </p>
                   ) : null}
