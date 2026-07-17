@@ -147,14 +147,25 @@ export function MarketingPage() {
                 a dozen WhatsApp groups, into one calm place that shows you
                 exactly where you stand.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg">
+              {/* Mobile: both actions share one row (equal width, labels wrap
+                  inside instead of truncating). ≥sm: normal auto-width row. */}
+              <div className="mt-8 flex flex-row items-stretch gap-3">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-auto min-h-10 flex-1 whitespace-normal px-4 py-2 text-center sm:flex-none sm:px-8"
+                >
                   <Link href={ctaHref}>
-                    {waitlistMode ? "Join the waitlist" : "Get started free"}{" "}
-                    <ArrowRight className="h-4 w-4" />
+                    {waitlistMode ? "Join the waitlist" : "Get started free"}
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline">
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-auto min-h-10 flex-1 whitespace-normal px-4 py-2 text-center sm:flex-none sm:px-8"
+                >
                   <Link href="/sign-in">I already have an account</Link>
                 </Button>
               </div>
