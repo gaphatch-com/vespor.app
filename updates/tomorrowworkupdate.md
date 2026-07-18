@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-07-19 — Sunday
+## 2026-07-20 — Monday
 
 ### Track B — External dashboards (manual, needs dashboard access)
 
