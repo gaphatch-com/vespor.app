@@ -166,6 +166,44 @@
     );
   }
 
+  /* Kinso-style landing palette — SCOPED to the marketing page only (the rest of
+     the app keeps the monochrome theme, light or dark). Light warm off-white
+     base, BLACK ink (not grey), black pill actions. Redefining the tokens on
+     this wrapper light-locks the landing even when the app is in dark mode,
+     because descendants read custom properties from the nearest ancestor. */
+  .kinso-landing {
+    --background: 36 33% 98%;
+    --surface: 36 30% 97%;
+    --foreground: 0 0% 5%; /* black ink */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 5%;
+    --primary: 0 0% 6%; /* black pill actions */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 10%;
+    --tertiary: 0 0% 22%;
+    --tertiary-foreground: 0 0% 100%;
+    --muted: 36 20% 95%;
+    --muted-foreground: 0 0% 26%; /* dark, still reads near-black */
+    --accent: 36 24% 94%;
+    --accent-foreground: 0 0% 6%;
+    --border: 30 14% 89%;
+    --input: 30 14% 86%;
+    --ring: 0 0% 8%;
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+  }
+  /* The kinso signature: a soft peach → cool-blue → mint pastel wash. Replaces
+     the (neutralized) ember bloom behind the hero + final CTA. */
+  .kinso-wash {
+    background:
+      radial-gradient(58% 55% at 6% 2%, hsl(16 64% 88% / 0.9), transparent 60%),
+      radial-gradient(55% 60% at 100% 16%, hsl(202 54% 89% / 0.85), transparent 62%),
+      radial-gradient(52% 52% at 80% 44%, hsl(158 42% 90% / 0.55), transparent 70%);
+  }
+
   /* Neutralized decorations (kept as valid selectors, render nothing). */
   .tick-corners {
     position: relative;

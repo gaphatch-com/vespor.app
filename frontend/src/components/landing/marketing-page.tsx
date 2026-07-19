@@ -124,14 +124,14 @@ export function MarketingPage() {
   ]
 
   return (
-    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="kinso-landing relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero — the one ember moment */}
       <section className="relative">
         <div
           aria-hidden
-          className="ember-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+          className="kinso-wash pointer-events-none absolute inset-x-0 top-0 h-[680px]"
         />
         <div className="safe-top relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
@@ -448,11 +448,11 @@ export function MarketingPage() {
         </div>
       </section>
 
-      {/* Final CTA — the ember returns */}
+      {/* Final CTA — the kinso wash returns */}
       <section className="safe-bottom relative border-t border-border">
         <div
           aria-hidden
-          className="ember-glow pointer-events-none absolute inset-0"
+          className="kinso-wash pointer-events-none absolute inset-0"
         />
         <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
           <Reveal>
