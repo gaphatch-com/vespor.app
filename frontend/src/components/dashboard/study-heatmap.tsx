@@ -13,16 +13,17 @@ import { cn } from "@/lib/utils"
 const WEEKS = 15
 const DAYS_PER_WEEK = 7
 
-// Sequential ramp (minutes → intensity) in the brand ember orange — one hue,
-// low to high heat, so intensity is the only variable. Empty day falls back
-// to the neutral `muted` token rather than a 6th ramp step.
+// Sequential grayscale ramp (minutes → intensity) — one neutral scale, low to
+// high heat, so intensity is the only variable. Light mode darkens toward black
+// with more study; dark mode lightens toward white. Empty day falls back to the
+// neutral `muted` token rather than a 6th ramp step.
 const BUCKET_CLASSES = [
   "bg-muted", // 0 min — no activity
-  "bg-[hsl(20,55%,90%)] dark:bg-[hsl(18,40%,17%)]", // 1–15 min
-  "bg-[hsl(18,62%,78%)] dark:bg-[hsl(16,52%,27%)]", // 16–30 min
-  "bg-[hsl(16,66%,64%)] dark:bg-[hsl(15,60%,38%)]", // 31–60 min
-  "bg-[hsl(15,68%,54%)] dark:bg-[hsl(14,68%,48%)]", // 61–120 min
-  "bg-[hsl(14,68%,46%)] dark:bg-[hsl(16,78%,58%)]", // 120+ min
+  "bg-[hsl(0,0%,84%)] dark:bg-[hsl(0,0%,20%)]", // 1–15 min
+  "bg-[hsl(0,0%,66%)] dark:bg-[hsl(0,0%,34%)]", // 16–30 min
+  "bg-[hsl(0,0%,48%)] dark:bg-[hsl(0,0%,50%)]", // 31–60 min
+  "bg-[hsl(0,0%,30%)] dark:bg-[hsl(0,0%,72%)]", // 61–120 min
+  "bg-[hsl(0,0%,14%)] dark:bg-[hsl(0,0%,92%)]", // 120+ min
 ]
 
 const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""]

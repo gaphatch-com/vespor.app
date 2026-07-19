@@ -4,101 +4,103 @@
 
 @layer base {
   :root {
-    /* "Ember" — warm light variant (dark is the app's default; this serves
-       the toggle). Warm paper white, warm ink, the burnt-orange primary. */
-    --background: 30 25% 98%;
-    --foreground: 20 15% 10%; /* warm ink */
+    /* Monochrome — light variant (dark is the app's default; this serves the
+       toggle). Pure grayscale: white paper, near-black ink, black as the one
+       action color. No hue anywhere (saturation is 0 on every token). */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
 
-    --surface: 30 22% 96%;
+    --surface: 0 0% 97%;
 
     --card: 0 0% 100%;
-    --card-foreground: 20 15% 10%;
+    --card-foreground: 0 0% 9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 20 15% 10%;
+    --popover-foreground: 0 0% 9%;
 
-    --primary: 14 68% 46%; /* burnt orange #C4501F */
+    --primary: 0 0% 9%; /* black is the action color in light mode */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 28 25% 93%; /* quiet warm action */
-    --secondary-foreground: 20 15% 14%;
+    --secondary: 0 0% 94%; /* quiet gray action */
+    --secondary-foreground: 0 0% 14%;
 
-    --tertiary: 161 45% 34%; /* muted green (success) */
+    --tertiary: 0 0% 30%; /* success → dark gray (distinguished by lightness) */
     --tertiary-foreground: 0 0% 100%;
 
-    --warning: 28 68% 42%; /* warm amber */
+    --warning: 0 0% 45%; /* mid gray */
     --warning-foreground: 0 0% 100%;
 
-    --muted: 28 20% 94%;
-    --muted-foreground: 24 8% 42%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 28 22% 92%;
-    --accent-foreground: 20 15% 10%;
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 9%;
 
-    --destructive: 0 72% 47%;
+    --destructive: 0 0% 22%; /* danger → very dark gray */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 28 18% 88%;
-    --input: 28 18% 85%;
-    --ring: 14 68% 46%;
+    --border: 0 0% 88%;
+    --input: 0 0% 85%;
+    --ring: 0 0% 9%;
 
-    /* Subject palette (6) — ember orange leads */
-    --chart-1: 14 68% 46%; /* orange */
-    --chart-2: 28 68% 42%; /* amber */
-    --chart-3: 161 45% 34%; /* green */
-    --chart-4: 262 50% 54%; /* violet */
-    --chart-5: 340 60% 50%; /* rose */
-    --chart-6: 210 65% 44%; /* blue */
+    /* Subject palette (6) — grayscale ramp, spread by lightness so the six
+       stay distinguishable without any hue. */
+    --chart-1: 0 0% 15%;
+    --chart-2: 0 0% 30%;
+    --chart-3: 0 0% 44%;
+    --chart-4: 0 0% 56%;
+    --chart-5: 0 0% 68%;
+    --chart-6: 0 0% 80%;
 
     --radius: 0.75rem;
   }
 
   .dark {
-    /* "Ember" — the primary identity. Warm near-black (never pure #000),
-       burnt-orange accent, warm off-white ink. Elevation = lighter surface
-       + hairline border + soft shadow. */
-    --background: 20 10% 6%; /* #121009 warm near-black */
-    --foreground: 40 12% 94%; /* warm off-white */
+    /* Monochrome — the primary identity. Near-black canvas, off-white ink,
+       white as the one action color. No hue anywhere (saturation is 0). */
+    --background: 0 0% 4%; /* #0a0a0a near-black */
+    --foreground: 0 0% 96%;
 
-    --surface: 21 9% 7%;
+    --surface: 0 0% 6%;
 
-    --card: 22 9% 10%;
-    --card-foreground: 40 12% 94%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 22 9% 10%;
-    --popover-foreground: 40 12% 94%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 14 68% 46%; /* the remembered burnt orange */
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 96%; /* white is the action color in dark mode */
+    --primary-foreground: 0 0% 9%;
 
-    --secondary: 24 8% 16%; /* quiet warm-dark action */
-    --secondary-foreground: 38 12% 90%;
+    --secondary: 0 0% 16%; /* quiet gray action */
+    --secondary-foreground: 0 0% 90%;
 
-    --tertiary: 161 45% 42%; /* muted green (success) */
-    --tertiary-foreground: 0 0% 100%;
+    --tertiary: 0 0% 72%; /* success → light gray */
+    --tertiary-foreground: 0 0% 9%;
 
-    --warning: 28 68% 50%; /* warm amber */
-    --warning-foreground: 26 60% 8%;
+    --warning: 0 0% 62%; /* mid-light gray */
+    --warning-foreground: 0 0% 9%;
 
-    --muted: 23 8% 13%;
-    --muted-foreground: 38 8% 64%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 64%;
 
-    --accent: 24 8% 15%;
-    --accent-foreground: 40 12% 94%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 96%;
 
-    --destructive: 0 68% 56%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 0% 78%; /* danger → light gray (stands out on dark) */
+    --destructive-foreground: 0 0% 9%;
 
-    --border: 26 9% 17%;
-    --input: 26 9% 20%;
-    --ring: 16 78% 56%;
+    --border: 0 0% 17%;
+    --input: 0 0% 22%;
+    --ring: 0 0% 80%;
 
-    --chart-1: 16 78% 58%; /* orange, lifted */
-    --chart-2: 30 75% 58%; /* amber */
-    --chart-3: 158 42% 52%; /* green */
-    --chart-4: 262 55% 68%; /* violet */
-    --chart-5: 340 62% 64%; /* rose */
-    --chart-6: 210 70% 62%; /* blue */
+    /* Subject palette (6) — grayscale ramp, spread by lightness. */
+    --chart-1: 0 0% 92%;
+    --chart-2: 0 0% 80%;
+    --chart-3: 0 0% 68%;
+    --chart-4: 0 0% 56%;
+    --chart-5: 0 0% 44%;
+    --chart-6: 0 0% 32%;
   }
 }
 
@@ -144,11 +146,11 @@
   .panel {
     background-color: hsl(var(--card));
     border: 1px solid hsl(var(--border));
-    box-shadow: 0 1px 2px hsl(20 30% 4% / 0.06);
+    box-shadow: 0 1px 2px hsl(0 0% 4% / 0.06);
   }
   .dark .panel {
     box-shadow:
-      inset 0 1px 0 hsl(40 30% 90% / 0.03),
+      inset 0 1px 0 hsl(0 0% 90% / 0.03),
       0 1px 2px hsl(0 0% 0% / 0.35),
       0 12px 32px -18px hsl(0 0% 0% / 0.55);
   }
@@ -158,8 +160,8 @@
   .ember-glow {
     background: radial-gradient(
       ellipse 55% 45% at 50% 42%,
-      hsl(16 80% 50% / 0.16),
-      hsl(20 70% 40% / 0.06) 55%,
+      hsl(0 0% 50% / 0.16),
+      hsl(0 0% 40% / 0.06) 55%,
       transparent 75%
     );
   }
@@ -308,14 +310,14 @@
 .vespor-spotlight {
   background: radial-gradient(
     1100px 560px at 50% -12%,
-    hsl(14 63% 55% / 0.12),
+    hsl(0 0% 55% / 0.12),
     transparent 70%
   );
 }
 .vespor-grid-bg {
   background-image:
-    linear-gradient(to right, hsl(40 15% 50% / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(40 15% 50% / 0.06) 1px, transparent 1px);
+    linear-gradient(to right, hsl(0 0% 50% / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(0 0% 50% / 0.06) 1px, transparent 1px);
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(
     ellipse at center,
@@ -326,8 +328,8 @@
 }
 .vespor-mesh-bg {
   background:
-    radial-gradient(at 20% 25%, hsl(14 63% 55% / 0.1), transparent 45%),
-    radial-gradient(at 80% 20%, hsl(30 60% 55% / 0.07), transparent 45%),
+    radial-gradient(at 20% 25%, hsl(0 0% 55% / 0.1), transparent 45%),
+    radial-gradient(at 80% 20%, hsl(0 0% 55% / 0.07), transparent 45%),
     radial-gradient(at 60% 85%, hsl(0 0% 60% / 0.05), transparent 45%);
 }
 .vespor-noise {
@@ -747,21 +749,21 @@
 /* ── Ember depth (authenticated app) ──────────────────────────────────
    Soft, warm-black elevation. Two tiers only. */
 .warm-shadow {
-  box-shadow: 0 1px 2px hsl(20 30% 4% / 0.06);
+  box-shadow: 0 1px 2px hsl(0 0% 4% / 0.06);
 }
 .warm-shadow-lg {
   box-shadow:
-    0 2px 4px hsl(20 30% 4% / 0.07),
-    0 16px 40px -16px hsl(20 30% 4% / 0.16);
+    0 2px 4px hsl(0 0% 4% / 0.07),
+    0 16px 40px -16px hsl(0 0% 4% / 0.16);
 }
 .dark .warm-shadow {
   box-shadow:
-    inset 0 1px 0 hsl(40 30% 90% / 0.03),
+    inset 0 1px 0 hsl(0 0% 90% / 0.03),
     0 1px 2px hsl(0 0% 0% / 0.35);
 }
 .dark .warm-shadow-lg {
   box-shadow:
-    inset 0 1px 0 hsl(40 30% 90% / 0.04),
+    inset 0 1px 0 hsl(0 0% 90% / 0.04),
     0 2px 4px hsl(0 0% 0% / 0.4),
     0 20px 48px -20px hsl(0 0% 0% / 0.65);
 }

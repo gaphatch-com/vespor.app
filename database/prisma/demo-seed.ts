@@ -31,7 +31,7 @@ const SUBJECTS = [
   {
     name: "Data Structures",
     code: "CS201",
-    color: "#3525cd",
+    color: "#6E6E6E",
     mastery: 72,
     modules: ["Arrays & strings", "Linked lists", "Trees & heaps", "Graphs"],
     formulas: [
@@ -46,7 +46,7 @@ const SUBJECTS = [
   {
     name: "Operating Systems",
     code: "CS202",
-    color: "#9d4300",
+    color: "#838383",
     mastery: 64,
     modules: ["Processes", "Scheduling", "Memory management", "File systems"],
     formulas: [
@@ -61,7 +61,7 @@ const SUBJECTS = [
   {
     name: "Database Systems",
     code: "CS203",
-    color: "#005338",
+    color: "#989898",
     mastery: 81,
     modules: ["Relational model", "Normalisation", "Transactions", "Indexing"],
     formulas: [
@@ -76,7 +76,7 @@ const SUBJECTS = [
   {
     name: "Computer Networks",
     code: "CS204",
-    color: "#7c3aed",
+    color: "#ADADAD",
     mastery: 55,
     modules: ["Physical layer", "Link layer", "Routing", "TCP & UDP"],
     formulas: [
@@ -91,7 +91,7 @@ const SUBJECTS = [
   {
     name: "Discrete Math",
     code: "MA201",
-    color: "#b91c1c",
+    color: "#C2C2C2",
     mastery: 90,
     modules: ["Logic & proofs", "Combinatorics", "Graph theory", "Recurrences"],
     formulas: [

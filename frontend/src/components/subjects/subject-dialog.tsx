@@ -16,15 +16,16 @@ import {
   type Subject,
 } from "@/hooks/use-subjects"
 
-// The 6-color subject palette — ember orange leads, matching --chart-1..6:
-// orange, amber, green, violet, rose, blue.
+// The 6-shade subject palette — a grayscale ramp for the black-and-white theme.
+// These are stored per-subject (theme-independent), so the range is kept in the
+// mid greys that stay legible on BOTH the light and dark backgrounds.
 const COLORS = [
-  "#C4501F",
-  "#D98324",
-  "#3E8E68",
-  "#7C5CC4",
-  "#C93D6B",
-  "#3B77C2",
+  "#6E6E6E",
+  "#838383",
+  "#989898",
+  "#ADADAD",
+  "#C2C2C2",
+  "#D7D7D7",
 ]
 
 export function SubjectDialog({

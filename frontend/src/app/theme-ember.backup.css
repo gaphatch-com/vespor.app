@@ -1,0 +1,95 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   THEME BACKUP — "Ember" (warm-black + burnt-orange), the design that was LIVE
+   before the black-and-white repaint on 2026-07-19.
+
+   This file is a plain backup, not imported anywhere. It preserves the exact
+   color tokens + chromatic effect literals so the Ember look can be restored by
+   copy-paste, independent of git.
+
+   Full-snapshot restore (preferred):
+       git checkout theme-ember-v1 -- frontend/src/app/globals.css
+
+   Manual restore: paste the :root and .dark blocks below back over the ones in
+   globals.css, and revert the effect literals listed at the bottom.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* --- globals.css :root (Ember warm-light variant) --- */
+:root {
+  --background: 30 25% 98%;
+  --foreground: 20 15% 10%; /* warm ink */
+  --surface: 30 22% 96%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 15% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 15% 10%;
+  --primary: 14 68% 46%; /* burnt orange #C4501F */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 28 25% 93%; /* quiet warm action */
+  --secondary-foreground: 20 15% 14%;
+  --tertiary: 161 45% 34%; /* muted green (success) */
+  --tertiary-foreground: 0 0% 100%;
+  --warning: 28 68% 42%; /* warm amber */
+  --warning-foreground: 0 0% 100%;
+  --muted: 28 20% 94%;
+  --muted-foreground: 24 8% 42%;
+  --accent: 28 22% 92%;
+  --accent-foreground: 20 15% 10%;
+  --destructive: 0 72% 47%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 28 18% 88%;
+  --input: 28 18% 85%;
+  --ring: 14 68% 46%;
+  --chart-1: 14 68% 46%; /* orange */
+  --chart-2: 28 68% 42%; /* amber */
+  --chart-3: 161 45% 34%; /* green */
+  --chart-4: 262 50% 54%; /* violet */
+  --chart-5: 340 60% 50%; /* rose */
+  --chart-6: 210 65% 44%; /* blue */
+  --radius: 0.75rem;
+}
+
+/* --- globals.css .dark (Ember primary identity) --- */
+.dark {
+  --background: 20 10% 6%; /* #121009 warm near-black */
+  --foreground: 40 12% 94%; /* warm off-white */
+  --surface: 21 9% 7%;
+  --card: 22 9% 10%;
+  --card-foreground: 40 12% 94%;
+  --popover: 22 9% 10%;
+  --popover-foreground: 40 12% 94%;
+  --primary: 14 68% 46%; /* the remembered burnt orange */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 24 8% 16%; /* quiet warm-dark action */
+  --secondary-foreground: 38 12% 90%;
+  --tertiary: 161 45% 42%; /* muted green (success) */
+  --tertiary-foreground: 0 0% 100%;
+  --warning: 28 68% 50%; /* warm amber */
+  --warning-foreground: 26 60% 8%;
+  --muted: 23 8% 13%;
+  --muted-foreground: 38 8% 64%;
+  --accent: 24 8% 15%;
+  --accent-foreground: 40 12% 94%;
+  --destructive: 0 68% 56%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 26 9% 17%;
+  --input: 26 9% 20%;
+  --ring: 16 78% 56%;
+  --chart-1: 16 78% 58%; /* orange, lifted */
+  --chart-2: 30 75% 58%; /* amber */
+  --chart-3: 158 42% 52%; /* green */
+  --chart-4: 262 55% 68%; /* violet */
+  --chart-5: 340 62% 64%; /* rose */
+  --chart-6: 210 70% 62%; /* blue */
+}
+
+/* --- Chromatic effect literals in globals.css (outside the token blocks) ---
+   These were neutralized to grayscale for the B&W theme. Original values:
+
+   .panel shadow / .warm-shadow*        hsl(20 30% 4% / a)   inset hsl(40 30% 90% / a)
+   .ember-glow                          hsl(16 80% 50% / 0.16), hsl(20 70% 40% / 0.06)
+   .vespor-spotlight                    hsl(14 63% 55% / 0.12)
+   .vespor-grid-bg lines                hsl(40 15% 50% / 0.06)
+   .vespor-mesh-bg radials              hsl(14 63% 55% / 0.1), hsl(30 60% 55% / 0.07)
+
+   The theme-color meta was #121009 (warm near-black). Related to Ember only;
+   the B&W dark background is #0a0a0a. */
