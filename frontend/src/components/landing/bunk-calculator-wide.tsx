@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { calculateBunk } from "@/lib/bunk-calculator"
 import { Gauge } from "@/components/control/gauge"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
@@ -15,6 +15,28 @@ const THRESHOLD = 75
 export function BunkCalculatorWide() {
   const [attended, setAttended] = useState(28)
   const [total, setTotal] = useState(36)
+  const card = useRef<HTMLDivElement>(null)
+
+  // 3D mouse tilt (design file: rotateY(dx*5) rotateX(dy*-5), reset on leave).
+  // Skipped for reduced-motion and touch, where there's no pointer to follow.
+  const tiltEnabled = () =>
+    typeof window !== "undefined" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !window.matchMedia("(pointer: coarse)").matches
+
+  const onMove = (e: React.MouseEvent) => {
+    const el = card.current
+    if (!el || !tiltEnabled()) return
+    const r = el.getBoundingClientRect()
+    const dx = (e.clientX - r.left) / r.width - 0.5
+    const dy = (e.clientY - r.top) / r.height - 0.5
+    el.style.transform = `rotateY(${dx * 5}deg) rotateX(${dy * -5}deg)`
+  }
+
+  const onLeave = () => {
+    const el = card.current
+    if (el) el.style.transform = "rotateY(0deg) rotateX(0deg)"
+  }
 
   const safeTotal = Math.max(total, 1)
   const safeAttended = Math.min(attended, safeTotal)
@@ -23,7 +45,13 @@ export function BunkCalculatorWide() {
   const tone: LampTone = isSafe ? "safe" : "danger"
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+    <div style={{ perspective: "1400px" }}>
+      <div
+        ref={card}
+        onMouseMove={onMove}
+        onMouseLeave={onLeave}
+        className="v2-tilt overflow-hidden rounded-2xl border border-border bg-card"
+      >
       {/* window chrome */}
       <div className="flex items-center gap-3 border-b border-border bg-muted/40 px-4 py-3">
         <span aria-hidden className="flex gap-1.5">
@@ -96,7 +124,12 @@ export function BunkCalculatorWide() {
         </div>
 
         {/* Right: big gauge + verdict pill */}
-        <div className="flex flex-col items-center gap-5">
+        <div className="relative flex flex-col items-center gap-5">
+          {/* dashed ring, slowly rotating behind the gauge */}
+          <div
+            aria-hidden
+            className="v2-spin-slow-fast pointer-events-none absolute -top-5 h-[300px] w-[300px] rounded-full border border-dashed border-primary/25"
+          />
           <Gauge
             value={result.percentage}
             caption="Overall attendance"
@@ -121,6 +154,7 @@ export function BunkCalculatorWide() {
               </>
             )}
           </span>
+        </div>
         </div>
       </div>
     </div>

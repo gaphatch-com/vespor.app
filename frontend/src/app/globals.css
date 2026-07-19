@@ -225,11 +225,117 @@
   .v2-marquee-track {
     display: inline-flex;
     white-space: nowrap;
-    animation: v2-marquee 32s linear infinite;
+    animation: v2-marquee 28s linear infinite;
   }
+
+  /* ── v2 motion system (matches the design file) ─────────────────────
+     floaty  — the hero's stat cards bob gently, keeping their tilt
+     spinSlow— the ambient rings behind hero + calculator rotate
+     v2-pulse— the eyebrow status dot
+     rise    — staggered on-load entrance for hero + section headers */
+  @keyframes v2-floaty {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--rot, 0deg));
+    }
+    50% {
+      transform: translateY(-12px) rotate(var(--rot, 0deg));
+    }
+  }
+  @keyframes v2-spin-slow {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes v2-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes v2-rise {
+    from {
+      opacity: 0;
+      transform: translateY(36px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .v2-floaty {
+    animation: v2-floaty 7s ease-in-out infinite;
+  }
+  .v2-floaty-alt {
+    animation: v2-floaty 8s 1s ease-in-out infinite;
+  }
+  .v2-spin-slow {
+    animation: v2-spin-slow 60s linear infinite;
+  }
+  .v2-spin-slow-fast {
+    animation: v2-spin-slow 30s linear infinite;
+  }
+  .v2-pulse {
+    animation: v2-pulse 2s infinite;
+  }
+  .v2-rise {
+    animation: v2-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .v2-rise-1 {
+    animation: v2-rise 1s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .v2-rise-2 {
+    animation: v2-rise 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* Card hover lift — features / pricing / testimonials. */
+  .v2-card {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s;
+  }
+  .v2-card:hover {
+    transform: translateY(-4px);
+    border-color: hsl(var(--primary) / 0.45);
+  }
+  /* How-it-works rows nudge right on hover. */
+  .v2-step-row {
+    transition:
+      background 0.3s,
+      padding-left 0.3s;
+  }
+  .v2-step-row:hover {
+    background: hsl(var(--foreground) / 0.03);
+    padding-left: 14px;
+  }
+  /* The calculator card's 3D mouse tilt (transform set in JS). */
+  .v2-tilt {
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out;
+    will-change: transform;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .v2-marquee-track {
+    .v2-marquee-track,
+    .v2-floaty,
+    .v2-floaty-alt,
+    .v2-spin-slow,
+    .v2-spin-slow-fast,
+    .v2-pulse,
+    .v2-rise,
+    .v2-rise-1,
+    .v2-rise-2 {
       animation: none;
+    }
+    .v2-card:hover,
+    .v2-step-row:hover {
+      transform: none;
+      padding-left: 14px;
     }
   }
 

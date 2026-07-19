@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowRight, Check, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BunkCalculatorWide } from "@/components/landing/bunk-calculator-wide"
+import { HeroFloatCards } from "@/components/landing/hero-float-cards"
 import { Reveal } from "@/components/landing/reveal"
 import { WaitlistCount } from "@/components/landing/waitlist-count"
 import { CountdownMono } from "@/components/landing/countdown-mono"
@@ -148,28 +149,27 @@ export function MarketingPage() {
 
       {/* ── Hero ───────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="v2-hero-rings pointer-events-none absolute inset-0 hidden lg:block"
-        />
         <div className="safe-top relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24">
           <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
             <div>
               <p className={`flex items-center gap-2 ${eyebrow}`}>
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+                <span
+                  className="v2-pulse h-1.5 w-1.5 rounded-full bg-primary"
+                  aria-hidden
+                />
                 For India&rsquo;s college students — beta opens Aug 1
               </p>
-              <h1 className="mt-6 font-display text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+              <h1 className="v2-rise mt-6 font-display text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
                 Know exactly when you can{" "}
                 <span className="serif-accent">skip class.</span>
               </h1>
-              <p className="mt-7 max-w-md text-base text-muted-foreground sm:text-lg">
+              <p className="v2-rise-1 mt-7 max-w-md text-base text-muted-foreground sm:text-lg">
                 Notes, files, deadlines and attendance — out of six apps and a
                 dozen WhatsApp groups, into one calm place that shows you where
                 you stand.
               </p>
 
-              <div className="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="v2-rise-2 mt-9 flex flex-col gap-5 sm:flex-row sm:items-center">
                 <div className="flex flex-row items-stretch gap-3">
                   <Button asChild size="lg" className="rounded-full px-7">
                     <Link href={ctaHref}>{ctaLabel}</Link>
@@ -192,23 +192,8 @@ export function MarketingPage() {
               </p>
             </div>
 
-            {/* Floating attendance stat cards */}
-            <div className="relative hidden h-[420px] lg:block">
-              <StatCard
-                className="absolute right-4 top-6 w-64 rotate-1"
-                label="Maths III · today 9am"
-                pct="73%"
-                pctClass="text-v2-gold"
-                note="attend this one."
-              />
-              <StatCard
-                className="absolute right-10 top-44 w-64 -rotate-2"
-                label="Data structures"
-                pct="81%"
-                pctClass="text-primary"
-                note="skip 2, you're fine."
-              />
-            </div>
+            {/* Floating attendance stat cards — mouse parallax + floaty bob */}
+            <HeroFloatCards />
           </div>
         </div>
       </section>
@@ -261,7 +246,7 @@ export function MarketingPage() {
           <div className="mt-12 divide-y divide-border border-t border-border">
             {steps.map((s) => (
               <Reveal key={s.n}>
-                <div className="grid gap-4 py-8 sm:grid-cols-[auto_1fr_1.4fr] sm:items-baseline sm:gap-10">
+                <div className="v2-step-row grid gap-4 py-8 sm:grid-cols-[auto_1fr_1.4fr] sm:items-baseline sm:gap-10">
                   <span className="font-display text-3xl font-bold text-primary">
                     {s.n}
                   </span>
@@ -290,7 +275,7 @@ export function MarketingPage() {
 
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {/* Subject library — wide */}
-            <div className="rounded-2xl border border-border bg-card p-6 md:col-span-2">
+            <div className="v2-card rounded-2xl border border-border bg-card p-6 md:col-span-2">
               <div className="mb-6 flex flex-wrap gap-2 font-mono text-xs">
                 {[
                   ["Data Structures", "81%"],
@@ -314,7 +299,7 @@ export function MarketingPage() {
             </div>
 
             {/* Bunk calculator — tall accent */}
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="v2-card rounded-2xl border border-border bg-card p-6">
               <p className="font-display text-5xl font-extrabold text-primary">
                 75<span className="text-2xl align-super">%</span>
               </p>
@@ -327,7 +312,7 @@ export function MarketingPage() {
             </div>
 
             {/* AI study tools */}
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="v2-card rounded-2xl border border-border bg-card p-6">
               <div className="mb-5 flex gap-1.5" aria-hidden>
                 {["bg-primary", "bg-v2-gold", "bg-muted-foreground"].map((c, i) => (
                   <span
@@ -344,7 +329,7 @@ export function MarketingPage() {
             </div>
 
             {/* Telegram bot */}
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="v2-card rounded-2xl border border-border bg-card p-6">
               <p className="mb-5 rounded-md border border-border bg-background px-3 py-2 font-mono text-xs text-muted-foreground">
                 <span className="text-primary">→ /bunk maths</span> · &ldquo;Skip 2,
                 you&rsquo;re safe&rdquo;
@@ -356,7 +341,7 @@ export function MarketingPage() {
             </div>
 
             {/* College community — wide */}
-            <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 md:col-span-1">
+            <div className="v2-card flex flex-col justify-between rounded-2xl border border-border bg-card p-6 md:col-span-1">
               <p className="font-display text-4xl font-extrabold">
                 65<span className="text-primary">+</span>
                 <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -392,7 +377,7 @@ export function MarketingPage() {
 
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {/* Free */}
-            <div className="flex flex-col rounded-2xl border border-border bg-card p-7">
+            <div className="v2-card flex flex-col rounded-2xl border border-border bg-card p-7">
               <h3 className="font-display text-lg font-semibold">Free</h3>
               <p className="mt-3 font-display text-4xl font-extrabold">
                 ₹0
@@ -417,7 +402,7 @@ export function MarketingPage() {
             </div>
 
             {/* Student Pro — highlighted */}
-            <div className="relative flex flex-col rounded-2xl border border-primary bg-card p-7">
+            <div className="v2-card relative flex flex-col rounded-2xl border border-primary bg-card p-7">
               <span className="absolute right-6 top-7 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">
                 Most popular
               </span>
@@ -445,7 +430,7 @@ export function MarketingPage() {
             </div>
 
             {/* Squad */}
-            <div className="relative flex flex-col rounded-2xl border border-border bg-card p-7">
+            <div className="v2-card relative flex flex-col rounded-2xl border border-border bg-card p-7">
               <span className="absolute right-6 top-7 rounded-full border border-primary/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
                 New
               </span>
@@ -488,7 +473,7 @@ export function MarketingPage() {
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {notes.map((n) => (
               <Reveal key={n.name}>
-                <figure className="flex h-full flex-col rounded-2xl border border-border bg-card p-6">
+                <figure className="v2-card flex h-full flex-col rounded-2xl border border-border bg-card p-6">
                   <blockquote className="flex-1 text-sm leading-relaxed">
                     {n.quote}
                   </blockquote>
@@ -646,32 +631,3 @@ export function MarketingPage() {
   )
 }
 
-function StatCard({
-  className,
-  label,
-  pct,
-  pctClass,
-  note,
-}: {
-  className?: string
-  label: string
-  pct: string
-  pctClass: string
-  note: string
-}) {
-  return (
-    <div
-      className={`rounded-2xl border border-border bg-card/90 p-4 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur ${className}`}
-    >
-      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-2 flex items-baseline gap-2">
-        <span className={`font-display text-3xl font-extrabold ${pctClass}`}>
-          {pct}
-        </span>
-        <span className="text-sm text-muted-foreground">{note}</span>
-      </p>
-    </div>
-  )
-}
