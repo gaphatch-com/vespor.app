@@ -91,7 +91,7 @@ export function JoinCta({
         <h2 className="font-display font-semibold tracking-tight text-foreground">
           <span className="block text-2xl sm:text-3xl">Join</span>
           <motion.span
-            className="readout text-kinso-accent block py-1 text-6xl leading-none sm:text-7xl"
+            className="readout block py-1 text-6xl leading-none text-primary sm:text-7xl"
             animate={
               reduce ? undefined : { opacity: [1, 0.82, 1], scale: [1, 1.015, 1] }
             }
