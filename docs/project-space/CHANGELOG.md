@@ -7,6 +7,13 @@ _Last updated: 2026-07-17._
 
 ---
 
+## 2026-07-20
+
+- `feat(site)`: **Match the updated "Vespor Landing" file + unify public site to v2.** Bunk calculator rebuilt as the design's wide 2-column card (new `BunkCalculatorWide`, same live `calculateBunk` + `Gauge`); pricing shows all 3 tiers (Free / Student Pro / Squad ₹69 — Squad is marketing display, no billing). Public pages (pricing/features/about/news/contact/waitlist/legal) wrapped in `.v2-landing` so the shared header/footer adopt the warm-black + orange v2 palette; dropped the now-dead ThemeToggle from SiteHeader. `e6264aa`.
+- `feat(landing)`: **Integrate "Vespor Landing v2" + font rebrand.** Imported the founder's Claude Design project via the DesignSync MCP. New fonts app-wide (Bricolage Grotesque + Instrument Serif italic accents + Hanken Grotesk + JetBrains Mono). Landing rebuilt to the design (`.v2-landing` scoped palette #12100d / #e87a45 / gold #e8c945): editorial hero w/ serif-italic accents, floating stat cards, marquee, how-it-works, bento features, testimonials, +/- FAQ, orange final-CTA panel, VESPOR watermark. Preserved the live waitlist counter (DEC-022) as a compact mono line. New mount-safe CountdownMono + WaitlistCount. See DEC-026. `f7b8c88`.
+
+---
+
 ## 2026-07-19
 
 - `revert(theme)`: **Back to Ember.** The B&W repaint + kinso landing were reverted the same day (founder: "let it be the old ember") — all touched files restored to the `theme-ember-v1` snapshot. Ember dark-orange is live again (verified on prod: `main` bg `rgb(19,17,16)`, CTA/count `rgb(197,75,38)`). Mobile hero-button one-row fix preserved; `theme-ember.backup.css` removed. See DEC-025. `7b16d90`.

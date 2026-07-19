@@ -1,6 +1,21 @@
 # Vespor — Handoff
 
-**Session end 2026-07-19 (LATEST — reverted to EMBER; the black-and-white detour was undone). LIVE on prod.** The identity is the Ember dark-orange theme again (warm near-black `#131110` canvas, burnt-orange `#C54B26`). Verified live on vespor.app: `main` bg `rgb(19,17,16)`, CTA + waitlist count `rgb(197,75,38)`.
+**Session end 2026-07-20 (LATEST — "Vespor Landing v2" integrated + app-wide font rebrand). LIVE on prod.** The founder built a design in their Claude Design project ("Vespor site design colors") and had it integrated exactly. It's Ember-evolved.
+
+- **Imported via the DesignSync MCP** (`method: get_file` on the project) + matched against an uploaded `Vespor_Landing.html`. The design is a full landing.
+- **Font rebrand — APP-WIDE** (founder chose whole-app): Space Grotesk → **Bricolage Grotesque** (display), DM Sans → **Hanken Grotesk** (body), IBM Plex Mono → **JetBrains Mono**, plus new **Instrument Serif** (`--font-serif`, `font-serif` in Tailwind) for the italic accent word in each heading. Wired in `layout.tsx`. Every page (incl. the authed app) now uses these fonts.
+- **Landing rebuilt** (`marketing-page.tsx`) to the design, scoped via a `.v2-landing` wrapper (dark-locked; warm-black `#12100d` + orange `#e87a45` + gold `#e8c945`): editorial hero with Instrument Serif italic accents, floating stat cards + concentric rings, mono eyebrow + countdown, marquee, **wide live bunk calculator** (`BunkCalculatorWide`), 01/02/03 steps, bento features, testimonials, +/- FAQ, orange final-CTA panel, footer with the giant VESPOR watermark. Own v2 header/footer inline (anchor nav).
+- **Pricing = 3 tiers** (Free / Student Pro / **Squad ₹69**) to match the file. ⚠️ **Squad is marketing display only** — no Stripe/plan-gate wiring. Fine pre-launch (landing is waitlist-gated); wire it if Squad becomes a real product.
+- **Whole public site unified to v2**: `/pricing`, `/features`, `/about`, `/news`, `/contact`, `/waitlist` and the legal pages are wrapped in `.v2-landing`, so the shared `SiteHeader`/`SiteFooter` (token-driven) adopt the v2 palette. Removed the now-dead `ThemeToggle` from `SiteHeader` (public pages are v2 dark-locked).
+- **Preserved:** the live waitlist counter (DEC-022) as a compact mono line in the hero (the v2 hero drops the old big "Join N" block). New `CountdownMono` + `WaitlistCount` client components are mount-safe (fixed a hydration mismatch).
+- **Authed app** keeps the Ember palette — only the fonts change there. New fonts on dashboard/etc are unverified signed-in (low risk, token-mapped).
+- Design source files saved in the founder's Claude Design project `6d7b1901-e738-47c7-9eb8-c054282cbee5` (Vespor Landing.dc.html, v2, Canvas, support.js). See DEC-026.
+- Gates: lint + tsc + build exit 0 (72 pages); 0px overflow at 375/1440; no console errors.
+- 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+---
+
+**Session end 2026-07-19 (prior — reverted to EMBER; the black-and-white detour was undone). LIVE on prod.** The identity is the Ember dark-orange theme again (warm near-black `#131110` canvas, burnt-orange `#C54B26`). Verified live on vespor.app: `main` bg `rgb(19,17,16)`, CTA + waitlist count `rgb(197,75,38)`.
 
 - **What happened this day, in order:** shipped a monochrome (black & white) repaint → gave the landing a kinso-style light + peach→blue pastel wash + peach count → **founder said "let it be the old ember"** → reverted everything by restoring all touched files to the `theme-ember-v1` snapshot. Ember is current. See DEC-025 (revert), DEC-024 (the reverted B&W/kinso work), DEC-021 (Ember, restored).
 - **Preserved through the revert:** the mobile hero-button one-row fix (`marketing-page.tsx`) — it predates the tag, so restoring to the tag kept it. Removed `theme-ember.backup.css` (redundant now Ember is live).
