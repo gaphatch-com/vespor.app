@@ -164,6 +164,75 @@
     );
   }
 
+  /* ── Vespor Landing v2 — SCOPED to the marketing page. Warm-black canvas,
+     brighter orange + gold accents, Bricolage display + Instrument Serif italic
+     accents + JetBrains mono labels. Dark-locked (redefines tokens locally) so
+     the landing keeps this look regardless of the app's light/dark toggle. */
+  .v2-landing {
+    --background: 41 16% 6%; /* #12100d warm near-black */
+    --surface: 34 14% 8%; /* #16130f */
+    --foreground: 38 34% 90%; /* #f0e9dd warm off-white */
+    --card: 34 16% 9%; /* #1a1713 */
+    --card-foreground: 38 34% 90%;
+    --popover: 34 16% 9%;
+    --popover-foreground: 38 34% 90%;
+    --primary: 20 78% 59%; /* #e87a45 */
+    --primary-foreground: 30 40% 8%;
+    --secondary: 35 15% 14%; /* #2b2620 quiet action */
+    --secondary-foreground: 38 24% 82%;
+    --muted: 34 14% 11%;
+    --muted-foreground: 38 12% 60%; /* #b0a795-ish */
+    --accent: 34 15% 13%;
+    --accent-foreground: 38 34% 90%;
+    --border: 37 15% 17%; /* #332e26 */
+    --input: 37 15% 20%;
+    --ring: 20 78% 59%;
+    --v2-gold: 49 78% 59%; /* #e8c945 secondary accent */
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+  }
+  .text-v2-gold {
+    color: hsl(var(--v2-gold));
+  }
+  /* One emphasis word per heading — Instrument Serif italic in the orange. */
+  .serif-accent {
+    font-family: var(--font-serif), Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    color: hsl(var(--primary));
+  }
+  /* Concentric ring behind the hero's floating stat cards. */
+  .v2-hero-rings {
+    background:
+      radial-gradient(circle at 78% 34%, hsl(var(--primary) / 0.08), transparent 38%),
+      repeating-radial-gradient(
+        circle at 82% 30%,
+        transparent 0,
+        transparent 118px,
+        hsl(var(--border) / 0.5) 119px,
+        transparent 120px
+      );
+  }
+  /* Scrolling marquee strip. */
+  @keyframes v2-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .v2-marquee-track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: v2-marquee 32s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v2-marquee-track {
+      animation: none;
+    }
+  }
+
   /* Neutralized decorations (kept as valid selectors, render nothing). */
   .tick-corners {
     position: relative;

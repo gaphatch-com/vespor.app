@@ -1,28 +1,42 @@
 import type { Metadata, Viewport } from "next"
-import { Space_Grotesk, DM_Sans, IBM_Plex_Mono } from "next/font/google"
+import {
+  Bricolage_Grotesque,
+  Hanken_Grotesk,
+  Instrument_Serif,
+  JetBrains_Mono,
+} from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
 import { PWARegister } from "@/components/layout/pwa-register"
 import { AuroraBackground } from "@/components/layout/aurora-background"
 
-// "Ember" type system (ui-ux-pro-max pairing for tech/AI products):
-// Space Grotesk carries display with tight tracking, DM Sans carries body,
-// a mono exists only for real code and tabular data.
-const spaceGrotesk = Space_Grotesk({
+// "Vespor v2" type system: Bricolage Grotesque carries display (bold, rounded
+// grotesque), Hanken Grotesk carries body, Instrument Serif is the italic accent
+// used for one emphasis word per heading, and JetBrains Mono carries labels,
+// eyebrows, countdowns, and tabular/code data.
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-display",
   display: "swap",
 })
 
-const dmSans = DM_Sans({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-sans-body",
   display: "swap",
 })
 
-const plexMono = IBM_Plex_Mono({
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+})
+
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-mono",
@@ -66,7 +80,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${spaceGrotesk.variable} ${dmSans.variable} ${plexMono.variable} font-sans antialiased`}
+        className={`${bricolage.variable} ${hanken.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
       >
         <AuroraBackground />
         <Providers>{children}</Providers>
