@@ -1,6 +1,16 @@
 # Vespor — Handoff
 
-**Session end 2026-07-19 (LATEST — theme repainted to MONOCHROME / black & white). SHIPPED — committed, pushed, LIVE on prod (0 chromatic elements on vespor.app).** Founder direction: switch the identity from "Ember" (dark-orange) to pure black & white.
+**Session end 2026-07-19 (LATEST — reverted to EMBER; the black-and-white detour was undone). LIVE on prod.** The identity is the Ember dark-orange theme again (warm near-black `#131110` canvas, burnt-orange `#C54B26`). Verified live on vespor.app: `main` bg `rgb(19,17,16)`, CTA + waitlist count `rgb(197,75,38)`.
+
+- **What happened this day, in order:** shipped a monochrome (black & white) repaint → gave the landing a kinso-style light + peach→blue pastel wash + peach count → **founder said "let it be the old ember"** → reverted everything by restoring all touched files to the `theme-ember-v1` snapshot. Ember is current. See DEC-025 (revert), DEC-024 (the reverted B&W/kinso work), DEC-021 (Ember, restored).
+- **Preserved through the revert:** the mobile hero-button one-row fix (`marketing-page.tsx`) — it predates the tag, so restoring to the tag kept it. Removed `theme-ember.backup.css` (redundant now Ember is live).
+- **`theme-ember-v1` git tag still exists** as the canonical Ember snapshot — the clean restore point if the theme is ever changed again.
+- Gates: lint + build exit 0 (72 pages). Demo re-seeded with Ember (orange) subject colours.
+- 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+---
+
+**Session note (2026-07-19, superseded — MONOCHROME / black & white). REVERTED same day (see top).** SHIPPED — committed, pushed, LIVE on prod (0 chromatic elements on vespor.app).** Founder direction: switch the identity from "Ember" (dark-orange) to pure black & white.
 
 - **The theme is now grayscale** — no hue anywhere (saturation 0 on every `globals.css` token). Light = white paper / near-black ink / **black** as the one action colour; dark = near-black / off-white / **white** as the action colour. Same token architecture, so it propagated app-wide.
 - **Ember is preserved and restorable** (asked for explicitly before the change):
