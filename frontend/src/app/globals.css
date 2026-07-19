@@ -192,8 +192,15 @@
     --border: 30 14% 89%;
     --input: 30 14% 86%;
     --ring: 0 0% 8%;
+    /* The one kinso colour accent — a warm peach, used only for the live
+       waitlist count. Elsewhere `.text-kinso-accent` falls back to --primary. */
+    --kinso-accent: 16 82% 62%;
     color: hsl(var(--foreground));
     background-color: hsl(var(--background));
+  }
+  /* Peach inside the kinso landing; black/mono anywhere else (waitlist page). */
+  .text-kinso-accent {
+    color: hsl(var(--kinso-accent, var(--primary)));
   }
   /* The kinso signature: a soft peach → cool-blue → mint pastel wash. Replaces
      the (neutralized) ember bloom behind the hero + final CTA. */
