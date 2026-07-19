@@ -1,6 +1,23 @@
 # Vespor — Handoff
 
-**Session end 2026-07-17 (LATEST — first founder visual pass over the SIGNED-IN app). SHIPPED — committed, pushed, LIVE on prod.** Every prior Ember note said the authenticated surfaces had never been visually verified. They have now been, against a real signed-in browser. HEAD `6b11011`, deploy `dpl_4ZpckrQkTg8yPuNuhavt3nsXPPVC` (Production, Ready), live on vespor.app.
+**Session end 2026-07-19 (LATEST — theme repainted to MONOCHROME / black & white). SHIPPED — committed, pushed, LIVE on prod (0 chromatic elements on vespor.app).** Founder direction: switch the identity from "Ember" (dark-orange) to pure black & white.
+
+- **The theme is now grayscale** — no hue anywhere (saturation 0 on every `globals.css` token). Light = white paper / near-black ink / **black** as the one action colour; dark = near-black / off-white / **white** as the action colour. Same token architecture, so it propagated app-wide.
+- **Ember is preserved and restorable** (asked for explicitly before the change):
+  - git tag **`theme-ember-v1`** (full snapshot at `6a6be72`) — restore: `git checkout theme-ember-v1 -- frontend/src/app/globals.css`
+  - **`frontend/src/app/theme-ember.backup.css`** — copy-paste restore, no git needed (holds the exact old token blocks + the effect-literal values).
+- **What the token swap couldn't reach (handled separately, worth knowing for future theme edits):** the study-heatmap intensity ramp used **hardcoded arbitrary Tailwind values** (`bg-[hsl(20,55%,90%)]` …) — grayscaled by hand; the subject-colour picker (`subject-dialog.tsx`) + `demo-seed.ts` subject colours → mid-grey ramp; the chromatic effect literals in `globals.css` (ember-glow, spotlight, grid, mesh, panel/warm shadows) → `hsl(0 0% L)`; `theme-color` meta (`layout.tsx` + `theme-color-meta.tsx`), `manifest.ts`, and the focus-page confetti.
+- **Kept coloured on purpose:** the toolbox **resistor colour-code calculator** — the band colours are domain-accurate (a red band *is* red; grayscaling breaks the tool). Flag if the founder wants even that mono.
+- **Status colours are now greys** (safe/at-risk/warning separated by lightness, not hue) — the signal moved to text/number ("attend 2 more"), which is fine but is a deliberate consequence, not a bug.
+- Logo self-repaints (reads `--primary`). Codebase had **zero** hardcoded Tailwind colour utilities (`text-orange-500` etc) — it's disciplined and token-driven, which is why the swap was clean.
+- Verified signed-in + signed-out, light + dark; gates: lint + tsc (frontend + database) + build exit 0 (72 pages). Prod scan: **0 chromatic elements** on vespor.app.
+- 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+Also this session: hero "Join the waitlist" + "I already have an account" now share one row on mobile (were stacked) — `marketing-page.tsx`, `6a6be72`, live-verified 375/320px.
+
+---
+
+**Session end 2026-07-17 (prior — first founder visual pass over the SIGNED-IN app). SHIPPED — committed, pushed, LIVE on prod.** Every prior Ember note said the authenticated surfaces had never been visually verified. They have now been, against a real signed-in browser. HEAD `6b11011`, deploy `dpl_4ZpckrQkTg8yPuNuhavt3nsXPPVC` (Production, Ready), live on vespor.app.
 
 - **The finding that justifies the whole pass:** landing had `appearance-none` on **4/4** range inputs; the signed-in app on **0/2**. The public site got the Ember treatment, its signed-in twin didn't — mechanically provable, not a matter of taste.
 - **Fixed (all verified in a real signed-in browser, then verified live on prod):**

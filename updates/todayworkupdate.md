@@ -8,6 +8,8 @@
 
 | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
 |---|---|---|---|---|---|
+| — | Changed | **Monochrome repaint — black & white only.** Ember dark-orange identity → pure grayscale (saturation 0 on every token); status colours become lightness-separated greys. Swept the heatmap ramp, subject-colour picker + seed, ember-glow/grid/shadow literals, theme-color meta + manifest + confetti. Ember preserved via git tag `theme-ember-v1` + `theme-ember.backup.css`. Live on vespor.app, verified 0 chromatic elements | `frontend/src/app/globals.css` + 7 files | Founder direction: switch identity to B&W. See DEC-024 | `fe544d5` |
+| — | Fixed | Hero "Join the waitlist" + "I already have an account" share one row on mobile (were stacked); labels wrap, not truncate | `components/landing/marketing-page.tsx` | Founder request; covers `/` and `/landing` | `6a6be72` |
 
 ---
 

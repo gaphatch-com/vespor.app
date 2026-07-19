@@ -7,6 +7,13 @@ _Last updated: 2026-07-17._
 
 ---
 
+## 2026-07-19
+
+- `feat(theme)`: **Monochrome repaint — black & white only.** Replaces the Ember dark-orange identity with a pure grayscale theme (saturation 0 on every token). Light = white paper / near-black ink / black action; dark = near-black / off-white / white action. Swept everything the token architecture doesn't reach: the study-heatmap intensity ramp (hardcoded arbitrary orange values → grey ramp), the subject-colour picker + demo-seed colours (→ mid-grey ramp), the ember-glow / spotlight / grid / mesh / shadow effect literals, and the theme-color meta + manifest + focus confetti. Logo repaints itself (reads `--primary`); the toolbox resistor calculator keeps its real band colours on purpose. Ember preserved + restorable via git tag `theme-ember-v1` and `frontend/src/app/theme-ember.backup.css`. Verified signed-in + signed-out, light + dark; **live on vespor.app with 0 chromatic elements**. Gates: lint + tsc (frontend + database) + build exit 0 (72 pages). `fe544d5`.
+- `fix(landing)`: hero "Join the waitlist" + "I already have an account" now share one row on mobile (were stacked); equal width below sm, labels wrap instead of truncate. Shared `marketing-page.tsx` (covers `/` and `/landing`). Verified live at 375px + 320px, 0px overflow. `6a6be72`.
+
+---
+
 ## 2026-07-17 (Ember signed-in pass — first founder visual pass on the authenticated app)
 
 - `fix(seed)`: **`db:seed:demo` now covers the iOS-parity models.** It predated them, so a "seeded" demo account still rendered the dashboard heatmap, `/timetable` and the subject-detail modules + cheat sheet **empty** — demo screenshots quietly lied about built features. Now seeds `StudentProfile` (ENGINEERING/CS/year 3, IIT-linked), `StudySession` across 105 days (matches the API's `HEATMAP_DAYS`), `user.streak` (a plain column the dashboard reads directly — showed 0 next to a full heatmap until set), `Module`/`Lesson` (completion ∝ mastery), `Formula` (real LaTeX for the KaTeX sheet), `ClassSlot` (Mon–Fri), and Flashcard SRS state (20 of 30 due). Wipe list extended to stay idempotent — `StudySession.subjectId` is `SetNull`, so it survives the subject delete and must be cleared by `userId` or runs accumulate. Verified signed-in (heatmap "9243 min in 15 weeks", streak 12, 10 timetable slots, modules 3/3, KaTeX rendering) and idempotent across two runs. Gotcha documented: `/api/flashcards/review` counts `dueDate: null` as **due**, so unseeded cards were a flat pile of new cards, not an empty queue. `9502340`.
