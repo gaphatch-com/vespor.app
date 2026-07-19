@@ -56,7 +56,7 @@ export default function WaitlistPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero — the one ember moment, same language as the landing page */}

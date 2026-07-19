@@ -32,7 +32,7 @@ export function LegalLayout({
   children,
 }: LegalLayoutProps) {
   return (
-    <main className="relative flex min-h-screen flex-col text-foreground">
+    <main className="v2-landing relative flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader />
 
       {/* Hero — document header */}

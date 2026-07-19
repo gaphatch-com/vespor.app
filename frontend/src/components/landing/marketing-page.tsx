@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, Check, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { BunkInstrument } from "@/components/landing/bunk-instrument"
+import { BunkCalculatorWide } from "@/components/landing/bunk-calculator-wide"
 import { Reveal } from "@/components/landing/reveal"
 import { WaitlistCount } from "@/components/landing/waitlist-count"
 import { CountdownMono } from "@/components/landing/countdown-mono"
@@ -63,6 +63,13 @@ export function MarketingPage() {
     "Telegram bot",
     "Upload to the community",
     "10 GB storage",
+  ]
+  const squadPerks = [
+    "Everything in Student Pro",
+    "Shared subject hubs & notes",
+    "Squad attendance leaderboard",
+    "One person pays, everyone's in",
+    "10 GB storage each",
   ]
 
   const notes = [
@@ -236,7 +243,7 @@ export function MarketingPage() {
             </p>
           </Reveal>
           <div className="mt-10">
-            <BunkInstrument />
+            <BunkCalculatorWide />
           </div>
         </div>
       </section>
@@ -370,20 +377,20 @@ export function MarketingPage() {
         </div>
       </section>
 
-      {/* ── Pricing (Free + Student Pro) ───────────────────────── */}
+      {/* ── Pricing (Free + Student Pro + Squad) ───────────────── */}
       <section id="pricing" className="border-b border-border">
-        <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
           <Reveal>
             <p className={eyebrow}>(04)</p>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
               Simple, <span className="serif-accent">student-priced.</span>
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Start free. Upgrade when the AI tools start saving you real time.
+              Start free. Upgrade solo, or split it with your hostel floor.
             </p>
           </Reveal>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2">
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
             {/* Free */}
             <div className="flex flex-col rounded-2xl border border-border bg-card p-7">
               <h3 className="font-display text-lg font-semibold">Free</h3>
@@ -433,6 +440,34 @@ export function MarketingPage() {
                 ))}
               </ul>
               <Button asChild className="mt-7 w-full rounded-full">
+                <Link href={ctaHref}>Join the waitlist</Link>
+              </Button>
+            </div>
+
+            {/* Squad */}
+            <div className="relative flex flex-col rounded-2xl border border-border bg-card p-7">
+              <span className="absolute right-6 top-7 rounded-full border border-primary/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                New
+              </span>
+              <h3 className="font-display text-lg font-semibold">Squad</h3>
+              <p className="mt-3 font-display text-4xl font-extrabold">
+                ₹69
+                <span className="ml-1 text-sm font-medium text-muted-foreground">
+                  / month each
+                </span>
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                4–8 friends, one bill — save 30%
+              </p>
+              <ul className="mt-6 flex-1 space-y-3 text-sm">
+                {squadPerks.map((p) => (
+                  <li key={p} className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild variant="outline" className="mt-7 w-full rounded-full border-border">
                 <Link href={ctaHref}>Join the waitlist</Link>
               </Button>
             </div>

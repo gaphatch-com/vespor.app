@@ -40,7 +40,7 @@ const more = [
 
 export default function FeaturesPage() {
   return (
-    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}
