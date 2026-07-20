@@ -15,7 +15,7 @@ export const metadata = {
 
 function Message({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-4 text-foreground">
+    <main className="v2-landing flex min-h-screen items-center justify-center bg-surface px-4 text-foreground">
       <div className="max-w-md text-center text-sm text-muted-foreground">
         {children}
       </div>
@@ -59,7 +59,7 @@ export default async function AdminPanelLayout({
   }
 
   return (
-    <div className="min-h-screen bg-surface text-foreground">
+    <div className="v2-landing min-h-screen bg-surface text-foreground">
       <AdminSidebar />
       <div className="flex min-h-screen flex-col md:pl-64">
         <AdminTopBar />
