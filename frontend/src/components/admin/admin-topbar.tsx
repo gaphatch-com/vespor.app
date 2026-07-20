@@ -59,16 +59,16 @@ export function AdminTopBar() {
       </Button>
 
       <div className="label-mono flex items-center gap-2">
-        <span className="text-primary">ADMIN</span>
+        <span className="text-primary">Admin</span>
         <span aria-hidden className="text-border">
           /
         </span>
-        <span>{(section?.label ?? "Overview").toUpperCase()}</span>
+        <span>{section?.label ?? "Overview"}</span>
       </div>
 
       <div className="flex-1" />
 
-      <StatusLamp tone="live" label="LIVE" className="hidden sm:flex" />
+      <StatusLamp tone="live" label="Live" className="hidden sm:flex" />
 
       <ThemeToggle />
 

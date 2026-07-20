@@ -25,7 +25,7 @@ export default async function AdminWaitlistPage() {
           </h1>
         </div>
         <div className="flex items-center gap-3">
-          <StatusLamp tone="live" label="LIVE" />
+          <StatusLamp tone="live" label="Live" />
           <Button asChild variant="secondary" size="sm" className="pressable">
             <a href="/api/admin/waitlist/export">
               <Download className="h-4 w-4" /> Export CSV

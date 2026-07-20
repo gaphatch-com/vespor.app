@@ -28,7 +28,7 @@ export default async function AdminSalesPage() {
             Sales pipeline
           </h1>
         </div>
-        <StatusLamp tone="live" label="LIVE" />
+        <StatusLamp tone="live" label="Live" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

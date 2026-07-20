@@ -19,6 +19,21 @@ async function safe<T>(fallback: T, fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * True only when the table genuinely doesn't exist (Prisma P2021).
+ * Any other failure (a transient connection drop on cold start, a timeout) must
+ * NOT be reported as "run db:push" — that message sent us chasing a missing
+ * table that was actually there.
+ */
+function isMissingTable(e: unknown): boolean {
+  return (
+    typeof e === "object" &&
+    e !== null &&
+    "code" in e &&
+    (e as { code?: string }).code === "P2021"
+  )
+}
+
 function tally(keys: (string | null)[]) {
   const counts = new Map<string, number>()
   for (const k of keys) {
@@ -35,8 +50,15 @@ export async function loadWaitlistStats(latestCount = 50) {
   const dayAgo = new Date(now - 24 * 60 * 60 * 1000)
   const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000)
 
-  const total = await safe(-1, () => prisma.waitlistEntry.count())
-  const ready = total !== -1
+  // `ready` gates the "table doesn't exist" banner, so only a genuine P2021
+  // may clear it — a transient error still shows zeros, but no false banner.
+  let total = 0
+  let ready = true
+  try {
+    total = await prisma.waitlistEntry.count()
+  } catch (e) {
+    if (isMissingTable(e)) ready = false
+  }
 
   const [last24h, last7d, streamAndCollege, latest] = await Promise.all([
     safe(0, () =>

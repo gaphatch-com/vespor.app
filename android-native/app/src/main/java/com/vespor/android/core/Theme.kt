@@ -1,8 +1,8 @@
 package com.vespor.android.core
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,13 +11,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,34 +61,27 @@ data class VesporColors(
 )
 
 private object VesporPalette {
-  val primaryLight = colorFromHex("#3525CD")
+  val primaryLight = colorFromHex("#E87A45")
 }
 
-private val LightColors = VesporColors(
-  background = colorFromHex("#FFFFFF"),
-  surface = colorFromHex("#F7F7FB"),
-  card = colorFromHex("#FFFFFF"),
-  foreground = colorFromHex("#0F0E1A"),
-  mutedForeground = colorFromHex("#5B5A6E"),
-  border = colorFromHex("#E4E3EF"),
-  primary = colorFromHex("#3525CD"),
-  secondary = colorFromHex("#9D4300"),
-  tertiary = colorFromHex("#005338"),
-  destructive = colorFromHex("#DC2626"),
-)
-
-private val DarkColors = VesporColors(
-  background = colorFromHex("#0A0A0A"),
-  surface = colorFromHex("#101010"),
-  card = colorFromHex("#141414"),
-  foreground = colorFromHex("#F2F0EC"),
-  mutedForeground = colorFromHex("#A8A49B"),
-  border = colorFromHex("#292929"),
-  primary = colorFromHex("#CF6D4C"),
-  secondary = colorFromHex("#C57025"),
+// "Vespor v2" — mirrors the web's `.v2-landing` palette: warm-black canvas,
+// burnt-orange primary, gold secondary. Deliberately dark-locked (Light and
+// Dark are identical) because v2 is a dark identity, matching the web.
+private val V2Colors = VesporColors(
+  background = colorFromHex("#12100D"),
+  surface = colorFromHex("#16130F"),
+  card = colorFromHex("#1A1713"),
+  foreground = colorFromHex("#F0E9DD"),
+  mutedForeground = colorFromHex("#8A8172"),
+  border = colorFromHex("#332E26"),
+  primary = colorFromHex("#E87A45"),
+  secondary = colorFromHex("#E8C945"),
   tertiary = colorFromHex("#3B9C7D"),
   destructive = colorFromHex("#E05252"),
 )
+
+private val LightColors = V2Colors
+private val DarkColors = V2Colors
 
 val LocalVesporColors = staticCompositionLocalOf { LightColors }
 
@@ -134,33 +129,35 @@ object Dim {
 
 @Composable
 fun VesporTheme(content: @Composable () -> Unit) {
-  val dark = isSystemInDarkTheme()
-  val colors = if (dark) DarkColors else LightColors
+  // v2 is a dark-locked identity, so always use the dark scheme — using
+  // lightColorScheme under a light system setting gave Material components
+  // light-mode defaults on top of the warm-black palette.
+  val colors = V2Colors
 
-  val material = if (dark) {
-    darkColorScheme(
-      primary = colors.primary,
-      onPrimary = Color.White,
-      background = colors.background,
-      onBackground = colors.foreground,
-      surface = colors.card,
-      onSurface = colors.foreground,
-      surfaceVariant = colors.surface,
-      outline = colors.border,
-      error = colors.destructive,
-    )
-  } else {
-    lightColorScheme(
-      primary = colors.primary,
-      onPrimary = Color.White,
-      background = colors.background,
-      onBackground = colors.foreground,
-      surface = colors.card,
-      onSurface = colors.foreground,
-      surfaceVariant = colors.surface,
-      outline = colors.border,
-      error = colors.destructive,
-    )
+  val material = darkColorScheme(
+    primary = colors.primary,
+    onPrimary = Color.White,
+    background = colors.background,
+    onBackground = colors.foreground,
+    surface = colors.card,
+    onSurface = colors.foreground,
+    surfaceVariant = colors.surface,
+    outline = colors.border,
+    error = colors.destructive,
+  )
+
+  // Match the system bars to the dark canvas, or the clock/wifi/battery icons
+  // stay dark-on-dark and become unreadable.
+  val view = LocalView.current
+  if (!view.isInEditMode) {
+    SideEffect {
+      (view.context as? Activity)?.window?.let { window ->
+        WindowCompat.getInsetsController(window, view).apply {
+          isAppearanceLightStatusBars = false
+          isAppearanceLightNavigationBars = false
+        }
+      }
+    }
   }
 
   CompositionLocalProvider(LocalVesporColors provides colors) {

@@ -108,7 +108,7 @@ struct SignedOutView: View {
   }
 }
 
-/// Simple brand mark (rounded "S" tile) — stands in for the app icon.
+/// Simple brand mark (rounded "V" tile) — stands in for the app icon.
 struct LogoMark: View {
   var size: CGFloat = 64
 
@@ -123,7 +123,7 @@ struct LogoMark: View {
       )
       .frame(width: size, height: size)
       .overlay(
-        Text("S")
+        Text("V")
           .font(.display(size * 0.55, .heavy))
           .foregroundStyle(.white)
       )

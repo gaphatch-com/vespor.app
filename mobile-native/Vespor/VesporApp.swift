@@ -14,14 +14,19 @@ struct VesporApp: App {
 
   var body: some Scene {
     WindowGroup {
-      if Config.clerkConfigured {
-        RootView()
-          .environment(Clerk.shared)
-          .tint(.vesporPrimary)
-      } else {
-        SetupGateView()
-          .tint(.vesporPrimary)
+      Group {
+        if Config.clerkConfigured {
+          RootView()
+            .environment(Clerk.shared)
+        } else {
+          SetupGateView()
+        }
       }
+      .tint(.vesporPrimary)
+      // The v2 palette is dark-locked, so the app must report itself as dark —
+      // otherwise system-provided colors (nav titles, list text) still resolve
+      // for light mode and render near-black on the warm-black background.
+      .preferredColorScheme(.dark)
     }
   }
 }

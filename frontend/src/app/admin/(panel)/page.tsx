@@ -55,7 +55,7 @@ export default async function AdminDashboardPage() {
             Dashboard
           </h1>
         </div>
-        <StatusLamp tone="live" label="LIVE" />
+        <StatusLamp tone="live" label="Live" />
       </div>
 
       {!waitlist.ready ? (

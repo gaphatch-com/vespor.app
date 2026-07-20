@@ -181,7 +181,7 @@ fun LoadingCenter(modifier: Modifier = Modifier) {
   }
 }
 
-/** Simple brand mark (rounded gradient "S" tile) — stands in for the app icon. */
+/** Simple brand mark (rounded gradient "V" tile) — stands in for the app icon. */
 @Composable
 fun LogoMark(size: Int = 64, modifier: Modifier = Modifier) {
   val colors = Vespor.colors
@@ -193,7 +193,7 @@ fun LogoMark(size: Int = 64, modifier: Modifier = Modifier) {
     contentAlignment = Alignment.Center,
   ) {
     Text(
-      "S",
+      "V",
       color = Color.White,
       fontSize = (size * 0.55).sp,
       fontWeight = FontWeight.ExtraBold,

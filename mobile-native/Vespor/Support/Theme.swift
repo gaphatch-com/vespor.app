@@ -33,20 +33,23 @@ extension Color {
   }
 }
 
-// MARK: - Design tokens (mirrors frontend/src/app/globals.css MD3 vars)
+// MARK: - Design tokens — "Vespor v2" (mirrors the web's `.v2-landing` palette)
+// Warm-black canvas, burnt-orange primary, gold secondary. Deliberately
+// dark-locked (light and dark resolve to the same values) because v2 is a dark
+// identity — the same reason the web landing is dark-locked.
 
 extension Color {
-  static let vesporBackground = Color(light: "FFFFFF", dark: "0A0A0A")
-  static let vesporSurface = Color(light: "F7F7FB", dark: "101010")
-  static let vesporCard = Color(light: "FFFFFF", dark: "141414")
-  static let vesporForeground = Color(light: "0F0E1A", dark: "F2F0EC")
-  static let vesporMutedForeground = Color(light: "5B5A6E", dark: "A8A49B")
-  static let vesporBorder = Color(light: "E4E3EF", dark: "292929")
+  static let vesporBackground = Color(light: "12100D", dark: "12100D")
+  static let vesporSurface = Color(light: "16130F", dark: "16130F")
+  static let vesporCard = Color(light: "1A1713", dark: "1A1713")
+  static let vesporForeground = Color(light: "F0E9DD", dark: "F0E9DD")
+  static let vesporMutedForeground = Color(light: "8A8172", dark: "8A8172")
+  static let vesporBorder = Color(light: "332E26", dark: "332E26")
 
-  static let vesporPrimary = Color(light: "3525CD", dark: "CF6D4C")
-  static let vesporSecondary = Color(light: "9D4300", dark: "C57025")
-  static let vesporTertiary = Color(light: "005338", dark: "3B9C7D")
-  static let vesporDestructive = Color(light: "DC2626", dark: "E05252")
+  static let vesporPrimary = Color(light: "E87A45", dark: "E87A45")
+  static let vesporSecondary = Color(light: "E8C945", dark: "E8C945")
+  static let vesporTertiary = Color(light: "3B9C7D", dark: "3B9C7D")
+  static let vesporDestructive = Color(light: "E05252", dark: "E05252")
 }
 
 // MARK: - Typography
