@@ -46,3 +46,4 @@ next-env.d.ts
 .continue/
 .roo/
 skills-lock.json
+bridge-mcp/node_modules
