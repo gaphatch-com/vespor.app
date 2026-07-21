@@ -1,0 +1,22 @@
+PROVENANCE CORRECTION (added 2026-07-21, after the fact).
+
+This commit's message describes only the CHANGELOG/workupdate.md correction.
+It also contains two code changes that do NOT belong to it and are not
+mentioned in the subject line:
+
+  frontend/src/lib/admin-stats.ts — loadSalesStats() scoped every revenue
+    counter to plan === 'PRO' (the BUG-025 fix carried over from the bridge).
+  CLAUDE.md — palette conventions corrected (burnt orange, not indigo;
+    two-palette note; v2 contrast constraint).
+
+Both were uncommitted work-in-progress from a SECOND Claude session running
+concurrently in another terminal on the same working tree. The bridge-review
+session staged with 'git add -A' and swept them in.
+
+Both changes are correct and were verified (lint/tsc/build clean) and are live
+in production. Nothing is broken. History was deliberately NOT rewritten: the
+commit was already pushed and the parallel session had built four commits on
+top of it, so a force-push was the more dangerous option.
+
+Lesson recorded in HANDOFF.md: on this repo, stage explicit paths — never
+'git add -A' — because parallel sessions share one working tree.
