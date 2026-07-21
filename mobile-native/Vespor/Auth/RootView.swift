@@ -82,6 +82,11 @@ struct SignedOutView: View {
           .font(.vesporHeadline)
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
+          // Explicit near-black ink. `.borderedProminent` otherwise auto-picks
+          // a white label, and white on #E87A45 is 2.88:1 — fails WCAG AA.
+          // This ink is ~6.6:1, and matches the web's dark-mode
+          // `--primary-foreground` so the two clients agree. See DEC-027.
+          .foregroundStyle(Color.vesporPrimaryForeground)
       }
       .buttonStyle(.borderedProminent)
       .tint(.vesporPrimary)

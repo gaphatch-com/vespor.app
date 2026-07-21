@@ -17,7 +17,12 @@
     --popover: 0 0% 100%;
     --popover-foreground: 20 15% 10%;
 
-    --primary: 14 68% 46%; /* burnt orange #C4501F */
+    /* v2 burnt orange, hue-matched to `.v2-landing` (20) and the native apps.
+       Held at 45% lightness rather than v2's 59% (#E87A45): on this cream
+       canvas the lighter value is 2.68:1 as text and 2.88:1 behind white —
+       both fail WCAG AA, and `text-primary` is used for 10px labels in
+       bottom-nav. Dark mode uses the exact v2 value, where it passes. */
+    --primary: 20 72% 45%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 28 25% 93%; /* quiet warm action */
@@ -40,10 +45,10 @@
 
     --border: 28 18% 88%;
     --input: 28 18% 85%;
-    --ring: 14 68% 46%;
+    --ring: 20 72% 45%;
 
     /* Subject palette (6) — ember orange leads */
-    --chart-1: 14 68% 46%; /* orange */
+    --chart-1: 20 72% 45%; /* orange */
     --chart-2: 28 68% 42%; /* amber */
     --chart-3: 161 45% 34%; /* green */
     --chart-4: 262 50% 54%; /* violet */
@@ -68,8 +73,12 @@
     --popover: 22 9% 10%;
     --popover-foreground: 40 12% 94%;
 
-    --primary: 14 68% 46%; /* the remembered burnt orange */
-    --primary-foreground: 0 0% 100%;
+    /* Exact `.v2-landing` primary (#E87A45) — same value the iOS tab bar and
+       Android NavigationBar use, so all three clients match in dark mode. */
+    --primary: 20 78% 59%;
+    /* Near-black ink, not white: white on #E87A45 is 2.88:1 (fails AA),
+       whereas this dark ink is ~6.6:1. Matches `.v2-landing`. */
+    --primary-foreground: 30 40% 8%;
 
     --secondary: 24 8% 16%; /* quiet warm-dark action */
     --secondary-foreground: 38 12% 90%;
@@ -91,9 +100,9 @@
 
     --border: 26 9% 17%;
     --input: 26 9% 20%;
-    --ring: 16 78% 56%;
+    --ring: 20 78% 59%;
 
-    --chart-1: 16 78% 58%; /* orange, lifted */
+    --chart-1: 20 78% 59%; /* orange, matches v2 primary */
     --chart-2: 30 75% 58%; /* amber */
     --chart-3: 158 42% 52%; /* green */
     --chart-4: 262 55% 68%; /* violet */

@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -48,7 +49,11 @@ fun MainScaffold() {
     Scaffold(
       containerColor = colors.background,
       bottomBar = {
-        NavigationBar(containerColor = colors.card) {
+        // tonalElevation = 0: Material3 otherwise blends a surface-tint scrim
+        // over containerColor, so the bar renders as a lifted, slightly tinted
+        // card instead of the exact #1A1713 the iOS tab bar and the web's
+        // `.glass` bottom nav use. v2 is a flat dark identity — no tonal lift.
+        NavigationBar(containerColor = colors.card, tonalElevation = 0.dp) {
           Tab.entries.forEach { tab ->
             val selected = currentRoute == tab.route
             NavigationBarItem(
