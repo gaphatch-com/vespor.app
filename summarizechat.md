@@ -217,3 +217,50 @@ A database built from the repo alone: **52 tables, RLS 52/52, 1 policy**, struct
 ## State
 
 `main` == `origin/main`. Tree clean, no unmerged branches. Production unchanged by this work (no application code touched). Prod Clerk still the #1 launch blocker. Next: service keys and production Clerk for Aug 1.
+
+---
+
+# Session writeup — 2026-07-21 (Clerk blocker, final)
+
+Asked to fix the production-Clerk blocker. **I couldn't** — and the useful outcome was establishing precisely why, and replacing three sessions of contradictory notes with one measurement.
+
+## What prod actually does
+
+Measured, not recalled:
+
+```
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = pk_test_…       ← development instance
+GET https://vespor.app/dashboard   (browser headers)
+  → 307 sincere-lab-40.clerk.accounts.dev/v1/client/handshake
+        ?…&__clerk_hs_reason=dev-browser-missing
+```
+
+Every authenticated navigation leaves vespor.app for a dev-browser handshake on Clerk's domain.
+
+## The two traps
+
+**A bare `fetch()` returns 404 on `/dashboard`; a browser gets a 307.** Clerk's `auth.protect()` 404s non-document requests. My first probe used a plain `fetch()` and I nearly filed "the dashboard is 404ing in production" — which is exactly what a stored memory already claimed, from the same mistake. Re-ran with `Accept: text/html` + `Sec-Fetch-Dest: document` and got the real behaviour. **Probe auth with browser headers.** That memory is now corrected.
+
+**The July blank sign-in was a broken CSP**, fixed Jul 14 — not the dev instance. The old runbook opened with that wrong premise, then contradicted itself in a correction block bolted to the top. Reading it left you less certain than before.
+
+## The honest framing
+
+Narrower than the folklore: **the dev instance works.** It renders, it signs users in. It is unacceptable for launch because production auth must not depend on a development-mode handshake through a third-party domain — plus the ~100-user cap and the "Development mode" badge. That is a real blocker, but it is not "auth is broken", and the difference matters when someone is deciding what to debug.
+
+## What I could and couldn't do
+
+Couldn't: create the production instance (Clerk Dashboard login) or add DNS records (registrar). No agent holds those.
+
+Could, and did: rewrite `docs/CLERK_PRODUCTION_SETUP.md` as a runbook that starts from measured state and ends with verification curls — DNS records, `vercel env rm`/`add` commands, rollback to the dev keys, and an explicit who-can-do-what table so the next session doesn't rediscover the credential wall.
+
+Three things the rewrite surfaces that the old doc didn't:
+
+- **`CLERK_WEBHOOK_SECRET` must be rotated.** The production instance issues a *new* signing secret. Miss it and the Clerk webhook silently stops firing — new sign-ups never get a `User` row. Silent, and it would look like a database bug.
+- **Dev and prod have separate user pools.** Every account re-registers, and `User.clerkId` rows won't match. ~9 test users, so decide whether to wipe.
+- **The dev instance enforces MFA** — which is why past sessions had to use a Backend-API sign-in token to obtain a session at all. Production probably should *not* enforce it for a student product. That is a product decision that was hiding inside an infrastructure task.
+
+Logged as RISK-14 with both silent-failure modes named.
+
+## State
+
+`696a354` on `main`, pushed. Prod unchanged (docs only). Prod Clerk remains the #1 blocker — now with a runbook instead of a rumour.
