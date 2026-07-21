@@ -53,9 +53,18 @@ Responses:
 | --- | --- |
 | `200` | Metrics |
 | `401` | Missing/incorrect key |
-| `429` | Rate limited (60/min per IP) |
+| `429` | Rate limited — ~60/min per IP, plus a global cap of 20 *failed* auths/min |
 | `502` | Upstream database error — metrics genuinely unavailable |
-| `503` | `BRIDGE_API_KEY` not set on the deployment |
+| `503` | `DATABASE_URL` or a valid `BRIDGE_API_KEY` missing on the deployment |
+
+The rate limiter is in-memory and **per serverless instance**, so treat 60/min as
+approximate, not a contract — a cold instance starts a fresh window, and several
+concurrent instances each keep their own count. The failed-auth cap is what
+bounds key guessing; it is deliberately global rather than per-IP, because a
+per-IP budget can be reset by rotating the source address.
+
+`BRIDGE_API_KEY` must be **at least 32 characters** — the endpoint fails closed
+(503) on a shorter one rather than serving revenue data behind a weak secret.
 
 **Aggregates only — no personal data.** No emails, no names, no per-user rows.
 If the dashboard ever needs per-user detail, add a separate, tightly scoped

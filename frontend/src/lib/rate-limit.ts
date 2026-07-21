@@ -38,6 +38,13 @@ export const RATE_LIMITS = {
   publicRead: { limit: 30, windowMs: 60_000 }, // public lookups (universities)
   webhook: { limit: 100, windowMs: 60_000 }, // provider webhooks (signature is the real gate)
   cron: { limit: 10, windowMs: 60_000 }, // Vercel Cron (secret-gated)
+  // Global (NOT per-IP) ceiling on failed static-secret authentications, for
+  // routes whose only gate is a shared key. Per-IP limits can't bound key
+  // guessing on their own — an attacker with a botnet or a spoofable proxy
+  // header simply gets a new bucket — so failures are also counted against one
+  // shared bucket per route. A legitimate consumer sends the right key and
+  // never touches this.
+  authFailure: { limit: 20, windowMs: 60_000 },
 } as const
 
 // key should already be scoped per-route (e.g. `${ip}:waitlist`) so one
@@ -76,10 +83,23 @@ function pruneExpired(now: number) {
 // Standard client-IP extraction for a Vercel/Next.js deployment. Never
 // throws; falls back to a constant key (still rate-limited, just shared)
 // if the proxy headers are absent, e.g. in local dev.
+//
+// ORDER MATTERS, and it is a security property, not a style choice.
+// `x-forwarded-for` is a client-settable header: anything a caller sends is
+// preserved ahead of what an intermediary appends, so trusting its first entry
+// lets an attacker mint a fresh rate-limit bucket per request just by rotating
+// the header — the limiter then bounds nothing. `x-vercel-forwarded-for` and
+// `x-real-ip` are written by the platform edge and overwrite whatever the
+// client sent, so they are the trustworthy sources and are checked first.
+// x-forwarded-for stays only as a last-resort fallback for non-Vercel hosting.
 export function getClientIp(req: Request): string {
+  const trusted =
+    req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-real-ip")
+  if (trusted) return trusted.split(",")[0].trim()
+
   const forwardedFor = req.headers.get("x-forwarded-for")
   if (forwardedFor) return forwardedFor.split(",")[0].trim()
-  return req.headers.get("x-real-ip") || "unknown"
+  return "unknown"
 }
 
 // Standard 429 response, matching the `{ error: string }` shape used
@@ -93,6 +113,9 @@ export function rateLimitResponse(result: RateLimitResult) {
         "Retry-After": String(result.retryAfterSeconds),
         "X-RateLimit-Limit": String(result.limit),
         "X-RateLimit-Remaining": String(result.remaining),
+        // A 429 is per-caller state; a shared cache must never replay it to
+        // someone else (or keep serving it after the window resets).
+        "Cache-Control": "no-store, private",
       },
     }
   )

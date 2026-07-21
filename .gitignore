@@ -46,4 +46,10 @@ next-env.d.ts
 .continue/
 .roo/
 skills-lock.json
-bridge-mcp/node_modules
+
+# Static-analysis output. A CodeQL database is a full snapshot of the source
+# plus a build log, which routinely captures env values printed during the
+# build — it must never be committed to the repo it was built from.
+static_analysis_codeql*/
+*.codeql.db
+codeql.db/
