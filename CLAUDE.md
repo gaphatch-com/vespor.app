@@ -36,7 +36,11 @@ android-native/   Native Kotlin/Compose Android app (Gradle, not an npm workspac
 docs/             PRDs, sprint specs, BUILD_PLAN.md, project-space/ (live trackers)
 ```
 
-One `npm install` at the repo root installs all four npm workspaces. **DB schema is canonical in `database/prisma/schema.prisma`** — after editing it, run `npm run sync:schema` to copy it into `frontend/prisma/` (the frontend build needs its own local copy to run `prisma generate`).
+One `npm install` at the repo root installs all four npm workspaces. **DB schema is canonical in `database/prisma/schema.prisma`** — after editing it, run `npm run sync:schema` to copy it into `frontend/prisma/` (the frontend build needs its own local copy to run `prisma generate`). CI fails if the two copies differ.
+
+**Schema changes go through Prisma Migrate — `db push` is retired.** The project was baselined onto a migration history on 2026-07-21 (`0_init` + `0_init_rls`); see `docs/MIGRATION_ADOPTION_PLAN.md`. Edit `schema.prisma` → `npm run db:migrate` (needs a local shadow DB, §4.2 of that doc: PG17 + pgvector on port 5433) → `npm run sync:schema` → commit the generated migration. CI runs a drift gate that fails any PR whose schema isn't covered by a migration. The old `db:push`/`db:reset` scripts are renamed `danger:db:push`/`danger:db:reset` because both point at `.env.local`, which is **production** — `db push` desyncs the migration history and `migrate reset` drops every table and all user data.
+
+**RLS is applied by migration, and enumerates rather than lists.** `database/prisma/rls.sql` used to carry a hardcoded table array that fell 6 tables behind the schema; it now loops over `pg_tables` and ends with a guard that raises if any public table escaped RLS. Adding a model therefore needs no RLS bookkeeping.
 
 ## Commands
 
@@ -49,7 +53,10 @@ npm run lint         # eslint (next/core-web-vitals + next/typescript + prettier
 npm run format       # prettier --write .
 npm run sync:schema  # copy database/prisma/schema.prisma → frontend/prisma/schema.prisma
 npm run db:studio    # Prisma Studio (needs Supabase env vars)
-npm run db:migrate   # prisma migrate dev (database workspace)
+npm run db:migrate   # prisma migrate dev — the ONLY way to change the schema
+npm run db:status    # is the DB up to date with prisma/migrations?
+npm run db:diff      # drift check: does the live DB match schema.prisma?
+npm run db:deploy    # prisma migrate deploy — applies migrations to prod
 npm run db:seed      # seed universities; db:seed:demo seeds a demo account
 ```
 

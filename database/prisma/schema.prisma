@@ -13,6 +13,11 @@ datasource db {
   provider   = "postgresql"
   url        = env("DATABASE_URL")
   directUrl  = env("DIRECT_URL")
+  // Local-only. `prisma migrate dev` needs a scratch database it can drop and
+  // recreate to detect drift, and the Supabase `postgres` role cannot CREATE
+  // DATABASE. Never set this in Vercel or CI-prod — `migrate deploy` (what
+  // production runs) does not use it. Setup: docs/MIGRATION_ADOPTION_PLAN.md §4.2.
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
   extensions = [vector]
 }
 

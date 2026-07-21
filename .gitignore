@@ -47,6 +47,12 @@ next-env.d.ts
 .roo/
 skills-lock.json
 
+# Database dumps. These contain real user data (emails, notes, files metadata) —
+# they must never reach the repo. Keep them local, or off the machine entirely.
+.backups/
+*.dump
+*.sql.gz
+
 # Static-analysis output. A CodeQL database is a full snapshot of the source
 # plus a build log, which routinely captures env values printed during the
 # build — it must never be committed to the repo it was built from.

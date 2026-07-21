@@ -15,6 +15,23 @@ jobs:
     name: Lint, type-check, validate & build
     runs-on: ubuntu-latest
 
+    # Shadow database for the migration drift gate below. pgvector image, not
+    # stock postgres — the schema declares `extensions = [vector]` and will not
+    # apply without it. Ephemeral, per-run, no data.
+    services:
+      shadow:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: shadow
+          POSTGRES_DB: shadow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -44,6 +61,28 @@ jobs:
           # Dummy values so `validate` can resolve the env() refs (no real DB needed).
           DATABASE_URL: postgresql://user:pass@localhost:5432/vespor
           DIRECT_URL: postgresql://user:pass@localhost:5432/vespor
+          SHADOW_DATABASE_URL: postgresql://user:pass@localhost:5432/vespor_shadow
+
+      # Fails the PR if schema.prisma was edited without a matching migration.
+      # This is the gate that keeps the migration history authoritative — without
+      # it, someone can change a model, `db push` it by hand, and the repo can no
+      # longer rebuild the database. Runs against the pgvector image because the
+      # schema declares `extensions = [vector]`; stock postgres cannot apply it.
+      - name: Prisma migrations cover the schema (drift gate)
+        run: |
+          npx prisma migrate diff \
+            --from-migrations database/prisma/migrations \
+            --to-schema-datamodel database/prisma/schema.prisma \
+            --shadow-database-url "postgresql://postgres:shadow@localhost:5432/shadow" \
+            --exit-code
+        env:
+          DATABASE_URL: postgresql://user:pass@localhost:5432/vespor
+          DIRECT_URL: postgresql://user:pass@localhost:5432/vespor
+
+      # The frontend copy must match the canonical schema — the build runs
+      # `prisma generate` against it, so a stale copy generates a wrong client.
+      - name: Schema copies are in sync
+        run: diff database/prisma/schema.prisma frontend/prisma/schema.prisma
 
       - name: Build (frontend, includes type-check)
         run: npm run build

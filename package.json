@@ -19,12 +19,14 @@
     "db:generate": "npm run db:generate -w database",
     "db:migrate": "npm run db:migrate -w database",
     "db:deploy": "npm run db:deploy -w database",
-    "db:push": "npm run db:push -w database",
+    "db:status": "npm run db:status -w database",
+    "db:diff": "npm run db:diff -w database",
     "db:studio": "npm run db:studio -w database",
     "db:seed": "npm run db:seed -w database",
     "db:seed:demo": "npm run db:seed:demo -w database",
-    "db:reset": "npm run db:reset -w database",
-    "db:validate": "npm run db:validate -w database"
+    "db:validate": "npm run db:validate -w database",
+    "danger:db:push": "npm run danger:db:push -w database",
+    "danger:db:reset": "npm run danger:db:reset -w database"
   },
   "devDependencies": {
     "prettier": "^3.9.5"
