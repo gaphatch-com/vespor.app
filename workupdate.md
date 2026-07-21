@@ -41,7 +41,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
 
 ---
 
-## Project Status Snapshot (as of 2026-07-21)
+## Project Status Snapshot (as of 2026-07-21, end of day)
 
 **A quick-orientation view** — everything below this point is history (what's been done); this section is "where things stand right now," so anyone opening the file cold doesn't have to read the whole ledger first. Update this section's numbers whenever they change, not just add rows below it.
 
@@ -50,7 +50,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
 | **Live URL** | https://vespor.app (primary; `vespor-in.vercel.app` is fallback). Latest deploy: `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E` (2026-07-17, HEAD `c3019f2`, mobile 375px + desktop 1440px verified via Playwright, 0px horizontal overflow, all routes 200) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit (local HEAD)** | `7764010` (docs: session-end sync — CodeQL + bottom-bar/palette, DEC-027). Working tree clean, synced with `origin/main`. Contains `9d576b4` (bridge security hardening + repo-wide rate-limit key fix). ⚠️ `7bba874` (bottom bars / v2 palette) is **not** on main — unmerged on `feat/web-v2-palette`, pending founder review. |
+| **Current commit (local HEAD)** | `71acc5a`+ (merge: bottom-bar alignment + v2 palette across web/iOS/Android, DEC-027). Working tree clean, synced with `origin/main`, **no unmerged branches**. Deployed `dpl_4FmCYXUqhxmvGXFADsh3omk2VcEr` — prod verified (4 public routes 200, bridge 401 + `no-store`, DEC-027 palette present in the served CSS). ⚠️ `c84e71a` carries a `git notes` provenance correction (contains code its message doesn't mention). |
 | **In working tree (WIP)** | Nothing — clean as of 2026-07-21. |
 | **GitHub org** | `gaphatch-com/vespor.app` (transferred from `devcnisham/vespor` Jul 14) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`, access locked to 2 people); production Clerk deferred to Beta |

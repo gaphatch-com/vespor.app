@@ -1,5 +1,19 @@
 # Vespor — Handoff
 
+**Session end 2026-07-21 (LATEST — v2 palette merged + DEPLOYED. Prod is current with `main`.)**
+
+- **Live:** `dpl_4FmCYXUqhxmvGXFADsh3omk2VcEr`, HEAD `71acc5a`+. Verified on prod: `/`, `/pricing`, `/waitlist`, `/features` → 200; bridge → 401 + `no-store, private`; served CSS carries the DEC-027 palette (`--primary: 20 72% 45%` + white ink light · `20 78% 59%` + near-black ink `30 40% 8%` dark).
+- **Merged:** `feat/web-v2-palette` → `main` (`71acc5a`), including the iOS near-black-ink fix (`1f3e9a9`) that resolved the white-on-orange 2.88:1 AA failure. No unmerged branches remain.
+- **`loadSalesStats()` is fixed and live** — the last open BUG-025 carry-over is closed.
+- ⚠️ **`c84e71a` has a `git notes` provenance correction attached.** Its message says "docs: correct the CHANGELOG" but it also contains the `loadSalesStats()` fix and the `CLAUDE.md` palette corrections — swept in from a parallel session by a `git add -A`. Read with `git log --notes`. Not rewritten (already pushed, four commits on top).
+- 🔴 **STANDING RULE — never `git add -A` on this repo.** Parallel terminals share one working tree; `-A` commits the other session's in-flight work under your message. Stage explicit paths.
+- **Migrations: nothing pending, and `db:migrate` must not be run casually.** `database/prisma/migrations/` doesn't exist — this project uses `prisma db push`. A read-only `migrate diff` says **"No difference detected"** (prod == `schema.prisma`; canonical == `frontend/` copy). Running `migrate dev` with no history would try to baseline a live 46-table production DB. Decide that deliberately, never as cleanup.
+- 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+**Next session kickoff:** prod is current and clean, no WIP, no unmerged branches. The queue is the service keys (Stripe/Razorpay/Telegram+WhatsApp/Resend/Sentry/PostHog) and production Clerk for Beta on Aug 1.
+
+---
+
 **Session end 2026-07-21 AM (metrics bridge security-hardened). NOT deployed — committed to `main` as `9d576b4`.** A `/code-review` pass over the Jul 20 bridge turned into a security fix that reached the whole API. ⚠️ **A second block for the same day follows immediately below** (CodeQL + bottom bars, later session, still on an unmerged branch) — read both.
 
 - **The headline finding was not in the bridge.** `getClientIp()` (`lib/rate-limit.ts`) returned the **first** entry of `x-forwarded-for` — a header any client can set, whose caller-supplied value is preserved ahead of whatever an intermediary appends. Rotate it per request and every request gets a fresh bucket: the per-IP rate limit on **all 39 API routes** bounded nothing. Fixed by trusting `x-vercel-forwarded-for`/`x-real-ip` first (the edge overwrites what the client sent) and demoting `x-forwarded-for` to a non-Vercel fallback. BUG-020.

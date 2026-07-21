@@ -116,3 +116,53 @@ The app was then actually run: iPhone 17 Pro booted dark, built with the dev Cle
 2. **Only JDK 25 is installed; Gradle 8.11.1 supports ≤23.** Even on JDK 21, `assembleDebug` fails in the `androidJdkImage` transform (pre-existing, unrelated to these edits). `compileDebugKotlin` passes. Install a real JDK 17/21.
 3. **`CLAUDE.md`'s palette section is stale and wrong** — says `#3525cd` indigo; actual is burnt orange. Not fixed; it will mislead.
 4. **Two sessions ran concurrently on this repo today.** Each briefly overwrote the other's `HANDOFF.md`/`summarizechat.md` edits before they were reconciled by hand. If parallel terminals are a habit, re-read these files before writing them.
+
+---
+
+# Session writeup — 2026-07-21 (close-out)
+
+> The bridge-review session again, resuming after the parallel session had merged its own work. Short session: verify, merge, deploy, and correct the record.
+
+## Both open items were already closed
+
+The AM writeup ended with two carry-forwards. Both were fixed by the other terminal before this session reached them: `loadSalesStats()` scoped to PRO, and iOS's white-on-orange (`1f3e9a9`). The work here became verification and shipping, not authorship.
+
+## What shipped
+
+`feat/web-v2-palette` merged to `main` (`71acc5a`). Gates re-run **on the merged tree**, not on either parent: lint · `tsc --noEmit` · `next build` (72 pages), all clean. Deployed `dpl_4FmCYXUqhxmvGXFADsh3omk2VcEr`.
+
+Verified on prod rather than assumed:
+
+- `/`, `/pricing`, `/waitlist`, `/features` → 200
+- `/api/bridge/metrics` unauthenticated → 401 with `no-store, private` (the BUG-024 header, still live)
+- the served CSS actually carries DEC-027: `--primary: 20 72% 45%` with white ink in light, `20 78% 59%` with near-black ink `30 40% 8%` in dark
+
+That last one is the check worth keeping. A palette decision that only exists in source is not shipped; pulling the built stylesheet off prod and reading `--primary` out of it is what proves the contrast fix survived the build.
+
+## The mistake, and why it wasn't rewritten
+
+`c84e71a`'s message says "docs: correct the CHANGELOG." It also contains `frontend/src/lib/admin-stats.ts` (the `loadSalesStats()` revenue fix) and `CLAUDE.md` (palette conventions) — neither mentioned, neither this session's work. Cause: `git add -A` while the other terminal had uncommitted edits in the shared working tree.
+
+Both changes are correct, were verified, and are live. Functionally nothing is wrong; the damage is to provenance — `git log -- admin-stats.ts` blames a docs commit for a revenue fix.
+
+**Not rewritten.** The commit was already pushed and the parallel session had built four commits on top of it. A force-push under a concurrently-active session is a worse failure than a mislabeled commit. Instead a **`git notes` entry is attached to `c84e71a`** stating exactly what it contains, where it came from, and why history was left alone. `git log --notes` surfaces it.
+
+**Rule that follows:** on this repo, stage explicit paths. Never `git add -A`. Parallel terminals are a habit here, and `-A` will quietly commit the other session's in-flight work under your message.
+
+## Migrations: the answer was "don't"
+
+Asked to migrate as part of the close-out. Checked first:
+
+- `database/prisma/migrations/` **does not exist** — this project has always used `prisma db push`, never a migration history.
+- `prisma validate` (with `.env.local` loaded) → valid.
+- Read-only `prisma migrate diff` against the live database → **"No difference detected."**
+- Canonical `database/prisma/schema.prisma` == `frontend/prisma/schema.prisma`.
+
+So there was nothing to migrate, and `npm run db:migrate` was deliberately **not** run: with no migration history, `migrate dev` would attempt to baseline a live 46-table production database. That is an irreversible decision that deserves its own deliberate session, not a session-ending sweep. Flagged in HANDOFF rather than executed.
+
+## State at close
+
+- `main` == `origin/main` == prod. Working tree clean. **No unmerged branches.**
+- Deployed and verified `dpl_4FmCYXUqhxmvGXFADsh3omk2VcEr`.
+- 🔴 Prod Clerk still the #1 launch blocker, unchanged all day.
+- Next queue: service keys (Stripe, Razorpay, Telegram + WhatsApp, Resend, Sentry, PostHog) and production Clerk for Beta on Aug 1.

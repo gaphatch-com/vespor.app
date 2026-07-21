@@ -7,6 +7,22 @@ _Last updated: 2026-07-21._
 
 ---
 
+## 2026-07-21 (latest) — Merge, deploy, and a lesson about two sessions sharing one working tree
+
+**Done.** Closed out the day: verified and shipped the parallel session's branch, then corrected the record on a commit of mine that had swept up work that wasn't mine.
+
+**Shipped to prod.** `feat/web-v2-palette` merged (`71acc5a`), gates re-run on the merged tree (lint · tsc · build 72 pages, all clean), deployed `dpl_4FmCYXUqhxmvGXFADsh3omk2VcEr`. Verified live rather than assumed: `/`, `/pricing`, `/waitlist`, `/features` all 200; the bridge still 401s with `no-store, private`; and the DEC-027 palette is genuinely in the served CSS — `--primary: 20 72% 45%` with white ink in light, `20 78% 59%` with near-black ink `30 40% 8%` in dark. That last check is the one that matters, because it confirms the contrast fix survived the build rather than just existing in source.
+
+**Both items the AM session listed as open were already fixed** by the parallel session before this one reached them: `loadSalesStats()` scoped to PRO, and iOS's white-on-orange (`1f3e9a9`).
+
+**The mistake, recorded because it will happen again.** The AM session staged with `git add -A` while the other terminal had uncommitted edits in the shared working tree. `frontend/src/lib/admin-stats.ts` (the `loadSalesStats()` revenue fix) and `CLAUDE.md` (palette conventions) were swept into `c84e71a`, whose message says only "docs: correct the CHANGELOG". Both changes were correct, verified, and are live — this is a provenance problem, not a functional one. History was **not** rewritten: the commit was pushed and four commits sat on top of it, so a force-push under an active parallel session was the worse option. A **`git notes` entry is attached to `c84e71a`** spelling out exactly what it really contains and why it wasn't rewritten (`git log --notes` to see it).
+
+**Standing rule from this:** on this repo, **stage explicit paths — never `git add -A`.** Parallel terminals share one working tree, and `-A` will commit the other session's in-flight work under your message.
+
+**Migrations: nothing to run, deliberately.** Checked before touching anything — `database/prisma/migrations/` **does not exist**; this project has always used `prisma db push`, not a migration history. A read-only `prisma migrate diff` against the live database returned **"No difference detected"** — prod schema matches `schema.prisma` exactly, and the canonical schema matches the `frontend/` copy. `npm run db:migrate` was therefore **not** run: with no migration history, `migrate dev` would try to baseline a live 46-table production database, which is exactly the kind of irreversible operation that needs an explicit decision first, not a session-ending sweep.
+
+---
+
 ## 2026-07-21 (later) — First CodeQL scan, and three bottom bars that disagreed
 
 **Done.** Two threads, neither shipped — the code sits on `feat/web-v2-palette` (`7bba874`), unmerged and unpushed pending founder review.
