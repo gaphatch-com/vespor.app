@@ -41,7 +41,7 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
 
 ---
 
-## Project Status Snapshot (as of 2026-07-17)
+## Project Status Snapshot (as of 2026-07-21)
 
 **A quick-orientation view** — everything below this point is history (what's been done); this section is "where things stand right now," so anyone opening the file cold doesn't have to read the whole ledger first. Update this section's numbers whenever they change, not just add rows below it.
 
@@ -50,8 +50,8 @@ history: 2026-06-28 (`4b6ab14`, the very first commit) through 2026-07-14
 | **Live URL** | https://vespor.app (primary; `vespor-in.vercel.app` is fallback). Latest deploy: `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E` (2026-07-17, HEAD `c3019f2`, mobile 375px + desktop 1440px verified via Playwright, 0px horizontal overflow, all routes 200) |
 | **MVP** | ✅ Shipped 2026-07-06, verified 10/10 E2E on prod |
 | **Beta V1** | 🎯 Target 2026-08-01 — blocked on the service keys below, not on code (everything's built + guarded) |
-| **Current commit (local HEAD)** | `c3019f2` (fix(landing): countdown tiles centered; mobile 375px + desktop 1440px verified, 0px overflow). Deployed `dpl_6fc17FzM5PJVErCpumKwfipFBJ5E`. In working tree (uncommitted): iOS-parity redesign Phase 1–2 (Warm Paper design system, 5 new schema models, 13 new API routes, 5 new pages, redesigned shell, new deps). Quality gates pending before commit. |
-| **In working tree (WIP)** | Warm Paper design foundation (new tokens, Fraunces serif, capsule nav, page transitions), 5 new schema models (`StudySession`, `Module`, `Lesson`, `Formula`, `ClassSlot`), SRS flashcard fields, 13 new API routes (all userId-scoped + strict Zod), 5 new pages (Focus, Review, Timetable, Toolbox, Planner), dashboard heatmap + mastery rings, note checklists, AI chat entity-creation, 5 new deps. Schema already committed + db:push done; rest in working tree. Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–2. **Not yet deployed.** Quality gates (lint/tsc/build/review) pending before commit. |
+| **Current commit (local HEAD)** | `9d576b4` (fix(security): harden the metrics bridge + fix the repo-wide rate-limit key). Working tree clean. **Not yet deployed** — needs `vercel deploy --prod`. Prior: `7bba874` (bottom bars aligned across web/iOS/Android on the v2 palette), `d5f3c72` (metrics bridge + MCP server). |
+| **In working tree (WIP)** | Nothing — clean as of 2026-07-21. |
 | **GitHub org** | `gaphatch-com/vespor.app` (transferred from `devcnisham/vespor` Jul 14) |
 | **Auth** | Dev Clerk instance (`sincere-lab-40`, access locked to 2 people); production Clerk deferred to Beta |
 | **AI provider** | DeepSeek (`deepseek-v4-flash`), `DEEPSEEK_API_KEY` set, global token budget capped, thinking mode disabled |
@@ -113,12 +113,18 @@ Full detail + backlog: `docs/project-space/TASKS.md`.
 
 ---
 
-## Bug Registry (all 19, open + fixed)
+## Bug Registry (all 25, open + fixed)
 
 **Full mirror of `docs/project-space/BUGS.md`** — every bug ever logged on this project, not just the 5 still open (those also appear in Open Issues above). Same severity/status legend: 🔴 Blocker · 🟠 Major · 🟡 Minor severity; 🆕 Open · ✅ Fixed status.
 
 | ID | Sev | Status | Found | Bug | Fix |
 |---|---|---|---|---|---|
+| BUG-020 | 🔴 | ✅ Fixed | 2026-07-21 | **Rate limiter bounded nothing, repo-wide** — `getClientIp()` trusted the client-settable first entry of `x-forwarded-for`, so rotating the header minted a fresh bucket per request on all 39 routes | Trust order inverted: platform-written `x-vercel-forwarded-for`/`x-real-ip` first — `9d576b4` |
+| BUG-021 | 🟠 | ✅ Fixed | 2026-07-21 | Bridge key brute-forcible — a per-IP limit can't cap guessing at a shared static secret | Failed bridge auths also burn a global, IP-independent 20/min budget — `9d576b4` |
+| BUG-022 | 🟠 | ✅ Fixed | 2026-07-21 | `BRIDGE_API_KEY` accepted any non-empty string; `safeEqual` leaked the key's exact length; Authorization accepted `Bearer <key> junk` | ≥32 chars + fail closed; SHA-256 both sides before `timingSafeEqual`; split on first space only — `9d576b4` |
+| BUG-023 | 🟠 | ✅ Fixed | 2026-07-21 | MCP client would send the bearer key over plain http, followed redirects, and had no request timeout | https-or-loopback assertion, `redirect: "error"`, 30s `AbortSignal` — `9d576b4` |
+| BUG-024 | 🟡 | ✅ Fixed | 2026-07-21 | Bridge 401/503/429 had no `Cache-Control`; CodeQL output (full source snapshot + build log) untracked but un-ignored | `no-store, private` everywhere + every 429 repo-wide; `static_analysis_codeql*/` gitignored — `9d576b4` |
+| BUG-025 | 🟠 | ✅ Fixed | 2026-07-21 | Bridge counted FREE-plan rows as trialing/past-due/churned revenue; gated on the wrong env (`serviceConfigured()`); `catch {}` discarded the error; `$transaction` ran on Prisma's 5s default | Counters scoped to PRO; gate checks `DATABASE_URL`; catch logs; interactive `$transaction` with a 20s timeout — `9d576b4`. ⚠️ same counter bug still open in `loadSalesStats()` |
 | BUG-001 | 🟡 | ✅ Fixed | 2026-07-03 | Phantom TS "cannot find module" errors on 3 files | Not a code bug — stale VS Code tab on a deleted/restructured file; `tsc` was already clean |
 | BUG-002 | 🟡 | ✅ Fixed | 2026-07-04 | Community stream `<select>` renders blank + silently filters to COMMERCE for a COMMERCE profile | Default now only picks a *selectable* stream; else "All" — PR #40 |
 | BUG-003 | 🟠 | ✅ Fixed | 2026-07-04 | Admin dashboard weak auth — short shared password, no lockout/rate limit | Swapped to Clerk email allowlist (`ADMIN_EMAILS`) — PR #39 |

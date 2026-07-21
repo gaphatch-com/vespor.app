@@ -3,7 +3,51 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-17._
+_Last updated: 2026-07-21._
+
+---
+
+## 2026-07-21 (later) — First CodeQL scan, and three bottom bars that disagreed
+
+**Done.** Two threads, neither shipped — the code sits on `feat/web-v2-palette` (`7bba874`), unmerged and unpushed pending founder review.
+
+**CodeQL, first ever run on this repo.** JS/TS database over `frontend/` + `backend/` + `database/`, important-only mode (89 high-precision security queries). **One finding, a false positive**: `js/insufficient-password-hash` at `bridge-auth.ts:34` — that SHA-256 is length-normalization before `timingSafeEqual`, not password storage; the query wants bcrypt/argon2, wrong for a high-entropy key that is never stored. No change made.
+
+Verified the clean result is real rather than a broken database: 38,793 LoC baseline, 381 files, **0 extractor errors**, all **54/54** `route.ts` extracted, 87 rules run, and a diagnostic query confirming CodeQL natively models `req.json()`/`text()`/`headers`/`url` as Next.js App Router taint sources. It also matches the code — no `$queryRaw*`, no `child_process`, all outbound `fetch` URLs constant.
+
+**Most useful output is a negative result:** CodeQL structurally *cannot* find our #1 risk. IDOR (a route missing `where: { userId }`) is a missing predicate, not a taint flow, and `DIRECT_URL` bypasses RLS so the DB won't catch it either. Written up in `static_analysis_codeql_1/extensions/README.md`. **"CodeQL is clean" ≠ "authorization is verified."**
+
+**Bottom bars.** Asked to bring "the bottom bar" onto one theme; there are three, and the one that looked suspect was fine. Web `bottom-nav.tsx` — **no change needed**, already fully token-driven. iOS `MainTabView` — the actual defect, *no* bar theming at all (root `.tint()` colors only the selected item; background + unselected items were UIKit system chrome, gray-black against the warm canvas); fixed with a `UITabBarAppearance`. Android — Material3's default `tonalElevation = 3.dp` blended a surface-tint scrim over `containerColor`, so the bar was never the `#1A1713` the code claimed; pinned to `0.dp`.
+
+**Palette.** Founder chose "adopt v2 hues, keep light mode." v2's `#E87A45` can't be used as-is in light: white on it is 2.88:1 and orange-on-cream is 2.68:1, both failing WCAG AA, and `bottom-nav` uses `text-primary` for 10px labels. So — hue 14 → 20 everywhere, exact v2 value in dark (matching both native bars), darker 45% step in light, and dark `--primary-foreground` white → near-black (2.88:1 → ~6.6:1). See DEC-027.
+
+**Found.** `CLAUDE.md`'s palette section is stale/wrong (`#3525cd` indigo; actual is burnt orange) — not yet fixed. `brew install codeql` is broken on this Mac (`java.lang.VerifyError`, macOS 26 aarch64) — use `~/codeql-bundle/codeql/codeql`. Android APK packaging fails: only JDK 25 installed, Gradle 8.11.1 supports ≤23, and even on JDK 21 `assembleDebug` dies in the `androidJdkImage` transform (pre-existing).
+
+**Gates.** `next lint` + `next build` exit 0 · `xcodebuild` BUILD SUCCEEDED · gradle `compileDebugKotlin` BUILD SUCCESSFUL.
+
+**Not verified.** The iOS app was booted (iPhone 17 Pro, dark) and launched — `SignedOutView` renders correctly — but **the tab bar was never seen**: it's behind Clerk sign-in, which needs a manual tap. Both bottom-bar edits are compile-verified only. Running it was still worth it — it surfaced that iOS uses white ink on the orange CTA (`RootView.swift:86-87`, the same failing 2.88:1) while web dark now uses near-black. **Resolve that before merging.**
+
+**Next.** Review + merge `feat/web-v2-palette`; decide the iOS-white-vs-web-black ink question; fix `CLAUDE.md`'s palette; install a real JDK 17/21. Prod Clerk remains the #1 blocker.
+
+---
+
+## 2026-07-21 — Adversarial review of the metrics bridge (and one finding that reached all 39 routes)
+
+**Done.** Two `/code-review` passes over `d5f3c72` (the bridge: `GET /api/bridge/metrics` + the `bridge-mcp` server), then fixed everything the passes found. Shipped as `9d576b4`.
+
+**The finding that mattered most wasn't in the bridge.** The route's rate limit carried a comment saying it ran before auth "so a wrong-key attacker can't hammer the comparison" — but it keyed on `getClientIp()`, which returned the **first** entry of `x-forwarded-for`. That header is client-settable, and anything the caller sends is preserved ahead of what an intermediary appends. Rotate it per request and every request lands in a fresh bucket. The limiter bounded nothing — and `getClientIp()` is shared by **all 39 API routes**, so this was never a bridge bug. Fixed by inverting the trust order: `x-vercel-forwarded-for` / `x-real-ip` (written by the platform edge, which overwrites what the client sent) first, `x-forwarded-for` demoted to a fallback for non-Vercel hosting. BUG-020.
+
+**The second-order lesson:** even with a correct IP, a per-IP limit *cannot* cap guessing against a shared static secret — the attacker changes source. The bridge's only gate is that key. Added `RATE_LIMITS.authFailure`: failed bridge auths burn a **global, IP-independent** 20/min budget. A correct caller never reaches the line, so it costs legitimate traffic nothing. BUG-021.
+
+**Rest of the security batch** (all `9d576b4`): `BRIDGE_API_KEY` now requires ≥32 chars and fails closed with 503 below that (it previously accepted any non-empty string — a 4-char key would have served the revenue feed); `safeEqual()` stopped early-returning on length mismatch, which leaked the real key's exact length, by SHA-256-ing both sides before `timingSafeEqual`; Authorization parsing stopped accepting `Bearer <key> junk`; the MCP client refuses a plain-`http` base URL (it would have put the bearer key on the wire in clear text), sets `redirect: "error"` so no 3xx can replay the header at another host, and got a 30s `AbortSignal` (Node's `fetch` has no default timeout, so a hung deployment hung the tool call forever). All bridge responses — and every 429 repo-wide — are now `no-store, private`. BUG-022…024.
+
+**Correctness found in the same pass** (BUG-025): the bridge reported revenue that cannot exist — `trialing`/`pastDue`/`churned` filtered on status alone while `activePro` also required `plan === "PRO"`, so a FREE-plan subscription row counted as pipeline revenue on the external dashboard. ⚠️ **The same inconsistency still exists in `loadSalesStats()`** (`lib/admin-stats.ts`), which the admin panel reads — not fixed here. Also: the route gated on `serviceConfigured()` (Clerk + Supabase URL, neither of which it uses), so a healthy deployment without Clerk would 503 while the README told the operator to go rotate the bridge key; `catch {}` discarded the error, making every 502 undebuggable; and the eleven aggregates ran against Prisma's 5s default, so slow-but-healthy counts surfaced as a fake outage.
+
+**Gotcha worth remembering:** the array form of `prisma.$transaction` takes **no options** in this Prisma version — `{ timeout }` only typechecks on the interactive callback form. First attempt failed `tsc` with a two-overload error that reads like a type bug and isn't.
+
+**Also:** `static_analysis_codeql_1/` was sitting untracked but **un-ignored** — a CodeQL database is a full source snapshot plus a build log that routinely captures env values, one `git add .` from being committed. Now gitignored. And `android-native/Untitled`, a stray 24-byte file containing one person's email address, was deleted (verified against `git log --all` first: never committed, so no history rewrite needed).
+
+**Gates:** lint · `tsc --noEmit` · `next build` (72 pages) · prettier — all clean. **Not deployed** — needs `vercel deploy --prod`.
 
 ---
 

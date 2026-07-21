@@ -1,6 +1,63 @@
 # Vespor — Handoff
 
-**Session end 2026-07-20 (LATEST — "Vespor Landing v2" integrated + app-wide font rebrand). LIVE on prod.** The founder built a design in their Claude Design project ("Vespor site design colors") and had it integrated exactly. It's Ember-evolved.
+**Session end 2026-07-21 AM (metrics bridge security-hardened). NOT deployed — committed to `main` as `9d576b4`.** A `/code-review` pass over the Jul 20 bridge turned into a security fix that reached the whole API. ⚠️ **A second block for the same day follows immediately below** (CodeQL + bottom bars, later session, still on an unmerged branch) — read both.
+
+- **The headline finding was not in the bridge.** `getClientIp()` (`lib/rate-limit.ts`) returned the **first** entry of `x-forwarded-for` — a header any client can set, whose caller-supplied value is preserved ahead of whatever an intermediary appends. Rotate it per request and every request gets a fresh bucket: the per-IP rate limit on **all 39 API routes** bounded nothing. Fixed by trusting `x-vercel-forwarded-for`/`x-real-ip` first (the edge overwrites what the client sent) and demoting `x-forwarded-for` to a non-Vercel fallback. BUG-020.
+- **Also fixed** (all `9d576b4`): a global IP-independent failed-auth cap for the bridge, since a per-IP limit can't bound guessing at a shared secret (BUG-021); `BRIDGE_API_KEY` ≥32 chars, fail-closed (it accepted *any* non-empty string) + no key-length timing leak (BUG-022); the MCP client no longer sends the key over plain http, won't follow redirects, and has a 30s timeout (BUG-023); `no-store, private` on every bridge response and every 429 repo-wide, CodeQL output gitignored (BUG-024); bridge revenue counters scoped to PRO, right env gate, logged 502s, 20s transaction budget (BUG-025).
+- 🔴 **Carried forward — `loadSalesStats()` (`lib/admin-stats.ts`) still has the BUG-025 counter bug.** `trialing`/`pastDue`/`churned` filter on status alone while `activePro` requires `plan === "PRO"`, so a FREE-plan subscription row shows as pipeline revenue **in the admin panel**. Fixed in the bridge only. Small fix, do it next session.
+- **Gotcha:** the array form of `prisma.$transaction` accepts **no options** in this Prisma version — `{ timeout }` typechecks only on the interactive callback form.
+- **Housekeeping:** deleted `android-native/Untitled` (a stray 24-byte file holding one person's email address; verified via `git log --all` that it was never committed, so no history rewrite was needed).
+- Gates: lint · `tsc --noEmit` · `next build` (72 pages) · prettier — all clean. Local HEAD `9d576b4`.
+- ⚠️ **Not deployed.** Run `vercel deploy --prod` (auto-deploy still broken).
+- 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+**Next session kickoff:** fix `loadSalesStats()`, then `vercel deploy --prod` and verify the bridge on prod with a real `BRIDGE_API_KEY` (it must now be ≥32 chars — a shorter existing key will start returning 503).
+
+---
+
+**Session end 2026-07-21 PM (LATEST — first CodeQL scan + bottom-bar/palette alignment). ⚠️ NOT on prod — work sits on an unmerged branch.**
+
+Two unrelated threads. Read the branch warning first.
+
+### 🔶 Open branch — `feat/web-v2-palette` (`7bba874`), NOT merged, NOT pushed
+
+Cut from `main` at `d5f3c72`; `main` has since fast-forwarded to `693a415` (daily-reset bot commits only — no file overlap, so it will merge clean). The founder asked to review before merge; that review has **not happened**. Nothing here is on prod.
+
+- **iOS `MainTabView.swift`** — the tab bar had **no theming at all**. Root `.tint(.vesporPrimary)` colors only the *selected* item; the bar background and unselected items still came from UIKit system chrome, rendering neutral gray-black against the warm `#12100D` canvas. Added a `UITabBarAppearance`: opaque `vesporCard` fill (opaque not blur — blur samples scrolling content and shifts hue), `vesporBorder` shadow, warm muted/primary items, applied to `standardAppearance` **and** `scrollEdgeAppearance` (without the latter the bar goes transparent at rest) plus the inline/compact layouts (or rotation reverts it).
+- **Android `MainScaffold.kt`** — tokens were mapped correctly, but Material3's `NavigationBar` defaults to `tonalElevation = 3.dp`, blending a surface-tint scrim over `containerColor`. The bar was never actually `#1A1713`, but a tinted lift of it. Pinned to `0.dp`.
+- **Web `bottom-nav.tsx`** — **no change needed**, already fully token-driven (`glass`, `border-border`, `bg-primary`, `text-muted-foreground`).
+- **`globals.css` moved onto the v2 hue (20)**, keeping light mode (founder chose "adopt v2 hues, keep light mode" over dark-locking):
+  - light `--primary` `14 68% 46%` → `20 72% 45%`; `--ring` + `--chart-1` follow.
+  - dark `--primary` → `20 78% 59%` = **exactly** `.v2-landing`'s `#E87A45`, matching both native bars.
+  - dark `--primary-foreground` white → `30 40% 8%` near-black. **Why:** white on `#E87A45` is **2.88:1** (fails WCAG AA); near-black is ~6.6:1. Light mode is deliberately held at 45% lightness, not v2's 59%, because on the cream canvas that lighter orange is 2.68:1 as text — and `bottom-nav` uses `text-primary` for 10px labels.
+- **Verified:** `next lint` + `next build` exit 0 · `xcodebuild` `** BUILD SUCCEEDED **` · gradle `compileDebugKotlin` BUILD SUCCESSFUL. No component hardcodes `text-white` on `bg-primary`, so the foreground flip propagates cleanly.
+- **NOT verified:** nothing was seen rendered. The iOS app was booted (iPhone 17 Pro, dark) and launched successfully, but **the tab bar sits behind Clerk sign-in** (HANDOFF §7: needs a manual tap) — so both bottom-bar edits are compile-verified only.
+
+⚠️ **Known inconsistency this introduced — decide before merging.** Web dark now uses near-black ink on the orange; **iOS still uses white** (`RootView.swift:86-87`, `.buttonStyle(.borderedProminent).tint(.vesporPrimary)` — UIKit auto-picks a white label, the same failing 2.88:1). Same orange, different label color. Either match iOS to web (fixes a real AA failure, restores parity — recommended) or revert web dark to white ink (parity, knowingly keeps the failing ratio).
+
+### CodeQL — first-ever scan of this repo, clean
+
+- **Result: 1 finding, a false positive.** `js/insufficient-password-hash` at `frontend/src/lib/bridge-auth.ts:34` — the SHA-256 there is length-normalization before `timingSafeEqual`, not password storage. The query wants bcrypt/argon2, wrong for a high-entropy server-to-server key that is never stored. **No change warranted.**
+- **DB quality (the clean result is trustworthy):** 38,793 LoC baseline, 381 files, **0 extractor errors**, all **54/54** `route.ts` extracted, 87 rules ran. Confirmed CodeQL natively models `req.json()`/`text()`/`headers`/`url` as `Next.js App Router request` taint sources.
+- Clean output matches the code: **no** `$queryRaw*`/`$executeRaw*` anywhere, no `child_process`, and every outbound `fetch` (`anthropic.ts`, `whatsapp.ts`, `telegram.ts`) uses a constant URL. The injection classes CodeQL is strongest at have no surface here.
+- 🔴 **Structural blind spot — CodeQL cannot find our #1 risk.** IDOR (a route forgetting `where: { userId }`) is a *missing* predicate, not a taint flow. `DIRECT_URL` bypasses RLS so the DB won't catch it either. Written up in `static_analysis_codeql_1/extensions/README.md`. Cover it with `security-reviewer` or a custom QL query asserting every `prisma.*` mutation under `app/api/**` filters on `userId`.
+
+### Toolchain landmines (both cost real time — worth knowing)
+
+- **`brew install codeql` is broken on this Mac.** `java.lang.VerifyError: Could not link verifier` (JDK 21.0.11 bundled in the cask, macOS 26 aarch64) kills both `pack download` and `database create`. Working binary is **`~/codeql-bundle/codeql/codeql`** — use that path, not `codeql`.
+- **Android APK packaging fails.** The only JVM installed is **JDK 25**; Gradle 8.11.1 supports ≤23. Even on JDK 21, `assembleDebug` dies in the `androidJdkImage` transform (pre-existing, unrelated to this session's edits). `compileDebugKotlin` does pass. **Install a real JDK 17/21** to unblock APK builds.
+
+### Docs correction
+
+`CLAUDE.md` still documents the palette as `#3525cd` indigo / `#9d4300` / `#005338`. That is **wrong and stale** — actual `globals.css` is burnt orange on a warm palette. Not yet fixed; it will mislead the next session.
+
+🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+**Next-session kickoff:** review + merge `feat/web-v2-palette` (decide the iOS-white-vs-web-black ink question first), then either sign into the Simulator to finally eyeball the tab bar, or move on to prod Clerk.
+
+---
+
+**Session end 2026-07-20 (prior — "Vespor Landing v2" integrated + app-wide font rebrand). LIVE on prod.** The founder built a design in their Claude Design project ("Vespor site design colors") and had it integrated exactly. It's Ember-evolved.
 
 - **Imported via the DesignSync MCP** (`method: get_file` on the project) + matched against an uploaded `Vespor_Landing.html`. The design is a full landing.
 - **Font rebrand — APP-WIDE** (founder chose whole-app): Space Grotesk → **Bricolage Grotesque** (display), DM Sans → **Hanken Grotesk** (body), IBM Plex Mono → **JetBrains Mono**, plus new **Instrument Serif** (`--font-serif`, `font-serif` in Tailwind) for the italic accent word in each heading. Wired in `layout.tsx`. Every page (incl. the authed app) now uses these fonts.

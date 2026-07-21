@@ -3,12 +3,21 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-17._
+_Last updated: 2026-07-21._
+
+---
+
+## 2026-07-21
+
+- `fix(security)`: **Harden the metrics bridge + fix the repo-wide rate-limit key.** Adversarial review of `d5f3c72` found `getClientIp()` trusted the client-settable first entry of `x-forwarded-for` — rotating the header minted a fresh bucket per request, so the per-IP limit on **all 39 routes** bounded nothing (BUG-020). Fixed by preferring the platform-written `x-vercel-forwarded-for`/`x-real-ip`. Failed bridge auths now also burn a global IP-independent budget (BUG-021); `BRIDGE_API_KEY` requires ≥32 chars and fails closed; `safeEqual` no longer leaks key length (SHA-256 both sides before `timingSafeEqual`) (BUG-022); the MCP client refuses plain-http base URLs, won't follow redirects, and has a 30s timeout (BUG-023); all bridge responses + every 429 are `no-store, private`, and CodeQL output is gitignored (BUG-024). Same pass fixed revenue counters that counted FREE-plan rows (BUG-025), a wrong `serviceConfigured()` gate, a swallowed 502 error, and the `$transaction` 5s default timeout. Gates: lint · tsc · build (72 pages) · prettier clean. `9d576b4`.
+- `feat(ui)`: Bottom bars aligned across web, iOS, and Android on the v2 palette. `7bba874`.
 
 ---
 
 ## 2026-07-20
 
+- `feat(bridge)`: **Metrics API + MCP server for an external portfolio dashboard.** New read-only, aggregate-only `GET /api/bridge/metrics` (revenue MRR/ARR, users, waitlist, product usage — no PII), authenticated with `Authorization: Bearer $BRIDGE_API_KEY` and no CORS headers (server-to-server only). Plus `bridge-mcp/`, an MCP server wrapping it as three tools for Claude and for `apps.gaphatch.com`. Security-hardened the next day — see BUG-020…025. `d5f3c72`.
+- `fix(admin)` + `feat(mobile)`: admin caps/false-banner fix; native iOS + Android apps rebranded to v2. `590c607`.
 - `feat(site)`: **Match the updated "Vespor Landing" file + unify public site to v2.** Bunk calculator rebuilt as the design's wide 2-column card (new `BunkCalculatorWide`, same live `calculateBunk` + `Gauge`); pricing shows all 3 tiers (Free / Student Pro / Squad ₹69 — Squad is marketing display, no billing). Public pages (pricing/features/about/news/contact/waitlist/legal) wrapped in `.v2-landing` so the shared header/footer adopt the warm-black + orange v2 palette; dropped the now-dead ThemeToggle from SiteHeader. `e6264aa`.
 - `feat(landing)`: **Integrate "Vespor Landing v2" + font rebrand.** Imported the founder's Claude Design project via the DesignSync MCP. New fonts app-wide (Bricolage Grotesque + Instrument Serif italic accents + Hanken Grotesk + JetBrains Mono). Landing rebuilt to the design (`.v2-landing` scoped palette #12100d / #e87a45 / gold #e8c945): editorial hero w/ serif-italic accents, floating stat cards, marquee, how-it-works, bento features, testimonials, +/- FAQ, orange final-CTA panel, VESPOR watermark. Preserved the live waitlist counter (DEC-022) as a compact mono line. New mount-safe CountdownMono + WaitlistCount. See DEC-026. `f7b8c88`.
 
