@@ -47,6 +47,10 @@ extension Color {
   static let vesporBorder = Color(light: "332E26", dark: "332E26")
 
   static let vesporPrimary = Color(light: "E87A45", dark: "E87A45")
+  /// Ink for content sitting *on* `vesporPrimary`. Near-black, not white:
+  /// white on #E87A45 is 2.88:1 and fails WCAG AA, this is ~6.6:1. Mirrors the
+  /// web's `--primary-foreground` (30 40% 8%) and `.v2-landing`. See DEC-027.
+  static let vesporPrimaryForeground = Color(light: "14100A", dark: "14100A")
   static let vesporSecondary = Color(light: "E8C945", dark: "E8C945")
   static let vesporTertiary = Color(light: "3B9C7D", dark: "3B9C7D")
   static let vesporDestructive = Color(light: "E05252", dark: "E05252")

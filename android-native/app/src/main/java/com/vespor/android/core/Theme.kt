@@ -55,6 +55,8 @@ data class VesporColors(
   val mutedForeground: Color,
   val border: Color,
   val primary: Color,
+  /** Ink for content sitting *on* [primary]. See [V2Colors] for why it isn't white. */
+  val primaryForeground: Color,
   val secondary: Color,
   val tertiary: Color,
   val destructive: Color,
@@ -75,6 +77,10 @@ private val V2Colors = VesporColors(
   mutedForeground = colorFromHex("#8A8172"),
   border = colorFromHex("#332E26"),
   primary = colorFromHex("#E87A45"),
+  // Near-black, not white: white on #E87A45 is 2.88:1 and fails WCAG AA, this
+  // is ~6.6:1. Mirrors the web's `--primary-foreground` and Theme.swift's
+  // `vesporPrimaryForeground` so all three clients agree. See DEC-027.
+  primaryForeground = colorFromHex("#14100A"),
   secondary = colorFromHex("#E8C945"),
   tertiary = colorFromHex("#3B9C7D"),
   destructive = colorFromHex("#E05252"),
@@ -136,7 +142,7 @@ fun VesporTheme(content: @Composable () -> Unit) {
 
   val material = darkColorScheme(
     primary = colors.primary,
-    onPrimary = Color.White,
+    onPrimary = colors.primaryForeground,
     background = colors.background,
     onBackground = colors.foreground,
     surface = colors.card,
