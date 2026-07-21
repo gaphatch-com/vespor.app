@@ -10,7 +10,7 @@ _Last updated: 2026-07-21._
 ## 2026-07-21
 
 - `fix(security)`: **Harden the metrics bridge + fix the repo-wide rate-limit key.** Adversarial review of `d5f3c72` found `getClientIp()` trusted the client-settable first entry of `x-forwarded-for` — rotating the header minted a fresh bucket per request, so the per-IP limit on **all 39 routes** bounded nothing (BUG-020). Fixed by preferring the platform-written `x-vercel-forwarded-for`/`x-real-ip`. Failed bridge auths now also burn a global IP-independent budget (BUG-021); `BRIDGE_API_KEY` requires ≥32 chars and fails closed; `safeEqual` no longer leaks key length (SHA-256 both sides before `timingSafeEqual`) (BUG-022); the MCP client refuses plain-http base URLs, won't follow redirects, and has a 30s timeout (BUG-023); all bridge responses + every 429 are `no-store, private`, and CodeQL output is gitignored (BUG-024). Same pass fixed revenue counters that counted FREE-plan rows (BUG-025), a wrong `serviceConfigured()` gate, a swallowed 502 error, and the `$transaction` 5s default timeout. Gates: lint · tsc · build (72 pages) · prettier clean. `9d576b4`.
-- `feat(ui)`: Bottom bars aligned across web, iOS, and Android on the v2 palette. `7bba874`.
+_(Bottom-bar/v2-palette work — `7bba874` — is **not** listed here: it sits unmerged on `feat/web-v2-palette` pending founder review. It goes in this file on merge, not before. See WORKLOG 2026-07-21 and DEC-027.)_
 
 ---
 
