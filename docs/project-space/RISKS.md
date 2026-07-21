@@ -4,11 +4,12 @@ What could hurt the launch, how likely, how bad, and what we're doing about it. 
 
 **Likelihood / Impact:** 🟢 Low · 🟡 Med · 🔴 High
 **Status:** 🔵 Watching · 🟠 Mitigating · ✅ Closed
-_Last updated: 2026-07-15._
+_Last updated: 2026-07-21._
 
 ---
 
 | ID | Risk | Like. | Impact | Mitigation | Owner | Status |
+| RISK-14 | **Clerk production cutover is gated on founder-only credentials and has two silent-failure modes.** Prod still runs the DEV instance (`pk_test`, handshake via `clerk.accounts.dev`). The cutover needs Clerk Dashboard + DNS access no agent has, so it cannot be delegated. Two ways it fails quietly: (a) **`CLERK_WEBHOOK_SECRET` not rotated** — the production instance issues a new signing secret, and a stale one means the Clerk webhook stops firing, so every new sign-up silently gets no `User` row; (b) **separate user pools** — all existing accounts must re-register and `User.clerkId` rows won't match. | 🔴 | 🔴 | Runbook rewritten and verified against live prod: `docs/CLERK_PRODUCTION_SETUP.md` (DNS records, key-swap commands, webhook rotation called out, verification curls, rollback to the dev keys). Founder must do §3.1–3.2; everything after is scripted. Decision still open: whether production enforces MFA (dev does). | Nisham | 🟠 Mitigating |
 | RISK-12 | **Scope creep — iOS-parity feature integration + redesign is BEYOND the Beta V1 PRD** — founder-directed workstream running in parallel with launch prep (prod Clerk, payments, legal). Could distract from Aug 1 launch blockers if not clearly partitioned | 🟡 | 🔴 | **Partition explicitly**: track iOS-parity in `docs/IOS_PARITY_REDESIGN_PLAN.md` §4 phases; land behind current allowlist (only 2 admins), iterate freely; Aug 1 launch blockers (prod Clerk P1, payments P2, legal P5) are independent + unaffected. This workstream does NOT redefine "Beta V1 done." Resume testing/hardening/launch sequence without waiting for Phase 3+ (mastery scoring, whiteboard, etc.). | Founder | 🟠 Mitigating |
 |---|---|---|---|---|---|---|
 | RISK-01 | **Slow approvals block Beta** — Razorpay KYC + WhatsApp (Meta) verification take weeks; Beta depends on both | 🔴 | 🔴 | **Start applications now** (Jul); code already built + guarded so it's just keys on arrival | Founder | 🟠 Mitigating |

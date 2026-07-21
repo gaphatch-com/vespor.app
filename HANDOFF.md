@@ -1,5 +1,19 @@
 # Vespor — Handoff
 
+**Session end 2026-07-21 (FINAL — Clerk blocker measured + runbook rewritten; still blocked on founder credentials).**
+
+- 🔴 **Prod Clerk is still the #1 launch blocker — but it is now precisely characterised, not folklore.** Measured: `vespor.app` serves `pk_test_…` (dev instance `sincere-lab-40`), and a **browser** navigation to `/dashboard` 307s to `sincere-lab-40.clerk.accounts.dev/v1/client/handshake` (`__clerk_hs_reason=dev-browser-missing`). Auth *works*; it just routes every authenticated navigation through a dev-mode handshake on a third-party domain.
+- ⚠️ **Testing trap, now burned twice:** a bare `fetch()` returns **404** on `/dashboard` (Clerk 404s non-document requests) while a browser gets a **307**. A previous handoff recorded "404 for everyone" and it was wrong. **Probe auth with `Accept: text/html` + `Sec-Fetch-Dest: document`.**
+- **`docs/CLERK_PRODUCTION_SETUP.md` is rewritten and trustworthy** (the old one led with a premise it then contradicted). It has the DNS records, the Vercel `env rm`/`env add` commands, verification curls, and rollback.
+- 🔴 **Do not miss `CLERK_WEBHOOK_SECRET` when swapping keys.** The production instance issues a *new* signing secret; miss it and the Clerk webhook silently stops firing, so new sign-ups never get a `User` row.
+- **Decision waiting for you:** the dev instance **enforces MFA** (why password login dead-ends at `/sign-in/factor-two`). Recommendation: do **not** enforce MFA on production for a student product.
+- **Dev and prod Clerk have separate user pools** — every existing account (~9, all test) must re-register, and `User.clerkId` rows won't match. Decide whether to wipe `users`.
+- **What Claude cannot do:** create the Clerk production instance (Dashboard login) and add DNS records (registrar). Everything after those two steps is scripted in the runbook.
+
+**Next session kickoff:** if the founder has done the Clerk Dashboard + DNS steps, run §3.3–3.4 of the runbook (key swap, webhook secret, redeploy, verify). Otherwise the queue is the other service keys: Stripe, Razorpay, Telegram + WhatsApp, Resend, Sentry, PostHog.
+
+---
+
 **Session end 2026-07-21 (LATEST — Prisma Migrate adopted; the repo can rebuild the database now).**
 
 - **The database has a migration history for the first time** (`57717d1`, DEC-028). `0_init` + `0_init_rls`, baselined onto production with **zero data touched** — generated with `migrate diff --from-empty`, recorded with `migrate resolve --applied`, never executed against prod. `npm run db:status` → "up to date".

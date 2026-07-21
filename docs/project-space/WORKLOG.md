@@ -7,6 +7,24 @@ _Last updated: 2026-07-21._
 
 ---
 
+## 2026-07-21 (final) — Measured the Clerk blocker instead of repeating it
+
+**Done.** Asked to "fix" the prod-Clerk blocker. Could not — it needs Clerk Dashboard and DNS credentials no agent holds — so the useful work was to **replace three sessions of contradictory notes with one measurement**, and rewrite the runbook so the next attempt doesn't re-derive it.
+
+**What prod actually does** (measured 2026-07-21, not remembered): `vespor.app` serves `pk_test_…` (dev instance `sincere-lab-40`). A **browser** navigation to `/dashboard` returns **307 to `sincere-lab-40.clerk.accounts.dev/v1/client/handshake?…&__clerk_hs_reason=dev-browser-missing`**. Every authenticated navigation leaves the domain for a dev-browser handshake on Clerk's infrastructure.
+
+**Two testing traps, both of which had already produced wrong conclusions:**
+1. **A bare `fetch()` 404s on `/dashboard`; a browser gets a 307.** Clerk's `auth.protect()` 404s *non-document* requests. A stored note claimed "/dashboard 404s for everyone" — that was an artifact of probing with a plain `fetch()` and no `Accept: text/html`. Corrected. **Probe auth with browser headers or you will misdiagnose it.**
+2. The July blank sign-in card was a **broken CSP**, fixed Jul 14 — not the dev instance. The old runbook led with that wrong premise and then contradicted itself in a correction block at the top.
+
+So the honest statement is narrower than the old one: the dev instance **does** work — it renders and signs users in. It is unacceptable for launch because production auth must not depend on a development-mode handshake through a third-party domain, plus the ~100-user cap and the badge.
+
+**Shipped:** `docs/CLERK_PRODUCTION_SETUP.md` fully rewritten as a runbook — measured current state, an explicit who-can-do-what table (Claude cannot; founder must), the DNS records, the **`CLERK_WEBHOOK_SECRET` rotation that is easy to miss** (production issues a new signing secret; miss it and new sign-ups silently never get a `User` row), the separate dev/prod user pools, verification commands, and a rollback. Also flagged a real decision hiding in the migration: **the dev instance enforces MFA**, which is why past sessions needed a Backend-API sign-in token to get a session — production should probably not enforce it for students.
+
+**Not done, and cannot be by an agent:** creating the production instance and adding DNS. Everything downstream of those two steps is scripted and ready.
+
+---
+
 ## 2026-07-21 (end of day) — Adopted Prisma Migrate, and found a security control that had stopped working
 
 **Done.** The project had **no migration history**. Every schema change since day one went out via `prisma db push` against live Supabase. Baselined production onto a real migration history without touching a single row, and fixed a checked-in security control that had silently stopped reproducing production. `57717d1`, plan + outcome in `docs/MIGRATION_ADOPTION_PLAN.md`.
