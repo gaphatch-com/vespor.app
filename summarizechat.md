@@ -166,3 +166,54 @@ So there was nothing to migrate, and `npm run db:migrate` was deliberately **not
 - Deployed and verified `dpl_4FmCYXUqhxmvGXFADsh3omk2VcEr`.
 - 🔴 Prod Clerk still the #1 launch blocker, unchanged all day.
 - Next queue: service keys (Stripe, Razorpay, Telegram + WhatsApp, Resend, Sentry, PostHog) and production Clerk for Beta on Aug 1.
+
+---
+
+# Session writeup — 2026-07-21 (Prisma Migrate adoption)
+
+Asked to plan the migration properly, then to execute it. Both happened. Plan and outcome live in `docs/MIGRATION_ADOPTION_PLAN.md`; the code is `57717d1`.
+
+## The situation
+
+Vespor had **no migration history**. `database/prisma/migrations/` did not exist. Every schema change since day one went out with `prisma db push` against the live Supabase project. That works right up until it doesn't: no ordering, no review surface, no record of who changed what, and `db push` will silently drop a column when it judges a change non-additive.
+
+The window to fix it cheaply was closing. Schema and database agreed **exactly** — 52 models, 52 tables, `migrate diff` clean — which is the only easy moment to baseline, and it ends the instant a collaborator lands a model. Four were invited on Jul 14.
+
+## What "baselining" meant here
+
+The delicate part: adopt a history **without recreating anything**.
+
+1. `migrate diff --from-empty --to-schema-datamodel` → `0_init/migration.sql`. Audited: 52 `CREATE TABLE`, 15 `CREATE TYPE`, one `CREATE EXTENSION "vector"`, and **zero DROP statements**.
+2. Before recording it, applied it to a scratch PG17 database and diffed *that* against production. The only difference was four Supabase-managed extensions (`pg_stat_statements`, `pgcrypto`, `supabase_vault`, `uuid-ossp`) which Prisma doesn't manage. **Zero** table, column, index, or constraint drift.
+3. Only then `migrate resolve --applied 0_init` — which writes one row to `_prisma_migrations` and touches nothing else.
+
+The anti-goal, stated in the plan and worth repeating: **never run `migrate dev` against production before the baseline exists.** With no history it treats the database as needing a reset and offers to drop all 52 tables. That is the single destructive failure mode in the whole exercise.
+
+## The thing worth finding
+
+`rls.sql` enabled RLS by looping a **hardcoded array of 46 table names**. The schema has 52 models. Missing: `telegram_accounts`, `study_sessions`, `modules`, `lessons`, `formulas`, `class_slots`.
+
+Production was fine — all 52 tables had RLS on, enabled through some out-of-band path. So a status check against prod said "healthy" and would have kept saying it. **But the checked-in file no longer reproduced production.** The proof came free with the migration work: build a database from the repo and count. **0 of 52 tables had RLS.** Any rebuilt environment — staging, a restore, a new project — would expose those six tables to the anon key that ships in the browser bundle. `telegram_accounts` holds chat IDs and verification codes.
+
+The fix isn't six more names in a list that already drifted once. `rls.sql` now enumerates `pg_tables`, keeps an explicit opt-out array for `_prisma_migrations`, and **ends with a guard that raises an exception if any public table escaped RLS**. A list maintained by hand drifts again; an enumeration plus an assertion cannot. Adding a model now requires no RLS bookkeeping at all.
+
+## Guardrails, because a bypassable history is theatre
+
+- **CI drift gate** — fails any PR whose `schema.prisma` isn't covered by a migration. Verified in both directions, which matters: exit 0 on the clean tree, and **exit 2** after adding a throwaway model (then restoring). A gate only tested on the passing case is not tested.
+- CI asserts the `database/` and `frontend/` schema copies match — the build runs `prisma generate` against the frontend copy, so a stale one generates a wrong client.
+- **`db:push` → `danger:db:push`, `db:reset` → `danger:db:reset`.** Both resolve `.env.local`, which is **production**. `db push` desyncs the history; `migrate reset` **drops every table and all user data**. `db:reset` sitting one tab-completion from `db:seed`, pointed at prod, was a live landmine that had nothing to do with migrations.
+- `.backups/` and `*.dump` gitignored — the Phase 0 dumps hold real user data and were *not* ignored at the moment they were created.
+
+## Where the plan met reality
+
+**Docker isn't on this machine.** `docker --version` works, `docker ps` doesn't — CLI installed, Desktop gone, no colima or podman. The plan's recommended shadow database was a Docker pgvector image. Substituted Homebrew **Postgres 17.10 on port 5433** (PG15 left running on 5432, untouched) and **built pgvector 0.8.0 from source** against PG17's `pg_config`, matching prod's 17.6 / 0.8.0 exactly rather than taking whatever version a bottle carried.
+
+**`migration_lock.toml` was missing.** Prisma writes it when *it* creates a migration; a hand-assembled directory has no such file, and the drift gate failed with "Could not determine the connector from the migrations directory" until it was added. Not documented anywhere obvious.
+
+## Proof of done
+
+A database built from the repo alone: **52 tables, RLS 52/52, 1 policy**, structurally identical to production. That capability did not exist yesterday — and its absence is precisely what let the RLS drift sit unnoticed.
+
+## State
+
+`main` == `origin/main`. Tree clean, no unmerged branches. Production unchanged by this work (no application code touched). Prod Clerk still the #1 launch blocker. Next: service keys and production Clerk for Aug 1.

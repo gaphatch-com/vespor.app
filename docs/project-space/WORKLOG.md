@@ -7,6 +7,34 @@ _Last updated: 2026-07-21._
 
 ---
 
+## 2026-07-21 (end of day) — Adopted Prisma Migrate, and found a security control that had stopped working
+
+**Done.** The project had **no migration history**. Every schema change since day one went out via `prisma db push` against live Supabase. Baselined production onto a real migration history without touching a single row, and fixed a checked-in security control that had silently stopped reproducing production. `57717d1`, plan + outcome in `docs/MIGRATION_ADOPTION_PLAN.md`.
+
+**Why now, not after Aug 1.** The window was perishable. Schema and database agreed *exactly* — 52 models, 52 tables, `migrate diff` clean — which is the only cheap moment to baseline, and it closes the instant a collaborator lands a model. Four collaborators were invited Jul 14; `db push` has no ordering, no review surface, and no record of who changed what.
+
+**The baseline touched no data.** `migrate diff --from-empty` generated `0_init` (52 tables, 15 enums, the vector extension, **0 DROP statements**), then `migrate resolve --applied` recorded it. The SQL was never executed against production. Before recording it, the baseline was applied to a scratch database and diffed against prod: the *only* difference was four Supabase-managed extensions (`pg_stat_statements`, `pgcrypto`, `supabase_vault`, `uuid-ossp`) that Prisma doesn't manage. Zero table/column/index/constraint drift.
+
+**The finding (BUG-026).** `rls.sql` enabled RLS by looping a **hardcoded array of 46 table names** against a 52-model schema. Missing: `telegram_accounts`, `study_sessions`, `modules`, `lessons`, `formulas`, `class_slots`. Production was fine — RLS was on all 52, switched on out-of-band at some point — but **the checked-in file no longer reproduced production**. This was proven rather than argued: a database built from the repo had **0 of 52 tables with RLS**. On a rebuilt environment those 6 tables would have been readable by the anon key that ships in the browser bundle; `telegram_accounts` holds chat IDs and verify codes.
+
+The fix is at the mechanism, not the symptom: `rls.sql` now enumerates `pg_tables` with an explicit opt-out array, and ends with a guard that `raise exception`s if any public table escaped RLS. Adding a model needs no RLS bookkeeping ever again. Applied as migration `0_init_rls` (with the storage bucket insert guarded so it no-ops on non-Supabase Postgres).
+
+**Guardrails, because a migration history that can be bypassed is theatre:**
+- **CI drift gate** fails any PR whose `schema.prisma` isn't covered by a migration. Verified *both* directions — exit 0 on clean, **exit 2** after adding a throwaway model. Needs `pgvector/pgvector:pg17`; stock postgres can't apply a schema declaring `extensions = [vector]`.
+- CI asserts the `database/` and `frontend/` schema copies match.
+- **`db:push` → `danger:db:push`, `db:reset` → `danger:db:reset`.** Both point at `.env.local` — which is **production**. `db push` desyncs the history; `migrate reset` drops every table and all user data. That second one was a live landmine sitting behind a five-character tab-completion, independent of this work.
+- `.backups/` + `*.dump` gitignored — the Phase 0 dumps hold real user data and were **not** ignored when created.
+
+**Two deviations from the plan as written:**
+1. **Docker isn't on this machine** — CLI only, no daemon, Desktop uninstalled. Used Homebrew **Postgres 17.10 on port 5433** instead (PG15 left running on 5432, untouched) and **built pgvector 0.8.0 from source** against it, to match prod's 17.6 / 0.8.0 exactly.
+2. **`migration_lock.toml` was missing.** Prisma generates it normally; hand-built migration directories don't have it, and the drift gate failed with "Could not determine the connector from the migrations directory" until it was added.
+
+**Proof of done, and it's the whole point:** a database built from the repo alone now has **52 tables, RLS 52/52, 1 policy**, structurally identical to production. That capability did not exist yesterday — and its absence is exactly what let BUG-026 hide.
+
+**Gates:** lint · tsc · build (72 pages) · prisma validate — all clean. No application code changed, so nothing to deploy for behaviour; prod schema is unchanged.
+
+---
+
 ## 2026-07-21 (latest) — Merge, deploy, and a lesson about two sessions sharing one working tree
 
 **Done.** Closed out the day: verified and shipped the parallel session's branch, then corrected the record on a commit of mine that had swept up work that wasn't mine.

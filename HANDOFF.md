@@ -1,5 +1,20 @@
 # Vespor — Handoff
 
+**Session end 2026-07-21 (LATEST — Prisma Migrate adopted; the repo can rebuild the database now).**
+
+- **The database has a migration history for the first time** (`57717d1`, DEC-028). `0_init` + `0_init_rls`, baselined onto production with **zero data touched** — generated with `migrate diff --from-empty`, recorded with `migrate resolve --applied`, never executed against prod. `npm run db:status` → "up to date".
+- 🔴 **`db push` is retired. Schema changes go: edit `schema.prisma` → `npm run db:migrate` → `npm run sync:schema` → commit the generated migration.** CI fails any PR whose schema isn't covered by a migration.
+- 🔴 **`db:push` and `db:reset` are now `danger:db:push` / `danger:db:reset`.** Both point at `.env.local`, which is **production**. `db push` desyncs the migration history; **`migrate reset` drops every table and all user data.** They were one tab-completion away from each other before.
+- **BUG-026 (found + fixed):** `rls.sql` looped a hardcoded 46-table array against a 52-model schema — `telegram_accounts`, `study_sessions`, `modules`, `lessons`, `formulas`, `class_slots` were missing. Prod was unaffected (RLS was on all 52 out-of-band), but a database rebuilt from the repo came up with **0 of 52 protected**. It now enumerates `pg_tables` and raises if any table escapes RLS. **Adding a model needs no RLS bookkeeping.**
+- **Shadow DB (needed by `migrate dev`, local only):** Homebrew **Postgres 17.10 on port 5433**, database `vespor_shadow`, with **pgvector 0.8.0 built from source** — matches prod's 17.6 / 0.8.0. Docker was NOT used: Docker Desktop isn't installed on this machine (CLI only, no daemon). PG15 still runs on 5432, untouched. `SHADOW_DATABASE_URL` is in `database/.env.local`; **never set it in Vercel or CI-prod** — `migrate deploy` doesn't use it.
+- **Backups** from the pre-migration checkpoint are in `.backups/` (schema-only + full custom-format dump, 2026-07-21 12:14). They contain **real user data** and are gitignored — do not move them into the repo or share them.
+- **Prod:** unchanged by this work (no application code touched). Live deploy remains `dpl_GQRFprcXVByttLRARMWkcQZ6cDjV`.
+- 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
+
+**Next session kickoff:** nothing in flight, tree clean, no unmerged branches. Queue is the service keys (Stripe/Razorpay/Telegram+WhatsApp/Resend/Sentry/PostHog) and production Clerk for Beta on Aug 1.
+
+---
+
 **Session end 2026-07-21 (LATEST — v2 palette merged + DEPLOYED. Prod is current with `main`.)**
 
 - **Live:** `dpl_4FmCYXUqhxmvGXFADsh3omk2VcEr`, HEAD `71acc5a`+. Verified on prod: `/`, `/pricing`, `/waitlist`, `/features` → 200; bridge → 401 + `no-store, private`; served CSS carries the DEC-027 palette (`--primary: 20 72% 45%` + white ink light · `20 78% 59%` + near-black ink `30 40% 8%` dark).
