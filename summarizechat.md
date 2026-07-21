@@ -264,3 +264,47 @@ Logged as RISK-14 with both silent-failure modes named.
 ## State
 
 `696a354` on `main`, pushed. Prod unchanged (docs only). Prod Clerk remains the #1 blocker — now with a runbook instead of a rumour.
+
+---
+
+# Session writeup — 2026-07-21 (service keys, final)
+
+Asked to do the remaining service keys: Stripe, Razorpay, WhatsApp, Resend, Sentry, PostHog. All six need accounts and approvals no agent can obtain — the same wall as Clerk. So the useful work was answering a different question: **when the keys do land, will anything actually work?**
+
+That is the failure that normally bites. You paste keys in, nothing happens, and the integration turns out to have been three-quarters finished six sprints ago.
+
+## The claim held
+
+`CLAUDE.md` says the code for all of these is "built and guarded/no-op until keys land." Checked rather than trusted:
+
+- **All four webhook routes verify signatures unconditionally and fail closed.** Telegram, WhatsApp, Stripe and Razorpay each reject 401/403 when the secret is missing or wrong, all constant-time, and — the thing I was actually looking for — there is no `if (configured && !verified)` bypass anywhere. A missing secret makes the bot look *dead*, not *open*. That is the right failure direction and it is deliberate in all four.
+- **Both checkout routes handle half-configuration.** `STRIPE_SECRET_KEY` set but `STRIPE_PRICE_MONTHLY` missing returns `503 {"error":"No price configured for monthly"}`. I went looking for a crash there and didn't find one.
+
+I expected to find a bug in the guards — specifically that `xConfigured()` checks only the credential and not the operational vars, so a half-configured service would sail past the guard and fail at runtime. That is true of the guards in isolation, but the call sites already handle it. Worth recording that the concern was real and the code had already answered it.
+
+## What had actually drifted
+
+Not the code — `.env.example`.
+
+**Two vestigial entries read by nothing:** `STRIPE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_RAZORPAY_KEY_ID`. Payments here are redirect-based hosted checkout — both routes return `{ url }` and the client does `window.location.href`. There is no client-side payment SDK, so a publishable key has nowhere to go. Anyone setting up billing would have gone looking for the component that consumes them, found nothing, and assumed the integration was incomplete. Removed, with a comment saying *why* they are absent, because a deletion alone would invite someone to add them back.
+
+**Three vars the code reads that nobody documented:** `AI_TOKEN_BUDGET`, `DEEPSEEK_MODEL`, `NEXT_PUBLIC_VERCEL_ENV`. All set in Vercel, so production is fine — but a fresh clone would not know they exist. Added.
+
+`.env.example` now matches what the code reads, verified programmatically in both directions. The entries that remain declared-but-unread are legitimate: Prisma's `DIRECT_URL`, the Clerk URL vars the SDK reads internally rather than through `process.env`, and build-time `SENTRY_AUTH_TOKEN`.
+
+## The runbook, ordered by lead time
+
+`docs/SERVICE_KEYS_RUNBOOK.md` sequences the six by **approval lead time rather than importance**, which inverts the obvious order:
+
+- **WhatsApp** (Meta business verification) and **Razorpay** (KYC on an Indian entity) take *days*. Start them first.
+- **Sentry** and **PostHog** are ten-minute jobs. Doing them first feels productive and buys nothing.
+
+The most useful single finding for launch planning: `plan-actions.tsx` tries **Razorpay, then Stripe, then falls back to pricing**. So **either processor alone is a working configuration** — Razorpay's slow KYC does not block launching on Stripe. That changes what Aug 1 depends on.
+
+Two traps documented: env changes need a redeploy (Vercel does not retro-apply them to a running build — the source of nearly every "I set the key and nothing happened"), and webhook secrets are per-endpoint, so recreating an endpoint silently invalidates the old one. Identical to the Clerk webhook-secret trap noted earlier today.
+
+## State
+
+`7b72321` on `main`, pushed. Lint + build green. Docs and `.env.example` only — no runtime change.
+
+Everything remaining before Beta is now **external**: the Clerk production instance, Meta's review, Razorpay's KYC. The code side is finished and verified.
