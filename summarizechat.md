@@ -67,3 +67,52 @@ Caveat worth carrying: like everything in `lib/rate-limit.ts`, it's per-serverle
 - 🔴 Prod Clerk remains the #1 launch blocker, unchanged.
 
 **Next session:** fix `loadSalesStats()`, deploy, then verify the bridge on prod — note that an existing `BRIDGE_API_KEY` shorter than 32 characters will now return 503 by design.
+
+---
+
+# Session writeup — 2026-07-21 (PM, parallel session)
+
+> This ran in a second terminal alongside the bridge review above — it is the `7bba874` that §"Two things to remember" mentions appearing mid-session. Two threads: a first-ever CodeQL scan, and the bottom bars. **Nothing shipped.** The code sits on `feat/web-v2-palette` (`7bba874`), unmerged and unpushed, pending founder review.
+
+## CodeQL — the install was the hard part
+
+`brew install codeql` succeeded, then every real command died: `java.lang.VerifyError: Could not link verifier`, from the cask's bundled JDK 21.0.11 failing to link Apache httpclient on macOS 26 aarch64. `codeql resolve packs` worked, so the JVM ran — only the package-registry HTTP path was broken, which killed both `pack download` and `database create`. Fix was the self-contained `codeql-bundle` (~915 MB), which ships its own JDK and pre-built packs and never touches the registry. **Use `~/codeql-bundle/codeql/codeql`, not `codeql`.**
+
+**Result: one finding, a false positive.** `js/insufficient-password-hash` at `bridge-auth.ts:34` — flagging the SHA-256 that the AM session had just *added* as length-normalization before `timingSafeEqual` (see BUG-022 above). It is not password storage; the query wants bcrypt/argon2, wrong for a high-entropy key that is never persisted. No change made.
+
+**The part worth trusting is the verification of "clean."** A zero-result CodeQL run usually means a broken database. Checked: 38,793 LoC baseline, 381 files, 0 extractor errors, all 54/54 `route.ts` extracted, 87 rules executed, plus a diagnostic query confirming CodeQL natively recognizes `req.json()`/`text()`/`headers`/`url` as `Next.js App Router request` taint sources. It also matches the code — no `$queryRaw*`, no `child_process`, every outbound `fetch` on a constant URL. Data extensions were evaluated and deliberately skipped, reasoning in `static_analysis_codeql_1/extensions/README.md`.
+
+**The most useful output is a negative result.** CodeQL structurally cannot find this repo's #1 risk. IDOR — a route missing `where: { userId }` — is a *missing* predicate, not a taint flow, and `DIRECT_URL` bypasses RLS so the DB won't catch it either. No data extension changes that. **Do not read "CodeQL is clean" as "authorization is verified."**
+
+## The bottom bars — the one that looked wrong was fine
+
+Asked to bring "the bottom bar" onto one theme. There are three:
+
+- **Web `bottom-nav.tsx` — no change needed.** Already fully token-driven. The obvious suspect was innocent.
+- **iOS `MainTabView` — the actual defect.** No bar theming at all. The root `.tint(.vesporPrimary)` colors the selected item and *masks* the problem; the bar background and unselected items still came from UIKit system chrome, reading neutral gray-black against the warm canvas. Fixed with a `UITabBarAppearance`. Two traps encoded in comments: use an **opaque** background (the default blur samples scrolling content and shifts hue), and set `scrollEdgeAppearance` too or the bar goes transparent at rest.
+- **Android — subtler.** Tokens were mapped correctly, but Material3's `NavigationBar` defaults to `tonalElevation = 3.dp`, blending a surface-tint scrim over `containerColor`. The bar was never the `#1A1713` the code claimed. Pinned to `0.dp`.
+
+## The palette constraint
+
+Two palettes exist by design: `.v2-landing` (marketing + both native apps, `#E87A45`, dark-locked) and the app's `:root`/`.dark` (authenticated web, `#C4501F`, light + dark with a working toggle). Founder chose "adopt v2 hues, keep light mode."
+
+**v2's `#E87A45` cannot be used as-is in light mode.** Luminance ~0.315: white text on it is **2.88:1**, orange text on the cream background is **2.68:1** — both fail WCAG AA, and `bottom-nav` uses `text-primary` for 10px labels. `.v2-landing` gets away with it only by pairing orange with near-black ink, which works on dark but not on cream.
+
+So: hue 14 → 20 everywhere, the **exact** v2 value in dark (web-dark and both native bars identical), a darker 45% step in light, and dark `--primary-foreground` flipped white → near-black (2.88:1 → ~6.6:1). Light mode is deliberately *not* pixel-identical to the natives — they're dark-locked, so parity only exists in dark.
+
+⚠️ **This left an inconsistency to resolve before merging:** web dark now uses near-black ink on orange while **iOS still uses white** (`RootView.swift:86-87` — `.borderedProminent` + `.tint(.vesporPrimary)` makes UIKit auto-pick a white label, the same failing 2.88:1). Either match iOS to web (fixes a real AA failure, restores parity — recommended) or revert web dark to white.
+
+## Verification, and its limit
+
+`next lint` + `next build` exit 0 · `xcodebuild` `** BUILD SUCCEEDED **` · gradle `compileDebugKotlin` BUILD SUCCESSFUL.
+
+The app was then actually run: iPhone 17 Pro booted dark, built with the dev Clerk key, installed, launched — `SignedOutView` renders correctly on the warm-black canvas.
+
+**But the tab bar was never seen.** It lives behind Clerk sign-in, which HANDOFF §7 says needs a manual tap, and completing it needs founder credentials. **Both bottom-bar edits are compile-verified only.** Running it was still worth doing — that's what surfaced the white-on-orange inconsistency above.
+
+## Traps for next time
+
+1. **`brew install codeql` is broken on this Mac.** Use `~/codeql-bundle/codeql/codeql`.
+2. **Only JDK 25 is installed; Gradle 8.11.1 supports ≤23.** Even on JDK 21, `assembleDebug` fails in the `androidJdkImage` transform (pre-existing, unrelated to these edits). `compileDebugKotlin` passes. Install a real JDK 17/21.
+3. **`CLAUDE.md`'s palette section is stale and wrong** — says `#3525cd` indigo; actual is burnt orange. Not fixed; it will mislead.
+4. **Two sessions ran concurrently on this repo today.** Each briefly overwrote the other's `HANDOFF.md`/`summarizechat.md` edits before they were reconciled by hand. If parallel terminals are a habit, re-read these files before writing them.
