@@ -126,13 +126,18 @@ export async function loadSalesStats() {
   const subs = await safe([] as { status: string; plan: string }[], () =>
     prisma.subscription.findMany({ select: { status: true, plan: true } })
   )
-  const activePro = subs.filter(
-    (s) => s.plan === "PRO" && s.status === "ACTIVE"
+  // Every counter is scoped to PRO, not just `activePro`. Filtering the others
+  // on status alone counted a FREE-plan subscription row as pipeline revenue —
+  // the same defect fixed in the bridge as BUG-025, which lived on here because
+  // that fix deliberately didn't reuse these loaders.
+  const isPro = (s: { plan: string }) => s.plan === "PRO"
+  const activePro = subs.filter((s) => isPro(s) && s.status === "ACTIVE").length
+  const trialing = subs.filter(
+    (s) => isPro(s) && s.status === "TRIALING"
   ).length
-  const trialing = subs.filter((s) => s.status === "TRIALING").length
-  const pastDue = subs.filter((s) => s.status === "PAST_DUE").length
+  const pastDue = subs.filter((s) => isPro(s) && s.status === "PAST_DUE").length
   const churned = subs.filter(
-    (s) => s.status === "CANCELED" || s.status === "EXPIRED"
+    (s) => isPro(s) && (s.status === "CANCELED" || s.status === "EXPIRED")
   ).length
   return { activePro, trialing, pastDue, churned, mrr: activePro * 99 }
 }

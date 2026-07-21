@@ -27,19 +27,43 @@ const BASE_URL = (process.env.VESPOR_BASE_URL || "https://vespor.app").replace(
 )
 const API_KEY = process.env.BRIDGE_API_KEY
 
+// The bridge key is a bearer credential: it must only ever leave this process
+// over TLS. A plain-http base URL would put it on the wire in clear text, so
+// refuse it outright — except for localhost, where there is no network hop.
+function assertSecureBaseUrl(url) {
+  const { protocol, hostname } = new URL(url)
+  const isLoopback = hostname === "localhost" || hostname === "127.0.0.1"
+  if (protocol !== "https:" && !isLoopback) {
+    throw new Error(
+      `Refusing to send BRIDGE_API_KEY over ${protocol}// — set VESPOR_BASE_URL to an https:// URL.`
+    )
+  }
+}
+
+// A hung upstream must not hang the MCP client's tool call forever: Node's
+// fetch has no default timeout, so the request would never settle.
+const REQUEST_TIMEOUT_MS = 30_000
+
 async function fetchMetrics() {
   if (!API_KEY) {
     throw new Error(
       "BRIDGE_API_KEY is not set. Add it to the MCP server's env config."
     )
   }
+  assertSecureBaseUrl(BASE_URL)
 
   const res = await fetch(`${BASE_URL}/api/bridge/metrics`, {
     headers: { Authorization: `Bearer ${API_KEY}` },
+    // Never follow a redirect: a 3xx to another origin would replay the
+    // Authorization header at whatever host the redirect names.
+    redirect: "error",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   })
 
   if (res.status === 401) {
-    throw new Error("Unauthorized — BRIDGE_API_KEY does not match the deployment.")
+    throw new Error(
+      "Unauthorized — BRIDGE_API_KEY does not match the deployment."
+    )
   }
   if (res.status === 429) {
     throw new Error("Rate limited by the bridge. Try again in a minute.")
@@ -52,7 +76,18 @@ async function fetchMetrics() {
   if (!res.ok) {
     throw new Error(`Bridge returned HTTP ${res.status}.`)
   }
-  return res.json()
+
+  // A 200 is not proof of JSON — deployment protection and WAF challenges both
+  // answer 200 with an HTML interstitial. Say so, instead of surfacing a raw
+  // "Unexpected token '<'" that reads like a bug in this server.
+  const body = await res.text()
+  try {
+    return JSON.parse(body)
+  } catch {
+    throw new Error(
+      "Bridge returned a non-JSON body (HTTP 200). Check for deployment protection or a proxy interstitial in front of the endpoint."
+    )
+  }
 }
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`
@@ -124,25 +159,25 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }))
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const { name, arguments: args = {} } = req.params
 
+  // Reject an unknown tool BEFORE hitting the bridge. Doing it after the fetch
+  // meant any bogus tool name still cost a full eleven-query snapshot upstream.
+  if (!TOOLS.some((t) => t.name === name)) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Unknown tool: ${name}` }],
+    }
+  }
+
   try {
     const m = await fetchMetrics()
 
     let text
-    if (name === "vespor_metrics") {
-      text = args.format === "json" ? JSON.stringify(m, null, 2) : summarize(m)
-    } else if (name === "vespor_revenue") {
+    if (name === "vespor_revenue") {
       text = JSON.stringify({ currency: m.currency, ...m.revenue }, null, 2)
     } else if (name === "vespor_growth") {
-      text = JSON.stringify(
-        { users: m.users, waitlist: m.waitlist },
-        null,
-        2
-      )
+      text = JSON.stringify({ users: m.users, waitlist: m.waitlist }, null, 2)
     } else {
-      return {
-        isError: true,
-        content: [{ type: "text", text: `Unknown tool: ${name}` }],
-      }
+      text = args.format === "json" ? JSON.stringify(m, null, 2) : summarize(m)
     }
 
     return { content: [{ type: "text", text }] }
