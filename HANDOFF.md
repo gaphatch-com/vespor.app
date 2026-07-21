@@ -1,5 +1,19 @@
 # Vespor — Handoff
 
+**Session end 2026-07-21 (FINAL+ — service-keys readiness audited; all six still blocked on accounts/approvals).**
+
+- **The integrations are genuinely ready.** Verified, not assumed: all four webhook routes (Telegram/WhatsApp/Stripe/Razorpay) verify signatures **unconditionally and fail closed**, constant-time, no bypass; and both checkout routes return a clean 503 when a price/plan ID is missing rather than crashing. Pasting keys in will work.
+- **`.env.example` had drifted and is now exact.** Added three vars the code reads but nobody documented (`AI_TOKEN_BUDGET`, `DEEPSEEK_MODEL`, `NEXT_PUBLIC_VERCEL_ENV`) and removed two **vestigial** ones (`STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`) that no code reads — payments are redirect-based hosted checkout, so there is no client-side SDK and no publishable key has anywhere to go.
+- 🔴 **Start WhatsApp and Razorpay first** — Meta business verification and Indian-entity KYC take **days**. Sentry and PostHog are ten-minute jobs; doing them first feels productive and buys nothing.
+- **Either payment processor alone is a working configuration** — `plan-actions.tsx` tries Razorpay, then Stripe, then falls back to pricing. Razorpay's slow KYC does **not** block launching with Stripe.
+- **Runbook:** `docs/SERVICE_KEYS_RUNBOOK.md` — per-service env vars, webhook URLs, verification commands, traps.
+- ⚠️ **Env changes need `vercel deploy --prod`** — Vercel does not apply them to an existing build. This is the cause of most "I set the key and nothing happened."
+- ⚠️ **Webhook secrets are per-endpoint.** Recreating an endpoint issues a new secret and silently breaks the old one — Stripe, Razorpay, and Clerk alike.
+
+**Next session kickoff:** if any keys now exist, `vercel env add` them + redeploy + verify per the runbook. Otherwise the blockers are all external: Clerk production instance (§3.1–3.2 of `CLERK_PRODUCTION_SETUP.md`), Meta, Razorpay KYC.
+
+---
+
 **Session end 2026-07-21 (FINAL — Clerk blocker measured + runbook rewritten; still blocked on founder credentials).**
 
 - 🔴 **Prod Clerk is still the #1 launch blocker — but it is now precisely characterised, not folklore.** Measured: `vespor.app` serves `pk_test_…` (dev instance `sincere-lab-40`), and a **browser** navigation to `/dashboard` 307s to `sincere-lab-40.clerk.accounts.dev/v1/client/handshake` (`__clerk_hs_reason=dev-browser-missing`). Auth *works*; it just routes every authenticated navigation through a dev-mode handshake on a third-party domain.

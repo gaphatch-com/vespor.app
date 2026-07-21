@@ -7,6 +7,25 @@ _Last updated: 2026-07-21._
 
 ---
 
+## 2026-07-21 (final+) — Service-keys readiness audit: verified the "code-complete" claim instead of trusting it
+
+**Done.** Asked to do the other service keys (Stripe, Razorpay, WhatsApp, Resend, Sentry, PostHog). Same credential wall as Clerk — all six need accounts and approvals no agent can obtain. So the work was to **verify the integrations will actually function when keys land**, which is the failure that usually bites: you paste keys, nothing happens, and the integration turns out to have been half-finished.
+
+**The claim checked out.** `CLAUDE.md` says the code is "built and guarded/no-op until keys land." Verified against the code rather than assumed:
+- **All four webhook routes verify signatures unconditionally and fail closed** — Telegram, WhatsApp, Stripe, Razorpay each reject 401/403 when the secret is missing or wrong, all constant-time. No `if (configured && !verified)` bypass anywhere. This is the repo's stated quality-gate focus area, and it is clean.
+- **Both checkout routes handle half-configuration** — set `STRIPE_SECRET_KEY` but forget `STRIPE_PRICE_MONTHLY` and you get `503 {"error":"No price configured for monthly"}`, not a crash. I expected to find a bug here and did not.
+
+**What was actually wrong: `.env.example` had drifted from the code.**
+- Three vars the code reads were undocumented: `AI_TOKEN_BUDGET`, `DEEPSEEK_MODEL`, `NEXT_PUBLIC_VERCEL_ENV`. All three are set in Vercel, so prod works — but a fresh clone would not know they exist.
+- Two vars were **vestigial**: `STRIPE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_RAZORPAY_KEY_ID`, read by **nothing**. Payments are redirect-based hosted checkout — both routes return `{ url }` and the client does `window.location.href`, so there is no client-side payment SDK and no publishable key has anywhere to go. Whoever set up billing would have hunted for where to paste a key that has no home. Removed, with a comment explaining why they are absent.
+- `.env.example` is now exactly in sync with what the code reads (verified programmatically both directions; the remaining declared-but-unused entries are legitimate — Prisma's `DIRECT_URL`, the Clerk URL vars the SDK reads internally, and build-time `SENTRY_AUTH_TOKEN`).
+
+**Shipped:** `docs/SERVICE_KEYS_RUNBOOK.md` — the six services ordered by **approval lead time, not importance** (WhatsApp and Razorpay first: Meta business verification and Indian-entity KYC take days; Sentry and PostHog are ten-minute jobs). Per service: exact env vars, webhook URL, and the specific trap. Notes that `plan-actions.tsx` tries Razorpay then Stripe then falls back, so **either processor alone is a working configuration** — Razorpay's slow KYC does not block launching with Stripe.
+
+**Two traps documented:** env changes need a redeploy (Vercel does not retro-apply them to a running build — the source of most "I set the key and nothing happened"), and webhook secrets are per-endpoint, so recreating an endpoint silently breaks the old secret. Same failure mode as the Clerk webhook secret.
+
+---
+
 ## 2026-07-21 (final) — Measured the Clerk blocker instead of repeating it
 
 **Done.** Asked to "fix" the prod-Clerk blocker. Could not — it needs Clerk Dashboard and DNS credentials no agent holds — so the useful work was to **replace three sessions of contradictory notes with one measurement**, and rewrite the runbook so the next attempt doesn't re-derive it.
