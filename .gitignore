@@ -59,3 +59,9 @@ skills-lock.json
 static_analysis_codeql*/
 *.codeql.db
 codeql.db/
+# Added by `vercel link` (it writes a root .env.local holding VERCEL_OIDC_TOKEN).
+# Negation keeps the three tracked .env.example templates visible — they are
+# documentation, not secrets, and a future `git add` must not silently skip them.
+.env*
+!.env.example
+!**/.env.example
