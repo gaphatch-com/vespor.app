@@ -27,7 +27,26 @@ _Last updated: 2026-07-27._
 
 **Gates.** `prisma validate` clean · migrations replay clean on the shadow DB with `migrate diff --exit-code` reporting no difference · `npm run lint` clean · `npm run build` clean.
 
-**Next.** The two migrations (`20260727090000_v1_port_marks_sessions_digest`, `20260727090100_rls_refresh`) are generated and verified but **have not been applied to production** — `npm run db:deploy`, then `npm run db:seed` for the grade scales. Then the manual walkthrough and the `/code-review` + `/security-review` gate before merging.
+**After the port merged (2026-07-27, same session).**
+
+PR #152 (the port) merged at 2026-07-27T06:10:24Z by devcnisham, merge commit `15eb836`, **before the code review and security review finished** — a process gap worth recording as a risk: the repo has no branch protection (already noted in RISK-10 at this plan tier), so an unreviewed merge is possible and happened.
+
+**Migrations applied.** `npm run db:deploy` applied `20260727090000_v1_port_marks_sessions_digest` + `20260727090100_rls_refresh`; `npm run db:seed` ran the 6 system grade scales. Verified directly against prod via psql: 59 tables, RLS on 59/59, 1 policy, `AttendanceStatus` = PRESENT/ABSENT/LATE/EXCUSED, `attendance_records.status` nullable, all 7 new tables RLS-enabled, 6 system grade scales with 8/11/11/11/0/5 entries, `german` scale `inverted=true`. `db:diff` reports "No difference detected". Existing data intact: 9 users, 9 subjects, 65 universities, 156 attendance rows (124 PRESENT / 18 ABSENT / 14 LATE), all back-filled to `session_status=HELD`.
+
+**Code review found 4 defects, all fixed in PR #154** (`fix/v1-port-review-findings`, head `4a3b52b`, OPEN, not yet merged). `main` currently carries all four:
+- 🔴 `POST /api/attendance` used an unordered `findFirst` on (userId, subjectId, date) while session generation writes one row per slot. A subject with a lecture AND a lab on the same day got two rows, so Postgres chose which one got marked and pressing again re-marked the same one — the second class was unmarkable, stayed in catch-up forever, never entered the percentage. Fixed: optional `slotId` (verified against user AND subject) names the class exactly; without it, earliest-still-unmarked first with a deterministic fallback. Verified against a real scratch database: two presses answered 09:00 then 14:00, third press deterministic, explicit slotId targeted its exact class. BUG-027.
+- 🟠 `PATCH /api/assessments/[id]` compared only the incoming `marksObtained`, so lowering `maxMarks` alone skipped the ceiling check — 45/50 edited to max 20 became 45/20, percentages above 100. Fixed: checks the resulting pair. BUG-028.
+- 🟠 Digest cron took a flat `take: 200` with no ordering and filtered by hour in JS after, so the same 200 rows were examined every run and user 201 would never get a briefing. Fixed: cursor-paginates all enabled users in userId order; budget moved onto digests BUILT (MAX_DIGESTS) not rows scanned; response gained `exhausted`. BUG-029.
+- 🟠 CSV import commit looped individual create/upsert with no transaction — a failure at row 900 of 1000 left 899 written and returned 500, the exact preview/commit drift the server-side re-parse exists to prevent. Fixed: one `$transaction` (30s timeout, `createMany` for assessments), capped at `MAX_IMPORT_ROWS=1000`, with the PREVIEW reporting the cap and disabling the button rather than refusing after approval. BUG-030.
+
+**Security review: no HIGH or MEDIUM findings.** All 17 new/changed routes authenticate and scope every query by userId — verified individually. Cron auth fails closed (NODE_ENV is "production" on Vercel, so a missing CRON_SECRET yields 401). Email escaping complete in the digest path. No $queryRaw, no new dangerouslySetInnerHTML, no user-controlled outbound URL, no new NEXT_PUBLIC_ secret. Three sub-threshold notes, all pre-existing (verified not introduced by the port):
+- `attendanceSetting` looked up unscoped in `GET /api/attendance` — leaks one float (`minThreshold`), returns the same `?? 75` default for "not yours" and "doesn't exist" so it isn't an existence oracle.
+- `/marks`, `/digest` and every other `(dashboard)` path sit outside the middleware matcher (only `/dashboard(.*)` and `/onboarding(.*)` are listed). No exposure — they're client shells fed by auth-guarded routes — but `(dashboard)/layout.tsx` claims "Route protection is handled by middleware.ts", which is FALSE and will mislead whoever first adds a server-rendered page there.
+- `taskDigestEmail` is now dead code (its only caller was deleted); `welcomeEmail`/`upgradeEmail` still interpolate `name` unescaped but it's self-targeted.
+
+**Three lower-severity code-review items deliberately NOT fixed** (deferred, noted in PR #154): `buildDigest` treats the user's local date as UTC midnight (breaks when `scheduledAt` carries a time of day); `countSessions` doesn't clamp so `manualAttendedAdjust > manualTotalAdjust` gives >100%; `/marks` renders every result against one scale so a student with results on two scales sees wrong letters. BUG-031/032/033.
+
+**Next.** Merge PR #154 (blocking — `main` has the attendance bug). Manual walkthrough never done. Verify cron via `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/digest?dry=1`. Fix the false comment in `(dashboard)/layout.tsx`.
 
 ## 2026-07-21 (final+) — Service-keys readiness audit: verified the "code-complete" claim instead of trusting it
 

@@ -7,13 +7,14 @@ _Last updated: 2026-07-27._
 
 ## 🔄 Doing — v1-rethink port (2026-07-27, branch `feat/v1-port`)
 
-Code is written and green on lint + build + `prisma validate`. What remains is deployment and verification.
+**Status: merged to `main` as `15eb836`; four review defects fixed in PR #154, not yet merged; main carries the attendance bug (BUG-027).**
 
-- ⬜ **Apply the migrations to production** — `npm run db:deploy` runs `20260727090000_v1_port_marks_sessions_digest` then `20260727090100_rls_refresh`. Both replay clean on the local shadow DB; **neither has touched prod.** The RLS one re-runs the `pg_tables` enumeration so the 7 new tables are covered — `0_init_rls` only ran once, against the tables that existed then.
-- ⬜ **Seed the grade scales** — `npm run db:seed` (idempotent; upserts 6 system scales by `key`, replaces their entries).
-- ⬜ **Walk it manually** — mark Present/Absent/Excused, cancel one, leave one unmarked, confirm the unmarked and cancelled ones move neither numerator nor denominator. Add internal + external assessments, confirm the total stays blank until both are graded, then edit the subject's credits and confirm CGPA does **not** move. Import `SAMPLE_CSV`, then break a subject name and confirm that row is skipped with a reason rather than guessed. ⌘K. `/digest` + the settings panel.
+- ✅ **Applied the migrations to production** — `npm run db:deploy` ran `20260727090000_v1_port_marks_sessions_digest` then `20260727090100_rls_refresh` (verified: 59/59 RLS, 6 scales seeded, existing data intact).
+- ✅ **Seeded the grade scales** — `npm run db:seed` upserted 6 system scales by `key`.
+- ⬜ **Merge PR #154** — blocks `main` carrying the attendance bug (BUG-027). Four fixes: unordered `findFirst` on attendance (optional `slotId`), assessments ceiling check, digest cursor pagination, CSV transaction. Three deferred items: digest UTC midnight (BUG-031), clamp >100% (BUG-032), scale snapshot rendering (BUG-033).
+- ⬜ **Walk it manually** — mark Present/Absent/Excused, cancel one, leave one unmarked, confirm the unmarked and cancelled ones move neither numerator nor denominator. Add internal + external assessments, confirm the total stays blank until both are graded, then edit the subject's credits and confirm CGPA does **not** move. Import `SAMPLE_CSV`, then break a subject name and confirm that row is skipped with a reason rather than guessed. ⌘K. `/digest` + the settings panel. (`PR #154` merge blocks this — it carries the attendance bug).
 - ⬜ **Exercise the cron** — `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/digest?dry=1`. Confirm 401 without the header, `wrong-hour` for a user off their digest hour, `already-sent` on a second run the same local day, and that an empty digest is suppressed.
-- ⬜ **Review gate before merge** — `/code-review high` + `/security-review`. Focus: IDOR across the ~12 new routes, the CSV import path, and HTML escaping in the digest renderer.
+- ⬜ **Fix false comment in `(dashboard)/layout.tsx`** — it claims "Route protection is handled by middleware.ts" but `/marks`, `/digest`, and every other `(dashboard)` path sit outside the middleware matcher (only `/dashboard(.*)` and `/onboarding(.*)` are listed) — these are client shells fed by auth-guarded routes. No exposure, but the comment will mislead whoever first adds a server-rendered page there.
 - ⬜ **Decide on `weekStartDay` and `country`** — both are on `StudentProfile` and read by nothing yet; onboarding does not ask. Either wire them into the onboarding wizard or note them as deliberately-inert.
 
 ## 🔄 Doing — iOS-parity feature integration + "Warm Paper" redesign (Jul 14–ongoing, working tree)

@@ -62,11 +62,15 @@ const MarkBody = z
     status: z.enum(["PRESENT", "ABSENT", "LATE", "EXCUSED"]).nullable(),
     sessionStatus: z.enum(["SCHEDULED", "HELD", "CANCELLED"]).optional(),
     date: z.string().trim().max(30).optional(), // yyyy-mm-dd
+    // Which class. A subject can hold more than one on the same day — a
+    // lecture and a lab is the ordinary case — so without this the server has
+    // to guess which one is being marked. See the selection rule below.
+    slotId: z.string().trim().min(1).max(100).nullable().optional(),
     note: z.string().trim().max(1000).nullable().optional(),
   })
   .strict()
 
-// POST /api/attendance — mark attendance for a day (one record per subject+date).
+// POST /api/attendance — mark one class on a day.
 export async function POST(req: Request) {
   if (!serviceConfigured()) {
     return NextResponse.json(
@@ -112,13 +116,43 @@ export async function POST(req: Request) {
 
   const date = new Date(body.date ?? new Date().toISOString().slice(0, 10))
 
-  // One record per subject+date — update if it already exists. This may find a
-  // session generated from the timetable, in which case marking it fills in the
-  // status rather than creating a duplicate row for the same class.
-  const existing = await prisma.attendanceRecord.findFirst({
-    where: { userId, subjectId: body.subjectId, date },
-    select: { id: true },
-  })
+  // A slot names exactly one class, so verify it belongs to this user AND this
+  // subject before trusting it to pick the row.
+  if (body.slotId) {
+    const slot = await prisma.classSlot.findFirst({
+      where: { id: body.slotId, userId, subjectId: body.subjectId },
+      select: { id: true },
+    })
+    if (!slot) {
+      return NextResponse.json({ error: "Class not found" }, { status: 404 })
+    }
+  }
+
+  // Which row does this mark belong to?
+  //
+  // A subject can hold several classes on one date. With an explicit slotId the
+  // answer is exact. Without one — a manual "I attended today" with no
+  // timetable behind it — pick the EARLIEST STILL-UNMARKED session, so pressing
+  // the button twice on a lecture-and-lab day answers for both instead of
+  // silently overwriting the same row. Ordering is explicit: an unordered
+  // findFirst let Postgres choose, which made the second class unmarkable.
+  const existing = body.slotId
+    ? await prisma.attendanceRecord.findFirst({
+        where: { userId, subjectId: body.subjectId, date, slotId: body.slotId },
+        select: { id: true },
+      })
+    : ((await prisma.attendanceRecord.findFirst({
+        where: { userId, subjectId: body.subjectId, date, status: null },
+        orderBy: [{ startTime: "asc" }, { id: "asc" }],
+        select: { id: true },
+      })) ??
+      // Everything today is already answered: re-marking should update the
+      // first class, deterministically, rather than appending a phantom one.
+      (await prisma.attendanceRecord.findFirst({
+        where: { userId, subjectId: body.subjectId, date },
+        orderBy: [{ startTime: "asc" }, { id: "asc" }],
+        select: { id: true },
+      })))
 
   const record = existing
     ? await prisma.attendanceRecord.update({
@@ -136,6 +170,7 @@ export async function POST(req: Request) {
         data: {
           userId,
           subjectId: body.subjectId,
+          slotId: body.slotId ?? null,
           status: body.status,
           sessionStatus: body.sessionStatus ?? "HELD",
           markedAt: body.status === null ? null : new Date(),

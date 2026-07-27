@@ -57,6 +57,16 @@ export type ImportPlan = {
   headerError?: string
 }
 
+/** A megabyte of CSV is roughly 20,000 rows of marks. Past that it is not a
+ *  student's transcript. */
+export const MAX_CSV_BYTES = 1_000_000
+
+/** The commit writes in one transaction so a failure cannot leave half an
+ *  import behind, which means the row count has to stay bounded. Beyond this
+ *  the student is asked to split the file — refusing is honest, and far better
+ *  than a transaction that times out midway. */
+export const MAX_IMPORT_ROWS = 1000
+
 // Spreadsheet exports name the same column a dozen ways. Note that "category"
 // is deliberately NOT an alias for `type`: a file whose category column comes
 // before its type column would otherwise read the type out of the wrong one.
