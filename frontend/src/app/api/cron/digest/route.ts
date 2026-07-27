@@ -11,13 +11,27 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit"
 
-// The daily briefing cron. Registered in frontend/vercel.json as:
-//   { "path": "/api/cron/digest", "schedule": "0 * * * *" }
+// The daily briefing cron.
 //
-// HOURLY, not nightly. One nightly run cannot serve users in more than one
-// timezone: 03:00 UTC is the middle of the night for some of them and the
-// middle of the afternoon for others. Instead this runs every hour and asks
-// each user whether their OWN clock now reads their chosen digest hour.
+// This handler is BUILT to run hourly (DEC-035): one run per hour, asking each
+// user whether their own clock now reads their chosen digestTime. That is what
+// lets a single schedule serve every timezone, and it is why the idempotency
+// key is the user's LOCAL date — extra invocations are harmless by design.
+//
+// ⚠️ It is currently SCHEDULED DAILY, at `30 1 * * *` in frontend/vercel.json.
+// Vercel's Hobby plan refuses any cron running more than once a day, and the
+// refusal fails the entire deploy, not just the cron. 01:30 UTC is 07:00 IST —
+// the default digestTime for the India-first launch market — so IST users are
+// served at the right local hour and users elsewhere only get a briefing if
+// their chosen hour happens to coincide with that one run.
+//
+// To restore the intended behaviour, either move to a Vercel plan that allows
+// sub-daily crons and set the schedule back to `0 * * * *`, or drive this
+// endpoint hourly from outside Vercel (a GitHub Actions `schedule` can curl it
+// with CRON_SECRET at no cost) and drop the `crons` block entirely.
+//
+// Academic until then: sendEmail and sendPush both no-op without
+// RESEND_API_KEY / FCM_SERVER_KEY, neither of which is configured yet.
 //
 // Protected by CRON_SECRET (Vercel sends it as a Bearer token).
 
