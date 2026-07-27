@@ -12,8 +12,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { useCommitImport, usePreviewImport } from "@/hooks/use-marks"
-import { SAMPLE_CSV, type ImportPlan } from "@/lib/import-marks"
+import {
+  useCommitImport,
+  usePreviewImport,
+  type PreviewResult,
+} from "@/hooks/use-marks"
+import { MAX_CSV_BYTES, SAMPLE_CSV } from "@/lib/import-marks"
 
 // CSV import with a mandatory preview.
 //
@@ -22,27 +26,26 @@ import { SAMPLE_CSV, type ImportPlan } from "@/lib/import-marks"
 // until at least one row is valid. The commit re-parses the same raw text
 // server-side, so what is approved is exactly what is written.
 
-const MAX_BYTES = 1_000_000
-
 export function ImportMarks() {
   const [open, setOpen] = useState(false)
   const [csv, setCsv] = useState("")
-  const [plan, setPlan] = useState<ImportPlan | null>(null)
+  const [preview, setPreview] = useState<PreviewResult | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const preview = usePreviewImport()
+  const runPreview = usePreviewImport()
   const commit = useCommitImport()
 
+  const plan = preview?.plan ?? null
   const okRows = plan?.rows.filter((r) => r.ok) ?? []
   const badRows = plan?.rows.filter((r) => !r.ok) ?? []
 
   async function check(text: string) {
     if (!text.trim()) {
-      setPlan(null)
+      setPreview(null)
       return
     }
     try {
-      setPlan(await preview.mutateAsync(text))
+      setPreview(await runPreview.mutateAsync(text))
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not read that")
     }
@@ -51,7 +54,7 @@ export function ImportMarks() {
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    if (file.size > MAX_BYTES) {
+    if (file.size > MAX_CSV_BYTES) {
       toast.error("That file is too large — 1 MB maximum")
       return
     }
@@ -72,7 +75,7 @@ export function ImportMarks() {
       )
       setOpen(false)
       setCsv("")
-      setPlan(null)
+      setPreview(null)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed")
     }
@@ -135,10 +138,10 @@ export function ImportMarks() {
             <Button
               variant="ghost"
               size="sm"
-              disabled={preview.isPending || !csv.trim()}
+              disabled={runPreview.isPending || !csv.trim()}
               onClick={() => check(csv)}
             >
-              {preview.isPending ? "Checking…" : "Check"}
+              {runPreview.isPending ? "Checking…" : "Check"}
             </Button>
           </div>
 
@@ -187,13 +190,29 @@ export function ImportMarks() {
             </div>
           ) : null}
 
+          {/* Said before they approve, not after: the commit is one
+              transaction, so an oversized file is refused whole. */}
+          {preview?.tooManyRows ? (
+            <p
+              role="alert"
+              className="rounded-md border border-caution/30 bg-caution/10 px-3 py-2 text-sm text-caution"
+            >
+              {okRows.length} valid rows — {preview.maxRows} is the most one
+              import can take. Split the file and run the parts in turn.
+            </p>
+          ) : null}
+
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <Button
               size="sm"
-              disabled={okRows.length === 0 || commit.isPending}
+              disabled={
+                okRows.length === 0 ||
+                preview?.tooManyRows === true ||
+                commit.isPending
+              }
               onClick={runImport}
             >
               {commit.isPending

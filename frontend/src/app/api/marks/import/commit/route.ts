@@ -7,7 +7,12 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/rate-limit"
-import { isExamType, planImport } from "@/lib/import-marks"
+import {
+  isExamType,
+  planImport,
+  MAX_CSV_BYTES,
+  MAX_IMPORT_ROWS,
+} from "@/lib/import-marks"
 import { loadActiveScale } from "@/lib/marks-import-server"
 
 // POST /api/marks/import/commit — writes the plan.
@@ -16,8 +21,6 @@ import { loadActiveScale } from "@/lib/marks-import-server"
 // the client. Two reasons, both load-bearing: trusting the client's rows would
 // let anything be written regardless of what the student actually approved, and
 // it would let the preview and the commit drift apart over time.
-
-const MAX_CSV_BYTES = 1_000_000
 
 const Body = z.object({ csv: z.string().max(MAX_CSV_BYTES) }).strict()
 
@@ -78,64 +81,95 @@ export async function POST(req: Request) {
     })
   }
 
+  // A partial import is worse than a refused one: the student approved a
+  // preview, and half of it landing with no way to tell which half is exactly
+  // the drift the server-side re-parse exists to prevent. So the write is one
+  // transaction — all of it or none of it — which in turn means the row count
+  // has to stay bounded.
+  if (valid.length > MAX_IMPORT_ROWS) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: `That file has ${valid.length} valid rows; ${MAX_IMPORT_ROWS} is the limit for one import. Split it and run them in turn.`,
+        imported: 0,
+        skipped: plan.rows.length - valid.length,
+      },
+      { status: 400 }
+    )
+  }
+
   const subjectById = new Map(subjects.map((s) => [s.id, s]))
-  let imported = 0
 
-  for (const entry of valid) {
-    if (!entry.ok) continue
-    const row = entry.row
+  const assessmentRows = valid.flatMap((e) => {
+    if (!e.ok || e.row.kind !== "assessment") return []
+    const row = e.row
+    const when = row.when ? new Date(row.when) : null
+    const dated =
+      when === null || Number.isNaN(when.getTime())
+        ? {}
+        : isExamType(row.type)
+          ? { scheduledAt: when }
+          : { dueAt: when }
+    return [
+      {
+        userId,
+        subjectId: row.subjectId,
+        title: row.title,
+        type: row.type,
+        category: row.category,
+        maxMarks: row.maxMarks,
+        marksObtained: row.marksObtained,
+        ...dated,
+      },
+    ]
+  })
 
-    if (row.kind === "assessment") {
-      const when = row.when ? new Date(row.when) : null
-      const dated =
-        when === null || Number.isNaN(when.getTime())
-          ? {}
-          : isExamType(row.type)
-            ? { scheduledAt: when }
-            : { dueAt: when }
+  const gradeRows = valid.flatMap((e) =>
+    e.ok && e.row.kind === "grade" ? [e.row] : []
+  )
 
+  await prisma.$transaction(
+    async (tx) => {
       // Appended, not upserted. There is no natural key for "the same
       // assessment" — two quizzes can share a title — so importing twice
       // duplicates rather than silently overwriting a mark the student edited.
-      await prisma.assessment.create({
-        data: {
-          userId,
-          subjectId: row.subjectId,
-          title: row.title,
-          type: row.type,
-          category: row.category,
-          maxMarks: row.maxMarks,
-          marksObtained: row.marksObtained,
-          ...dated,
-        },
-      })
-      imported++
-      continue
-    }
+      if (assessmentRows.length > 0) {
+        await tx.assessment.createMany({ data: assessmentRows })
+      }
 
-    // Grades DO have a natural key — one published result per subject — so
-    // they upsert. creditsSnapshot is refreshed from the subject on create only.
-    const subject = subjectById.get(row.subjectId)
-    await prisma.subjectResult.upsert({
-      where: { subjectId: row.subjectId },
-      create: {
-        userId,
-        subjectId: row.subjectId,
-        semesterId: subject?.semesterId ?? null,
-        scaleId: scale.id,
-        gradeLetter: row.gradeLetter,
-        gradeValue: row.gradeValue,
-        creditsSnapshot: subject?.creditHours ?? 0,
-        countsTowardGpa: true,
-      },
-      update: {
-        scaleId: scale.id,
-        gradeLetter: row.gradeLetter,
-        gradeValue: row.gradeValue,
-      },
-    })
-    imported++
-  }
+      // Grades DO have a natural key — one published result per subject — so
+      // they upsert. creditsSnapshot is taken from the subject on create only,
+      // never on update: a re-import must not rewrite the credits a published
+      // GPA was computed from.
+      for (const row of gradeRows) {
+        const subject = subjectById.get(row.subjectId)
+        await tx.subjectResult.upsert({
+          where: { subjectId: row.subjectId },
+          create: {
+            userId,
+            subjectId: row.subjectId,
+            semesterId: subject?.semesterId ?? null,
+            scaleId: scale.id,
+            gradeLetter: row.gradeLetter,
+            gradeValue: row.gradeValue,
+            creditsSnapshot: subject?.creditHours ?? 0,
+            countsTowardGpa: true,
+          },
+          update: {
+            scaleId: scale.id,
+            gradeLetter: row.gradeLetter,
+            gradeValue: row.gradeValue,
+          },
+        })
+      }
+    },
+    // Prisma's 5s default is not enough for a few hundred upserts over the
+    // pooler, and timing out mid-write is the failure this whole block exists
+    // to avoid.
+    { timeout: 30_000, maxWait: 10_000 }
+  )
+
+  const imported = assessmentRows.length + gradeRows.length
 
   return NextResponse.json({
     ok: true,
