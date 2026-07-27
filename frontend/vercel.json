@@ -1,8 +1,10 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
+      "//": "DEC-035 specifies HOURLY (0 * * * *) — one run per hour asking each user whether their own clock reads their digestTime. Vercel's Hobby plan rejects any cron running more than once a day, so that expression fails the deploy outright. 01:30 UTC is 07:00 IST, the default digestTime for the India-first launch market, so IST users are served exactly right; users in other timezones only get a briefing if their chosen hour happens to align with this single run. Restore the hourly expression on a Pro plan, or drive the endpoint from an external hourly scheduler (a GitHub Actions schedule can curl it with CRON_SECRET at no cost) and drop this block. Currently academic: the digest cannot send until RESEND_API_KEY / FCM_SERVER_KEY exist.",
       "path": "/api/cron/digest",
-      "schedule": "0 * * * *"
+      "schedule": "30 1 * * *"
     }
   ]
 }
