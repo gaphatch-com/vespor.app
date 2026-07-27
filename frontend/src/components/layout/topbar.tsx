@@ -1,8 +1,9 @@
 "use client"
 
-import { Menu, PanelLeft, PanelLeftClose } from "lucide-react"
+import { Menu, PanelLeft, PanelLeftClose, Search } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { openCommandPalette } from "@/components/shared/command-palette"
 import { useAppStore } from "@/store/app-store"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { UserMenu } from "@/components/layout/user-menu"
@@ -55,6 +56,21 @@ export function TopBar() {
       </span>
 
       <div className="flex-1" />
+
+      {/* Desktop: a real search affordance, so the shortcut is discoverable
+          rather than folklore. Mobile gets the icon only — no room, and no
+          keyboard to press ⌘K on. */}
+      <button
+        onClick={openCommandPalette}
+        aria-label="Search"
+        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2 text-muted-foreground transition-colors hover:text-foreground sm:px-3"
+      >
+        <Search className="h-4 w-4" />
+        <span className="hidden text-xs sm:inline">Search</span>
+        <kbd className="hidden rounded border border-border px-1 text-[10px] tabular-nums md:inline">
+          ⌘K
+        </kbd>
+      </button>
 
       <ThemeToggle />
       <UserMenu />

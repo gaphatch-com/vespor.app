@@ -46,8 +46,7 @@ function daysUntil(iso: string): number {
 export function TodayPlan() {
   const { data: tasks, isLoading: tasksLoading } = useTasks()
   const { data: reviewQueue, isLoading: reviewLoading } = useReviewQueue()
-  const { data: summary, isLoading: attendanceLoading } =
-    useAttendanceSummary()
+  const { data: summary, isLoading: attendanceLoading } = useAttendanceSummary()
 
   const isLoading = tasksLoading || reviewLoading || attendanceLoading
 
@@ -69,9 +68,11 @@ export function TodayPlan() {
     })
   }
 
+  // Only subjects actually below their requirement, worst first. A subject
+  // with no requirement has no recovery target and never belongs here.
   const atRisk = (summary ?? [])
-    .filter((s) => s.total > 0 && !s.isSafe)
-    .sort((a, b) => b.mustAttend - a.mustAttend)
+    .filter((s) => s.state === "critical" && s.mustAttend !== null)
+    .sort((a, b) => (b.mustAttend as number) - (a.mustAttend as number))
   for (const s of atRisk) {
     items.push({
       id: `attendance-${s.subjectId}`,
@@ -136,9 +137,7 @@ export function TodayPlan() {
                 meta={
                   <span
                     className={
-                      item.urgent
-                        ? "font-medium text-destructive"
-                        : undefined
+                      item.urgent ? "font-medium text-destructive" : undefined
                     }
                   >
                     {item.meta}

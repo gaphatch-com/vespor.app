@@ -9,6 +9,7 @@ import {
   File as FileIcon,
   CalendarCheck,
   ListChecks,
+  GraduationCap,
   Sigma,
 } from "lucide-react"
 import { Panel } from "@/components/control/panel"
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ModulesSection } from "@/components/subjects/modules-section"
 import { CheatSheetSection } from "@/components/subjects/cheat-sheet-section"
+import { MarksSection } from "@/components/subjects/marks-section"
 import { type Subject } from "@/hooks/use-subjects"
 import { useNotes } from "@/hooks/use-notes"
 import { useTasks } from "@/hooks/use-tasks"
@@ -188,6 +190,15 @@ export default function SubjectDetailPage({
             No open tasks.
           </p>
         )}
+      </Panel>
+
+      <Panel
+        title="Marks"
+        headerRight={
+          <GraduationCap className="h-4 w-4 text-muted-foreground" />
+        }
+      >
+        <MarksSection subjectId={id} />
       </Panel>
 
       <Panel

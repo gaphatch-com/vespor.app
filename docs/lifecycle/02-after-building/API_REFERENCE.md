@@ -7,7 +7,7 @@ _Phase 2 · After building · Owner: Eng · Status: living_
 ## Conventions
 
 - **Base:** same-origin (`/api/...`) for app routes; `backend/` for webhooks/async.
-- **Auth:** Clerk session (server-side) for user routes; the authenticated user id scopes all data via RLS. Unauthenticated calls → `401`.
+- **Auth:** Clerk session (server-side) for user routes. Unauthenticated calls → `401`. **Data is scoped by the route handler, not by RLS** — Prisma connects over `DIRECT_URL` as the `postgres` role, which bypasses RLS entirely, so every handler must filter by the current user's id itself. RLS is defense-in-depth for the Supabase anon key only. Forgetting the filter is a real IDOR.
 - **Format:** JSON in/out. Errors: `{ "error": string, "code"?: string }` with appropriate HTTP status.
 - **Rate limits:** AI routes limited per tier (Free vs Student Pro). Exceeding → `429`.
 
@@ -39,8 +39,43 @@ _Phase 2 · After building · Owner: Eng · Status: living_
 ### Attendance + bunk
 | Method | Path | Body | Returns |
 |--------|------|------|---------|
-| POST | `/api/attendance` | `{ subjectId, date, status }` | attendance record |
-| GET | `/api/subjects/:id/attendance` | — | records + computed bunk projection |
+| GET | `/api/attendance?subjectId=` | — | `{ records, threshold }` |
+| POST | `/api/attendance` | `{ subjectId, status, sessionStatus?, date?, note? }` | record (`201` new / `200` updated) |
+| PATCH | `/api/attendance/:id` | `{ status?, sessionStatus?, note? }` | updated session |
+| DELETE | `/api/attendance/:id` | — | `{ ok: true }` |
+| GET | `/api/attendance/summary` | — | per-subject `{ percentage, state, canBunk, mustAttend, margin }` |
+| GET | `/api/attendance/unmarked` | — | past sessions with no answer yet |
+| POST | `/api/attendance/settings` | `{ subjectId, minThreshold }` | per-subject requirement |
+
+> `status` is **nullable** — `null` means the class exists but has not been answered for, and counts toward neither side of the percentage. `sessionStatus: "CANCELLED"` means the class did not happen. `GET /summary` and `/unmarked` also materialise sessions from the timetable as a side effect (`lib/sessions.ts`), which is why there is no session cron.
+
+### Marks, grades and CGPA
+| Method | Path | Body | Returns |
+|--------|------|------|---------|
+| GET | `/api/marks` | — | every subject with columns, assessments, result + `cgpa` |
+| GET | `/api/assessments?subjectId=` | — | assessments |
+| POST | `/api/assessments` | `{ subjectId, title, type, category, maxMarks, marksObtained?, when? }` | created |
+| PATCH | `/api/assessments/:id` | partial | updated |
+| DELETE | `/api/assessments/:id` | — | `{ ok: true }` |
+| PUT | `/api/subject-results/:subjectId` | `{ gradeLetter, gradeValue, scaleId?, countsTowardGpa? }` | result (both `null` deletes it) |
+| GET | `/api/grade-scales` | — | system + own scales with entries |
+| GET/POST | `/api/semesters` | `{ name, number, labelType, startDate, endDate }` | terms |
+| POST | `/api/marks/import` | `{ csv }` | `{ plan }` — **preview only, writes nothing** |
+| POST | `/api/marks/import/commit` | `{ csv }` | `{ imported, skipped }` |
+
+> `/commit` re-parses the raw CSV server-side rather than accepting the client's parsed rows, so what was approved is exactly what is written.
+
+### Briefing (digest)
+| Method | Path | Body | Returns |
+|--------|------|------|---------|
+| GET | `/api/digest` | — | today's payload — the same object the cron sends |
+| GET/PUT | `/api/notification-prefs` | partial prefs (+ `timezone`) | prefs (created on first read) |
+| GET | `/api/cron/digest` | — | `Bearer $CRON_SECRET`; hourly; `?dry=1` sends nothing |
+
+### Search
+| Method | Path | Body | Returns |
+|--------|------|------|---------|
+| GET | `/api/search?q=` | — | hits across subjects, tasks, notes, assessments, files (min 2 chars) |
 
 ### AI study tools
 | Method | Path | Body | Returns |

@@ -21,6 +21,7 @@ import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PlanActions } from "@/components/shared/plan-actions"
+import { DigestPrefs } from "@/components/settings/digest-prefs"
 import {
   StreamPicker,
   type StreamValue,
@@ -141,7 +142,10 @@ export default function SettingsPage() {
               <div className="flex items-center gap-4">
                 <Avatar className="h-14 w-14">
                   {user?.avatarUrl ? (
-                    <AvatarImage src={user.avatarUrl} alt={user.name ?? "You"} />
+                    <AvatarImage
+                      src={user.avatarUrl}
+                      alt={user.name ?? "You"}
+                    />
                   ) : null}
                   <AvatarFallback>
                     {initials(user?.name, user?.email)}
@@ -226,8 +230,10 @@ export default function SettingsPage() {
           </Panel>
         </TabsContent>
 
-        {/* Preferences: stream + appearance */}
+        {/* Preferences: stream + briefing + appearance */}
         <TabsContent value="preferences" className="flex flex-col gap-5">
+          <DigestPrefs />
+
           <Panel title="Stream" bodyClassName="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">
               Tailors AI study tools and the community library to your course.

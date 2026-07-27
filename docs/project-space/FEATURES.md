@@ -3,7 +3,7 @@
 Every feature and its journey: **requested → planned → built → shipped**. Scope authority is the PRD; this tracks status + history.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done (built) · 🚀 Shipped (live in prod) · ⛔ Blocked
-_Last updated: 2026-07-14._
+_Last updated: 2026-07-27._
 
 ---
 
@@ -33,6 +33,19 @@ _Last updated: 2026-07-14._
 | FEAT-015 | ⭐ WhatsApp bot (link/help/save/ask/bunk) | backend | ✅ Done (guarded) | Sprint 4 | — | ⛔ awaiting Meta approval + keys; DB verifyCode fields |
 | FEAT-016 | Resend emails (welcome/upgrade/digest + cron) | backend | ✅ Done (guarded) | Sprint 5 | — | needs key + domain + CRON_SECRET |
 | FEAT-017 | Monitoring — Sentry + PostHog | infra | ✅ Done (guarded) | Sprint 5 | — | needs DSNs/keys |
+
+## Ported from the v1 rethink (2026-07-27, branch `feat/v1-port`)
+
+Source and provenance: `docs/v1-rethink/README.md`. Built and green on lint + build + `prisma validate`; **migrations generated but not yet applied to production**, so these are ✅ Done rather than 🚀 Shipped.
+
+| ID | Feature | Area | Status | Requested | Shipped | Ref |
+|---|---|---|---|---|---|---|
+| FEAT-044 | **Marks & CGPA** — `Assessment` + `SubjectResult` + `Semester`, `/marks`, internal/external (CIE/SEE) columns, inline mark entry, final-grade picker with an internals-based suggestion, per-subject CGPA exclusion | frontend/backend/database | ✅ Done | 2026-07-27 | — | DEC-032/033; `lib/marks.ts` |
+| FEAT-045 | **Multi-country grade scales** — `GradeScale`/`GradeScaleEntry`, 6 seeded system scales (IN 10-point, US 4.0, CA 4.3, DE inverted 5.0, UK classification, percentage), country defaults, scale snapshotted per result | backend/database | ✅ Done | 2026-07-27 | — | `lib/grade-scales.ts`; seed |
+| FEAT-046 | **CSV marks import** — two-phase with a mandatory preview; header aliasing, subject matching that rejects ambiguity, per-row reasons; commit re-parses server-side | frontend/backend | ✅ Done | 2026-07-27 | — | DEC-034; `lib/import-marks.ts`, `lib/csv.ts` |
+| FEAT-047 | **Session-backed attendance** — sessions generated from `ClassSlot`, unmarked ≠ absent, `EXCUSED`, cancelled classes excluded, catch-up strip, tick strip, status bands + margin sentence | frontend/backend/database | ✅ Done | 2026-07-27 | — | DEC-030/031; `lib/sessions.ts` |
+| FEAT-048 | **Daily briefing (digest v2)** — hourly timezone-aware cron, `NotificationPref` + `PushToken`, `/digest` screen, settings panel, one payload rendered to email/text/push | frontend/backend/database | ✅ Done | 2026-07-27 | — | DEC-035; supersedes the nightly task-digest |
+| FEAT-049 | **Command palette + global search** — `/api/search` across subjects/tasks/notes/assessments/files, arrow-key navigation, topbar affordance | frontend/backend | ✅ Done | 2026-07-27 | — | DEC-036; no `cmdk` dependency |
 
 ## Recently shipped (this cycle, 2026-07-17)
 

@@ -3,9 +3,18 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-21._
+_Last updated: 2026-07-27._
 
 ---
+
+## 2026-07-27
+
+- `feat(marks)`: **Marks, grades and CGPA — the biggest gap the v1 rethink exposed.** Seven new models (`Semester`, `GradeScale`, `GradeScaleEntry`, `Assessment`, `SubjectResult`, `NotificationPref`, `PushToken`), a `/marks` page, and six new API routes. Grading is per-user data, not a hardcoded 10-point assumption: six system scales seeded for India/US/UK/Canada/Germany/percentage, selected by country and switchable, with the scale snapshotted onto each result so switching mid-degree cannot rewrite past terms. Marks **pool then scale** inside internal/external so a 5-mark quiz never outweighs a 100-mark paper, and a subject's total stays blank until *both* halves are graded. CGPA reads published `SubjectResult` rows only — never derived from assessments — with `creditsSnapshot` frozen at entry. CSV import is two-phase with a mandatory preview, and `/commit` **re-parses the raw CSV server-side** rather than trusting the client's rows. See DEC-032/033/034.
+- `feat(attendance)`: **Session-backed attendance — unmarked is no longer counted as anything.** `AttendanceRecord` extended (nullable `status`, `sessionStatus`, `slotId`, `startTime`/`endTime`, `markedAt`, `@@unique([userId, slotId, date])`) rather than adding a separate `ClassSession` table, so existing data and all four `/api/attendance*` routes survive. Sessions materialise from `ClassSlot` lazily on read (`lib/sessions.ts`) — idempotent, so no second cron. `EXCUSED` added and counted as attended. New tick strip + catch-up strip; `marginSentence()` states the verdict in words so colour is never the only signal. **Fixed three implementations that disagreed:** `/api/attendance/summary` counted only `PRESENT` (dropping `LATE`), returned `100%` for a subject with no data, and used a `canBunk` formula unrelated to `calculateBunk`; both bots counted unmarked rows in the denominator. See DEC-030/031.
+- `feat(digest)`: **Daily briefing, hourly and timezone-aware.** `/api/cron/task-digest` (nightly `0 3 * * *`, everyone at once) replaced by `/api/cron/digest` (`0 * * * *`), which asks each user whether *their* local clock reads their chosen hour. Idempotency is the user's **local** date, so nobody west of the line gets two briefings in one day. One payload (`lib/digest.ts`), three renders (`lib/digest-render.ts` — email/text/push) plus the `/digest` screen, so all four agree. Empty briefings are suppressed on purpose. Email defaults **off** (Resend's 100/day free cap binds at ~100 DAU — RISK-16); push and in-app carry it. Prefs panel in Settings. See DEC-035.
+- `feat(search)`: **Command palette.** `/api/search` across subjects, tasks, notes, assessments and files, every branch scoped to `userId`; local matching for navigation. Built on the existing Radix `Dialog` — **no `cmdk` dependency**. Mounted once in `AppShell`, with a discoverable search button + shortcut hint in the topbar. See DEC-036.
+- `fix(security)`: **Email templates no longer interpolate user text raw.** `taskDigestEmail` put task titles straight into HTML; the new digest renderer carries subject *and* task titles. Added `escapeHtml()` in `lib/email.ts` and applied it on every user-authored string in both.
+- `docs`: imported the five `vespor-v1` design documents to `docs/v1-rethink/` with provenance and an explicit note that the Beta V1 PRD remains scope authority. Corrected **eleven** stale claims in `CLAUDE.md` — the build path it named does not exist, the AI provider has been DeepSeek since DEC-016 (it still said Groq in four places), the fonts have been Bricolage/Hanken since DEC-026 (it said Manrope/Inter), and the route/model counts were 39/45 against an actual 66/59.
 
 ## 2026-07-21
 

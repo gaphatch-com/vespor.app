@@ -59,10 +59,21 @@ enum BillingProvider {
   RAZORPAY
 }
 
+// On an AttendanceRecord this is nullable: null means the class has not been
+// marked yet, which is *unknown*, never an absence. EXCUSED counts as attended.
 enum AttendanceStatus {
   PRESENT
   ABSENT
   LATE
+  EXCUSED
+}
+
+// Whether the class itself happened. A CANCELLED session counts toward neither
+// the numerator nor the denominator of an attendance percentage.
+enum SessionStatus {
+  SCHEDULED
+  HELD
+  CANCELLED
 }
 
 enum TaskPriority {
@@ -105,12 +116,41 @@ enum InstitutionRole {
   STUDENT
 }
 
+// Teacher-side, used by Assignment/Submission on the Course feature.
+// The student-side equivalent is AssessmentType — they are deliberately separate.
 enum ExamType {
   MIDTERM
   FINAL
   QUIZ
   ASSIGNMENT
   OTHER
+}
+
+enum AssessmentType {
+  ASSIGNMENT
+  QUIZ
+  TEST
+  MIDTERM
+  FINAL_EXAM
+  LAB
+  PROJECT
+  PRESENTATION
+}
+
+// Continuous internal evaluation vs the end-of-term university exam
+// (CIE / SEE in most Indian institutions).
+enum AssessmentCategory {
+  INTERNAL
+  EXTERNAL
+}
+
+// What the numbers on a grading scale mean. GPA is credit-weighted regardless,
+// so the app only needs the value domain and the display label to differ.
+enum ScaleKind {
+  POINTS
+  GPA
+  PERCENTAGE
+  CLASSIFICATION
 }
 
 enum DayOfWeek {
@@ -174,6 +214,12 @@ model User {
   modules            Module[]
   formulas           Formula[]
   classSlots         ClassSlot[]
+  semesters          Semester[]
+  gradeScales        GradeScale[]
+  assessments        Assessment[]
+  subjectResults     SubjectResult[]
+  notificationPref   NotificationPref?
+  pushTokens         PushToken[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -196,13 +242,25 @@ model StudentProfile {
   year         Int?
   batch        String?
   rollNumber   String?        @map("roll_number")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Grading and scheduling are per-user data, never hardcoded: an app that
+  // assumes a 10-point scale, a 75% attendance rule and a Monday week start
+  // is an app that only works in one country.
+  country          String? // ISO-3166 alpha-2; picks the default scale + rule
+  timezone         String  @default("Asia/Kolkata") // digest scheduling, "today"
+  weekStartDay     Int     @default(1) @map("week_start_day") // 0 = Sunday, matching JS getDay()
+  gradeScaleId     String? @map("grade_scale_id")
+  minAttendancePct Float?  @default(75) @map("min_attendance_pct") // null = no requirement
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   university University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  gradeScale GradeScale? @relation(fields: [gradeScaleId], references: [id], onDelete: SetNull)
 
   @@index([universityId])
+  @@index([gradeScaleId])
   @@map("student_profiles")
 }
 
@@ -292,14 +350,32 @@ model Subject {
   creditHours  Int?     @map("credit_hours")
   color        String?
   masteryScore Float    @default(0) @map("mastery_score")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  semesterId   String?  @map("semester_id")
+
+  // Marks split. Both null = this subject has no internal/external division,
+  // and the two-column marks UI stays hidden.
+  internalMaxMarks Int? @map("internal_max_marks")
+  externalMaxMarks Int? @map("external_max_marks")
+
+  // Per-subject override of the profile-wide requirement. null = inherit.
+  minAttendancePct Float? @map("min_attendance_pct")
+
+  // Lets a subject carry attendance history from before the user found Vespor:
+  // both are *added* to the counts derived from actual records.
+  manualAttendedAdjust Int @default(0) @map("manual_attended_adjust")
+  manualTotalAdjust    Int @default(0) @map("manual_total_adjust")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester          Semester?          @relation(fields: [semesterId], references: [id], onDelete: SetNull)
   notes             Note[]
   tasks             Task[]
   attendanceRecords AttendanceRecord[]
   attendanceSetting AttendanceSetting?
+  assessments       Assessment[]
+  result            SubjectResult?
   flashcardDecks    FlashcardDeck[]
   quizSessions      QuizSession[]
   lectures          Lecture[]
@@ -315,6 +391,7 @@ model Subject {
 
   @@index([userId])
   @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
+  @@index([semesterId])
   @@map("subjects")
 }
 
@@ -361,22 +438,34 @@ model Task {
   @@map("tasks")
 }
 
+// One row = one class session. Rows are generated ahead of time from the
+// user's ClassSlots (see lib/sessions.ts) with `status` null, so a class can
+// exist and be visibly *unmarked* rather than being silently absent. A row
+// with no slotId is a manually logged class.
 model AttendanceRecord {
-  id        String           @id @default(cuid())
-  userId    String           @map("user_id")
-  subjectId String           @map("subject_id")
-  status    AttendanceStatus
-  date      DateTime         @db.Date
-  note      String?
-  createdAt DateTime         @default(now()) @map("created_at")
-  updatedAt DateTime         @updatedAt @map("updated_at")
+  id            String            @id @default(cuid())
+  userId        String            @map("user_id")
+  subjectId     String            @map("subject_id")
+  slotId        String?           @map("slot_id")
+  status        AttendanceStatus? // null = not marked yet, which is unknown
+  sessionStatus SessionStatus     @default(HELD) @map("session_status")
+  date          DateTime          @db.Date
+  startTime     String?           @map("start_time") // "HH:mm", copied from the slot
+  endTime       String?           @map("end_time")
+  markedAt      DateTime?         @map("marked_at")
+  note          String?
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
 
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  slot    ClassSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
 
+  @@unique([userId, slotId, date]) // makes session generation idempotent
   @@index([userId])
   @@index([subjectId])
   @@index([userId, subjectId, date]) // composite: the hot query filters by both + sorts by date
+  @@index([userId, status]) // the catch-up query: unmarked sessions
   @@map("attendance_records")
 }
 
@@ -891,15 +980,188 @@ model ClassSlot {
   startTime String    @map("start_time")
   endTime   String    @map("end_time")
   room      String?
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
 
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  // A slot only generates sessions inside this window, so dropping a subject
+  // mid-term stops future classes without erasing the ones already attended.
+  effectiveFrom DateTime? @map("effective_from") @db.Date
+  effectiveTo   DateTime? @map("effective_to") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject  Subject            @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  sessions AttendanceRecord[]
 
   @@index([userId, day])
   @@index([subjectId])
   @@map("class_slots")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Marks, grading & GPA (4)
+//
+// Two deliberately separate concepts: an Assessment is one graded item, a
+// SubjectResult is the *published* final grade. GPA reads only the latter.
+// Moderation, curves and grace marks mean published grades rarely equal the
+// arithmetic of internals — deriving GPA from assessments would confidently
+// disagree with the real transcript.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Semester {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  name       String
+  number     Int
+  labelType  String   @default("semester") @map("label_type") // semester|trimester|quarter|term|year
+  startDate  DateTime @map("start_date") @db.Date
+  endDate    DateTime @map("end_date") @db.Date
+  isArchived Boolean  @default(false) @map("is_archived")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjects Subject[]
+  results  SubjectResult[]
+
+  @@index([userId])
+  @@map("semesters")
+}
+
+// A grading system. `isSystem` rows are seeded and shared (userId null); users
+// may add their own. `inverted` is true where a LOWER number is a better grade
+// (Germany), which changes only presentation, never the credit-weighted math.
+model GradeScale {
+  id         String    @id @default(cuid())
+  userId     String?   @map("user_id")
+  key        String?   @unique // stable slug for seeded scales: "10-point", "gpa-4"
+  name       String
+  kind       ScaleKind
+  maxValue   Decimal   @map("max_value") @db.Decimal(5, 2)
+  regionHint String?   @map("region_hint") // ISO-3166 alpha-2, or null for generic
+  inverted   Boolean   @default(false)
+  isSystem   Boolean   @default(false) @map("is_system")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  user     User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries  GradeScaleEntry[]
+  results  SubjectResult[]
+  profiles StudentProfile[]
+
+  @@index([userId])
+  @@map("grade_scales")
+}
+
+model GradeScaleEntry {
+  id         String   @id @default(cuid())
+  scaleId    String   @map("scale_id")
+  letter     String // display label: "A+", "First", "1.0"
+  value      Decimal  @db.Decimal(5, 2)
+  minPercent Decimal? @map("min_percent") @db.Decimal(5, 2) // band used to suggest a
+  maxPercent Decimal? @map("max_percent") @db.Decimal(5, 2) // letter from a raw mark
+  isFailing  Boolean  @default(false) @map("is_failing")
+  sort       Int
+
+  scale GradeScale @relation(fields: [scaleId], references: [id], onDelete: Cascade)
+
+  @@unique([scaleId, letter])
+  @@index([scaleId, sort])
+  @@map("grade_scale_entries")
+}
+
+model Assessment {
+  id            String             @id @default(cuid())
+  userId        String             @map("user_id")
+  subjectId     String             @map("subject_id")
+  type          AssessmentType
+  category      AssessmentCategory @default(INTERNAL)
+  title         String
+  scheduledAt   DateTime?          @map("scheduled_at") // exams
+  dueAt         DateTime?          @map("due_at") // coursework
+  maxMarks      Decimal            @map("max_marks") @db.Decimal(8, 2)
+  marksObtained Decimal?           @map("marks_obtained") @db.Decimal(8, 2) // null = not graded
+  weightPct     Decimal?           @map("weight_pct") @db.Decimal(5, 2)
+  syllabus      String?
+  createdAt     DateTime           @default(now()) @map("created_at")
+  updatedAt     DateTime           @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@index([userId, subjectId, category])
+  @@map("assessments")
+}
+
+model SubjectResult {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  subjectId    String   @unique @map("subject_id")
+  semesterId   String?  @map("semester_id")
+  scaleId      String?  @map("scale_id") // snapshotted: switching scales mid-degree
+  gradeLetter  String?  @map("grade_letter") //  must not rewrite past results
+  gradeValue   Decimal? @map("grade_value") @db.Decimal(5, 2)
+  percentage   Decimal? @db.Decimal(5, 2)
+  // Frozen at grade entry. Editing a subject's credits later must NOT rewrite
+  // a GPA that has already been published.
+  creditsSnapshot Decimal @default(0) @map("credits_snapshot") @db.Decimal(5, 2)
+  // false for pass/fail, audited and transfer credit.
+  countsTowardGpa Boolean @default(true) @map("counts_toward_gpa")
+  isFinal         Boolean @default(false) @map("is_final")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject  Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  semester Semester?   @relation(fields: [semesterId], references: [id], onDelete: SetNull)
+  scale    GradeScale? @relation(fields: [scaleId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([semesterId])
+  @@map("subject_results")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Daily digest (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model NotificationPref {
+  id                  String   @id @default(cuid())
+  userId              String   @unique @map("user_id")
+  digestEnabled       Boolean  @default(true) @map("digest_enabled")
+  digestTime          String   @default("07:00") @map("digest_time") // local wall clock, hour granularity
+  // Email defaults OFF: Resend's free tier caps at 100 sends/day, which binds
+  // at ~100 daily-active users regardless of pricing. Push + in-app are free.
+  emailEnabled        Boolean  @default(false) @map("email_enabled")
+  pushEnabled         Boolean  @default(true) @map("push_enabled")
+  attendanceAlerts    Boolean  @default(true) @map("attendance_alerts")
+  taskReminders       Boolean  @default(true) @map("task_reminders")
+  reminderLeadMinutes Int      @default(60) @map("reminder_lead_minutes")
+  // The user's LOCAL YYYY-MM-DD. Idempotency key for the hourly cron.
+  lastSentOn          String?  @map("last_sent_on")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_prefs")
+}
+
+model PushToken {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  token      String   @unique
+  platform   String // web | ios | android
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_tokens")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

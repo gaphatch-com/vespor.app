@@ -129,7 +129,7 @@ npm run db:seed:demo # demo data
 ## 6. Database (Supabase)
 
 - **Project**: `jhzlyipurjooqclnlijk` (ap-northeast-1) — dashboard: https://supabase.com/dashboard/project/jhzlyipurjooqclnlijk
-- **46 tables** + pgvector + **RLS enabled on all** + Storage bucket `vespor-files` + 65 universities seeded (expanded Jul 14 from 20 with nationwide coverage: deep Karnataka, all underrepresented states, major IITs/NITs)
+- **59 models** + pgvector + **RLS enabled on all** + Storage bucket `vespor-files` + 65 universities seeded + 6 system grade scales (2026-07-27; was 46 tables before the v1-rethink port added marks, sessions and digest tables) (expanded Jul 14 from 20 with nationwide coverage: deep Karnataka, all underrepresented states, major IITs/NITs)
 - Core models: `User` (plan FREE/PRO) → `StudentProfile` (university, branch, year, **stream**) · `Subject` → `Note`/`File`/`Task`/`AttendanceRecord` · `CommunityFile` (stream-stamped) · `Subscription` · `WhatsappAccount` · `WaitlistEntry` · `AiUsage` · plus tables reserved for post-Beta features (lectures, PYQ, OCR, gamification, teacher/institution modes)
 - **`StudentStream` enum**: `ENGINEERING | MEDICAL | COMMERCE (reserved) | OTHER` — `null` profile stream = "never asked", treated as OTHER everywhere
 - Schema is fully pushed as of Jul 3 (streams columns + waitlist table live). **`db:push` is only needed again when the schema changes** — it is not a routine task.

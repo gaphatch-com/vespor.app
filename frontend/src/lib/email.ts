@@ -36,7 +36,23 @@ export async function sendEmail(opts: {
 
 // ── Templates ──────────────────────────────────────────────────────────────
 
-function shell(title: string, body: string, footer?: string) {
+/**
+ * Escape user-authored text before it goes into an email body.
+ *
+ * Every string a student typed — a task title, a subject name — is untrusted
+ * here. Interpolating it raw lets stored markup ride out to their inbox, where
+ * some clients will render it and the sender is us.
+ */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+}
+
+export function shell(title: string, body: string, footer?: string) {
   return `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111">
     <div style="font-weight:800;font-size:20px;color:#C4501F;margin-bottom:16px">Vespor</div>
     <h1 style="font-size:20px;margin:0 0 12px">${title}</h1>
@@ -85,14 +101,15 @@ export function taskDigestEmail(
 ) {
   const items = tasks
     .map(
-      (t) => `<li>${t.title} <span style="color:#888">— ${t.due}</span></li>`
+      (t) =>
+        `<li>${escapeHtml(t.title)} <span style="color:#888">— ${escapeHtml(t.due)}</span></li>`
     )
     .join("")
   return {
     subject: `Your upcoming deadlines (${tasks.length})`,
     html: shell(
       "Upcoming deadlines",
-      `<p>Hi${name ? `, ${name}` : ""} — here's what's due soon:</p>
+      `<p>Hi${name ? `, ${escapeHtml(name)}` : ""} — here's what's due soon:</p>
        <ul>${items}</ul>`
     ),
   }

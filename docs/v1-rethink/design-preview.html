@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vespor — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --background:100 12% 95%; --foreground:160 23% 10%;
+  --card:0 0% 100%; --muted:108 11% 91%; --muted-foreground:160 8% 40%;
+  --border:111 8% 84%; --primary:160 23% 10%; --primary-foreground:100 12% 95%;
+  --safe:164 55% 27%; --caution:35 71% 42%; --critical:9 69% 39%;
+  --tick-filled:164 55% 27%; --tick-empty:111 8% 78%; --tick-pending:111 8% 88%;
+  --radius:.25rem;
+  --font-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --font-sans:"Public Sans",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",monospace;
+}
+[data-theme=dark]{
+  --background:160 26% 7%; --foreground:120 13% 91%;
+  --card:158 23% 9%; --muted:160 20% 12%; --muted-foreground:150 8% 60%;
+  --border:157 15% 17%; --primary:120 13% 91%; --primary-foreground:160 26% 7%;
+  --safe:161 47% 53%; --caution:35 71% 58%; --critical:10 72% 59%;
+  --tick-filled:161 47% 53%; --tick-empty:157 15% 24%; --tick-pending:157 15% 15%;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --background:160 26% 7%; --foreground:120 13% 91%;
+    --card:158 23% 9%; --muted:160 20% 12%; --muted-foreground:150 8% 60%;
+    --border:157 15% 17%; --primary:120 13% 91%; --primary-foreground:160 26% 7%;
+    --safe:161 47% 53%; --caution:35 71% 58%; --critical:10 72% 59%;
+    --tick-filled:161 47% 53%; --tick-empty:157 15% 24%; --tick-pending:157 15% 15%;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:hsl(var(--background));color:hsl(var(--foreground));
+  font-family:var(--font-sans);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+h1,h2,.display{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.mono{font-family:var(--font-mono)}
+
+/* rhythm */
+.band{padding:56px 0;border-top:1px solid hsl(var(--border))}
+.band:first-of-type{border-top:0}
+.eyebrow{
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--muted-foreground));
+  margin-bottom:20px;display:block
+}
+.lede{max-width:60ch;color:hsl(var(--muted-foreground));margin-top:12px}
+
+/* masthead */
+header{padding:64px 0 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.mark{font-family:var(--font-display);font-size:clamp(44px,8vw,84px);font-weight:800;letter-spacing:-.035em}
+.mark span{color:hsl(var(--safe))}
+.sub{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-top:4px}
+.toggle{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  background:none;border:1px solid hsl(var(--border));color:hsl(var(--foreground));
+  padding:8px 14px;border-radius:var(--radius);cursor:pointer;white-space:nowrap
+}
+.toggle:hover{background:hsl(var(--muted))}
+.thesis{
+  font-family:var(--font-display);font-weight:600;font-size:clamp(20px,3vw,30px);
+  line-height:1.28;letter-spacing:-.015em;max-width:26ch;margin-top:40px
+}
+.thesis em{font-style:normal;color:hsl(var(--safe))}
+
+/* ---- signature: tick strip ---- */
+.ticks{display:flex;gap:3px;align-items:flex-end;height:34px;position:relative;flex-wrap:wrap}
+.tick{width:9px;height:26px;border-radius:1px;background:hsl(var(--tick-filled))}
+.tick.miss{background:hsl(var(--tick-empty))}
+.tick.pending{background:transparent;border:1px dashed hsl(var(--tick-empty))}
+.tick.cancel{background:hsl(var(--tick-pending))}
+.threshold{width:0;border-left:2px solid hsl(var(--tick-threshold,var(--foreground)));height:34px;margin:0 4px}
+
+.meter{background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);padding:22px}
+.meter + .meter{margin-top:14px}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:16px}
+.subject{font-weight:600;font-size:15px}
+.pct{font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:-.03em}
+.pct.is-safe{color:hsl(var(--safe))}
+.pct.is-caution{color:hsl(var(--caution))}
+.pct.is-critical{color:hsl(var(--critical))}
+.margin-line{
+  font-family:var(--font-mono);font-size:12.5px;margin-top:14px;
+  display:flex;gap:8px;align-items:center;color:hsl(var(--muted-foreground))
+}
+.margin-line b{font-weight:600;color:hsl(var(--foreground))}
+.margin-line .flag{color:hsl(var(--critical));font-weight:600}
+
+/* ---- palette ---- */
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px}
+.sw{padding:18px 14px;border:1px solid hsl(var(--border))}
+.sw .nm{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.sw .hx{font-family:var(--font-mono);font-size:11px;opacity:.72;margin-top:2px}
+.sw.paper{background:hsl(var(--background));color:hsl(var(--foreground))}
+.sw.ink{background:hsl(var(--foreground));color:hsl(var(--background))}
+.sw.safe{background:hsl(var(--safe));color:#fff}
+.sw.caution{background:hsl(var(--caution));color:#fff}
+.sw.critical{background:hsl(var(--critical));color:#fff}
+.sw.rule{background:hsl(var(--muted));color:hsl(var(--foreground))}
+
+/* ---- type ---- */
+.scale-row{display:flex;gap:22px;align-items:baseline;padding:16px 0;border-bottom:1px solid hsl(var(--border));flex-wrap:wrap}
+.scale-row:last-child{border-bottom:0}
+.scale-meta{font-family:var(--font-mono);font-size:11px;color:hsl(var(--muted-foreground));min-width:150px;letter-spacing:.04em}
+.s-display-xl{font-family:var(--font-display);font-weight:800;font-size:48px;letter-spacing:-.035em;line-height:1}
+.s-display{font-family:var(--font-display);font-weight:800;font-size:30px;letter-spacing:-.025em;line-height:1.1}
+.s-title{font-family:var(--font-display);font-weight:600;font-size:24px;letter-spacing:-.015em}
+.s-body{font-size:15px}
+.s-label{font-size:13px;font-weight:500}
+.s-data{font-family:var(--font-mono);font-size:13px}
+.s-caps{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+
+/* ---- components ---- */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{
+  font-family:var(--font-sans);font-size:13.5px;font-weight:500;
+  padding:9px 16px;border-radius:var(--radius);border:1px solid transparent;cursor:pointer
+}
+.btn-primary{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}
+.btn-outline{background:transparent;border-color:hsl(var(--border));color:hsl(var(--foreground))}
+.btn-ghost{background:transparent;color:hsl(var(--muted-foreground))}
+.btn-ghost:hover{background:hsl(var(--muted));color:hsl(var(--foreground))}
+.btn:focus-visible{outline:2px solid hsl(var(--foreground));outline-offset:2px}
+.input{
+  font-family:var(--font-sans);font-size:14px;padding:9px 12px;width:min(260px,100%);
+  background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);
+  color:hsl(var(--foreground))
+}
+.input:focus{outline:2px solid hsl(var(--foreground));outline-offset:1px}
+.badge{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 8px;border-radius:2px;font-weight:500
+}
+.badge.safe{background:hsl(var(--safe));color:#fff}
+.badge.caution{background:hsl(var(--caution));color:#fff}
+.badge.critical{background:hsl(var(--critical));color:#fff}
+.badge.neutral{background:hsl(var(--muted));color:hsl(var(--muted-foreground))}
+
+/* ---- screen fragment ---- */
+.screen{border:1px solid hsl(var(--border));border-radius:var(--radius);overflow:hidden;background:hsl(var(--card))}
+.screen-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px 20px;border-bottom:1px solid hsl(var(--border));background:hsl(var(--muted))
+}
+.screen-bar .t{font-family:var(--font-display);font-weight:600;font-size:17px}
+.screen-bar .d{font-family:var(--font-mono);font-size:11.5px;color:hsl(var(--muted-foreground))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.stat{padding:20px;border-right:1px solid hsl(var(--border));border-bottom:1px solid hsl(var(--border))}
+.stat:last-child{border-right:0}
+.stat .k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:hsl(var(--muted-foreground))}
+.stat .v{font-family:var(--font-display);font-size:32px;font-weight:800;letter-spacing:-.03em;margin-top:6px;line-height:1}
+.stat .v small{font-size:15px;font-weight:600;letter-spacing:0}
+.stat .n{font-family:var(--font-mono);font-size:11.5px;color:hsl(var(--muted-foreground));margin-top:6px}
+.is-safe{color:hsl(var(--safe))}
+.is-caution{color:hsl(var(--caution))}
+.is-critical{color:hsl(var(--critical))}
+
+.classes{padding:6px 0}
+.cls{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid hsl(var(--border));flex-wrap:wrap}
+.cls:last-child{border-bottom:0}
+.cls .time{font-family:var(--font-mono);font-size:12.5px;color:hsl(var(--muted-foreground));min-width:52px}
+.cls .nm{font-weight:500;flex:1;min-width:110px}
+.cls .rm{font-family:var(--font-mono);font-size:11.5px;color:hsl(var(--muted-foreground))}
+.mark-set{display:flex;gap:5px}
+.mk{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;
+  padding:6px 11px;border:1px solid hsl(var(--border));background:transparent;
+  color:hsl(var(--muted-foreground));border-radius:2px;cursor:pointer
+}
+.mk:hover{border-color:hsl(var(--foreground));color:hsl(var(--foreground))}
+.mk[aria-pressed=true]{background:hsl(var(--safe));border-color:hsl(var(--safe));color:#fff}
+.mk.absent[aria-pressed=true]{background:hsl(var(--critical));border-color:hsl(var(--critical));color:#fff}
+.mk:focus-visible{outline:2px solid hsl(var(--foreground));outline-offset:2px}
+.done{font-family:var(--font-mono);font-size:11px;color:hsl(var(--safe));letter-spacing:.06em}
+
+.note{
+  font-family:var(--font-mono);font-size:12px;line-height:1.7;
+  color:hsl(var(--muted-foreground));border-left:2px solid hsl(var(--border));
+  padding-left:16px;max-width:66ch;margin-top:24px
+}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  text-align:left;color:hsl(var(--muted-foreground));font-weight:500;
+  padding:10px 12px;border-bottom:1px solid hsl(var(--border))
+}
+td{padding:11px 12px;border-bottom:1px solid hsl(var(--border))}
+td.num{font-family:var(--font-mono);text-align:right}
+tr:last-child td{border-bottom:0}
+@media (prefers-reduced-motion:no-preference){
+  .tick{animation:rise .4s ease-out backwards}
+}
+@keyframes rise{from{transform:scaleY(.2);opacity:0}to{transform:scaleY(1);opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="mark">Vespor<span>.</span></div>
+    <div class="sub">Design system · Phase 3 · draft</div>
+  </div>
+  <button class="toggle" id="tg">Dark</button>
+</header>
+
+<p class="thesis">Every screen answers one question: <em>how much margin do I have left?</em></p>
+
+<!-- ============ SIGNATURE ============ -->
+<section class="band">
+  <span class="eyebrow">01 — Signature element</span>
+  <h2 style="font-size:26px">The tick strip</h2>
+  <p class="lede">One tick per class. Filled means attended, hollow means missed, dashed means not yet marked. The vertical rule sits where the attendance requirement falls, so the shape of the strip answers <em style="font-style:normal;color:hsl(var(--foreground))">am I okay?</em> before any number is read. It is an attendance register, drawn as a control.</p>
+
+  <div style="margin-top:28px">
+    <div class="meter">
+      <div class="meter-top">
+        <div>
+          <div class="subject">Thermodynamics</div>
+          <div class="mono" style="font-size:12px;color:hsl(var(--muted-foreground));margin-top:2px">CS301 · requirement 75%</div>
+        </div>
+        <div class="pct is-safe">86<small style="font-size:17px">%</small></div>
+      </div>
+      <div class="ticks" id="t1"></div>
+      <div class="margin-line"><b>3 classes</b> to spare</div>
+    </div>
+
+    <div class="meter">
+      <div class="meter-top">
+        <div>
+          <div class="subject">Fluid Mechanics</div>
+          <div class="mono" style="font-size:12px;color:hsl(var(--muted-foreground));margin-top:2px">ME204 · requirement 75%</div>
+        </div>
+        <div class="pct is-caution">76<small style="font-size:17px">%</small></div>
+      </div>
+      <div class="ticks" id="t2"></div>
+      <div class="margin-line"><b>0 classes</b> to spare — next absence drops you below</div>
+    </div>
+
+    <div class="meter">
+      <div class="meter-top">
+        <div>
+          <div class="subject">Engineering Maths III</div>
+          <div class="mono" style="font-size:12px;color:hsl(var(--muted-foreground));margin-top:2px">MA201 · requirement 75%</div>
+        </div>
+        <div class="pct is-critical">64<small style="font-size:17px">%</small></div>
+      </div>
+      <div class="ticks" id="t3"></div>
+      <div class="margin-line"><span class="flag">Below requirement</span> — attend <b>7 in a row</b> to recover</div>
+    </div>
+  </div>
+
+  <p class="note">Why not a progress bar: a bar shows a ratio, but a student needs a count. "3 classes to spare" is actionable; "86%" is a report card. The ticks are countable by eye at small sizes, which a bar never is.</p>
+</section>
+
+<!-- ============ COLOR ============ -->
+<section class="band">
+  <span class="eyebrow">02 — Colour</span>
+  <h2 style="font-size:26px">Colour is reserved for status</h2>
+  <p class="lede">Buttons, links, navigation and focus rings are all ink. The only chroma in the product tells a student how they are doing. That rule means the one red thing on the dashboard is always the thing that needs acting on.</p>
+
+  <div class="swatches" style="margin-top:26px">
+    <div class="sw paper"><div class="nm">Paper</div><div class="hx">#F2F4F1</div></div>
+    <div class="sw rule"><div class="nm">Rule</div><div class="hx">#D3D9D2</div></div>
+    <div class="sw ink"><div class="nm">Ink</div><div class="hx">#14201C</div></div>
+    <div class="sw safe"><div class="nm">Safe</div><div class="hx">#1F6B57</div></div>
+    <div class="sw caution"><div class="nm">Caution</div><div class="hx">#B5761F</div></div>
+    <div class="sw critical"><div class="nm">Critical</div><div class="hx">#A8331F</div></div>
+  </div>
+
+  <p class="note">The status axis runs warm as risk rises, and shifts luminance as well as hue — so it still reads for colour-blind users and in greyscale, which matters most at exactly the moment it turns red.</p>
+</section>
+
+<!-- ============ TYPE ============ -->
+<section class="band">
+  <span class="eyebrow">03 — Typography</span>
+  <h2 style="font-size:26px">Three roles, strictly kept</h2>
+
+  <div style="margin-top:22px">
+    <div class="scale-row"><span class="scale-meta">Display · 48/1.0 · 800</span><span class="s-display-xl">86%</span></div>
+    <div class="scale-row"><span class="scale-meta">Display · 30/1.1 · 800</span><span class="s-display">Attendance</span></div>
+    <div class="scale-row"><span class="scale-meta">Title · 24 · 600</span><span class="s-title">Today's classes</span></div>
+    <div class="scale-row"><span class="scale-meta">Body · 15/1.55 · 400</span><span class="s-body">You can skip three more classes and stay above the requirement.</span></div>
+    <div class="scale-row"><span class="scale-meta">Label · 13 · 500</span><span class="s-label">Minimum attendance</span></div>
+    <div class="scale-row"><span class="scale-meta">Data · mono 13</span><span class="s-data">09:00–10:00 · 32/38 · CGPA 8.57</span></div>
+    <div class="scale-row"><span class="scale-meta">Caps · mono 11 · .14em</span><span class="s-caps">Next exam</span></div>
+  </div>
+
+  <p class="note">Bricolage Grotesque carries the display voice and is forbidden below 24px — its personality is an asset at 48px and noise at 13px. Public Sans handles every control and paragraph. IBM Plex Mono takes all figures, times and tabular columns; every numeral in the product is tabular, because numbers that change width as they tick up read as unstable.</p>
+</section>
+
+<!-- ============ COMPONENTS ============ -->
+<section class="band">
+  <span class="eyebrow">04 — Components</span>
+  <h2 style="font-size:26px">Controls</h2>
+  <div class="two" style="margin-top:24px">
+    <div>
+      <div class="s-caps" style="color:hsl(var(--muted-foreground));margin-bottom:12px">Buttons</div>
+      <div class="row">
+        <button class="btn btn-primary">Add subject</button>
+        <button class="btn btn-outline">Cancel</button>
+        <button class="btn btn-ghost">Skip for now</button>
+      </div>
+      <div class="s-caps" style="color:hsl(var(--muted-foreground));margin:26px 0 12px">Input</div>
+      <input class="input" value="Engineering Maths III" aria-label="Subject name">
+    </div>
+    <div>
+      <div class="s-caps" style="color:hsl(var(--muted-foreground));margin-bottom:12px">Status badges</div>
+      <div class="row">
+        <span class="badge safe">Safe</span>
+        <span class="badge caution">Tight</span>
+        <span class="badge critical">Below</span>
+        <span class="badge neutral">Unmarked</span>
+      </div>
+      <div class="s-caps" style="color:hsl(var(--muted-foreground));margin:26px 0 12px">Marks table</div>
+      <table>
+        <tr><th>Subject</th><th style="text-align:right">Internal</th><th style="text-align:right">Grade</th></tr>
+        <tr><td>Thermodynamics</td><td class="num">42/50</td><td class="num">A+</td></tr>
+        <tr><td>Fluid Mechanics</td><td class="num">37/50</td><td class="num">A</td></tr>
+        <tr><td>Maths III</td><td class="num">28/50</td><td class="num">B</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREEN ============ -->
+<section class="band">
+  <span class="eyebrow">05 — Applied</span>
+  <h2 style="font-size:26px">Dashboard</h2>
+  <p class="lede">The five-second path: open, see margin, mark today, close.</p>
+
+  <div class="screen" style="margin-top:24px">
+    <div class="screen-bar">
+      <div class="t">Monday</div>
+      <div class="d">27 JUL · WEEK 4</div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="k">Attendance</div>
+        <div class="v is-caution">76<small>%</small></div>
+        <div class="n">0 to spare</div>
+      </div>
+      <div class="stat">
+        <div class="k">CGPA</div>
+        <div class="v">8.57</div>
+        <div class="n">of 10.00</div>
+      </div>
+      <div class="stat">
+        <div class="k">Due</div>
+        <div class="v">3</div>
+        <div class="n">next in 2 days</div>
+      </div>
+      <div class="stat">
+        <div class="k">Next exam</div>
+        <div class="v is-critical">4<small> days</small></div>
+        <div class="n">Maths III</div>
+      </div>
+    </div>
+    <div class="classes">
+      <div class="cls">
+        <span class="time">09:00</span><span class="nm">Thermodynamics</span><span class="rm">LH-204</span>
+        <span class="mark-set"><button class="mk" aria-pressed="true">Present</button><button class="mk absent">Absent</button></span>
+      </div>
+      <div class="cls">
+        <span class="time">11:00</span><span class="nm">Fluid Mechanics</span><span class="rm">LH-112</span>
+        <span class="mark-set"><button class="mk">Present</button><button class="mk absent" aria-pressed="true">Absent</button></span>
+      </div>
+      <div class="cls">
+        <span class="time">14:00</span><span class="nm">Maths III</span><span class="rm">LH-301</span>
+        <span class="mark-set"><button class="mk">Present</button><button class="mk absent">Absent</button></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">Marking happens here, not on a subpage. One tap, optimistic, no confirmation dialog — a mis-tap is fixed by tapping again. The stat row uses status colour only where a number is off-target; two of the four stats above are deliberately plain ink.</p>
+</section>
+
+</div>
+
+<script>
+function strip(el, spec){
+  spec.forEach((c,i)=>{
+    if(c==='|'){const r=document.createElement('div');r.className='threshold';el.appendChild(r);return}
+    const t=document.createElement('div');
+    t.className='tick'+(c==='m'?' miss':c==='p'?' pending':c==='c'?' cancel':'');
+    t.style.animationDelay=(i*14)+'ms';
+    el.appendChild(t);
+  });
+}
+const F='f', M='m', P='p';
+strip(document.getElementById('t1'), 'ffffffmffffffffmffffffffmff'.split('').concat(['p','p']));
+strip(document.getElementById('t2'), 'ffffmfffmffffmfffffmffffmff'.split('').concat(['p','p']));
+strip(document.getElementById('t3'), 'ffmmfffmmffmfffmmfffmmfffmm'.split('').concat(['p','p']));
+
+const tg=document.getElementById('tg');
+const root=document.documentElement;
+function current(){
+  return root.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+}
+function sync(){ tg.textContent = current()==='dark' ? 'Light' : 'Dark'; }
+tg.addEventListener('click',()=>{ root.dataset.theme = current()==='dark'?'light':'dark'; sync(); });
+sync();
+</script>
+</body>
+</html>

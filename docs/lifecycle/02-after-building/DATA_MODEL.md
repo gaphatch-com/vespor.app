@@ -26,7 +26,14 @@ _Phase 2 · After building · Owner: Eng/DB · Status: living_
 | `notes` | Rich-text notes (TipTap) linked to subject. |
 | `files` | File metadata + storage path, linked to subject. |
 | `tasks` | Deadlines/to-dos; due date, status, subject link. |
-| `attendance` | Per-lecture present/absent records; feeds bunk calc. |
+| `class_slots` | Recurring weekly slots per subject; sessions are generated from these. |
+| `attendance_records` | **One row per class session.** `status` is nullable (`null` = not answered yet, which counts toward neither side of the percentage); `session_status` says whether the class happened at all. Generated ahead of time from `class_slots`, idempotent on `(user_id, slot_id, date)`. Feeds the bunk calculator. |
+| `semesters` | Terms. `label_type` covers semester/trimester/quarter/term/year — "semester" is not universal. |
+| `assessments` | One graded item: type, internal/external category, max and obtained marks. |
+| `subject_results` | The **published** final grade — the only input to GPA, never derived from `assessments`. `credits_snapshot` is frozen at entry so correcting credits later cannot rewrite a past GPA. |
+| `grade_scales` / `grade_scale_entries` | Grading systems (seeded: IN 10-point, US 4.0, CA 4.3, DE inverted, UK classification, percentage). `inverted` marks scales where a lower number is better. A result snapshots the scale it was graded on. |
+| `notification_prefs` | Digest opt-in, local send hour, channel toggles. `last_sent_on` holds the user's **local** date and is the digest idempotency key. |
+| `push_tokens` | Registered devices for push delivery. |
 
 ### AI & knowledge
 | Table | Purpose |

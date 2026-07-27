@@ -1,5 +1,20 @@
 // The bunk calculator — the ⭐ hero feature.
-// "attended" counts classes where you were PRESENT or LATE; ABSENT does not.
+//
+// Two layers live here:
+//   calculateBunk() — pure arithmetic on two numbers, used by the what-if
+//                     slider where the caller already knows it has data.
+//   summarize()     — the full picture from raw session rows: applies the
+//                     counting rules, the requirement, and the status bands.
+//
+// THE COUNTING RULES, in one place. Everything that reports attendance must
+// agree with this table or the app will contradict itself:
+//
+//   PRESENT / LATE / EXCUSED  → attended AND total
+//   ABSENT                    → total only
+//   sessionStatus CANCELLED   → neither (the class did not happen)
+//   status null (unmarked)    → neither — unmarked is UNKNOWN, never an
+//                               absence. Counting it against the student
+//                               would punish them for the app's own gaps.
 
 export type BunkResult = {
   attended: number
@@ -40,4 +55,120 @@ export function calculateBunk(
     projectedPercentage: (futureBunks: number) =>
       total + futureBunks > 0 ? (attended / (total + futureBunks)) * 100 : 0,
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Session-level summary
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type AttendanceState = "safe" | "caution" | "critical" | "none"
+
+export type AttendanceSummary = {
+  attended: number
+  total: number
+  /** null when no class has been held yet — 0% would read as "you failed". */
+  percentage: number | null
+  /** null when the institution sets no requirement. */
+  requiredPct: number | null
+  /** Classes skippable while staying at or above the requirement. */
+  canBunk: number | null
+  /** Consecutive classes needed to climb back to the requirement. */
+  mustAttend: number | null
+  state: AttendanceState
+}
+
+/** Structural shape — satisfied by a Prisma row and by the JSON the API returns. */
+export type CountableSession = {
+  status: "PRESENT" | "ABSENT" | "LATE" | "EXCUSED" | null
+  sessionStatus?: "SCHEDULED" | "HELD" | "CANCELLED" | null
+}
+
+const ATTENDED = ["PRESENT", "LATE", "EXCUSED"]
+
+/** Applies the counting rules above. Manual adjustments are added on top, which
+ *  is how a subject carries attendance from before the student found Vespor. */
+export function countSessions(
+  sessions: CountableSession[],
+  adjust: { attended?: number; total?: number } = {}
+): { attended: number; total: number } {
+  const counted = sessions.filter(
+    (s) => s.sessionStatus !== "CANCELLED" && s.status !== null
+  )
+  return {
+    attended:
+      counted.filter((s) => ATTENDED.includes(s.status as string)).length +
+      (adjust.attended ?? 0),
+    total: counted.length + (adjust.total ?? 0),
+  }
+}
+
+// The caution band. Sitting exactly on the requirement is not safe — one more
+// absence drops you below it — so the five points above it read as a warning.
+const CAUTION_BAND = 5
+
+export function summarize(
+  attended: number,
+  total: number,
+  requiredPct: number | null
+): AttendanceSummary {
+  const percentage =
+    total === 0 ? null : Math.round((attended / total) * 10000) / 100
+
+  if (requiredPct === null) {
+    return {
+      attended,
+      total,
+      percentage,
+      requiredPct: null,
+      canBunk: null,
+      mustAttend: null,
+      state: "none",
+    }
+  }
+
+  const p = requiredPct / 100
+
+  // attended / (total + x) >= p  →  x <= attended/p - total
+  const canBunk = p > 0 ? Math.max(0, Math.floor(attended / p - total)) : 0
+
+  // (attended + y) / (total + y) >= p  →  y >= (p·total - attended) / (1 - p)
+  let mustAttend: number | null
+  if (p >= 1) {
+    mustAttend = null // a 100% requirement can never be recovered by attending
+  } else if ((percentage ?? 0) >= requiredPct) {
+    mustAttend = 0
+  } else {
+    mustAttend = Math.ceil((p * total - attended) / (1 - p))
+  }
+
+  let state: AttendanceState
+  if (percentage === null) state = "none"
+  else if (percentage < requiredPct) state = "critical"
+  else if (percentage < requiredPct + CAUTION_BAND) state = "caution"
+  else state = "safe"
+
+  return {
+    attended,
+    total,
+    percentage,
+    requiredPct,
+    canBunk,
+    mustAttend,
+    state,
+  }
+}
+
+/** The status in words. Colour alone never carries the message — it is invisible
+ *  to a screen reader and ambiguous to a colour-blind reader. */
+export function marginSentence(s: AttendanceSummary): string {
+  if (s.state === "none") return "No attendance requirement set"
+  if (s.total === 0) return "No classes held yet"
+  if (s.state === "critical") {
+    return s.mustAttend === null
+      ? "Below requirement"
+      : `Below requirement — attend ${s.mustAttend} in a row to recover`
+  }
+  if (s.canBunk === 0)
+    return "0 classes to spare — next absence drops you below"
+  return `${s.canBunk} ${s.canBunk === 1 ? "class" : "classes"} to spare`
 }

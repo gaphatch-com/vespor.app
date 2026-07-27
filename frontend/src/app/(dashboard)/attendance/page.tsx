@@ -2,13 +2,22 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { CalendarCheck, Check, Clock, Trash2, X } from "lucide-react"
+import {
+  CalendarCheck,
+  Check,
+  Clock,
+  ShieldCheck,
+  Trash2,
+  X,
+} from "lucide-react"
 import { toast } from "sonner"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import { EmptyState } from "@/components/shared/empty-state"
 import { BunkCalculator } from "@/components/attendance/bunk-calculator"
+import { CatchUp } from "@/components/attendance/catch-up"
+import { TickStrip } from "@/components/attendance/tick-strip"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
   useAttendance,
@@ -18,6 +27,7 @@ import {
   useSetThreshold,
   type AttendanceStatus,
 } from "@/hooks/use-attendance"
+import { countSessions, marginSentence, summarize } from "@/lib/bunk-calculator"
 import { cn } from "@/lib/utils"
 
 const STATUS_META: Record<
@@ -27,18 +37,26 @@ const STATUS_META: Record<
   PRESENT: {
     label: "Present",
     icon: Check,
-    className: "border-tertiary/30 bg-tertiary/10 text-tertiary hover:bg-tertiary/20",
+    className: "border-safe/30 bg-safe/10 text-safe hover:bg-safe/20",
   },
   LATE: {
     label: "Late",
     icon: Clock,
-    className: "border-warning/30 bg-warning/10 text-warning hover:bg-warning/20",
+    className:
+      "border-caution/30 bg-caution/10 text-caution hover:bg-caution/20",
   },
   ABSENT: {
     label: "Absent",
     icon: X,
     className:
-      "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20",
+      "border-critical/30 bg-critical/10 text-critical hover:bg-critical/20",
+  },
+  // Counts as attended: an authorised absence is not the student's fault, and
+  // most institutions do not hold it against the requirement.
+  EXCUSED: {
+    label: "Excused",
+    icon: ShieldCheck,
+    className: "border-safe/30 bg-safe/10 text-safe hover:bg-safe/20",
   },
 }
 
@@ -46,6 +64,7 @@ const RECORD_LAMP: Record<AttendanceStatus, LampTone> = {
   PRESENT: "safe",
   LATE: "warn",
   ABSENT: "danger",
+  EXCUSED: "safe",
 }
 
 export default function AttendancePage() {
@@ -62,8 +81,10 @@ export default function AttendancePage() {
 
   const records = data?.records ?? []
   const threshold = data?.threshold ?? 75
-  const total = records.length
-  const attended = records.filter((r) => r.status !== "ABSENT").length
+  // Cancelled and unmarked classes are excluded here, not treated as absences
+  // — see the counting rules in lib/bunk-calculator.ts.
+  const { attended, total } = countSessions(records)
+  const activeSummary = summarize(attended, total, threshold)
   const activeSubject = subjects?.find((s) => s.id === activeId)
 
   async function onMark(status: AttendanceStatus) {
@@ -119,6 +140,9 @@ export default function AttendancePage() {
         </p>
       </div>
 
+      {/* Unanswered classes first — they make every number below less true. */}
+      <CatchUp />
+
       {/* Subject selector */}
       <div className="flex flex-wrap gap-2">
         {subjects.map((s) => (
@@ -150,7 +174,7 @@ export default function AttendancePage() {
           }
           bodyClassName="flex flex-col gap-4"
         >
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(Object.keys(STATUS_META) as AttendanceStatus[]).map((status) => {
               const meta = STATUS_META[status]
               return (
@@ -165,7 +189,10 @@ export default function AttendancePage() {
                   )}
                 >
                   <meta.icon className="h-5 w-5" />
-                  <span className="text-sm font-medium" style={{ color: "inherit" }}>
+                  <span
+                    className="text-sm font-medium"
+                    style={{ color: "inherit" }}
+                  >
                     {meta.label}
                   </span>
                 </button>
@@ -192,9 +219,23 @@ export default function AttendancePage() {
                       })}
                     </span>
                     <div className="flex items-center gap-2">
+                      {/* Three distinct states, not two: cancelled means the
+                          class never happened, unmarked means we don't know. */}
                       <StatusLamp
-                        tone={RECORD_LAMP[r.status]}
-                        label={STATUS_META[r.status].label}
+                        tone={
+                          r.sessionStatus === "CANCELLED"
+                            ? "idle"
+                            : r.status === null
+                              ? "idle"
+                              : RECORD_LAMP[r.status]
+                        }
+                        label={
+                          r.sessionStatus === "CANCELLED"
+                            ? "Cancelled"
+                            : r.status === null
+                              ? "Unmarked"
+                              : STATUS_META[r.status].label
+                        }
                       />
                       <button
                         onClick={() => onDelete(r.id)}
@@ -229,6 +270,23 @@ export default function AttendancePage() {
               })
             }
           />
+          {/* The same fact twice more: once spatially, once in words. Colour
+              alone is invisible to a screen reader and ambiguous otherwise. */}
+          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+            <TickStrip summary={activeSummary} />
+            <p
+              className={cn(
+                "text-xs",
+                activeSummary.state === "critical"
+                  ? "text-critical"
+                  : activeSummary.state === "caution"
+                    ? "text-caution"
+                    : "text-muted-foreground"
+              )}
+            >
+              {marginSentence(activeSummary)}
+            </p>
+          </div>
         </Panel>
       </div>
 
@@ -237,37 +295,60 @@ export default function AttendancePage() {
         <ul className="divide-y divide-border">
           {subjects.map((s) => {
             const row = summary?.find((x) => x.subjectId === s.id)
-            const hasRowData = Boolean(row && row.total > 0)
-            const rowTone: LampTone = !hasRowData
-              ? "idle"
-              : row!.isSafe
-                ? "safe"
-                : "danger"
-            const rowLabel = !hasRowData
-              ? "No data"
-              : row!.isSafe
-                ? "Safe"
-                : "At risk"
+            // Three states, and "no data" is one of them: a fresh subject is
+            // not at risk, it is simply unknown.
+            const state = row?.state ?? "none"
+            const rowTone: LampTone =
+              state === "critical"
+                ? "danger"
+                : state === "caution"
+                  ? "warn"
+                  : state === "safe"
+                    ? "safe"
+                    : "idle"
+            const rowLabel =
+              state === "critical"
+                ? "At risk"
+                : state === "caution"
+                  ? "Tight"
+                  : state === "safe"
+                    ? "Safe"
+                    : "No data"
+            const tint =
+              state === "critical"
+                ? "hsl(var(--critical))"
+                : state === "caution"
+                  ? "hsl(var(--caution))"
+                  : state === "safe"
+                    ? "hsl(var(--safe))"
+                    : "hsl(var(--muted-foreground))"
             return (
               <li
                 key={s.id}
                 className="flex items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-muted/60"
               >
-                <StatusLamp tone={rowTone} label={rowLabel} className="w-20 shrink-0" />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                  {s.name}
-                </span>
+                <StatusLamp
+                  tone={rowTone}
+                  label={rowLabel}
+                  className="w-20 shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-foreground">
+                    {s.name}
+                  </span>
+                  {row ? (
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {row.margin}
+                    </span>
+                  ) : null}
+                </div>
                 <span
                   className="readout text-xs font-semibold"
-                  style={{
-                    color: hasRowData
-                      ? row!.isSafe
-                        ? "hsl(var(--tertiary))"
-                        : "hsl(var(--destructive))"
-                      : "hsl(var(--muted-foreground))",
-                  }}
+                  style={{ color: tint }}
                 >
-                  {hasRowData ? `${Math.round(row!.percentage)}%` : "—"}
+                  {row?.percentage === null || row === undefined
+                    ? "—"
+                    : `${Math.round(row.percentage)}%`}
                 </span>
               </li>
             )

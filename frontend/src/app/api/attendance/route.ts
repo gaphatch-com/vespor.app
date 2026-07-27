@@ -2,7 +2,11 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
 
 // GET /api/attendance?subjectId=xxx — records for a subject + its threshold.
 export async function GET(req: Request) {
@@ -39,15 +43,24 @@ export async function GET(req: Request) {
 
   return NextResponse.json(
     { records, threshold: setting?.minThreshold ?? 75 },
-    { headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" } }
+    {
+      headers: {
+        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+      },
+    }
   )
 }
 
 // .strict() rejects any field not listed here.
+//
+// `status: null` un-marks a session, which is different from marking it absent:
+// an unmarked class counts toward neither side of the percentage.
+// `sessionStatus: "CANCELLED"` says the class never happened at all.
 const MarkBody = z
   .object({
     subjectId: z.string().trim().min(1).max(100),
-    status: z.enum(["PRESENT", "ABSENT", "LATE"]),
+    status: z.enum(["PRESENT", "ABSENT", "LATE", "EXCUSED"]).nullable(),
+    sessionStatus: z.enum(["SCHEDULED", "HELD", "CANCELLED"]).optional(),
     date: z.string().trim().max(30).optional(), // yyyy-mm-dd
     note: z.string().trim().max(1000).nullable().optional(),
   })
@@ -99,7 +112,9 @@ export async function POST(req: Request) {
 
   const date = new Date(body.date ?? new Date().toISOString().slice(0, 10))
 
-  // One record per subject+date — update if it already exists.
+  // One record per subject+date — update if it already exists. This may find a
+  // session generated from the timetable, in which case marking it fills in the
+  // status rather than creating a duplicate row for the same class.
   const existing = await prisma.attendanceRecord.findFirst({
     where: { userId, subjectId: body.subjectId, date },
     select: { id: true },
@@ -108,13 +123,22 @@ export async function POST(req: Request) {
   const record = existing
     ? await prisma.attendanceRecord.update({
         where: { id: existing.id },
-        data: { status: body.status, note: body.note ?? null },
+        data: {
+          status: body.status,
+          ...(body.sessionStatus ? { sessionStatus: body.sessionStatus } : {}),
+          // markedAt tracks when the student answered, not when the row appeared
+          // — a generated session is created days before anyone marks it.
+          markedAt: body.status === null ? null : new Date(),
+          note: body.note ?? null,
+        },
       })
     : await prisma.attendanceRecord.create({
         data: {
           userId,
           subjectId: body.subjectId,
           status: body.status,
+          sessionStatus: body.sessionStatus ?? "HELD",
+          markedAt: body.status === null ? null : new Date(),
           date,
           note: body.note ?? null,
         },
