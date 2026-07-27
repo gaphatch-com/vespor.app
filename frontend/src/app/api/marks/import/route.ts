@@ -7,16 +7,12 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/rate-limit"
-import { planImport } from "@/lib/import-marks"
+import { planImport, MAX_CSV_BYTES, MAX_IMPORT_ROWS } from "@/lib/import-marks"
 import { loadActiveScale } from "@/lib/marks-import-server"
 
 // POST /api/marks/import — PREVIEW ONLY. Parses, matches and validates the
 // CSV and returns the plan. Writes nothing; the student approves the plan
 // first, and /commit re-derives it from the same raw text.
-
-// A megabyte of CSV is ~20,000 rows of marks. Past that it is not a student's
-// transcript, and parsing it would tie up the function for no good reason.
-const MAX_CSV_BYTES = 1_000_000
 
 const Body = z.object({ csv: z.string().max(MAX_CSV_BYTES) }).strict()
 
@@ -58,7 +54,15 @@ export async function POST(req: Request) {
     loadActiveScale(userId),
   ])
 
+  const plan = planImport(parsed.data.csv, subjects, scale)
+
+  // Surface the cap here rather than only at commit, so the student learns the
+  // file needs splitting before they approve it, not after.
+  const validCount = plan.rows.filter((r) => r.ok).length
+
   return NextResponse.json({
-    plan: planImport(parsed.data.csv, subjects, scale),
+    plan,
+    maxRows: MAX_IMPORT_ROWS,
+    tooManyRows: validCount > MAX_IMPORT_ROWS,
   })
 }

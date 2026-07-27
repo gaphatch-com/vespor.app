@@ -197,9 +197,17 @@ export function useSaveResult() {
   })
 }
 
+/** The commit writes in one transaction, so the preview reports up front when
+ *  a file exceeds what one import can take. */
+export type PreviewResult = {
+  plan: ImportPlan
+  maxRows: number
+  tooManyRows: boolean
+}
+
 export function usePreviewImport() {
   return useMutation({
-    mutationFn: async (csv: string): Promise<ImportPlan> => {
+    mutationFn: async (csv: string): Promise<PreviewResult> => {
       const res = await fetch("/api/marks/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -207,7 +215,7 @@ export function usePreviewImport() {
       })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(json.error ?? "Could not read that file")
-      return json.plan
+      return json
     },
   })
 }

@@ -54,20 +54,36 @@ export async function PATCH(req: Request, { params }: Params) {
   }
   const body = parsed.data
 
-  // Scoped read: this both enforces ownership and gives us the existing
-  // maxMarks, which the ceiling check needs when the patch omits it.
+  // Scoped read: this both enforces ownership and gives us the stored values,
+  // which the ceiling check needs whenever the patch omits one of them.
   const existing = await prisma.assessment.findFirst({
     where: { id: params.id, userId },
-    select: { id: true, maxMarks: true },
+    select: { id: true, maxMarks: true, marksObtained: true },
   })
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
 
-  const max = body.maxMarks ?? Number(existing.maxMarks)
-  if (body.marksObtained != null && body.marksObtained > max) {
+  // Check the RESULTING pair, not just the incoming field. Comparing only
+  // `body.marksObtained` let a patch that lowers `maxMarks` alone slip through
+  // — the request carries no marks, so the guard never fired, and 45/50 became
+  // 45/20 with every percentage derived from it above 100.
+  const nextMax = body.maxMarks ?? Number(existing.maxMarks)
+  const nextObtained =
+    body.marksObtained !== undefined
+      ? body.marksObtained
+      : existing.marksObtained === null
+        ? null
+        : Number(existing.marksObtained)
+
+  if (nextObtained != null && nextObtained > nextMax) {
     return NextResponse.json(
-      { error: `Cannot exceed ${max}.` },
+      {
+        error:
+          body.maxMarks !== undefined && body.marksObtained === undefined
+            ? `This is marked ${nextObtained}, so the maximum can't drop below that.`
+            : `Cannot exceed ${nextMax}.`,
+      },
       { status: 400 }
     )
   }

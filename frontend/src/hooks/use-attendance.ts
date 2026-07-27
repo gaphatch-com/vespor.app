@@ -124,6 +124,9 @@ export function useMarkAttendance() {
       status: AttendanceStatus | null
       sessionStatus?: SessionStatus
       date?: string
+      /** Names one class when the subject has several on the same day. Without
+       *  it the server answers the earliest still-unmarked one. */
+      slotId?: string | null
     }) => {
       const res = await fetch("/api/attendance", {
         method: "POST",
