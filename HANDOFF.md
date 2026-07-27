@@ -1,5 +1,17 @@
 # Vespor — Handoff
 
+**Session end 2026-07-27 (v1-rethink ported, merged, deployed to prod, reviewed — PR #154 pending merge).**
+
+- **BLOCKER: Merge PR #154** (`fix/v1-port-review-findings`, head `4a3b52b`). Code review found 4 defects (all fixed here), security review clean. `main` currently carries the attendance bug (BUG-027 — unordered `findFirst` on two classes per day). Merging PR #154 unblocks it. Three other fixes: assessments ceiling check (BUG-028), digest cursor pagination (BUG-029), CSV transaction (BUG-030). Three deferred: digest UTC midnight (BUG-031), >100% clamp (BUG-032), scale-snapshot rendering (BUG-033).
+- **Schema is live on production.** `npm run db:deploy` + `npm run db:seed` already applied. Verified: 59/59 RLS, 6 grade scales seeded, existing data intact, `db:diff` clean. **Do NOT re-run these commands.**
+- **Manual walkthrough never done.** Mark attendance (Present/Absent/Excused/cancel), verify unmarked doesn't count. Add internal + external assessments, verify total stays blank until both graded. Edit subject credits, verify CGPA doesn't move. Import a CSV, break a subject name, verify row is skipped with a reason. Exercise ⌘K search and `/digest` + settings panel.
+- **Cron needs verification:** `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/digest?dry=1` — confirm 401 without header, `wrong-hour` for off-hour user, `already-sent` on same-day re-run, empty digests suppressed.
+- **Fix false comment in `(dashboard)/layout.tsx`** — it claims "Route protection is handled by middleware.ts" but `/marks`, `/digest`, other dashboard pages sit _outside_ the middleware matcher. Update to correctly describe the actual auth model.
+- **No migrations outstanding.** Schema is current; `db:diff` reports no difference.
+- **Process gap recorded as RISK-17.** PR #152 merged before reviews finished; no branch protection at this plan tier. Catch-up: enforce the review gate out-of-band (require second pair of eyes before merge).
+
+---
+
 **Session end 2026-07-21 (FINAL+ — service-keys readiness audited; all six still blocked on accounts/approvals).**
 
 - **The integrations are genuinely ready.** Verified, not assumed: all four webhook routes (Telegram/WhatsApp/Stripe/Razorpay) verify signatures **unconditionally and fail closed**, constant-time, no bypass; and both checkout routes return a clean 503 when a price/plan ID is missing rather than crashing. Pasting keys in will work.
@@ -16,10 +28,10 @@
 
 **Session end 2026-07-21 (FINAL — Clerk blocker measured + runbook rewritten; still blocked on founder credentials).**
 
-- 🔴 **Prod Clerk is still the #1 launch blocker — but it is now precisely characterised, not folklore.** Measured: `vespor.app` serves `pk_test_…` (dev instance `sincere-lab-40`), and a **browser** navigation to `/dashboard` 307s to `sincere-lab-40.clerk.accounts.dev/v1/client/handshake` (`__clerk_hs_reason=dev-browser-missing`). Auth *works*; it just routes every authenticated navigation through a dev-mode handshake on a third-party domain.
+- 🔴 **Prod Clerk is still the #1 launch blocker — but it is now precisely characterised, not folklore.** Measured: `vespor.app` serves `pk_test_…` (dev instance `sincere-lab-40`), and a **browser** navigation to `/dashboard` 307s to `sincere-lab-40.clerk.accounts.dev/v1/client/handshake` (`__clerk_hs_reason=dev-browser-missing`). Auth _works_; it just routes every authenticated navigation through a dev-mode handshake on a third-party domain.
 - ⚠️ **Testing trap, now burned twice:** a bare `fetch()` returns **404** on `/dashboard` (Clerk 404s non-document requests) while a browser gets a **307**. A previous handoff recorded "404 for everyone" and it was wrong. **Probe auth with `Accept: text/html` + `Sec-Fetch-Dest: document`.**
 - **`docs/CLERK_PRODUCTION_SETUP.md` is rewritten and trustworthy** (the old one led with a premise it then contradicted). It has the DNS records, the Vercel `env rm`/`env add` commands, verification curls, and rollback.
-- 🔴 **Do not miss `CLERK_WEBHOOK_SECRET` when swapping keys.** The production instance issues a *new* signing secret; miss it and the Clerk webhook silently stops firing, so new sign-ups never get a `User` row.
+- 🔴 **Do not miss `CLERK_WEBHOOK_SECRET` when swapping keys.** The production instance issues a _new_ signing secret; miss it and the Clerk webhook silently stops firing, so new sign-ups never get a `User` row.
 - **Decision waiting for you:** the dev instance **enforces MFA** (why password login dead-ends at `/sign-in/factor-two`). Recommendation: do **not** enforce MFA on production for a student product.
 - **Dev and prod Clerk have separate user pools** — every existing account (~9, all test) must re-register, and `User.clerkId` rows won't match. Decide whether to wipe `users`.
 - **What Claude cannot do:** create the Clerk production instance (Dashboard login) and add DNS records (registrar). Everything after those two steps is scripted in the runbook.
@@ -60,7 +72,7 @@
 **Session end 2026-07-21 AM (metrics bridge security-hardened). NOT deployed — committed to `main` as `9d576b4`.** A `/code-review` pass over the Jul 20 bridge turned into a security fix that reached the whole API. ⚠️ **A second block for the same day follows immediately below** (CodeQL + bottom bars, later session, still on an unmerged branch) — read both.
 
 - **The headline finding was not in the bridge.** `getClientIp()` (`lib/rate-limit.ts`) returned the **first** entry of `x-forwarded-for` — a header any client can set, whose caller-supplied value is preserved ahead of whatever an intermediary appends. Rotate it per request and every request gets a fresh bucket: the per-IP rate limit on **all 39 API routes** bounded nothing. Fixed by trusting `x-vercel-forwarded-for`/`x-real-ip` first (the edge overwrites what the client sent) and demoting `x-forwarded-for` to a non-Vercel fallback. BUG-020.
-- **Also fixed** (all `9d576b4`): a global IP-independent failed-auth cap for the bridge, since a per-IP limit can't bound guessing at a shared secret (BUG-021); `BRIDGE_API_KEY` ≥32 chars, fail-closed (it accepted *any* non-empty string) + no key-length timing leak (BUG-022); the MCP client no longer sends the key over plain http, won't follow redirects, and has a 30s timeout (BUG-023); `no-store, private` on every bridge response and every 429 repo-wide, CodeQL output gitignored (BUG-024); bridge revenue counters scoped to PRO, right env gate, logged 502s, 20s transaction budget (BUG-025).
+- **Also fixed** (all `9d576b4`): a global IP-independent failed-auth cap for the bridge, since a per-IP limit can't bound guessing at a shared secret (BUG-021); `BRIDGE_API_KEY` ≥32 chars, fail-closed (it accepted _any_ non-empty string) + no key-length timing leak (BUG-022); the MCP client no longer sends the key over plain http, won't follow redirects, and has a 30s timeout (BUG-023); `no-store, private` on every bridge response and every 429 repo-wide, CodeQL output gitignored (BUG-024); bridge revenue counters scoped to PRO, right env gate, logged 502s, 20s transaction budget (BUG-025).
 - 🔴 **Carried forward — `loadSalesStats()` (`lib/admin-stats.ts`) still has the BUG-025 counter bug.** `trialing`/`pastDue`/`churned` filter on status alone while `activePro` requires `plan === "PRO"`, so a FREE-plan subscription row shows as pipeline revenue **in the admin panel**. Fixed in the bridge only. Small fix, do it next session.
 - **Gotcha:** the array form of `prisma.$transaction` accepts **no options** in this Prisma version — `{ timeout }` typechecks only on the interactive callback form.
 - **Housekeeping:** deleted `android-native/Untitled` (a stray 24-byte file holding one person's email address; verified via `git log --all` that it was never committed, so no history rewrite was needed).
@@ -80,7 +92,7 @@ Two unrelated threads. Read the branch warning first.
 
 Cut from `main` at `d5f3c72`; `main` has since fast-forwarded to `693a415` (daily-reset bot commits only — no file overlap, so it will merge clean). The founder asked to review before merge; that review has **not happened**. Nothing here is on prod.
 
-- **iOS `MainTabView.swift`** — the tab bar had **no theming at all**. Root `.tint(.vesporPrimary)` colors only the *selected* item; the bar background and unselected items still came from UIKit system chrome, rendering neutral gray-black against the warm `#12100D` canvas. Added a `UITabBarAppearance`: opaque `vesporCard` fill (opaque not blur — blur samples scrolling content and shifts hue), `vesporBorder` shadow, warm muted/primary items, applied to `standardAppearance` **and** `scrollEdgeAppearance` (without the latter the bar goes transparent at rest) plus the inline/compact layouts (or rotation reverts it).
+- **iOS `MainTabView.swift`** — the tab bar had **no theming at all**. Root `.tint(.vesporPrimary)` colors only the _selected_ item; the bar background and unselected items still came from UIKit system chrome, rendering neutral gray-black against the warm `#12100D` canvas. Added a `UITabBarAppearance`: opaque `vesporCard` fill (opaque not blur — blur samples scrolling content and shifts hue), `vesporBorder` shadow, warm muted/primary items, applied to `standardAppearance` **and** `scrollEdgeAppearance` (without the latter the bar goes transparent at rest) plus the inline/compact layouts (or rotation reverts it).
 - **Android `MainScaffold.kt`** — tokens were mapped correctly, but Material3's `NavigationBar` defaults to `tonalElevation = 3.dp`, blending a surface-tint scrim over `containerColor`. The bar was never actually `#1A1713`, but a tinted lift of it. Pinned to `0.dp`.
 - **Web `bottom-nav.tsx`** — **no change needed**, already fully token-driven (`glass`, `border-border`, `bg-primary`, `text-muted-foreground`).
 - **`globals.css` moved onto the v2 hue (20)**, keeping light mode (founder chose "adopt v2 hues, keep light mode" over dark-locking):
@@ -97,7 +109,7 @@ Cut from `main` at `d5f3c72`; `main` has since fast-forwarded to `693a415` (dail
 - **Result: 1 finding, a false positive.** `js/insufficient-password-hash` at `frontend/src/lib/bridge-auth.ts:34` — the SHA-256 there is length-normalization before `timingSafeEqual`, not password storage. The query wants bcrypt/argon2, wrong for a high-entropy server-to-server key that is never stored. **No change warranted.**
 - **DB quality (the clean result is trustworthy):** 38,793 LoC baseline, 381 files, **0 extractor errors**, all **54/54** `route.ts` extracted, 87 rules ran. Confirmed CodeQL natively models `req.json()`/`text()`/`headers`/`url` as `Next.js App Router request` taint sources.
 - Clean output matches the code: **no** `$queryRaw*`/`$executeRaw*` anywhere, no `child_process`, and every outbound `fetch` (`anthropic.ts`, `whatsapp.ts`, `telegram.ts`) uses a constant URL. The injection classes CodeQL is strongest at have no surface here.
-- 🔴 **Structural blind spot — CodeQL cannot find our #1 risk.** IDOR (a route forgetting `where: { userId }`) is a *missing* predicate, not a taint flow. `DIRECT_URL` bypasses RLS so the DB won't catch it either. Written up in `static_analysis_codeql_1/extensions/README.md`. Cover it with `security-reviewer` or a custom QL query asserting every `prisma.*` mutation under `app/api/**` filters on `userId`.
+- 🔴 **Structural blind spot — CodeQL cannot find our #1 risk.** IDOR (a route forgetting `where: { userId }`) is a _missing_ predicate, not a taint flow. `DIRECT_URL` bypasses RLS so the DB won't catch it either. Written up in `static_analysis_codeql_1/extensions/README.md`. Cover it with `security-reviewer` or a custom QL query asserting every `prisma.*` mutation under `app/api/**` filters on `userId`.
 
 ### Toolchain landmines (both cost real time — worth knowing)
 
@@ -146,7 +158,7 @@ Cut from `main` at `d5f3c72`; `main` has since fast-forwarded to `693a415` (dail
   - git tag **`theme-ember-v1`** (full snapshot at `6a6be72`) — restore: `git checkout theme-ember-v1 -- frontend/src/app/globals.css`
   - **`frontend/src/app/theme-ember.backup.css`** — copy-paste restore, no git needed (holds the exact old token blocks + the effect-literal values).
 - **What the token swap couldn't reach (handled separately, worth knowing for future theme edits):** the study-heatmap intensity ramp used **hardcoded arbitrary Tailwind values** (`bg-[hsl(20,55%,90%)]` …) — grayscaled by hand; the subject-colour picker (`subject-dialog.tsx`) + `demo-seed.ts` subject colours → mid-grey ramp; the chromatic effect literals in `globals.css` (ember-glow, spotlight, grid, mesh, panel/warm shadows) → `hsl(0 0% L)`; `theme-color` meta (`layout.tsx` + `theme-color-meta.tsx`), `manifest.ts`, and the focus-page confetti.
-- **Kept coloured on purpose:** the toolbox **resistor colour-code calculator** — the band colours are domain-accurate (a red band *is* red; grayscaling breaks the tool). Flag if the founder wants even that mono.
+- **Kept coloured on purpose:** the toolbox **resistor colour-code calculator** — the band colours are domain-accurate (a red band _is_ red; grayscaling breaks the tool). Flag if the founder wants even that mono.
 - **Status colours are now greys** (safe/at-risk/warning separated by lightness, not hue) — the signal moved to text/number ("attend 2 more"), which is fine but is a deliberate consequence, not a bug.
 - Logo self-repaints (reads `--primary`). Codebase had **zero** hardcoded Tailwind colour utilities (`text-orange-500` etc) — it's disciplined and token-driven, which is why the swap was clean.
 - Verified signed-in + signed-out, light + dark; gates: lint + tsc (frontend + database) + build exit 0 (72 pages). Prod scan: **0 chromatic elements** on vespor.app.
@@ -162,22 +174,24 @@ Also this session: hero "Join the waitlist" + "I already have an account" now sh
 - **Fixed (all verified in a real signed-in browser, then verified live on prod):**
   - **Slider tracks** (`components/attendance/bunk-calculator.tsx`, `app/(dashboard)/ai/page.tsx`) — were `w-full accent-primary`, so Chromium painted its **near-white default track** in the warm-dark theme. Now match the landing treatment: `h-1.5 appearance-none rounded-full bg-border`. Track paints `rgb(47,43,39)`.
   - **Tab icons touched labels** — `TabsTrigger` in `components/ui/tabs.tsx` had no `gap-*` (measured **0px** on all 4 settings triggers; this copy predates upstream shadcn's `gap-1.5`). Added `gap-1.5` → 6px. Central fix: settings + toolbox.
-  - **Control-Room caps that survived the craft + Ember sweeps** — settings `STUDENT PRO`/`FREE PLAN`/`· YEAR 3` (while line 193 of the *same file* already said "Student Pro"); admit card `SERIAL // {serial}` (the retired `X // Y` eyebrow) + `RETURNING`/`NEW ENROLMENT`. All sentence-cased.
+  - **Control-Room caps that survived the craft + Ember sweeps** — settings `STUDENT PRO`/`FREE PLAN`/`· YEAR 3` (while line 193 of the _same file_ already said "Student Pro"); admit card `SERIAL // {serial}` (the retired `X // Y` eyebrow) + `RETURNING`/`NEW ENROLMENT`. All sentence-cased.
   - **`admit-card.tsx` docblock** claimed it was a "Control Room **access terminal**" and described `glow-primary`/`tick-corners`/`text-glow` as live styling — they are **dead CSS no-ops**. Corrected, so the next person doesn't re-costume the auth page.
-  - **Dashboard Subjects list** showed two *unlabelled* metrics: ring = mastery (avg = the "Avg. mastery" card), right-hand % = attendance (avg = the gauge). Added a quiet sentence-case legend + `title` labels.
+  - **Dashboard Subjects list** showed two _unlabelled_ metrics: ring = mastery (avg = the "Avg. mastery" card), right-hand % = attendance (avg = the gauge). Added a quiet sentence-case legend + `title` labels.
   - **Dev CSP `'unsafe-eval'`** — `next dev` served a CSP without it, so **ClerkJS never mounted and sign-in was impossible on localhost** (`EvalError`, zero inputs). Added **development-only**; prod CSP header verified to still exclude it. (BUG-014.)
 - **Gates:** lint clean · tsc clean · `next build` exit 0 (72 pages) · `prisma validate` ok. Bugs logged BUG-014…017.
-- **What the pass found CLEAN:** zero horizontal overflow at 375px on all 15 authed pages; `.ember-glow` not spread (reserved rule holds); no `X // Y` eyebrow on any *authed* page (only the auth pages had one).
+- **What the pass found CLEAN:** zero horizontal overflow at 375px on all 15 authed pages; `.ember-glow` not spread (reserved rule holds); no `X // Y` eyebrow on any _authed_ page (only the auth pages had one).
 - 🔴 **Prod Clerk blocker UNCHANGED** — still the #1 launch action.
 
 **Traps this session hit — read before touching local tooling:**
+
 - **Another dev server on this machine steals port 3000.** The `gaphatch` project (also in this Vercel account) rebinds `:3000` when it frees up, and it **silently served its own 404 pages into a screenshot run** — nearly reported as Vespor findings. **Pin Vespor to another port** (`npx next dev -p 3100`) and assert the page is actually Vespor before trusting any localhost capture.
-- **This app's dev loads are slow enough to fool naive Playwright waits.** A `waitForFunction` on skeletons/placeholders passes *instantly* against the SSR shell; `innerText.length` is *constant* while skeletons show, so settle-detection locks onto the loading state. Both produce confident, wrong screenshots + one false "verified" pass (read "Free plan" on a PRO account). Use a **wait floor (~9s) + settle**, and assert real data (e.g. the user's name) before judging anything.
+- **This app's dev loads are slow enough to fool naive Playwright waits.** A `waitForFunction` on skeletons/placeholders passes _instantly_ against the SSR shell; `innerText.length` is _constant_ while skeletons show, so settle-detection locks onto the loading state. Both produce confident, wrong screenshots + one false "verified" pass (read "Free plan" on a PRO account). Use a **wait floor (~9s) + settle**, and assert real data (e.g. the user's name) before judging anything.
 - **`.vercel/project.json` is STALE** — it says `projectName: "scholr"` / `orgId: team_k0yFg9SJ02utvopCFTwy4uaQ`, an org the current CLI login (`devcnisham`) cannot even see. The real prod project is **`vespor` under `nishams-projects-12e66ec9`** (`vercel projects ls` → `vespor` → Latest Production URL `https://vespor.app`). Deploying still works; the file just lies.
 - **Auto-deploy is still broken** (confirmed, not assumed): the push to `main` triggered **no** deployment — `vercel ls vespor` showed only the manual CLI deploy. Keep using `vercel deploy --prod`.
 - ~~**`db:seed:demo` is STALE**~~ — **FIXED** (`9502340`). It predated the iOS-parity models, so a "seeded" account still left the heatmap, `/timetable` and subject-detail modules + cheat sheet **empty**. Now seeds `StudentProfile`, `StudySession` (105 days, matching the API's `HEATMAP_DAYS`), `user.streak` (a plain column the dashboard reads directly — showed 0 next to a full heatmap until set), `Module`/`Lesson`, `Formula`, `ClassSlot`, and Flashcard SRS state. Verified signed-in: heatmap fills, streak 12, timetable 10 slots, modules 3/3, KaTeX renders. **Note:** `/api/flashcards/review` counts `dueDate: null` as **due**, so unseeded cards were never an empty queue — just one flat pile of new cards.
 
 **Open / deferred from this session:**
+
 - **Subject ring colours run purple/blue/teal** against Ember's "orange-led subject/chart palette" — left alone deliberately; it's a palette decision for the founder, not a bug.
 - Prod Clerk, payments/Resend/Sentry/PostHog keys, Telegram token, DeepSeek key rotation — all unchanged.
 
@@ -186,6 +200,7 @@ Also this session: hero "Join the waitlist" + "I already have an account" now sh
 **Session end 2026-07-16 (prior — "Ember": dark-orange premium, kinso.ai-class. THE SETTLED DIRECTION).** Founder-driven fifth pass, properly planned (plan mode + AskUserQuestion decisions) and approved. Restores the original **dark-orange identity** (recovered token-for-token from git `a3bb7ad`: warm near-black + burnt orange `hsl(14 68% 46%)` + warm amber + warm off-white) and rebuilds the public site in **kinso.ai's register**, driven by the `ui-ux-pro-max` skill's "Modern Dark" profile with founder-pinned colors. **SHIPPED — committed, pushed, LIVE on prod.**
 
 **Follow-ups (2026-07-16 → 2026-07-17):**
+
 - **Site follow-ups** (`39c1e6c`): live waitlist counter (public `GET /api/waitlist`); Typeform-style single-question waitlist rebuild (kinso floating header, stream+college fields dropped from UI, still optional in API); `/landing` extracted to shared `marketing-page.tsx` (live, no longer redirects); page transitions entry-only 150ms (was mode="wait", felt slow); FAQ link wired; sidebar double-"Vespor" fixed.
 - **Mobile fix + counter base** (`e43a183`): countdown digit tiles resized for 375px (21px overflow removed, Playwright-verified); `WAITLIST_BASE=9268` in `/api/waitlist` applied to GET count + POST queue position (all surfaces agree; live shows 9,269).
 - **Join CTA + hideable sidebar** (`3b6ea18`): `components/landing/join-cta.tsx` = "Join / 9,269 / others on the waitlist." (comma count-up, 10s poll, live pulse). Desktop sidebar hideable via topbar PanelLeft toggle, preference persisted (zustand persist + skipHydration, new client `components/layout/app-shell.tsx`).
@@ -217,7 +232,7 @@ Also this session: hero "Join the waitlist" + "I already have an account" now sh
 
 ---
 
-**Session end 2026-07-15 (prior — "Control Room" redesign, SUPERSEDED by the craft pass above).** The whole product was re-skinned from "Warm Paper" into a distinctive dark **mission-control / instrument** design language — with real **layout** changes on every page, not just recoloring. (The iOS-parity *features* below still stand.)
+**Session end 2026-07-15 (prior — "Control Room" redesign, SUPERSEDED by the craft pass above).** The whole product was re-skinned from "Warm Paper" into a distinctive dark **mission-control / instrument** design language — with real **layout** changes on every page, not just recoloring. (The iOS-parity _features_ below still stand.)
 
 - **Live on prod:** `https://vespor.app` — HEAD `dc74de9`, deploy `dpl_4CdYGHpsj9NLzjg1qPmWf7UvczV8` (READY, aliased). Verified `/`, `/pricing`, `/features` → 200 serving the new build. Deployed via `vercel deploy --prod` from repo root (auto-deploy still broken).
 - **Why:** the prior "Warm Paper" look (warm cream + Fraunces serif + coral) is one of the three calibrated AI-default clusters — founder flagged it as "looks AI-generated." Control Room is deliberately the opposite: dark blue-graphite housing (#0B0E14), a **phosphor-teal** live-readout accent (#35E0C1), electric-blue secondary, amber/red **status lamps**, **Space Grotesk** + **IBM Plex Mono** + Inter, and an instrument vocabulary (panels with registration ticks, scanlines, gauges, mono readouts, boot/lamp motion). App now defaults to the **dark** theme.
@@ -232,6 +247,7 @@ Also this session: hero "Join the waitlist" + "I already have an account" now sh
 **Session end 2026-07-15 (prior — iOS parity).** iOS-parity feature integration + "Warm Paper" redesign **SHIPPED — committed, pushed, and LIVE on prod.** Executes `docs/IOS_PARITY_REDESIGN_PLAN.md` Phases 1–4 in full. (Visual "Warm Paper" layer superseded by Control Room above; the features remain.)
 
 **CURRENT STATE (2026-07-15):**
+
 - **Live on prod:** `https://vespor.app` — HEAD `96c286f`, deploy `dpl_B3RsyCmBxEweugFWojQq44Y2Q8z4` (READY, aliased). Verified `/`, `/toolbox`, `/features` → 200. Deployed via `vercel deploy --prod` from repo root (auto-deploy still broken post-org-migration).
 - **Shipped this session (all on `main`):** Warm Paper design system (new tokens, **Fraunces** display serif, coral `#C96442`, 6-color subject palette, capsule mobile bottom-nav w/ center AI button, framer-motion page transitions; retired Register/glass, all 16 authed pages restyled). 5 new schema models (StudySession, Module, Lesson, Formula, personal ClassSlot) + Flashcard SRS fields (`db:push` applied to Supabase). 13 new userId-scoped API routes (incl. SM-2 `lib/srs.ts`). 5 new pages (Focus, Review, Timetable, Toolbox, Planner) + dashboard study heatmap + mastery rings + subject-detail modules/cheat-sheet (KaTeX) + note checklists + AI chat entity-creation (confirm-to-create). 4 new deps (framer-motion, katex, canvas-confetti, @tiptap task-list/task-item).
 - **Quality gates:** ✅ lint + tsc + `next build` green (72 pages). **Adversarial review done:** security-review **clean** (no High/Medium — all routes IDOR-safe, incl. flashcard-via-deck + lesson-via-module joins); code-review findings **all fixed** (UTC→local heatmap bucketing, planner calendar-day compare, wall-clock focus timer, chat intent-detection race, modules `progress` contract, "Again" cards relearn in-session, SM-2 ease/interval clamp).
@@ -245,10 +261,11 @@ Also this session: hero "Join the waitlist" + "I already have an account" now sh
 
 **Session end 2026-07-14 (evening, prior session).** Everything committed + pushed to `main` (HEAD `e39c4a5`) and deployed to prod through `0c5a977` (live on https://vespor.app). Commits `8edab7f` (CSP prep) + docs are on `main` but **not yet deployed** — the CSP rides along with the Clerk key-swap deploy, which needs one anyway.
 
-> 🔴 **#1 ACTION — prod Clerk migration (dashboard 404s for EVERYONE).** Root cause found this session: prod runs a Clerk **dev** instance (`pk_test`) — client-side sign-in works, but middleware `auth()` sees signed-out on vespor.app (`x-clerk-auth-reason: protect-rewrite, dev-browser-missing`) → `auth.protect()` rewrites `/dashboard`/`/onboarding` to **404 for all users, founders included**. This is NOT the allowlist (that would 307 to /launching-soon). ⚠️ The correction note atop `docs/CLERK_PRODUCTION_SETUP.md` ("dev instance works fine on vespor.app") is itself wrong — true only for widget *rendering* (CSP fix), not server-side protected routes; rewrite it when prod Clerk lands. **Founder steps (dashboard-only, can't be done by agent):** create Production instance (domain vespor.app) → add CNAMEs at the third-party DNS host (NOT Vercel-managed) → enable Google with *custom* Google Cloud OAuth creds + email/password → hand over `pk_live`/`sk_live`. **Then agent:** swap the 2 Vercel env vars, re-apply allowlist restriction on the prod instance, `vercel deploy --prod`, verify /dashboard 200. CSP already pre-fixed (`8edab7f`: clerk.vespor.app + challenges.cloudflare.com + worker-src blob:). Prod instance starts with an empty user table (everyone re-signs-up; email-based allowlist carries over).
+> 🔴 **#1 ACTION — prod Clerk migration (dashboard 404s for EVERYONE).** Root cause found this session: prod runs a Clerk **dev** instance (`pk_test`) — client-side sign-in works, but middleware `auth()` sees signed-out on vespor.app (`x-clerk-auth-reason: protect-rewrite, dev-browser-missing`) → `auth.protect()` rewrites `/dashboard`/`/onboarding` to **404 for all users, founders included**. This is NOT the allowlist (that would 307 to /launching-soon). ⚠️ The correction note atop `docs/CLERK_PRODUCTION_SETUP.md` ("dev instance works fine on vespor.app") is itself wrong — true only for widget _rendering_ (CSP fix), not server-side protected routes; rewrite it when prod Clerk lands. **Founder steps (dashboard-only, can't be done by agent):** create Production instance (domain vespor.app) → add CNAMEs at the third-party DNS host (NOT Vercel-managed) → enable Google with _custom_ Google Cloud OAuth creds + email/password → hand over `pk_live`/`sk_live`. **Then agent:** swap the 2 Vercel env vars, re-apply allowlist restriction on the prod instance, `vercel deploy --prod`, verify /dashboard 200. CSP already pre-fixed (`8edab7f`: clerk.vespor.app + challenges.cloudflare.com + worker-src blob:). Prod instance starts with an empty user table (everyone re-signs-up; email-based allowlist carries over).
 
 **This session (2026-07-14 evening):**
-- ✅ **AI FIXED + LIVE** (prior #1 action). `DEEPSEEK_API_KEY` set (local + Vercel prod), `DEEPSEEK_MODEL=deepseek-v4-flash`. **Critical bug found+fixed:** V4 models default to *thinking mode* (stream `reasoning_content` with `content:null` → chat rendered blank, tokens ballooned); fixed with `thinking:{type:"disabled"}` in both request paths (`0c5a977`). Note: `deepseek-chat` alias retires **2026-07-24** — we're already on v4-flash.
+
+- ✅ **AI FIXED + LIVE** (prior #1 action). `DEEPSEEK_API_KEY` set (local + Vercel prod), `DEEPSEEK_MODEL=deepseek-v4-flash`. **Critical bug found+fixed:** V4 models default to _thinking mode_ (stream `reasoning_content` with `content:null` → chat rendered blank, tokens ballooned); fixed with `thinking:{type:"disabled"}` in both request paths (`0c5a977`). Note: `deepseek-chat` alias retires **2026-07-24** — we're already on v4-flash.
 - ✅ **Global AI token budget**: `AI_TOKEN_BUDGET=100000000` (~$1–2 at observed DeepSeek blended rates; founder's real usage: $2.24 / 203M tokens). `checkGlobalAiBudget()` in `lib/ai-rate-limit.ts`, enforced in all 5 AI routes → 503 when hit. Also fixed latent bug: routes logged `tokens:0` and never backfilled — now `recordAiTokens()` writes real `total_tokens` (chat captures it from the SSE `include_usage` final chunk) (`f880a96`).
 - ✅ **Access locked to 2 people**: Clerk **allowlist restriction ON** (dev instance) — only `devc.nisham@gmail.com` + `affaanahmed004@gmail.com` can sign up; `ADMIN_EMAILS`/`NEXT_PUBLIC_ADMIN_EMAILS` = same two (Vercel prod + local). 5 pre-existing other accounts left (launch gate neutralizes them — founder's call). **Re-apply the allowlist on the prod Clerk instance after migration.**
 - ✅ **Roadmaps**: `docs/PRODUCTION_ROADMAP.md` (P1 Clerk → P6 GA cutover, with statuses) + `docs/LAUNCH_ROADMAP.md` (L0–L4, B2C college model) (`c143fc6`).
@@ -256,7 +273,6 @@ Also this session: hero "Join the waitlist" + "I already have an account" now sh
 - ⚠️ **Rotate later:** the DeepSeek API key was pasted in chat (transcript exposure) — rotate in DeepSeek dashboard post-testing; dev `sk_test` rotation from prior session still pending too.
 
 **This session** (on top of the reconciled "Register" redesign — see below): swapped AI Groq→DeepSeek; added Telegram bot (free+Pro) + WhatsApp (Pro-only) and ran `db:push` (`telegram_accounts` created); made the Telegram Bot API base configurable; added `scripts/setup-telegram-webhook.sh` (one-command webhook registration for when the bot token lands); pointed iOS+Android API base at `vespor.app`; hardened `database/tsconfig.json`; **fully synced the docs tree** (legal, lifecycle 02/03, BUILD_PLAN, project-space trackers/areas, DECISIONS DEC-016/017) to DeepSeek + Telegram/WhatsApp-Pro + the new legal/about pages. **Reconciliation note:** the push found `main` 23 commits ahead (a parallel redesign from another session); resolved via rebase (kept its CSP fixes + glass shell + `PageHeader` + `/features`·`/news`, layered on the verdict-hero dashboard + grouped sidebar + backend). **Env/tooling (global, NOT in repo):** a large Claude Code skills/plugins library was installed at user level (~20 plugins + ~300 `~/.claude/skills`, marketplaces, and `gws`/`pscale`/`firecrawl`/`caveman` CLIs) — interactive logins still pending for firecrawl/pscale/gws. Skill-installer artifacts (`.agents/`, `.aider-desk/`, etc.) are gitignored. **Still open:** `DEEPSEEK_API_KEY` (above), production Clerk, Stripe/Razorpay/Resend/Sentry/PostHog keys, Telegram bot token (+ run the webhook script), Vercel GitHub-App reconnect, lawyer review of legal pages.
-
 
 **Last updated: 2026-07-14 — session `clerk-auth-ui-redesign` (blank sign-in fix + public-site redesign + START of the app/dashboard redesign). All merged to `main` (HEAD `92015f6`, incl. deps bump #143) and live — `main` == prod. Full writeup: `summarizechat.md`. The app redesign is IN PROGRESS — resume per `summarizechat.md` → "App (dashboard) redesign" + the approved plan `docs/APP_REDESIGN_PLAN.md`.**
 **Last updated: 2026-07-14 (latest session — big multi-part change, committed together).**
@@ -268,10 +284,11 @@ GitHub organization migrated to `gaphatch-com`, repo transferred and renamed to 
 Vercel GitHub App integration broke during the migration — auto-deploy stopped working. Workaround: `vercel deploy --prod` (every deploy is manual).
 
 **Latest session (Jul 14, PM) — blank sign-in root-caused + public redesign:**
+
 - **Blank sign-in was a broken CSP, NOT the dev Clerk instance.** `next.config.mjs`
   had `script-src ... 'strict-dynamic' 'nonce-'` (empty static nonce) which blocks
   ALL client JS (ClerkJS + hydration) in real browsers. Removed it → `script-src
-  'self' 'unsafe-inline'` + host allowlist. Added `img.clerk.com` to `img-src`
+'self' 'unsafe-inline'` + host allowlist. Added `img.clerk.com` to `img-src`
   (provider logos). **The dev Clerk instance is fine on vespor.app** — so
   `docs/CLERK_PRODUCTION_SETUP.md` is now OUTDATED (wrong premise).
 - **Auth redesign**: admit-card sign-in/up + Clerk-load fallback; flattened Clerk
@@ -325,7 +342,7 @@ and added a Stop hook.
 **Full dashboard redesign complete (NotchCard/StatCard/EmptyState/StatProgress foundation applied across all 16 app pages + admin panel). Vercel git auto-deploy still broken (manually deployed via CLI as a workaround — that deploy succeeded and is live). Waitlist page redesigned with queue-token counter ticket aesthetic + full animation orchestration + searchable college picker. Universities registry expanded from 20 to 65 nationwide coverage. App icon/favicon swapped to the new terracotta V logo.**
 
 - **Git:** remote `HEAD` is `8835a4a` (full dashboard redesign + admin panel unified on design-system foundation, 27 files changed, 2 deleted, pre-deploy review clean), committed + pushed. All landing/waitlist/logo/auth redesigns + dashboard redesign + animation/college-picker/icon enhancements are on `main`.
-- **Deploy status:** Live on https://vespor.app, serving the full dashboard redesign + admin panel unification (NotchCard/StatCard/EmptyState foundation applied across all 16 pages, 2 files deleted, pre-deploy review clean). Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_CBHhp1fm3yA7eRjcMsrseNhPH1QP` is `READY` and aliased to `vespor.app`. The *auto-deploy-on-push* mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected; each session needs its own manual `vercel deploy --prod`.
+- **Deploy status:** Live on https://vespor.app, serving the full dashboard redesign + admin panel unification (NotchCard/StatCard/EmptyState foundation applied across all 16 pages, 2 files deleted, pre-deploy review clean). Deployed manually via `vercel deploy --prod` from the repo root (bypassing the broken GitHub integration; see **CRITICAL: Vercel auto-deploy gap** below). Final deployment `dpl_CBHhp1fm3yA7eRjcMsrseNhPH1QP` is `READY` and aliased to `vespor.app`. The _auto-deploy-on-push_ mechanism itself is still broken — any future `git push` will **not** trigger a new deployment until the GitHub App is reconnected; each session needs its own manual `vercel deploy --prod`.
 - **Repo transfer:** `devcnisham/vespor` → `gaphatch-com/vespor.app` (completed Jul 14). Local git remote updated to `https://github.com/gaphatch-com/vespor.app.git`.
 - **Org setup:** New GitHub org `gaphatch-com` created; 4 collaborators invited (ayhammsthfa, Lxzeroo, nishhaamm-sketch, sumayyahilal20-oss) — all invites still **pending**. "Vespor" team created in org with `push` access to the repo.
 - **Branch protection:** Not possible on GitHub Free plan (needs Pro/Team). No branch protection on `main`.
@@ -335,6 +352,7 @@ and added a Stop hook.
 - **Live:** https://vespor.app (primary; scholr-in.vercel.app as fallback) — serving the `431a99b` build (`dpl_HBMHMn6nSpaGGMfHcFPG1gLX5JfW`) as of this session's manual deploy.
 
 **Resume commands:**
+
 ```bash
 cd /Users/nishhaamm/Desktop/projects/vespor
 git status                                # confirm tree is clean
@@ -351,6 +369,7 @@ npm run build
 **Confirmed via Vercel API:** deployments created by GitHub auto-deploy stopped after `810cf02`. **Workaround applied this session:** ran `vercel deploy --prod` directly from the repo root (the project has `rootDirectory: frontend` configured server-side, so it must be run from the repo root without `--cwd`, not from inside `frontend/`) — this succeeded and `vespor.app` now serves the `42d5787` build. This is a one-off manual fix, not a permanent solution — **the GitHub App still needs reconnecting** for auto-deploy-on-push to resume; otherwise every future session will need to repeat this manual `vercel deploy --prod` step.
 
 **Workaround (used this session):** manual deploy via CLI.
+
 ```bash
 cd /Users/nishhaamm/Desktop/projects/vespor
 vercel deploy --prod
@@ -359,6 +378,7 @@ vercel deploy --prod
 ```
 
 **Permanent fix:** user must reconnect Vercel's GitHub App to the `gaphatch-com` org.
+
 1. Go to https://vercel.com/integrations/github (or the `vespor` project Settings → Git).
 2. Re-authorize the Vercel GitHub App for the `gaphatch-com` org.
 3. Confirm the app has push access to `gaphatch-com/vespor.app`.
@@ -409,15 +429,18 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 ## FILES — This session (2026-07-14)
 
 **App icon/favicon swap:**
+
 - `2256255` (frontend) — replaced `icon.svg` (src/app + public/icons) and regenerated `favicon.ico` with the new terracotta (`#C97254`) V logo mark
 
 **Waitlist redesign final phase — animation + college picker + universities expansion:**
+
 - `0b0da9c` (database) — universities registry expanded from 20 to 65 with nationwide coverage (deep Karnataka, underrepresented states, major IITs/NITs)
 - `4734916` (frontend) — searchable college dropdown picker (`ComboBox` backed by `/api/universities`, matches onboarding pattern, falls back to free text if offline)
 - `0477000` (frontend) — full animation orchestration (staggered page load, split-flap departure-board digit reveal, tear/drop transition, micro-interactions, ambient counter-notice texture, all gated by `prefers-reduced-motion`)
 - `cb39b39` (waitlist page redesign — base) — queue-token counter ticket aesthetic, punched-spine card, real token number from DB with digit-roll animation, API returns true count
 
 **Earlier in this session (org migration & setup):**
+
 - `27840ac` (landing page redesign) — notebook-cover hero, margin rules, timetable-style feature cards, interactive bunk-calculator widget, perforation CSS utilities
 - `42d5787` (waitlist page redesign — original) — enrollment-form aesthetic, stream picker, perforated dividers, Student ID card success state
 - Added `.github/CODEOWNERS` (folder → owner mappings, informational)
@@ -446,11 +469,13 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 - **Waitlist animation orchestration** (`0477000`): full animation layer built on the queue-token aesthetic (previous commit). Staggered page-load sequence, split-flap departure-board digit reveal (bus-stand counter style) replacing the single slot-machine roll, tear/drop transition at issue moment with punched-chad scatter, micro-interactions on stream picker + input fields. Own ambient texture (scrolling counter-notice ticker + window glow) distinct from auth pages' ink-particle motif. All animations gated by `prefers-reduced-motion` in CSS and JS-timed sequences. Token number remains real `waitlistEntry` count. Verified: `eslint` + `tsc --noEmit` clean; tested animation respect for reduced-motion flag.
 
 **Base waitlist redesign** (from earlier this session):
+
 - Waitlist page (`cb39b39`): completely redesigned from the enrollment-form treatment into a queue-token counter ticket. Signature element: a punched ticket-booklet spine along the left edge of the form card. On successful submission, the modal shows a real token number (the actual `prisma.waitlistEntry.count()` at signup time) with a brief digit-roll reveal animation that respects `prefers-reduced-motion`. API response now includes the genuine token count. Verified: `eslint` and `tsc --noEmit` clean; full curl test against real Supabase DB. Deployed via manual `vercel deploy --prod` → `dpl_28PeoJJKdycNTfJdr8zkra18EAbw`, confirmed live at https://vespor.app/waitlist.
 
 **Earlier in this session (GitHub org migration, other redesigns, auth fixes)**:
 
 **GitHub organization migration** (`devcnisham` → `gaphatch-com/`):
+
 - Created new org `gaphatch-com` with profile (Gaphatch, Tuenx, nisham@gaphatch.com, India).
 - Invited 4 collaborators (all invites **pending** acceptance as of EOD).
 - Transferred repo `devcnisham/vespor` → `gaphatch-com/vespor.app`.
@@ -459,17 +484,20 @@ Full plan detail: `/Users/nishhaamm/.claude/plans/squishy-cuddling-yeti.md`.
 - Created 3 GitHub Projects and migrated all bugs/features/tasks from `docs/project-space/` into them.
 
 **Vercel integration broken** (not fixed, flagged for user):
+
 - GitHub App lost connection during org transfer. Auto-deploy stopped at commit `810cf02` (Jul 11).
 - Workaround deployed commits `27840ac` + `42d5787` + `cb39b39` via `vercel deploy --prod`.
 - User must reconnect GitHub App in Vercel settings.
 
 **Product work**:
+
 - Landing page (`27840ac`): redesigned with Indian-academic aesthetic — notebook-cover hero, rust-colored margin rule, subject-code feature tiles, Student ID pricing cards, margin-note testimonials, interactive bunk-calculator widget in hero. Deployed.
 - Waitlist page redesign superseded (`42d5787` → `cb39b39`): original was enrollment form with stream picker + perforated dividers + Student ID success state; new version is queue-token counter ticket with punched spine + real token number + digit-roll animation.
 - Logo/LogoMark components (`9232281`): new ticket-stub tile design with punch-notch + hand-drawn pen-stroke V; replaces placeholder "V" square across ~11 files (dashboard, sidebar, navbar, email headers, etc.). Also fixed stale pre-rebrand "S" icon in `icon.svg` and `admin-sidebar.tsx`, regenerated multi-res favicon. Deployed.
 - Auth pages redesign (`f99d646`): themed Clerk sign-in/sign-up via CSS-variable-backed `clerk-appearance.ts` (auto-adapts light/dark) + admit-card-style page wrappers for both pages. Deployed.
 
 **Known gaps**:
+
 - Branch protection on `main` — not possible on GitHub Free plan (needs Pro).
 - 3 org member-privilege toggles silently refuse to change via API (members can delete repos, change visibility, invite outside collaborators) — stayed on Free plan.
 
@@ -480,10 +508,12 @@ See `workupdate.md` for full dated log and commit-by-commit appendix.
 ## FAILED ATTEMPTS / THINGS TO KNOW
 
 **This session:**
+
 - Logo subagent work is still in progress — do not assume it's committed/done until reviewed.
 - Vercel GitHub App reconnection is critical. Do not push to `main` expecting auto-deploy until this is fixed; use the manual `vercel deploy --prod` workaround instead.
 
 **Historical notes from the rebrand session:**
+
 - BUG-018 fix took 3 attempts; see `workupdate.md` for details.
 - Two Phase 6 subagents initially returned "waiting on a background build" instead of actual build output — when delegating build verification, insist on the real pass/fail result.
 - The Phase 5 docs sweep missed updating `mobile-native/.gitignore` for the renamed Xcode project — manually caught before commit.
