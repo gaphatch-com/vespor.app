@@ -3,9 +3,31 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-21._
+_Last updated: 2026-07-27._
 
 ---
+
+## 2026-07-27 — Ported the `vespor-v1` rethink into the real codebase
+
+**Why.** In July the main build had sprawled to 66 API routes and 59 models across five sprints, and it had got hard to say what Vespor actually *was*. So a second repo, `vespor-v1`, was written from scratch to answer that — a locked 10-feature scope, a properly designed data model, and a working prototype. It was never shippable (Next 16, no Prisma, in-memory fixtures, fake cookie auth, a `schema.sql` never applied), but the thinking in it was worth having. Today it moved across.
+
+**Done, on branch `feat/v1-port`.**
+
+- **Preserved v1 first.** Its entire digest feature was uncommitted — 8 modified files, 7 untracked. Committed and pushed (`ea55cf4..41dc124`) before touching anything, because a clone from GitHub would not have had it.
+- **Marks & GPA**, the biggest thing main was missing outright. Seven new models, six new routes, a `/marks` page. Grading is per-user data now, not a hardcoded 10-point assumption — six seeded scales covering India/US/Canada/Germany/UK/percentage, picked by country and switchable, with the scale snapshotted onto each result so switching mid-degree cannot rewrite past terms.
+- **Session-backed attendance.** The load-bearing rule: an unmarked class is *unknown*, never an absence. Extended `AttendanceRecord` rather than adding v1's separate `class_sessions` table, so existing data and four existing routes survived; sessions materialise from the timetable lazily on read, idempotent on `(userId, slotId, date)`, which is what let it skip a second cron.
+- **Digest v2.** Hourly instead of nightly, matching each user's own clock, keyed on their *local* date so nobody west of the line gets two briefings in a day. Empty briefings suppressed on purpose.
+- **⌘K search**, on the Radix `Dialog` already in the bundle — no `cmdk`.
+
+**Found along the way.** Three separate implementations of "what is my attendance" that disagreed with each other: `/api/attendance/summary` counted only `PRESENT` (silently dropping `LATE`), returned **100%** for a subject with no records at all, and used a `canBunk` formula unrelated to the one in `calculateBunk`; both bots counted unmarked rows in the denominator. All three now go through one `countSessions()`. Also `taskDigestEmail` interpolated user-authored task titles into HTML unescaped — fixed, and the new renderer escapes everything, since it carries subject names too.
+
+**Also found: `CLAUDE.md` was wrong in eleven places.** The build path it declared "critical" does not exist on this machine. The AI provider has been DeepSeek since DEC-016 and it still said Groq in four places. The fonts have been Bricolage Grotesque / Hanken Grotesk since DEC-026 and it said Manrope/Inter. Route and model counts read 39/45 against an actual 66/59. All corrected.
+
+**Deliberately not done.** v1's palette, fonts and UI — the founder asked for the substance, not the look. And v1's `SCOPE.md` demotions (notes/files/focus → v1.1, AI/community/flashcards → v2+) were **recorded rather than executed**: hiding seven shipped surfaces is the opposite of "leave the UI how it is." Logged as DEC-029 so it stays reversible.
+
+**Gates.** `prisma validate` clean · migrations replay clean on the shadow DB with `migrate diff --exit-code` reporting no difference · `npm run lint` clean · `npm run build` clean.
+
+**Next.** The two migrations (`20260727090000_v1_port_marks_sessions_digest`, `20260727090100_rls_refresh`) are generated and verified but **have not been applied to production** — `npm run db:deploy`, then `npm run db:seed` for the grade scales. Then the manual walkthrough and the `/code-review` + `/security-review` gate before merging.
 
 ## 2026-07-21 (final+) — Service-keys readiness audit: verified the "code-complete" claim instead of trusting it
 

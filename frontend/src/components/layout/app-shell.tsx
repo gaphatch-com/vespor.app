@@ -5,6 +5,7 @@ import { Sidebar } from "@/components/layout/sidebar"
 import { TopBar } from "@/components/layout/topbar"
 import { BottomNav } from "@/components/layout/bottom-nav"
 import { PageTransition } from "@/components/layout/page-transition"
+import { CommandPalette } from "@/components/shared/command-palette"
 import { useAppStore } from "@/store/app-store"
 import { cn } from "@/lib/utils"
 
@@ -36,6 +37,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       <BottomNav />
+      {/* Mounted once for the whole signed-in shell — ⌘K works on every page. */}
+      <CommandPalette />
     </div>
   )
 }

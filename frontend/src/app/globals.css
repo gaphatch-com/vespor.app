@@ -55,6 +55,24 @@
     --chart-5: 340 60% 50%; /* rose */
     --chart-6: 210 65% 44%; /* blue */
 
+    /* Academic status. Deliberately separate names from the UI-intent tokens
+       above even though the values are the same Ember hues: "your attendance
+       is critical" is a fact about the student's term, not a destructive
+       button, and the two should be free to diverge later without a rename.
+       Never the only signal — see marginSentence() in lib/bunk-calculator.ts. */
+    --safe: 161 45% 34%; /* = --tertiary */
+    --safe-foreground: 0 0% 100%;
+    --caution: 28 68% 42%; /* = --warning */
+    --caution-foreground: 0 0% 100%;
+    --critical: 0 72% 47%; /* = --destructive */
+    --critical-foreground: 0 0% 100%;
+
+    /* Tick strip — one cell per class held. */
+    --tick-filled: 161 45% 34%;
+    --tick-empty: 28 18% 85%;
+    --tick-pending: 24 8% 62%;
+    --tick-threshold: 20 15% 10%;
+
     --radius: 0.75rem;
   }
 
@@ -108,6 +126,19 @@
     --chart-4: 262 55% 68%; /* violet */
     --chart-5: 340 62% 64%; /* rose */
     --chart-6: 210 70% 62%; /* blue */
+
+    /* Academic status — dark values, tracking --tertiary/--warning/--destructive. */
+    --safe: 161 45% 42%;
+    --safe-foreground: 0 0% 100%;
+    --caution: 28 68% 50%;
+    --caution-foreground: 26 60% 8%;
+    --critical: 0 68% 56%;
+    --critical-foreground: 0 0% 100%;
+
+    --tick-filled: 161 45% 42%;
+    --tick-empty: 26 9% 20%;
+    --tick-pending: 38 8% 46%;
+    --tick-threshold: 40 12% 94%;
   }
 }
 
@@ -213,7 +244,11 @@
   /* Concentric ring behind the hero's floating stat cards. */
   .v2-hero-rings {
     background:
-      radial-gradient(circle at 78% 34%, hsl(var(--primary) / 0.08), transparent 38%),
+      radial-gradient(
+        circle at 78% 34%,
+        hsl(var(--primary) / 0.08),
+        transparent 38%
+      ),
       repeating-radial-gradient(
         circle at 82% 30%,
         transparent 0,
@@ -598,7 +633,11 @@
       transparent 0 91px,
       hsl(var(--primary-foreground) / 0.06) 91px 92px
     );
-  -webkit-mask-image: radial-gradient(115% 95% at 28% 38%, black, transparent 84%);
+  -webkit-mask-image: radial-gradient(
+    115% 95% at 28% 38%,
+    black,
+    transparent 84%
+  );
   mask-image: radial-gradient(115% 95% at 28% 38%, black, transparent 84%);
 }
 
@@ -621,7 +660,11 @@
       hsl(var(--foreground) / 0.04) 0 1px,
       transparent 1px 11px
     );
-  -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, black, transparent 80%);
+  -webkit-mask-image: radial-gradient(
+    130% 100% at 50% 0%,
+    black,
+    transparent 80%
+  );
   mask-image: radial-gradient(130% 100% at 50% 0%, black, transparent 80%);
 }
 

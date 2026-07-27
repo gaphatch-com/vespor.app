@@ -57,6 +57,26 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Academic status — see the token block in globals.css. Same hues as
+        // tertiary/warning/destructive today, but named for what they mean.
+        safe: {
+          DEFAULT: "hsl(var(--safe))",
+          foreground: "hsl(var(--safe-foreground))",
+        },
+        caution: {
+          DEFAULT: "hsl(var(--caution))",
+          foreground: "hsl(var(--caution-foreground))",
+        },
+        critical: {
+          DEFAULT: "hsl(var(--critical))",
+          foreground: "hsl(var(--critical-foreground))",
+        },
+        tick: {
+          filled: "hsl(var(--tick-filled))",
+          empty: "hsl(var(--tick-empty))",
+          pending: "hsl(var(--tick-pending))",
+          threshold: "hsl(var(--tick-threshold))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

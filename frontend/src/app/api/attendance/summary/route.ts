@@ -1,11 +1,21 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
+import { countSessions, marginSentence, summarize } from "@/lib/bunk-calculator"
+import { generateRecentSessions } from "@/lib/sessions"
 
 // GET /api/attendance/summary — attendance % + bunk stats for ALL of the
 // current user's subjects in a single round-trip.  This eliminates the N+1
 // lazy-load pattern where the mobile apps fired one request per subject row.
+//
+// This route is also where sessions get materialised from the timetable: it is
+// on the path of every attendance surface, so generating here means no extra
+// cron. See lib/sessions.ts.
 export async function GET() {
   if (!serviceConfigured()) {
     return NextResponse.json(
@@ -25,19 +35,40 @@ export async function GET() {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  // Fill in any classes the timetable says happened but that have no row yet.
+  // Best-effort: a student with no timetable, or a transient write failure,
+  // must not lose the ability to read their attendance.
+  try {
+    await generateRecentSessions(userId)
+  } catch (err) {
+    console.error("[attendance/summary] session generation failed", err)
+  }
+
   // Subjects first (settings needs their ids), then records + settings in
   // parallel — 3 queries total regardless of how many subjects the user has.
   const subjects = await prisma.subject.findMany({
     where: { userId },
-    select: { id: true, name: true, code: true, color: true },
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      color: true,
+      minAttendancePct: true,
+      manualAttendedAdjust: true,
+      manualTotalAdjust: true,
+    },
   })
-  const [records, allSettings] = await Promise.all([
+  const [records, allSettings, profile] = await Promise.all([
     prisma.attendanceRecord.findMany({
       where: { userId },
-      select: { subjectId: true, status: true, date: true },
+      select: { subjectId: true, status: true, sessionStatus: true },
     }),
     prisma.attendanceSetting.findMany({
       where: { subjectId: { in: subjects.map((s) => s.id) } },
+    }),
+    prisma.studentProfile.findUnique({
+      where: { userId },
+      select: { minAttendancePct: true },
     }),
   ])
   const thresholdMap: Record<string, number> = {}
@@ -45,28 +76,38 @@ export async function GET() {
     thresholdMap[s.subjectId] = s.minThreshold
   }
 
-  // Build per-subject summary.
+  // Build per-subject summary. The requirement resolves most-specific-first:
+  // the per-subject setting, then the subject's own override, then the
+  // profile-wide rule. null anywhere down that chain means "no requirement",
+  // which is a real answer — not every institution mandates attendance.
   const summary = subjects.map((subject) => {
     const subjectRecords = records.filter((r) => r.subjectId === subject.id)
-    const threshold = thresholdMap[subject.id] ?? 75
-    const total = subjectRecords.length
-    const attended = subjectRecords.filter((r) => r.status === "PRESENT").length
-    const percentage = total === 0 ? 100 : Math.round((attended / total) * 100)
-    const canBunk = Math.max(0, attended - Math.ceil((threshold / 100) * total))
+    const requiredPct =
+      thresholdMap[subject.id] ??
+      subject.minAttendancePct ??
+      profile?.minAttendancePct ??
+      null
+
+    const { attended, total } = countSessions(subjectRecords, {
+      attended: subject.manualAttendedAdjust,
+      total: subject.manualTotalAdjust,
+    })
+    const s = summarize(attended, total, requiredPct)
 
     return {
       subjectId: subject.id,
       subjectName: subject.name,
-      percentage,
-      threshold,
-      total,
-      attended,
-      isSafe: percentage >= threshold,
-      canBunk,
-      mustAttend: Math.max(
-        0,
-        Math.ceil((threshold / 100) * (total + 1)) - attended
-      ),
+      subjectCode: subject.code,
+      color: subject.color,
+      percentage: s.percentage,
+      threshold: s.requiredPct,
+      total: s.total,
+      attended: s.attended,
+      state: s.state,
+      isSafe: s.state === "safe" || s.state === "none",
+      canBunk: s.canBunk,
+      mustAttend: s.mustAttend,
+      margin: marginSentence(s),
     }
   })
 

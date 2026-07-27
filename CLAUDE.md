@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## ⚠️ Critical: build location
 
-This project builds at **`/Users/nishhaamm/projects/vespor`** (local SSD). It is **not** built from the SMB share `/Volumes/os-projects/open-project/vespor` — npm/Next.js time out and corrupt `node_modules` over that network mount. Run all `npm`/`next`/`git` commands here. The `/Volumes/...` copy is an abandoned backup.
+This project builds at **`/Users/nishhaamm/Desktop/projects/vespor`** (local SSD) — the only live checkout. It is **not** built from the SMB share `/Volumes/os-projects/open-project/vespor`: npm/Next.js time out and corrupt `node_modules` over that network mount, and that copy is an abandoned backup. (An earlier revision of this file named `/Users/nishhaamm/projects/vespor`; that path does not exist — corrected 2026-07-27.)
 
 ## What Vespor is
 
@@ -16,16 +16,17 @@ An "academic second brain" web app for college students (India-first): subjects,
 
 ## Tech stack (locked)
 
-Next.js 14 (App Router, TS, `src-dir`, `@/*`) · Supabase (Postgres + pgvector + Storage) · Prisma · **Clerk v6** (pinned — v7 needs Next 15) · Groq (AI, OpenAI-compatible chat API) · Stripe + Razorpay · Resend · WhatsApp Cloud API · Vercel · PostHog · Sentry · shadcn/ui (new-york) + Tailwind 3.4 · Zustand · TanStack Query · TipTap · Zod · sonner (toasts).
+Next.js 14 (App Router, TS, `src-dir`, `@/*`) · Supabase (Postgres + pgvector + Storage) · Prisma · **Clerk v6** (pinned — v7 needs Next 15) · DeepSeek (AI, OpenAI-compatible chat API) · Stripe + Razorpay · Resend · WhatsApp Cloud API · Vercel · PostHog · Sentry · shadcn/ui (new-york) + Tailwind 3.4 · Zustand · TanStack Query · TipTap · Zod · sonner (toasts).
 
 ## Repo structure (npm workspaces monorepo)
 
 ```
-frontend/         Next.js app — the actual product. src/app (routes + 39 API routes),
+frontend/         Next.js app — the actual product. src/app (39 pages + 66 API routes),
                   src/components, src/hooks, src/lib, src/store, src/types, src/middleware.ts
 backend/          Express scaffold — routes are meant to migrate here from frontend/src/app/api
                   incrementally; currently almost empty, everything still runs on Next.js API routes
-database/         Prisma — prisma/schema.prisma (45 models), seed, rls.sql, storage.sql.
+database/         Prisma — prisma/schema.prisma (59 models, 19 enums), migrations/, seed,
+                  rls.sql, storage.sql.
                   Exported as @vespor/database so frontend/ and backend/ share one client
 ai/               Placeholder for AI logic shared across services — currently thin;
                   the actual AI client lives in frontend/src/lib/anthropic.ts
@@ -72,15 +73,21 @@ Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/supabase.ts` 
 
 **Clerk auth is cached in-process.** `lib/api-auth.ts` maintains a 5-minute in-memory `Map` (`clerkId → {id, plan, email, name}`) so most requests skip the DB user lookup entirely (see the comment block in that file). `lib/rate-limit.ts` uses the same Map+TTL bucket pattern for a fixed-window limiter. Both are per-serverless-instance, not distributed — fine at current scale, but not a cross-instance guarantee; note this if debugging rate-limit or stale-auth-state issues under multiple concurrent instances.
 
-**Every optional service is "guarded"** — written to build and run before its keys exist, and to no-op or return 503 once called without them. The convention is an `xConfigured()` check (`serviceConfigured()`, `aiConfigured()`, `adminConfigured()`, etc.) at the top of anything that uses Clerk, Supabase, Groq, Stripe, Razorpay, WhatsApp, Resend, Sentry, or PostHog. New integrations should follow the same pattern rather than throwing at import time.
+**Every optional service is "guarded"** — written to build and run before its keys exist, and to no-op or return 503 once called without them. The convention is an `xConfigured()` check (`serviceConfigured()`, `aiConfigured()`, `adminConfigured()`, etc.) at the top of anything that uses Clerk, Supabase, DeepSeek, Stripe, Razorpay, WhatsApp, Resend, Sentry, or PostHog. New integrations should follow the same pattern rather than throwing at import time.
 
-**AI is one swappable client, not a provider-specific SDK.** `frontend/src/lib/anthropic.ts` (name is historical) calls **Groq** via a plain `fetch` in the OpenAI chat-completions format, with a 45s `AbortSignal` timeout so a hung upstream fails fast instead of riding the ~300s serverless limit. Swapping providers is changing `ENDPOINT` + `MODEL` + the auth env var in that one file — the request/response shape doesn't need to change for any OpenAI-compatible provider.
+**AI is one swappable client, not a provider-specific SDK.** `frontend/src/lib/anthropic.ts` (name is historical) calls **DeepSeek** (`deepseek-chat`, DEC-016 — it was Groq before that) via a plain `fetch` in the OpenAI chat-completions format, with a 45s `AbortSignal` timeout so a hung upstream fails fast instead of riding the ~300s serverless limit. Swapping providers is changing `ENDPOINT` + `MODEL` + the auth env var in that one file — the request/response shape doesn't need to change for any OpenAI-compatible provider.
 
 **Two separate limiting systems — don't conflate them:** `lib/plan-gate.ts` holds structural Free-vs-Pro entitlements (max subjects, storage bytes, community upload, WhatsApp access). `lib/ai-rate-limit.ts` holds the AI-specific daily generation cap. `lib/rate-limit.ts` is the general per-route request-burst limiter (`RATE_LIMITS.read/write/ai/upload/...`). A single AI route uses all three: rate limit (burst), AI daily cap (plan-based quota), and Zod validation.
 
 **Student "stream" (persona) drives three things from one enum.** `StudentStream` (`ENGINEERING`/`MEDICAL`/`COMMERCE`/`OTHER`, Prisma enum) selects: (1) an AI system-prompt persona line (`lib/stream-persona.ts`), (2) the community-library filter/badge, (3) onboarding's stream-selection step. `null` (a profile predating the streams feature) is always treated as `OTHER` — generic behavior, no persona line. `COMMERCE` exists in the schema but is reserved/deferred — don't build Commerce-specific features against it without checking the PRD.
 
-**Admin auth is a Clerk email allowlist, not a separate password system.** `lib/admin-auth.ts` checks the signed-in Clerk user's *verified* email against `ADMIN_EMAILS` (comma-separated env var) — no admin password, no separate session.
+**Attendance counting has exactly one implementation — `lib/bunk-calculator.ts`.** `countSessions()` holds the rules and everything reporting attendance must go through it: `PRESENT`/`LATE`/`EXCUSED` count toward attended _and_ total; `ABSENT` counts toward total only; `sessionStatus: CANCELLED` counts toward neither; **`status: null` (unmarked) counts toward neither** — unmarked is _unknown_, never an absence. `summarize()` adds the status bands (`critical` below the requirement, `caution` within +5, else `safe`) and `marginSentence()` states it in words, because colour alone is invisible to a screen reader. `percentage` is `null`, not `0`, before any class has been held. Rows are materialised from `ClassSlot` lazily on read by `lib/sessions.ts` (idempotent via `@@unique([userId, slotId, date])`), so there is no session cron. See DEC-030/031.
+
+**GPA reads published results only.** `SubjectResult` is the sole input to CGPA — never derived from `Assessment` rows, because moderation and curves mean the published grade routinely differs from the arithmetic. `creditsSnapshot` is frozen at grade entry, so editing a subject's credits cannot rewrite a past GPA. Marks pool-then-scale within a category (`lib/marks.ts`), and a subject's total stays `null` until _both_ internal and external are graded. See DEC-032/033.
+
+**The digest cron is hourly, not nightly.** `/api/cron/digest` runs `0 * * * *` and asks each user whether _their_ local clock reads their `digestTime` hour — one schedule, every timezone. Idempotency is the user's **local** date in `NotificationPref.lastSentOn`. Empty briefings are suppressed on purpose. One payload from `lib/digest.ts`, three renders in `lib/digest-render.ts` (email/text/push) plus the `/digest` screen, so all four agree. **User-authored text in email must go through `escapeHtml()` from `lib/email.ts`.** See DEC-035.
+
+**Admin auth is a Clerk email allowlist, not a separate password system.** `lib/admin-auth.ts` checks the signed-in Clerk user's _verified_ email against `ADMIN_EMAILS` (comma-separated env var) — no admin password, no separate session.
 
 **Pre-launch waitlist gating** is one env flag: `NEXT_PUBLIC_WAITLIST_MODE !== "false"` (checked in `app/page.tsx` and `app/landing/page.tsx`) swaps every sign-up CTA to `/waitlist`. Flip the var to restore direct sign-up at launch.
 
@@ -89,16 +96,16 @@ Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/supabase.ts` 
 ## Conventions
 
 - **Prettier:** no semicolons, double quotes, 2-space, `trailingComma: es5`. Match this in all code.
-- **Design tokens:** use semantic Tailwind classes mapped to CSS vars — `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-surface`, `text-muted-foreground`, `border-border`. **Don't hardcode hex, and don't trust hex values quoted in docs** — `frontend/src/app/globals.css` is the only source of truth. The palette is a warm burnt-orange identity ("Ember", evolved into "v2"), *not* the indigo this file used to claim.
+- **Design tokens:** use semantic Tailwind classes mapped to CSS vars — `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-surface`, `text-muted-foreground`, `border-border`. **Don't hardcode hex, and don't trust hex values quoted in docs** — `frontend/src/app/globals.css` is the only source of truth. The palette is a warm burnt-orange identity ("Ember", evolved into "v2"), _not_ the indigo this file used to claim.
 - **Two palettes exist, deliberately.** `:root`/`.dark` in `globals.css` = the authenticated app (light + dark, theme toggle works). `.v2-landing` = a scoped, **dark-locked** block used by the marketing/public pages and mirrored by both native apps (`mobile-native/…/Theme.swift`, `android-native/…/core/Theme.kt`). Changing brand color means changing all four places, and the natives hardcode hex because they can't read CSS vars.
 - **Contrast constraint on the v2 orange:** `#E87A45` has luminance ~0.315, so white text on it is 2.88:1 — it fails WCAG AA and must be paired with near-black ink (`--primary-foreground`), which is why the dark and light modes use different lightness values. See DEC-027 before retuning `--primary`.
-- **Fonts:** `font-display` = Manrope (headings/numbers), `font-sans` = Inter (body), via `next/font`.
+- **Fonts:** `font-display` = Bricolage Grotesque (headings/numbers), `font-sans` = Hanken Grotesk (body), plus Instrument Serif for italic accent words — all via `next/font`. (DEC-026 rebrand; this file used to claim Manrope/Inter.)
 - **shadcn components:** add with `npx shadcn@2 add <name>` (pinned to v2 for Tailwind 3 / React 18; v3 assumes Tailwind 4). Components live in `frontend/src/components/ui` and are themed via the CSS vars — don't edit them to restyle; change the tokens.
 - **Env:** secrets in `frontend/.env.local` (gitignored); template in `frontend/.env.example`. Providers/clients are written to no-op or guard until keys exist (see Architecture above), so the app builds before services are connected.
 
 ## Services / keys
 
-**Connected:** Supabase, Clerk (dev instance), Groq (AI). **Not yet connected:** Stripe, Razorpay, WhatsApp Cloud API, Resend, Sentry, PostHog — code for all of these is built and guarded/no-op until keys land. Setup walkthroughs are in `docs/BUILD_PLAN.md §5`, ordered by the day each is needed. WhatsApp + Razorpay have slow approval — start those early.
+**Connected:** Supabase, Clerk (dev instance), DeepSeek (AI). **Not yet connected:** Stripe, Razorpay, WhatsApp Cloud API, Resend, Sentry, PostHog — code for all of these is built and guarded/no-op until keys land. Setup walkthroughs are in `docs/BUILD_PLAN.md §5`, ordered by the day each is needed. WhatsApp + Razorpay have slow approval — start those early.
 
 ## Quality gates
 
@@ -106,15 +113,17 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
+> **Session note (2026-07-27):** ported the **`vespor-v1` rethink** (`/Users/nishhaamm/Desktop/gaphatch/vespor-v1`, a scope-locked prototype on fixtures) into this codebase on branch **`feat/v1-port`**. Landed: **marks & GPA** (7 new models, `/marks`, multi-country grade scales, two-phase CSV import), **session-backed attendance** (`AttendanceRecord` extended — unmarked ≠ absent, tick strip, catch-up), **digest v2** (hourly timezone-aware cron, `/digest`, prefs in settings), and **⌘K search**. Explicitly _not_ ported: v1's palette, fonts, UI, or its `SCOPE.md` demotions — no existing feature was hidden (DEC-029). New migrations `20260727090000_v1_port_marks_sessions_digest` + `20260727090100_rls_refresh` are **generated and replay clean on the shadow DB but have NOT been applied to production** — run `npm run db:deploy` when ready, then `npm run db:seed` for the 6 system grade scales. Provenance + what crossed over: `docs/v1-rethink/README.md`; decisions DEC-029…036.
+
 > **Session note (2026-07-14 PM):** the "blank sign-in on vespor.app" was a **broken CSP** in `next.config.mjs` (`script-src ... 'strict-dynamic' 'nonce-'` with an empty static nonce blocked ClerkJS + all hydration), NOT the dev Clerk instance — the dev instance works fine on the custom domain. Fixed + added `img.clerk.com` to `img-src`. Also: public-site redesign (admit-card auth, `/features` with live demos, `/news`, `/privacy`, `/terms`, shared glass `SiteHeader`/`SiteFooter`, working theme toggle, darker `--primary 14 68% 46%`, mobile overflow fix). All **merged to `main`** (HEAD `92015f6`, incl. deps bump #143) and live — `main` == prod. Then **started the authenticated app/dashboard redesign** (calm elevation, student pages only): shared `.glass` shell + a new `PageHeader` on 9 of 14 pages — IN PROGRESS (detail/editor pages + card reference tags + visual verification remain; user not signed in yet). `docs/CLERK_PRODUCTION_SETUP.md` is stale (wrong premise). Full writeup: `summarizechat.md`; app-redesign plan: `docs/APP_REDESIGN_PLAN.md`. Vercel auto-deploy still broken → `vercel deploy --prod`.
 
-**Live:** https://vespor.app (primary; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` also serve as Vercel-generated aliases. Vercel `scholr` project — Git auto-deploys from `main`). `vespor.app` is the only domain in use — the `scholr.ed.co` custom domain plan was dropped (2026-07-14, `vespor.app` is enough). Auth is the **dev Clerk instance** for the MVP (works fine on the prod domain; production Clerk deferred to Beta). AI runs on **Groq**. Full state: `docs/project-space/`.
+**Live:** https://vespor.app (primary; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` also serve as Vercel-generated aliases. Vercel `scholr` project — Git auto-deploys from `main`). `vespor.app` is the only domain in use — the `scholr.ed.co` custom domain plan was dropped (2026-07-14, `vespor.app` is enough). Auth is the **dev Clerk instance** for the MVP (works fine on the prod domain; production Clerk deferred to Beta). AI runs on **DeepSeek**. Full state: `docs/project-space/`.
 
 - ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
-- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 46 tables + pgvector + RLS on all + storage + 65 universities.
+- ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 59 models + pgvector + RLS on all + storage + 65 universities + 6 system grade scales.
 - ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams — all built & deployed.
 - ✅ **Mobile is native-only.** The Capacitor WebView app (`mobile/`) was removed Jul 9 — **native SwiftUI iOS** (`mobile-native/`) and **native Kotlin/Compose Android** (`android-native/`) are the mobile path, both built and committed, core-surface parity (Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings).
-- ✅ **Security hardening:** rate limiting + Zod `.strict()` validation on all 39 API routes; CI runs lint, `tsc --noEmit`, `prisma validate`, build, and a report-only `npm audit` on every push/PR. CodeQL is wired but can't run on this private repo without a GitHub Advanced Security plan upgrade (not a merge blocker — there's also no branch protection on `main` at this plan tier).
+- ✅ **Security hardening:** rate limiting + Zod `.strict()` validation on all 66 API routes; CI runs lint, `tsc --noEmit`, `prisma validate`, build, and a report-only `npm audit` on every push/PR. CodeQL is wired but can't run on this private repo without a GitHub Advanced Security plan upgrade (not a merge blocker — there's also no branch protection on `main` at this plan tier).
 - ✅ All 4 `github_actions` Dependabot PRs merged — workflows are on current `actions/checkout`, `actions/setup-node`, `codeql-action`, `gitleaks-action`.
 - ⏳ **Next: Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys** (all guarded, code-complete), then production Clerk + custom domain for Beta.
 - Live tracking: `docs/project-space/` (see `master-overview.md`); day-by-day history: `docs/EXECUTION_PLAN.md`; complete commit-by-commit ledger: `workupdate.md` (repo root); daily-scoped: `updates/todayworkupdate.md`, `updates/yesterdayworkupdate.md`, `updates/tomorrowworkupdate.md` (auto-reset daily at 00:00 IST via GitHub Actions).

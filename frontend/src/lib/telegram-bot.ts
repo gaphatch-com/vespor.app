@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { aiConfigured, generateJson } from "@/lib/anthropic"
-import { calculateBunk } from "@/lib/bunk-calculator"
+import { calculateBunk, countSessions } from "@/lib/bunk-calculator"
 
 // Telegram command router. Given a sender chat id + message text, returns the
 // reply string. Pure logic + DB — the webhook handles send + logging.
@@ -140,14 +140,13 @@ export async function handleIncoming(
     const [records, setting] = await Promise.all([
       prisma.attendanceRecord.findMany({
         where: { userId, subjectId: subject.id },
-        select: { status: true },
+        select: { status: true, sessionStatus: true },
       }),
       prisma.attendanceSetting.findUnique({ where: { subjectId: subject.id } }),
     ])
-    const total = records.length
-    const attended = records.filter(
-      (r) => r.status === "PRESENT" || r.status === "LATE"
-    ).length
+    // Cancelled and unmarked classes count toward neither side — the same
+    // counting rules the web app uses, so the bot never disagrees with it.
+    const { attended, total } = countSessions(records)
     const threshold = setting?.minThreshold ?? 75
     const r = calculateBunk(attended, total, threshold)
 

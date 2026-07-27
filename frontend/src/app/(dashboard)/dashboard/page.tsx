@@ -69,12 +69,16 @@ export default function DashboardPage() {
   const overallPct = totalClasses
     ? Math.round((totalAttended / totalClasses) * 100)
     : 0
-  const atRisk = withData.filter((s) => !s.isSafe)
+  const atRisk = withData.filter((s) => s.state === "critical")
   const allSafe = hasData && atRisk.length === 0
+  // "Tightest" only means something where a requirement exists — a subject with
+  // no attendance rule has no margin to be close to.
   const tightest = withData
-    .filter((s) => s.isSafe)
-    .sort((a, b) => a.canBunk - b.canBunk)[0]
-  const worst = [...atRisk].sort((a, b) => b.mustAttend - a.mustAttend)[0]
+    .filter((s) => s.state !== "critical" && s.canBunk !== null)
+    .sort((a, b) => (a.canBunk as number) - (b.canBunk as number))[0]
+  const worst = [...atRisk].sort(
+    (a, b) => (b.mustAttend ?? 0) - (a.mustAttend ?? 0)
+  )[0]
 
   const verdictTone: LampTone = !hasData ? "idle" : allSafe ? "safe" : "danger"
   const verdictStatus = !hasData
@@ -186,12 +190,7 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : null}
-            <Button
-              asChild
-              variant="secondary"
-              size="sm"
-              className="mt-5"
-            >
+            <Button asChild variant="secondary" size="sm" className="mt-5">
               <Link href="/attendance">
                 Open attendance <ArrowRight className="h-4 w-4" />
               </Link>
@@ -289,7 +288,10 @@ export default function DashboardPage() {
                     key={subject.id}
                     className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-muted/60"
                   >
-                    <span title={`Mastery ${mastery}%`} className="flex shrink-0">
+                    <span
+                      title={`Mastery ${mastery}%`}
+                      className="flex shrink-0"
+                    >
                       <MasteryRing
                         percent={mastery}
                         color={subject.color ?? "hsl(var(--primary))"}
@@ -299,14 +301,19 @@ export default function DashboardPage() {
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                       {subject.name}
                     </span>
-                    {att && att.total > 0 ? (
+                    {att && att.percentage !== null ? (
                       <span
                         className="readout text-xs font-medium"
-                        title={`Attendance ${Math.round(att.percentage)}%`}
+                        title={att.margin}
                         style={{
-                          color: att.isSafe
-                            ? "hsl(var(--tertiary))"
-                            : "hsl(var(--destructive))",
+                          color:
+                            att.state === "critical"
+                              ? "hsl(var(--critical))"
+                              : att.state === "caution"
+                                ? "hsl(var(--caution))"
+                                : att.state === "safe"
+                                  ? "hsl(var(--safe))"
+                                  : "hsl(var(--muted-foreground))",
                         }}
                       >
                         {Math.round(att.percentage)}%
