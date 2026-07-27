@@ -29,6 +29,6 @@
     "danger:db:reset": "npm run danger:db:reset -w database"
   },
   "devDependencies": {
-    "prettier": "^3.9.5"
+    "prettier": "^3.9.6"
   }
 }
