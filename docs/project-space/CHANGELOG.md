@@ -3,9 +3,18 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-27._
+_Last updated: 2026-07-28._
 
 ---
+
+## 2026-07-28
+
+- `feat(onboarding)`: **Onboarding now sets the student up instead of only profiling them.** The wizard went 5 → 9 steps, adding grading scale + attendance rule, term, subjects and timetable; `/api/onboarding/complete` creates the `Semester`, `Subject` and `ClassSlot` rows in one transaction, guarded so a re-run cannot duplicate them. Before this, a new account landed on a dashboard with no subjects, no timetable, no grade scale and no attendance rule — attendance, marks, the bunk calculator, the planner and the digest all had nothing to read (BUG-038). Verified end-to-end in a real browser against a scratch Postgres: nine steps produced 1 user, 1 college, 1 term, 3 subjects, 3 class slots and **7 auto-materialised attendance sessions**, with zero console or API errors. See DEC-038.
+- `feat(onboarding)`: **Colleges are typed, not picked from a list.** The 65 seeded Indian universities are gone from `seed.ts` (grade scales only now); rows are created on first use from what the student types, matched case-insensitively. This also fixed a silent data loss: `universityName` was accepted by the route's Zod body and never read, so anyone whose college wasn't on the list got a profile with no college attached (BUG-037). The 65 production rows were **deliberately left in place** — deleting them would blank `universityId` on existing profiles and community files. See DEC-037.
+- `fix(attendance)`: **Manual carry-over is finally writable.** `manualAttendedAdjust`/`manualTotalAdjust` had shipped in the schema and were read by the summary and the digest, but no route wrote them and no UI set them, so both were permanently 0 (BUG-036). `POST /api/attendance/settings` now accepts them and rejects `attended > held`; a new `CarriedAttendance` control sets them from `/attendance`. Same pass fixed a latent disagreement where the attendance page counted sessions *without* the carry-over while the summary endpoint included it (BUG-035), and closes the reachable half of the deferred BUG-032.
+- `fix(planner)`: **Classes and exams are back on the daily surfaces.** `TodayPlan` reads the timetable and marks again — today's classes in time order, assessments due within 7 days — and the dashboard's "Today's classes" panel is restored. Both were dropped in the v1 port even though the timetable data was already there driving attendance (BUG-034).
+- `fix(auth)`: **First login no longer 500s.** `getOrCreateCurrentUser()` relied on `prisma.upsert` to "guard against a race", but upsert is a SELECT then an INSERT — the several API calls a dashboard fires at once all missed the auth cache on a brand-new account, all found no row, and the losers returned 500 with `P2002` on `clerk_id`. Now catches `P2002` and re-reads. Caught by driving the wizard in a browser; no amount of reading had surfaced it (BUG-039).
+- `fix(attendance)`: **Stopped telling students they had no attendance requirement.** `marginSentence()`'s `none` state means both "no rule exists" and "nothing counted yet", and the first message won — so a student who set 75% in onboarding read "No attendance requirement set" on every subject on day one, and the function's own `total === 0` branch was dead code (BUG-040).
 
 ## 2026-07-27
 

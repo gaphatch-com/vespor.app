@@ -34,33 +34,48 @@ sprints, targeting an **August 1, 2026** launch.
 
 ## Features
 
-| Area | What it does |
-| --- | --- |
-| 🗂️ **Organize** | Subjects, rich notes (TipTap), file storage |
-| ✅ **Plan** | Tasks & deadlines |
-| 📊 **Attendance** | Tracking + a **bunk calculator** ("how many classes can I skip?") |
-| 🤖 **AI study tools** | Flashcards, quizzes, and an explainer powered by Claude |
-| 🌐 **Community** | A shared library of student-contributed material |
-| 💬 **WhatsApp bot** | Interact with Vespor from chat |
+| Area                  | What it does                                                                                                                                    |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🗂️ **Organize**       | Subjects (modules, lessons, formula cheat sheets), rich notes (TipTap), file storage                                                            |
+| ✅ **Plan**           | Tasks & deadlines, a weekly timetable, and a planner that merges today's classes, exams, tasks and reviews                                      |
+| 📊 **Attendance**     | Session-backed tracking + the **bunk calculator** ("how many classes can I skip?"). An unmarked class is _unknown_, never an absence            |
+| 🎓 **Marks & GPA**    | Assessments, published results and CGPA, on your own grading scale (India / US / UK / Canada / Germany / percentage), with two-phase CSV import |
+| 📰 **Daily briefing** | A timezone-aware digest of what's due, what's at risk and what's on today                                                                       |
+| 🤖 **AI study tools** | Flashcards, quizzes, an explainer and a study chat, powered by **DeepSeek**                                                                     |
+| 🎯 **Practice**       | Focus timer, spaced-repetition review, and a toolbox of unit/reference calculators                                                              |
+| 🔍 **Search**         | ⌘K across subjects, notes, tasks, assessments and files                                                                                         |
+| 🌐 **Community**      | A shared library of student-contributed material                                                                                                |
+| 💬 **Bots**           | WhatsApp and Telegram — interact with Vespor from chat                                                                                          |
+
+Onboarding sets the account up rather than just profiling it: it asks for your grading
+scale, attendance rule, current term, subjects and timetable, and creates them. Your
+college is **typed, not picked from a list** — Vespor is for students at any college.
 
 **Tiers:** Free · **Student Pro** (₹99/mo).
 
 ## Tech stack
 
 - **Framework** — Next.js 14 (App Router, TypeScript, `src/`, `@/*` paths)
-- **Data** — Supabase (Postgres + pgvector + Storage) via Prisma
-- **Auth** — Clerk v6
-- **AI** — Anthropic Claude (study tools) · OpenAI (embeddings / Whisper)
+- **Data** — Supabase (Postgres + pgvector + Storage) via Prisma, on Prisma Migrate
+- **Auth** — Clerk v6 (pinned — v7 needs Next 15)
+- **AI** — **DeepSeek**, OpenAI-compatible chat API. Live model is `deepseek-v4-flash` (set via `DEEPSEEK_MODEL`; `deepseek-chat` is only the in-code fallback). One swappable client in `frontend/src/lib/anthropic.ts` — the filename is historical
 - **Payments** — Stripe + Razorpay
-- **Messaging** — WhatsApp Cloud API · Resend (email)
-- **UI** — shadcn/ui (new-york) + Tailwind CSS 3.4 · MD3 design tokens · Manrope + Inter
+- **Messaging** — WhatsApp Cloud API · Telegram · Resend (email)
+- **UI** — shadcn/ui (new-york) + Tailwind CSS 3.4 · semantic design tokens · Bricolage Grotesque + Hanken Grotesk + Instrument Serif
 - **State / data** — Zustand · TanStack Query
 - **Editor / UX** — TipTap · sonner (toasts)
 - **Ops** — Vercel · PostHog (analytics) · Sentry (errors)
 
+> Every optional service is **guarded** — the app builds and runs before its keys exist
+> and returns a clean 503 once called without them. Connected today: Supabase, Clerk
+> (dev instance), DeepSeek. Still to land: Stripe, Razorpay, WhatsApp, Resend, Sentry,
+> PostHog.
+
 ## Getting started
 
-> 👋 **New teammate? Start with [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/ONBOARDING.md)** — it walks you from the GitHub invite to your first pull request.
+> 👥 **Vespor is built by two full-stack developers** — **Nisham** (founder) and **Affan** — working together across the whole codebase. No swim lanes, no per-area owners: either of them touches any part of it. Between them they also cover the QA, design and ops work older docs hand to other people.
+>
+> Setting up a fresh machine? [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/ONBOARDING.md) has the install-to-first-PR path.
 
 > 🧱 **This is a monorepo** (npm workspaces): `frontend/` (Next.js app), `backend/` (API), `database/` (Prisma), `ai/` (AI logic). One `npm install` at the root sets up all of them. See [`docs/CODEBASE_MAP.md`](./docs/CODEBASE_MAP.md).
 
@@ -91,20 +106,29 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the dev server on `localhost:3000` |
-| `npm run build` | Production build (also type-checks) |
-| `npm run start` | Serve the production build |
-| `npm run lint` | ESLint (`next/core-web-vitals` + prettier) |
-| `npm run format` | Prettier — write all files |
+| Command               | Description                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`         | Start the dev server on `localhost:3000`                                            |
+| `npm run build`       | Production build (also type-checks)                                                 |
+| `npm run start`       | Serve the production build                                                          |
+| `npm run lint`        | ESLint (`next/core-web-vitals` + prettier)                                          |
+| `npm run format`      | Prettier — write all files                                                          |
+| `npm run sync:schema` | Copy `database/prisma/schema.prisma` → `frontend/prisma/` (CI fails if they differ) |
+| `npm run db:migrate`  | `prisma migrate dev` — the only way to change the schema                            |
+| `npm run db:deploy`   | Apply migrations to production                                                      |
+| `npm run db:diff`     | Drift check: does the live DB match `schema.prisma`?                                |
+| `npm run db:seed`     | Seed the system grade scales                                                        |
+
+> There is **no automated test suite** in this repo. CI runs `lint`, `tsc --noEmit` for
+> `frontend/` and `backend/`, `prisma validate`, a production `build`, a schema-drift
+> gate, and a report-only `npm audit`. Treat those as the correctness bar for a change.
 
 ## Project structure
 
 ```
 frontend/       Next.js app — src/app (routes + api), src/components, hooks, lib, store, types
 backend/        Express API server (scaffold; routes migrate here over time)
-database/       Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql
+database/       Prisma — prisma/schema.prisma (59 models) + migrations + seed + rls.sql + storage.sql
 ai/             Shared AI logic (@vespor/ai)
 mobile-native/  Native SwiftUI iOS app
 android-native/ Native Kotlin/Compose Android app
@@ -117,10 +141,16 @@ docs/           PRDs, plans, business docs, team folders + toolkits
 ## Conventions
 
 - **Prettier** — no semicolons, double quotes, 2-space indent, `trailingComma: es5`
-- **Design tokens (MD3)** — semantic Tailwind classes mapped to CSS vars
-  (`bg-primary`, `bg-surface`, `text-muted-foreground`, …); never hardcode hex
-- **Fonts** — `font-display` (Manrope) for headings/numbers, `font-sans` (Inter) for body
+- **Design tokens** — semantic Tailwind classes mapped to CSS vars
+  (`bg-primary`, `bg-surface`, `text-muted-foreground`, …); never hardcode hex.
+  `frontend/src/app/globals.css` is the only source of truth for the palette — a warm
+  burnt-orange identity ("Ember", evolved into "v2")
+- **Fonts** — `font-display` (Bricolage Grotesque) for headings/numbers, `font-sans`
+  (Hanken Grotesk) for body, Instrument Serif for italic accent words
 - **shadcn** — add components with `npx shadcn@2 add <name>`; theme via tokens, not edits
+- **Schema changes go through Prisma Migrate** — edit `database/prisma/schema.prisma`,
+  run `npm run db:migrate`, then `npm run sync:schema`. `db push` is retired; the
+  `danger:db:*` scripts point at production
 
 See [`CLAUDE.md`](./CLAUDE.md) for the full working guide and [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 for the contribution workflow.

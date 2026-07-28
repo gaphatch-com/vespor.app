@@ -108,6 +108,10 @@ export async function GET() {
       canBunk: s.canBunk,
       mustAttend: s.mustAttend,
       margin: marginSentence(s),
+      // Classes carried over from before the student started using Vespor,
+      // echoed back so the UI can show and edit what it already stored.
+      carriedAttended: subject.manualAttendedAdjust,
+      carriedTotal: subject.manualTotalAdjust,
     }
   })
 

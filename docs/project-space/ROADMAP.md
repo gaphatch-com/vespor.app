@@ -2,7 +2,7 @@
 
 The timeline at a glance — phases, milestones, and what ships when. Scope detail lives in the PRDs (`../Vespor_PRD_BetaV1.md` + Sprint PRDs) and the original `../vespor_roadmaps.md`; this is the PM view.
 
-_Last updated: 2026-07-11._
+_Last updated: 2026-07-28._
 
 ---
 
@@ -28,9 +28,10 @@ Jun 26 ─────────── Jul 6 ───────────
 - ✅ All MVP features built + deployed · streams shipped · AI live (DeepSeek) · admin hardened
 - ✅ Live on **vespor.app** (custom domain live, DNS + SSL) · 10/10 E2E · AI on DeepSeek
 - ✅ **Vespor rebrand complete** — all 7 phases landed on main
+- ✅ **v1-rethink port live** (Jul 27) — marks & GPA (`/marks`), session-backed attendance, digest v2 (`/digest`), ⌘K search; schema at 59 tables on a migration history
 - ↪ Production Clerk **moved to Beta** — the `vespor.ed.co` custom domain plan was dropped 2026-07-14 (`vespor.app` is enough)
 - ⬜ Demo video + one-pager
-- ⬜ Waitlist-vs-open-signup launch decision
+- ⬜ Waitlist-vs-open-signup launch decision — note this is **two switches**, not one: the `ADMIN_EMAILS` launch gate (#158) *and* `NEXT_PUBLIC_WAITLIST_MODE`. See RISK-18.
 → See [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) for the go/no-go gates.
 
 ## MVP → Beta V1 (2026-08-01)
@@ -41,6 +42,7 @@ Everything in MVP **plus**:
 - ⚠️ **Start now — slow approvals:** Razorpay (KYC) + WhatsApp (Meta Business verification)
 - Perf pass (Lighthouse ≥ 85) · cross-browser QA
 - Pick beachhead college/city (founder decision)
+- **Merge PR #156** (9-step onboarding that provisions the account) and lift the launch gate, so a real student can actually reach onboarding in production
 
 ## Phase 2+ (post-Beta, schema already supports)
 

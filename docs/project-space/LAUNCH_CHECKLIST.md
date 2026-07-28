@@ -3,9 +3,9 @@
 The specific gates that must be green to ship — distinct from the general [`TASKS.md`](./TASKS.md) board. A red **blocking** gate = no launch. Complements the fuller `../lifecycle/03-before-launch/LAUNCH_READINESS_CHECKLIST.md`.
 
 **Legend:** ✅ Done · 🟡 In progress / partial · ⬜ Open · 🚫 Blocking (must be ✅ to ship)
-_Last updated: 2026-07-14._
+_Last updated: 2026-07-28._
 
-> **Changes since 2026-07-11:** Public site fully **redesigned** (admit-card auth, glass shell, light/dark toggle, darker coral) + new pages `/features` (live demos), `/news`, `/privacy`, `/terms`. **Blank sign-in fixed** — it was a broken CSP, **not** the dev Clerk instance (the dev instance works fine on vespor.app). App/dashboard **redesign started** (see `docs/APP_REDESIGN_PLAN.md`). CI on `main` unbroke (build + secret-scan). Full writeup: `summarizechat.md`.
+> **Changes since 2026-07-14:** The **v1-rethink port** landed and deployed (2026-07-27) — marks/GPA, session-backed attendance, digest v2, ⌘K; schema is now 59 tables, migrations applied and seeded on prod. **Onboarding was rewritten to 9 steps and now provisions the account** (2026-07-28) — but it sits on **PR #156, open and unmerged**, and cannot be exercised in production while the launch gate is up (**#158**). The two launch switches are now listed **separately** under Beta V1 below, because flipping one without the other breaks the funnel (RISK-18).
 
 ---
 
@@ -21,7 +21,7 @@ _Last updated: 2026-07-14._
 - ✅ Live on **vespor.app** (dev Clerk instance — fine for MVP and confirmed working on the prod domain; ~100-user cap + "Development mode" badge are the only limits)
 - ✅ **Sign-in works** — the blank-widget bug (broken CSP `'strict-dynamic' 'nonce-'`) was fixed 2026-07-14; ClerkJS + Google logo load
 - ↪ Production Clerk instance + `CLERK_WEBHOOK_SECRET` → **Beta** (for scale + removing the dev badge; NOT required for sign-in to function)
-- ✅ Supabase live (46 tables + RLS + storage; 65 universities)
+- ✅ Supabase live (59 tables + RLS on all + storage; 6 system grade scales). Universities are **no longer seeded** — students type their college and the row is created on first use (DEC-037); the original 65 rows are still in production pending a call on deleting them (**#157**).
 - ✅ Admin dashboard secured (Clerk allowlist)
 
 **Quality / security**
@@ -31,7 +31,7 @@ _Last updated: 2026-07-14._
 
 **Go-to-market**
 - ⬜ Demo video + one-pager
-- 🟡 Waitlist vs open sign-up — **currently in waitlist mode** (`NEXT_PUBLIC_WAITLIST_MODE` ≠ `false`, CTAs → `/waitlist`); flip to `false` to open direct sign-up at launch
+- 🟡 Waitlist vs open sign-up — **currently in waitlist mode** (`NEXT_PUBLIC_WAITLIST_MODE` ≠ `false`, CTAs → `/waitlist`); flip to `false` to open direct sign-up at launch. ⚠️ **This is only one of two switches** — see the Beta V1 pair below.
 - ✅ Landing + pricing **fully redesigned & live**; also `/features`, `/news`, `/privacy`, `/terms`, `/contact`
 
 **MVP go/no-go:** ✅ **Live and working** on `vespor.app` (dev Clerk). Only the two go-to-market items (demo, final waitlist decision) are open — neither blocks the app.
@@ -53,6 +53,13 @@ _Last updated: 2026-07-14._
 - ⬜ Beachhead college/city chosen
 - 🟡 **App/dashboard redesign** — started (calm elevation, 9/14 student pages on the shared shell + `PageHeader`); finish per `docs/APP_REDESIGN_PLAN.md`
 - ⬜ **Rotate the dev Clerk `sk_test`** (exposed in chat 2026-07-14) before/at Beta — Clerk dashboard → roll → update Vercel + local `.env.local`
+- ⬜ **Merge PR #156** 🚫 — the 9-step onboarding rewrite that provisions the account (Semester + Subjects + ClassSlots) is open and unmerged; `main` does not have it.
+
+**The two launch switches — both must flip, in this order** (RISK-18; flipping one alone breaks the funnel):
+
+- ⬜ **1. Lift or widen the launch gate** (`ADMIN_EMAILS`, issue **#158**) 🚫 — `middleware.ts` redirects every signed-in user who isn't an admin to `/launching-soon`, so **onboarding is unreachable in production today** and has never been walked there by a real account.
+- ⬜ **2. Set `NEXT_PUBLIC_WAITLIST_MODE=false`** 🚫 — swaps every sign-up CTA back from `/waitlist` to direct sign-up.
+- ⚠️ Both are env vars: neither takes effect on an existing build without `vercel deploy --prod`. Verify onboarding end-to-end on prod with a non-admin account **between** step 1 and step 2.
 
 **Beta go/no-go:** full product live; all 🚫 green.
 

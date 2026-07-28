@@ -3,7 +3,7 @@
 Every feature and its journey: **requested → planned → built → shipped**. Scope authority is the PRD; this tracks status + history.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done (built) · 🚀 Shipped (live in prod) · ⛔ Blocked
-_Last updated: 2026-07-27._
+_Last updated: 2026-07-28._
 
 ---
 
@@ -11,7 +11,7 @@ _Last updated: 2026-07-27._
 
 | ID | Feature | Area | Status | Planned | Shipped | Ref |
 |---|---|---|---|---|---|---|
-| FEAT-001 | Auth + onboarding wizard | frontend/backend | 🚀 Shipped | Sprint 1 | 2026-07-03 | streams added a 5th step (#38) |
+| FEAT-001 | Auth + onboarding wizard | frontend/backend | 🚀 Shipped | Sprint 1 | 2026-07-03 | streams added a 5th step (#38); **grew to 9 steps on 2026-07-28** — it now provisions the account (grade scale, attendance rule, term, subjects, timetable) instead of only recording demographics, and the college is typed rather than picked from a seeded list. BUG-037/038, DEC-037/038 |
 | FEAT-002 | App shell (Sidebar / TopBar / dashboard layout) | frontend | 🚀 Shipped | Sprint 1 | — | |
 | FEAT-003 | Dashboard (stats, streak, mastery, weekly chart, task widget) | frontend | 🚀 Shipped | Sprint 2 | — | |
 | FEAT-004 | Subjects — CRUD + free-tier 5-subject gate + detail page | frontend/backend | 🚀 Shipped | Sprint 2 | — | |

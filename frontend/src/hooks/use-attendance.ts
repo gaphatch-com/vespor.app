@@ -41,6 +41,9 @@ export type AttendanceSummary = {
   mustAttend: number | null
   /** The status in words — never rely on colour alone. */
   margin: string
+  /** Classes carried over from before the student started using Vespor. */
+  carriedAttended: number
+  carriedTotal: number
 }
 
 /** A class that happened but has not been answered for. */
@@ -198,5 +201,35 @@ export function useSetThreshold() {
       qc.invalidateQueries({
         queryKey: ["attendance", user?.id, vars.subjectId],
       }),
+  })
+}
+
+/**
+ * Carry attendance over from before the student started using Vespor. The
+ * two counts are added to everything derived from real records, so the whole
+ * attendance tree goes stale on a change — not just this subject.
+ */
+export function useSetCarriedAttendance() {
+  const qc = useQueryClient()
+  const { user } = useUser()
+  return useMutation({
+    mutationFn: async (input: {
+      subjectId: string
+      manualAttendedAdjust: number
+      manualTotalAdjust: number
+    }) => {
+      const res = await fetch("/api/attendance/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.error ?? "Failed to save")
+      }
+      return res.json()
+    },
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["attendance", user?.id] }),
   })
 }
