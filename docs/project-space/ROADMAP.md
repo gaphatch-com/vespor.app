@@ -11,7 +11,8 @@ _Last updated: 2026-07-28._
 | Milestone | Date | What it means |
 |---|---|---|
 | 🏁 **MVP** | **2026-07-06** | Investor-ready core, **Engineering** mode. Live URL, real auth/DB/AI, core flows working. |
-| 🚀 **Beta V1** | **2026-08-01** | Full product. **Engineering + Medical** modes, community, payments, WhatsApp bot, monitoring. |
+| 🚀 **Beta V1** | **2026-08-01** | Full product. **Engineering + Medical** modes, community, monitoring. **19 of 22 feature areas ship** — see `VERSION_CHECKLIST.md` §11. Out: billing, the chat bots, the mobile apps. |
+| 🪄 **v1.1** | post-launch | What Aug 1 could not include because it depends on someone else's approval: **WhatsApp + Telegram bots** (DEC-041), **billing** (Stripe/Razorpay keys), **mobile apps in the stores**. GitHub milestone `v1.1 — Post-Launch Features` (#132, #136–#142). |
 | 🌱 Phase 2+ | post-Beta | Growth features (below), driven by real metrics + feedback. |
 
 ## Timeline
@@ -38,15 +39,17 @@ Jun 26 ─────────── Jul 6 ───────────
 
 Everything in MVP **plus**:
 - **Medical mode** content polish (streams infra already shipped)
-- **Community library** (shipped) · **Razorpay** (India/UPI) · **WhatsApp bot** · **Resend** emails · **Sentry + PostHog**
-- ⚠️ **Start now — slow approvals:** Razorpay (KYC) + WhatsApp (Meta Business verification)
+- **Community library** (shipped) · **Razorpay** (India/UPI) · **Resend** emails · **Sentry + PostHog**
+- ↪ **WhatsApp + Telegram bots moved to v1.1** (DEC-041, 2026-07-28) — code-complete, returning 503, blocked on Meta verification and a public Telegram webhook. The public site was corrected so neither is advertised as shipped (BUG-043)
+- ⚠️ **Start now — slow approvals:** Razorpay (KYC) and, for v1.1, WhatsApp (Meta Business verification)
 - Perf pass (Lighthouse ≥ 85) · cross-browser QA
 - Pick beachhead college/city (founder decision)
-- ✅ **PR #156 merged** (`8ecb48e`) — 9-step onboarding that provisions the account. Still to do: **deploy `main`** (four merges ahead of prod) and lift the launch gate, so a real student can actually reach onboarding in production
+- ✅ **Deployed 2026-07-28** (`c4f4c14`) — the 9-step onboarding that provisions the account (#156, `8ecb48e`) is live. ⚠️ `main` has since moved past it: `2431b8c` (marketing copy) and the doc commits are **not** deployed
+- ⬜ **Walk the launch checklist on production** — `VERSION_CHECKLIST.md`, ~74 boxes; untickable until the launch gate lifts (#158)
 
 ## Phase 2+ (post-Beta, schema already supports)
 
-Lecture recording + Whisper · PYQ intelligence · screenshot OCR · AI tutor/RAG · **Commerce** mode (un-reserve) · Teacher mode · Institution mode · Telegram bot · gamification.
+Lecture recording + Whisper · PYQ intelligence · screenshot OCR · AI tutor/RAG · **Commerce** mode (un-reserve) · Teacher mode · Institution mode · gamification. _(The Telegram bot is no longer here — it is built and sits in **v1.1**, waiting on a token and a webhook.)_
 
 ## Strategy anchors (founder decisions, 2026-07-03)
 

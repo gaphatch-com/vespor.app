@@ -6,7 +6,11 @@
 >
 > **Right now you cannot tick most of this**, because `middleware.ts` redirects every signed-in non-admin to `/launching-soon` (issue #158). Lift that gate first — see §9.
 >
+> ⚠️ **"Built" here means on `main`, which is not the same as on production.** Live build is `c4f4c14`; `main` is `2431b8c`. The marketing-copy fix and all doc commits are **not deployed** — so §8's bot rows still read the old way on the live site. Run `vercel deploy --prod` before walking anything.
+>
 > Legend — **Built:** ✅ shipped & deployed · 🔒 code complete, waiting on keys · ⚠️ built but degraded · ⬜ not built
+
+_Last updated: 2026-07-28._
 
 ---
 
@@ -111,18 +115,18 @@
 
 Nothing here is broken; it is **not connected**. The risk is the UI _offering_ it.
 
-| ✓   | Feature                     | Built | What to check                                                                                              |
-| --- | --------------------------- | ----- | ---------------------------------------------------------------------------------------------------------- |
-| [ ] | Stripe checkout             | 🔒    | Returns 503. **Student Pro cannot be bought** — make sure no CTA implies otherwise.                        |
-| [ ] | Razorpay checkout           | 🔒    | Same. Slow approval — start early.                                                                         |
-| [ ] | WhatsApp bot                | 🔒    | Landing page mentions it. Decide: soften the copy or mark "coming soon".                                   |
-| [ ] | Telegram bot                | 🔒    |                                                                                                            |
-| [ ] | Email (Resend)              | 🔒    | The digest **cannot send** until this exists.                                                              |
-| [ ] | Push notifications          | ⬜    | No route writes a push token, so the table stays empty even with an FCM key.                               |
-| [ ] | Sentry + PostHog            | 🔒    | Launching with no error tracking is a real choice — make it deliberately.                                  |
-| [ ] | Digest cron runs hourly     | ⚠️    | Runs **daily** at 07:00 IST; Vercel Hobby refuses sub-daily. Non-IST users get it at the wrong local time. |
-| [ ] | Commerce stream             | ⬜    | Shown disabled in the picker.                                                                              |
-| [ ] | Teacher / Institution modes | ⬜    | Shown disabled in onboarding.                                                                              |
+| ✓   | Feature                     | Built | What to check                                                                                                                                                                                                                       |
+| --- | --------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [ ] | Stripe checkout             | 🔒    | Returns 503. **Student Pro cannot be bought** — make sure no CTA implies otherwise.                                                                                                                                                 |
+| [ ] | Razorpay checkout           | 🔒    | Same. Slow approval — start early.                                                                                                                                                                                                  |
+| [ ] | WhatsApp bot                | 🔒    | **Copy fixed 2026-07-28** (`2431b8c`, DEC-041) — now "Coming next" on `/features`, dropped from the marquee/FAQ/footer, and no longer the landing bot card. ⚠️ **Not deployed yet** — confirm on the live site after the next ship. |
+| [ ] | Telegram bot                | 🔒    | **Was a Free-tier perk on `/pricing` while returning 503** (BUG-043) — removed. Pro now lists both bots as "coming next", last. ⚠️ Verify on the live site after the next ship.                                                     |
+| [ ] | Email (Resend)              | 🔒    | The digest **cannot send** until this exists.                                                                                                                                                                                       |
+| [ ] | Push notifications          | ⬜    | No route writes a push token, so the table stays empty even with an FCM key.                                                                                                                                                        |
+| [ ] | Sentry + PostHog            | 🔒    | Launching with no error tracking is a real choice — make it deliberately.                                                                                                                                                           |
+| [ ] | Digest cron runs hourly     | ⚠️    | Runs **daily** at 07:00 IST; Vercel Hobby refuses sub-daily. Non-IST users get it at the wrong local time.                                                                                                                          |
+| [ ] | Commerce stream             | ⬜    | Shown disabled in the picker.                                                                                                                                                                                                       |
+| [ ] | Teacher / Institution modes | ⬜    | Shown disabled in onboarding.                                                                                                                                                                                                       |
 
 ---
 
@@ -159,30 +163,30 @@ The main features of the app. A checked box means it **is included in v1** — a
 
 Ticked below on the evidence: built, deployed, and reachable by a student on 1 Aug. The three unticked rows are unticked because **nothing you do to the code makes them shippable that day** — they need external accounts or an app-store review. Override any of these; they are scope calls, not facts.
 
-| Checkbox | Features                        | Notes                                                                                                              |
-| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [x]      | Auth & onboarding               |                                                                                                                    |
-| [x]      | Subjects                        |                                                                                                                    |
-| [x]      | Notes                           |                                                                                                                    |
-| [x]      | Files                           |                                                                                                                    |
-| [x]      | Tasks                           |                                                                                                                    |
-| [x]      | Timetable                       |                                                                                                                    |
-| [x]      | Attendance & bunk calculator ⭐ |                                                                                                                    |
-| [x]      | Marks & GPA                     |                                                                                                                    |
-| [x]      | AI study tools                  | Chat, flashcards, quiz, explainer. Mindmap has no UI — excluded.                                                   |
-| [x]      | Planner                         |                                                                                                                    |
-| [x]      | Focus timer                     |                                                                                                                    |
-| [x]      | Review (spaced repetition)      |                                                                                                                    |
-| [x]      | Toolbox                         |                                                                                                                    |
-| [x]      | Daily briefing                  | The `/digest` screen only. Email and push **cannot send** (no Resend/FCM keys), and the cron is daily, not hourly. |
-| [x]      | Community library               |                                                                                                                    |
-| [x]      | Global search (⌘K)              |                                                                                                                    |
-| [x]      | Settings & themes               |                                                                                                                    |
-| [x]      | Free vs Student Pro plans       | Free limits are enforced. **Nobody can become Pro** until billing has keys, so in practice everyone is Free.       |
-| [x]      | Admin dashboard                 | Internal only, Clerk email allowlist.                                                                              |
-| [ ]      | Billing (Stripe / Razorpay)     | Code complete, returns 503. Razorpay approval takes days — start now if this must be in v1.                        |
-| [ ]      | WhatsApp & Telegram bots        | Code complete, returns 503. Meta approval is slow. ⚠️ The landing page currently advertises the WhatsApp bot.      |
-| [ ]      | Mobile apps (iOS / Android)     | Both built and committed, but **not submitted to either store**, so no student can install one on 1 Aug.           |
+| Checkbox | Features                        | Notes                                                                                                                                 |
+| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [x]      | Auth & onboarding               |                                                                                                                                       |
+| [x]      | Subjects                        |                                                                                                                                       |
+| [x]      | Notes                           |                                                                                                                                       |
+| [x]      | Files                           |                                                                                                                                       |
+| [x]      | Tasks                           |                                                                                                                                       |
+| [x]      | Timetable                       |                                                                                                                                       |
+| [x]      | Attendance & bunk calculator ⭐ |                                                                                                                                       |
+| [x]      | Marks & GPA                     |                                                                                                                                       |
+| [x]      | AI study tools                  | Chat, flashcards, quiz, explainer. Mindmap has no UI — excluded.                                                                      |
+| [x]      | Planner                         |                                                                                                                                       |
+| [x]      | Focus timer                     |                                                                                                                                       |
+| [x]      | Review (spaced repetition)      |                                                                                                                                       |
+| [x]      | Toolbox                         |                                                                                                                                       |
+| [x]      | Daily briefing                  | The `/digest` screen only. Email and push **cannot send** (no Resend/FCM keys), and the cron is daily, not hourly.                    |
+| [x]      | Community library               |                                                                                                                                       |
+| [x]      | Global search (⌘K)              |                                                                                                                                       |
+| [x]      | Settings & themes               |                                                                                                                                       |
+| [x]      | Free vs Student Pro plans       | Free limits are enforced. **Nobody can become Pro** until billing has keys, so in practice everyone is Free.                          |
+| [x]      | Admin dashboard                 | Internal only, Clerk email allowlist.                                                                                                 |
+| [ ]      | Billing (Stripe / Razorpay)     | Code complete, returns 503. Razorpay approval takes days — start now if this must be in v1.                                           |
+| [ ]      | WhatsApp & Telegram bots        | Code complete, returns 503. Meta approval is slow. **v1.1** (DEC-041). Site copy corrected 2026-07-28 (`2431b8c`) — not deployed yet. |
+| [ ]      | Mobile apps (iOS / Android)     | Both built and committed, but **not submitted to either store**, so no student can install one on 1 Aug.                              |
 
 ---
 
@@ -211,7 +215,7 @@ The same scope as §11, written the way a student would say it. Ticked = they ge
 | [x]      | Make it mine — my profile, my stream, dark mode                                              |                                                                                |
 | [x]      | Use the whole thing free                                                                     | Student Pro is advertised but **can't be bought yet**, so everyone is on free. |
 | [ ]      | Pay to upgrade to Student Pro                                                                | Needs payment provider approval first.                                         |
-| [ ]      | Use Vespor from WhatsApp or Telegram without opening the site                                | ⚠️ The landing page currently promises this.                                   |
+| [ ]      | Use Vespor from WhatsApp or Telegram without opening the site                                | v1.1. The site no longer promises it (`2431b8c`, awaiting deploy).             |
 | [ ]      | Install Vespor as an app on my phone                                                         | Both apps are built but neither is in a store yet.                             |
 
 _The admin dashboard isn't listed here — it's internal, not something a student gets._

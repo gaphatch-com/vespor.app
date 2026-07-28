@@ -5,11 +5,23 @@ What's done, what's in progress, what's left — grouped by milestone. Detailed 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
 _Last updated: 2026-07-28._
 
+## ✅ Done — release, deploy and honesty pass (2026-07-28, second half, on `main`)
+
+- ✅ **Deployed to production** — `c4f4c14` shipped as `dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`, live on https://vespor.app. Verified after: public pages 200, every authenticated API route 401 unauthenticated, `/api/cron/digest` 401, protected routes 307 to the Clerk dev-instance handshake (a bare `fetch` reports 404 there — known artifact, not a failure).
+- ✅ **Retracted the BUG-041 production-outage claim** (`4d04ad1`). It had been written into BUGS, CHANGELOG, LAUNCH_CHECKLIST, HANDOFF and a commit message on the strength of `vercel env pull` returning `DEEPSEEK_MODEL=""`. Vercel `sensitive` vars are unreadable and pull as `""` whatever they contain — `DEEPSEEK_API_KEY` reads identically and is certainly set. The outage was never demonstrated and now cannot be: the original value was deleted during the investigation. **Lesson recorded as DEC-042.**
+- ✅ **`DEEPSEEK_MODEL` = `deepseek-v4-flash` on production + preview**, recreated as type `encrypted` so it can be read back and audited (verified via `vercel env pull`). The in-code default is the same string.
+- ✅ **The site stopped advertising the chat bots as shipped** (`2431b8c`) — the Telegram bot was a **Free-tier perk** and both bots were **Pro perks** on `/pricing` while returning 503, so the ₹99 upgrade was partly sold on a feature that does not exist. BUG-043, DEC-041, RISK-20. ⚠️ **On `main`, not yet deployed.**
+- ✅ **`VERSION_CHECKLIST.md` created** (repo root) — the launch instrument: ~74 unticked verification boxes across §1–§10 organised by what a student does, plus §11 (22 feature areas, 19 in v1) and §12 (the same scope in the student's own words).
+- ✅ **Branch hygiene** — deleted two fully-merged stale branches (`chore/post-review-cleanup`, `feat/onboarding-setup-and-v1-parity`), verified by tree comparison because squash merges defeat `git branch --merged`. **Fast-forwarded the six per-area branches** (`ai`, `backend`, `database`, `frontend`, `mobile-native`, `android-native`) from `810cf02` → `3f2ee38`; they had been 182 commits behind, 0 ahead, frozen since 2026-07-13. Kept deliberately — refresh with `git merge --ff-only origin/main`.
+- ✅ **GitHub milestones, projects and issue triage** — new `v1.1 — Post-Launch Features` milestone; #101/#102/#103 → Beta V1, #98 → Services & Keys, #47/#48/#49/#94 → Post-Beta, #132 + #136–#142 → v1.1. All three Projects got accurate READMEs; **Vespor Sprint Roadmap is now flagged historical** (its S1 D7 / S2 D14 framing was overtaken weeks ago — the Beta V1 milestone is the real blocker list). Closed #161, #162, **#48** (BUG-009 was Groq's free tier; the provider became DeepSeek 2026-07-14) and **#115** (native apps built and committed; store submission is not a Beta blocker). Comments added to #157, #158.
+- ⬜ **Deploy `main` again** — `2431b8c` and every doc commit after `c4f4c14` are not live. `vercel deploy --prod`.
+- ⬜ **Walk `VERSION_CHECKLIST.md` §1–§7 on production** — untickable until the launch gate lifts (#158). This is the actual go/no-go.
+
 ## 👀 Review — onboarding provisioning + v1 parity gaps (2026-07-28, branch `feat/onboarding-setup-and-v1-parity`)
 
 **Why this exists:** diffing this codebase against `vespor-v1` surfaced four things the port dropped. Fixing them turned up two more defects that only a running browser could find.
 
-**Status: ✅ MERGED to `main` as `8ecb48e` (PR #156), after a documented pre-launch review. ⚠️ NOT on production** — git auto-deploy does not fire, so prod still runs the 2026-07-27 build. Ship with `vercel deploy --prod`.
+**Status: ✅ MERGED to `main` as `8ecb48e` (PR #156), after a documented pre-launch review, and ✅ DEPLOYED to production 2026-07-28 as `c4f4c14`** (`dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`). Git auto-deploy does not fire — it went out with `vercel deploy --prod`, and the same is true of every ship after it.
 
 - ✅ **Onboarding provisions the account** — 5 → 9 steps (grading scale + attendance rule, term, subjects, timetable); the route creates Semester + Subjects + ClassSlots in one transaction, guarded against duplicate runs. BUG-038, DEC-038.
 - ✅ **Colleges are typed, not picked** — 65 seeded universities removed from `seed.ts`; rows created on first use, matched case-insensitively. Fixes `universityName` being accepted and discarded. BUG-037, DEC-037.
@@ -161,7 +173,7 @@ _Last updated: 2026-07-28._
 
 - ⬜ **Production Clerk instance** — Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`. (The `vespor.ed.co` custom domain plan was dropped 2026-07-14 — `vespor.app` is the only production domain, no DNS work needed here.)
 - ⬜ **Razorpay** — start account/KYC application (slow approval) → keys + webhook
-- ⬜ **WhatsApp Cloud API** — start Meta Business verification (slow) → keys; confirm DB `verifyCode` fields
+- ↪ **WhatsApp Cloud API → v1.1, not Beta** (DEC-041) — start Meta Business verification anyway (it is the long pole); then keys + confirm the DB `verifyCode` fields. Same for the **Telegram bot** (token + public webhook). Neither is advertised on the site any more (BUG-043).
 - ⬜ **Resend** — key + verified domain + `CRON_SECRET` (✅ `vercel.json` cron entry now added)
 - ⬜ **Sentry + PostHog** — DSNs/keys
 - ⬜ Lighthouse ≥ 85 perf pass · cross-browser QA

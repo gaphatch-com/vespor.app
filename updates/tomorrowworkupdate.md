@@ -6,15 +6,21 @@
 
 ## 2026-07-29 — Wednesday
 
-> **First action of the day: `vercel deploy --prod`.** `main` is four merges ahead of production (`8ecb48e`, `c48f6df`, `1309477`, `c06644f`) and git auto-deploy does not fire, so none of yesterday's work — including the 9-step onboarding and the AI model fix — is live. Confirm `DEEPSEEK_MODEL` in Vercel while you are there (BUG-041).
+> **First action of the day: `vercel deploy --prod`.** `c4f4c14` went live yesterday, but `main` has moved past it — the marketing-copy fix (`2431b8c`) and every doc commit after it are **not** on production. Until you ship, `/pricing` still lists a **Telegram bot as a Free-tier perk** and both bots as Pro perks, all of which return 503 (BUG-043). That is the one thing on this page a visitor can see.
+>
+> **Then walk `VERSION_CHECKLIST.md`** — the launch instrument now, ~74 boxes organised by what a student does. §1–§7 are untickable until the launch gate lifts (#158), so lifting the gate is what unblocks the rest of the week.
+>
+> `DEEPSEEK_MODEL` is **settled** — `deepseek-v4-flash` on production + preview, type `encrypted`, verified by `vercel env pull`. The earlier "AI has been broken for four days" claim was **retracted** (BUG-041, DEC-042); do not re-open it.
 
 ### Track A — Deploy (first; everything else waits on it)
 
-| Priority | Task                                                       | Where            | Notes                                                                                                                                                                                                                                                                                                                       |
-| -------- | ---------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔴       | **Deploy `main` to production** — `vercel deploy --prod`   | deploy           | ✅ PR #156 merged (`8ecb48e`), along with #153, #149 and #163. But **`main` is four merges ahead of prod and git auto-deploy does not fire**, so none of it is live. Confirm `DEEPSEEK_MODEL` is set in Vercel while there (BUG-041), then smoke-test `/onboarding`, `/marks`, `/digest` and ⌘K against the deployed build. |
-| 🟡       | **Decide #157 — the 65 seeded universities in production** | Supabase         | Founder call, not a command: the FK is `onDelete: SetNull`, so deleting blanks `universityId` on existing profiles **and** community files. Leaving them is defensible.                                                                                                                                                     |
-| 🟡       | **#160 — `weekStartDay` / `country`**                      | `StudentProfile` | Wire them into the wizard or mark them deliberately inert. Still read by nothing after the wizard grew to nine steps.                                                                                                                                                                                                       |
+| Priority | Task                                                       | Where                  | Notes                                                                                                                                                                                                                                                                                                                     |
+| -------- | ---------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔴       | **Deploy `main` to production** — `vercel deploy --prod`   | deploy                 | `c4f4c14` is live; `main` is `2431b8c`. Git auto-deploy does not fire. **Then verify on the live site** that `/`, `/pricing`, `/features`, `/waitlist` and the footer no longer advertise the WhatsApp/Telegram bots (BUG-043) — that is the point of the ship. Smoke-test `/onboarding`, `/marks`, `/digest` and ⌘K too. |
+| 🔴       | **Walk `VERSION_CHECKLIST.md` §1–§7 on production**        | `VERSION_CHECKLIST.md` | The actual go/no-go. Blocked on the launch gate (#158) — lift or widen `ADMIN_EMAILS` first, per its §9. Every box is deliberately unticked: "built and deployed" is not the same claim as "works for a student".                                                                                                         |
+| 🟢       | **Re-run the branch catch-up**                             | git                    | The six per-area branches were fast-forwarded to `3f2ee38` yesterday and already lag `2431b8c`. `git merge --ff-only origin/main` per branch — never a plain merge; they are meant to be pure views of `main`.                                                                                                            |
+| 🟡       | **Decide #157 — the 65 seeded universities in production** | Supabase               | Founder call, not a command: the FK is `onDelete: SetNull`, so deleting blanks `universityId` on existing profiles **and** community files. Leaving them is defensible.                                                                                                                                                   |
+| 🟡       | **#160 — `weekStartDay` / `country`**                      | `StudentProfile`       | Wire them into the wizard or mark them deliberately inert. Still read by nothing after the wizard grew to nine steps.                                                                                                                                                                                                     |
 
 ### Track B — The surfaces still never walked in a browser
 
@@ -45,12 +51,13 @@
 
 ### Routine
 
-| Task                                   | Notes                                                                                                                 |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `docs/project-space/` tracker sync     | Run docs-tracker subagent before session end                                                                          |
-| `HANDOFF.md` update                    | Keep HEAD ref + state current                                                                                         |
-| `workupdate.md` / `todayworkupdate.md` | Log every change same session                                                                                         |
-| Daily rotation check                   | The 00:00 IST reset did **not** run on 07-28; yesterday/today were rotated by hand. Confirm the workflows are firing. |
+| Task                                   | Notes                                                                                                                                                                                                                                               |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/project-space/` tracker sync     | Run docs-tracker subagent before session end                                                                                                                                                                                                        |
+| `HANDOFF.md` update                    | Keep HEAD ref + state current                                                                                                                                                                                                                       |
+| `workupdate.md` / `todayworkupdate.md` | Log every change same session                                                                                                                                                                                                                       |
+| Daily rotation check                   | The 00:00 IST reset did **not** run on 07-28; yesterday/today were rotated by hand. `rotate-workupdates.yml` replaced the three racing workflows on 07-28 (BUG-042) — confirm the new single job actually fires.                                    |
+| Parallel session in the tree           | Habits work (`Habit`/`HabitLog` in `schema.prisma`, `api/habits/`, `components/habits/`, `use-habits.ts`, `lib/habit-tracker.ts`) is **not ours**. `tsc --noEmit` shows 11 errors, all in it — they need `npm run sync:schema`. Never `git add -A`. |
 
 ---
 

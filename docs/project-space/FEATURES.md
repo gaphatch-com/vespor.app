@@ -30,7 +30,8 @@ _Last updated: 2026-07-28._
 |---|---|---|---|---|---|---|
 | FEAT-013 | Community library (browse, search, university filter, Pro upload) | frontend/backend | 🚀 Shipped | Sprint 4 | 2026-07-03 | streams filter added #36 |
 | FEAT-014 | Razorpay (India/UPI) billing | backend | ✅ Done (guarded) | Sprint 4 | — | ⛔ awaiting account approval + keys |
-| FEAT-015 | ⭐ WhatsApp bot (link/help/save/ask/bunk) | backend | ✅ Done (guarded) | Sprint 4 | — | ⛔ awaiting Meta approval + keys; DB verifyCode fields |
+| FEAT-015 | ⭐ WhatsApp bot (link/help/save/ask/bunk) | backend | ✅ Done (guarded) — **moved to v1.1** | Sprint 4 | — | ⛔ awaiting Meta approval + keys; DB verifyCode fields. **Not in v1** (DEC-041, 2026-07-28) — Meta Business verification cannot complete before Aug 1. Public-site copy corrected the same day so the bot is no longer advertised as shipped (BUG-043, `2431b8c`); `/features` keeps it behind a "Coming next" badge. |
+| FEAT-015a | ⭐ Telegram bot (universal channel, free + Pro) | backend | ✅ Done (guarded) — **moved to v1.1** | 2026-07-14 | — | Built `1e2f0f9`-era (DEC-017); needs a bot token + a public webhook. **Not in v1** (DEC-041). Was listed as a **Free-tier perk** on `/pricing` while returning 503 — removed 2026-07-28 (BUG-043). Supersedes the Telegram half of the FEAT-106 backlog row. |
 | FEAT-016 | Resend emails (welcome/upgrade/digest + cron) | backend | ✅ Done (guarded) | Sprint 5 | — | needs key + domain + CRON_SECRET |
 | FEAT-017 | Monitoring — Sentry + PostHog | infra | ✅ Done (guarded) | Sprint 5 | — | needs DSNs/keys |
 
@@ -115,4 +116,4 @@ Source and provenance: `docs/v1-rethink/README.md`. Built and green on lint + bu
 | FEAT-103 | AI tutor / RAG over own material | ⬜ To do | pgvector ready |
 | FEAT-104 | Commerce stream mode (currently reserved/disabled) | ⬜ To do | enum value exists; UI disabled |
 | FEAT-105 | Teacher mode · Institution mode | ⬜ To do | tables exist |
-| FEAT-106 | Telegram bot · Gamification | ⬜ To do | |
+| FEAT-106 | Gamification | ⬜ To do | The Telegram bot half of this row is obsolete — it was **built** on 2026-07-14 and now tracks as **FEAT-015a**, deferred to **v1.1** (DEC-041). |
