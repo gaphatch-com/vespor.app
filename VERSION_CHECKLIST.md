@@ -157,32 +157,32 @@ Nothing here is broken; it is **not connected**. The risk is the UI _offering_ i
 
 The main features of the app. A checked box means it **is included in v1** — a scope decision, not a "does it work" tick (that's §1–§7).
 
-⚠️ Billing and the chat bots have no keys and return 503 today, so they cannot ship on Aug 1 whatever you tick. See §8.
+Ticked below on the evidence: built, deployed, and reachable by a student on 1 Aug. The three unticked rows are unticked because **nothing you do to the code makes them shippable that day** — they need external accounts or an app-store review. Override any of these; they are scope calls, not facts.
 
-| Checkbox | Features                        | Notes |
-| -------- | ------------------------------- | ----- |
-| [ ]      | Auth & onboarding               |       |
-| [ ]      | Subjects                        |       |
-| [ ]      | Notes                           |       |
-| [ ]      | Files                           |       |
-| [ ]      | Tasks                           |       |
-| [ ]      | Timetable                       |       |
-| [ ]      | Attendance & bunk calculator ⭐ |       |
-| [ ]      | Marks & GPA                     |       |
-| [ ]      | AI study tools                  |       |
-| [ ]      | Planner                         |       |
-| [ ]      | Focus timer                     |       |
-| [ ]      | Review (spaced repetition)      |       |
-| [ ]      | Toolbox                         |       |
-| [ ]      | Daily briefing                  |       |
-| [ ]      | Community library               |       |
-| [ ]      | Global search (⌘K)              |       |
-| [ ]      | Settings & themes               |       |
-| [ ]      | Free vs Student Pro plans       |       |
-| [ ]      | Billing (Stripe / Razorpay)     |       |
-| [ ]      | WhatsApp & Telegram bots        |       |
-| [ ]      | Mobile apps (iOS / Android)     |       |
-| [ ]      | Admin dashboard                 |       |
+| Checkbox | Features                        | Notes                                                                                                              |
+| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [x]      | Auth & onboarding               |                                                                                                                    |
+| [x]      | Subjects                        |                                                                                                                    |
+| [x]      | Notes                           |                                                                                                                    |
+| [x]      | Files                           |                                                                                                                    |
+| [x]      | Tasks                           |                                                                                                                    |
+| [x]      | Timetable                       |                                                                                                                    |
+| [x]      | Attendance & bunk calculator ⭐ |                                                                                                                    |
+| [x]      | Marks & GPA                     |                                                                                                                    |
+| [x]      | AI study tools                  | Chat, flashcards, quiz, explainer. Mindmap has no UI — excluded.                                                   |
+| [x]      | Planner                         |                                                                                                                    |
+| [x]      | Focus timer                     |                                                                                                                    |
+| [x]      | Review (spaced repetition)      |                                                                                                                    |
+| [x]      | Toolbox                         |                                                                                                                    |
+| [x]      | Daily briefing                  | The `/digest` screen only. Email and push **cannot send** (no Resend/FCM keys), and the cron is daily, not hourly. |
+| [x]      | Community library               |                                                                                                                    |
+| [x]      | Global search (⌘K)              |                                                                                                                    |
+| [x]      | Settings & themes               |                                                                                                                    |
+| [x]      | Free vs Student Pro plans       | Free limits are enforced. **Nobody can become Pro** until billing has keys, so in practice everyone is Free.       |
+| [x]      | Admin dashboard                 | Internal only, Clerk email allowlist.                                                                              |
+| [ ]      | Billing (Stripe / Razorpay)     | Code complete, returns 503. Razorpay approval takes days — start now if this must be in v1.                        |
+| [ ]      | WhatsApp & Telegram bots        | Code complete, returns 503. Meta approval is slow. ⚠️ The landing page currently advertises the WhatsApp bot.      |
+| [ ]      | Mobile apps (iOS / Android)     | Both built and committed, but **not submitted to either store**, so no student can install one on 1 Aug.           |
 
 ---
 
