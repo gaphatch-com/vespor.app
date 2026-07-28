@@ -1,0 +1,120 @@
+name: Rotate work-update files
+
+# One workflow rotates all three daily files at 00:00 IST.
+#
+# It replaces reset-today/reset-yesterday/reset-tomorrow, which were three
+# separate workflows on the SAME cron, each pushing its own commit to main.
+# That was wrong in two ways (issue #162):
+#
+#   1. They raced. reset-yesterday blanked the same file that a corrected
+#      reset-today needs to archive into, and the winner was down to runner
+#      scheduling.
+#   2. They destroyed rather than rotated. Whatever the day's log held was
+#      overwritten with an empty table — and because three jobs pushed to main
+#      within seconds, any open PR touching these files conflicted against
+#      *blank* content, so resolving it the obvious way silently threw away a
+#      day of work. That happened to PR #156 on 2026-07-28.
+#
+# Now: today's entries move into yesterday's file, then today and tomorrow get
+# fresh templates, in one job and one commit. workupdate.md (the permanent
+# ledger) is never touched here.
+on:
+  schedule:
+    - cron: "30 18 * * *" # 00:00 IST = 18:30 UTC (previous day)
+  workflow_dispatch: {} # manual trigger, for testing the rotation
+
+permissions:
+  contents: write
+
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Rotate today's log into yesterday's file
+        run: |
+          set -euo pipefail
+          TODAY=updates/todayworkupdate.md
+          YESTERDAY=updates/yesterdayworkupdate.md
+
+          # A table row that is neither the header nor the |---| delimiter is a
+          # real entry. Only rotate when there is something to rotate — an empty
+          # day must not overwrite yesterday with nothing.
+          # NOTE: `|| echo 0` would be wrong here — grep -c already prints "0"
+          # when it matches nothing AND exits 1, so the fallback would append a
+          # second "0" and the arithmetic below would fail on "0\n0".
+          ROWS=$(grep -c '^| ' "$TODAY" 2>/dev/null || true)
+          DELIMS=$(grep -c '^|---' "$TODAY" 2>/dev/null || true)
+          REAL=$(( ${ROWS:-0} - ${DELIMS:-0} - 1 )) # minus the header row
+
+          if [ "$REAL" -gt 0 ]; then
+            echo "Archiving $REAL entr(y|ies) into $YESTERDAY"
+            awk '/^## [0-9]{4}-[0-9]{2}-[0-9]{2}/,0' "$TODAY" > /tmp/archive.md
+            {
+              echo "# Yesterday's Work Update"
+              echo
+              echo "**Only the previous day's work**, rotated here automatically at **00:00 IST** by \`.github/workflows/rotate-workupdates.yml\`. The permanent, date-ordered history lives in [\`workupdate.md\`](../workupdate.md)."
+              echo
+              echo "---"
+              echo
+              cat /tmp/archive.md
+            } > /tmp/yesterday.new
+            mv /tmp/yesterday.new "$YESTERDAY"
+          else
+            echo "Today's file has no entries — leaving yesterday's file alone"
+          fi
+
+      - name: Write fresh templates for today and tomorrow
+        run: |
+          set -euo pipefail
+          DATE=$(TZ='Asia/Kolkata' date +%F)
+          DAY=$(TZ='Asia/Kolkata' date +%A)
+          NEXT=$(TZ='Asia/Kolkata' date -d '+1 day' +%F)
+          NEXTDAY=$(TZ='Asia/Kolkata' date -d '+1 day' +%A)
+
+          cat > updates/todayworkupdate.md <<EOF
+          # Today's Work Update
+
+          **Only today's work.** Rotated at **00:00 IST** daily — yesterday's entries move to [\`yesterdayworkupdate.md\`](./yesterdayworkupdate.md), they are never deleted. Permanent history: [\`workupdate.md\`](../workupdate.md).
+
+          ---
+
+          ## ${DATE} — ${DAY}
+
+          | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+          |---|---|---|---|---|---|
+
+          ---
+
+          _Format matches \`workupdate.md\`'s Work Log table exactly. Add a row here the same session a change lands; \`workupdate.md\` gets the same row independently — the two are kept in sync manually, not derived from each other._
+          EOF
+
+          cat > updates/tomorrowworkupdate.md <<EOF
+          # Tomorrow's Work Plan
+
+          **What's queued for tomorrow** — a plan, not a log. Rotated at **00:00 IST** daily by \`.github/workflows/rotate-workupdates.yml\`.
+
+          ---
+
+          ## ${NEXT} — ${NEXTDAY}
+
+          | Priority | Track | What | Why it matters |
+          |---|---|---|---|
+
+          ---
+
+          _Anything still open here at the end of a day should either move into today's log or be dropped deliberately._
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add updates/todayworkupdate.md updates/yesterdayworkupdate.md updates/tomorrowworkupdate.md
+          git diff --cached --quiet && echo "No change (already rotated)" && exit 0
+          git commit -m "chore(workupdate): rotate daily files at 00:00 IST"
+          git push

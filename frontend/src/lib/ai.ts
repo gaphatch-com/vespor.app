@@ -4,9 +4,13 @@
 // env var below; the request/response shape is the OpenAI chat format.
 const ENDPOINT = "https://api.deepseek.com/v1/chat/completions"
 // Overridable via DEEPSEEK_MODEL so the model can be swapped without a code
-// change. NOTE: "deepseek-chat" is deprecated on 2026-07-24 — set
-// DEEPSEEK_MODEL=deepseek-v4-flash (its same-price successor) before then.
-const MODEL = process.env.DEEPSEEK_MODEL || "deepseek-chat"
+// change. The default is the CURRENT model, deliberately: "deepseek-chat" was
+// deprecated on 2026-07-24, so leaving it as the fallback meant any
+// environment that had not set DEEPSEEK_MODEL — a fresh deploy, a preview
+// build, a new contributor's .env — silently called a dead model and every AI
+// feature failed. A default has to be something that works when nobody has
+// configured anything.
+const MODEL = process.env.DEEPSEEK_MODEL || "deepseek-v4-flash"
 
 // Abort a stuck upstream call rather than letting it run to the serverless
 // function limit (~300s). When the provider works, completions return in well

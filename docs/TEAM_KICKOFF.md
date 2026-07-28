@@ -2,6 +2,8 @@
 
 **Read this first. ~10 minutes to understand what we're building, why, and your part in it.**
 For the Vespor team · A Gaphatch venture (Tuenx Technologies Pvt. Ltd.)
+> ⚠️ **STALE ON THE ROSTER (flagged 2026-07-28, RISK-19).** This document describes a four-person team with per-area swim lanes. Vespor is built by **two full-stack developers — Nisham and Affan — working together across the whole codebase, with no per-area owners** (DEC-039). Treat any ownership table, assignment or "your area" framing below as historical. The current roster is in [`project-space/master-overview.md`](./project-space/master-overview.md); everything else here (product context, process, sprint structure) still applies.
+
 
 > This is the one doc to get you oriented. Deeper docs are linked at the end. If you read nothing else, read sections 1–4 and 6.
 

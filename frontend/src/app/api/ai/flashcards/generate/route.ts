@@ -6,7 +6,7 @@ import {
   getOrCreateCurrentUser,
   serviceConfigured,
 } from "@/lib/api-auth"
-import { aiConfigured, generateJson } from "@/lib/anthropic"
+import { aiConfigured, generateJson } from "@/lib/ai"
 import {
   checkAiLimit,
   checkGlobalAiBudget,

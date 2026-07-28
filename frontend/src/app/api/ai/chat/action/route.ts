@@ -5,7 +5,7 @@ import {
   getOrCreateCurrentUser,
   serviceConfigured,
 } from "@/lib/api-auth"
-import { aiConfigured, generateJson } from "@/lib/anthropic"
+import { aiConfigured, generateJson } from "@/lib/ai"
 import {
   checkChatLimit,
   checkGlobalAiBudget,
@@ -108,7 +108,7 @@ function buildSystemPrompt(): string {
 // Design note: uses JSON-mode (a strict system prompt + the existing
 // generateJson<T> helper, which already tolerates markdown-fenced or
 // prose-wrapped responses via extractJson) rather than native OpenAI-style
-// tool-calling. The DeepSeek/Groq model behind lib/anthropic.ts has already
+// tool-calling. The DeepSeek/Groq model behind lib/ai.ts has already
 // shown provider-specific quirks in this codebase (see the "disable V4
 // thinking mode" fix in streamChat/generateJson) — a plain JSON contract
 // reuses the same parsing path already proven reliable for flashcards/quiz

@@ -246,9 +246,20 @@ model StudentProfile {
   // Grading and scheduling are per-user data, never hardcoded: an app that
   // assumes a 10-point scale, a 75% attendance rule and a Monday week start
   // is an app that only works in one country.
-  country          String? // ISO-3166 alpha-2; picks the default scale + rule
-  timezone         String  @default("Asia/Kolkata") // digest scheduling, "today"
-  weekStartDay     Int     @default(1) @map("week_start_day") // 0 = Sunday, matching JS getDay()
+  // ⚠️ INERT (2026-07-28, issue #160). `country` and `weekStartDay` are stored
+  // but read by NOTHING, and onboarding does not ask for either — including
+  // after the wizard grew to 9 steps. They describe an intent that was never
+  // wired up:
+  //   country      → would default the grade scale (GradeScale.regionHint is
+  //                  already populated for IN/US/GB/CA/DE) and the attendance
+  //                  rule, instead of making every student pick from six.
+  //   weekStartDay → the timetable grid and the digest's "this week" both
+  //                  hardcode a Monday start; Sunday-start weeks are normal in
+  //                  India, the US and much of the Middle East.
+  // Do not assume either one takes effect. Wire them up or drop them.
+  country          String? // ISO-3166 alpha-2 — stored, unused
+  timezone         String  @default("Asia/Kolkata") // LIVE: digest scheduling, "today"
+  weekStartDay     Int     @default(1) @map("week_start_day") // 0 = Sunday (JS getDay()) — stored, unused
   gradeScaleId     String? @map("grade_scale_id")
   minAttendancePct Float?  @default(75) @map("min_attendance_pct") // null = no requirement
 
