@@ -5,6 +5,8 @@ import {
   ArrowRight,
   CalendarCheck,
   CheckSquare,
+  Clock,
+  FileText,
   Layers,
   PartyPopper,
   type LucideIcon,
@@ -15,6 +17,8 @@ import { ListRow } from "@/components/shared/list-row"
 import { useTasks } from "@/hooks/use-tasks"
 import { useReviewQueue } from "@/hooks/use-review"
 import { useAttendanceSummary } from "@/hooks/use-attendance"
+import { useClassSlots, type DayOfWeek } from "@/hooks/use-class-slots"
+import { useMarks } from "@/hooks/use-marks"
 
 type PlanItem = {
   id: string
@@ -37,18 +41,27 @@ function daysUntil(iso: string): number {
   return Math.round((dueDay.getTime() - today.getTime()) / 86_400_000)
 }
 
+const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
+
 /**
  * Today's plan — a client-derived prioritized worklist. No new API: it reads
- * the same hooks the Tasks, Review, and Attendance pages already use and
- * folds them into one ranked list — overdue tasks and at-risk attendance
- * first, then tasks due today, then the SRS review queue.
+ * the same hooks the Tasks, Timetable, Marks, Review and Attendance pages
+ * already use and folds them into one ranked list. A planner that shows tasks
+ * but not the classes and exams they compete with is not a plan of the day.
  */
 export function TodayPlan() {
   const { data: tasks, isLoading: tasksLoading } = useTasks()
   const { data: reviewQueue, isLoading: reviewLoading } = useReviewQueue()
   const { data: summary, isLoading: attendanceLoading } = useAttendanceSummary()
+  const { data: slots, isLoading: slotsLoading } = useClassSlots()
+  const { data: marks, isLoading: marksLoading } = useMarks()
 
-  const isLoading = tasksLoading || reviewLoading || attendanceLoading
+  const isLoading =
+    tasksLoading ||
+    reviewLoading ||
+    attendanceLoading ||
+    slotsLoading ||
+    marksLoading
 
   const items: PlanItem[] = []
 
@@ -64,7 +77,7 @@ export function TodayPlan() {
       meta: overdue ? `${Math.abs(days)}d overdue` : "Due today",
       href: "/tasks",
       urgent: overdue,
-      rank: overdue ? 0 : 2,
+      rank: overdue ? 0 : 4,
     })
   }
 
@@ -85,6 +98,45 @@ export function TodayPlan() {
     })
   }
 
+  // Assessments — an exam today outranks everything except work already late.
+  for (const row of marks?.subjects ?? []) {
+    for (const a of row.assessments) {
+      const when = a.scheduledAt ?? a.dueAt
+      if (!when) continue
+      const days = daysUntil(when)
+      if (days < 0 || days > 7) continue
+      const today = days === 0
+      items.push({
+        id: `assessment-${a.id}`,
+        icon: FileText,
+        title: a.title,
+        meta: today
+          ? `${row.subject.name} · today`
+          : `${row.subject.name} · in ${days} day${days === 1 ? "" : "s"}`,
+        href: "/marks",
+        urgent: today,
+        rank: today ? 2 : 6,
+      })
+    }
+  }
+
+  // Today's classes, in the order they happen.
+  const todayKey = DAY_KEYS[new Date().getDay()]
+  const todaysClasses = (slots ?? [])
+    .filter((s) => s.day === todayKey)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))
+  for (const c of todaysClasses) {
+    items.push({
+      id: `class-${c.id}`,
+      icon: Clock,
+      title: c.subject.name,
+      meta: `${c.startTime}–${c.endTime}${c.room ? ` · ${c.room}` : ""}`,
+      href: "/attendance",
+      urgent: false,
+      rank: 3,
+    })
+  }
+
   const reviewCount = reviewQueue?.length ?? 0
   if (reviewCount > 0) {
     items.push({
@@ -94,7 +146,7 @@ export function TodayPlan() {
       meta: "Spaced repetition due today",
       href: "/review",
       urgent: false,
-      rank: 3,
+      rank: 5,
     })
   }
 
@@ -155,7 +207,8 @@ export function TodayPlan() {
           <PartyPopper className="h-6 w-6 text-tertiary" />
           <p className="text-sm font-medium text-foreground">All clear</p>
           <p className="max-w-xs text-xs text-muted-foreground">
-            No overdue tasks, at-risk subjects, or reviews due right now.
+            No classes, exams, overdue tasks, at-risk subjects or reviews due
+            right now.
           </p>
         </div>
       )}

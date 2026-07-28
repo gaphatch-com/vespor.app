@@ -16,6 +16,7 @@ import { Panel } from "@/components/control/panel"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import { EmptyState } from "@/components/shared/empty-state"
 import { BunkCalculator } from "@/components/attendance/bunk-calculator"
+import { CarriedAttendance } from "@/components/attendance/carried-attendance"
 import { CatchUp } from "@/components/attendance/catch-up"
 import { TickStrip } from "@/components/attendance/tick-strip"
 import { useSubjects } from "@/hooks/use-subjects"
@@ -81,9 +82,15 @@ export default function AttendancePage() {
 
   const records = data?.records ?? []
   const threshold = data?.threshold ?? 75
+  const activeRow = summary?.find((x) => x.subjectId === activeId)
   // Cancelled and unmarked classes are excluded here, not treated as absences
-  // — see the counting rules in lib/bunk-calculator.ts.
-  const { attended, total } = countSessions(records)
+  // — see the counting rules in lib/bunk-calculator.ts. Classes carried over
+  // from before the student joined are added on, exactly as the summary
+  // endpoint does it, so this gauge and the dashboard cannot disagree.
+  const { attended, total } = countSessions(records, {
+    attended: activeRow?.carriedAttended ?? 0,
+    total: activeRow?.carriedTotal ?? 0,
+  })
   const activeSummary = summarize(attended, total, threshold)
   const activeSubject = subjects?.find((s) => s.id === activeId)
 
@@ -287,6 +294,14 @@ export default function AttendancePage() {
               {marginSentence(activeSummary)}
             </p>
           </div>
+          {activeId && activeSubject ? (
+            <CarriedAttendance
+              subjectId={activeId}
+              subjectName={activeSubject.name}
+              attended={activeRow?.carriedAttended ?? 0}
+              total={activeRow?.carriedTotal ?? 0}
+            />
+          ) : null}
         </Panel>
       </div>
 

@@ -4,6 +4,7 @@ import Link from "next/link"
 import {
   ArrowRight,
   CalendarCheck,
+  Clock,
   MessageSquare,
   FileText,
   BookOpen,
@@ -19,6 +20,10 @@ import { useSubjects } from "@/hooks/use-subjects"
 import { useTasks } from "@/hooks/use-tasks"
 import { useUser } from "@/hooks/use-user"
 import { useAttendanceSummary } from "@/hooks/use-attendance"
+import { useClassSlots, type DayOfWeek } from "@/hooks/use-class-slots"
+
+// JS getDay() order, so today's key is a direct index.
+const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
 
 function dueLabel(iso: string): { text: string; overdue: boolean } {
   const due = new Date(iso)
@@ -35,6 +40,7 @@ export default function DashboardPage() {
   const { data: subjects, isLoading: subjectsLoading } = useSubjects()
   const { data: tasks } = useTasks()
   const { data: summary, isLoading: attendanceLoading } = useAttendanceSummary()
+  const { data: slots, isLoading: slotsLoading } = useClassSlots()
 
   const subjectList = subjects ?? []
   const subjectById = new Map(subjectList.map((s) => [s.id, s]))
@@ -110,6 +116,12 @@ export default function DashboardPage() {
     .filter((t) => t.dueAt)
     .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime())
     .slice(0, 5)
+
+  // ── Today's classes ─────────────────────────────────────────────
+  const todayKey = DAY_KEYS[new Date().getDay()]
+  const todaysClasses = (slots ?? [])
+    .filter((s) => s.day === todayKey)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))
 
   const topSubjects = subjectList.slice(0, 6)
   const summaryBySubject = new Map(rows.map((s) => [s.subjectId, s]))
@@ -197,6 +209,63 @@ export default function DashboardPage() {
             </Button>
           </div>
         </div>
+      </Panel>
+
+      {/* Today's classes — the schedule the agenda below competes with */}
+      <Panel
+        title="Today's classes"
+        headerRight={
+          <Link
+            href="/timetable"
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            Timetable
+          </Link>
+        }
+        bodyClassName="p-2 pt-3"
+      >
+        {slotsLoading ? (
+          <div className="flex flex-col gap-3 p-3">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-2/3" />
+          </div>
+        ) : todaysClasses.length > 0 ? (
+          <ul>
+            {todaysClasses.map((c) => (
+              <li
+                key={c.id}
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-muted/60"
+              >
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                  style={{
+                    backgroundColor: `${c.subject.color ?? "hsl(var(--primary))"}1a`,
+                    color: c.subject.color ?? "hsl(var(--primary))",
+                  }}
+                >
+                  <Clock className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-foreground">
+                    {c.subject.name}
+                  </span>
+                  {c.room ? (
+                    <span className="text-xs text-muted-foreground">
+                      {c.room}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="readout text-xs text-muted-foreground">
+                  {c.startTime}–{c.endTime}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+            No classes today. Add your timetable to see them here.
+          </p>
+        )}
       </Panel>
 
       {/* Agenda + subjects */}

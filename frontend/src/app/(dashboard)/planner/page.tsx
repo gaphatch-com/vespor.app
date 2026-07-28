@@ -11,8 +11,8 @@ export default function PlannerPage() {
           Planner
         </h1>
         <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
-          Today&rsquo;s priorities and where your mastery needs work —
-          derived from your tasks, reviews, and attendance.
+          Today&rsquo;s priorities and where your mastery needs work — derived
+          from your classes, exams, tasks, reviews and attendance.
         </p>
       </div>
 

@@ -1,5 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs/server"
-import type { Plan, StudentStream } from "@prisma/client"
+import { Prisma, type Plan, type StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 
 // True when the keys needed for authed DB calls are present.
@@ -37,7 +37,11 @@ function cacheGet<T>(cache: Map<string, CacheEntry<T>>, key: string): T | null {
   return entry.value
 }
 
-function cacheSet<T>(cache: Map<string, CacheEntry<T>>, key: string, value: T): void {
+function cacheSet<T>(
+  cache: Map<string, CacheEntry<T>>,
+  key: string,
+  value: T
+): void {
   cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS })
 }
 
@@ -73,17 +77,35 @@ export async function getOrCreateCurrentUser() {
     [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ") ||
     null
 
-  // upsert guards against a race with the webhook creating the same user.
-  const user = await prisma.user.upsert({
-    where: { clerkId },
-    update: {},
-    create: {
-      clerkId,
-      email,
-      name,
-      avatarUrl: clerkUser?.imageUrl ?? null,
-    },
-  })
+  // Prisma's upsert is a SELECT then an INSERT, not an atomic one — two
+  // concurrent first-hits (the dashboard fires several API calls at once on
+  // first login) both find nothing and both insert, and the loser gets a
+  // P2002 on clerk_id. Losing that race means the row exists, which is the
+  // outcome we wanted, so re-read it instead of failing the request.
+  let user
+  try {
+    user = await prisma.user.upsert({
+      where: { clerkId },
+      update: {},
+      create: {
+        clerkId,
+        email,
+        name,
+        avatarUrl: clerkUser?.imageUrl ?? null,
+      },
+    })
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
+      user = await prisma.user.findUnique({ where: { clerkId } })
+      if (!user) throw err
+    } else {
+      throw err
+    }
+  }
+
   cacheSet(userCache, clerkId, {
     id: user.id,
     plan: user.plan,

@@ -161,8 +161,16 @@ export function summarize(
 /** The status in words. Colour alone never carries the message — it is invisible
  *  to a screen reader and ambiguous to a colour-blind reader. */
 export function marginSentence(s: AttendanceSummary): string {
-  if (s.state === "none") return "No attendance requirement set"
-  if (s.total === 0) return "No classes held yet"
+  // "none" covers two different facts: no requirement exists, or a
+  // requirement exists but nothing has been counted yet. Only the first is
+  // "no requirement set" — telling a student with a 75% rule and no marked
+  // classes that they have no requirement is simply wrong, and it is exactly
+  // what every subject says the day they finish onboarding.
+  if (s.requiredPct === null) return "No attendance requirement set"
+  // The tick strip already says nothing has been counted; this line carries
+  // the fact that strip cannot — what the student is actually being held to.
+  if (s.total === 0)
+    return `Requirement ${s.requiredPct}% — nothing counted yet`
   if (s.state === "critical") {
     return s.mustAttend === null
       ? "Below requirement"
