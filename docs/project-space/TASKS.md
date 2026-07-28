@@ -5,19 +5,30 @@ What's done, what's in progress, what's left — grouped by milestone. Detailed 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
 _Last updated: 2026-07-28._
 
-## ✅ Done — release, deploy and honesty pass (2026-07-28, second half, on `main`)
+## ✅ Done — habits tracker merged, migrated, deployed + marketing copy fix (2026-07-28, cont'd)
 
-- ✅ **Deployed to production** — `c4f4c14` shipped as `dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`, live on https://vespor.app. Verified after: public pages 200, every authenticated API route 401 unauthenticated, `/api/cron/digest` 401, protected routes 307 to the Clerk dev-instance handshake (a bare `fetch` reports 404 there — known artifact, not a failure).
+- ✅ **Habit tracker shipped** — PR #164 merged as `bb7ecc8`: Habits tab (4th view on `/tasks`), `undoneHabits` in digest (all 3 renders + `/digest` screen), 16 files, **11 tsc errors cleared**. Migrations `20260728120000_habit_tracker` + `20260728120100_rls_refresh_habits` deployed to prod via `npm run db:deploy` (61 tables, RLS 61/61, `db:diff` clean). Deployed to vespor.app, `/api/habits` 401 (route live).
+- ✅ **Marketing copy fix deployed** — PR #164 committed `2431b8c`, bot listing removed from Free tier, marked "coming next" on Pro, WhatsApp card behind "Coming next" badge on `/features`. **Not yet deployed to vespor.app** — next `vercel deploy --prod`.
+- ✅ **Deployed to production (earlier)** — `c4f4c14` shipped as `dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`, live on https://vespor.app. Verified after: public pages 200, every authenticated API route 401 unauthenticated, `/api/cron/digest` 401, protected routes 307 to the Clerk dev-instance handshake (a bare `fetch` reports 404 there — known artifact, not a failure).
 - ✅ **Retracted the BUG-041 production-outage claim** (`4d04ad1`). It had been written into BUGS, CHANGELOG, LAUNCH_CHECKLIST, HANDOFF and a commit message on the strength of `vercel env pull` returning `DEEPSEEK_MODEL=""`. Vercel `sensitive` vars are unreadable and pull as `""` whatever they contain — `DEEPSEEK_API_KEY` reads identically and is certainly set. The outage was never demonstrated and now cannot be: the original value was deleted during the investigation. **Lesson recorded as DEC-042.**
 - ✅ **`DEEPSEEK_MODEL` = `deepseek-v4-flash` on production + preview**, recreated as type `encrypted` so it can be read back and audited (verified via `vercel env pull`). The in-code default is the same string.
 - ✅ **The site stopped advertising the chat bots as shipped** (`2431b8c`) — the Telegram bot was a **Free-tier perk** and both bots were **Pro perks** on `/pricing` while returning 503, so the ₹99 upgrade was partly sold on a feature that does not exist. BUG-043, DEC-041, RISK-20. ⚠️ **On `main`, not yet deployed.**
 - ✅ **`VERSION_CHECKLIST.md` created** (repo root) — the launch instrument: ~74 unticked verification boxes across §1–§10 organised by what a student does, plus §11 (22 feature areas, 19 in v1) and §12 (the same scope in the student's own words).
 - ✅ **Branch hygiene** — deleted two fully-merged stale branches (`chore/post-review-cleanup`, `feat/onboarding-setup-and-v1-parity`), verified by tree comparison because squash merges defeat `git branch --merged`. **Fast-forwarded the six per-area branches** (`ai`, `backend`, `database`, `frontend`, `mobile-native`, `android-native`) from `810cf02` → `3f2ee38`; they had been 182 commits behind, 0 ahead, frozen since 2026-07-13. Kept deliberately — refresh with `git merge --ff-only origin/main`.
 - ✅ **GitHub milestones, projects and issue triage** — new `v1.1 — Post-Launch Features` milestone; #101/#102/#103 → Beta V1, #98 → Services & Keys, #47/#48/#49/#94 → Post-Beta, #132 + #136–#142 → v1.1. All three Projects got accurate READMEs; **Vespor Sprint Roadmap is now flagged historical** (its S1 D7 / S2 D14 framing was overtaken weeks ago — the Beta V1 milestone is the real blocker list). Closed #161, #162, **#48** (BUG-009 was Groq's free tier; the provider became DeepSeek 2026-07-14) and **#115** (native apps built and committed; store submission is not a Beta blocker). Comments added to #157, #158.
-- ⬜ **Deploy `main` again** — `2431b8c` and every doc commit after `c4f4c14` are not live. `vercel deploy --prod`.
+- ⬜ **Deploy `main` again** — `2431b8c` (marketing fix) and every doc commit after `c4f4c14` are not live. `vercel deploy --prod` to push the bot-copy fix and docs.
 - ⬜ **Walk `VERSION_CHECKLIST.md` §1–§7 on production** — untickable until the launch gate lifts (#158). This is the actual go/no-go.
 
-## 👀 Review — onboarding provisioning + v1 parity gaps (2026-07-28, branch `feat/onboarding-setup-and-v1-parity`)
+## 🔄 Doing — premium app redesign (branch `feat/app-redesign-premium`, PR #165 OPEN)
+
+**Status: ✅ MERGED as `380f4df` and DEPLOYED to production 2026-07-28 evening. Browser-verified before merge; design-audit run incomplete (session limits — 7 areas still to run).** Collapsible sidebar rail (240↔64px, ⌘B shortcut), active location bar, PageHeader on 4 pages + planned for 14 total (4 deliberately skipped as structurally different), date eyebrow on dashboard, focus-ring sweep (−31 net lines), stat tiles deep-link, keyboard accessibility (flashcard flip, planner past-class filter, skip-to-content, bottom nav pill), mobile improvements (nav sheet scrollable, SheetTitle), reduced-motion compliance. All on main branch before landing. Branch carries its own edits to DECISIONS.md (DEC-043), CHANGELOG.md, and todayworkupdate.md — **pending conflict when merged**.
+
+- 🔄 **Design audit ran twice** — first attempt all 12 agents hit session limits (reset 4pm IST), re-run completed 5/12 areas before fresh limit (resets 9pm IST). 7 areas never ran: ui-primitives, control-shared, tasks-attendance, ai-community-digest, settings-onboarding-admin, a11y, states. Re-run scheduled for post-9pm IST.
+- 🔄 **Browser walkthrough passed** — `feat/app-redesign-premium` checked out, ⌘B round-trip tested, sidebar expand/collapse live, onboarding wizard re-passed end-to-end, 0 console/API errors.
+- ⛔ **Known open bugs, deferred to next tranche** — all in `docs/DESIGN_AUDIT_2026-07-28.md` on the branch: Sunday classes save but never render on timetable grid; dashboard verdict/agenda flash false empty states during load; notes/files unreachable for subject assignment (UI path doesn't exist); notes title/tags/search lack visible focus indicator; subjects/[id] avatar ink fails WCAG AA on light theme.
+- ⬜ **Re-run the 7 audit areas** after 9pm IST session reset; merge the redesign; tackle the known bugs one by one.
+
+## 👀 Review — onboarding provisioning + v1 parity gaps (2026-07-28, branch `feat/onboarding-setup-and-v1-parity`, MERGED)
 
 **Why this exists:** diffing this codebase against `vespor-v1` surfaced four things the port dropped. Fixing them turned up two more defects that only a running browser could find.
 

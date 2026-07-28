@@ -34,6 +34,7 @@ _Last updated: 2026-07-28._
 | FEAT-015a | ⭐ Telegram bot (universal channel, free + Pro) | backend | ✅ Done (guarded) — **moved to v1.1** | 2026-07-14 | — | Built `1e2f0f9`-era (DEC-017); needs a bot token + a public webhook. **Not in v1** (DEC-041). Was listed as a **Free-tier perk** on `/pricing` while returning 503 — removed 2026-07-28 (BUG-043). Supersedes the Telegram half of the FEAT-106 backlog row. |
 | FEAT-016 | Resend emails (welcome/upgrade/digest + cron) | backend | ✅ Done (guarded) | Sprint 5 | — | needs key + domain + CRON_SECRET |
 | FEAT-017 | Monitoring — Sentry + PostHog | infra | ✅ Done (guarded) | Sprint 5 | — | needs DSNs/keys |
+| FEAT-018 | ⭐ Habit tracker (daily habit CRUD, SRS-style repeats) | frontend/backend | 🚀 Shipped | Post-Beta | 2026-07-28 | Merged PR #164 (`bb7ecc8`); undoneHabits in digest (all 3 renders); 61 tables RLS'd on prod |
 
 ## Ported from the v1 rethink (2026-07-27, branch `feat/v1-port`)
 

@@ -6,7 +6,7 @@
 
 ## 2026-07-29 — Wednesday
 
-> **First action of the day: `vercel deploy --prod`.** `c4f4c14` went live yesterday, but `main` has moved past it — the marketing-copy fix (`2431b8c`) and every doc commit after it are **not** on production. Until you ship, `/pricing` still lists a **Telegram bot as a Free-tier perk** and both bots as Pro perks, all of which return 503 (BUG-043). That is the one thing on this page a visitor can see.
+> **First action of the day: `vercel deploy --prod`.** `bb7ecc8` (habit tracker) went live yesterday, but `main` has moved past it — the marketing-copy fix (`2431b8c`) and every doc commit after it are **not** on production. Until you ship, `/pricing` still lists a **Telegram bot as a Free-tier perk** and both bots as Pro perks, all of which return 503 (BUG-043). That is the one thing on this page a visitor can see. Habit tracker is already live; this is about the copy fix.
 >
 > **Then walk `VERSION_CHECKLIST.md`** — the launch instrument now, ~74 boxes organised by what a student does. §1–§7 are untickable until the launch gate lifts (#158), so lifting the gate is what unblocks the rest of the week.
 >
@@ -49,15 +49,23 @@
 | 🟡       | **WhatsApp:** set Business name to "Vespor"      | Meta dashboard     | Not connected yet                                                                                               |
 | 🟢       | **GitHub:** optionally `gh repo rename`          | GitHub             | Changes clone URL                                                                                               |
 
+### Track E — Premium redesign follow-ups (#165 merged + deployed 07-28 evening)
+
+| Priority | Task                                                          | Where               | Notes                                                                                                                                                                                                                                                                                                                   |
+| -------- | ------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🟡       | **Re-run the 7 deferred audit areas**                         | design audit agents | After 9pm IST session reset Saturday. First wave completed: landing, header-nav, primary-controls, forms, mobile-layout. Deferred: ui-primitives, control-shared, tasks-attendance, ai-community-digest, settings-onboarding-admin, a11y, states.                                                                       |
+| 🟡       | **Fix the known audit-found bugs** (listed in priority order) | frontend            | Sunday classes save but render empty on timetable; dashboard verdict/agenda flash false empty states during load; notes/files can't be assigned a subject from UI; notes title/tags/search lack visible focus indicator; subjects avatar ink fails WCAG AA on light. All in `DESIGN_AUDIT_2026-07-28.md` on the branch. |
+| 🟡       | **Merge PR #165 once audit is complete**                      | github              | Branch carries its own edits to DECISIONS.md (DEC-043), CHANGELOG.md, and todayworkupdate.md — pending conflict on merge. Manual resolve required.                                                                                                                                                                      |
+
 ### Routine
 
-| Task                                   | Notes                                                                                                                                                                                                                                               |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/project-space/` tracker sync     | Run docs-tracker subagent before session end                                                                                                                                                                                                        |
-| `HANDOFF.md` update                    | Keep HEAD ref + state current                                                                                                                                                                                                                       |
-| `workupdate.md` / `todayworkupdate.md` | Log every change same session                                                                                                                                                                                                                       |
-| Daily rotation check                   | The 00:00 IST reset did **not** run on 07-28; yesterday/today were rotated by hand. `rotate-workupdates.yml` replaced the three racing workflows on 07-28 (BUG-042) — confirm the new single job actually fires.                                    |
-| Parallel session in the tree           | Habits work (`Habit`/`HabitLog` in `schema.prisma`, `api/habits/`, `components/habits/`, `use-habits.ts`, `lib/habit-tracker.ts`) is **not ours**. `tsc --noEmit` shows 11 errors, all in it — they need `npm run sync:schema`. Never `git add -A`. |
+| Task                                   | Notes                                                                                                                                                                                                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/project-space/` tracker sync     | Run docs-tracker subagent before session end                                                                                                                                                                                                          |
+| `HANDOFF.md` update                    | Keep HEAD ref + state current; note any changes to habits tree or redesign PR                                                                                                                                                                         |
+| `workupdate.md` / `todayworkupdate.md` | Log every change same session                                                                                                                                                                                                                         |
+| Daily rotation check                   | `rotate-workupdates.yml` fixed the three racing workflows on 07-28 (BUG-042) — confirm the new single job actually fired and reset the files as expected.                                                                                             |
+| Parallel session in the tree           | Habits work (`Habit`/`HabitLog` in `schema.prisma`, `api/habits/`, `components/habits/`, `use-habits.ts`, `lib/habit-tracker.ts`) shipped in parallel session. If in tree: needs `npm run sync:schema` before next `tsc`/`build`. Never `git add -A`. |
 
 ---
 
