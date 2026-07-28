@@ -11,8 +11,8 @@ import { navItems } from "@/lib/nav"
 
 export function TopBar() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
-  const sidebarHidden = useAppStore((s) => s.sidebarHidden)
-  const toggleSidebarHidden = useAppStore((s) => s.toggleSidebarHidden)
+  const collapsed = useAppStore((s) => s.sidebarCollapsed)
+  const toggleCollapsed = useAppStore((s) => s.toggleSidebarCollapsed)
   const pathname = usePathname()
 
   // Current section, most-specific match (so /ai/chat → "Ask Vespor").
@@ -35,16 +35,16 @@ export function TopBar() {
         <Menu className="h-5 w-5" />
       </Button>
 
-      {/* Desktop: hide/show the sidebar rail (preference persists) */}
+      {/* Desktop: collapse/expand the sidebar rail (⌘B, preference persists) */}
       <Button
         variant="ghost"
         size="icon"
         className="hidden md:inline-flex"
-        aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
-        title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
-        onClick={toggleSidebarHidden}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        title={`${collapsed ? "Expand" : "Collapse"} sidebar (⌘B)`}
+        onClick={toggleCollapsed}
       >
-        {sidebarHidden ? (
+        {collapsed ? (
           <PanelLeft className="h-4 w-4" />
         ) : (
           <PanelLeftClose className="h-4 w-4" />
@@ -63,7 +63,7 @@ export function TopBar() {
       <button
         onClick={openCommandPalette}
         aria-label="Search"
-        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2 text-muted-foreground transition-colors hover:text-foreground sm:px-3"
+        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
       >
         <Search className="h-4 w-4" />
         <span className="hidden text-xs sm:inline">Search</span>

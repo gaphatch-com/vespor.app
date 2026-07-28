@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import { EmptyState } from "@/components/shared/empty-state"
 import { BunkCalculator } from "@/components/attendance/bunk-calculator"
@@ -115,14 +116,10 @@ export default function AttendancePage() {
   if (!subjects || subjects.length === 0) {
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-5">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Attendance
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Track classes and see how many you can safely skip.
-          </p>
-        </div>
+        <PageHeader
+          title="Attendance"
+          subtitle="Track classes and see how many you can safely skip."
+        />
         <EmptyState
           icon={CalendarCheck}
           title="No subjects yet"
@@ -138,14 +135,10 @@ export default function AttendancePage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-          Attendance
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Track classes and see how many you can safely skip.
-        </p>
-      </div>
+      <PageHeader
+        title="Attendance"
+        subtitle="Track classes and see how many you can safely skip."
+      />
 
       {/* Unanswered classes first — they make every number below less true. */}
       <CatchUp />

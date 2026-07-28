@@ -10,6 +10,7 @@ import {
   BookOpen,
 } from "lucide-react"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { Gauge } from "@/components/control/gauge"
 import { type LampTone } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
@@ -132,28 +133,30 @@ export default function DashboardPage() {
 
   return (
     <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            {greeting}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Here&apos;s where your semester stands today.
-          </p>
-        </div>
-        <Button asChild size="sm">
-          <Link href="/attendance">
-            <CalendarCheck className="h-4 w-4" /> Mark attendance
-          </Link>
-        </Button>
-      </div>
+      {/* Header — the eyebrow is today's date: the dashboard is "today", so
+          say which today, and the greeting stops needing to. */}
+      <PageHeader
+        eyebrow={new Date().toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        })}
+        title={greeting}
+        subtitle="Here's where your semester stands today."
+        action={
+          <Button asChild size="sm">
+            <Link href="/attendance">
+              <CalendarCheck className="h-4 w-4" /> Mark attendance
+            </Link>
+          </Button>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="panel rounded-xl px-4 py-3.5">
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground/80">
               {s.label}
             </p>
             <p className="readout mt-1 font-display text-2xl font-semibold tracking-tight text-foreground">

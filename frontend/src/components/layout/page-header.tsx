@@ -13,12 +13,17 @@ interface PageHeaderProps {
  * The shared page opener: a quiet title + one-line subtitle, with an optional
  * action on the right. Hierarchy comes from type, not decoration.
  */
-export function PageHeader({ eyebrow, title, subtitle, action }: PageHeaderProps) {
+export function PageHeader({
+  eyebrow,
+  title,
+  subtitle,
+  action,
+}: PageHeaderProps) {
   return (
     <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground/80">
             {eyebrow}
           </span>
         ) : null}
