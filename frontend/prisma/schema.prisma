@@ -237,6 +237,7 @@ model User {
   scheduleBlocks         ScheduleBlock[]
   friendRequestsSent     Friendship[] @relation("FriendRequestsSent")
   friendRequestsReceived Friendship[] @relation("FriendRequestsReceived")
+  dashboardWidgets       DashboardWidget[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1626,6 +1627,32 @@ model Friendship {
   @@index([requesterId])
   @@index([addresseeId])
   @@map("friendships")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Custom dashboard / widget layout (FEAT-117, v2 backlog)
+//
+// One row per widget the user has touched. `key` is a plain string rather
+// than an enum on purpose — the canonical widget list lives in
+// lib/dashboard-widgets.ts and can grow without a migration; a widget with
+// no row here just uses that file's default order/visibility. Depends on
+// the existing Dashboard (FEAT-003).
+// ─────────────────────────────────────────────────────────────────────────────
+
+model DashboardWidget {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  key       String
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId])
+  @@map("dashboard_widgets")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
