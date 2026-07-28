@@ -22,6 +22,7 @@ import {
   Building2,
   Library,
   Share2,
+  CalendarClock,
   type LucideIcon,
 } from "lucide-react"
 
@@ -76,6 +77,12 @@ export const navItems: NavItem[] = [
   { label: "Briefing", href: "/digest", icon: Newspaper, group: "Study" },
   { label: "Focus", href: "/focus", icon: Timer, group: "Practice" },
   { label: "Planner", href: "/planner", icon: Target, group: "Practice" },
+  {
+    label: "Smart schedule",
+    href: "/schedule",
+    icon: CalendarClock,
+    group: "Practice",
+  },
   { label: "Review", href: "/review", icon: Layers, group: "Practice" },
   { label: "Toolbox", href: "/toolbox", icon: Wrench, group: "Practice" },
   { label: "Skills", href: "/skills", icon: Award, group: "Practice" },
