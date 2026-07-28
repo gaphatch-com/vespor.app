@@ -186,4 +186,36 @@ Ticked below on the evidence: built, deployed, and reachable by a student on 1 A
 
 ---
 
+## 12. v1 scope — what a student actually gets
+
+The same scope as §11, written the way a student would say it. Ticked = they get it on day one.
+
+| Checkbox | Features                                                                                     | Notes                                                                          |
+| -------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [x]      | Sign up and have my whole term set up for me — subjects, timetable, grading, attendance rule |                                                                                |
+| [x]      | Keep every subject in one place, with its modules, lessons and formula sheets                |                                                                                |
+| [x]      | Write my notes per subject and actually find them again                                      |                                                                                |
+| [x]      | Store my PDFs, slides and scans somewhere they won't get lost                                |                                                                                |
+| [x]      | Track my assignments and deadlines so nothing slips                                          |                                                                                |
+| [x]      | Enter my weekly class schedule once and be done                                              |                                                                                |
+| [x]      | ⭐ Know exactly how many classes I can skip before I'm in trouble                            | And it never counts a class against me just because I forgot to mark it.       |
+| [x]      | See my marks and my real CGPA, on my own college's grading scale                             | Including importing a marks sheet from CSV instead of typing it all in.        |
+| [x]      | Ask AI to explain a topic, make me flashcards, or quiz me                                    | There's a daily limit on the free plan.                                        |
+| [x]      | See everything due today in one list — classes, exams, tasks, revision                       |                                                                                |
+| [x]      | Run a focus timer and watch my study streak build                                            |                                                                                |
+| [x]      | Get tested on flashcards right when I'm about to forget them                                 |                                                                                |
+| [x]      | Grab a quick calculator — units, resistor colours, SI prefixes, Big-O                        |                                                                                |
+| [x]      | Open one screen each morning and know what my day looks like                                 | On the site. It won't email or notify me yet.                                  |
+| [x]      | Get notes and past papers other students have shared                                         |                                                                                |
+| [x]      | Find anything I've saved instantly with ⌘K                                                   |                                                                                |
+| [x]      | Make it mine — my profile, my stream, dark mode                                              |                                                                                |
+| [x]      | Use the whole thing free                                                                     | Student Pro is advertised but **can't be bought yet**, so everyone is on free. |
+| [ ]      | Pay to upgrade to Student Pro                                                                | Needs payment provider approval first.                                         |
+| [ ]      | Use Vespor from WhatsApp or Telegram without opening the site                                | ⚠️ The landing page currently promises this.                                   |
+| [ ]      | Install Vespor as an app on my phone                                                         | Both apps are built but neither is in a store yet.                             |
+
+_The admin dashboard isn't listed here — it's internal, not something a student gets._
+
+---
+
 _Sources: `docs/project-space/FEATURES.md` (registry), `LAUNCH_CHECKLIST.md` (go/no-go gates), `BUGS.md`, `docs/Vespor_PRD_BetaV1.md` (scope authority). If a feature is not in the PRD, it is not in Beta V1._
