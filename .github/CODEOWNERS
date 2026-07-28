@@ -1,18 +1,7 @@
-# Lead / full-stack — owns everything by default
-* @devcnisham
-
-# Frontend — Next.js app
-/frontend/ @devcnisham @Lxzeroo
-
-# Backend — Express scaffold
-/backend/ @devcnisham @ayhammsthfa
-
-# AI logic
-/ai/ @devcnisham
-
-# Database — Prisma schema, migrations, seed
-/database/ @devcnisham
-
-# Native mobile apps
-/mobile-native/ @devcnisham
-/android-native/ @devcnisham
+# Vespor is built by two full-stack developers who work across the whole
+# codebase together — there are no per-folder swim lanes. Both own everything.
+#
+# The per-directory rules this file used to carry were left over from a
+# four-person roster; one of them still named @ayhammsthfa, who was removed
+# from the project in July 2026.
+* @devcnisham @Lxzeroo

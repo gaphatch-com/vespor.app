@@ -73,7 +73,7 @@ college is **typed, not picked from a list** — Vespor is for students at any c
 
 ## Getting started
 
-> 👥 **Vespor is built by two people** — **Nisham** (founder; product, backend, database, AI, mobile, infra) and **Affan** (frontend & backend). Between them they cover every layer, including the QA and ops work older docs hand off to a third person. Plan around two people's time.
+> 👥 **Vespor is built by two full-stack developers** — **Nisham** (founder) and **Affan** — working together across the whole codebase. No swim lanes, no per-area owners: either of them touches any part of it. Between them they also cover the QA, design and ops work older docs hand to other people.
 >
 > Setting up a fresh machine? [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/ONBOARDING.md) has the install-to-first-PR path.
 

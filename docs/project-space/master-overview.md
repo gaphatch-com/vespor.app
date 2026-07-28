@@ -222,12 +222,12 @@ Lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Com
 
 Founder-led, studio-backed (**Gaphatch** venture studio / **Tuenx Technologies** holding co). Cadence: sprints in Jira project **SCHOLV1**.
 
-> **Vespor is built by two people (confirmed 2026-07-28).** Nisham and Affan. Between them they cover every layer — product, database, backend, frontend, both native apps, design, deploys, QA and docs. There is no separate ops or QA function; that work is theirs too. Plan around two people's time, not four.
+> **Vespor is built by two full-stack developers (confirmed 2026-07-28):** Nisham and Affan. They build **together**, across the whole codebase — there are no swim lanes and no per-area owners. Between them they also cover the QA, design and ops work the older four-person docs hand to other people. Plan around two people's time.
 
 | Person              | Role                                                                              |
 | ------------------- | --------------------------------------------------------------------------------- |
-| **Mohammad Nisham** | Founder, CEO & full-stack developer — vision, strategy, product, fundraising, backend, database, AI, mobile, cloud/infrastructure |
-| **Affan**           | Frontend & backend                                                                 |
+| **Mohammad Nisham** | Founder & CEO · full-stack developer — vision, strategy, product, fundraising, plus the full stack |
+| **Affan**           | Full-stack developer — frontend, backend, database, mobile; works across the whole codebase alongside Nisham |
 | **Claude Code**     | AI pair engineer — feature builds, verification, reviews, ops                      |
 | ~~Sumayya Hilal~~   | _Formerly listed (operations & quality). Not active — `workupdate.md` still addresses her as the ops-sheet audience; that framing is historical._ |
 
