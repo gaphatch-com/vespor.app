@@ -10,15 +10,15 @@ generator client {
 }
 
 datasource db {
-  provider   = "postgresql"
-  url        = env("DATABASE_URL")
-  directUrl  = env("DIRECT_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_URL")
   // Local-only. `prisma migrate dev` needs a scratch database it can drop and
   // recreate to detect drift, and the Supabase `postgres` role cannot CREATE
   // DATABASE. Never set this in Vercel or CI-prod — `migrate deploy` (what
   // production runs) does not use it. Setup: docs/MIGRATION_ADOPTION_PLAN.md §4.2.
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
-  extensions = [vector]
+  extensions        = [vector]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -234,8 +234,8 @@ model User {
 }
 
 model StudentProfile {
-  id           String   @id @default(cuid())
-  userId       String   @unique @map("user_id")
+  id           String         @id @default(cuid())
+  userId       String         @unique @map("user_id")
   universityId String?        @map("university_id")
   branch       String?
   stream       StudentStream?
@@ -354,14 +354,14 @@ model StorageFile {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Subject {
-  id           String   @id @default(cuid())
-  userId       String   @map("user_id")
+  id           String  @id @default(cuid())
+  userId       String  @map("user_id")
   name         String
   code         String?
-  creditHours  Int?     @map("credit_hours")
+  creditHours  Int?    @map("credit_hours")
   color        String?
-  masteryScore Float    @default(0) @map("mastery_score")
-  semesterId   String?  @map("semester_id")
+  masteryScore Float   @default(0) @map("mastery_score")
+  semesterId   String? @map("semester_id")
 
   // Marks split. Both null = this subject has no internal/external division,
   // and the two-column marks UI stays hidden.
@@ -914,12 +914,12 @@ model Achievement {
 // optional (a session need not be tied to a subject) and SetNull on delete so
 // history survives a subject being removed.
 model StudySession {
-  id        String    @id @default(cuid())
-  userId    String    @map("user_id")
-  subjectId String?   @map("subject_id")
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  subjectId String?  @map("subject_id")
   minutes   Int
-  date      DateTime  @default(now())
-  createdAt DateTime  @default(now()) @map("created_at")
+  date      DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
@@ -1107,20 +1107,20 @@ model Assessment {
 }
 
 model SubjectResult {
-  id           String   @id @default(cuid())
-  userId       String   @map("user_id")
-  subjectId    String   @unique @map("subject_id")
-  semesterId   String?  @map("semester_id")
-  scaleId      String?  @map("scale_id") // snapshotted: switching scales mid-degree
-  gradeLetter  String?  @map("grade_letter") //  must not rewrite past results
-  gradeValue   Decimal? @map("grade_value") @db.Decimal(5, 2)
-  percentage   Decimal? @db.Decimal(5, 2)
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  subjectId       String   @unique @map("subject_id")
+  semesterId      String?  @map("semester_id")
+  scaleId         String?  @map("scale_id") // snapshotted: switching scales mid-degree
+  gradeLetter     String?  @map("grade_letter") //  must not rewrite past results
+  gradeValue      Decimal? @map("grade_value") @db.Decimal(5, 2)
+  percentage      Decimal? @db.Decimal(5, 2)
   // Frozen at grade entry. Editing a subject's credits later must NOT rewrite
   // a GPA that has already been published.
-  creditsSnapshot Decimal @default(0) @map("credits_snapshot") @db.Decimal(5, 2)
+  creditsSnapshot Decimal  @default(0) @map("credits_snapshot") @db.Decimal(5, 2)
   // false for pass/fail, audited and transfer credit.
-  countsTowardGpa Boolean @default(true) @map("counts_toward_gpa")
-  isFinal         Boolean @default(false) @map("is_final")
+  countsTowardGpa Boolean  @default(true) @map("counts_toward_gpa")
+  isFinal         Boolean  @default(false) @map("is_final")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
