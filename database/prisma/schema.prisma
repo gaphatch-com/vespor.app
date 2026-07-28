@@ -223,6 +223,7 @@ model User {
   habits             Habit[]
   habitLogs          HabitLog[]
   resourceLinks      ResourceLink[]
+  expenses           Expense[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1253,6 +1254,41 @@ model HabitLog {
   @@index([userId])
   @@index([habitId])
   @@map("habit_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Expense tracker (FEAT-107, v2 backlog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ExpenseCategory {
+  FOOD
+  TRANSPORT
+  RENT
+  BOOKS_SUPPLIES
+  SUBSCRIPTIONS
+  ENTERTAINMENT
+  HEALTH
+  OTHER
+}
+
+// A single spend entry. Deliberately flat (no linked budget/account models
+// yet) — weekly/monthly aggregation is computed in the API layer from `date`
+// + `amount`, not maintained as a running balance.
+model Expense {
+  id        String          @id @default(cuid())
+  userId    String          @map("user_id")
+  amount    Float
+  category  ExpenseCategory @default(OTHER)
+  note      String?
+  date      DateTime        @default(now()) @db.Date
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, date])
+  @@map("expenses")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

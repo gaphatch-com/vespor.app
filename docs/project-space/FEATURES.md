@@ -118,7 +118,7 @@ Source and provenance: `docs/v1-rethink/README.md`. Built and green on lint + bu
 | FEAT-104 | Commerce stream mode (currently reserved/disabled) | ⬜ To do | enum value exists; UI disabled |
 | FEAT-105 | Teacher mode · Institution mode | ⬜ To do | tables exist |
 | FEAT-106 | Gamification | ⬜ To do | The Telegram bot half of this row is obsolete — it was **built** on 2026-07-14 and now tracks as **FEAT-015a**, deferred to **v1.1** (DEC-041). Sike's "Badges / achievements" and "Points / leaderboard" (2026-07-28 v2 list) both fold into this row. |
-| FEAT-107 | Expenses tracker | ⬜ To do | New, requested 2026-07-28 (Sike's v2 list). No schema yet. |
+| FEAT-107 | Expenses tracker — log spend, weekly/monthly bar chart + category pie chart, AI spend summary | ✅ Done (unmigrated) | Built 2026-07-28 on `feat/expenses`: `Expense` model, `/api/expenses` CRUD + `/summary`, `/api/ai/expenses/summarize` (DeepSeek), `/expenses` page. Schema not yet migrated to any real DB (no credentials in build sandbox) — needs `npm run db:migrate` + `sync:schema` before merge. |
 | FEAT-108 | Smart schedule optimizer | ⬜ To do | New, requested 2026-07-28. Distinct from the existing Planner (ships in v1) — this auto-arranges/suggests a schedule rather than just listing what's due. Depends on `ClassSlot`/`Task`/study-session data already in schema. |
 | FEAT-109 | Share notes directly with classmates (peer-to-peer, not public) | ⬜ To do | New, requested 2026-07-28. Distinct from Community Library (public, university-wide, ships in v1) — this is scoped sharing with specific people/a class group. |
 | FEAT-110 | Class group chat / forum | ⬜ To do | New, requested 2026-07-28. No schema yet; real-time infra (websockets or polling) not yet decided. |
