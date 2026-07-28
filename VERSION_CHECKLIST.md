@@ -155,19 +155,65 @@ Nothing here is broken; it is **not connected**. The risk is the UI _offering_ i
 
 ## 11. v1 scope — tick what ships
 
-A checked box means the feature **is included in v1**. Rename the placeholder rows as you decide what goes in.
+Every feature that exists in the app today, one row each. A checked box means the feature **is included in v1** — this is a scope decision, not a "does it work" tick (that's §1–§7).
 
-| Checkbox | Features    | Notes |
-| -------- | ----------- | ----- |
-| [ ]      | feature-1   |       |
-| [ ]      | feature-2   |       |
-| [ ]      | feature-3   |       |
-| [ ]      | feature-4   |       |
-| [ ]      | feature-5   |       |
-| [ ]      | feature-6   |       |
-| [ ]      | feature-7   |       |
-| [ ]      | feature-8   |       |
-| [ ]      | feature-etc |       |
+⚠️ The last block cannot ship on Aug 1 whatever you tick — those integrations have no keys, so they return 503. Ticking one is a decision to _get the keys_, not a statement that it's ready. See §8.
+
+| Checkbox | Features                                              | Notes |
+| -------- | ----------------------------------------------------- | ----- |
+| [ ]      | Email sign-up & sign-in                               |       |
+| [ ]      | Google one-tap sign-in                                |       |
+| [ ]      | Onboarding wizard (9 steps, provisions the account)   |       |
+| [ ]      | Student streams — Engineering / Medical / Other       |       |
+| [ ]      | Subjects — CRUD, free-tier 5-subject cap              |       |
+| [ ]      | Modules & lessons                                     |       |
+| [ ]      | Formula cheat sheets (KaTeX)                          |       |
+| [ ]      | Notes — TipTap rich-text editor                       |       |
+| [ ]      | Files — upload, download, storage quota               |       |
+| [ ]      | Tasks & deadlines                                     |       |
+| [ ]      | Timetable — weekly class slots                        |       |
+| [ ]      | Attendance — Present / Absent / Late / Excused        |       |
+| [ ]      | Attendance sessions auto-generated from the timetable |       |
+| [ ]      | ⭐ Bunk calculator                                    |       |
+| [ ]      | Catch-up strip for unanswered classes                 |       |
+| [ ]      | Carry over attendance from before joining             |       |
+| [ ]      | Per-subject attendance requirements                   |       |
+| [ ]      | Assessments — internal & external                     |       |
+| [ ]      | Published results & CGPA                              |       |
+| [ ]      | Grade scales — India / US / UK / Canada / Germany / % |       |
+| [ ]      | CSV marks import (two-phase, preview then commit)     |       |
+| [ ]      | Semesters / terms                                     |       |
+| [ ]      | Dashboard — verdict, stats, today's classes           |       |
+| [ ]      | Planner — classes, exams, tasks, reviews in one list  |       |
+| [ ]      | Focus timer + study heatmap                           |       |
+| [ ]      | Spaced-repetition review queue                        |       |
+| [ ]      | Toolbox — unit converter, ASCII, resistor, SI, Big-O  |       |
+| [ ]      | ⌘K global search                                      |       |
+| [ ]      | AI chat                                               |       |
+| [ ]      | AI flashcard generation                               |       |
+| [ ]      | AI quiz generation                                    |       |
+| [ ]      | AI explainer                                          |       |
+| [ ]      | AI daily generation cap (Free vs Pro)                 |       |
+| [ ]      | AI mindmap — ⚠️ API exists, no UI reaches it          |       |
+| [ ]      | Community library — browse, download, upload          |       |
+| [ ]      | Daily briefing screen (`/digest`)                     |       |
+| [ ]      | Notification preferences                              |       |
+| [ ]      | Settings — profile, stream, theme                     |       |
+| [ ]      | Light / dark mode                                     |       |
+| [ ]      | Free vs Student Pro plan gating                       |       |
+| [ ]      | Admin dashboard (Clerk email allowlist)               |       |
+| [ ]      | Public site — landing, pricing, features, legal       |       |
+| [ ]      | Waitlist capture                                      |       |
+| [ ]      | PWA install                                           |       |
+| [ ]      | Native iOS app (SwiftUI)                              |       |
+| [ ]      | Native Android app (Kotlin/Compose)                   |       |
+| [ ]      | Stripe billing — 🔒 no keys                           |       |
+| [ ]      | Razorpay billing — 🔒 no keys                         |       |
+| [ ]      | WhatsApp bot — 🔒 no keys                             |       |
+| [ ]      | Telegram bot — 🔒 no keys                             |       |
+| [ ]      | Digest email delivery (Resend) — 🔒 no keys           |       |
+| [ ]      | Push notifications — ⬜ no token-registration route   |       |
+| [ ]      | Sentry + PostHog — 🔒 no keys                         |       |
 
 ---
 
