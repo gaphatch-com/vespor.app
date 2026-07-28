@@ -22,23 +22,23 @@ export default function ToolboxPage() {
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="ascii">
             <Binary className="h-4 w-4" />
-            <span className="hidden sm:inline">ASCII</span>
+            <span className="sr-only sm:not-sr-only">ASCII</span>
           </TabsTrigger>
           <TabsTrigger value="big-o">
             <Sigma className="h-4 w-4" />
-            <span className="hidden sm:inline">Big-O</span>
+            <span className="sr-only sm:not-sr-only">Big-O</span>
           </TabsTrigger>
           <TabsTrigger value="resistor">
             <CircuitBoard className="h-4 w-4" />
-            <span className="hidden sm:inline">Resistor</span>
+            <span className="sr-only sm:not-sr-only">Resistor</span>
           </TabsTrigger>
           <TabsTrigger value="si">
             <Hash className="h-4 w-4" />
-            <span className="hidden sm:inline">SI prefixes</span>
+            <span className="sr-only sm:not-sr-only">SI prefixes</span>
           </TabsTrigger>
           <TabsTrigger value="units">
             <Ruler className="h-4 w-4" />
-            <span className="hidden sm:inline">Units</span>
+            <span className="sr-only sm:not-sr-only">Units</span>
           </TabsTrigger>
         </TabsList>
 

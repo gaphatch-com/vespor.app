@@ -122,8 +122,11 @@ export function TodayPlan() {
 
   // Today's classes, in the order they happen.
   const todayKey = DAY_KEYS[new Date().getDay()]
+  // A 9am class is not actionable at 8pm — showing it inflates "N to clear"
+  // and teaches the user the plan lies. HH:MM strings compare lexically.
+  const nowHM = new Date().toTimeString().slice(0, 5)
   const todaysClasses = (slots ?? [])
-    .filter((s) => s.day === todayKey)
+    .filter((s) => s.day === todayKey && s.endTime > nowHM)
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
   for (const c of todaysClasses) {
     items.push({

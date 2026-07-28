@@ -164,7 +164,7 @@ export default function FilesPage() {
                     {new Date(file.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                <div className="flex shrink-0 gap-1 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 sm:opacity-0">
                   <Button
                     variant="ghost"
                     size="icon"

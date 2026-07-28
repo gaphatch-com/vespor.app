@@ -254,12 +254,21 @@ export default function DashboardPage() {
                 key={c.id}
                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-muted/60"
               >
+                {/* Appending "1a" only works on hex — on the hsl() fallback it
+                    produced invalid CSS and a transparent tile. Branch instead. */}
                 <span
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                  style={{
-                    backgroundColor: `${c.subject.color ?? "hsl(var(--primary))"}1a`,
-                    color: c.subject.color ?? "hsl(var(--primary))",
-                  }}
+                  style={
+                    c.subject.color
+                      ? {
+                          backgroundColor: `${c.subject.color}1a`,
+                          color: c.subject.color,
+                        }
+                      : {
+                          backgroundColor: "hsl(var(--primary) / 0.1)",
+                          color: "hsl(var(--primary))",
+                        }
+                  }
                 >
                   <Clock className="h-4 w-4" />
                 </span>

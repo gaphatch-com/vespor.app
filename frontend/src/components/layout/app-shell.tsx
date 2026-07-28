@@ -25,7 +25,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "b") return
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return
+      if (e.key.toLowerCase() !== "b") return
       const t = e.target as HTMLElement | null
       if (t?.closest("input, textarea, select, [contenteditable]")) return
       e.preventDefault()
@@ -37,15 +38,26 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
+      {/* First tabbable element on every page — WCAG 2.4.1. */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:text-foreground focus:ring-2 focus:ring-ring"
+      >
+        Skip to content
+      </a>
       <Sidebar />
       <div
         className={cn(
-          "flex min-h-screen flex-col transition-[padding] duration-200",
+          "flex min-h-screen flex-col transition-[padding] duration-200 motion-reduce:transition-none",
           collapsed ? "md:pl-16" : "md:pl-60"
         )}
       >
         <TopBar />
-        <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex-1 p-4 pb-24 outline-none md:p-6 md:pb-6"
+        >
           <PageTransition>{children}</PageTransition>
         </main>
       </div>

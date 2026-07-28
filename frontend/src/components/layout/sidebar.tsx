@@ -1,7 +1,7 @@
 "use client"
 
 import { PanelLeft, PanelLeftClose } from "lucide-react"
-import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { useAppStore } from "@/store/app-store"
 import { SidebarBrand, SidebarNav } from "@/components/layout/sidebar-nav"
 import { cn } from "@/lib/utils"
@@ -20,7 +20,7 @@ export function Sidebar() {
     <>
       <aside
         className={cn(
-          "safe-top fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-surface transition-[width] duration-200 ease-out md:flex",
+          "safe-top fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-surface transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
           collapsed ? "w-16" : "w-60"
         )}
       >
@@ -58,9 +58,16 @@ export function Sidebar() {
 
       {/* Mobile sheet */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="w-60 bg-surface p-0">
+        <SheetContent
+          side="left"
+          className="flex h-full w-60 flex-col bg-surface p-0"
+        >
+          {/* Radix announces an unnamed dialog (and logs an error) without a
+              title; sr-only keeps it for AT without adding chrome. */}
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SidebarBrand />
-          <div className="pt-1">
+          {/* 17 items outgrow a 667px phone — the sheet scrolls like the rail. */}
+          <div className="flex-1 overflow-y-auto pb-4 pt-1">
             <SidebarNav onNavigate={() => setSidebarOpen(false)} />
           </div>
         </SheetContent>

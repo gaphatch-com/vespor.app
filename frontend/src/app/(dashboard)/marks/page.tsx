@@ -7,6 +7,7 @@ import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
+import { useConfirm } from "@/components/shared/confirm-dialog"
 import { AddAssessmentForm } from "@/components/marks/add-assessment-form"
 import { FinalGradePicker } from "@/components/marks/final-grade-picker"
 import { ImportMarks } from "@/components/marks/import-marks"
@@ -45,6 +46,7 @@ function SubjectCard({
   const { data: scales } = useGradeScales()
   const update = useUpdateAssessment()
   const remove = useDeleteAssessment()
+  const confirm = useConfirm()
   const saveResult = useSaveResult()
 
   const scale = scales ? scaleById(scales, scaleId) : undefined
@@ -116,6 +118,16 @@ function SubjectCard({
               />
               <button
                 onClick={async () => {
+                  // A mark is real academic data — never one accidental hover-
+                  // click away from gone. Same confirm idiom as timetable.
+                  if (
+                    !(await confirm({
+                      title: "Delete assessment?",
+                      description: `"${a.title}" and its mark will be removed. This can't be undone.`,
+                      destructive: true,
+                    }))
+                  )
+                    return
                   try {
                     await remove.mutateAsync(a.id)
                   } catch {
@@ -123,7 +135,7 @@ function SubjectCard({
                   }
                 }}
                 aria-label={`Delete ${a.title}`}
-                className="shrink-0 text-muted-foreground opacity-0 transition hover:text-destructive focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
+                className="shrink-0 text-muted-foreground transition hover:text-destructive focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

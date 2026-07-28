@@ -1,6 +1,6 @@
 "use client"
 
-import { Menu, PanelLeft, PanelLeftClose, Search } from "lucide-react"
+import { Menu, Search } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { openCommandPalette } from "@/components/shared/command-palette"
@@ -11,8 +11,6 @@ import { navItems } from "@/lib/nav"
 
 export function TopBar() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
-  const collapsed = useAppStore((s) => s.sidebarCollapsed)
-  const toggleCollapsed = useAppStore((s) => s.toggleSidebarCollapsed)
   const pathname = usePathname()
 
   // Current section, most-specific match (so /ai/chat → "Ask Vespor").
@@ -24,7 +22,7 @@ export function TopBar() {
     )
 
   return (
-    <header className="glass safe-top sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border px-4 md:px-8">
+    <header className="glass safe-top sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border px-4 md:px-6">
       <Button
         variant="ghost"
         size="icon"
@@ -33,22 +31,6 @@ export function TopBar() {
         onClick={toggleSidebar}
       >
         <Menu className="h-5 w-5" />
-      </Button>
-
-      {/* Desktop: collapse/expand the sidebar rail (⌘B, preference persists) */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="hidden md:inline-flex"
-        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        title={`${collapsed ? "Expand" : "Collapse"} sidebar (⌘B)`}
-        onClick={toggleCollapsed}
-      >
-        {collapsed ? (
-          <PanelLeft className="h-4 w-4" />
-        ) : (
-          <PanelLeftClose className="h-4 w-4" />
-        )}
       </Button>
 
       <span className="truncate text-sm font-medium text-foreground">

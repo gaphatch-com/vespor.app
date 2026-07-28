@@ -38,7 +38,7 @@ export function SidebarNav({
       <TooltipProvider delayDuration={150}>
         <nav
           className="flex flex-col items-center gap-1 px-2"
-          aria-label="Main"
+          aria-label="Primary"
         >
           {navGroupOrder.map((group, gi) => {
             const items = navItems.filter((i) => i.group === group)
@@ -66,7 +66,7 @@ export function SidebarNav({
                             "flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-150",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             active
-                              ? "bg-primary/[0.1] text-primary"
+                              ? "bg-primary/10 text-primary"
                               : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                           )}
                         >
@@ -88,7 +88,7 @@ export function SidebarNav({
   }
 
   return (
-    <nav className="flex flex-col gap-5 px-3" aria-label="Main">
+    <nav className="flex flex-col gap-5 px-3" aria-label="Primary">
       {navGroupOrder.map((group) => {
         const items = navItems.filter((i) => i.group === group)
         if (items.length === 0) return null
@@ -110,7 +110,7 @@ export function SidebarNav({
                     "relative flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
-                      ? "bg-primary/[0.08] font-medium text-foreground"
+                      ? "bg-primary/10 font-medium text-foreground"
                       : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                   )}
                 >

@@ -110,8 +110,8 @@ export function WeaknessRadar() {
         {!canRadar ? (
           <p className="px-4 pt-4 text-xs text-muted-foreground">
             Add {MIN_RADAR_AXES - list.length} more subject
-            {MIN_RADAR_AXES - list.length === 1 ? "" : "s"} to unlock the
-            radar view.
+            {MIN_RADAR_AXES - list.length === 1 ? "" : "s"} to unlock the radar
+            view.
           </p>
         ) : null}
         <div>

@@ -58,7 +58,7 @@ export function BottomNav() {
             aria-label="Ask Vespor"
             aria-current={aiActive ? "page" : undefined}
             className={cn(
-              "-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform",
+              "-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground warm-shadow-lg transition-transform",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             )}
           >
@@ -94,7 +94,12 @@ function NavSlot({
       <Link
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className="flex w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          "flex w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          // Colour is never the only signal (WCAG 1.4.1) — active gets the
+          // same tinted-pill vocabulary as the sidebar rail.
+          active && "bg-primary/10"
+        )}
       >
         <Icon
           className={cn(

@@ -100,7 +100,16 @@ function FlipCard({
     <div className="w-full" style={{ perspective: 1400 }}>
       <motion.div
         onClick={onFlip}
-        className="relative min-h-[260px] w-full cursor-pointer"
+        role="button"
+        tabIndex={0}
+        aria-label={flipped ? "Show question" : "Show answer"}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            onFlip()
+          }
+        }}
+        className="relative min-h-[260px] w-full cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         style={{ transformStyle: "preserve-3d" }}
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
