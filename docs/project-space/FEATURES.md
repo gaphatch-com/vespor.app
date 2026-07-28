@@ -114,7 +114,20 @@ Source and provenance: `docs/v1-rethink/README.md`. Built and green on lint + bu
 | FEAT-100 | Lecture recording + Whisper transcription | ⬜ To do | tables exist |
 | FEAT-101 | PYQ (past-year-question) intelligence | ⬜ To do | |
 | FEAT-102 | Screenshot OCR | ⬜ To do | |
-| FEAT-103 | AI tutor / RAG over own material | ⬜ To do | pgvector ready |
+| FEAT-103 | AI tutor / RAG over own material | ⬜ To do | pgvector ready. Sike's "AI study assistant" (2026-07-28 v2 list) maps here — chat/flashcards/quiz/explainer already ship in v1; this row is the RAG-over-your-own-notes upgrade. |
 | FEAT-104 | Commerce stream mode (currently reserved/disabled) | ⬜ To do | enum value exists; UI disabled |
 | FEAT-105 | Teacher mode · Institution mode | ⬜ To do | tables exist |
-| FEAT-106 | Gamification | ⬜ To do | The Telegram bot half of this row is obsolete — it was **built** on 2026-07-14 and now tracks as **FEAT-015a**, deferred to **v1.1** (DEC-041). |
+| FEAT-106 | Gamification | ⬜ To do | The Telegram bot half of this row is obsolete — it was **built** on 2026-07-14 and now tracks as **FEAT-015a**, deferred to **v1.1** (DEC-041). Sike's "Badges / achievements" and "Points / leaderboard" (2026-07-28 v2 list) both fold into this row. |
+| FEAT-107 | Expenses tracker | ⬜ To do | New, requested 2026-07-28 (Sike's v2 list). No schema yet. |
+| FEAT-108 | Smart schedule optimizer | ⬜ To do | New, requested 2026-07-28. Distinct from the existing Planner (ships in v1) — this auto-arranges/suggests a schedule rather than just listing what's due. Depends on `ClassSlot`/`Task`/study-session data already in schema. |
+| FEAT-109 | Share notes directly with classmates (peer-to-peer, not public) | ⬜ To do | New, requested 2026-07-28. Distinct from Community Library (public, university-wide, ships in v1) — this is scoped sharing with specific people/a class group. |
+| FEAT-110 | Class group chat / forum | ⬜ To do | New, requested 2026-07-28. No schema yet; real-time infra (websockets or polling) not yet decided. |
+| FEAT-111 | Friend streak comparison | ⬜ To do | New, requested 2026-07-28. Builds on existing study-streak/heatmap data (`StudySession`); needs a friends/social graph, which doesn't exist yet. |
+| FEAT-112 | Internship / placement tracker | ⬜ To do | New, requested 2026-07-28. No schema yet. |
+| FEAT-113 | Resume builder | ⬜ To do | New, requested 2026-07-28. No schema yet; likely pairs with FEAT-112 and FEAT-114. |
+| FEAT-114 | Skills / certifications log | ⬜ To do | New, requested 2026-07-28. No schema yet. |
+| FEAT-115 | Per-subject resource links | ⬜ To do | New, requested 2026-07-28. Lightweight — likely a `ResourceLink` model under existing `Subject`. |
+| FEAT-116 | Library due-date tracker | ⬜ To do | New, requested 2026-07-28. Physical/campus-library book due dates — distinct from the in-app Community Library. No schema yet. |
+| FEAT-117 | Custom dashboard / widget layout | ⬜ To do | New, requested 2026-07-28. Depends on existing Dashboard (FEAT-003); needs a persisted layout model per user. |
+
+> **Note on Sike's 2026-07-28 v2 list:** two of the fifteen requested items are **already shipped in v1**, not v2 — "Flashcards / spaced repetition" (§5 of `VERSION_CHECKLIST.md`, built as FEAT-034) and "Revision planner" (the existing Planner, also §5). Confirm whether the intent was a v2-specific evolution of either (e.g. smarter revision scheduling — see FEAT-108) or if they were listed by mistake.

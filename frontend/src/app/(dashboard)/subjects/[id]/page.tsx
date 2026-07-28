@@ -11,6 +11,7 @@ import {
   ListChecks,
   GraduationCap,
   Sigma,
+  Link2,
 } from "lucide-react"
 import { Panel } from "@/components/control/panel"
 import { Gauge } from "@/components/control/gauge"
@@ -19,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ModulesSection } from "@/components/subjects/modules-section"
 import { CheatSheetSection } from "@/components/subjects/cheat-sheet-section"
+import { ResourceLinksSection } from "@/components/subjects/resource-links-section"
 import { MarksSection } from "@/components/subjects/marks-section"
 import { type Subject } from "@/hooks/use-subjects"
 import { useNotes } from "@/hooks/use-notes"
@@ -213,6 +215,13 @@ export default function SubjectDetailPage({
         headerRight={<Sigma className="h-4 w-4 text-muted-foreground" />}
       >
         <CheatSheetSection subjectId={id} />
+      </Panel>
+
+      <Panel
+        title="Resource links"
+        headerRight={<Link2 className="h-4 w-4 text-muted-foreground" />}
+      >
+        <ResourceLinksSection subjectId={id} />
       </Panel>
 
       <Panel
