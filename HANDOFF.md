@@ -2,7 +2,7 @@
 
 **Session end 2026-07-28 (onboarding provisions the account; full pre-launch PR review; everything merged to `main` — but NOT deployed).**
 
-- 🔶 **`main` is FOUR merges ahead of production, and none of it is live.** Git auto-deploy does not fire on this project. **First action next session: `vercel deploy --prod`.** Until then production still runs the 2026-07-27 build and every claim below is true of `main` only.
+- ✅ **DEPLOYED 2026-07-28.** `c4f4c14` is live on https://vespor.app (`dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`), shipping all four merges (`8ecb48e` onboarding, `c48f6df` + `1309477` deps, `c06644f` cleanup). Verified post-deploy: public pages 200, every authenticated API route 401 unauthenticated, `/api/cron/digest` 401, protected routes 307 to the Clerk dev-instance handshake (**not** a 404 — a bare `fetch` shows 404 there; probe with browser headers). Git auto-deploy still does not fire: future ships need `vercel deploy --prod`.
 
   | commit    | PR   | what                                                       |
   | --------- | ---- | ---------------------------------------------------------- |

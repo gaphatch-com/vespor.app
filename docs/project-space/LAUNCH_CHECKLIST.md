@@ -5,7 +5,7 @@ The specific gates that must be green to ship — distinct from the general [`TA
 **Legend:** ✅ Done · 🟡 In progress / partial · ⬜ Open · 🚫 Blocking (must be ✅ to ship)
 _Last updated: 2026-07-28._
 
-> **Changes since 2026-07-14:** The **v1-rethink port** landed and deployed (2026-07-27) — marks/GPA, session-backed attendance, digest v2, ⌘K; schema is now 59 tables, migrations applied and seeded on prod. **Onboarding was rewritten to 9 steps and now provisions the account** (2026-07-28) — **merged as `8ecb48e`**, but still **not deployed** (`main` is four merges ahead of prod), and it cannot be exercised by a real student while the launch gate is up (**#158**). The two launch switches are now listed **separately** under Beta V1 below, because flipping one without the other breaks the funnel (RISK-18).
+> **Changes since 2026-07-14:** The **v1-rethink port** landed and deployed (2026-07-27) — marks/GPA, session-backed attendance, digest v2, ⌘K; schema is now 59 tables, migrations applied and seeded on prod. **Onboarding was rewritten to 9 steps and now provisions the account** (2026-07-28) — **merged as `8ecb48e`** and **deployed 2026-07-28** (`c4f4c14`) — but it still cannot be exercised by a real student while the launch gate is up (**#158**). The two launch switches are now listed **separately** under Beta V1 below, because flipping one without the other breaks the funnel (RISK-18).
 
 ---
 
@@ -54,8 +54,8 @@ _Last updated: 2026-07-28._
 - 🟡 **App/dashboard redesign** — started (calm elevation, 9/14 student pages on the shared shell + `PageHeader`); finish per `docs/APP_REDESIGN_PLAN.md`
 - ⬜ **Rotate the dev Clerk `sk_test`** (exposed in chat 2026-07-14) before/at Beta — Clerk dashboard → roll → update Vercel + local `.env.local`
 - ✅ **PR #156 merged** (`8ecb48e`) — the 9-step onboarding rewrite that provisions the account (Semester + Subjects + ClassSlots) is on `main`.
-- ⬜ **Deploy `main` to production** 🚫 — `main` is **four merges ahead of prod** (`8ecb48e` onboarding, `c48f6df` deps, `1309477` deps, `c06644f` cleanup). Git auto-deploy does not fire on this project, so none of it is live: run `vercel deploy --prod`. Nothing else on this checklist can be verified against production until this happens.
-- ⬜ **Confirm `DEEPSEEK_MODEL` is set in Vercel** — `deepseek-chat` was deprecated 2026-07-24 (BUG-041). The code default is now the live model, so a deploy fixes it either way, but check what production actually has rather than assuming.
+- ✅ **Deployed to production 2026-07-28** (`c4f4c14`, `dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`) — shipped `8ecb48e` onboarding + `c48f6df`/`1309477` deps + `c06644f` cleanup. Verified live: public pages 200, every authed API route 401 unauthenticated, cron 401, protected routes 307 to the Clerk handshake. Git auto-deploy does not fire — future ships need `vercel deploy --prod`.
+- ⚠️ **`DEEPSEEK_MODEL` in Vercel is set but EMPTY** (`""`) — checked 2026-07-28. Empty is falsy, so production fell through to the in-code default and had been calling the deprecated `deepseek-chat` since 2026-07-24: **AI was broken in prod for four days**. The 07-28 deploy fixed it (the default is now `deepseek-v4-flash`), but set the var explicitly so a future default change cannot silently reintroduce it (BUG-041).
 
 **The two launch switches — both must flip, in this order** (RISK-18; flipping one alone breaks the funnel):
 
