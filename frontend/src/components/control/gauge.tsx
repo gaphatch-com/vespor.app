@@ -108,14 +108,17 @@ export function Gauge({
             strokeDasharray={`${arcLen} ${circ}`}
             style={{ strokeDashoffset: dashoffset }}
             transform={`rotate(${START} ${c} ${c})`}
-            filter="drop-shadow(0 0 8px hsl(var(--primary) / 0.45))"
           />
         ) : null}
       </svg>
 
       <div className="relative z-10 flex flex-col items-center">
         <div className="readout font-display text-5xl font-semibold leading-none tracking-tight text-foreground">
-          {hasData ? <CountUp value={clamped} suffix={suffix} /> : <span>—</span>}
+          {hasData ? (
+            <CountUp value={clamped} suffix={suffix} />
+          ) : (
+            <span>—</span>
+          )}
         </div>
         {caption ? (
           <span className="mt-2 text-xs font-medium text-muted-foreground">

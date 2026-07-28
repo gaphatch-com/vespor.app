@@ -46,7 +46,9 @@ export function HabitItem({
     <div className="group flex items-center gap-3 border-b border-border px-1 py-2.5 transition-colors last:border-b-0 hover:bg-muted/30">
       <button
         onClick={() => onToggle(!progress.doneToday)}
-        aria-label={progress.doneToday ? "Mark not done today" : "Mark done today"}
+        aria-label={
+          progress.doneToday ? "Mark not done today" : "Mark done today"
+        }
         className="pressable shrink-0 text-muted-foreground transition hover:text-primary"
       >
         {progress.doneToday ? (
@@ -97,7 +99,7 @@ export function HabitItem({
         </span>
       ) : null}
 
-      <div className="flex shrink-0 gap-1 opacity-0 transition group-hover:opacity-100">
+      <div className="flex shrink-0 gap-1 transition group-focus-within:opacity-100 group-hover:opacity-100 sm:opacity-0">
         <Button
           variant="ghost"
           size="icon"

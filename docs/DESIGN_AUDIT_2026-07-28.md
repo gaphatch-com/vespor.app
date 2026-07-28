@@ -190,3 +190,207 @@ tranches); everything else is open, ordered by severity within its area.
 6. notes/[id] title + tags + notes search have no visible focus indicator;
    subjects/[id] avatar ink fails AA on light subject colors.
 7. Re-run the 7 dead audit areas.
+
+---
+
+# Round 2 — the remaining 7 areas (run 2026-07-28 late evening, wf_2a58fca1-f45)
+
+The 12-area audit is now COMPLETE. ✅ = fixed on `fix/audit-round-2` (`36fb506`/`17bdf6d`). Open items below are **round 3**.
+
+## control-shared
+
+- ✅ `components/shared/command-palette.tsx` — listRef (line 66) is attached to the max-h-80 scroll list but never used: ArrowDown past ~7 results moves the active highlight below the fold with no scroll — keyboard users navigate blind in the flagship ⌘K surface.
+  - Fix: useEffect on `active`: listRef.current?.children[active]?.querySelector("button")?.scrollIntoView({ block: "nearest" }).
+- **[high]** `components/shared/command-palette.tsx` — No combobox semantics: input lacks role=combobox/aria-expanded/aria-activedescendant, ul lacks role=listbox, items lack role=option/aria-selected; "Searching…" and "Nothing matches" are never announced.
+  - Fix: Implement the combobox pattern: ids on options, aria-activedescendant tracking `active`, role=listbox/option with aria-selected, aria-live="polite" on the status/empty row.
+- ✅ `components/shared/stat-card.tsx` — Ring variant animates via inline style transition "stroke-dashoffset 0.8s ease" (line 85); motion-reduce: utilities cannot override inline styles, so reduced-motion users still get the sweep.
+  - Fix: Replace the inline style with MasteryRing's classes: transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none.
+- ✅ `components/control/gauge.tsx` — Arc filter hardcodes drop-shadow with hsl(var(--primary)/0.45) (line 111): a danger/warn gauge glows ember orange under a red arc, contradicting the component's own "no glow" contract.
+  - Fix: Delete the filter (matches the documented restrained design), or if glow is kept, derive it from the tone color variable instead of --primary.
+- ✅ `components/shared/mastery-ring.tsx` — Three arc implementations (gauge, mastery-ring, stat-card) re-derive r/circ/dashoffset with three animation systems (framer spring, class transition, inline style) and two track colors (--border vs --muted).
+  - Fix: Extract one <ArcRing> SVG primitive (track token, tone color, motion-safe transition) and have Gauge, MasteryRing, and StatCard ring consume it.
+- **[med]** `components/ui/skeleton.tsx` — No skeleton variants: 17 pages hand-roll <Skeleton> blocks with inconsistent radii (rounded-md vs rounded-xl) and guessed heights that don't match Panel/ListRow/StatCard geometry, so loading and loaded layouts shift.
+  - Fix: Add Panel.Skeleton, ListRow.Skeleton, StatCard.Skeleton (ring + flat) matching real paddings/radii/heights; migrate pages. Consider neutral bg-muted over the warm bg-primary/10 pulse.
+- **[med]** `components/shared/stream-picker.tsx` — Option buttons have no focus-visible style (the focus-ring sweep covered ui/ primitives only) so Tab shows no indicator, and selection is conveyed only by border color + check icon — no radiogroup/aria-checked semantics.
+  - Fix: Add focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none to each option; wrap in role="radiogroup" with role="radio" + aria-checked per option.
+- **[med]** `components/shared/mastery-ring.tsx` — Rings expose bare numbers with no accessible context: MasteryRing reads as "62" (no unit, no name), StatCard ring similarly; the arc value itself is aria-invisible.
+  - Fix: role="img" + aria-label (e.g. `Mastery ${clamped}%`, or `${label}: ${display}` in StatCard) on the wrapper; aria-hidden on the SVG and inner number.
+- **[med]** `components/ui/notch-card.tsx` — Three container primitives coexist: NotchCard is literally `panel rounded-xl` (its doc admits it is identical to .panel), Panel adds a header, and ui/card is a third voice still in use — new code has no obvious pick.
+  - Fix: Converge on Panel as the one surface; make NotchCard a deprecated re-export, migrate the few ui/card call sites, document Card as form/dialog-internal only.
+- **[low]** `components/control/panel.tsx` — Five dead compatibility props linger across the vocabulary — Panel ticks/scan, StatusLamp pulse, TiltCard max, NotchCard size/corner — each with eslint-disable; they invite new call sites to pass props that do nothing.
+  - Fix: Codemod call sites to drop the retired props, then delete them (keep TiltCard/NotchCard as thin deprecated aliases if churn matters).
+- **[low]** `components/shared/list-row.tsx` — hover:bg-muted/50 is baked into a presentational component, so non-interactive rows (plain data lists) still light up and promise a click; rounded-lg combined with border-b also curves the divider inset at row corners.
+  - Fix: Gate the tint behind an `interactive` prop (or apply from the Link/button wrapper via group-hover), and drop rounded-lg when the divider border is present.
+- **[low]** `components/shared/empty-state.tsx` — action is onClick-only, but most empty-state CTAs navigate ("Add your first subject") — call sites lose real link semantics: no cmd-click, no middle-click, wrong role for screen readers.
+  - Fix: Accept action as {label, onClick?} | {label, href}; render href via <Button asChild><Link href/></Button>.
+
+## ui-primitives
+
+- ✅ `components/ui/dialog.tsx` — All overlay primitives (dialog, alert-dialog, sheet, select, dropdown-menu, tooltip) run tailwindcss-animate zoom/slide/fade with no prefers-reduced-motion guard; the motion-reduce sweep covered app chrome only.
+  - Fix: In globals.css add: @media (prefers-reduced-motion: reduce) { .animate-in, .animate-out { animation-duration: 0.01ms !important } } — covers every data-[state] animation in one rule.
+- ✅ `components/ui/select.tsx` — SelectTrigger uses focus: (not focus-visible:), so the ring flashes on every mouse click. Same misuse on DialogClose, SheetClose (focus:ring-2), and Badge carries focus:ring-2 on a div that can never receive focus.
+  - Fix: Switch SelectTrigger, DialogClose, SheetClose to focus-visible:ring-2 focus-visible:ring-ring; delete the dead focus: classes from badge.tsx.
+- **[med]** `components/ui/button.tsx` — Button has no loading prop and no active/pressed state; 6 call sites (waitlist, community, plan-actions, telegram-link, whatsapp-link, onboarding-wizard) each hand-roll Loader2 spinners with divergent markup.
+  - Fix: Add loading?: boolean rendering Loader2 + disabling, and an active: treatment (e.g. active:translate-y-px or the existing .pressable vocabulary) to buttonVariants base.
+- **[med]** `components/ui/input.tsx` — 7 files (task/habit/class-slot dialogs, onboarding, carried-attendance, contact, focus) re-declare an ad-hoc input class: text-sm at 375px triggers iOS zoom-on-focus; no disabled state; border-border not border-input.
+  - Fix: Replace the ad-hoc strings with <Input> (or export inputVariants from input.tsx for the rare bare cases) so height, text-base→md:text-sm, disabled and focus styling stay uniform.
+- ✅ `components/ui/dialog.tsx` — DialogContent (and AlertDialogContent) is w-full with sm:rounded-lg — at 375px it spans edge-to-edge with square corners, and with no max-h/overflow handling long dialogs clip off-screen unscrollably.
+  - Fix: Use w-[calc(100%-2rem)] rounded-lg max-h-[calc(100dvh-4rem)] overflow-y-auto (keep sm:max-w-lg) in both dialog.tsx and alert-dialog.tsx.
+- **[med]** `components/ui/button.tsx` — Focus ring width splits: button/input/textarea/checkbox use focus-visible:ring-1 while the redesign sweep standardized ring-2 across nav/topbar/pages (24 uses), and tabs adds ring-offset-2 that nothing else uses.
+  - Fix: Standardize on focus-visible:ring-2 focus-visible:ring-ring (no offset) across button, input, textarea, checkbox, select, tabs so primitives match the swept app chrome.
+- **[med]** `components/ui/card.tsx` — Two card voices: Card ships stock 'border bg-card shadow' (heavier, no dark inset light-catch) while NotchCard/.panel is the documented one card treatment (25 files); Card's rounded-xl isn't tied to --radius.
+  - Fix: Restyle Card base to 'panel rounded-xl' so both primitives share the .panel elevation; map xl to a --radius-derived value in tailwind.config borderRadius.
+- **[low]** `components/ui/sheet.tsx` — Overlay scrim is hardcoded bg-black/80 in sheet, dialog and alert-dialog — pure cold black at 80% against the warm Ember palette, duplicated in 3 files (with a stray double space in two).
+  - Fix: Define a warm --scrim token in globals.css (e.g. 20 30% 4%) and use bg-[hsl(var(--scrim)/0.6)] in all three overlays; consider a light backdrop-blur-sm for the Stripe-grade read.
+- ✅ `components/ui/skeleton.tsx` — Skeleton uses bg-primary/10 — with the saturated ember orange primary every loading screen (6+ dashboard pages) pulses faintly orange instead of neutral, and animate-pulse has no reduced-motion guard.
+  - Fix: Change to bg-muted (or bg-foreground/[0.06]) and add motion-reduce:animate-none.
+- ✅ `components/ui/badge.tsx` — Badge is a non-interactive div yet its default/secondary/destructive variants carry hover:bg-*/80 — static status chips (plan, stream, attendance bands) dim on hover, falsely signaling clickability.
+  - Fix: Remove hover: and focus: classes from badgeVariants base/variants; if a clickable badge is ever needed, add an explicit 'interactive' variant.
+- ✅ `components/ui/sheet.tsx` — Sheet opens at duration-500 and closes at 300 — a half-second slide-in reads sluggish against the Linear bar and against the app's own 150–200ms transition vocabulary.
+  - Fix: Tighten to data-[state=open]:duration-300 data-[state=closed]:duration-200 (ease-in-out already set).
+- **[low]** `components/ui/textarea.tsx` — Input, textarea and select trigger have no aria-invalid styling (no call site sets it either), so form errors rely on nearby text alone; textarea also drops input's transition-colors.
+  - Fix: Add aria-invalid:border-destructive aria-invalid:ring-destructive/30 to input/textarea/select trigger, restore transition-colors on textarea, and set aria-invalid at form call sites.
+
+## tasks-attendance
+
+- ✅ `app/(dashboard)/attendance/page.tsx` — Line 116 treats undefined subjects as empty: while useSubjects is fetching, the page renders the 'No subjects yet' EmptyState, so every visit flashes the wrong state. No loading skeleton exists.
+  - Fix: Gate on useSubjects isLoading first and render PageHeader + panel-shaped Skeletons (as tasks/page.tsx:191 does); show EmptyState only after the fetch settles empty.
+- ✅ `components/tasks/task-item.tsx` — L104: Edit/Delete are opacity-0 group-hover:opacity-100 — invisible yet tappable on touch (accidental deletes), and keyboard focus lands on invisible buttons. Same in habit-item.tsx:100 and attendance page.tsx:243.
+  - Fix: Add group-focus-within:opacity-100 focus-visible:opacity-100 plus a touch fallback (opacity-100 sm:opacity-0, or an overflow menu); apply to habit-item.tsx and attendance/page.tsx:243.
+- **[high]** `components/tasks/task-board.tsx` — L86-94: board cards are <div draggable onClick> — no role, tabIndex, or key handler — and priority moves exist only via drag. Keyboard/AT users cannot open or re-prioritise tasks from Board view (WCAG 2.1.1).
+  - Fix: Make the card focusable (role=button, tabIndex=0, Enter/Space triggers onEdit) and add a non-drag move affordance, e.g. a per-card priority menu calling onMove.
+- **[med]** `components/attendance/bunk-calculator.tsx` — L87-96: threshold slider commits only on onMouseUp/onTouchEnd, so arrow-key changes never save; the range and the 'If I skip' number input have no accessible name — their labels are bare spans.
+  - Fix: Commit via onPointerUp + onKeyUp (or debounced onChange); associate 'Minimum required' and 'If I skip' with their controls via htmlFor/id or aria-label.
+- **[med]** `app/(dashboard)/tasks/page.tsx` — Focus-ring sweep missed all raw <button>s here: view tabs (l.163), subject chips, mark buttons, calendar day chips, habit day pills fall back to UA default outline, not the ring-ring token shadcn Buttons use.
+  - Fix: Add focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring (matching button.tsx) to raw buttons or a shared chip class; sweep attendance/page.tsx, task-calendar.tsx, habit-dialog.tsx.
+- **[med]** `app/(dashboard)/tasks/page.tsx` — L163-175: the 4-view switcher (and subject selector, attendance/page.tsx:148) marks the active item by colour alone — no aria-pressed/tablist semantics, so SRs announce identical buttons with no selected state.
+  - Fix: Add aria-pressed={active} (or role=tablist/tab + aria-selected) to both groups; pair the tint with a non-colour cue (add weight shift to subject chips).
+- **[med]** `components/attendance/tick-strip.tsx` — L67: the threshold marker rides cell i+1 === thresholdAt, but cells are sliced to MAX_CELLS=60 — once ceil(reqPct*total) > 60 (e.g. 90 classes at 75%) the marker silently disappears, defeating the strip.
+  - Fix: When total > MAX_CELLS, scale the marker index (round(thresholdAt/total*renderedCells)) so the 'above the line' reading survives long terms.
+- **[med]** `components/tasks/task-dialog.tsx` — L104-152: every label-mono <label> lacks htmlFor and controls lack ids — no programmatic association, SRs announce unlabeled fields, clicking a label does nothing. Same throughout habit-dialog.tsx.
+  - Fix: Give each control an id + htmlFor, or wrap the control inside the label as carried-attendance.tsx already does; fix both dialogs.
+- **[low]** `components/tasks/task-board.tsx` — Board columns (l.62) and calendar month-nav/unscheduled strip (task-calendar.tsx:60,153) use `panel rounded-md`, while Panel, the tab bar, skeletons and empty states on the same page are rounded-xl.
+  - Fix: Use rounded-xl (or render through <Panel>) for the board columns and both task-calendar panel surfaces; reserve rounded-md for controls.
+- **[low]** `app/(dashboard)/tasks/page.tsx` — L259-274 and habits-view.tsx:40-55 hand-roll empty states (solid panel, rounded-xl, lg heading) while attendance uses shared EmptyState (dashed rounded-2xl ticket) — two empty-state vocabularies across siblings.
+  - Fix: Replace both hand-rolled blocks with <EmptyState icon={CheckSquare/Flame} title description action> so the dashed-ticket treatment is uniform.
+- ✅ `components/tasks/task-dialog.tsx` — Tone styling drops to inline style={}: priority buttons override variant with hsl(var(--tone))/0.12 (l.165); drop highlight inline boxShadow (task-board.tsx:63); row tint inline color (attendance page.tsx:355).
+  - Fix: Use conditional tone classes (bg-warning/10 text-warning, ring-primary/50) via cn(), mirroring PRIORITY_TAG in task-item.tsx; keep inline style only for truly dynamic values (bar widths).
+- **[low]** `components/tasks/task-calendar.tsx` — At 375px the 7-col grid yields ~45px cells; task chips (dot + text-[11px] + truncate, l.124-140) render 1-2 characters and are tap targets well under 44px, making the month view guesswork on phones.
+  - Fix: Below sm, collapse day chips to dots + count (reuse the +N pattern) or offer a stacked agenda list for the month.
+
+## ai-community-digest
+
+- ✅ `app/(dashboard)/ai/page.tsx` — Deck list rows (line 360) are <li onClick> with cursor-pointer — not focusable, no role, no keyboard activation, no focus ring. Flashcard decks are unreachable without a mouse.
+  - Fix: Render each row as a <Link href={`/ai/flashcards/${d.id}`}> (ListRow's documented contract) with focus-visible:ring-2 ring-ring; drop onClick from the li.
+- **[high]** `app/(dashboard)/ai/chat/page.tsx` — h-[calc(100dvh-8.5rem)] (line 151): mobile shell chrome is 10.5rem (h-14 topbar + p-4 + pb-24), so at 375px the composer sits behind the bottom nav; desktop chrome is 6.5rem, leaving 2rem dead space.
+  - Fix: Use h-[calc(100dvh-10.5rem)] md:h-[calc(100dvh-6.5rem)], or make the chat page a flex child that fills main (min-h-0 flex-1) instead of a hardcoded viewport calc.
+- **[high]** `app/(dashboard)/digest/page.tsx` — Fetch errors render as empty states: useDigest error shows "Nothing to brief yet" (line 37); same in community ("Nothing here yet") and flashcards/quiz ("not found"). A network failure reads as "no data".
+  - Fix: Branch on isError from each useQuery: show an error Panel with a Retry button (refetch); keep the empty copy for successful empty responses.
+- ✅ `app/(dashboard)/ai/page.tsx` — Count slider (line 268) uses appearance-none but no ::-webkit-slider-thumb/::-moz-range-thumb styles exist in src — Chrome/Safari draw no thumb, and accent-primary is dead. Just a bare 6px track.
+  - Fix: Add a styled thumb in globals.css (input[type=range]::-webkit-slider-thumb { appearance:none; 16px round bg-primary } + -moz twin), shared with bunk-calculator which has the same bug.
+- **[med]** `app/(dashboard)/ai/chat/page.tsx` — Streamed replies (message list, line 188) have no aria-live region — screen readers never hear the answer. Typing dots animate-bounce with no motion-reduce guard; scrollTo smooth ignores reduced motion.
+  - Fix: Add aria-live="polite" (announce on stream completion, not per-chunk), motion-reduce:animate-none on the dots, and gate behavior:"smooth" behind a prefers-reduced-motion matchMedia check.
+- **[med]** `app/(dashboard)/ai/quiz/[id]/page.tsx` — Answer options (line 164) are plain buttons: no radiogroup/aria-checked semantics, default browser outline instead of the app focus ring. Progress bar (line 154) is a bare div, no role or aria-valuenow.
+  - Fix: Wrap options in role="radiogroup", give each role="radio" aria-checked, add focus-visible:ring-2 ring-ring; add role="progressbar" aria-valuenow/min/max to the progress track.
+- **[med]** `app/(dashboard)/ai/chat/page.tsx` — onKeyDown (line 142) sends on Enter without an isComposing guard — for IME users (Indic transliteration, an India-first audience) committing a composition with Enter fires the message mid-word.
+  - Fix: Bail when e.nativeEvent.isComposing (or e.keyCode === 229) before the Enter-to-send branch.
+- **[med]** `app/(dashboard)/ai/flashcards/[id]/page.tsx` — The flip card (line 110) is a full-width button with no focus-visible ring and no hover affordance beyond the cursor; a study tool also has no arrow-key/space navigation between cards.
+  - Fix: Add focus-visible:ring-2 ring-ring ring-inset + a subtle hover:bg-muted/40; add a keydown handler (ArrowLeft/ArrowRight = go, Space = flip) on the page.
+- **[low]** `app/(dashboard)/community/page.tsx` — Filter row misalignment: both SelectTriggers are forced to h-10 (lines 180, 196) beside the h-9 search Input — a 4px height mismatch in one row, off the h-9 control scale used everywhere else.
+  - Fix: Drop the h-10 overrides so the selects inherit the shared h-9; keep bg-surface.
+- **[low]** `app/(dashboard)/community/page.tsx` — Three empty-state treatments in one area: community hand-rolls a solid card with a round icon bubble (line 312), the AI decks panel uses a bare <p> (ai/page.tsx line 378), digest uses the shared dashed-ticket EmptyState.
+  - Fix: Use EmptyState (variant="row" inside Panels) in community and the AI decks list; pass the Pro-gate note or a Generate action as the action prop.
+- **[low]** `components/ai/explanation-view.tsx` — ExplanationView/MindMapView render ad-hoc rounded-2xl bg-surface cards inside an already-carded Panel (rounded-xl) — card-on-card with mismatched radius; the rounded-xl Skeleton swaps to a rounded-2xl result.
+  - Fix: Drop the outer border/bg/rounded-2xl wrapper from both views (let the parent Panel be the card), or standardize on rounded-xl to match the panel scale and the skeleton.
+- **[low]** `app/(dashboard)/community/page.tsx` — Search (line 159) only applies on form submit (Enter) — no button, no hint, and clearing the field doesn't reset results until Enter, so typed-but-unsubmitted text silently shows stale results.
+  - Fix: Debounce setQ from the input (250-300ms) and drop the submit-only flow, or add a visible submit affordance and reset q when the input is cleared.
+
+## settings-onboarding-admin
+
+- **[high]** `app/admin/(panel)/layout.tsx` — Admin is dark-locked via .v2-landing, but the sidebar Sheet, topbar DropdownMenu and confirm dialog portal to document.body outside that scope: in light theme they render light-on-dark. ThemeToggle is dead here.
+  - Fix: Add the v2-landing class to SheetContent/DropdownMenuContent/dialog in admin components; drop ThemeToggle from AdminTopBar (or un-lock admin).
+- ✅ `app/(dashboard)/settings/page.tsx` — TabsTrigger labels use `hidden sm:inline` (lines 114-126), so below 640px the four tab triggers are icon-only with no accessible name; display:none removes the text from the accessibility tree.
+  - Fix: Change label spans to `sr-only sm:not-sr-only` (or add aria-label per trigger) so mobile tabs stay named.
+- **[high]** `components/onboarding/onboarding-wizard.tsx` — Wizard gives AT no step context: progress bar is bare divs (line 276), step changes are unannounced, labels in steps 5/6 have no htmlFor/id, and step-8 subject/day/time selects have no accessible name.
+  - Fix: Add role=progressbar + sr-only "Step n of 9" (aria-live=polite), pair labels/controls via htmlFor/id, aria-label the timetable selects and time inputs.
+- **[med]** `components/shared/stream-picker.tsx` — All pick-one controls (stream cards, mode cards, year grid, branch/attendance chips, settings theme buttons) convey selection by border color plus a Check icon only; no aria-pressed or radio semantics anywhere.
+  - Fix: Wrap each group in role=radiogroup, options get role=radio + aria-checked (or aria-pressed); applies to stream-picker, onboarding-wizard, settings Appearance.
+- **[med]** `components/onboarding/onboarding-wizard.tsx` — Step 7 mixes shadcn Input (h-9, border-input, 16px mobile) and raw fieldClass inputs (py-2, border-border, 14px) in one items-end row: misaligned heights, and 14px triggers iOS auto-zoom on fieldClass fields at 375.
+  - Fix: Make fieldClass match Input: h-9, text-base md:text-sm, border-input, focus-visible ring; or use the Input component for all fields.
+- **[med]** `components/settings/digest-prefs.tsx` — Toggles are 16px native checkboxes (accent hack, role=switch) and the mutation updates cache only onSuccess with no pending state: on slow networks the control sits unchanged after a click and reads as a checkbox.
+  - Fix: Use shadcn Switch; optimistic-update onMutate or disable rows while update.isPending; change the select focus: ring to focus-visible.
+- **[med]** `app/(dashboard)/settings/page.tsx` — Settings and all three admin pages hand-roll the old boot header (text-3xl font-bold, stray mt-1, empty eyebrow markup in admin/page.tsx:52 and sales/page.tsx:25) while PageHeader is text-2xl font-semibold on 15 pages.
+  - Fix: Use PageHeader (StatusLamp/actions fit its action slot) on settings + admin pages, or match its scale and delete the leftover empty divs.
+- **[med]** `components/onboarding/onboarding-wizard.tsx` — The wizard's custom buttons (mode cards, college suggestions, chips, year grid, X removes) and StreamPicker options set no focus-visible styles: keyboard users get the UA default outline, off-pattern vs the ring sweep.
+  - Fix: Add focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring (matching button.tsx) to every raw button in the wizard and stream-picker.
+- **[low]** `app/admin/(panel)/page.tsx` — Product-usage KPI row uses lg:grid-cols-7: ~144px tiles inside the max-w-6xl column at 1440, cramping text-2xl readouts and the 'Telegram linked' label; sm:grid-cols-3 leaves a one-tile orphan row.
+  - Fix: Use grid-cols-[repeat(auto-fit,minmax(150px,1fr))] or split 4+3 like the Waitlist section's sm:2/lg:4 rhythm.
+- **[low]** `components/admin/ui.tsx` — KpiReadout (line 29) and admin external-link cards use rounded-md while the redesigned card treatment (Panel) is rounded-xl; KpiReadout/WaitlistTable also still pass retired tick-corners/glow-primary/scan no-op classes.
+  - Fix: Switch admin tiles and link cards to rounded-xl and delete the neutralized tick-corners/glow-primary/scan references.
+- **[low]** `app/admin/(panel)/waitlist/page.tsx` — Section title is passed pre-uppercased, `SIGNUPS (LATEST 200)` (line 58), while every other admin Section is sentence case; label-mono sets no text-transform, so casing is author-controlled and inconsistent.
+  - Fix: Pass sentence case ("Latest signups") and move the count into the Section action slot or a Badge.
+- **[low]** `app/admin/(panel)/page.tsx` — The missing-table banner (line 66) tells the founder to run `npm run db:push`, a retired command (renamed danger:db:push); schema changes now go through Prisma Migrate.
+  - Fix: Update copy to "run npm run db:deploy (applies pending migrations)".
+
+## states
+
+- **[high]** `app/(dashboard)/subjects/page.tsx` — No dashboard page reads isError. After a 500/network failure `subjects ?? []` renders the "Add your first subject" empty state as truth — looks like data loss. Same on tasks, notes, files, community.
+  - Fix: Add an isError branch on every list page: EmptyState with "Couldn't load — Retry" wired to refetch(). A shared <QueryState> wrapper around the loading/error/empty ternary fixes all pages once.
+- ✅ `app/(dashboard)/layout.tsx` — No error.tsx exists anywhere under src/app. Any render-time throw in the authenticated app white-screens into Next's unstyled default — no brand, no recovery path.
+  - Fix: Add app/(dashboard)/error.tsx (and a root error.tsx): PageHeader + EmptyState styling, "Something broke" copy, reset() button. ~30 lines, reuses existing vocabulary.
+- ✅ `app/(dashboard)/attendance/page.tsx` — Line 116: `if (!subjects || subjects.length === 0)` shows the "No subjects yet" EmptyState while useSubjects is still loading — a false dead-end flash on every visit.
+  - Fix: Destructure isLoading from useSubjects and render selector/panel skeletons first; only show "No subjects yet" once isLoading is false and the list is truly empty.
+- **[med]** `hooks/use-subjects.ts` — 14 hooks coerce 503 (and 404) into successful empty data, cached 30s+. A down backend in prod renders as an empty account: digest says "Nothing to brief yet", subjects shows onboarding.
+  - Fix: Coerce only 401 (signed-out). Let 503/5xx throw into the isError path (finding 1); keep 404-means-missing only on detail fetches like useNote.
+- **[med]** `hooks/use-tasks.ts` — Task toggle (useUpdateTask) waits a round-trip + refetch before the check renders; no pending state, so ticks lag and double-clicks double-toggle. Habit ticks on the same page are optimistic.
+  - Fix: Add onMutate to useUpdateTask mirroring use-habits.ts:119: cancel queries, patch the cached task's `completed`, roll back onError. Tasks page already toasts the failure.
+- **[med]** `app/(dashboard)/focus/page.tsx` — Lines 75-80: toast.success("Logged N min") and confetti fire as soon as logSession.mutate() is dispatched. On failure the user sees "Logged 25 min" then "Couldn't log this session".
+  - Fix: Move toast.success + fireConfetti into the mutation's onSuccess callback; keep the mode/timer transition immediate so the flow still feels instant.
+- **[med]** `app/(dashboard)/notes/[id]/page.tsx` — scheduleSave (line 41): on autosave failure the StatusLamp shows "Saving…" forever — a failed save looks in-flight, nothing retries, and navigating away drops the edit silently.
+  - Fix: Track saved as "saved" | "saving" | "error". On catch, set "error" and render StatusLamp tone=danger label="Not saved — retry" that re-runs the pending patch.
+- **[med]** `app/(dashboard)/marks/page.tsx` — Marks (line 210) and digest (digest/page.tsx:28) loading branches drop the PageHeader — the title pops in after load — and the marks skeleton doesn't match the final 2-col panel grid.
+  - Fix: Render the real PageHeader during load (title is static) with a skeleton action slot, and shape skeletons to final geometry: 2-col grid of h-64 panels on marks, stacked panels on digest.
+- **[med]** `app/(dashboard)/community/page.tsx` — Lines 312-321: the library empty state always says "Nothing here yet. Be the first to share…" even when search/stream/university filters returned zero matches — a misleading dead-end.
+  - Fix: When q/stream/universityId is active, show "No matches for these filters" with a "Clear filters" action resetting search, stream and university state.
+- **[low]** `app/(dashboard)/tasks/page.tsx` — Two empty-state systems: subjects/tasks/notes/files hand-roll solid panel empties (rounded-xl, text-lg) while other pages use the shared dashed EmptyState ticket (rounded-2xl, text-base).
+  - Fix: Migrate the four hand-rolled empties to <EmptyState> (it already supports the action button), so radius, border, icon chip and type scale match across all pages.
+- **[low]** `app/(dashboard)/files/page.tsx` — Delete feedback inconsistent: subjects/tasks/timetable toast success but files (line 57), marks and attendance deletes are silent. Error copy has 5 variants; multi-file upload toasts per file.
+  - Fix: Standardize: success toast on every delete ("File deleted"), one error phrasing app-wide, and a single aggregate toast for multi-file uploads ("3 files uploaded").
+- **[low]** `hooks/use-community.ts` — useCommunity (line 48) keys on {universityId, q, stream} with no placeholderData — every filter change collapses the library to skeletons and back, so filtering feels like a full reload.
+  - Fix: Add `placeholderData: keepPreviousData` so the previous list stays visible (optionally dimmed via isPlaceholderData) while the filtered result loads.
+
+## a11y
+
+- **[high]** `components/tasks/task-dialog.tsx` — ~55 inputs across all form dialogs (task/subject/habit/assessment, onboarding, community, AI) pair a sibling <label> with no htmlFor and no input id — no association; SRs announce unlabeled fields.
+  - Fix: Add a small Field wrapper (useId + <label htmlFor> passing id to the input), or adopt shadcn <Label htmlFor>; sweep every dialog and page form.
+- ✅ `app/(dashboard)/ai/page.tsx` — Line 360: flashcard-deck rows are <li onClick={router.push(...)}> — no link/button, no tabIndex, no role, no focus style. Keyboard users cannot open a deck and SRs don't expose the rows as interactive.
+  - Fix: Wrap each row's content in <Link href={`/ai/flashcards/${d.id}`}> with the standard focus-visible ring; remove onClick from the <li>.
+- ✅ `app/(dashboard)/attendance/page.tsx` — Row actions appear only on hover (opacity-0 group-hover:opacity-100): attendance:243, task-item.tsx:104, habit-item.tsx:100. The buttons stay in tab order but remain invisible while keyboard-focused.
+  - Fix: Add group-focus-within:opacity-100 focus-visible:opacity-100 to each hidden action container in all three files.
+- **[med]** `components/shared/command-palette.tsx` — ⌘K palette lacks combobox ARIA: no role/aria-expanded/aria-activedescendant on the input; results are plain buttons without option/aria-selected; status text isn't live-announced. Selection is silent for SRs.
+  - Fix: role="combobox" + aria-activedescendant on the input; role="listbox" on the ul, role="option" + aria-selected + ids on rows; put the status line in an aria-live="polite" region.
+- **[med]** `components/layout/sidebar-nav.tsx` — Line 97: nav group headings are text-muted-foreground/60 at 10.5px — roughly 2.4:1 against the light background (admin-sidebar.tsx:22 uses /70, similar). Far below the 4.5:1 AA floor.
+  - Fix: Drop the opacity modifier — full muted-foreground is ~5:1 in both themes; the uppercase + tracking already carries the hierarchy.
+- **[med]** `components/layout/page-header.tsx` — Line 26 (and dashboard/page.tsx:174): the PageHeader eyebrow uses text-muted-foreground/80 at 10.5px — about 3.4:1 in light mode, failing AA; dark mode passes, so it only breaks for light-theme users.
+  - Fix: Use full-strength text-muted-foreground; if a quieter tone is wanted, mint a dedicated eyebrow token tuned to >=4.5:1 in both themes.
+- **[med]** `components/notes/note-editor.tsx` — Toggle state is visual-only: editor format toggles (line 38 bg tint), attendance subject pills (attendance page:149), focus presets — no aria-pressed anywhere, so SRs can't tell active from inactive.
+  - Fix: Add aria-pressed={active} to the format buttons and preset pills; make the attendance subject picker a radiogroup (or add aria-pressed) so the selection is announced.
+- **[med]** `components/tasks/task-item.tsx` — Line 17: the Medium chip is text-warning on bg-warning/10 at 11px — light-mode --warning (28 68% 42%) computes to ~4.1:1, under AA for small text; the same token is used for caution text elsewhere.
+  - Fix: Darken light-mode --warning to ~28 70% 36% (verify >=4.5:1 on background and on the /10 tint), mirroring the --primary lightness split already documented in globals.css.
+- **[med]** `components/dashboard/study-heatmap.tsx` — Lines 101–128: heatmap cells are divs with title + hover-only tooltip — not focusable, no text alternative; the 15-week grid is invisible to keyboard and SR users (TickStrip solved the same problem with role=img).
+  - Fix: Give the grid role="img" with a summary aria-label (total minutes, active days), and/or make cells tabbable with the tooltip shown on focus via group-focus-within.
+- **[low]** `app/(dashboard)/attendance/page.tsx` — Raw buttons missed by the focus-ring sweep — attendance subject pills (line 149) and palette result rows — have no focus-visible utilities, falling back to the UA default outline and breaking the ring vocabulary.
+  - Fix: Add the house pattern (focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring) to these raw <button> elements.
+- **[low]** `app/(dashboard)/ai/chat/page.tsx` — Zero aria-live regions exist in the app: AI chat replies and generation/loading states render silently for SR users; sonner toasts are the only announced feedback.
+  - Fix: Wrap the chat message list in role="log" aria-live="polite" and announce generation start/completion; audit other async panels for the same.
+
+## Round 3 — structural items (deliberately not rushed)
+
+1. Shared `<QueryState>` wrapper: every list page renders a fetch failure as a confident empty state (hooks return [] on error). One wrapper fixes subjects/tasks/notes/files/community/digest at once.
+2. Button `loading` prop + pressed state; 6 call sites hand-roll spinners.
+3. Input consolidation: 7 files re-declare ad-hoc input classes (incl. iOS zoom-on-focus via text-sm at 375px).
+4. Card → .panel unification; warm --scrim token for the three overlay scrims.
+5. One <ArcRing> primitive under Gauge/MasteryRing/StatCard (three arc implementations, three animation systems).
+6. ⌘K combobox ARIA (role/aria-activedescendant/listbox) on top of the shipped scroll-follow.
+7. Form label association sweep (~55 unlabelled inputs across dialogs + onboarding); onboarding wizard progress/step announcements.
+8. Admin dark-lock portals (Sheet/menus escape .v2-landing scope); chat page height calc; task-board keyboard drag alternative.

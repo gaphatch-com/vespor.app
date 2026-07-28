@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { BrainCircuit, Layers, ListChecks, Sparkles, X } from "lucide-react"
@@ -271,7 +272,7 @@ export default function AiToolsPage() {
                       max={m.key === "flashcards" ? 20 : 15}
                       value={Math.min(count, m.key === "flashcards" ? 20 : 15)}
                       onChange={(e) => setCount(Number(e.target.value))}
-                      className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
+                      className="vespor-range h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -357,20 +358,23 @@ export default function AiToolsPage() {
         ) : decks && decks.length > 0 ? (
           <ul className="divide-y divide-border">
             {decks.map((d) => (
-              <li
-                key={d.id}
-                className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60"
-                onClick={() => router.push(`/ai/flashcards/${d.id}`)}
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {d.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {d.cardCount} cards
-                  </p>
-                </div>
-                <Layers className="h-5 w-5 shrink-0 text-muted-foreground" />
+              <li key={d.id}>
+                {/* A clickable <li> is invisible to keyboards and screen
+                    readers — the row is a real link. */}
+                <Link
+                  href={`/ai/flashcards/${d.id}`}
+                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {d.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {d.cardCount} cards
+                    </p>
+                  </div>
+                  <Layers className="h-5 w-5 shrink-0 text-muted-foreground" />
+                </Link>
               </li>
             ))}
           </ul>
