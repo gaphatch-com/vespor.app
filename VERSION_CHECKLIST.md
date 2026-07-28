@@ -153,4 +153,22 @@ Nothing here is broken; it is **not connected**. The risk is the UI _offering_ i
 
 ---
 
+## 11. v1 scope — tick what ships
+
+A checked box means the feature **is included in v1**. Rename the placeholder rows as you decide what goes in.
+
+| Checkbox | Features    | Notes |
+| -------- | ----------- | ----- |
+| [ ]      | feature-1   |       |
+| [ ]      | feature-2   |       |
+| [ ]      | feature-3   |       |
+| [ ]      | feature-4   |       |
+| [ ]      | feature-5   |       |
+| [ ]      | feature-6   |       |
+| [ ]      | feature-7   |       |
+| [ ]      | feature-8   |       |
+| [ ]      | feature-etc |       |
+
+---
+
 _Sources: `docs/project-space/FEATURES.md` (registry), `LAUNCH_CHECKLIST.md` (go/no-go gates), `BUGS.md`, `docs/Vespor_PRD_BetaV1.md` (scope authority). If a feature is not in the PRD, it is not in Beta V1._
