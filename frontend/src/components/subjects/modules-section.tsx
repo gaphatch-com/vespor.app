@@ -50,7 +50,7 @@ function LessonRow({
         type="button"
         onClick={onDelete}
         aria-label="Delete lesson"
-        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity duration-150 hover:text-destructive group-hover:opacity-100"
+        className="shrink-0 rounded p-1 text-muted-foreground transition-opacity duration-150 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>
@@ -225,12 +225,10 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
       {list.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-8 text-center">
           <ListChecks className="h-6 w-6 text-muted-foreground/60" />
-          <p className="text-sm font-medium text-foreground">
-            No modules yet
-          </p>
+          <p className="text-sm font-medium text-foreground">No modules yet</p>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Break this subject into modules and lessons to track your
-            progress through it.
+            Break this subject into modules and lessons to track your progress
+            through it.
           </p>
         </div>
       ) : (

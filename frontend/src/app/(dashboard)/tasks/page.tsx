@@ -19,6 +19,7 @@ import { TaskCalendar } from "@/components/tasks/task-calendar"
 import { HabitsView } from "@/components/habits/habits-view"
 import { HabitDialog } from "@/components/habits/habit-dialog"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import {
   useTasks,
   useUpdateTask,
@@ -135,26 +136,24 @@ export default function TasksPage() {
         view === "list" || isHabits ? "max-w-3xl" : "max-w-5xl"
       }`}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Tasks
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {isHabits
-              ? habits
-                ? `${allHabits.length} habit${allHabits.length === 1 ? "" : "s"} tracked.`
-                : "The things you're trying to do every day."
-              : tasks
-                ? `${open.length} open assignment${open.length === 1 ? "" : "s"}.`
-                : "Assignments, deadlines, and to-dos."}
-          </p>
-        </div>
-        <Button onClick={isHabits ? openHabitCreate : openCreate} size="sm">
-          <Plus className="h-4 w-4" />
-          {isHabits ? "Add habit" : "Add task"}
-        </Button>
-      </div>
+      <PageHeader
+        title="Tasks"
+        subtitle={
+          isHabits
+            ? habits
+              ? `${allHabits.length} habit${allHabits.length === 1 ? "" : "s"} tracked.`
+              : "The things you're trying to do every day."
+            : tasks
+              ? `${open.length} open assignment${open.length === 1 ? "" : "s"}.`
+              : "Assignments, deadlines, and to-dos."
+        }
+        action={
+          <Button onClick={isHabits ? openHabitCreate : openCreate} size="sm">
+            <Plus className="h-4 w-4" />
+            {isHabits ? "Add habit" : "Add task"}
+          </Button>
+        }
+      />
 
       <div className="panel flex w-fit gap-1 rounded-xl p-1">
         {VIEWS.map((v) => {

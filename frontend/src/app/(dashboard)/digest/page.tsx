@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Newspaper } from "lucide-react"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
 import { useDigest, useNotificationPrefs } from "@/hooks/use-digest"
@@ -36,9 +37,7 @@ export default function DigestPage() {
   if (!digest) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-5">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-          Briefing
-        </h1>
+        <PageHeader title="Briefing" />
         <EmptyState
           icon={Newspaper}
           title="Nothing to brief yet"
@@ -50,21 +49,19 @@ export default function DigestPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-          {digest.headline}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {new Date(`${digest.date}T12:00:00Z`).toLocaleDateString(undefined, {
+      <PageHeader
+        title={digest.headline}
+        subtitle={
+          new Date(`${digest.date}T12:00:00Z`).toLocaleDateString(undefined, {
             weekday: "long",
             day: "numeric",
             month: "long",
-          })}
-          {prefs?.digestEnabled
+          }) +
+          (prefs?.digestEnabled
             ? ` · sent daily at ${prefs.digestTime}`
-            : " · daily send is off"}
-        </p>
-      </div>
+            : " · daily send is off")
+        }
+      />
 
       {digest.isEmpty ? (
         // Deliberately the same verdict the cron reaches: nothing worth
@@ -194,7 +191,10 @@ export default function DigestPage() {
           {digest.unmarkedCount} class
           {digest.unmarkedCount === 1 ? "" : "es"} still unmarked — they
           aren&rsquo;t counted in your attendance until you say.{" "}
-          <Link href="/attendance" className="text-primary underline">
+          <Link
+            href="/attendance"
+            className="text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             Catch up
           </Link>
         </p>

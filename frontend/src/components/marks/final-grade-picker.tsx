@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -34,6 +34,9 @@ export function FinalGradePicker({
   onSave,
 }: Props) {
   const [busy, setBusy] = useState(false)
+  // One card per subject shares the scale, so scale-derived ids collided and
+  // every label pointed at the first card's select. useId is per-instance.
+  const selectId = useId()
 
   const current = scale.entries.find((e) => e.letter === gradeLetter) ?? null
   const suggestion =
@@ -66,12 +69,12 @@ export function FinalGradePicker({
     <div className="flex flex-wrap items-center gap-2">
       <label
         className="text-xs font-medium text-muted-foreground"
-        htmlFor={`grade-${scale.id}-${gradeLetter ?? "none"}`}
+        htmlFor={selectId}
       >
         Final grade
       </label>
       <select
-        id={`grade-${scale.id}-${gradeLetter ?? "none"}`}
+        id={selectId}
         disabled={disabled || busy}
         value={gradeLetter ?? ""}
         onChange={(e) => save(e.target.value === "" ? null : e.target.value)}

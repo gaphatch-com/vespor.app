@@ -117,11 +117,7 @@ export default function NoteEditorPage() {
   return (
     <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push("/notes")}
-        >
+        <Button variant="ghost" size="sm" onClick={() => router.push("/notes")}>
           <ArrowLeft className="h-4 w-4" /> Notes
         </Button>
         <div className="flex items-center gap-3">

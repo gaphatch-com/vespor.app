@@ -29,7 +29,9 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState("")
   const [streaming, setStreaming] = useState(false)
-  const [pendingAction, setPendingAction] = useState<ProposedAction | null>(null)
+  const [pendingAction, setPendingAction] = useState<ProposedAction | null>(
+    null
+  )
   const scrollRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
   // Monotonic token identifying the latest send. A detection call carries the
@@ -191,8 +193,7 @@ export default function ChatPage() {
                   How can I help you study?
                 </h2>
                 <p className="mt-1.5 text-sm text-muted-foreground">
-                  Ask anything — concepts, summaries, practice questions,
-                  plans.
+                  Ask anything — concepts, summaries, practice questions, plans.
                 </p>
               </div>
               <div className="grid w-full max-w-xl gap-2 sm:grid-cols-2">
@@ -200,7 +201,7 @@ export default function ChatPage() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="rounded-xl border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors duration-150 hover:border-primary/50"
+                    className="rounded-xl border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {s}
                   </button>

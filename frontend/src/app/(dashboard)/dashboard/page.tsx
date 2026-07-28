@@ -10,6 +10,7 @@ import {
   BookOpen,
 } from "lucide-react"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { Gauge } from "@/components/control/gauge"
 import { type LampTone } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
@@ -56,13 +57,24 @@ export default function DashboardPage() {
     : 0
   const streak = user?.streak ?? 0
 
+  // Each stat deep-links to the surface it summarizes — a number you cannot
+  // act on is trivia, not a dashboard.
   const stats = [
-    { label: "Subjects", value: subjects ? String(subjectList.length) : "—" },
-    { label: "Open tasks", value: tasks ? String(openTasks.length) : "—" },
-    { label: "Day streak", value: user ? String(streak) : "—" },
+    {
+      label: "Subjects",
+      value: subjects ? String(subjectList.length) : "—",
+      href: "/subjects",
+    },
+    {
+      label: "Open tasks",
+      value: tasks ? String(openTasks.length) : "—",
+      href: "/tasks",
+    },
+    { label: "Day streak", value: user ? String(streak) : "—", href: "/focus" },
     {
       label: "Avg. mastery",
       value: subjectList.length ? `${avgMastery}%` : "—",
+      href: "/subjects",
     },
   ]
 
@@ -132,34 +144,40 @@ export default function DashboardPage() {
 
   return (
     <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            {greeting}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Here&apos;s where your semester stands today.
-          </p>
-        </div>
-        <Button asChild size="sm">
-          <Link href="/attendance">
-            <CalendarCheck className="h-4 w-4" /> Mark attendance
-          </Link>
-        </Button>
-      </div>
+      {/* Header — the eyebrow is today's date: the dashboard is "today", so
+          say which today, and the greeting stops needing to. */}
+      <PageHeader
+        eyebrow={new Date().toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        })}
+        title={greeting}
+        subtitle="Here's where your semester stands today."
+        action={
+          <Button asChild size="sm">
+            <Link href="/attendance">
+              <CalendarCheck className="h-4 w-4" /> Mark attendance
+            </Link>
+          </Button>
+        }
+      />
 
-      {/* Stats */}
+      {/* Stats — tiles are links; a number you cannot act on is trivia. */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="panel rounded-xl px-4 py-3.5">
-            <p className="text-xs font-medium text-muted-foreground">
+          <Link
+            key={s.label}
+            href={s.href}
+            className="panel rounded-xl px-4 py-3.5 transition-colors duration-150 hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground/80">
               {s.label}
             </p>
             <p className="readout mt-1 font-display text-2xl font-semibold tracking-tight text-foreground">
               {s.value}
             </p>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -236,12 +254,21 @@ export default function DashboardPage() {
                 key={c.id}
                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-muted/60"
               >
+                {/* Appending "1a" only works on hex — on the hsl() fallback it
+                    produced invalid CSS and a transparent tile. Branch instead. */}
                 <span
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                  style={{
-                    backgroundColor: `${c.subject.color ?? "hsl(var(--primary))"}1a`,
-                    color: c.subject.color ?? "hsl(var(--primary))",
-                  }}
+                  style={
+                    c.subject.color
+                      ? {
+                          backgroundColor: `${c.subject.color}1a`,
+                          color: c.subject.color,
+                        }
+                      : {
+                          backgroundColor: "hsl(var(--primary) / 0.1)",
+                          color: "hsl(var(--primary))",
+                        }
+                  }
                 >
                   <Clock className="h-4 w-4" />
                 </span>

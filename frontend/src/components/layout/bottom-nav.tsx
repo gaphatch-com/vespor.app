@@ -3,7 +3,13 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, useReducedMotion } from "framer-motion"
-import { LayoutDashboard, BookOpen, CheckSquare, Users, Sparkles } from "lucide-react"
+import {
+  LayoutDashboard,
+  BookOpen,
+  CheckSquare,
+  Users,
+  Sparkles,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
 
 // Floating capsule bottom nav for mobile web — mirrors the native iOS tab
@@ -34,7 +40,12 @@ export function BottomNav() {
     >
       <div className="glass warm-shadow-lg flex items-center gap-1 rounded-full border border-border px-2 py-2">
         {SLOTS.map((item) => (
-          <NavSlot key={item.href} item={item} active={isActive(pathname, item.href)} reduceMotion={!!reduceMotion} />
+          <NavSlot
+            key={item.href}
+            item={item}
+            active={isActive(pathname, item.href)}
+            reduceMotion={!!reduceMotion}
+          />
         ))}
 
         {/* Center — raised AI sparkle button */}
@@ -47,7 +58,8 @@ export function BottomNav() {
             aria-label="Ask Vespor"
             aria-current={aiActive ? "page" : undefined}
             className={cn(
-              "-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform"
+              "-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground warm-shadow-lg transition-transform",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             )}
           >
             <Sparkles className="h-6 w-6" />
@@ -55,7 +67,12 @@ export function BottomNav() {
         </motion.div>
 
         {SLOTS_RIGHT.map((item) => (
-          <NavSlot key={item.href} item={item} active={isActive(pathname, item.href)} reduceMotion={!!reduceMotion} />
+          <NavSlot
+            key={item.href}
+            item={item}
+            active={isActive(pathname, item.href)}
+            reduceMotion={!!reduceMotion}
+          />
         ))}
       </div>
     </nav>
@@ -77,7 +94,12 @@ function NavSlot({
       <Link
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className="flex w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5"
+        className={cn(
+          "flex w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          // Colour is never the only signal (WCAG 1.4.1) — active gets the
+          // same tinted-pill vocabulary as the sidebar rail.
+          active && "bg-primary/10"
+        )}
       >
         <Icon
           className={cn(

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatProgress } from "@/components/shared/stat-progress"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import {
@@ -30,8 +31,7 @@ export default function FilesPage() {
   const used = data?.used ?? 0
   const limit = data?.limit ?? 1_073_741_824
   const pct = Math.min(100, Math.round((used / limit) * 100))
-  const meterTone: LampTone =
-    pct > 90 ? "danger" : pct > 70 ? "warn" : "safe"
+  const meterTone: LampTone = pct > 90 ? "danger" : pct > 70 ? "warn" : "safe"
 
   async function handleFiles(list: FileList | null) {
     if (!list || list.length === 0) return
@@ -71,17 +71,11 @@ export default function FilesPage() {
 
   return (
     <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Files
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Upload PDFs, slides, and images — organized in one place.
-          </p>
-        </div>
-        <StatusLamp tone={meterTone} label={`${pct}% used`} />
-      </div>
+      <PageHeader
+        title="Files"
+        subtitle="Upload PDFs, slides, and images — organized in one place."
+        action={<StatusLamp tone={meterTone} label={`${pct}% used`} />}
+      />
 
       <Panel
         title="Storage"
@@ -170,7 +164,7 @@ export default function FilesPage() {
                     {new Date(file.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                <div className="flex shrink-0 gap-1 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 sm:opacity-0">
                   <Button
                     variant="ghost"
                     size="icon"

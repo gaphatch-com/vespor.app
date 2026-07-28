@@ -2,11 +2,7 @@
 
 import Link from "next/link"
 import { SignOutButton } from "@clerk/nextjs"
-import {
-  LogOut,
-  Settings as SettingsIcon,
-  User as UserIcon,
-} from "lucide-react"
+import { LogOut, Settings as SettingsIcon } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -65,11 +61,8 @@ export function UserMenu() {
           ) : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/settings">
-            <UserIcon className="mr-2 h-4 w-4" /> Profile
-          </Link>
-        </DropdownMenuItem>
+        {/* One destination, one label — a duplicate "Profile" row pointing at
+            the same URL reads as a bug. */}
         <DropdownMenuItem asChild>
           <Link href="/settings">
             <SettingsIcon className="mr-2 h-4 w-4" /> Settings

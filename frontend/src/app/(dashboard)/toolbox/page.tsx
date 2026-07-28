@@ -2,6 +2,7 @@
 
 import { Binary, CircuitBoard, Ruler, Sigma, Hash } from "lucide-react"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AsciiTable } from "@/components/toolbox/ascii-table"
 import { BigO } from "@/components/toolbox/big-o"
@@ -12,36 +13,32 @@ import { UnitConverter } from "@/components/toolbox/unit-converter"
 export default function ToolboxPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-          Toolbox
-        </h1>
-        <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
-          Quick engineering references — no lookups, no leaving the app.
-        </p>
-      </div>
+      <PageHeader
+        title="Toolbox"
+        subtitle="Quick engineering references — no lookups, no leaving the app."
+      />
 
       <Tabs defaultValue="ascii" className="w-full">
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="ascii">
             <Binary className="h-4 w-4" />
-            <span className="hidden sm:inline">ASCII</span>
+            <span className="sr-only sm:not-sr-only">ASCII</span>
           </TabsTrigger>
           <TabsTrigger value="big-o">
             <Sigma className="h-4 w-4" />
-            <span className="hidden sm:inline">Big-O</span>
+            <span className="sr-only sm:not-sr-only">Big-O</span>
           </TabsTrigger>
           <TabsTrigger value="resistor">
             <CircuitBoard className="h-4 w-4" />
-            <span className="hidden sm:inline">Resistor</span>
+            <span className="sr-only sm:not-sr-only">Resistor</span>
           </TabsTrigger>
           <TabsTrigger value="si">
             <Hash className="h-4 w-4" />
-            <span className="hidden sm:inline">SI prefixes</span>
+            <span className="sr-only sm:not-sr-only">SI prefixes</span>
           </TabsTrigger>
           <TabsTrigger value="units">
             <Ruler className="h-4 w-4" />
-            <span className="hidden sm:inline">Units</span>
+            <span className="sr-only sm:not-sr-only">Units</span>
           </TabsTrigger>
         </TabsList>
 

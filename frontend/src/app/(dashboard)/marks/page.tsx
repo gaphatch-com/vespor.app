@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation"
 import { GraduationCap, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
+import { useConfirm } from "@/components/shared/confirm-dialog"
 import { AddAssessmentForm } from "@/components/marks/add-assessment-form"
 import { FinalGradePicker } from "@/components/marks/final-grade-picker"
 import { ImportMarks } from "@/components/marks/import-marks"
@@ -44,6 +46,7 @@ function SubjectCard({
   const { data: scales } = useGradeScales()
   const update = useUpdateAssessment()
   const remove = useDeleteAssessment()
+  const confirm = useConfirm()
   const saveResult = useSaveResult()
 
   const scale = scales ? scaleById(scales, scaleId) : undefined
@@ -115,6 +118,16 @@ function SubjectCard({
               />
               <button
                 onClick={async () => {
+                  // A mark is real academic data — never one accidental hover-
+                  // click away from gone. Same confirm idiom as timetable.
+                  if (
+                    !(await confirm({
+                      title: "Delete assessment?",
+                      description: `"${a.title}" and its mark will be removed. This can't be undone.`,
+                      destructive: true,
+                    }))
+                  )
+                    return
                   try {
                     await remove.mutateAsync(a.id)
                   } catch {
@@ -122,7 +135,7 @@ function SubjectCard({
                   }
                 }}
                 aria-label={`Delete ${a.title}`}
-                className="shrink-0 text-muted-foreground opacity-0 transition hover:text-destructive focus:opacity-100 group-hover:opacity-100"
+                className="shrink-0 text-muted-foreground transition hover:text-destructive focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -171,7 +184,7 @@ function SubjectCard({
                 toast.error("Could not change that")
               }
             }}
-            className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {excluded ? "Excluded from CGPA" : "Counts toward CGPA"}
           </button>
@@ -206,14 +219,10 @@ export default function MarksPage() {
   if (!data || data.subjects.length === 0) {
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-5">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Marks
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Assessments, final grades and your CGPA.
-          </p>
-        </div>
+        <PageHeader
+          title="Marks"
+          subtitle="Assessments, final grades and your CGPA."
+        />
         <EmptyState
           icon={GraduationCap}
           title="No subjects yet"
@@ -233,27 +242,23 @@ export default function MarksPage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Marks
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {scaleName} scale · {data.gradedCredits} credits graded
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <ImportMarks />
-          <div className="text-right">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              CGPA
-            </p>
-            <p className="font-display text-2xl font-semibold tabular-nums text-foreground">
-              {data.cgpa?.toFixed(2) ?? "—"}
-            </p>
+      <PageHeader
+        title="Marks"
+        subtitle={`${scaleName} scale · ${data.gradedCredits} credits graded`}
+        action={
+          <div className="flex items-center gap-3">
+            <ImportMarks />
+            <div className="text-right">
+              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                CGPA
+              </p>
+              <p className="font-display text-2xl font-semibold tabular-nums text-foreground">
+                {data.cgpa?.toFixed(2) ?? "—"}
+              </p>
+            </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid gap-4 xl:grid-cols-2">
         {data.subjects.map((row) => (

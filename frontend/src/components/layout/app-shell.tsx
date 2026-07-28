@@ -10,29 +10,54 @@ import { useAppStore } from "@/store/app-store"
 import { cn } from "@/lib/utils"
 
 /**
- * Client shell for signed-in pages. Owns the desktop hide-sidebar preference:
- * the content column's left padding follows the rail's visibility, and the
- * persisted store is rehydrated after mount (skipHydration) so SSR markup and
- * the first client render always match.
+ * Client shell for signed-in pages. Owns the desktop sidebar-collapse
+ * preference: the content column's left padding follows the rail's width, and
+ * the persisted store is rehydrated after mount (skipHydration) so SSR markup
+ * and the first client render always match. ⌘B toggles the rail — except
+ * while typing, where ⌘B means bold (TipTap) and must stay the editor's.
  */
 export function AppShell({ children }: { children: ReactNode }) {
-  const sidebarHidden = useAppStore((s) => s.sidebarHidden)
+  const collapsed = useAppStore((s) => s.sidebarCollapsed)
 
   useEffect(() => {
     void useAppStore.persist.rehydrate()
   }, [])
 
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return
+      if (e.key.toLowerCase() !== "b") return
+      const t = e.target as HTMLElement | null
+      if (t?.closest("input, textarea, select, [contenteditable]")) return
+      e.preventDefault()
+      useAppStore.getState().toggleSidebarCollapsed()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
   return (
     <div className="min-h-screen">
+      {/* First tabbable element on every page — WCAG 2.4.1. */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:text-foreground focus:ring-2 focus:ring-ring"
+      >
+        Skip to content
+      </a>
       <Sidebar />
       <div
         className={cn(
-          "flex min-h-screen flex-col transition-[padding] duration-200",
-          !sidebarHidden && "md:pl-60"
+          "flex min-h-screen flex-col transition-[padding] duration-200 motion-reduce:transition-none",
+          collapsed ? "md:pl-16" : "md:pl-60"
         )}
       >
         <TopBar />
-        <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex-1 p-4 pb-24 outline-none md:p-6 md:pb-6"
+        >
           <PageTransition>{children}</PageTransition>
         </main>
       </div>

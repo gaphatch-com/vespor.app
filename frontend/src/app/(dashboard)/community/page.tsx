@@ -14,6 +14,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
+import { PageHeader } from "@/components/layout/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -116,33 +117,29 @@ export default function CommunityPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
       {/* Header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Community
-          </h1>
-          <p className="mt-1 max-w-md text-sm text-muted-foreground">
-            Notes, cheat-sheets, and papers shared by students.
-          </p>
-        </div>
-        {canUpload ? (
-          <Button
-            onClick={() => inputRef.current?.click()}
-            disabled={upload.isPending}
-          >
-            {upload.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Upload className="h-4 w-4" />
-            )}
-            Share a file
-          </Button>
-        ) : (
-          <StatusLamp tone="warn" label="Uploading is Pro" />
-        )}
-      </div>
+      <PageHeader
+        title="Community"
+        subtitle="Notes, cheat-sheets, and papers shared by students."
+        action={
+          canUpload ? (
+            <Button
+              onClick={() => inputRef.current?.click()}
+              disabled={upload.isPending}
+            >
+              {upload.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              Share a file
+            </Button>
+          ) : (
+            <StatusLamp tone="warn" label="Uploading is Pro" />
+          )
+        }
+      />
       <input
         ref={inputRef}
         type="file"

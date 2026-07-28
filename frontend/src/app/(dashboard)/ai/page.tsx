@@ -16,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
+import { PageHeader } from "@/components/layout/page-header"
 import { ExplanationView } from "@/components/ai/explanation-view"
 import { MindMapView } from "@/components/ai/mindmap-view"
 import { useSubjects } from "@/hooks/use-subjects"
@@ -152,22 +153,17 @@ export default function AiToolsPage() {
     : "—"
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
       {/* Header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            AI study tools
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Turn your notes into flashcards, quizzes, explainers, and mind
-            maps.
-          </p>
-        </div>
-        {usage ? (
-          <StatusLamp tone={usage.pro ? "live" : "idle"} label={quotaLabel} />
-        ) : null}
-      </div>
+      <PageHeader
+        title="AI study tools"
+        subtitle="Turn your notes into flashcards, quizzes, explainers, and mind maps."
+        action={
+          usage ? (
+            <StatusLamp tone={usage.pro ? "live" : "idle"} label={quotaLabel} />
+          ) : null
+        }
+      />
 
       {/* Quota — free plan only */}
       {usage && !usage.pro ? (
@@ -211,7 +207,7 @@ export default function AiToolsPage() {
                 key={m.key}
                 type="button"
                 onClick={() => toggleMode(m.key)}
-                className="panel group flex items-start gap-3 rounded-xl p-5 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30"
+                className="panel group flex items-start gap-3 rounded-xl p-5 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
                   <Icon className="h-[18px] w-[18px]" />
@@ -237,7 +233,7 @@ export default function AiToolsPage() {
                   type="button"
                   onClick={() => toggleMode(m.key)}
                   aria-label="Collapse"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+                  className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -249,9 +245,7 @@ export default function AiToolsPage() {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
-                <p className="text-sm text-muted-foreground">
-                  {m.description}
-                </p>
+                <p className="text-sm text-muted-foreground">{m.description}</p>
               </div>
 
               <Textarea
@@ -269,17 +263,13 @@ export default function AiToolsPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-medium text-muted-foreground">
-                      {m.key === "flashcards" ? "Cards" : "Questions"}:{" "}
-                      {count}
+                      {m.key === "flashcards" ? "Cards" : "Questions"}: {count}
                     </label>
                     <input
                       type="range"
                       min={3}
                       max={m.key === "flashcards" ? 20 : 15}
-                      value={Math.min(
-                        count,
-                        m.key === "flashcards" ? 20 : 15
-                      )}
+                      value={Math.min(count, m.key === "flashcards" ? 20 : 15)}
                       onChange={(e) => setCount(Number(e.target.value))}
                       className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
                     />
@@ -290,9 +280,7 @@ export default function AiToolsPage() {
                     </label>
                     <Select
                       value={subjectId || "none"}
-                      onValueChange={(v) =>
-                        setSubjectId(v === "none" ? "" : v)
-                      }
+                      onValueChange={(v) => setSubjectId(v === "none" ? "" : v)}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="None" />
