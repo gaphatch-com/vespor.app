@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { aiConfigured, generateJson } from "@/lib/anthropic"
+import { aiConfigured, generateJson } from "@/lib/ai"
 import { calculateBunk, countSessions } from "@/lib/bunk-calculator"
 
 // WhatsApp command router (Pro-only channel). Given a sender phone + message

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
 import { checkAiLimit } from "@/lib/ai-rate-limit"
-import { aiConfigured } from "@/lib/anthropic"
+import { aiConfigured } from "@/lib/ai"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
 
 // GET /api/ai/usage — today's AI usage + whether AI is configured.

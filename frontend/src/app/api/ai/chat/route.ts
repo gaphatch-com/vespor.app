@@ -5,7 +5,7 @@ import {
   getOrCreateCurrentUser,
   serviceConfigured,
 } from "@/lib/api-auth"
-import { aiConfigured, streamChat, type ChatMessage } from "@/lib/anthropic"
+import { aiConfigured, streamChat, type ChatMessage } from "@/lib/ai"
 import {
   checkChatLimit,
   checkGlobalAiBudget,

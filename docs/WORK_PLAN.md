@@ -2,6 +2,8 @@
 
 **How we divide the work, who owns what, and how we run it together.**
 For the Vespor team · A Gaphatch venture (Tuenx Technologies Pvt. Ltd.)
+> ⚠️ **STALE ON THE ROSTER (flagged 2026-07-28, RISK-19).** This document describes a four-person team with per-area swim lanes. Vespor is built by **two full-stack developers — Nisham and Affan — working together across the whole codebase, with no per-area owners** (DEC-039). Treat any ownership table, assignment or "your area" framing below as historical. The current roster is in [`project-space/master-overview.md`](./project-space/master-overview.md); everything else here (product context, process, sprint structure) still applies.
+
 
 > New to assigning work? Read §1–§3 first (the *how*), then §4 for concrete tasks. The detailed feature specs live in the sprint PRDs ([`Vespor_Sprint1_PRD.md`](./Vespor_Sprint1_PRD.md) … `Sprint5`) and the milestone plan in [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md). This doc maps those to *people*.
 

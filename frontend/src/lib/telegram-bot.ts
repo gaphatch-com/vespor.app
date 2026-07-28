@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { aiConfigured, generateJson } from "@/lib/anthropic"
+import { aiConfigured, generateJson } from "@/lib/ai"
 import { calculateBunk, countSessions } from "@/lib/bunk-calculator"
 
 // Telegram command router. Given a sender chat id + message text, returns the

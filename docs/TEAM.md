@@ -2,6 +2,8 @@
 
 **Who is building Vespor, and why us.**
 Studio: Gaphatch (digital venture studio of Tuenx Technologies Pvt. Ltd.) · Prepared June 2026
+> ⚠️ **STALE ON THE ROSTER (flagged 2026-07-28, RISK-19).** This document describes a four-person team with per-area swim lanes. Vespor is built by **two full-stack developers — Nisham and Affan — working together across the whole codebase, with no per-area owners** (DEC-039). Treat any ownership table, assignment or "your area" framing below as historical. The current roster is in [`project-space/master-overview.md`](./project-space/master-overview.md); everything else here (product context, process, sprint structure) still applies.
+
 
 > ⚠️ A few fields are still to be confirmed (marked **TBC**) — backgrounds, links, and contact details. Everything else reflects the real team.
 
