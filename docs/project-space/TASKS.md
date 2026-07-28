@@ -9,7 +9,7 @@ _Last updated: 2026-07-28._
 
 **Why this exists:** diffing this codebase against `vespor-v1` surfaced four things the port dropped. Fixing them turned up two more defects that only a running browser could find.
 
-**Status: PR #156, open and unmerged — four commits (`5cac1e1`, `519f8d1`, `ce80b6f`, `34eef9d`). `main` is still `5ddd7a5`; none of this is on prod.** Per RISK-17, get a second reviewer before merging — there is no branch protection to enforce it.
+**Status: ✅ MERGED to `main` as `8ecb48e` (PR #156), after a documented pre-launch review. ⚠️ NOT on production** — git auto-deploy does not fire, so prod still runs the 2026-07-27 build. Ship with `vercel deploy --prod`.
 
 - ✅ **Onboarding provisions the account** — 5 → 9 steps (grading scale + attendance rule, term, subjects, timetable); the route creates Semester + Subjects + ClassSlots in one transaction, guarded against duplicate runs. BUG-038, DEC-038.
 - ✅ **Colleges are typed, not picked** — 65 seeded universities removed from `seed.ts`; rows created on first use, matched case-insensitively. Fixes `universityName` being accepted and discarded. BUG-037, DEC-037.

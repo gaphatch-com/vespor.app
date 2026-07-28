@@ -1,19 +1,20 @@
 # Tomorrow's Work Update
 
-**Planned work for tomorrow** — this file is regenerated daily at **00:00 IST** (see `.github/workflows/reset-tomorrow-workupdate.yml`). Pulls next steps from [`HANDOFF.md`](./HANDOFF.md) and [`docs/project-space/TASKS.md`](./docs/project-space/TASKS.md). For the complete history, see [`workupdate.md`](./workupdate.md).
+**Planned work for tomorrow** — this file is regenerated daily at **00:00 IST** (see `.github/workflows/rotate-workupdates.yml`). Pulls next steps from [`HANDOFF.md`](./HANDOFF.md) and [`docs/project-space/TASKS.md`](./docs/project-space/TASKS.md). For the complete history, see [`workupdate.md`](./workupdate.md).
 
 ---
 
 ## 2026-07-29 — Wednesday
 
-### Track A — Merge and land PR #156 (first, everything else waits on it)
+> **First action of the day: `vercel deploy --prod`.** `main` is four merges ahead of production (`8ecb48e`, `c48f6df`, `1309477`, `c06644f`) and git auto-deploy does not fire, so none of yesterday's work — including the 9-step onboarding and the AI model fix — is live. Confirm `DEEPSEEK_MODEL` in Vercel while you are there (BUG-041).
 
-| Priority | Task                                                       | Where                                 | Notes                                                                                                                                                                                                   |
-| -------- | ---------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔴       | **Review + merge PR #156**                                 | `feat/onboarding-setup-and-v1-parity` | Four commits (`5cac1e1`, `519f8d1`, `ce80b6f`, `34eef9d`). Nothing from 07-28 is on `main`. Per RISK-17, get a second pair of eyes before clicking merge — there is no branch protection to enforce it. |
-| 🔴       | **`vercel deploy --prod` after merging**                   | repo root                             | Git auto-deploy does not fire. Onboarding changes are invisible to users until this runs.                                                                                                               |
-| 🟡       | **Decide #157 — the 65 seeded universities in production** | Supabase                              | Founder call, not a command: the FK is `onDelete: SetNull`, so deleting blanks `universityId` on existing profiles **and** community files. Leaving them is defensible.                                 |
-| 🟡       | **#160 — `weekStartDay` / `country`**                      | `StudentProfile`                      | Wire them into the wizard or mark them deliberately inert. Still read by nothing after the wizard grew to nine steps.                                                                                   |
+### Track A — Deploy (first; everything else waits on it)
+
+| Priority | Task                                                       | Where            | Notes                                                                                                                                                                                                                                                                                                                       |
+| -------- | ---------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔴       | **Deploy `main` to production** — `vercel deploy --prod`   | deploy           | ✅ PR #156 merged (`8ecb48e`), along with #153, #149 and #163. But **`main` is four merges ahead of prod and git auto-deploy does not fire**, so none of it is live. Confirm `DEEPSEEK_MODEL` is set in Vercel while there (BUG-041), then smoke-test `/onboarding`, `/marks`, `/digest` and ⌘K against the deployed build. |
+| 🟡       | **Decide #157 — the 65 seeded universities in production** | Supabase         | Founder call, not a command: the FK is `onDelete: SetNull`, so deleting blanks `universityId` on existing profiles **and** community files. Leaving them is defensible.                                                                                                                                                     |
+| 🟡       | **#160 — `weekStartDay` / `country`**                      | `StudentProfile` | Wire them into the wizard or mark them deliberately inert. Still read by nothing after the wizard grew to nine steps.                                                                                                                                                                                                       |
 
 ### Track B — The surfaces still never walked in a browser
 
@@ -53,4 +54,4 @@
 
 ---
 
-_This file is auto-reset daily at 00:00 IST. Update the template in `.github/workflows/reset-tomorrow-workupdate.yml` to change what regenerates._
+_This file is auto-reset daily at 00:00 IST. Update the template in `.github/workflows/rotate-workupdates.yml` to change what regenerates._

@@ -42,7 +42,7 @@ Everything in MVP **plus**:
 - ⚠️ **Start now — slow approvals:** Razorpay (KYC) + WhatsApp (Meta Business verification)
 - Perf pass (Lighthouse ≥ 85) · cross-browser QA
 - Pick beachhead college/city (founder decision)
-- **Merge PR #156** (9-step onboarding that provisions the account) and lift the launch gate, so a real student can actually reach onboarding in production
+- ✅ **PR #156 merged** (`8ecb48e`) — 9-step onboarding that provisions the account. Still to do: **deploy `main`** (four merges ahead of prod) and lift the launch gate, so a real student can actually reach onboarding in production
 
 ## Phase 2+ (post-Beta, schema already supports)
 
