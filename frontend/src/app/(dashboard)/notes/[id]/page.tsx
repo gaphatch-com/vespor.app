@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { ArrowLeft, Pin, Trash2 } from "lucide-react"
+import { ArrowLeft, Pin, Share2, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NoteEditor } from "@/components/notes/note-editor"
+import { ShareNoteDialog } from "@/components/notes/share-note-dialog"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { useNote, useUpdateNote, useDeleteNote } from "@/hooks/use-notes"
@@ -25,6 +26,7 @@ export default function NoteEditorPage() {
   const [tags, setTags] = useState("")
   const [pinned, setPinned] = useState(false)
   const [saved, setSaved] = useState(true)
+  const [shareOpen, setShareOpen] = useState(false)
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const loaded = useRef(false)
@@ -136,6 +138,15 @@ export default function NoteEditorPage() {
           </Button>
           <Button
             variant="ghost"
+            size="sm"
+            onClick={() => setShareOpen(true)}
+            className="text-muted-foreground"
+          >
+            <Share2 className="h-4 w-4" />
+            Share
+          </Button>
+          <Button
+            variant="ghost"
             size="icon"
             onClick={onDelete}
             aria-label="Delete note"
@@ -166,6 +177,8 @@ export default function NoteEditorPage() {
         content={note.content}
         onChange={(json) => scheduleSave({ content: json })}
       />
+
+      <ShareNoteDialog open={shareOpen} onOpenChange={setShareOpen} noteId={id} />
     </div>
   )
 }

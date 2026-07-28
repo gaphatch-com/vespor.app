@@ -17,9 +17,13 @@ import { Button } from "@/components/ui/button"
 export function NoteEditor({
   content,
   onChange,
+  editable = true,
 }: {
   content: unknown
-  onChange: (json: unknown) => void
+  onChange?: (json: unknown) => void
+  /** false renders a read-only viewer with no toolbar — used for notes
+   * shared with the current user, where they can look but not touch. */
+  editable?: boolean
 }) {
   const editor = useEditor({
     extensions: [
@@ -28,14 +32,26 @@ export function NoteEditor({
       TaskItem.configure({ nested: true }),
     ],
     content: (content as object) ?? { type: "doc", content: [] },
+    editable,
     immediatelyRender: false,
-    onUpdate: ({ editor }) => onChange(editor.getJSON()),
+    onUpdate: ({ editor }) => onChange?.(editor.getJSON()),
   })
 
   if (!editor) return null
 
   const btn = (active: boolean) =>
     `pressable h-8 w-8 ${active ? "bg-primary/15 text-primary" : "text-muted-foreground"}`
+
+  if (!editable) {
+    return (
+      <div className="panel tick-corners rounded-md">
+        <EditorContent
+          editor={editor}
+          className="note-editor-content p-4 text-sm [&_.ProseMirror]:min-h-[200px] [&_.ProseMirror]:outline-none [&_.ProseMirror_h1]:mb-2 [&_.ProseMirror_h1]:mt-3 [&_.ProseMirror_h1]:font-display [&_.ProseMirror_h1]:text-2xl [&_.ProseMirror_h1]:font-bold [&_.ProseMirror_h2]:mb-2 [&_.ProseMirror_h2]:mt-3 [&_.ProseMirror_h2]:font-display [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_ul]:my-1 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ol]:my-1 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_p]:my-1.5 [&_.ProseMirror_strong]:font-semibold"
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="panel tick-corners rounded-md">

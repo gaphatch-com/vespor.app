@@ -21,6 +21,7 @@ import {
   Briefcase,
   Building2,
   Library,
+  Share2,
   type LucideIcon,
 } from "lucide-react"
 
@@ -45,6 +46,12 @@ export const navItems: NavItem[] = [
   },
   { label: "Subjects", href: "/subjects", icon: BookOpen, group: "Study" },
   { label: "Notes", href: "/notes", icon: FileText, group: "Study" },
+  {
+    label: "Shared notes",
+    href: "/shared-notes",
+    icon: Share2,
+    group: "Study",
+  },
   { label: "Files", href: "/files", icon: FolderOpen, group: "Study" },
   { label: "Tasks", href: "/tasks", icon: CheckSquare, group: "Study" },
   {
