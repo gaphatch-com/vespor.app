@@ -58,7 +58,7 @@ college is **typed, not picked from a list** — Vespor is for students at any c
 - **Framework** — Next.js 14 (App Router, TypeScript, `src/`, `@/*` paths)
 - **Data** — Supabase (Postgres + pgvector + Storage) via Prisma, on Prisma Migrate
 - **Auth** — Clerk v6 (pinned — v7 needs Next 15)
-- **AI** — **DeepSeek** (`deepseek-chat`, OpenAI-compatible chat API). One swappable client in `frontend/src/lib/anthropic.ts` — the name is historical
+- **AI** — **DeepSeek**, OpenAI-compatible chat API. Live model is `deepseek-v4-flash` (set via `DEEPSEEK_MODEL`; `deepseek-chat` is only the in-code fallback). One swappable client in `frontend/src/lib/anthropic.ts` — the filename is historical
 - **Payments** — Stripe + Razorpay
 - **Messaging** — WhatsApp Cloud API · Telegram · Resend (email)
 - **UI** — shadcn/ui (new-york) + Tailwind CSS 3.4 · semantic design tokens · Bricolage Grotesque + Hanken Grotesk + Instrument Serif
