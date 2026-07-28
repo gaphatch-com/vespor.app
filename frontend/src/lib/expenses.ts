@@ -51,7 +51,10 @@ export function bucketExpenses(
       (bucket.byCategory[row.category] ?? 0) + row.amount
     map.set(label, bucket)
   }
-  return [...map.values()].sort((a, b) => a.label.localeCompare(b.label))
+  // Array.from rather than [...map.values()] — this repo's tsconfig has no
+  // explicit `target`/downlevelIteration, so spreading a Map iterator fails
+  // to compile (TS2802); Array.from doesn't hit that check.
+  return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label))
 }
 
 /** Grand total per category across all given rows. */
