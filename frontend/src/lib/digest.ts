@@ -1,6 +1,13 @@
 import { prisma } from "@/lib/prisma"
 import type { DayOfWeek } from "@prisma/client"
 import { countSessions, marginSentence, summarize } from "@/lib/bunk-calculator"
+import {
+  dateKey,
+  frequencyLabel,
+  isOutstandingOn,
+  startOfWeek,
+  type HabitLike,
+} from "@/lib/habit-tracker"
 
 // The daily briefing.
 //
@@ -28,6 +35,12 @@ export type DigestWarning = {
   state: "caution" | "critical"
 }
 export type DigestExam = { title: string; subject: string; inDays: number }
+export type DigestHabit = {
+  title: string
+  icon: string | null
+  /** The cadence in words — "Daily", "Mon, Wed, Fri", "3x / week". */
+  cadence: string
+}
 
 export type Digest = {
   date: string
@@ -36,6 +49,7 @@ export type Digest = {
   tasks: DigestTask[]
   warnings: DigestWarning[]
   exams: DigestExam[]
+  undoneHabits: DigestHabit[]
   unmarkedCount: number
   /** Nothing worth interrupting someone for. */
   isEmpty: boolean
@@ -178,74 +192,115 @@ export async function buildDigest(
   const todayStart = new Date(`${today}T00:00:00.000Z`)
   const dayIndex = new Date(`${today}T12:00:00.000Z`).getUTCDay()
 
-  const [user, slots, openTasks, subjects, records, upcoming, unmarkedCount] =
-    await Promise.all([
-      prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
-      prisma.classSlot.findMany({
-        where: { userId, day: DAY_BY_INDEX[dayIndex] },
-        orderBy: { startTime: "asc" },
-        select: {
-          startTime: true,
-          room: true,
-          subject: { select: { name: true } },
+  // lib/habit-tracker.ts keys days off a Date's LOCAL parts (getFullYear /
+  // getMonth / getDate), but "today" here is the *user's* local date, which is
+  // rarely the server's. Constructing from the parts of `today` makes
+  // dateKey() return `today` exactly, whatever timezone the runtime is in —
+  // passing `todayStart` instead would silently shift the day for any server
+  // west of UTC.
+  const [ty, tm, td] = today.split("-").map(Number)
+  const habitToday = new Date(ty, tm - 1, td)
+  const habitWeekStart = startOfWeek(habitToday)
+
+  const [
+    user,
+    slots,
+    openTasks,
+    subjects,
+    records,
+    upcoming,
+    unmarkedCount,
+    habits,
+  ] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
+    prisma.classSlot.findMany({
+      where: { userId, day: DAY_BY_INDEX[dayIndex] },
+      orderBy: { startTime: "asc" },
+      select: {
+        startTime: true,
+        room: true,
+        subject: { select: { name: true } },
+      },
+    }),
+    prisma.task.findMany({
+      where: {
+        userId,
+        completed: false,
+        dueAt: {
+          not: null,
+          lte: new Date(now.getTime() + TASK_HORIZON_DAYS * DAY_MS),
         },
-      }),
-      prisma.task.findMany({
-        where: {
-          userId,
-          completed: false,
-          dueAt: {
-            not: null,
-            lte: new Date(now.getTime() + TASK_HORIZON_DAYS * DAY_MS),
+      },
+      orderBy: { dueAt: "asc" },
+      select: {
+        title: true,
+        dueAt: true,
+        subject: { select: { name: true } },
+      },
+    }),
+    prisma.subject.findMany({
+      where: { userId },
+      select: {
+        id: true,
+        name: true,
+        minAttendancePct: true,
+        manualAttendedAdjust: true,
+        manualTotalAdjust: true,
+        attendanceSetting: { select: { minThreshold: true } },
+      },
+    }),
+    prisma.attendanceRecord.findMany({
+      where: { userId },
+      select: { subjectId: true, status: true, sessionStatus: true },
+    }),
+    prisma.assessment.findMany({
+      where: {
+        userId,
+        scheduledAt: {
+          gte: todayStart,
+          lte: new Date(now.getTime() + EXAM_HORIZON_DAYS * DAY_MS),
+        },
+      },
+      orderBy: { scheduledAt: "asc" },
+      take: 1,
+      select: {
+        title: true,
+        scheduledAt: true,
+        subject: { select: { name: true } },
+      },
+    }),
+    prisma.attendanceRecord.count({
+      where: {
+        userId,
+        status: null,
+        sessionStatus: { not: "CANCELLED" },
+        date: { lte: todayStart },
+      },
+    }),
+    // Only this Mon–Sun week's logs are loaded: that is everything
+    // isOutstandingOn() can consult (today's key, plus the weekly quota for
+    // TIMES_PER_WEEK). Pulling a habit's whole history here would grow
+    // without bound for a payload that only describes one morning.
+    prisma.habit.findMany({
+      where: { userId, archived: false },
+      orderBy: { createdAt: "asc" },
+      select: {
+        title: true,
+        icon: true,
+        frequencyType: true,
+        daysOfWeek: true,
+        timesPerWeek: true,
+        logs: {
+          where: {
+            date: {
+              gte: new Date(`${dateKey(habitWeekStart)}T00:00:00.000Z`),
+            },
           },
+          select: { date: true },
         },
-        orderBy: { dueAt: "asc" },
-        select: {
-          title: true,
-          dueAt: true,
-          subject: { select: { name: true } },
-        },
-      }),
-      prisma.subject.findMany({
-        where: { userId },
-        select: {
-          id: true,
-          name: true,
-          minAttendancePct: true,
-          manualAttendedAdjust: true,
-          manualTotalAdjust: true,
-          attendanceSetting: { select: { minThreshold: true } },
-        },
-      }),
-      prisma.attendanceRecord.findMany({
-        where: { userId },
-        select: { subjectId: true, status: true, sessionStatus: true },
-      }),
-      prisma.assessment.findMany({
-        where: {
-          userId,
-          scheduledAt: {
-            gte: todayStart,
-            lte: new Date(now.getTime() + EXAM_HORIZON_DAYS * DAY_MS),
-          },
-        },
-        orderBy: { scheduledAt: "asc" },
-        take: 1,
-        select: {
-          title: true,
-          scheduledAt: true,
-          subject: { select: { name: true } },
-        },
-      }),
-      prisma.attendanceRecord.count({
-        where: {
-          userId,
-          status: null,
-          sessionStatus: { not: "CANCELLED" },
-          date: { lte: todayStart },
-        },
-      }),
-    ])
+      },
+    }),
+  ])
 
   const profile = await prisma.studentProfile.findUnique({
     where: { userId },
@@ -299,14 +354,39 @@ export async function buildDigest(
     ),
   }))
 
+  // A habit is only listed if it is still OWED today: already done, not
+  // scheduled today, or this week's quota already met all drop out. That is
+  // isOutstandingOn()'s whole job, and it is the same function the Habits tab
+  // uses, so the briefing and the screen can never disagree.
+  const undoneHabits: DigestHabit[] = []
+  for (const h of habits) {
+    const shape: HabitLike = {
+      frequencyType: h.frequencyType,
+      daysOfWeek: h.daysOfWeek,
+      timesPerWeek: h.timesPerWeek,
+    }
+    // HabitLog.date is a @db.Date, so Prisma hands back UTC midnight — read it
+    // back with UTC parts to recover the calendar day that was stored.
+    const logged = new Set(h.logs.map((l) => l.date.toISOString().slice(0, 10)))
+    if (isOutstandingOn(shape, habitToday, logged)) {
+      undoneHabits.push({
+        title: h.title,
+        icon: h.icon,
+        cadence: frequencyLabel(shape),
+      })
+    }
+  }
+
   // unmarkedCount deliberately does NOT make a digest non-empty. "You have 3
   // classes to mark" is housekeeping, and sending a whole briefing for it
-  // teaches people to ignore the briefing.
+  // teaches people to ignore the briefing. Undone habits DO count: an unkept
+  // habit is the one thing a morning briefing can still change today.
   const isEmpty =
     classes.length === 0 &&
     tasks.length === 0 &&
     warnings.length === 0 &&
-    exams.length === 0
+    exams.length === 0 &&
+    undoneHabits.length === 0
 
   return {
     date: today,
@@ -315,6 +395,7 @@ export async function buildDigest(
     tasks,
     warnings,
     exams,
+    undoneHabits,
     unmarkedCount,
     isEmpty,
     headline: headlineFor(warnings, exams, tasks, classes),
