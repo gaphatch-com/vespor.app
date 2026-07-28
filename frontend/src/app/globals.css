@@ -1113,3 +1113,40 @@
   text-decoration: line-through;
   text-decoration-color: hsl(var(--muted-foreground) / 0.6);
 }
+
+/* ── Audit round 2 — global coverage rules ──────────────────────────── */
+
+/* Radix overlays (dialog/sheet/select/menu/tooltip) animate via
+   tailwindcss-animate's .animate-in/.animate-out; the component sweep can't
+   reach generated data-[state] classes, so reduced motion is honoured here
+   once for every overlay at ~0ms. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Range inputs use appearance-none app-wide (AI count slider, bunk
+   calculator) but no thumb was ever drawn — Chrome/Safari rendered a bare
+   track with no handle. One thumb, token-driven, both engines. */
+input[type="range"].vespor-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  border: 2px solid hsl(var(--background));
+  box-shadow: 0 1px 2px hsl(20 30% 4% / 0.25);
+  cursor: pointer;
+}
+input[type="range"].vespor-range::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  border: 2px solid hsl(var(--background));
+  box-shadow: 0 1px 2px hsl(20 30% 4% / 0.25);
+  cursor: pointer;
+}

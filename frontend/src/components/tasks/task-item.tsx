@@ -101,7 +101,7 @@ export function TaskItem({
         {tag.label}
       </span>
 
-      <div className="flex shrink-0 gap-1 opacity-0 transition group-hover:opacity-100">
+      <div className="flex shrink-0 gap-1 transition group-focus-within:opacity-100 group-hover:opacity-100 sm:opacity-0">
         <Button
           variant="ghost"
           size="icon"

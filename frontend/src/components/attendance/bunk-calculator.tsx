@@ -26,7 +26,11 @@ export function BunkCalculator({
   const hasData = total > 0
   const healthy = hasData && result.percentage >= localThreshold
   const tone: LampTone = !hasData ? "idle" : healthy ? "safe" : "danger"
-  const statusLabel = !hasData ? "No data" : healthy ? "Safe to bunk" : "Attend more"
+  const statusLabel = !hasData
+    ? "No data"
+    : healthy
+      ? "Safe to bunk"
+      : "Attend more"
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -93,7 +97,7 @@ export function BunkCalculator({
           onChange={(e) => setLocalThreshold(Number(e.target.value))}
           onMouseUp={() => onThresholdCommit?.(localThreshold)}
           onTouchEnd={() => onThresholdCommit?.(localThreshold)}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
+          className="vespor-range h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
         />
       </div>
 
@@ -117,7 +121,9 @@ export function BunkCalculator({
             <span
               className={cn(
                 "readout font-semibold",
-                projected >= localThreshold ? "text-tertiary" : "text-destructive"
+                projected >= localThreshold
+                  ? "text-tertiary"
+                  : "text-destructive"
               )}
             >
               {Math.round(projected)}%

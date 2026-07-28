@@ -134,6 +134,14 @@ export function CommandPalette() {
 
   useEffect(() => setActive(0), [results.length])
 
+  // ArrowDown past the fold must scroll the list — without this, keyboard
+  // users navigate blind after ~7 results in the flagship ⌘K surface.
+  useEffect(() => {
+    listRef.current?.children[active]
+      ?.querySelector("button")
+      ?.scrollIntoView({ block: "nearest" })
+  }, [active])
+
   function go(hit: Hit) {
     setOpen(false)
     setQuery("")

@@ -82,7 +82,7 @@ export function StatCard(props: StatCardProps) {
               strokeLinecap="round"
               strokeDasharray={circ}
               strokeDashoffset={offset}
-              style={{ transition: "stroke-dashoffset 0.8s ease" }}
+              className="transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none"
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">

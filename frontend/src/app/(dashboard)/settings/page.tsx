@@ -111,19 +111,19 @@ export default function SettingsPage() {
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="profile">
             <UserIcon className="h-4 w-4" />
-            <span className="hidden sm:inline">Profile</span>
+            <span className="sr-only sm:not-sr-only">Profile</span>
           </TabsTrigger>
           <TabsTrigger value="plan">
             <CreditCard className="h-4 w-4" />
-            <span className="hidden sm:inline">Plan &amp; storage</span>
+            <span className="sr-only sm:not-sr-only">Plan &amp; storage</span>
           </TabsTrigger>
           <TabsTrigger value="preferences">
             <Sliders className="h-4 w-4" />
-            <span className="hidden sm:inline">Preferences</span>
+            <span className="sr-only sm:not-sr-only">Preferences</span>
           </TabsTrigger>
           <TabsTrigger value="integrations">
             <MessageCircle className="h-4 w-4" />
-            <span className="hidden sm:inline">Integrations</span>
+            <span className="sr-only sm:not-sr-only">Integrations</span>
           </TabsTrigger>
         </TabsList>
 

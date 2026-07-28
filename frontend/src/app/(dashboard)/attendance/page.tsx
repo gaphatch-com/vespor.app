@@ -71,7 +71,7 @@ const RECORD_LAMP: Record<AttendanceStatus, LampTone> = {
 
 export default function AttendancePage() {
   const router = useRouter()
-  const { data: subjects } = useSubjects()
+  const { data: subjects, isLoading: subjectsLoading } = useSubjects()
   const { data: summary } = useAttendanceSummary()
   const [picked, setPicked] = useState<string | null>(null)
   const activeId = picked ?? subjects?.[0]?.id ?? null
@@ -111,6 +111,28 @@ export default function AttendancePage() {
     } catch {
       toast.error("Couldn't delete. Try again.")
     }
+  }
+
+  if (subjectsLoading) {
+    // A fetch in flight is not "no subjects" — flashing the empty state at
+    // every returning user teaches them the page lies.
+    return (
+      <div className="mx-auto flex max-w-5xl flex-col gap-6">
+        <PageHeader
+          title="Attendance"
+          subtitle="Track classes and see how many you can safely skip."
+        />
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-8 w-28 rounded-md" />
+          ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+          <Skeleton className="h-72 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
+        </div>
+      </div>
+    )
   }
 
   if (!subjects || subjects.length === 0) {
@@ -240,7 +262,7 @@ export default function AttendancePage() {
                       <button
                         onClick={() => onDelete(r.id)}
                         aria-label="Delete record"
-                        className="text-muted-foreground opacity-0 transition hover:text-destructive group-hover:opacity-100"
+                        className="text-muted-foreground transition hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
