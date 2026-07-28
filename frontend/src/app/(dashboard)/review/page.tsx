@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
+import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -77,7 +78,7 @@ function FlipCard({
       <button
         type="button"
         onClick={onFlip}
-        className="panel flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-xl p-8 text-center"
+        className="panel flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-xl p-8 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <AnimatePresence mode="wait">
           <motion.p
@@ -159,20 +160,16 @@ export default function ReviewPage() {
   }
 
   const header = (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-          Review
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Spaced repetition for the cards you&apos;ve made.
-        </p>
-      </div>
-      <StatusLamp
-        tone={!current ? "safe" : "live"}
-        label={!current ? "Deck clear" : "Reviewing"}
-      />
-    </div>
+    <PageHeader
+      title="Review"
+      subtitle="Spaced repetition for the cards you've made."
+      action={
+        <StatusLamp
+          tone={!current ? "safe" : "live"}
+          label={!current ? "Deck clear" : "Reviewing"}
+        />
+      }
+    />
   )
 
   if (isLoading || !initialized) {

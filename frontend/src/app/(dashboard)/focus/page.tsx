@@ -6,6 +6,7 @@ import { Pause, Play, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
+import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
@@ -137,20 +138,18 @@ export default function FocusPage() {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Focus
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            A quiet timer for deep work.
-          </p>
-        </div>
-        <StatusLamp
-          tone={running ? (mode === "work" ? "live" : "safe") : "idle"}
-          label={running ? (mode === "work" ? "Focusing" : "On break") : "Paused"}
-        />
-      </div>
+      <PageHeader
+        title="Focus"
+        subtitle="A quiet timer for deep work."
+        action={
+          <StatusLamp
+            tone={running ? (mode === "work" ? "live" : "safe") : "idle"}
+            label={
+              running ? (mode === "work" ? "Focusing" : "On break") : "Paused"
+            }
+          />
+        }
+      />
 
       <Panel
         title="Pomodoro timer"

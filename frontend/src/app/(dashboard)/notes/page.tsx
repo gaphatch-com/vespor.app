@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { FileText, Pin, Plus, Search } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/layout/page-header"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useNotes, useCreateNote } from "@/hooks/use-notes"
@@ -31,20 +32,16 @@ export default function NotesPage() {
 
   return (
     <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Notes
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Rich notes, auto-saved as you type.
-          </p>
-        </div>
-        <Button onClick={onNew} disabled={create.isPending} size="sm">
-          <Plus className="h-4 w-4" />
-          New note
-        </Button>
-      </div>
+      <PageHeader
+        title="Notes"
+        subtitle="Rich notes, auto-saved as you type."
+        action={
+          <Button onClick={onNew} disabled={create.isPending} size="sm">
+            <Plus className="h-4 w-4" />
+            New note
+          </Button>
+        }
+      />
 
       <div className="panel flex items-center gap-2 rounded-xl px-3">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />

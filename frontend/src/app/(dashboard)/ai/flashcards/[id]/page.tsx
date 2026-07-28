@@ -91,9 +91,7 @@ export default function FlashcardStudyPage() {
       </div>
 
       <div>
-        <p className="text-xs font-medium text-muted-foreground">
-          Flashcards
-        </p>
+        <p className="text-xs font-medium text-muted-foreground">Flashcards</p>
         <h1 className="mt-1 font-display text-xl font-semibold tracking-tight text-foreground">
           {deck.title}
         </h1>

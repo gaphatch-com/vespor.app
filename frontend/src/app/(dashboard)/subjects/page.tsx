@@ -4,6 +4,7 @@ import { useState } from "react"
 import { BookOpen, Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/layout/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { SubjectCard } from "@/components/subjects/subject-card"
@@ -52,22 +53,20 @@ export default function SubjectsPage() {
 
   return (
     <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Subjects
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {subjects
-              ? `${list.length} course${list.length === 1 ? "" : "s"} you're tracking.`
-              : "Every course you're tracking."}
-          </p>
-        </div>
-        <Button onClick={openCreate} size="sm">
-          <Plus className="h-4 w-4" />
-          Add subject
-        </Button>
-      </div>
+      <PageHeader
+        title="Subjects"
+        subtitle={
+          subjects
+            ? `${list.length} course${list.length === 1 ? "" : "s"} you're tracking.`
+            : "Every course you're tracking."
+        }
+        action={
+          <Button onClick={openCreate} size="sm">
+            <Plus className="h-4 w-4" />
+            Add subject
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -95,8 +94,7 @@ export default function SubjectsPage() {
             Add your first subject
           </h3>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Start organizing your notes, tasks, files, and attendance by
-            course.
+            Start organizing your notes, tasks, files, and attendance by course.
           </p>
           <Button onClick={openCreate} className="mt-2">
             <Plus className="h-4 w-4" />

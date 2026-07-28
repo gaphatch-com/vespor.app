@@ -127,7 +127,7 @@ export default function SubjectDetailPage({
             </span>
             <Link
               href="/notes"
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Open
             </Link>
@@ -141,7 +141,7 @@ export default function SubjectDetailPage({
               <li key={n.id}>
                 <Link
                   href={`/notes/${n.id}`}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors duration-150 hover:bg-muted/60"
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <span className="min-w-0 flex-1 truncate">{n.title}</span>
@@ -165,7 +165,7 @@ export default function SubjectDetailPage({
             </span>
             <Link
               href="/tasks"
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Open
             </Link>
@@ -224,7 +224,7 @@ export default function SubjectDetailPage({
             </span>
             <Link
               href="/files"
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Open
             </Link>

@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { EmptyState } from "@/components/shared/empty-state"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { ClassSlotDialog } from "@/components/timetable/class-slot-dialog"
@@ -64,20 +65,16 @@ export default function TimetablePage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-            Timetable
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your weekly class schedule, Monday to Saturday.
-          </p>
-        </div>
-        <Button onClick={openCreate} size="sm">
-          <Plus className="h-4 w-4" />
-          Add class
-        </Button>
-      </div>
+      <PageHeader
+        title="Timetable"
+        subtitle="Your weekly class schedule, Monday to Saturday."
+        action={
+          <Button onClick={openCreate} size="sm">
+            <Plus className="h-4 w-4" />
+            Add class
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
