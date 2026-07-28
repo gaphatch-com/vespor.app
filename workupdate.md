@@ -18,12 +18,12 @@ can be worked through chronologically instead of jumping between topic tabs.
 Covers the full history: 2026-06-28 (`4b6ab14`, the very first commit) through
 2026-07-28.
 
-> ⚠️ **Solo build (confirmed 2026-07-28).** Vespor is built entirely by Nisham —
-> every layer, including the QA and ops work this file was originally written to
-> hand off. References below to Sumayya, Affan, an ops Google Sheet or "the team"
-> are **historical**; this ledger's audience today is Nisham himself. It is kept
-> in full anyway, because a solo builder's memory of week 3 is the only record
-> that exists.
+> **Two builders (confirmed 2026-07-28).** Vespor is built by **Nisham** and
+> **Affan** — between them every layer, including the QA and ops work this file
+> was originally written to hand off. References below to Sumayya or an ops
+> Google Sheet are **historical**; this ledger's audience today is the two of
+> them. It is kept in full anyway, because on a team this size it is the only
+> record of week 3 that exists.
 
 > **📄 PDF note:** print/export in landscape — an embedded print stylesheet
 > above requests it automatically in renderers that honor it (browser

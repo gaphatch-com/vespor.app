@@ -222,16 +222,16 @@ Lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Com
 
 Founder-led, studio-backed (**Gaphatch** venture studio / **Tuenx Technologies** holding co). Cadence: sprints in Jira project **SCHOLV1**.
 
-> ⚠️ **Vespor is a solo build (confirmed 2026-07-28).** There is no team. Nisham does every layer himself — product, database, backend, frontend, both native apps, design, deploys and ops — and all tracking and records are his. The roster below is kept only as a record of who was *once* listed; nothing in this repo should be planned around a second person being available, and "for now" is doing real work in that sentence — it may change later.
+> **Vespor is built by two people (confirmed 2026-07-28).** Nisham and Affan. Between them they cover every layer — product, database, backend, frontend, both native apps, design, deploys, QA and docs. There is no separate ops or QA function; that work is theirs too. Plan around two people's time, not four.
 
 | Person              | Role                                                                              |
 | ------------------- | --------------------------------------------------------------------------------- |
-| **Mohammad Nisham** | **Sole builder.** Founder, CEO & full-stack developer — vision, strategy, product, fundraising, frontend, backend, database, AI, mobile, design, cloud/infrastructure, QA, docs |
+| **Mohammad Nisham** | Founder, CEO & full-stack developer — vision, strategy, product, fundraising, backend, database, AI, mobile, cloud/infrastructure |
+| **Affan**           | Frontend & backend                                                                 |
 | **Claude Code**     | AI pair engineer — feature builds, verification, reviews, ops                      |
-| ~~Affan~~           | _Formerly listed (frontend & backend). Not active._                                |
-| ~~Sumayya Hilal~~   | _Formerly listed (operations & quality). Not active — `workupdate.md` still names her as the ops-sheet audience; that framing is historical._ |
+| ~~Sumayya Hilal~~   | _Formerly listed (operations & quality). Not active — `workupdate.md` still addresses her as the ops-sheet audience; that framing is historical._ |
 
-Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md` — all written for the multi-person model and **stale on this point**. The per-person folders under `docs/team/` are likewise historical; they have not been deleted, pending a call on whether to consolidate them into one owner folder.
+Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md` — written for the older four-person roster, so **stale on the roster itself** even where the working model still holds. The per-person folders under `docs/team/` are the same: `nisham/` and `affan/` are current, `sumayya/` and `dev/` are historical.
 
 ---
 

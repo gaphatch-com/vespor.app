@@ -73,9 +73,9 @@ college is **typed, not picked from a list** — Vespor is for students at any c
 
 ## Getting started
 
-> 👤 **Vespor is built solo.** Nisham is the founder and sole full-stack developer — product, backend, frontend, mobile, design and ops. Every tracker under [`docs/project-space/`](./docs/project-space/README.md) is written for one reader: whoever picks this up next, which is almost always him in three weeks. The multi-person material under `docs/team/` predates this and is kept for reference, not because a team exists.
+> 👥 **Vespor is built by two people** — **Nisham** (founder; product, backend, database, AI, mobile, infra) and **Affan** (frontend & backend). Between them they cover every layer, including the QA and ops work older docs hand off to a third person. Plan around two people's time.
 >
-> Setting up a fresh machine? [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/ONBOARDING.md) still has the correct install-to-first-PR path.
+> Setting up a fresh machine? [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/ONBOARDING.md) has the install-to-first-PR path.
 
 > 🧱 **This is a monorepo** (npm workspaces): `frontend/` (Next.js app), `backend/` (API), `database/` (Prisma), `ai/` (AI logic). One `npm install` at the root sets up all of them. See [`docs/CODEBASE_MAP.md`](./docs/CODEBASE_MAP.md).
 
