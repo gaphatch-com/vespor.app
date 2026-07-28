@@ -129,7 +129,7 @@ npm run db:seed:demo # demo data
 ## 6. Database (Supabase)
 
 - **Project**: `jhzlyipurjooqclnlijk` (ap-northeast-1) — dashboard: https://supabase.com/dashboard/project/jhzlyipurjooqclnlijk
-- **59 models** + pgvector + **RLS enabled on all** + Storage bucket `vespor-files` + 65 universities seeded + 6 system grade scales (2026-07-27; was 46 tables before the v1-rethink port added marks, sessions and digest tables) (expanded Jul 14 from 20 with nationwide coverage: deep Karnataka, all underrepresented states, major IITs/NITs)
+- **59 models** + pgvector + **RLS enabled on all** + Storage bucket `vespor-files` + 6 system grade scales (2026-07-27; was 46 tables before the v1-rethink port added marks, sessions and digest tables). ⚠️ **Universities are no longer seeded** (DEC-037, 2026-07-28) — students type their college and rows are created on first use. The 65 previously seeded rows remain in production and were deliberately not deleted: `onDelete: SetNull` would blank `universityId` on existing profiles and community files.
 - Core models: `User` (plan FREE/PRO) → `StudentProfile` (university, branch, year, **stream**) · `Subject` → `Note`/`File`/`Task`/`AttendanceRecord` · `CommunityFile` (stream-stamped) · `Subscription` · `WhatsappAccount` · `WaitlistEntry` · `AiUsage` · plus tables reserved for post-Beta features (lectures, PYQ, OCR, gamification, teacher/institution modes)
 - **`StudentStream` enum**: `ENGINEERING | MEDICAL | COMMERCE (reserved) | OTHER` — `null` profile stream = "never asked", treated as OTHER everywhere
 - Schema is fully pushed as of Jul 3 (streams columns + waitlist table live). **`db:push` is only needed again when the schema changes** — it is not a routine task.
@@ -222,14 +222,16 @@ Lecture recording + Whisper, PYQ intelligence, screenshot OCR, AI tutor/RAG, Com
 
 Founder-led, studio-backed (**Gaphatch** venture studio / **Tuenx Technologies** holding co). Cadence: sprints in Jira project **SCHOLV1**.
 
+> ⚠️ **Vespor is a solo build (confirmed 2026-07-28).** There is no team. Nisham does every layer himself — product, database, backend, frontend, both native apps, design, deploys and ops — and all tracking and records are his. The roster below is kept only as a record of who was *once* listed; nothing in this repo should be planned around a second person being available, and "for now" is doing real work in that sentence — it may change later.
+
 | Person              | Role                                                                              |
 | ------------------- | --------------------------------------------------------------------------------- |
-| **Mohammad Nisham** | Founder, CEO & lead full-stack developer — vision, strategy, product, fundraising, backend, database, AI, cloud/infrastructure |
-| **Affan**           | Frontend & backend                                                                |
-| **Sumayya Hilal**   | Operations & Quality Lead (full-time) — QA, tracking, docs, community, support    |
-| **Claude Code**     | AI co-founder/pair engineer — feature builds, verification, reviews, ops          |
+| **Mohammad Nisham** | **Sole builder.** Founder, CEO & full-stack developer — vision, strategy, product, fundraising, frontend, backend, database, AI, mobile, design, cloud/infrastructure, QA, docs |
+| **Claude Code**     | AI pair engineer — feature builds, verification, reviews, ops                      |
+| ~~Affan~~           | _Formerly listed (frontend & backend). Not active._                                |
+| ~~Sumayya Hilal~~   | _Formerly listed (operations & quality). Not active — `workupdate.md` still names her as the ops-sheet audience; that framing is historical._ |
 
-Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
+Full bios and working model: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md` — all written for the multi-person model and **stale on this point**. The per-person folders under `docs/team/` are likewise historical; they have not been deleted, pending a call on whether to consolidate them into one owner folder.
 
 ---
 

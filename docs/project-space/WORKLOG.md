@@ -3,7 +3,33 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-27._
+_Last updated: 2026-07-28._
+
+---
+
+## 2026-07-28 — Diffed the port against `vespor-v1`, then actually ran the thing
+
+**Why.** Yesterday's port landed marks, session attendance, digest v2 and ⌘K, and the session note ended with "nothing has been exercised against a running app". Today started as a question — *does this codebase have everything v1 had?* — and ended with the wizard being driven in a real browser.
+
+**The diff.** By surface area the answer was an easy yes: 38 pages and 66 API routes here against v1's 13 pages and 1 route, with Notes, Files, Focus, Review, AI, Community, billing, admin and two native apps that v1 explicitly deferred. All ten of v1's locked MVP features exist. The gaps were all *inside* features:
+
+- **Onboarding had lost five of six steps.** v1 asked `Who you are · How you're graded · Attendance · This term · Subjects · Timetable`. The port kept the first. `/api/onboarding/complete` wrote `student_profiles` and nothing else, so a new student finished the wizard and landed on a dashboard with no subjects, no timetable, no grade scale and no attendance rule — every downstream feature reading as broken until they went and filled it all in by hand.
+- **The free-text college was a lie.** `universityName` was in the route's Zod body and never read. Anyone whose college wasn't one of the 65 seeded rows typed it, saw the UI accept it, and got a profile with no college.
+- **Manual attendance carry-over was unreachable.** The columns shipped, the summary and the digest read them, no route wrote them.
+- **Planner and dashboard had dropped today's classes** — even though timetable data was already there materialising attendance sessions.
+
+**Then the founder changed the shape of one of them.** Mid-session: Vespor is for students at *any* college — drop the seeded list, let them type it. So the fix became removing the 65 universities from `seed.ts` entirely and creating rows on demand, case-insensitively matched. The `University` table stayed, because community-library grouping hangs off it and a text column would kill that for nothing. The 65 rows in production were left alone: `onDelete: SetNull` means deleting them silently blanks `universityId` on existing profiles and community files, which is a founder call, not a cleanup.
+
+**Running it is where the real bugs were.** Three obstacles, in order: `.env.local` points at production, so the walkthrough got its own scratch Postgres on :5433 with the migrations applied and grade scales seeded. Clerk's sign-up form is behind Cloudflare Turnstile, which headless Chromium cannot clear — a Testing Token didn't help, so the account was created through the Clerk Backend API and signed in with a one-shot ticket. And `middleware.ts` redirects every signed-in non-admin to `/launching-soon`, so the test address had to go in `ADMIN_EMAILS`.
+
+Two defects fell out that no amount of reading had found:
+
+- **First login 500'd.** The dashboard fires several API calls at once; on a brand-new account they all miss the 5-minute auth cache, all find no user row, and all insert. Prisma's `upsert` is a SELECT then an INSERT, so the losers got `P2002` on `clerk_id`. The comment above it said the upsert "guards against a race".
+- **Every subject claimed there was no attendance requirement.** `marginSentence()`'s `none` state carries two different facts — no rule, versus a rule with nothing counted — and the first message won. A student who set 75% in onboarding read "No attendance requirement set" on every row on day one, and the function's own `total === 0` branch was unreachable.
+
+**Proof.** Nine steps, clean run, zero console or API errors: 1 user, 1 typed college ("Sunrise Institute of Technology"), 1 term, 3 subjects with codes and credits, 3 class slots, and **7 attendance sessions materialised from the timetable on the first read**. Lint, `tsc --noEmit` and the production build are all green.
+
+**Left deliberately undone.** The 65 production university rows (needs a call). `weekStartDay` and `country` are still inert even after the wizard grew to nine steps. The sign-up submit path is still unverified by machine. And the launch gate means onboarding is unreachable in production today — it has to be lifted on launch day or nobody gets through it.
 
 ---
 
