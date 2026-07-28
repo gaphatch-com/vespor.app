@@ -232,6 +232,7 @@ model User {
   resumeExperience   ResumeExperience[]
   resumeProjects     ResumeProject[]
   internshipApplications InternshipApplication[]
+  libraryItems           LibraryItem[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1482,6 +1483,41 @@ model InternshipApplication {
   @@index([userId])
   @@index([userId, stage])
   @@map("internship_applications")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Library due-date tracker (FEAT-116, v2 backlog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum LibraryItemStatus {
+  WISHLIST // want to borrow next, not checked out yet
+  BORROWED
+  RETURNED
+  LOST
+}
+
+model LibraryItem {
+  id             String            @id @default(cuid())
+  userId         String            @map("user_id")
+  title          String
+  author         String?
+  library        String? // branch/library name
+  status         LibraryItemStatus @default(WISHLIST)
+  borrowedDate   DateTime?         @map("borrowed_date") @db.Date
+  dueDate        DateTime?         @map("due_date") @db.Date
+  returnedDate   DateTime?         @map("returned_date") @db.Date
+  renewalCount   Int               @default(0) @map("renewal_count")
+  fineRatePerDay Float?            @map("fine_rate_per_day") // local currency per day overdue
+  notes          String?
+  order          Int               @default(0)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, status])
+  @@map("library_items")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

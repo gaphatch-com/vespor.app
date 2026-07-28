@@ -20,6 +20,7 @@ import {
   Award,
   Briefcase,
   Building2,
+  Library,
   type LucideIcon,
 } from "lucide-react"
 
@@ -78,6 +79,7 @@ export const navItems: NavItem[] = [
     icon: Building2,
     group: "Practice",
   },
+  { label: "Library", href: "/library", icon: Library, group: "Practice" },
   {
     label: "Ask Vespor",
     href: "/ai/chat",
