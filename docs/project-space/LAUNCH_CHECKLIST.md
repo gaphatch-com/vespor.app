@@ -55,7 +55,7 @@ _Last updated: 2026-07-28._
 - ⬜ **Rotate the dev Clerk `sk_test`** (exposed in chat 2026-07-14) before/at Beta — Clerk dashboard → roll → update Vercel + local `.env.local`
 - ✅ **PR #156 merged** (`8ecb48e`) — the 9-step onboarding rewrite that provisions the account (Semester + Subjects + ClassSlots) is on `main`.
 - ✅ **Deployed to production 2026-07-28** (`c4f4c14`, `dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`) — shipped `8ecb48e` onboarding + `c48f6df`/`1309477` deps + `c06644f` cleanup. Verified live: public pages 200, every authed API route 401 unauthenticated, cron 401, protected routes 307 to the Clerk handshake. Git auto-deploy does not fire — future ships need `vercel deploy --prod`.
-- ⚠️ **`DEEPSEEK_MODEL` in Vercel is set but EMPTY** (`""`) — checked 2026-07-28. Empty is falsy, so production fell through to the in-code default and had been calling the deprecated `deepseek-chat` since 2026-07-24: **AI was broken in prod for four days**. The 07-28 deploy fixed it (the default is now `deepseek-v4-flash`), but set the var explicitly so a future default change cannot silently reintroduce it (BUG-041).
+- ✅ **`DEEPSEEK_MODEL` set to `deepseek-v4-flash`** on production + preview (2026-07-28), recreated as type `encrypted` rather than `sensitive` so its value can actually be verified — `vercel env pull` now returns it. ⚠️ Earlier notes claiming this var was *empty* and that AI had been broken for four days were **wrong**: Vercel `sensitive` vars are unreadable and pull as `""` whatever they contain. What prod was running beforehand is unknown. See the correction on BUG-041.
 
 **The two launch switches — both must flip, in this order** (RISK-18; flipping one alone breaks the funnel):
 
