@@ -39,7 +39,7 @@ function dueLabel(iso: string): { text: string; overdue: boolean } {
 export default function DashboardPage() {
   const { data: user } = useUser()
   const { data: subjects, isLoading: subjectsLoading } = useSubjects()
-  const { data: tasks } = useTasks()
+  const { data: tasks, isLoading: tasksLoading } = useTasks()
   const { data: summary, isLoading: attendanceLoading } = useAttendanceSummary()
   const { data: slots, isLoading: slotsLoading } = useClassSlots()
 
@@ -187,11 +187,21 @@ export default function DashboardPage() {
           aria-hidden
           className="ember-glow pointer-events-none absolute inset-0"
         />
-        <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr]">
-          <div className="mx-auto">
-            {attendanceLoading ? (
-              <Skeleton className="h-[220px] w-[220px] rounded-full" />
-            ) : (
+        {attendanceLoading ? (
+          /* One skeleton for the WHOLE hero: skeletoning only the gauge left
+             the copy column rendering the empty-state text during load — a
+             false "No attendance logged yet" flash on every visit. */
+          <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr]">
+            <Skeleton className="mx-auto h-[220px] w-[220px] rounded-full" />
+            <div className="flex flex-col items-center gap-2 md:items-start">
+              <Skeleton className="h-6 w-56" />
+              <Skeleton className="h-4 w-72" />
+              <Skeleton className="mt-3 h-8 w-40" />
+            </div>
+          </div>
+        ) : (
+          <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr]">
+            <div className="mx-auto">
               <Gauge
                 value={overallPct}
                 hasData={hasData}
@@ -199,34 +209,34 @@ export default function DashboardPage() {
                 statusLabel={verdictStatus}
                 tone={verdictTone}
               />
-            )}
+            </div>
+            <div className="min-w-0 text-center md:text-left">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
+                {verdictTitle}
+              </h2>
+              <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground md:mx-0">
+                {verdictBody}
+              </p>
+              {atRisk.length > 0 ? (
+                <div className="mt-4 flex flex-wrap justify-center gap-1.5 md:justify-start">
+                  {atRisk.slice(0, 4).map((s) => (
+                    <span
+                      key={s.subjectId}
+                      className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
+                    >
+                      {s.subjectName} · attend {s.mustAttend} more
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <Button asChild variant="secondary" size="sm" className="mt-5">
+                <Link href="/attendance">
+                  Open attendance <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
-          <div className="min-w-0 text-center md:text-left">
-            <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
-              {verdictTitle}
-            </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground md:mx-0">
-              {verdictBody}
-            </p>
-            {atRisk.length > 0 ? (
-              <div className="mt-4 flex flex-wrap justify-center gap-1.5 md:justify-start">
-                {atRisk.slice(0, 4).map((s) => (
-                  <span
-                    key={s.subjectId}
-                    className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
-                  >
-                    {s.subjectName} · attend {s.mustAttend} more
-                  </span>
-                ))}
-              </div>
-            ) : null}
-            <Button asChild variant="secondary" size="sm" className="mt-5">
-              <Link href="/attendance">
-                Open attendance <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
+        )}
       </Panel>
 
       {/* Today's classes — the schedule the agenda below competes with */}
@@ -310,7 +320,13 @@ export default function DashboardPage() {
           }
           bodyClassName="p-2 pt-3"
         >
-          {agenda.length > 0 ? (
+          {tasksLoading ? (
+            <div className="flex flex-col gap-2 p-3">
+              <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-9 w-5/6" />
+              <Skeleton className="h-9 w-2/3" />
+            </div>
+          ) : agenda.length > 0 ? (
             <ul>
               {agenda.map((task) => {
                 const due = dueLabel(task.dueAt!)

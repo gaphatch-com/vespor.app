@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 import { CalendarCheck, Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -63,11 +64,18 @@ export default function TimetablePage() {
 
   const allSlots = slots ?? []
 
+  // Sunday is saveable (dialog + onboarding both offer it) but the grid was
+  // MON–SAT — a Sunday class silently never rendered. Show the column only
+  // when it has classes, so a normal 6-day week keeps its shape.
+  const dayColumns = allSlots.some((s) => s.day === "SUN")
+    ? [...DAY_COLUMNS, { value: "SUN" as DayOfWeek, label: "Sun" }]
+    : DAY_COLUMNS
+
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
         title="Timetable"
-        subtitle="Your weekly class schedule, Monday to Saturday."
+        subtitle="Your weekly class schedule."
         action={
           <Button onClick={openCreate} size="sm">
             <Plus className="h-4 w-4" />
@@ -77,8 +85,13 @@ export default function TimetablePage() {
       />
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
-          {DAY_COLUMNS.map((d) => (
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-3",
+            dayColumns.length === 7 ? "sm:grid-cols-7" : "sm:grid-cols-6"
+          )}
+        >
+          {dayColumns.map((d) => (
             <Skeleton key={d.value} className="h-40 w-full rounded-xl" />
           ))}
         </div>
@@ -91,8 +104,13 @@ export default function TimetablePage() {
         />
       ) : (
         <Panel bodyClassName="p-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
-            {DAY_COLUMNS.map((d) => {
+          <div
+            className={cn(
+              "grid grid-cols-1 gap-3",
+              dayColumns.length === 7 ? "sm:grid-cols-7" : "sm:grid-cols-6"
+            )}
+          >
+            {dayColumns.map((d) => {
               const daySlots = allSlots
                 .filter((s) => s.day === d.value)
                 .sort((a, b) => a.startTime.localeCompare(b.startTime))
