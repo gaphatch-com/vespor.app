@@ -220,6 +220,8 @@ model User {
   subjectResults     SubjectResult[]
   notificationPref   NotificationPref?
   pushTokens         PushToken[]
+  habits             Habit[]
+  habitLogs          HabitLog[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1173,6 +1175,61 @@ model PushToken {
 
   @@index([userId])
   @@map("push_tokens")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Habit tracker (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// A habit's cadence is one of three shapes, chosen per habit:
+//   DAILY          — due every day
+//   WEEKDAYS       — due on the specific DayOfWeek values in `daysOfWeek`
+//   TIMES_PER_WEEK — due `timesPerWeek` times in any Mon–Sun week, no fixed days
+enum HabitFrequencyType {
+  DAILY
+  WEEKDAYS
+  TIMES_PER_WEEK
+}
+
+model Habit {
+  id             String             @id @default(cuid())
+  userId         String             @map("user_id")
+  title          String
+  icon           String? // optional emoji/lucide-name shown in the UI
+  frequencyType  HabitFrequencyType @default(DAILY) @map("frequency_type")
+  daysOfWeek     DayOfWeek[]        @default([]) @map("days_of_week") // set only when frequencyType = WEEKDAYS
+  timesPerWeek   Int?               @map("times_per_week") // set only when frequencyType = TIMES_PER_WEEK
+  archived       Boolean            @default(false)
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs HabitLog[]
+
+  @@index([userId])
+  @@index([userId, archived])
+  @@map("habits")
+}
+
+// One row per day a habit was marked done. Presence of a row IS "done" for
+// that date — there is no boolean to flip, only rows to create/delete. This
+// mirrors the session-materialization pattern in AttendanceRecord: absence of
+// a row is unknown/not-done, never inferred as a miss for a day that hasn't
+// happened yet.
+model HabitLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  habitId   String   @map("habit_id")
+  date      DateTime @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, habitId, date])
+  @@index([userId])
+  @@index([habitId])
+  @@map("habit_logs")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

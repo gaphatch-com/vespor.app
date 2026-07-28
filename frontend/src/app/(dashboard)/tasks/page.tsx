@@ -1,7 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { CalendarDays, CheckSquare, Columns3, List, Plus } from "lucide-react"
+import {
+  CalendarDays,
+  CheckSquare,
+  Columns3,
+  Flame,
+  List,
+  Plus,
+} from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -9,6 +16,8 @@ import { TaskItem } from "@/components/tasks/task-item"
 import { TaskDialog } from "@/components/tasks/task-dialog"
 import { TaskBoard } from "@/components/tasks/task-board"
 import { TaskCalendar } from "@/components/tasks/task-calendar"
+import { HabitsView } from "@/components/habits/habits-view"
+import { HabitDialog } from "@/components/habits/habit-dialog"
 import { Panel } from "@/components/control/panel"
 import {
   useTasks,
@@ -17,13 +26,20 @@ import {
   type Task,
   type TaskPriority,
 } from "@/hooks/use-tasks"
+import {
+  useHabits,
+  useDeleteHabit,
+  useToggleHabitLog,
+  type Habit,
+} from "@/hooks/use-habits"
 
-type View = "list" | "board" | "calendar"
+type View = "list" | "board" | "calendar" | "habits"
 
 const VIEWS: { key: View; label: string; icon: typeof List }[] = [
   { key: "list", label: "List", icon: List },
   { key: "board", label: "Board", icon: Columns3 },
   { key: "calendar", label: "Calendar", icon: CalendarDays },
+  { key: "habits", label: "Habits", icon: Flame },
 ]
 
 export default function TasksPage() {
@@ -34,6 +50,12 @@ export default function TasksPage() {
   const [editing, setEditing] = useState<Task | null>(null)
   const [view, setView] = useState<View>("list")
 
+  const { data: habits, isLoading: habitsLoading } = useHabits()
+  const toggleHabit = useToggleHabitLog()
+  const deleteHabit = useDeleteHabit()
+  const [habitDialogOpen, setHabitDialogOpen] = useState(false)
+  const [editingHabit, setEditingHabit] = useState<Habit | null>(null)
+
   function openCreate() {
     setEditing(null)
     setDialogOpen(true)
@@ -42,6 +64,36 @@ export default function TasksPage() {
   function openEdit(task: Task) {
     setEditing(task)
     setDialogOpen(true)
+  }
+
+  function openHabitCreate() {
+    setEditingHabit(null)
+    setHabitDialogOpen(true)
+  }
+
+  function openHabitEdit(habit: Habit) {
+    setEditingHabit(habit)
+    setHabitDialogOpen(true)
+  }
+
+  // The toggle is optimistic in the hook, so the only thing left to do here is
+  // surface a failure — the rollback has already happened by the time we land
+  // in catch.
+  async function onToggleHabit(habit: Habit, date: string, done: boolean) {
+    try {
+      await toggleHabit.mutateAsync({ habitId: habit.id, date, done })
+    } catch {
+      toast.error("Couldn't update. Try again.")
+    }
+  }
+
+  async function onDeleteHabit(habit: Habit) {
+    try {
+      await deleteHabit.mutateAsync(habit.id)
+      toast.success("Habit deleted")
+    } catch {
+      toast.error("Couldn't delete. Try again.")
+    }
   }
 
   async function onToggle(task: Task) {
@@ -73,10 +125,14 @@ export default function TasksPage() {
   const open = allTasks.filter((t) => !t.completed)
   const done = allTasks.filter((t) => t.completed)
 
+  const today = new Date()
+  const allHabits = habits ?? []
+  const isHabits = view === "habits"
+
   return (
     <div
       className={`cr-boot mx-auto flex flex-col gap-6 ${
-        view === "list" ? "max-w-3xl" : "max-w-5xl"
+        view === "list" || isHabits ? "max-w-3xl" : "max-w-5xl"
       }`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -85,14 +141,18 @@ export default function TasksPage() {
             Tasks
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {tasks
-              ? `${open.length} open assignment${open.length === 1 ? "" : "s"}.`
-              : "Assignments, deadlines, and to-dos."}
+            {isHabits
+              ? habits
+                ? `${allHabits.length} habit${allHabits.length === 1 ? "" : "s"} tracked.`
+                : "The things you're trying to do every day."
+              : tasks
+                ? `${open.length} open assignment${open.length === 1 ? "" : "s"}.`
+                : "Assignments, deadlines, and to-dos."}
           </p>
         </div>
-        <Button onClick={openCreate} size="sm">
+        <Button onClick={isHabits ? openHabitCreate : openCreate} size="sm">
           <Plus className="h-4 w-4" />
-          Add task
+          {isHabits ? "Add habit" : "Add task"}
         </Button>
       </div>
 
@@ -117,7 +177,19 @@ export default function TasksPage() {
         })}
       </div>
 
-      {isLoading ? (
+      {isHabits ? (
+        // HabitsView owns its own loading and empty states, so it sits above
+        // the task-view ternary rather than inside it.
+        <HabitsView
+          habits={allHabits}
+          isLoading={habitsLoading}
+          today={today}
+          onAddClick={openHabitCreate}
+          onToggle={onToggleHabit}
+          onEdit={openHabitEdit}
+          onDelete={onDeleteHabit}
+        />
+      ) : isLoading ? (
         <div className="flex flex-col gap-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-14 w-full rounded-xl" />
@@ -206,6 +278,12 @@ export default function TasksPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         task={editing}
+      />
+
+      <HabitDialog
+        open={habitDialogOpen}
+        onOpenChange={setHabitDialogOpen}
+        habit={editingHabit}
       />
     </div>
   )

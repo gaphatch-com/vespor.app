@@ -79,6 +79,21 @@ export function renderDigestHtml(d: Digest): { subject: string; html: string } {
     )
   }
 
+  if (d.undoneHabits.length > 0) {
+    parts.push(
+      `<h2 style="font-size:14px;margin:20px 0 6px">Habits</h2><ul style="margin:0;padding-left:18px">` +
+        d.undoneHabits
+          .map(
+            (h) =>
+              `<li>${h.icon ? `${escapeHtml(h.icon)} ` : ""}${escapeHtml(h.title)} <span style="color:#888">— ${escapeHtml(
+                h.cadence
+              )}</span></li>`
+          )
+          .join("") +
+        `</ul>`
+    )
+  }
+
   if (d.unmarkedCount > 0) {
     parts.push(
       `<p style="color:#888;font-size:13px;margin-top:16px">${d.unmarkedCount} class${
@@ -130,6 +145,13 @@ export function renderDigestText(d: Digest): string {
     }
     lines.push("")
   }
+  if (d.undoneHabits.length > 0) {
+    lines.push("Habits")
+    for (const h of d.undoneHabits) {
+      lines.push(`  ${h.icon ? `${h.icon} ` : ""}${h.title} — ${h.cadence}`)
+    }
+    lines.push("")
+  }
   if (d.unmarkedCount > 0) {
     lines.push(`${d.unmarkedCount} class(es) still unmarked.`)
   }
@@ -147,6 +169,11 @@ export function renderDigestPush(d: Digest): { title: string; body: string } {
   if (d.warnings.length > 0) {
     bits.push(
       `${d.warnings.length} attendance warning${d.warnings.length === 1 ? "" : "s"}`
+    )
+  }
+  if (d.undoneHabits.length > 0) {
+    bits.push(
+      `${d.undoneHabits.length} habit${d.undoneHabits.length === 1 ? "" : "s"}`
     )
   }
   return {

@@ -171,6 +171,24 @@ export default function DigestPage() {
         </Panel>
       ) : null}
 
+      {digest.undoneHabits.length > 0 ? (
+        <Panel title="Habits" bodyClassName="p-0">
+          <ul className="divide-y divide-border">
+            {digest.undoneHabits.map((h, i) => (
+              <li key={i} className="flex items-center gap-3 px-5 py-2.5">
+                <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+                  {h.icon ? <span className="mr-2">{h.icon}</span> : null}
+                  {h.title}
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {h.cadence}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
+
       {digest.unmarkedCount > 0 ? (
         <p className="text-xs text-muted-foreground">
           {digest.unmarkedCount} class
