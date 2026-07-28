@@ -9,6 +9,8 @@ _Last updated: 2026-07-28._
 
 ## 2026-07-28
 
+- `feat(design)`: **App-shell redesign on PR #165 (open, unmerged)** — collapsible sidebar rail (240px ↔ 64px, ⌘B, tooltips, persisted; replaces full-hide), active-location bar, 14/18 pages unified on `PageHeader` (4 deliberately skipped — different structures), focus-visible ring sweep, date eyebrow on the dashboard. Executed as 5 parallel editors with disjoint file ownership + an adversarial diff reviewer; one caught regression (community/ai lost their entrance animation in conversion) fixed same pass. **Verified in a real browser**: rail + expanded screenshots eyeballed, ⌘B round-trip live, 0 console/API errors — and the 9-step onboarding wizard re-passed end-to-end on the way. Gates green per tranche. `ef1d315`, `cea075c`. See DEC-043.
+
 > **Four PRs merged and DEPLOYED today** — `8ecb48e` (#156), `c48f6df` (#153), `1309477` (#149), `c06644f` (#163), shipped as `c4f4c14` (`dpl_4CGWAeb9rsvCtkRXGdcjoLWdnbwN`) and live on https://vespor.app. Git auto-deploy does not fire here; this went out with `vercel deploy --prod`.
 >
 > ⚠️ **Correction to an earlier claim in this entry.** It briefly said the deploy had *confirmed* BUG-041 was breaking production, on the basis that `vercel env pull` showed `DEEPSEEK_MODEL=""`. That was wrong: the var was Vercel type **`sensitive`**, which is unreadable and pulls as `""` regardless of its contents (`DEEPSEEK_API_KEY` behaves identically and is certainly set). **Whether production was ever calling the deprecated model is unknown and now unknowable** — the original value was destroyed during the investigation. The var is now `deepseek-v4-flash` on production+preview as type `encrypted`, so it can actually be verified. See DEC-042.
