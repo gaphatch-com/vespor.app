@@ -231,6 +231,7 @@ model User {
   resumeEducation    ResumeEducation[]
   resumeExperience   ResumeExperience[]
   resumeProjects     ResumeProject[]
+  internshipApplications InternshipApplication[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1445,6 +1446,42 @@ model ResumeProject {
 
   @@index([userId])
   @@map("resume_projects")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Internship / placement tracker (FEAT-112, v2 backlog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ApplicationStage {
+  WISHLIST
+  APPLIED
+  OA // online assessment
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+model InternshipApplication {
+  id          String           @id @default(cuid())
+  userId      String           @map("user_id")
+  company     String
+  role        String
+  stage       ApplicationStage @default(WISHLIST)
+  appliedDate DateTime?        @map("applied_date") @db.Date
+  deadline    DateTime?        @db.Date
+  location    String?
+  jobUrl      String?          @map("job_url")
+  notes       String?
+  order       Int              @default(0)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, stage])
+  @@map("internship_applications")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
