@@ -17,7 +17,7 @@ const freePerks = [
   "Notes, files & tasks",
   "Attendance + bunk calculator",
   "3 AI generations / day",
-  "Telegram bot",
+  "Marks, grades & CGPA",
   "Browse the community library",
   "1 GB storage",
 ]
@@ -25,10 +25,13 @@ const freePerks = [
 const proPerks = [
   "Unlimited subjects",
   "Unlimited AI flashcards, quizzes & explainers",
-  "Telegram + WhatsApp bot",
+  "Unlimited marks, grades & CGPA history",
   "Upload to the community",
   "Priority support",
   "10 GB storage",
+  // Listed separately below as upcoming, not as a perk you get today: both
+  // bots are built but need Meta / BotFather approval before they answer.
+  "Telegram + WhatsApp bot — coming next",
 ]
 
 const faqs = [
@@ -65,8 +68,8 @@ export default function PricingPage() {
             Simple, student-priced.
           </h1>
           <p className="mt-3 text-muted-foreground">
-            Start free. Upgrade when you want unlimited AI and the Telegram
-            bot.
+            Start free. Upgrade when you want unlimited AI and your full marks
+            history.
           </p>
         </div>
       </section>
@@ -151,9 +154,7 @@ export default function PricingPage() {
               <Reveal key={f.q} delay={0.04 * i}>
                 <div className="panel rounded-xl p-5">
                   <p className="font-medium text-foreground">{f.q}</p>
-                  <p className="mt-1.5 text-sm text-muted-foreground">
-                    {f.a}
-                  </p>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{f.a}</p>
                 </div>
               </Reveal>
             ))}

@@ -69,9 +69,9 @@ export default function WaitlistPage() {
           <Reveal>
             <JoinCta showButton={false} />
             <p className="mx-auto mt-5 max-w-md text-base text-muted-foreground sm:text-lg">
-              Notes, attendance with a bunk calculator, AI study tools, and a
-              Telegram bot — one place. Leave your email and we&rsquo;ll call
-              you in first.
+              Notes, attendance with a bunk calculator, marks and CGPA, and AI
+              study tools — one place. Leave your email and we&rsquo;ll call you
+              in first.
             </p>
           </Reveal>
 
@@ -152,7 +152,8 @@ export default function WaitlistPage() {
                     </Button>
                   </div>
                   <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    press Enter <CornerDownLeft className="h-3 w-3" aria-hidden />
+                    press Enter{" "}
+                    <CornerDownLeft className="h-3 w-3" aria-hidden />
                     <span className="mx-1" aria-hidden>
                       ·
                     </span>

@@ -42,8 +42,8 @@ export function SiteFooter() {
               <Logo size={30} />
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
-              Your academic second brain — notes, attendance, AI study tools,
-              and a WhatsApp bot. Built for Indian college students.
+              Your academic second brain — notes, attendance, marks, and AI
+              study tools. Built for Indian college students.
             </p>
           </div>
 

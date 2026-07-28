@@ -25,8 +25,8 @@ export function MarketingPage() {
   ]
 
   const marquee = [
-    "Telegram bot",
-    "WhatsApp",
+    "Marks & CGPA",
+    "Timetable",
     "AI flashcards",
     "65+ colleges",
     "Bunk calculator",
@@ -61,7 +61,7 @@ export function MarketingPage() {
   const proPerks = [
     "Unlimited subjects",
     "Unlimited AI flashcards & quizzes",
-    "Telegram bot",
+    "Unlimited marks, grades & CGPA history",
     "Upload to the community",
     "10 GB storage",
   ]
@@ -97,7 +97,7 @@ export function MarketingPage() {
   const faqs = [
     {
       q: "Is Vespor free?",
-      a: "Yes — the Free plan covers subjects, notes, files, tasks and the bunk calculator, forever. Student Pro (₹99/mo) adds unlimited AI tools, the Telegram bot and community uploads.",
+      a: "Yes — the Free plan covers subjects, notes, files, tasks and the bunk calculator, forever. Student Pro (₹99/mo) adds unlimited AI tools, full marks history and community uploads.",
     },
     {
       q: "How does the bunk calculator work?",
@@ -113,7 +113,8 @@ export function MarketingPage() {
     },
   ]
 
-  const eyebrow = "text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground font-mono"
+  const eyebrow =
+    "text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground font-mono"
 
   return (
     <main className="v2-landing relative flex min-h-screen flex-col bg-background text-foreground">
@@ -128,7 +129,11 @@ export function MarketingPage() {
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
             {nav.map((n) => (
-              <a key={n.href} href={n.href} className="transition-colors hover:text-foreground">
+              <a
+                key={n.href}
+                href={n.href}
+                className="transition-colors hover:text-foreground"
+              >
                 {n.label}
               </a>
             ))}
@@ -202,7 +207,11 @@ export function MarketingPage() {
       <section className="overflow-hidden border-y border-border py-4">
         <div className="v2-marquee-track font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
           {[0, 1].map((dup) => (
-            <span key={dup} className="flex items-center" aria-hidden={dup === 1}>
+            <span
+              key={dup}
+              className="flex items-center"
+              aria-hidden={dup === 1}
+            >
               {marquee.map((m) => (
                 <span key={m} className="flex items-center">
                   <span className="px-6">{m}</span>
@@ -239,8 +248,8 @@ export function MarketingPage() {
           <Reveal>
             <p className={eyebrow}>(02)</p>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Three steps from{" "}
-              <span className="serif-accent">scattered</span> to organized.
+              Three steps from <span className="serif-accent">scattered</span>{" "}
+              to organized.
             </h2>
           </Reveal>
           <div className="mt-12 divide-y divide-border border-t border-border">
@@ -250,7 +259,9 @@ export function MarketingPage() {
                   <span className="font-display text-3xl font-bold text-primary">
                     {s.n}
                   </span>
-                  <h3 className="font-display text-lg font-semibold">{s.title}</h3>
+                  <h3 className="font-display text-lg font-semibold">
+                    {s.title}
+                  </h3>
                   <p className="text-sm text-muted-foreground">{s.body}</p>
                 </div>
               </Reveal>
@@ -269,7 +280,8 @@ export function MarketingPage() {
               <span className="serif-accent">for the term.</span>
             </h2>
             <p className="mt-3 max-w-lg text-muted-foreground">
-              Nothing to configure — ready the moment you add your first subject.
+              Nothing to configure — ready the moment you add your first
+              subject.
             </p>
           </Reveal>
 
@@ -286,12 +298,13 @@ export function MarketingPage() {
                     key={name}
                     className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5"
                   >
-                    {name}{" "}
-                    <span className="text-primary">{pct}</span>
+                    {name} <span className="text-primary">{pct}</span>
                   </span>
                 ))}
               </div>
-              <h3 className="font-display text-lg font-semibold">Subject library</h3>
+              <h3 className="font-display text-lg font-semibold">
+                Subject library
+              </h3>
               <p className="mt-2 text-sm text-muted-foreground">
                 Every course as its own hub — notes, files and links, organized
                 by subject instead of six apps.
@@ -314,29 +327,40 @@ export function MarketingPage() {
             {/* AI study tools */}
             <div className="v2-card rounded-2xl border border-border bg-card p-6">
               <div className="mb-5 flex gap-1.5" aria-hidden>
-                {["bg-primary", "bg-v2-gold", "bg-muted-foreground"].map((c, i) => (
-                  <span
-                    key={i}
-                    className={`h-6 w-6 rounded-md ${c === "bg-v2-gold" ? "" : c}`}
-                    style={c === "bg-v2-gold" ? { background: "hsl(var(--v2-gold))" } : undefined}
-                  />
-                ))}
+                {["bg-primary", "bg-v2-gold", "bg-muted-foreground"].map(
+                  (c, i) => (
+                    <span
+                      key={i}
+                      className={`h-6 w-6 rounded-md ${c === "bg-v2-gold" ? "" : c}`}
+                      style={
+                        c === "bg-v2-gold"
+                          ? { background: "hsl(var(--v2-gold))" }
+                          : undefined
+                      }
+                    />
+                  )
+                )}
               </div>
-              <h3 className="font-display text-lg font-semibold">AI study tools</h3>
+              <h3 className="font-display text-lg font-semibold">
+                AI study tools
+              </h3>
               <p className="mt-2 text-sm text-muted-foreground">
                 Flashcards and quizzes from your own notes in seconds.
               </p>
             </div>
 
-            {/* Telegram bot */}
+            {/* Marks & CGPA */}
             <div className="v2-card rounded-2xl border border-border bg-card p-6">
               <p className="mb-5 rounded-md border border-border bg-background px-3 py-2 font-mono text-xs text-muted-foreground">
-                <span className="text-primary">→ /bunk maths</span> · &ldquo;Skip 2,
-                you&rsquo;re safe&rdquo;
+                <span className="text-primary">CGPA 8.64</span> · 22 credits
+                graded
               </p>
-              <h3 className="font-display text-lg font-semibold">Telegram bot</h3>
+              <h3 className="font-display text-lg font-semibold">
+                Marks &amp; CGPA
+              </h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Notes, AI and bunk counts from the app you live in.
+                Your real grades on your own college&rsquo;s scale — not a
+                guess.
               </p>
             </div>
 
@@ -396,7 +420,11 @@ export function MarketingPage() {
                   </li>
                 ))}
               </ul>
-              <Button asChild variant="outline" className="mt-7 w-full rounded-full border-border">
+              <Button
+                asChild
+                variant="outline"
+                className="mt-7 w-full rounded-full border-border"
+              >
                 <Link href={ctaHref}>Join the waitlist</Link>
               </Button>
             </div>
@@ -406,7 +434,9 @@ export function MarketingPage() {
               <span className="absolute right-6 top-7 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">
                 Most popular
               </span>
-              <h3 className="font-display text-lg font-semibold">Student Pro</h3>
+              <h3 className="font-display text-lg font-semibold">
+                Student Pro
+              </h3>
               <p className="mt-3 font-display text-4xl font-extrabold">
                 ₹99
                 <span className="ml-1 text-sm font-medium text-muted-foreground">
@@ -452,7 +482,11 @@ export function MarketingPage() {
                   </li>
                 ))}
               </ul>
-              <Button asChild variant="outline" className="mt-7 w-full rounded-full border-border">
+              <Button
+                asChild
+                variant="outline"
+                className="mt-7 w-full rounded-full border-border"
+              >
                 <Link href={ctaHref}>Join the waitlist</Link>
               </Button>
             </div>
@@ -559,8 +593,8 @@ export function MarketingPage() {
                 <span className="font-display text-lg font-bold">Vespor</span>
               </div>
               <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-                Your academic second brain — notes, attendance, AI study tools
-                and a Telegram bot. Built for Indian college students.
+                Your academic second brain — notes, attendance, marks and AI
+                study tools. Built for Indian college students.
               </p>
               <a
                 href="mailto:hello@vespor.app"
@@ -603,7 +637,10 @@ export function MarketingPage() {
                 <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
                   {col.links.map(([label, href]) => (
                     <li key={label}>
-                      <Link href={href} className="transition-colors hover:text-foreground">
+                      <Link
+                        href={href}
+                        className="transition-colors hover:text-foreground"
+                      >
                         {label}
                       </Link>
                     </li>
@@ -630,4 +667,3 @@ export function MarketingPage() {
     </main>
   )
 }
-

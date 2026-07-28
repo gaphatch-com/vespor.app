@@ -1,6 +1,12 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import { ArrowRight, BookOpen, FileText, MessageCircle, Users } from "lucide-react"
+import {
+  ArrowRight,
+  BookOpen,
+  FileText,
+  MessageCircle,
+  Users,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
 import { SiteHeader } from "@/components/layout/site-header"
@@ -12,7 +18,7 @@ import { FlashcardDemo } from "@/components/landing/flashcard-demo"
 export const metadata: Metadata = {
   title: "Features · Vespor",
   description:
-    "Attendance + bunk calculator, AI study tools, notes, files, a community library, and a WhatsApp bot — with live demos.",
+    "Attendance + bunk calculator, AI study tools, notes, files, marks and CGPA, and a community library — with live demos.",
 }
 
 const more = [
@@ -30,6 +36,11 @@ const more = [
     icon: MessageCircle,
     title: "WhatsApp bot",
     body: "Save a note, ask the AI, or check a bunk count from the app you already live in — no context switch.",
+    // Built and guarded, but it needs Meta Business approval before it can
+    // answer anyone. Shown as upcoming rather than removed: it is a real part
+    // of where Vespor is going, and quietly promising it today is worse than
+    // saying when it lands.
+    soon: true,
   },
   {
     icon: Users,
@@ -53,8 +64,8 @@ export default function FeaturesPage() {
             Two of the tools, try them right now.
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            The two features students open Vespor for most — drag and tap
-            the demos below, no sign-up needed.
+            The two features students open Vespor for most — drag and tap the
+            demos below, no sign-up needed.
           </p>
         </div>
       </section>
@@ -70,9 +81,9 @@ export default function FeaturesPage() {
               Attendance &amp; bunk calculator
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Mark attendance per subject and see instantly how many classes
-              you can safely skip while staying above 75%. No more counting
-              on your fingers the morning of.
+              Mark attendance per subject and see instantly how many classes you
+              can safely skip while staying above 75%. No more counting on your
+              fingers the morning of.
             </p>
             <p className="mt-4 text-xs font-medium text-primary">
               Drag the sliders
@@ -97,9 +108,9 @@ export default function FeaturesPage() {
               AI study tools
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Flashcards, quizzes, and explainers generated from your own
-              notes in seconds — not a blank prompt box. Turn a term of
-              scribbles into a revision deck before the exam.
+              Flashcards, quizzes, and explainers generated from your own notes
+              in seconds — not a blank prompt box. Turn a term of scribbles into
+              a revision deck before the exam.
             </p>
             <p className="mt-4 text-xs font-medium text-primary">
               Tap the card to flip
@@ -126,14 +137,19 @@ export default function FeaturesPage() {
           </Reveal>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {more.map(({ icon: Icon, title, body }, i) => (
+            {more.map(({ icon: Icon, title, body, soon }, i) => (
               <Reveal key={title} delay={0.05 * i}>
                 <div className="panel flex h-full flex-col gap-3 rounded-xl p-6">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
                     <Icon className="h-[18px] w-[18px]" aria-hidden />
                   </span>
-                  <h3 className="font-display text-lg font-semibold text-foreground">
+                  <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-semibold text-foreground">
                     {title}
+                    {soon ? (
+                      <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                        Coming next
+                      </span>
+                    ) : null}
                   </h3>
                   <p className="text-sm text-muted-foreground">{body}</p>
                 </div>
@@ -151,8 +167,8 @@ export default function FeaturesPage() {
               Ready when you are.
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
-              Join the waitlist for early access — free Student Pro during
-              the beta.
+              Join the waitlist for early access — free Student Pro during the
+              beta.
             </p>
             <Button asChild size="lg" className="mt-8">
               <Link href="/waitlist">
