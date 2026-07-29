@@ -125,8 +125,8 @@ Source and provenance: `docs/v1-rethink/README.md`. Built and green on lint + bu
 | FEAT-111 | Friend streak comparison | ⬜ To do | New, requested 2026-07-28. Builds on existing study-streak/heatmap data (`StudySession`); needs a friends/social graph, which doesn't exist yet. |
 | FEAT-112 | Internship / placement tracker | ⬜ To do | New, requested 2026-07-28. No schema yet. |
 | FEAT-113 | Resume builder | ⬜ To do | New, requested 2026-07-28. No schema yet; likely pairs with FEAT-112 and FEAT-114. |
-| FEAT-114 | Skills / certifications log | ⬜ To do | New, requested 2026-07-28. No schema yet. |
-| FEAT-115 | Per-subject resource links | ⬜ To do | New, requested 2026-07-28. Lightweight — likely a `ResourceLink` model under existing `Subject`. |
+| FEAT-114 | Skills / certifications log | ✅ Done (unmigrated) | Built 2026-07-29 on `feat/skills-certs`: `Skill` (name + level enum, unique per user) and `Certification` (issuer, issue/expiry dates, credential URL) models, `/api/skills` (+ `/[id]`) and `/api/certifications` (+ `/[id]`), `/skills` page — skill chips with an inline level picker, certifications list with a derived valid/expiring/expired status (`lib/certifications.ts`). Not migrated — no DB credentials in the build sandbox. |
+| FEAT-115 | Per-subject resource links | ✅ Done (unmigrated) | Built 2026-07-28 on `feat/resource-links`: `ResourceLink` model, `/api/resource-links` (+ `/[id]`) CRUD, UI panel on the subject detail page. Verified clean with a real `tsc --noEmit` pass. Not migrated — no DB credentials in the build sandbox. |
 | FEAT-116 | Library due-date tracker | ⬜ To do | New, requested 2026-07-28. Physical/campus-library book due dates — distinct from the in-app Community Library. No schema yet. |
 | FEAT-117 | Custom dashboard / widget layout | ⬜ To do | New, requested 2026-07-28. Depends on existing Dashboard (FEAT-003); needs a persisted layout model per user. |
 

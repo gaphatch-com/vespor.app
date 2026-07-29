@@ -225,6 +225,8 @@ model User {
   resourceLinks      ResourceLink[]
   expenses           Expense[]
   groupMessages      GroupMessage[]
+  skills             Skill[]
+  certifications     Certification[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1311,6 +1313,52 @@ model Expense {
   @@index([userId])
   @@index([userId, date])
   @@map("expenses")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Skills / certifications log (FEAT-114, v2 backlog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+model Skill {
+  id        String     @id @default(cuid())
+  userId    String     @map("user_id")
+  name      String
+  level     SkillLevel @default(INTERMEDIATE)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("skills")
+}
+
+// expiryDate is nullable — plenty of certifications (a course completion, a
+// workshop) never expire. Status (valid/expiring/expired) is derived in the
+// API layer from expiryDate, not stored.
+model Certification {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  name          String
+  issuer        String?
+  issueDate     DateTime? @map("issue_date") @db.Date
+  expiryDate    DateTime? @map("expiry_date") @db.Date
+  credentialUrl String?   @map("credential_url")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("certifications")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
