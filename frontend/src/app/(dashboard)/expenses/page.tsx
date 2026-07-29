@@ -185,7 +185,7 @@ function SpendOverTimeChart({ granularity }: { granularity: Granularity }) {
             background: "hsl(var(--card))",
             fontSize: 12,
           }}
-          formatter={(value: number) => [formatInr(value), "Spent"]}
+          formatter={(value) => [formatInr(Number(value) || 0), "Spent"]}
         />
         <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
       </BarChart>
@@ -240,10 +240,16 @@ function CategoryPie({ granularity }: { granularity: Granularity }) {
               background: "hsl(var(--card))",
               fontSize: 12,
             }}
-            formatter={(value: number, _name, entry) => [
-              formatInr(value),
-              CATEGORY_LABELS[entry.payload.category as ExpenseCategory],
-            ]}
+            formatter={(value, _name, entry) => {
+              const payload = entry?.payload as
+                | { category?: ExpenseCategory }
+                | undefined
+              const category = payload?.category
+              return [
+                formatInr(Number(value) || 0),
+                category ? CATEGORY_LABELS[category] : "",
+              ]
+            }}
           />
         </PieChart>
       </ResponsiveContainer>

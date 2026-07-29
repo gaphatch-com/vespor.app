@@ -224,6 +224,7 @@ model User {
   habitLogs          HabitLog[]
   resourceLinks      ResourceLink[]
   expenses           Expense[]
+  groupMessages      GroupMessage[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -404,6 +405,7 @@ model Subject {
   formulas          Formula[]
   classSlots        ClassSlot[]
   resourceLinks     ResourceLink[]
+  studyGroups       StudyGroup[]
 
   @@index([userId])
   @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
@@ -875,12 +877,15 @@ model StudyGroup {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  creator    User          @relation(fields: [creatorId], references: [id], onDelete: Cascade)
-  university University?   @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  creator    User           @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  university University?    @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  subject    Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   members    GroupMember[]
+  messages   GroupMessage[]
 
   @@index([creatorId])
   @@index([universityId])
+  @@index([subjectId])
   @@map("study_groups")
 }
 
@@ -897,6 +902,23 @@ model GroupMember {
   @@unique([groupId, userId])
   @@index([userId])
   @@map("group_members")
+}
+
+// A study group's chat — deliberately simple (flat list, client polls),
+// no read receipts / typing indicators / websockets. FEAT-110, v2 backlog.
+model GroupMessage {
+  id        String   @id @default(cuid())
+  groupId   String   @map("group_id")
+  authorId  String   @map("author_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  group  StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, createdAt])
+  @@index([authorId])
+  @@map("group_messages")
 }
 
 model Achievement {

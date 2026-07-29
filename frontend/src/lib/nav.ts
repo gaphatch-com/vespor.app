@@ -75,6 +75,12 @@ export const navItems: NavItem[] = [
   },
   { label: "AI Tools", href: "/ai", icon: Sparkles, group: "Intelligence" },
   { label: "Community", href: "/community", icon: Users, group: "Campus" },
+  {
+    label: "Forum & groups",
+    href: "/forum",
+    icon: MessageSquare,
+    group: "Campus",
+  },
   { label: "Settings", href: "/settings", icon: Settings, group: "Account" },
 ]
 

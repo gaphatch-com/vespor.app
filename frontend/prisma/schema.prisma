@@ -222,6 +222,9 @@ model User {
   pushTokens         PushToken[]
   habits             Habit[]
   habitLogs          HabitLog[]
+  resourceLinks      ResourceLink[]
+  expenses           Expense[]
+  groupMessages      GroupMessage[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -401,6 +404,8 @@ model Subject {
   modules           Module[]
   formulas          Formula[]
   classSlots        ClassSlot[]
+  resourceLinks     ResourceLink[]
+  studyGroups       StudyGroup[]
 
   @@index([userId])
   @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
@@ -872,12 +877,15 @@ model StudyGroup {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  creator    User          @relation(fields: [creatorId], references: [id], onDelete: Cascade)
-  university University?   @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  creator    User           @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  university University?    @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  subject    Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   members    GroupMember[]
+  messages   GroupMessage[]
 
   @@index([creatorId])
   @@index([universityId])
+  @@index([subjectId])
   @@map("study_groups")
 }
 
@@ -894,6 +902,23 @@ model GroupMember {
   @@unique([groupId, userId])
   @@index([userId])
   @@map("group_members")
+}
+
+// A study group's chat — deliberately simple (flat list, client polls),
+// no read receipts / typing indicators / websockets. FEAT-110, v2 backlog.
+model GroupMessage {
+  id        String   @id @default(cuid())
+  groupId   String   @map("group_id")
+  authorId  String   @map("author_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  group  StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, createdAt])
+  @@index([authorId])
+  @@map("group_messages")
 }
 
 model Achievement {
@@ -981,6 +1006,27 @@ model Formula {
   @@index([userId])
   @@index([subjectId])
   @@map("formulas")
+}
+
+// Per-subject curated links (lecture recordings, reference docs, external
+// sites) — FEAT-115, v2 backlog. Deliberately no favicon/preview fetching in
+// v1 of this feature; just a title + URL the student typed themselves.
+model ResourceLink {
+  id        String   @id @default(cuid())
+  subjectId String   @map("subject_id")
+  userId    String   @map("user_id")
+  title     String
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("resource_links")
 }
 
 // Student's personal weekly timetable, per Subject. Distinct from
@@ -1230,6 +1276,41 @@ model HabitLog {
   @@index([userId])
   @@index([habitId])
   @@map("habit_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Expense tracker (FEAT-107, v2 backlog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ExpenseCategory {
+  FOOD
+  TRANSPORT
+  RENT
+  BOOKS_SUPPLIES
+  SUBSCRIPTIONS
+  ENTERTAINMENT
+  HEALTH
+  OTHER
+}
+
+// A single spend entry. Deliberately flat (no linked budget/account models
+// yet) — weekly/monthly aggregation is computed in the API layer from `date`
+// + `amount`, not maintained as a running balance.
+model Expense {
+  id        String          @id @default(cuid())
+  userId    String          @map("user_id")
+  amount    Float
+  category  ExpenseCategory @default(OTHER)
+  note      String?
+  date      DateTime        @default(now()) @db.Date
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, date])
+  @@map("expenses")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
