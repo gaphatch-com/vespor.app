@@ -234,6 +234,7 @@ model User {
   internshipApplications InternshipApplication[]
   libraryItems           LibraryItem[]
   noteSharesReceived     NoteShare[] @relation("NoteSharesReceived")
+  scheduleBlocks         ScheduleBlock[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -415,6 +416,7 @@ model Subject {
   classSlots        ClassSlot[]
   resourceLinks     ResourceLink[]
   studyGroups       StudyGroup[]
+  scheduleBlocks    ScheduleBlock[]
 
   @@index([userId])
   @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
@@ -456,9 +458,10 @@ model Task {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject   Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  reminders Reminder[]
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject        Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  reminders      Reminder[]
+  scheduleBlocks ScheduleBlock[]
 
   @@index([userId])
   @@index([subjectId])
@@ -1066,6 +1069,46 @@ model ClassSlot {
   @@index([userId, day])
   @@index([subjectId])
   @@map("class_slots")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Smart schedule optimizer (FEAT-108, v2 backlog)
+//
+// Distinct from the Planner ("Today's plan"), which is a ranked worklist of
+// what's due — this actually places timed study blocks into the free gaps
+// between a day's ClassSlots. GENERATED blocks come from the heuristic in
+// lib/schedule-optimizer.ts (see that file for the ranking algorithm);
+// MANUAL blocks are ones the student added themselves. Regenerating a day
+// only ever replaces GENERATED blocks, so a manually placed block is never
+// silently discarded.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ScheduleBlockSource {
+  GENERATED
+  MANUAL
+}
+
+model ScheduleBlock {
+  id        String              @id @default(cuid())
+  userId    String              @map("user_id")
+  taskId    String?             @map("task_id")
+  subjectId String?             @map("subject_id")
+  label     String
+  date      DateTime            @db.Date
+  startTime String              @map("start_time") // "HH:MM"
+  endTime   String              @map("end_time")
+  completed Boolean             @default(false)
+  source    ScheduleBlockSource @default(GENERATED)
+  createdAt DateTime            @default(now()) @map("created_at")
+  updatedAt DateTime            @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task    Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([userId, date])
+  @@map("schedule_blocks")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
