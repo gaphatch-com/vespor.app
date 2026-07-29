@@ -227,6 +227,10 @@ model User {
   groupMessages      GroupMessage[]
   skills             Skill[]
   certifications     Certification[]
+  resumeProfile      ResumeProfile?
+  resumeEducation    ResumeEducation[]
+  resumeExperience   ResumeExperience[]
+  resumeProjects     ResumeProject[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1359,6 +1363,88 @@ model Certification {
 
   @@index([userId])
   @@map("certifications")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Resume builder (FEAT-113, v2 backlog)
+// ─────────────────────────────────────────────────────────────────────────────
+// Pulls Skill/Certification (above) in at export time rather than duplicating
+// them here — one skills log, used in two places.
+
+// One row per user — contact details + summary, edited in place (no history).
+model ResumeProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  fullName  String?  @map("full_name")
+  email     String?
+  phone     String?
+  location  String?
+  linkedin  String?
+  github    String?
+  website   String?
+  summary   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("resume_profiles")
+}
+
+model ResumeEducation {
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  institution  String
+  degree       String
+  fieldOfStudy String?   @map("field_of_study")
+  startDate    DateTime? @map("start_date") @db.Date
+  endDate      DateTime? @map("end_date") @db.Date
+  gpa          String?
+  order        Int       @default(0)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("resume_education")
+}
+
+model ResumeExperience {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  company   String
+  title     String
+  location  String?
+  startDate DateTime? @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  current   Boolean   @default(false)
+  bullets   String[]  @default([])
+  order     Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("resume_experience")
+}
+
+model ResumeProject {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  name        String
+  description String?
+  techStack   String[] @default([])
+  link        String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("resume_projects")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

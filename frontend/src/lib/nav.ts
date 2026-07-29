@@ -18,6 +18,7 @@ import {
   Settings,
   IndianRupee,
   Award,
+  Briefcase,
   type LucideIcon,
 } from "lucide-react"
 
@@ -69,6 +70,7 @@ export const navItems: NavItem[] = [
   { label: "Review", href: "/review", icon: Layers, group: "Practice" },
   { label: "Toolbox", href: "/toolbox", icon: Wrench, group: "Practice" },
   { label: "Skills", href: "/skills", icon: Award, group: "Practice" },
+  { label: "Resume", href: "/resume", icon: Briefcase, group: "Practice" },
   {
     label: "Ask Vespor",
     href: "/ai/chat",
