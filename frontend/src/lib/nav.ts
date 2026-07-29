@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Users,
   Settings,
+  IndianRupee,
   type LucideIcon,
 } from "lucide-react"
 
@@ -55,6 +56,12 @@ export const navItems: NavItem[] = [
     group: "Study",
   },
   { label: "Marks", href: "/marks", icon: GraduationCap, group: "Study" },
+  {
+    label: "Expenses",
+    href: "/expenses",
+    icon: IndianRupee,
+    group: "Practice",
+  },
   { label: "Briefing", href: "/digest", icon: Newspaper, group: "Study" },
   { label: "Focus", href: "/focus", icon: Timer, group: "Practice" },
   { label: "Planner", href: "/planner", icon: Target, group: "Practice" },
