@@ -51,6 +51,8 @@ Everything in MVP **plus**:
 
 Lecture recording + Whisper · PYQ intelligence · screenshot OCR · AI tutor/RAG · **Commerce** mode (un-reserve) · Teacher mode · Institution mode · gamification. _(The Telegram bot is no longer here — it is built and sits in **v1.1**, waiting on a token and a webhook.)_
 
+**v2 feature list (Sike, 2026-07-28)** — new backlog rows FEAT-107–117 in `FEATURES.md`: expenses tracker, smart schedule optimizer, peer-to-peer note sharing, class group chat/forum, friend streak comparison, internship/placement tracker, resume builder, skills/certifications log, per-subject resource links, library due-date tracker, custom dashboard layout. Of the 15 items on the original list, "AI study assistant" and "badges/points/leaderboard" already had backlog rows (FEAT-103, FEAT-106); "flashcards/spaced repetition" and "revision planner" are **already shipped in v1** (FEAT-034, Planner) — flagged in `FEATURES.md` for confirmation. None of this is scheduled; it sits behind v1.1 and needs prioritization once Beta usage data comes in.
+
 ## Strategy anchors (founder decisions, 2026-07-03)
 
 - **India-only** at launch (₹ pricing, Razorpay/UPI, WhatsApp, bunk calculator).

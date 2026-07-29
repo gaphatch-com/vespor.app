@@ -222,6 +222,7 @@ model User {
   pushTokens         PushToken[]
   habits             Habit[]
   habitLogs          HabitLog[]
+  resourceLinks      ResourceLink[]
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -401,6 +402,7 @@ model Subject {
   modules           Module[]
   formulas          Formula[]
   classSlots        ClassSlot[]
+  resourceLinks     ResourceLink[]
 
   @@index([userId])
   @@index([userId, createdAt]) // composite: the list query filters by user + sorts by created
@@ -981,6 +983,27 @@ model Formula {
   @@index([userId])
   @@index([subjectId])
   @@map("formulas")
+}
+
+// Per-subject curated links (lecture recordings, reference docs, external
+// sites) — FEAT-115, v2 backlog. Deliberately no favicon/preview fetching in
+// v1 of this feature; just a title + URL the student typed themselves.
+model ResourceLink {
+  id        String   @id @default(cuid())
+  subjectId String   @map("subject_id")
+  userId    String   @map("user_id")
+  title     String
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([subjectId])
+  @@map("resource_links")
 }
 
 // Student's personal weekly timetable, per Subject. Distinct from
