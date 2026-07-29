@@ -1,40 +1,29 @@
 "use client"
 
+import { useState, type ReactNode } from "react"
+import { CalendarCheck, Settings2 } from "lucide-react"
 import Link from "next/link"
-import {
-  ArrowRight,
-  CalendarCheck,
-  Clock,
-  MessageSquare,
-  FileText,
-  BookOpen,
-} from "lucide-react"
-import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
-import { Gauge } from "@/components/control/gauge"
 import { type LampTone } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { MasteryRing } from "@/components/shared/mastery-ring"
 import { StudyHeatmap } from "@/components/dashboard/study-heatmap"
+import { StatsWidget } from "@/components/dashboard/widgets/stats-widget"
+import { VerdictWidget } from "@/components/dashboard/widgets/verdict-widget"
+import { TodaysClassesWidget } from "@/components/dashboard/widgets/todays-classes-widget"
+import { AgendaWidget } from "@/components/dashboard/widgets/agenda-widget"
+import { SubjectsWidget } from "@/components/dashboard/widgets/subjects-widget"
+import { QuickActionsWidget } from "@/components/dashboard/widgets/quick-actions-widget"
+import { CustomizeDashboardDialog } from "@/components/dashboard/customize-dialog"
 import { useSubjects } from "@/hooks/use-subjects"
 import { useTasks } from "@/hooks/use-tasks"
 import { useUser } from "@/hooks/use-user"
 import { useAttendanceSummary } from "@/hooks/use-attendance"
 import { useClassSlots, type DayOfWeek } from "@/hooks/use-class-slots"
+import { useDashboardLayout } from "@/hooks/use-dashboard-layout"
+import { DEFAULT_LAYOUT, type DashboardWidgetKey } from "@/lib/dashboard-widgets"
 
 // JS getDay() order, so today's key is a direct index.
 const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
-
-function dueLabel(iso: string): { text: string; overdue: boolean } {
-  const due = new Date(iso)
-  const now = new Date()
-  const days = Math.round((due.getTime() - now.getTime()) / 86_400_000)
-  if (days < 0) return { text: `${Math.abs(days)}d overdue`, overdue: true }
-  if (days === 0) return { text: "Due today", overdue: false }
-  if (days === 1) return { text: "Due tomorrow", overdue: false }
-  return { text: `In ${days} days`, overdue: false }
-}
 
 export default function DashboardPage() {
   const { data: user } = useUser()
@@ -42,6 +31,8 @@ export default function DashboardPage() {
   const { data: tasks, isLoading: tasksLoading } = useTasks()
   const { data: summary, isLoading: attendanceLoading } = useAttendanceSummary()
   const { data: slots, isLoading: slotsLoading } = useClassSlots()
+  const { data: layout } = useDashboardLayout()
+  const [customizeOpen, setCustomizeOpen] = useState(false)
 
   const subjectList = subjects ?? []
   const subjectById = new Map(subjectList.map((s) => [s.id, s]))
@@ -142,6 +133,39 @@ export default function DashboardPage() {
     ? `Good to see you, ${user.name.split(" ")[0]}`
     : "Good to see you"
 
+  // Every section lives behind its widget key so the saved layout can
+  // reorder/hide it without the page needing to know how each one renders.
+  const widgetMap: Record<DashboardWidgetKey, ReactNode> = {
+    stats: <StatsWidget stats={stats} />,
+    verdict: (
+      <VerdictWidget
+        loading={attendanceLoading}
+        overallPct={overallPct}
+        hasData={hasData}
+        verdictStatus={verdictStatus}
+        verdictTone={verdictTone}
+        verdictTitle={verdictTitle}
+        verdictBody={verdictBody}
+        atRisk={atRisk}
+      />
+    ),
+    "todays-classes": (
+      <TodaysClassesWidget loading={slotsLoading} classes={todaysClasses} />
+    ),
+    agenda: <AgendaWidget agenda={agenda} subjectById={subjectById} />,
+    subjects: (
+      <SubjectsWidget
+        loading={subjectsLoading}
+        subjects={topSubjects}
+        summaryBySubject={summaryBySubject}
+      />
+    ),
+    "study-heatmap": <StudyHeatmap />,
+    "quick-actions": <QuickActionsWidget />,
+  }
+
+  const activeLayout = layout ?? DEFAULT_LAYOUT
+
   return (
     <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
       {/* Header — the eyebrow is today's date: the dashboard is "today", so
@@ -155,343 +179,35 @@ export default function DashboardPage() {
         title={greeting}
         subtitle="Here's where your semester stands today."
         action={
-          <Button asChild size="sm">
-            <Link href="/attendance">
-              <CalendarCheck className="h-4 w-4" /> Mark attendance
-            </Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCustomizeOpen(true)}
+            >
+              <Settings2 className="h-4 w-4" />
+              Customize
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/attendance">
+                <CalendarCheck className="h-4 w-4" /> Mark attendance
+              </Link>
+            </Button>
+          </div>
         }
       />
 
-      {/* Stats — tiles are links; a number you cannot act on is trivia. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {stats.map((s) => (
-          <Link
-            key={s.label}
-            href={s.href}
-            className="panel rounded-xl px-4 py-3.5 transition-colors duration-150 hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground/80">
-              {s.label}
-            </p>
-            <p className="readout mt-1 font-display text-2xl font-semibold tracking-tight text-foreground">
-              {s.value}
-            </p>
-          </Link>
+      {activeLayout
+        .filter((w) => w.visible)
+        .map((w) => (
+          <div key={w.key}>{widgetMap[w.key]}</div>
         ))}
-      </div>
 
-      {/* Verdict — the one hero */}
-      <Panel className="relative" bodyClassName="p-6 sm:p-8">
-        <div
-          aria-hidden
-          className="ember-glow pointer-events-none absolute inset-0"
-        />
-        {attendanceLoading ? (
-          /* One skeleton for the WHOLE hero: skeletoning only the gauge left
-             the copy column rendering the empty-state text during load — a
-             false "No attendance logged yet" flash on every visit. */
-          <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr]">
-            <Skeleton className="mx-auto h-[220px] w-[220px] rounded-full" />
-            <div className="flex flex-col items-center gap-2 md:items-start">
-              <Skeleton className="h-6 w-56" />
-              <Skeleton className="h-4 w-72" />
-              <Skeleton className="mt-3 h-8 w-40" />
-            </div>
-          </div>
-        ) : (
-          <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr]">
-            <div className="mx-auto">
-              <Gauge
-                value={overallPct}
-                hasData={hasData}
-                caption="Overall attendance"
-                statusLabel={verdictStatus}
-                tone={verdictTone}
-              />
-            </div>
-            <div className="min-w-0 text-center md:text-left">
-              <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
-                {verdictTitle}
-              </h2>
-              <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground md:mx-0">
-                {verdictBody}
-              </p>
-              {atRisk.length > 0 ? (
-                <div className="mt-4 flex flex-wrap justify-center gap-1.5 md:justify-start">
-                  {atRisk.slice(0, 4).map((s) => (
-                    <span
-                      key={s.subjectId}
-                      className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
-                    >
-                      {s.subjectName} · attend {s.mustAttend} more
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-              <Button asChild variant="secondary" size="sm" className="mt-5">
-                <Link href="/attendance">
-                  Open attendance <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        )}
-      </Panel>
-
-      {/* Today's classes — the schedule the agenda below competes with */}
-      <Panel
-        title="Today's classes"
-        headerRight={
-          <Link
-            href="/timetable"
-            className="text-xs font-medium text-primary hover:underline"
-          >
-            Timetable
-          </Link>
-        }
-        bodyClassName="p-2 pt-3"
-      >
-        {slotsLoading ? (
-          <div className="flex flex-col gap-3 p-3">
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-2/3" />
-          </div>
-        ) : todaysClasses.length > 0 ? (
-          <ul>
-            {todaysClasses.map((c) => (
-              <li
-                key={c.id}
-                className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-muted/60"
-              >
-                {/* Appending "1a" only works on hex — on the hsl() fallback it
-                    produced invalid CSS and a transparent tile. Branch instead. */}
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                  style={
-                    c.subject.color
-                      ? {
-                          backgroundColor: `${c.subject.color}1a`,
-                          color: c.subject.color,
-                        }
-                      : {
-                          backgroundColor: "hsl(var(--primary) / 0.1)",
-                          color: "hsl(var(--primary))",
-                        }
-                  }
-                >
-                  <Clock className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-foreground">
-                    {c.subject.name}
-                  </span>
-                  {c.room ? (
-                    <span className="text-xs text-muted-foreground">
-                      {c.room}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="readout text-xs text-muted-foreground">
-                  {c.startTime}–{c.endTime}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-            No classes today. Add your timetable to see them here.
-          </p>
-        )}
-      </Panel>
-
-      {/* Agenda + subjects */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Panel
-          title="Today's agenda"
-          className="lg:col-span-2"
-          headerRight={
-            <Link
-              href="/tasks"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              All tasks
-            </Link>
-          }
-          bodyClassName="p-2 pt-3"
-        >
-          {tasksLoading ? (
-            <div className="flex flex-col gap-2 p-3">
-              <Skeleton className="h-9 w-full" />
-              <Skeleton className="h-9 w-5/6" />
-              <Skeleton className="h-9 w-2/3" />
-            </div>
-          ) : agenda.length > 0 ? (
-            <ul>
-              {agenda.map((task) => {
-                const due = dueLabel(task.dueAt!)
-                const subj = task.subjectId
-                  ? subjectById.get(task.subjectId)
-                  : null
-                return (
-                  <li
-                    key={task.id}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-muted/60"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-foreground">
-                        {task.title}
-                      </span>
-                      {subj ? (
-                        <span className="text-xs text-muted-foreground">
-                          {subj.name}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span
-                      className={
-                        due.overdue
-                          ? "readout text-xs font-medium text-destructive"
-                          : "readout text-xs text-muted-foreground"
-                      }
-                    >
-                      {due.text}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="px-3 py-10 text-center text-sm text-muted-foreground">
-              Nothing due. Add a task to see it here.
-            </p>
-          )}
-        </Panel>
-
-        <Panel
-          title="Subjects"
-          headerRight={
-            <Link
-              href="/subjects"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              All
-            </Link>
-          }
-          bodyClassName="p-2 pt-3"
-        >
-          {subjectsLoading ? (
-            <div className="flex flex-col gap-3 p-3">
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-8 w-5/6" />
-              <Skeleton className="h-8 w-2/3" />
-            </div>
-          ) : topSubjects.length > 0 ? (
-            <ul>
-              {/* Two different metrics sit on one row — say which is which. */}
-              <li className="px-3 pb-1 text-xs text-muted-foreground">
-                Ring shows mastery · number shows attendance
-              </li>
-              {topSubjects.map((subject) => {
-                const att = summaryBySubject.get(subject.id)
-                const mastery = Math.round(subject.masteryScore)
-                return (
-                  <li
-                    key={subject.id}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-muted/60"
-                  >
-                    <span
-                      title={`Mastery ${mastery}%`}
-                      className="flex shrink-0"
-                    >
-                      <MasteryRing
-                        percent={mastery}
-                        color={subject.color ?? "hsl(var(--primary))"}
-                        size={26}
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                      {subject.name}
-                    </span>
-                    {att && att.percentage !== null ? (
-                      <span
-                        className="readout text-xs font-medium"
-                        title={att.margin}
-                        style={{
-                          color:
-                            att.state === "critical"
-                              ? "hsl(var(--critical))"
-                              : att.state === "caution"
-                                ? "hsl(var(--caution))"
-                                : att.state === "safe"
-                                  ? "hsl(var(--safe))"
-                                  : "hsl(var(--muted-foreground))",
-                        }}
-                      >
-                        {Math.round(att.percentage)}%
-                      </span>
-                    ) : (
-                      <span className="readout text-xs text-muted-foreground">
-                        —
-                      </span>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="px-3 py-10 text-center text-sm text-muted-foreground">
-              Add subjects to see them here.
-            </p>
-          )}
-        </Panel>
-      </div>
-
-      {/* Study activity */}
-      <StudyHeatmap />
-
-      {/* Quick actions */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          {
-            href: "/ai/chat",
-            icon: MessageSquare,
-            label: "Ask Vespor",
-            hint: "Your AI study copilot",
-          },
-          {
-            href: "/notes",
-            icon: FileText,
-            label: "New note",
-            hint: "Jot something down",
-          },
-          {
-            href: "/subjects",
-            icon: BookOpen,
-            label: "Add subject",
-            hint: "Organize a course",
-          },
-        ].map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="panel group flex items-center gap-3 rounded-xl px-4 py-3.5 transition-all duration-150 hover:-translate-y-px hover:border-primary/30"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
-              <a.icon className="h-[18px] w-[18px]" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-foreground">
-                {a.label}
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                {a.hint}
-              </span>
-            </span>
-            <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground/60 transition-transform duration-150 group-hover:translate-x-0.5" />
-          </Link>
-        ))}
-      </div>
+      <CustomizeDashboardDialog
+        open={customizeOpen}
+        onOpenChange={setCustomizeOpen}
+        layout={activeLayout}
+      />
     </div>
   )
 }
