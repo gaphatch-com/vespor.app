@@ -233,6 +233,7 @@ model User {
   resumeProjects     ResumeProject[]
   internshipApplications InternshipApplication[]
   libraryItems           LibraryItem[]
+  noteSharesReceived     NoteShare[] @relation("NoteSharesReceived")
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -435,6 +436,7 @@ model Note {
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  shares  NoteShare[]
 
   @@index([userId])
   @@index([subjectId])
@@ -890,6 +892,7 @@ model StudyGroup {
   subject    Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   members    GroupMember[]
   messages   GroupMessage[]
+  noteShares NoteShare[]
 
   @@index([creatorId])
   @@index([universityId])
@@ -1518,6 +1521,34 @@ model LibraryItem {
   @@index([userId])
   @@index([userId, status])
   @@map("library_items")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Share notes with classmates (FEAT-109, v2 backlog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// View-only, peer-to-peer sharing — distinct from Community Library (public,
+// university-wide). Exactly one of recipientId/groupId is set per row: a
+// direct share with one classmate, or a share with every member of a study
+// group. No edit/collab permission tier — that's real-time-editing territory
+// and out of scope here.
+model NoteShare {
+  id          String   @id @default(cuid())
+  noteId      String   @map("note_id")
+  recipientId String?  @map("recipient_id")
+  groupId     String?  @map("group_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  note      Note        @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  recipient User?       @relation("NoteSharesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  group     StudyGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, recipientId])
+  @@unique([noteId, groupId])
+  @@index([noteId])
+  @@index([recipientId])
+  @@index([groupId])
+  @@map("note_shares")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
