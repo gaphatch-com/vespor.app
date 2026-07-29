@@ -23,6 +23,7 @@ import {
   Library,
   Share2,
   CalendarClock,
+  Flame,
   type LucideIcon,
 } from "lucide-react"
 
@@ -108,6 +109,7 @@ export const navItems: NavItem[] = [
     icon: MessageSquare,
     group: "Campus",
   },
+  { label: "Friend streaks", href: "/friends", icon: Flame, group: "Campus" },
   { label: "Settings", href: "/settings", icon: Settings, group: "Account" },
 ]
 

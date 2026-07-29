@@ -235,6 +235,8 @@ model User {
   libraryItems           LibraryItem[]
   noteSharesReceived     NoteShare[] @relation("NoteSharesReceived")
   scheduleBlocks         ScheduleBlock[]
+  friendRequestsSent     Friendship[] @relation("FriendRequestsSent")
+  friendRequestsReceived Friendship[] @relation("FriendRequestsReceived")
 
   // Teacher-mode relations
   coursesTeaching   Course[]
@@ -1592,6 +1594,38 @@ model NoteShare {
   @@index([recipientId])
   @@index([groupId])
   @@map("note_shares")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Student Mode — Friend streak comparison (FEAT-111, v2 backlog)
+//
+// A minimal social graph — just enough for streak comparison, not a general
+// friends feature. One row per requester→addressee pair; ACCEPTED once the
+// addressee confirms. Compares each User's existing `streak` field (already
+// used for the study-streak heatmap) rather than introducing a second streak
+// concept.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+model Friendship {
+  id          String           @id @default(cuid())
+  requesterId String           @map("requester_id")
+  addresseeId String           @map("addressee_id")
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  requester User @relation("FriendRequestsSent", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("FriendRequestsReceived", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([requesterId])
+  @@index([addresseeId])
+  @@map("friendships")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
