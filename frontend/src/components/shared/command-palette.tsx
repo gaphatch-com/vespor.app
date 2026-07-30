@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-import { navItems } from "@/lib/nav"
+import { navItems, secondaryDestinations } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 // ⌘K. Built on the Dialog primitive already in the bundle rather than adding
@@ -70,14 +70,16 @@ export function CommandPalette() {
   const pageHits: Hit[] = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return []
-    return navItems
+    // Primary destinations first, then the secondary pages that left the rail
+    // but kept their URLs — the palette is how those stay reachable by name.
+    return [...navItems, ...secondaryDestinations]
       .filter((n) => n.label.toLowerCase().includes(q))
       .slice(0, 4)
       .map((n) => ({
         kind: "page" as const,
         id: n.href,
         title: n.label,
-        subtitle: n.group,
+        subtitle: n.section ?? "Destination",
         href: n.href,
       }))
   }, [query])

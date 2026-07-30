@@ -8,10 +8,10 @@ const Card = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn(
-      "rounded-xl border bg-card text-card-foreground shadow",
-      className
-    )}
+    // `.panel` is the app's one card treatment (bg, hairline border, warm
+    // shadow, dark-mode inset highlight). Card renders it so `<Card>` and
+    // `<div className="panel rounded-xl">` are pixel-identical.
+    className={cn("panel rounded-xl text-card-foreground", className)}
     {...props}
   />
 ))

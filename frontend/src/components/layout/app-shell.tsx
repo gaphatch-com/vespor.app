@@ -1,41 +1,19 @@
 "use client"
 
-import { type ReactNode, useEffect } from "react"
+import { type ReactNode } from "react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { TopBar } from "@/components/layout/topbar"
 import { BottomNav } from "@/components/layout/bottom-nav"
 import { PageTransition } from "@/components/layout/page-transition"
 import { CommandPalette } from "@/components/shared/command-palette"
-import { useAppStore } from "@/store/app-store"
-import { cn } from "@/lib/utils"
 
 /**
- * Client shell for signed-in pages. Owns the desktop sidebar-collapse
- * preference: the content column's left padding follows the rail's width, and
- * the persisted store is rehydrated after mount (skipHydration) so SSR markup
- * and the first client render always match. ⌘B toggles the rail — except
- * while typing, where ⌘B means bold (TipTap) and must stay the editor's.
+ * Client shell for signed-in pages. It holds no state: the rail is a fixed
+ * 240px, so the content column's padding is static and there is nothing to
+ * rehydrate. ⌘B is gone with the collapse mode it toggled — which also returns
+ * ⌘B to TipTap, where it means bold.
  */
 export function AppShell({ children }: { children: ReactNode }) {
-  const collapsed = useAppStore((s) => s.sidebarCollapsed)
-
-  useEffect(() => {
-    void useAppStore.persist.rehydrate()
-  }, [])
-
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return
-      if (e.key.toLowerCase() !== "b") return
-      const t = e.target as HTMLElement | null
-      if (t?.closest("input, textarea, select, [contenteditable]")) return
-      e.preventDefault()
-      useAppStore.getState().toggleSidebarCollapsed()
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
-
   return (
     <div className="min-h-screen">
       {/* First tabbable element on every page — WCAG 2.4.1. */}
@@ -46,12 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Sidebar />
-      <div
-        className={cn(
-          "flex min-h-screen flex-col transition-[padding] duration-200 motion-reduce:transition-none",
-          collapsed ? "md:pl-16" : "md:pl-60"
-        )}
-      >
+      <div className="flex min-h-screen flex-col md:pl-60">
         <TopBar />
         <main
           id="main"

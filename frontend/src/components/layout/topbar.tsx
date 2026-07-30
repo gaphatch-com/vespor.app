@@ -1,40 +1,23 @@
 "use client"
 
-import { Menu, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import { openCommandPalette } from "@/components/shared/command-palette"
-import { useAppStore } from "@/store/app-store"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { UserMenu } from "@/components/layout/user-menu"
-import { navItems } from "@/lib/nav"
+import { activeDestination } from "@/lib/nav"
 
 export function TopBar() {
-  const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const pathname = usePathname()
 
-  // Current section, most-specific match (so /ai/chat → "Ask Vespor").
-  const section = navItems
-    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
-    .reduce<(typeof navItems)[number] | null>(
-      (best, i) => (!best || i.href.length > best.href.length ? i : best),
-      null
-    )
+  // Most-specific known destination, so /ai/chat reads "Ask Vespor" rather
+  // than "Study". There is no hamburger: mobile navigates via BottomNav.
+  const section = activeDestination(pathname)
 
   return (
     <header className="glass safe-top sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border px-4 md:px-6">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="md:hidden"
-        aria-label="Open menu"
-        onClick={toggleSidebar}
-      >
-        <Menu className="h-5 w-5" />
-      </Button>
-
       <span className="truncate text-sm font-medium text-foreground">
-        {section?.label ?? "Home"}
+        {section?.label ?? "Vespor"}
       </span>
 
       <div className="flex-1" />
@@ -45,7 +28,7 @@ export function TopBar() {
       <button
         onClick={openCommandPalette}
         aria-label="Search"
-        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
+        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2 text-muted-foreground transition-colors duration-[--dur-fast] ease-[--ease-out] hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
       >
         <Search className="h-4 w-4" />
         <span className="hidden text-xs sm:inline">Search</span>
