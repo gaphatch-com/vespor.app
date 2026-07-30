@@ -73,7 +73,8 @@ export function CustomizeDashboardDialog({
         </DialogHeader>
 
         <p className="text-xs text-muted-foreground">
-          Reorder sections or hide the ones you don't use. Changes apply after
+          Reorder sections or hide the ones you don&apos;t use. Changes apply
+          after
           you save.
         </p>
 

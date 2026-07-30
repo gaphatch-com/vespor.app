@@ -76,7 +76,7 @@ export default function PlacementsPage() {
             Track your first application
           </h3>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Add companies and roles you're applying to, and drag cards across
+            Add companies and roles you&apos;re applying to, and drag cards across
             stages as you hear back.
           </p>
           <Button onClick={openCreate} className="mt-2">

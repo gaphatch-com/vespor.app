@@ -103,7 +103,8 @@ export function ShareNoteDialog({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              They'll need a Vespor account with this email — view-only access.
+              They&apos;ll need a Vespor account with this email — view-only
+              access.
             </p>
           </div>
 

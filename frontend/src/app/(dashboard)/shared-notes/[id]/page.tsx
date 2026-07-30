@@ -31,7 +31,8 @@ export default function SharedNoteViewerPage() {
           <ArrowLeft className="h-4 w-4" /> Back to shared notes
         </Button>
         <p className="mt-6 text-sm text-muted-foreground">
-          This note isn't shared with you (anymore), or it doesn't exist.
+          This note isn&apos;t shared with you (anymore), or it doesn&apos;t
+          exist.
         </p>
       </div>
     )

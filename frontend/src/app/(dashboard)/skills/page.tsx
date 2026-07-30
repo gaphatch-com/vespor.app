@@ -143,7 +143,7 @@ function SkillsPanel() {
           </div>
         ) : !skills?.length ? (
           <p className="text-sm text-muted-foreground">
-            No skills logged yet — add the ones you'd put on a resume.
+            No skills logged yet — add the ones you&apos;d put on a resume.
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">

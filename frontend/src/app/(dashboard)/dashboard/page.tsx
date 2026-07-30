@@ -28,7 +28,7 @@ const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
 export default function DashboardPage() {
   const { data: user } = useUser()
   const { data: subjects, isLoading: subjectsLoading } = useSubjects()
-  const { data: tasks, isLoading: tasksLoading } = useTasks()
+  const { data: tasks } = useTasks()
   const { data: summary, isLoading: attendanceLoading } = useAttendanceSummary()
   const { data: slots, isLoading: slotsLoading } = useClassSlots()
   const { data: layout } = useDashboardLayout()
