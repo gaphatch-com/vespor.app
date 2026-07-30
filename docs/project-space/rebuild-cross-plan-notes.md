@@ -100,7 +100,7 @@ usages.
 | ~~`/study` hub page~~ — **landed** `1ae8b96` | Plan 05 | — |
 | ~~`/life` hub page~~ — **landed** `1ae8b96` | Plan 08 | — |
 | `#today-classes` anchor on Today's classes section | Plan 03 (today) | ⌘K `mark-attendance` |
-| `/focus?autostart=1` starts a session on mount | Plan 05 (study) | ⌘K `start-focus` |
+| ~~`/focus?autostart=1` starts a session on mount~~ — **landed** `46ee4c6` | Plan 05 | — |
 | ~~`POST /api/notes` `{}` → `/notes/[id]`~~ — **already works**, no plan action needed | — | ⌘K `new-note` |
 | `?subject=` scoping on `/attendance` and `/marks` | Plan 04 | Life hub, subject hub |
 | `FinishSetupInvite` component | Plan 06 | Plan 03 mounts it |
@@ -161,6 +161,43 @@ Confirmed the bug the degraded contract exists to kill: the old page checked
 loading, then `length > 0`, then fell through to "Add your first deadline". A
 failed `/api/tasks` fetch therefore told a student with 40 tasks they had none.
 `ErrorCard` now sits between skeleton and empty.
+
+### 17a. Plan 05 is complete — defects it fixed along the way
+
+Three were real bugs, not restyling:
+
+1. **`/focus` congratulated students for work it never saved.** `logSession.mutate`
+   is fire-and-forget and the success toast + confetti ran unconditionally on the
+   next line. Both moved into `onSuccess`.
+2. **`/focus` had no persistence at all** — a refresh reset the timer to 25:00
+   mid-session. Now write-throughs to `localStorage` and derives the countdown
+   from a wall-clock end time, so a backgrounded or throttled tab still ends on
+   real time instead of drifting.
+3. **The AI daily cap was a dead end on two surfaces.** `/ai` rendered muted text
+   with nothing to click; `/ai/chat` dropped the 429 into a generic error toast.
+   Both now render `UpgradeCta`.
+
+Deferred by the plan, still open: explainer/mindmap results stay ephemeral
+(post-beta per spec §9), and `components/dashboard/study-heatmap.tsx` stays as a
+shim until Plan 02's dashboard rewrite drops the old import.
+
+### 17b. `isQuotaError()` matches an exact server string
+
+`use-ai.ts` is Plan-01-owned and frozen, and its mutations rethrow only the
+server's `error` string — the `upgradeRequired` flag is lost. So `/ai` re-detects
+the quota case by exact-matching `AI_QUOTA_MESSAGE`. Verified identical across
+all four generate routes at the time of writing. **If that server copy ever
+changes, `components/ai/upgrade-cta.tsx` must change in the same commit** or the
+CTA silently stops appearing. `/ai/chat` fetches raw and reads the flag properly,
+so it has no such coupling.
+
+### 17c. Tailwind's class scanner reads comments
+
+A comment in `/ai` explaining why arbitrary CSS properties were used contained
+the shorthand utility it was warning against, and that alone reintroduced the
+build warning (`e7cb58e`). Worth knowing before writing about a class in prose:
+the shorthand `duration-`/`ease-` utilities are ambiguous in Tailwind 3 because
+they match both the transition and animation plugins.
 
 ### 17. `?subject=` links are live from `/life`, target behaviour is Plan 04's
 
