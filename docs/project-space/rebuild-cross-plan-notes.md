@@ -99,7 +99,7 @@ usages.
 | --- | --- | --- |
 | ~~`/study` hub page~~ — **landed** `1ae8b96` | Plan 05 | — |
 | ~~`/life` hub page~~ — **landed** `1ae8b96` | Plan 08 | — |
-| `#today-classes` anchor on Today's classes section | Plan 03 (today) | ⌘K `mark-attendance` |
+| ~~`#today-classes` anchor on Today's classes section~~ — **landed** | Plan 03 (today) | — |
 | ~~`/focus?autostart=1` starts a session on mount~~ — **landed** `46ee4c6` | Plan 05 | — |
 | ~~`POST /api/notes` `{}` → `/notes/[id]`~~ — **already works**, no plan action needed | — | ⌘K `new-note` |
 | `?subject=` scoping on `/attendance` and `/marks` | Plan 04 | Life hub, subject hub |
@@ -204,6 +204,18 @@ they match both the transition and animation plugins.
 `AttendanceSection` rows link to `/attendance?subject=<id>`. Until Plan 04 adds
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
+
+## Plan 02/Today (file: 2026-07-29-rebuild-03-today.md) — landed 2026-07-30
+
+- PROVIDED: `id="today-classes"` anchor on /dashboard (⌘K mark-attendance target) and `id="catch-up"` anchor (briefing link target).
+- ORPHANED, not deleted (outside this plan's ownership): `src/hooks/use-dashboard-layout.ts`, `src/lib/dashboard-widgets.ts`, `src/app/api/dashboard-layout/route.ts` (customize feature retired; API deletions banned). They still reference each other, so nothing is dangling — the route just serves a layout no page reads.
+- DELETED beyond the plan's list: `src/components/dashboard/study-heatmap.tsx` — it was Plan 05's temporary re-export shim whose stated delete condition ("once the pre-rebuild dashboard stops importing this path") this rewrite meets. The real component lives at `components/study/study-heatmap.tsx` and `components/study/focus-section.tsx` still mounts it.
+- EMITTED forward links that need Plan 04: `/attendance?subject=<id>` (hero at-risk chips; param ignored until then). `/life?view=habits` (briefing habit rows) already resolves — Plan 08 landed.
+- DEFERRED (spec §3.3 "row links to the item"): task rows link to /tasks — no per-task URL exists and adding one is a URL/API change, banned. Checkbox is the primary interaction.
+- DEFERRED: briefing attendance warnings link to /attendance unscoped — the Digest payload carries no subjectId (API change banned).
+- PENDING: mount `<FinishSetupInvite />` at the top of `dashboard/page.tsx` — Plan 06 has not landed, so `components/onboarding/finish-setup-invite.tsx` does not exist yet. One-line follow-up when it does.
+
+---
 
 ## Plan 01 work still outstanding
 
