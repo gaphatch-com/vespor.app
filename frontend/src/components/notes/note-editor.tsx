@@ -44,7 +44,7 @@ export function NoteEditor({
 
   if (!editable) {
     return (
-      <div className="panel tick-corners rounded-md">
+      <div className="panel overflow-hidden rounded-xl">
         <EditorContent
           editor={editor}
           className="note-editor-content p-4 text-sm [&_.ProseMirror]:min-h-[200px] [&_.ProseMirror]:outline-none [&_.ProseMirror_h1]:mb-2 [&_.ProseMirror_h1]:mt-3 [&_.ProseMirror_h1]:font-display [&_.ProseMirror_h1]:text-2xl [&_.ProseMirror_h1]:font-bold [&_.ProseMirror_h2]:mb-2 [&_.ProseMirror_h2]:mt-3 [&_.ProseMirror_h2]:font-display [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_ul]:my-1 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ol]:my-1 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_p]:my-1.5 [&_.ProseMirror_strong]:font-semibold"
@@ -54,7 +54,7 @@ export function NoteEditor({
   }
 
   return (
-    <div className="panel tick-corners rounded-md">
+    <div className="panel overflow-hidden rounded-xl">
       <div className="flex flex-wrap items-center gap-1 border-b border-border p-2">
         <span className="label-mono mr-2 hidden sm:inline">Format</span>
         <Button
