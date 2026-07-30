@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import { Flame } from "lucide-react"
 import { toast } from "sonner"
-import { Checkbox } from "@/components/ui/checkbox"
 import { HubSection } from "@/components/study/hub-section"
 import {
   EmptyState,
@@ -11,36 +10,57 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { HabitDialog } from "@/components/habits/habit-dialog"
-import { useHabits, useToggleHabitLog, type Habit } from "@/hooks/use-habits"
+import { HabitItem } from "@/components/habits/habit-item"
 import {
-  computeProgress,
-  dateKey,
-  frequencyLabel,
-  type HabitProgress,
-} from "@/lib/habit-tracker"
+  useDeleteHabit,
+  useHabits,
+  useToggleHabitLog,
+  type Habit,
+} from "@/hooks/use-habits"
+import { computeProgress, dateKey } from "@/lib/habit-tracker"
 
-type Row = { habit: Habit; progress: HabitProgress }
-
-export function HabitsSection() {
+/**
+ * Habits on the Life hub. Two densities, per contracts §8's "scrolls to /
+ * expands" wording:
+ *
+ *   default        — today's habits only, the hub overview
+ *   ?view=habits   — every active habit, which is the editable habits surface
+ *                    now that the old /tasks tab is gone
+ */
+export function HabitsSection({ expanded = false }: { expanded?: boolean }) {
   const { data, isPending, isError, degraded, refetch } = useHabits()
   const toggle = useToggleHabitLog()
+  const del = useDeleteHabit()
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [editing, setEditing] = useState<Habit | null>(null)
 
   // One `today` per render pass, so every row agrees on the date even if the
   // render straddles midnight.
   const today = useMemo(() => new Date(), [])
   const todayKey = dateKey(today)
 
-  // Cadence, streaks, and "is this due today" all come from habit-tracker.ts.
-  // Nothing here filters logDates or counts a streak by hand.
-  const rows: Row[] = (data ?? [])
-    .filter((h) => !h.archived)
-    .map((h) => ({
-      habit: h,
-      progress: computeProgress(h, new Set(h.logDates), today),
-    }))
-    .filter((r) => r.progress.outstandingToday || r.progress.doneToday)
+  const active = (data ?? []).filter((h) => !h.archived)
+  // Cadence and streaks come from habit-tracker.ts — nothing here filters
+  // logDates or counts a streak by hand.
+  const rows = expanded
+    ? active
+    : active.filter((h) => {
+        const p = computeProgress(h, new Set(h.logDates), today)
+        return p.outstandingToday || p.doneToday
+      })
 
+  function openCreate() {
+    setEditing(null)
+    setDialogOpen(true)
+  }
+
+  function openEdit(habit: Habit) {
+    setEditing(habit)
+    setDialogOpen(true)
+  }
+
+  // The toggle is optimistic in the hook, so the rollback has already happened
+  // by the time we land in catch — the only job here is surfacing the failure.
   async function onToggle(habit: Habit, done: boolean) {
     try {
       // Local date key, never an ISO timestamp: a student toggling at 00:30 IST
@@ -51,17 +71,36 @@ export function HabitsSection() {
     }
   }
 
+  async function onDelete(habit: Habit) {
+    try {
+      await del.mutateAsync(habit.id)
+      toast.success("Habit deleted")
+    } catch {
+      toast.error("Couldn't delete. Try again.")
+    }
+  }
+
   return (
     <>
       {/* id="habits" is a cross-plan anchor: nav.ts's secondary destination and
           /tasks' habits link both point at /life?view=habits. It sits on a
           wrapper because HubSection takes no id — scroll-mt clears the topbar. */}
-      <div id="habits" className="flex scroll-mt-24">
+      <div
+        id="habits"
+        className={`flex scroll-mt-24 ${expanded ? "md:col-span-2" : ""}`}
+      >
         <HubSection
-          title="Habits"
-          href="/life?view=habits"
-          linkLabel="Focus here"
+          title={expanded ? "All habits" : "Habits"}
+          href={expanded ? "/life" : "/life?view=habits"}
+          linkLabel={expanded ? "Back to overview" : "All habits"}
           className="w-full"
+          headerRight={
+            rows.length > 0 ? (
+              <span className="readout text-xs text-muted-foreground">
+                {rows.length}
+              </span>
+            ) : undefined
+          }
         >
           {isPending ? (
             <PageSkeleton rows={2} />
@@ -70,45 +109,37 @@ export function HabitsSection() {
           ) : rows.length === 0 ? (
             <EmptyState
               icon={Flame}
-              title="No habits today"
-              description="Build a streak — revision, sleep, gym, whatever sticks."
-              action={{ label: "New habit", onClick: () => setDialogOpen(true) }}
+              title={expanded ? "Start your first habit" : "No habits today"}
+              description={
+                expanded
+                  ? "Daily, on specific days, or a few times a week — build streaks that fit your schedule."
+                  : "Nothing due today. Build a streak — revision, sleep, gym, whatever sticks."
+              }
+              action={{ label: "New habit", onClick: openCreate }}
             />
           ) : (
-            <ul className="flex flex-col gap-1">
-              {rows.map(({ habit, progress }) => (
-                <li
+            <div className="flex flex-col">
+              {rows.map((habit) => (
+                <HabitItem
                   key={habit.id}
-                  className="flex items-start gap-3 rounded-lg px-3 py-2"
-                >
-                  <Checkbox
-                    checked={progress.doneToday}
-                    onCheckedChange={(checked) =>
-                      void onToggle(habit, checked === true)
-                    }
-                    aria-label={`Mark "${habit.title}" done today`}
-                    className="mt-0.5"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-foreground">
-                      {habit.title}
-                    </span>
-                    <span className="readout block text-xs text-muted-foreground">
-                      {frequencyLabel(habit)}
-                      {progress.streak.current > 0
-                        ? ` · ${progress.streak.current}-day streak`
-                        : ""}
-                    </span>
-                  </span>
-                </li>
+                  habit={habit}
+                  today={today}
+                  onToggle={(done) => void onToggle(habit, done)}
+                  onEdit={() => openEdit(habit)}
+                  onDelete={() => void onDelete(habit)}
+                />
               ))}
-            </ul>
+            </div>
           )}
         </HubSection>
       </div>
       {/* Mounted here, not globally: contracts §7.2's event registry has no
           openNewHabit(), and this plan may not invent one. */}
-      <HabitDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <HabitDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        habit={editing}
+      />
     </>
   )
 }

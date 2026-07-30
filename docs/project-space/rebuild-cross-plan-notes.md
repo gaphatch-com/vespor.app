@@ -97,8 +97,8 @@ usages.
 
 | Item | Owner | Blocks |
 | --- | --- | --- |
-| `/study` hub page — Study destination 404s until it lands | Plan 05 (study) | Study tab |
-| `/life` hub page — Life destination 404s until it lands | Plan 08 (life-hub) | Life tab |
+| ~~`/study` hub page~~ — **landed** `1ae8b96` | Plan 05 | — |
+| ~~`/life` hub page~~ — **landed** `1ae8b96` | Plan 08 | — |
 | `#today-classes` anchor on Today's classes section | Plan 03 (today) | ⌘K `mark-attendance` |
 | `/focus?autostart=1` starts a session on mount | Plan 05 (study) | ⌘K `start-focus` |
 | ~~`POST /api/notes` `{}` → `/notes/[id]`~~ — **already works**, no plan action needed | — | ⌘K `new-note` |
@@ -106,8 +106,67 @@ usages.
 | `FinishSetupInvite` component | Plan 06 | Plan 03 mounts it |
 | A plan for the nine unowned surfaces | **unassigned** | their rebuild |
 
-**Two of six primary destinations currently 404.** Plans 05 and 08 must both
-land before any deploy.
+**All six primary destinations now resolve** as of `1ae8b96`.
+
+---
+
+## Deviations (Plans 05 + 08)
+
+### 12. `HubSection` is shared from `components/study/`, not duplicated
+
+Plan 05 pins the hub-section shell at `components/study/hub-section.tsx` and
+Plan 08's `/life` sections import it from there. Duplicating a 30-line card
+shell would violate the one-card-voice rule more badly than the cross-directory
+import does. **Follow-up:** move it to `components/shared/hub-section.tsx` once
+both plans are fully merged, and update the five `components/life/*` imports.
+
+### 13. `?view=habits` expands the section — and that is now the habits surface
+
+Plan 08 Task 7 removes the Habits tab from `/tasks`, and Task 3's hub section
+shows only *today's* habits. Taken literally, that leaves **habit edit and
+delete with no surface anywhere in the app** — a functional regression the plan
+does not call out.
+
+Resolved using contracts §8's own wording ("scrolls to / **expands** the Habits
+section"): `HabitsSection` takes `expanded`, and `/life?view=habits` renders
+every active habit through the existing `HabitItem` (toggle, weekly dots,
+streak, edit, delete) instead of the compact today-only rows. Default `/life`
+still shows today's only.
+
+### 14. `components/habits/habits-view.tsx` is now consumer-free — kept, not deleted
+
+It was `/tasks`' habits tab. `HabitsSection` mounts `HabitItem` directly, because
+`HabitsView` wraps its rows in its own `Panel` and nesting that inside
+`HubSection` is a card-in-a-card.
+
+Plan 08 Task 8 explicitly requires keeping its controlled signature "so both
+`/life` and any future caller can mount it", so it stays despite zero consumers.
+Its bespoke loading/empty states were converted to `PageSkeleton`/`EmptyState`
+per Task 8, and an optional `degraded`/`onRetry` pair was **added** (existing
+props untouched). **Founder call:** delete it, or give habits a real
+`/life/habits` route that mounts it.
+
+### 15. `TaskDialog`'s date field is a `DatePicker`, with the persisted value unchanged
+
+Plan 08 Task 8 allows the swap "only if it is a clean swap". `dueAt` state stays
+the `"YYYY-MM-DD"` string it always was, and two local-date helpers bridge to
+the picker's `Date`, so the ISO string this dialog writes is byte-identical to
+before. Going through `toISOString()` for the bridge would have highlighted the
+wrong day for anyone behind UTC. `{open, onOpenChange, task}` untouched, as
+`GlobalActionsHost` mounts it.
+
+### 16. `/tasks` had no error state at all
+
+Confirmed the bug the degraded contract exists to kill: the old page checked
+loading, then `length > 0`, then fell through to "Add your first deadline". A
+failed `/api/tasks` fetch therefore told a student with 40 tasks they had none.
+`ErrorCard` now sits between skeleton and empty.
+
+### 17. `?subject=` links are live from `/life`, target behaviour is Plan 04's
+
+`AttendanceSection` rows link to `/attendance?subject=<id>`. Until Plan 04 adds
+the param handling, `/attendance` ignores it and shows the unfiltered page —
+harmless, and both land before any deploy.
 
 ## Plan 01 work still outstanding
 

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Panel } from "@/components/control/panel"
 import {
   useCreateTask,
@@ -31,6 +32,28 @@ const fieldClass =
 function toDateInput(iso: string | null) {
   if (!iso) return ""
   return new Date(iso).toISOString().slice(0, 10)
+}
+
+/**
+ * `dueAt` state stays the "YYYY-MM-DD" string it has always been, so the value
+ * this dialog persists is byte-identical to before the DatePicker swap. These
+ * two helpers only bridge to the picker's `Date`, and they read/write LOCAL
+ * date parts — going through `toISOString()` here would highlight the wrong day
+ * for anyone behind UTC.
+ */
+function parseDateInput(value: string): Date | undefined {
+  if (!value) return undefined
+  const [y, m, d] = value.split("-").map(Number)
+  if (!y || !m || !d) return undefined
+  return new Date(y, m - 1, d)
+}
+
+function formatDateInput(date: Date | undefined): string {
+  if (!date) return ""
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, "0")
+  const d = String(date.getDate()).padStart(2, "0")
+  return `${y}-${m}-${d}`
 }
 
 export function TaskDialog({
@@ -123,12 +146,15 @@ export function TaskDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Due date</label>
-                <input
-                  type="date"
-                  value={dueAt}
-                  onChange={(e) => setDueAt(e.target.value)}
-                  className={fieldClass}
+                <label className="label-mono" htmlFor="task-due-date">
+                  Due date
+                </label>
+                {/* Nullable by design: clearing the picker clears the date. */}
+                <DatePicker
+                  id="task-due-date"
+                  value={parseDateInput(dueAt)}
+                  onChange={(d) => setDueAt(formatDateInput(d))}
+                  placeholder="No due date"
                 />
               </div>
               <div className="flex flex-col gap-1.5">

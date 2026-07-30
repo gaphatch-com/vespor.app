@@ -1,10 +1,13 @@
 "use client"
 
-import { Flame, Plus } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Flame } from "lucide-react"
 import { Panel } from "@/components/control/panel"
 import { HabitItem } from "@/components/habits/habit-item"
+import {
+  EmptyState,
+  ErrorCard,
+  PageSkeleton,
+} from "@/components/shared/async-states"
 import type { Habit } from "@/hooks/use-habits"
 import { dateKey, isOutstandingOn } from "@/lib/habit-tracker"
 
@@ -16,6 +19,8 @@ export function HabitsView({
   onToggle,
   onEdit,
   onDelete,
+  degraded = false,
+  onRetry,
 }: {
   habits: Habit[]
   isLoading: boolean
@@ -24,35 +29,27 @@ export function HabitsView({
   onToggle: (habit: Habit, date: string, done: boolean) => void
   onEdit: (habit: Habit) => void
   onDelete: (habit: Habit) => void
+  /** Optional, added rather than replacing the controlled signature above:
+   *  callers that have the Plan-01 degraded flag can get a real error state. */
+  degraded?: boolean
+  onRetry?: () => void
 }) {
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-2">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full rounded-xl" />
-        ))}
-      </div>
-    )
+    return <PageSkeleton rows={3} />
+  }
+
+  if (degraded && onRetry) {
+    return <ErrorCard onRetry={onRetry} />
   }
 
   if (habits.length === 0) {
     return (
-      <div className="panel flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
-          <Flame className="h-6 w-6" />
-        </span>
-        <h3 className="font-display text-lg font-semibold text-foreground">
-          Start your first habit
-        </h3>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          Daily, on specific days, or a few times a week — build streaks that
-          fit your schedule.
-        </p>
-        <Button onClick={onAddClick} className="mt-2">
-          <Plus className="h-4 w-4" />
-          Add habit
-        </Button>
-      </div>
+      <EmptyState
+        icon={Flame}
+        title="Start your first habit"
+        description="Daily, on specific days, or a few times a week — build streaks that fit your schedule."
+        action={{ label: "Add habit", onClick: onAddClick }}
+      />
     )
   }
 

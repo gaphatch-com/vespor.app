@@ -52,7 +52,10 @@ export default function LifePage() {
       />
       <div className="grid gap-4 md:grid-cols-2">
         <TasksSection />
-        <HabitsSection />
+        {/* `?view=habits` expands this section to the full editable habit list
+            (contracts §8: "scrolls to / expands"), which is where habit edit and
+            delete live now that the /tasks tab is gone. */}
+        <HabitsSection expanded={view === "habits"} />
         <AttendanceSection />
         <TimetableSection />
         <MarksSection />
