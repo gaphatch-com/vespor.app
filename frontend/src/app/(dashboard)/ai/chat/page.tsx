@@ -10,6 +10,7 @@ import {
   ActionConfirm,
   type ProposedAction,
 } from "@/components/ai/action-confirm"
+import { UpgradeCta } from "@/components/ai/upgrade-cta"
 
 type Msg = { role: "user" | "assistant"; content: string }
 
@@ -32,6 +33,9 @@ export default function ChatPage() {
   const [pendingAction, setPendingAction] = useState<ProposedAction | null>(
     null
   )
+  // 429 upgradeRequired from the chat route — renders the upgrade CTA in
+  // place of a reply instead of being silently dropped (spec §6).
+  const [upgradeRequired, setUpgradeRequired] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
   // Monotonic token identifying the latest send. A detection call carries the
@@ -92,7 +96,17 @@ export default function ChatPage() {
       })
 
       if (!res.ok || !res.body) {
-        const j = (await res.json().catch(() => ({}))) as { error?: string }
+        const j = (await res.json().catch(() => ({}))) as {
+          error?: string
+          upgradeRequired?: boolean
+        }
+        if (j.upgradeRequired) {
+          // Quota hit: drop the empty assistant bubble and let the CTA
+          // (rendered in the message column) do the talking — no toast.
+          setUpgradeRequired(true)
+          setMessages(next)
+          return
+        }
         throw new Error(j.error || "Something went wrong.")
       }
 
@@ -150,7 +164,7 @@ export default function ChatPage() {
   return (
     <div className="mx-auto flex h-[calc(100dvh-8.5rem)] max-w-3xl flex-col gap-3">
       {/* Header */}
-      <div className="cr-boot flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Sparkles className="h-[18px] w-[18px]" />
@@ -201,7 +215,7 @@ export default function ChatPage() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="rounded-xl border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-lg border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {s}
                   </button>
@@ -213,7 +227,7 @@ export default function ChatPage() {
               {messages.map((m, i) =>
                 m.role === "user" ? (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+                    <div className="max-w-[85%] whitespace-pre-wrap rounded-xl bg-primary px-4 py-2.5 text-sm text-primary-foreground">
                       {m.content}
                     </div>
                   </div>
@@ -225,9 +239,9 @@ export default function ChatPage() {
                     <div className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                       {m.content || (
                         <span className="inline-flex gap-1">
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s] motion-reduce:animate-none" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s] motion-reduce:animate-none" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground motion-reduce:animate-none" />
                         </span>
                       )}
                     </div>
@@ -244,6 +258,9 @@ export default function ChatPage() {
                     onDone={() => setPendingAction(null)}
                   />
                 </div>
+              ) : null}
+              {upgradeRequired ? (
+                <UpgradeCta body="Free includes 25 chat messages a day. Student Pro removes the cap." />
               ) : null}
             </div>
           )}

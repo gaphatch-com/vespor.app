@@ -8,6 +8,13 @@ import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
   useLogStudySession,
@@ -22,7 +29,20 @@ const RADIUS = 110
 const STROKE = 10
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
+/** localStorage slot for the refresh-proof timer (per device, not per user). */
+const STORAGE_KEY = "vespor.focus.v1"
+
 type Mode = "work" | "break"
+
+type PersistedTimer = {
+  mode: Mode
+  workMinutes: number
+  subjectId: string
+  running: boolean
+  secondsLeft: number
+  /** Wall-clock ms the running segment ends at; 0 when paused. */
+  endTime: number
+}
 
 function formatTime(totalSeconds: number) {
   const m = Math.floor(totalSeconds / 60)
@@ -32,6 +52,8 @@ function formatTime(totalSeconds: number) {
 
 function fireConfetti() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  // canvas-confetti parses hex only — these mirror the light values of
+  // --subject-1/2/3 (see contracts §5.1); update together if the palette moves.
   confetti({
     particleCount: 90,
     spread: 70,
@@ -51,6 +73,9 @@ export default function FocusPage() {
   const [mode, setMode] = useState<Mode>("work")
   const [secondsLeft, setSecondsLeft] = useState(25 * 60)
   const [running, setRunning] = useState(false)
+  // localStorage restore happens once on mount; the write-through effect is
+  // gated on this so the initial render can't clobber a saved session.
+  const [hydrated, setHydrated] = useState(false)
 
   const totalSeconds = (mode === "work" ? workMinutes : BREAK_MINUTES) * 60
   const progress = 1 - secondsLeft / totalSeconds
@@ -64,6 +89,8 @@ export default function FocusPage() {
   // this rather than counting ticks, so a throttled/backgrounded tab still
   // ends on real time instead of drifting.
   const endTimeRef = useRef(0)
+  // ?autostart=1 is honored exactly once per mount.
+  const autostartRef = useRef(false)
 
   const completeSession = useCallback(() => {
     if (completingRef.current) return
@@ -72,12 +99,18 @@ export default function FocusPage() {
     setRunning(false)
 
     if (mode === "work") {
+      // Celebration fires ONLY after the POST resolves (spec §6) — a failed
+      // log must never toast success or throw confetti.
       logSession.mutate(
         { minutes: workMinutes, subjectId: subjectId || null },
-        { onError: () => toast.error("Couldn't log this session. Try again.") }
+        {
+          onSuccess: () => {
+            toast.success(`Nice work! Logged ${workMinutes} min.`)
+            fireConfetti()
+          },
+          onError: () => toast.error("Couldn't log this session. Try again."),
+        }
       )
-      toast.success(`Nice work! Logged ${workMinutes} min.`)
-      fireConfetti()
       setMode("break")
       setSecondsLeft(BREAK_MINUTES * 60)
       // Running stays true across the work→break hand-off, so the live
@@ -93,11 +126,76 @@ export default function FocusPage() {
     completingRef.current = false
   }, [mode, workMinutes, subjectId, logSession])
 
+  // ── Refresh-proof timer: restore once on mount (spec §6) ───────────────
+  useEffect(() => {
+    let saved: PersistedTimer | null = null
+    try {
+      saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) ?? "null"
+      ) as PersistedTimer | null
+    } catch {
+      saved = null
+    }
+    if (saved) {
+      setMode(saved.mode)
+      setWorkMinutes(saved.workMinutes)
+      setSubjectId(saved.subjectId)
+      if (saved.running && saved.endTime > Date.now()) {
+        // Mid-run refresh: re-anchor to the saved wall-clock end.
+        endTimeRef.current = saved.endTime
+        setSecondsLeft(
+          Math.max(0, Math.round((saved.endTime - Date.now()) / 1000))
+        )
+        setRunning(true)
+      } else if (saved.running && saved.endTime <= Date.now()) {
+        // The segment finished while the tab was gone — the zero-tick effect
+        // below completes it (logs the work, rolls to the next segment).
+        setSecondsLeft(0)
+      } else {
+        setSecondsLeft(saved.secondsLeft)
+      }
+    }
+    setHydrated(true)
+  }, [])
+
+  // ── Write-through persistence ──────────────────────────────────────────
+  useEffect(() => {
+    if (!hydrated) return
+    const snapshot: PersistedTimer = {
+      mode,
+      workMinutes,
+      subjectId,
+      running,
+      secondsLeft,
+      endTime: running ? endTimeRef.current : 0,
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot))
+    } catch {
+      // Storage may be full or blocked — persistence is best-effort.
+    }
+    // secondsLeft is deliberately NOT a dependency: while running, endTime is
+    // the source of truth (persisting 4×/s adds nothing), and every pause or
+    // reset flips `running`, which re-snapshots the frozen secondsLeft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, mode, workMinutes, subjectId, running])
+
+  // ── /focus?autostart=1 (⌘K "Start focus session", Study hub CTA) ───────
+  // Read via window.location so no Suspense boundary is needed; honored once,
+  // after restore, so it resumes a saved segment rather than clobbering it.
+  useEffect(() => {
+    if (!hydrated || autostartRef.current) return
+    autostartRef.current = true
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("autostart") === "1") setRunning(true)
+  }, [hydrated])
+
   useEffect(() => {
     if (!running) return
     // Anchor to wall-clock at the moment the run starts (unless a mid-run
-    // hand-off, e.g. work→break, already set the target), then derive the
-    // remaining seconds each tick so background throttling can't slow it down.
+    // hand-off, e.g. work→break or a restored session, already set the
+    // target), then derive the remaining seconds each tick so background
+    // throttling can't slow it down.
     if (endTimeRef.current <= Date.now()) {
       endTimeRef.current = Date.now() + secondsLeft * 1000
     }
@@ -114,8 +212,8 @@ export default function FocusPage() {
   }, [running])
 
   useEffect(() => {
-    if (secondsLeft === 0) completeSession()
-  }, [secondsLeft, completeSession])
+    if (hydrated && secondsLeft === 0) completeSession()
+  }, [hydrated, secondsLeft, completeSession])
 
   function selectPreset(minutes: number) {
     if (running) return
@@ -139,9 +237,11 @@ export default function FocusPage() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <PageHeader
+        eyebrow="Study · Focus"
         title="Focus"
-        subtitle="A quiet timer for deep work."
-        action={
+        accent="deeply"
+        subtitle="A quiet timer for deep work — it survives a refresh."
+        actions={
           <StatusLamp
             tone={running ? (mode === "work" ? "live" : "safe") : "idle"}
             label={
@@ -237,18 +337,22 @@ export default function FocusPage() {
             <label className="text-xs font-medium text-muted-foreground">
               Subject (optional)
             </label>
-            <select
-              value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-              className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            <Select
+              value={subjectId || "none"}
+              onValueChange={(v) => setSubjectId(v === "none" ? "" : v)}
             >
-              <option value="">No subject</option>
-              {(subjects ?? []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger>
+                <SelectValue placeholder="No subject" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">No subject</SelectItem>
+                {(subjects ?? []).map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </Panel>
