@@ -33,7 +33,10 @@ export function Providers({ children }: { children: ReactNode }) {
       >
         <ThemeColorMeta />
         {children}
-        <Toaster richColors position="top-right" />
+        {/* No `richColors`: sonner's own palette ignores the token system, so
+            success/error toasts shipped colours nothing else in the app uses.
+            ui/sonner.tsx maps every toast slot onto semantic tokens instead. */}
+        <Toaster position="top-right" />
         <Suspense fallback={null}>
           <AnalyticsProvider />
         </Suspense>

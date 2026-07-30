@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type Formula = {
   id: string
@@ -10,23 +11,26 @@ export type Formula = {
   order: number
 }
 
-async function fetchFormulas(subjectId: string): Promise<Formula[]> {
-  const res = await fetch(`/api/formulas?subjectId=${subjectId}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load cheat sheet")
-  return res.json()
+async function fetchFormulas(subjectId: string) {
+  return fetchDegradable<Formula[]>(`/api/formulas?subjectId=${subjectId}`, [])
 }
 
 export function useFormulas(subjectId: string | null) {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["formulas", user?.id, subjectId],
     queryFn: () => fetchFormulas(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateFormula(subjectId: string) {

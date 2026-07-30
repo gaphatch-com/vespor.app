@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type NoteSummary = {
   id: string
@@ -17,38 +18,44 @@ export type Note = NoteSummary & {
   createdAt: string
 }
 
-async function fetchNotes(): Promise<NoteSummary[]> {
-  const res = await fetch("/api/notes")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load notes")
-  return res.json()
+async function fetchNotes() {
+  return fetchDegradable<NoteSummary[]>("/api/notes", [])
 }
 
 export function useNotes() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["notes", user?.id],
     queryFn: fetchNotes,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
-async function fetchNote(id: string): Promise<Note | null> {
-  const res = await fetch(`/api/notes/${id}`)
-  if (res.status === 404) return null
-  if (!res.ok) throw new Error("Failed to load note")
-  return res.json()
+async function fetchNote(id: string) {
+  return fetchDegradable<Note | null>(`/api/notes/${id}`, null)
 }
 
 export function useNote(id: string) {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["note", user?.id, id],
     queryFn: () => fetchNote(id),
     staleTime: 10 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateNote() {

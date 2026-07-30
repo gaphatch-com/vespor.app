@@ -34,7 +34,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm",
-              "transition-colors duration-[--dur-fast] ease-[--ease-out]",
+              "transition-colors [transition-duration:var(--dur-fast)] [transition-timing-function:var(--ease-out)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
                 ? "bg-primary/10 font-medium text-foreground"

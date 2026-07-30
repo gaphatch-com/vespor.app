@@ -28,7 +28,7 @@ export function TopBar() {
       <button
         onClick={openCommandPalette}
         aria-label="Search"
-        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2 text-muted-foreground transition-colors duration-[--dur-fast] ease-[--ease-out] hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
+        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2 text-muted-foreground transition-colors [transition-duration:var(--dur-fast)] [transition-timing-function:var(--ease-out)] hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
       >
         <Search className="h-4 w-4" />
         <span className="hidden text-xs sm:inline">Search</span>

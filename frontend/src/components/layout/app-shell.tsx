@@ -6,6 +6,7 @@ import { TopBar } from "@/components/layout/topbar"
 import { BottomNav } from "@/components/layout/bottom-nav"
 import { PageTransition } from "@/components/layout/page-transition"
 import { CommandPalette } from "@/components/shared/command-palette"
+import { GlobalActionsHost } from "@/components/shared/global-actions-host"
 
 /**
  * Client shell for signed-in pages. It holds no state: the rail is a fixed
@@ -37,6 +38,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <BottomNav />
       {/* Mounted once for the whole signed-in shell — ⌘K works on every page. */}
       <CommandPalette />
+      {/* Ditto the global create dialogs, so "New task" works from anywhere. */}
+      <GlobalActionsHost />
     </div>
   )
 }

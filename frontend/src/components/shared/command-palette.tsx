@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useQueryClient } from "@tanstack/react-query"
 import {
   BookOpen,
   CheckSquare,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { navItems, secondaryDestinations } from "@/lib/nav"
+import { commandActions, type CommandAction } from "@/lib/command-actions"
 import { cn } from "@/lib/utils"
 
 // ⌘K. Built on the Dialog primitive already in the bundle rather than adding
@@ -20,11 +22,15 @@ import { cn } from "@/lib/utils"
 // the dependency's own README.
 
 type Hit = {
-  kind: "subject" | "task" | "note" | "assessment" | "file" | "page"
+  kind: "subject" | "task" | "note" | "assessment" | "file" | "page" | "action"
   id: string
   title: string
   subtitle: string | null
-  href: string
+  /** null for actions — they run instead of navigating. */
+  href: string | null
+  /** Actions carry their own icon; everything else falls back to KIND_ICON. */
+  icon?: LucideIcon
+  action?: CommandAction
 }
 
 const KIND_ICON: Record<Hit["kind"], LucideIcon> = {
@@ -34,6 +40,8 @@ const KIND_ICON: Record<Hit["kind"], LucideIcon> = {
   assessment: GraduationCap,
   file: FolderOpen,
   page: Search,
+  // Never reached: every action hit supplies `icon` from the registry.
+  action: Search,
 }
 
 const KIND_LABEL: Record<Hit["kind"], string> = {
@@ -43,6 +51,7 @@ const KIND_LABEL: Record<Hit["kind"], string> = {
   assessment: "Assessment",
   file: "File",
   page: "Go to",
+  action: "Action",
 }
 
 const DEBOUNCE_MS = 180
@@ -58,12 +67,35 @@ export function openCommandPalette() {
 
 export function CommandPalette() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [hits, setHits] = useState<Hit[]>([])
   const [active, setActive] = useState(0)
   const [loading, setLoading] = useState(false)
   const listRef = useRef<HTMLUListElement>(null)
+
+  // Actions are the resting state: an empty query lists all of them in registry
+  // order, so ⌘K opens onto "what can I do" rather than an instruction to type.
+  const actionHits: Hit[] = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const matches = q
+      ? commandActions.filter(
+          (a) =>
+            a.label.toLowerCase().includes(q) ||
+            a.keywords.some((k) => k.includes(q))
+        )
+      : commandActions
+    return matches.slice(0, 5).map((a) => ({
+      kind: "action" as const,
+      id: a.id,
+      title: a.label,
+      subtitle: null,
+      href: null,
+      icon: a.icon,
+      action: a,
+    }))
+  }, [query])
 
   // Navigation is matched locally: it is a fixed list already in memory, and
   // round-tripping to the server to find "Settings" would be absurd.
@@ -84,7 +116,10 @@ export function CommandPalette() {
       }))
   }, [query])
 
-  const results = useMemo(() => [...pageHits, ...hits], [pageHits, hits])
+  const results = useMemo(
+    () => [...actionHits, ...pageHits, ...hits],
+    [actionHits, pageHits, hits]
+  )
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -145,9 +180,15 @@ export function CommandPalette() {
   }, [active])
 
   function go(hit: Hit) {
+    // Close and clear FIRST. `new-note` navigates, and a palette still open over
+    // a route change reads as a hang.
     setOpen(false)
     setQuery("")
-    router.push(hit.href)
+    if (hit.action) {
+      void hit.action.run({ router, queryClient })
+      return
+    }
+    if (hit.href) router.push(hit.href)
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -183,7 +224,7 @@ export function CommandPalette() {
 
         <ul ref={listRef} className="max-h-80 overflow-y-auto py-1">
           {results.map((hit, i) => {
-            const Icon = KIND_ICON[hit.kind]
+            const Icon = hit.icon ?? KIND_ICON[hit.kind]
             return (
               <li key={`${hit.kind}-${hit.id}`}>
                 <button
@@ -215,11 +256,7 @@ export function CommandPalette() {
 
           {results.length === 0 ? (
             <li className="px-4 py-6 text-center text-sm text-muted-foreground">
-              {query.trim().length < 2
-                ? "Type at least two characters."
-                : loading
-                  ? "Searching…"
-                  : "Nothing matches that."}
+              {loading ? "Searching…" : "Nothing matches that."}
             </li>
           ) : null}
         </ul>

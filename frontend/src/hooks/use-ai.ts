@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 async function errorMessage(res: Response, fallback: string) {
   const j = (await res.json().catch(() => ({}))) as { error?: string }
@@ -19,15 +20,23 @@ export type AiUsage = {
 export function useAiUsage() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["ai-usage", user?.id],
-    queryFn: async (): Promise<AiUsage> => {
-      const res = await fetch("/api/ai/usage")
-      if (!res.ok) return { used: 0, limit: 3, pro: false, aiReady: false }
-      return res.json()
-    },
+    queryFn: () =>
+      fetchDegradable<AiUsage>("/api/ai/usage", {
+        used: 0,
+        limit: 3,
+        pro: false,
+        aiReady: false,
+      }),
     staleTime: 10 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 // ── Flashcards ─────────────────────────────────────────────────────────
@@ -43,30 +52,33 @@ export type DeckWithCards = Deck & { flashcards: Flashcard[] }
 export function useDecks() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["decks", user?.id],
-    queryFn: async (): Promise<Deck[]> => {
-      const res = await fetch("/api/flashcards")
-      if (res.status === 401 || res.status === 503) return []
-      if (!res.ok) throw new Error("Failed to load decks")
-      return res.json()
-    },
+    queryFn: () => fetchDegradable<Deck[]>("/api/flashcards", []),
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useDeck(id: string) {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["deck", user?.id, id],
-    queryFn: async (): Promise<DeckWithCards | null> => {
-      const res = await fetch(`/api/flashcards/${id}`)
-      if (res.status === 404) return null
-      if (!res.ok) throw new Error("Failed to load deck")
-      return res.json()
-    },
+    queryFn: () =>
+      fetchDegradable<DeckWithCards | null>(`/api/flashcards/${id}`, null),
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useGenerateFlashcards() {
@@ -149,15 +161,16 @@ export function useGenerateQuiz() {
 export function useQuiz(id: string) {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["quiz", user?.id, id],
-    queryFn: async (): Promise<QuizData | null> => {
-      const res = await fetch(`/api/quiz/${id}`)
-      if (res.status === 404) return null
-      if (!res.ok) throw new Error("Failed to load quiz")
-      return res.json()
-    },
+    queryFn: () => fetchDegradable<QuizData | null>(`/api/quiz/${id}`, null),
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useSubmitQuiz(id: string) {

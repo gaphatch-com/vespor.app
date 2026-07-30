@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type StorageFile = {
   id: string
@@ -15,23 +16,28 @@ export type StorageFile = {
 
 export type FilesData = { files: StorageFile[]; used: number; limit: number }
 
-async function fetchFiles(): Promise<FilesData> {
-  const res = await fetch("/api/files")
-  if (res.status === 401 || res.status === 404 || res.status === 503) {
-    return { files: [], used: 0, limit: 1_073_741_824 }
-  }
-  if (!res.ok) throw new Error("Failed to load files")
-  return res.json()
+async function fetchFiles() {
+  return fetchDegradable<FilesData>("/api/files", {
+    files: [],
+    used: 0,
+    limit: 1_073_741_824,
+  })
 }
 
 export function useFiles() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["files", user?.id],
     queryFn: fetchFiles,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useUploadFile() {

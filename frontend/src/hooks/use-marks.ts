@@ -5,6 +5,7 @@ import { useUser } from "@clerk/nextjs"
 import type { GradeScale } from "@/lib/grade-scales"
 import type { ImportPlan } from "@/lib/import-marks"
 import type { MarksColumn } from "@/lib/marks"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type AssessmentType =
   | "ASSIGNMENT"
@@ -68,40 +69,45 @@ export type MarksData = {
 
 const EMPTY: MarksData = { subjects: [], cgpa: null, gradedCredits: 0 }
 
-async function fetchMarks(): Promise<MarksData> {
-  const res = await fetch("/api/marks")
-  if (res.status === 401 || res.status === 404 || res.status === 503)
-    return EMPTY
-  if (!res.ok) throw new Error("Failed to load marks")
-  return res.json()
+async function fetchMarks() {
+  return fetchDegradable<MarksData>("/api/marks", EMPTY)
 }
 
-async function fetchScales(): Promise<GradeScale[]> {
-  const res = await fetch("/api/grade-scales")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load grade scales")
-  return res.json()
+async function fetchScales() {
+  return fetchDegradable<GradeScale[]>("/api/grade-scales", [])
 }
 
 export function useMarks() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["marks", user?.id],
     queryFn: fetchMarks,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useGradeScales() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["grade-scales", user?.id],
     queryFn: fetchScales,
     // Scales are effectively static; refetching them is wasted work.
     staleTime: 60 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 function useInvalidateMarks() {

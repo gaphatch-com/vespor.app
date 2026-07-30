@@ -64,7 +64,7 @@ function NavSlot({
         <span
           className={cn(
             "flex h-7 w-10 items-center justify-center rounded-lg",
-            "transition-colors duration-[--dur-fast] ease-[--ease-out]",
+            "transition-colors [transition-duration:var(--dur-fast)] [transition-timing-function:var(--ease-out)]",
             active && "bg-primary/10"
           )}
         >

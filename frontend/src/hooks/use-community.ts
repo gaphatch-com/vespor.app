@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
 import type { StreamValue } from "@/components/shared/stream-picker"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type CommunityFile = {
   id: string
@@ -25,17 +26,15 @@ async function fetchCommunity(params: {
   universityId?: string
   q?: string
   stream?: StreamValue
-}): Promise<CommunityData> {
+}) {
   const qs = new URLSearchParams()
   if (params.universityId) qs.set("universityId", params.universityId)
   if (params.q) qs.set("q", params.q)
   if (params.stream) qs.set("stream", params.stream)
-  const res = await fetch(`/api/community?${qs.toString()}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) {
-    return { files: [], canUpload: false }
-  }
-  if (!res.ok) throw new Error("Failed to load community files")
-  return res.json()
+  return fetchDegradable<CommunityData>(`/api/community?${qs.toString()}`, {
+    files: [],
+    canUpload: false,
+  })
 }
 
 export function useCommunity(params: {
@@ -45,7 +44,7 @@ export function useCommunity(params: {
 }) {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: [
       "community",
       user?.id,
@@ -56,6 +55,12 @@ export function useCommunity(params: {
     queryFn: () => fetchCommunity(params),
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useUploadCommunity() {

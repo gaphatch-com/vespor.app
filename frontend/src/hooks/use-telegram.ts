@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type TelegramStatus = {
   account: { verified: boolean; chatId: string | null } | null
@@ -15,20 +16,27 @@ export type TelegramLinkResult = {
   error?: string
 }
 
-async function fetchStatus(): Promise<TelegramStatus> {
-  const res = await fetch("/api/telegram/link")
-  if (!res.ok) return { account: null, botUsername: null }
-  return res.json()
+async function fetchStatus() {
+  return fetchDegradable<TelegramStatus>("/api/telegram/link", {
+    account: null,
+    botUsername: null,
+  })
 }
 
 export function useTelegram() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["telegram", user?.id],
     queryFn: fetchStatus,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useLinkTelegram() {

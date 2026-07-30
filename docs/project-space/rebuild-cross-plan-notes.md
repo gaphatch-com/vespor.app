@@ -101,7 +101,7 @@ usages.
 | `/life` hub page — Life destination 404s until it lands | Plan 08 (life-hub) | Life tab |
 | `#today-classes` anchor on Today's classes section | Plan 03 (today) | ⌘K `mark-attendance` |
 | `/focus?autostart=1` starts a session on mount | Plan 05 (study) | ⌘K `start-focus` |
-| `POST /api/notes` `{}` → `/notes/[id]` | Plan 05 (study) | ⌘K `new-note` |
+| ~~`POST /api/notes` `{}` → `/notes/[id]`~~ — **already works**, no plan action needed | — | ⌘K `new-note` |
 | `?subject=` scoping on `/attendance` and `/marks` | Plan 04 | Life hub, subject hub |
 | `FinishSetupInvite` component | Plan 06 | Plan 03 mounts it |
 | A plan for the nine unowned surfaces | **unassigned** | their rebuild |
@@ -111,13 +111,107 @@ land before any deploy.
 
 ## Plan 01 work still outstanding
 
-- Task 3 — the 19-hook `degraded` sweep (not started)
-- Task 11 — `GlobalActionsHost`, `lib/command-actions.ts`, and the palette's
-  action registry (palette page-hits are done; actions are not)
-- Task 13 — `npx shadcn@2 add popover switch slider calendar` + `DatePicker`
-- Task 14 — `globals.css` pruning, sonner `richColors` removal, and the four
-  grep-gated component deletions (`stat-card`, `verdict-badge`,
-  `auth-not-configured`, `floating-particles`) — none verified or removed yet
+**None — Tasks 3, 11, 13 and 14 landed 2026-07-30.** Plan 01 is complete and the
+parallel window (Plans 02–10) is open. What each task actually shipped, and where
+it deviated, is below.
+
+---
+
+## Deviations from contracts (Plan 01, part 2 — Tasks 3/11/13/14)
+
+### 6. The degraded sweep covers 19 of 32 hook files, not all of them
+
+Contracts §3.6 names 19 hook files; all 19 converted (every read hook in each,
+32 read hooks total — `use-attendance.ts` alone has three, `use-ai.ts` four).
+
+`src/hooks/` now holds **32** files. The other 13 arrived with the v2 feature
+merges and still hand-roll the status swallow: `use-resume.ts`, `use-skills.ts`,
+`use-certifications.ts`, `use-internship-applications.ts`, `use-expenses.ts`,
+`use-schedule.ts`, `use-forum.ts`, `use-friends.ts`, `use-study-groups.ts`,
+`use-library-items.ts`, `use-shared-notes.ts`, `use-note-shares.ts`,
+`use-resource-links.ts`.
+
+They feed the nine unowned surfaces, so converting them here would edit files
+no plan owns. **Obligation on the unowned-surfaces plan:** same sweep, same
+pattern. Task 3's grep gate therefore reads "`res.status === 401` survives only
+in those 13", not "only in `use-user.ts`".
+
+### 7. Three direct cache writes had to change with the envelope
+
+Contracts §3 says mutation hooks are untouched. Three of them write a read
+query's cache directly, which the envelope breaks — a bare payload written over
+`{data, degraded}` reads back as `undefined`:
+
+- `use-digest.ts` → `useUpdateNotificationPrefs`'s `setQueryData` now writes
+  `{data, degraded: false}`.
+- `use-habits.ts` → `useToggleHabitLog`'s optimistic write patches `.data`
+  inside the envelope.
+- `use-modules.ts` → `useUpdateLesson`'s optimistic write, same.
+
+Every `invalidateQueries` key and every `mutationFn` is verbatim. Any future
+`setQueryData` against a converted read key must wrap in the envelope.
+
+### 8. Two of five Task 14 deletions were declined
+
+Deletion law applied; both have live consumers:
+
+- **`components/shared/stat-card.tsx` stays** — `app/(dashboard)/library/page.tsx`
+  imports `StatCard` in three places. `/library` belongs to Plan 10.
+  (`components/landing/hero-float-cards.tsx` defines its own local `StatCard`;
+  unrelated.) **Obligation on Plan 10:** replace those three, then delete.
+- **`store/app-store.ts` stays** — already recorded as deviation 4 (admin panel).
+
+Deleted, zero consumers confirmed: `shared/verdict-badge.tsx`,
+`shared/auth-not-configured.tsx`, `auth/floating-particles.tsx`.
+
+### 9. `globals.css`: five classes pruned, six kept
+
+Deleted (zero references): `.tilt-hover`, `.text-gradient`, and the `.cr-lamp` /
+`.cr-scan` / `.cr-flicker` no-op block.
+
+Kept despite being on contracts' delete list, because they are live: `.cr-boot`
+(23 uses, admin panel), `.tick-corners` (14), `.grid-field` + `.scanlines`
+(auth layout, `/launching-soon`, legal pages), `.glow-primary` (3),
+`.text-glow` (2). A follow-up sweep can revisit once the marketing/auth/admin
+surfaces are rebuilt.
+
+### 10. The registry's `calendar.tsx` shipped Tailwind-4 syntax
+
+`npx shadcn@2 add calendar` served the current (react-day-picker v9+/Tailwind 4)
+component regardless of the pinned CLI. Retokened for Tailwind 3.4: `has-focus:`
+→ `focus-within:`, `shadow-xs` → `shadow-sm`, and the two `rtl:**:[…]` chevron
+flips dropped (the `**:` descendant variant does not exist in v3, and nothing
+else in the app is RTL-aware). Bare `h-[--cell-size]` var shorthand is fine —
+Tailwind 3.3+ supports it. `popover`/`switch`/`slider` came back as correct v2
+output, token-based, unedited.
+
+The same `add` run reformatted `ui/button.tsx` (a cosmetic `extends` reflow, no
+class changes); reverted to keep the diff honest.
+
+### 11. Three motion utilities were ambiguous and silently at risk
+
+Task 9's shell shipped `duration-[--dur-fast] ease-[--ease-out]` in `topbar.tsx`,
+`bottom-nav.tsx`, and `sidebar-nav.tsx`. Tailwind warned on every build: bare
+`duration-`/`ease-` match both the transition and animation plugins. Rewritten
+as `[transition-duration:var(--dur-fast)]` /
+`[transition-timing-function:var(--ease-out)]`. **The build is now warning-free.**
+
+---
+
+## What Plan 01 could not verify by machine
+
+`npm run lint`, `npx tsc --noEmit`, and `npm run build` are all clean, and every
+shell page was smoke-hit on the dev server with no 500 and no runtime error in
+the log. **`/dashboard` answers 307, not 200** — that is the documented dev-Clerk
+handshake redirect, not a missing route.
+
+Not verified, because signing in needs a human (Clerk's Turnstile cannot be
+cleared headlessly): the ⌘K action list rendering five entries on an empty query,
+the `bunk`/`att`/`digest` keyword probes, "New task" opening `TaskDialog` from an
+arbitrary page, `DatePicker` keyboard behaviour and its selected-day contrast in
+both themes, and the light/dark + reduce-motion + desktop→mobile passes. All of
+Task 11's, 13's and 15's interactive checks are therefore **open**, and worth one
+signed-in walkthrough before the parallel window closes.
 
 ---
 

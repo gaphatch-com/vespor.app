@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
 import type { HabitFrequency, DayOfWeek } from "@/lib/habit-tracker"
+import { fetchDegradable, type Degradable } from "@/lib/degraded"
 
 export type Habit = {
   id: string
@@ -26,21 +27,24 @@ export type HabitInput = {
   timesPerWeek?: number | null
 }
 
-async function fetchHabits(): Promise<Habit[]> {
-  const res = await fetch("/api/habits")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load habits")
-  return res.json()
+async function fetchHabits() {
+  return fetchDegradable<Habit[]>("/api/habits", [])
 }
 
 export function useHabits() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["habits", user?.id],
     queryFn: fetchHabits,
     staleTime: 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateHabit() {
@@ -118,18 +122,25 @@ export function useToggleHabitLog() {
     },
     onMutate: async ({ habitId, date, done }) => {
       await qc.cancelQueries({ queryKey })
-      const previous = qc.getQueryData<Habit[]>(queryKey)
-      qc.setQueryData<Habit[]>(queryKey, (old) =>
-        old?.map((h) =>
-          h.id !== habitId
-            ? h
-            : {
-                ...h,
-                logDates: done
-                  ? [...h.logDates, date]
-                  : h.logDates.filter((d) => d !== date),
-              }
-        )
+      // The cached value is a Degradable envelope, so the optimistic write
+      // has to patch `.data` inside it rather than replace the whole entry.
+      const previous = qc.getQueryData<Degradable<Habit[]>>(queryKey)
+      qc.setQueryData<Degradable<Habit[]>>(queryKey, (old) =>
+        !old
+          ? old
+          : {
+              ...old,
+              data: old.data.map((h) =>
+                h.id !== habitId
+                  ? h
+                  : {
+                      ...h,
+                      logDates: done
+                        ? [...h.logDates, date]
+                        : h.logDates.filter((d) => d !== date),
+                    }
+              ),
+            }
       )
       return { previous }
     },

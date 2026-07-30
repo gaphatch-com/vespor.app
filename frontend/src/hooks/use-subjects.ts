@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type Subject = {
   id: string
@@ -21,23 +22,26 @@ export type SubjectInput = {
   creditHours?: number | null
 }
 
-async function fetchSubjects(): Promise<Subject[]> {
-  const res = await fetch("/api/subjects")
-  // Signed out / not synced / not configured → empty list (graceful before keys land).
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load subjects")
-  return res.json()
+// Signed out / not synced / not configured → empty list, flagged degraded.
+async function fetchSubjects() {
+  return fetchDegradable<Subject[]>("/api/subjects", [])
 }
 
 export function useSubjects() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["subjects", user?.id],
     queryFn: fetchSubjects,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateSubject() {

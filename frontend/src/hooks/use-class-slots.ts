@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type DayOfWeek = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN"
 
@@ -26,22 +27,25 @@ export type ClassSlotInput = {
   room?: string | null
 }
 
-async function fetchClassSlots(): Promise<ClassSlot[]> {
-  const res = await fetch("/api/class-slots")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load timetable")
-  return res.json()
+async function fetchClassSlots() {
+  return fetchDegradable<ClassSlot[]>("/api/class-slots", [])
 }
 
 export function useClassSlots() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["class-slots", user?.id],
     queryFn: fetchClassSlots,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateClassSlot() {
