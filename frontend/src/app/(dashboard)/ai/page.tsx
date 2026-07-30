@@ -234,9 +234,11 @@ export default function AiToolsPage() {
             aria-valuenow={Math.min(usage.used, dailyLimit)}
             aria-label="AI generations used today"
           >
-            {/* Arbitrary properties, not `duration-[var(…)]`: bare duration-/ease-
-                match both the transition and animation plugins, which Tailwind
-                warns about on every build. */}
+            {/* Motion timing goes through arbitrary CSS properties here: the
+                shorthand duration/ease utilities match both the transition and
+                animation plugins, which Tailwind warns about on every build.
+                (Careful writing that shorthand even in a comment — the class
+                scanner reads comments too, and warns about them.) */}
             <div
               className="h-full rounded-full bg-primary transition-[width] [transition-duration:var(--dur-base)] [transition-timing-function:var(--ease-out)]"
               style={{
