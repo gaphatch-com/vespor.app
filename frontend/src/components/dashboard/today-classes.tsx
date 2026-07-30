@@ -1,0 +1,259 @@
+"use client"
+
+import { type ReactNode } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { CalendarPlus } from "lucide-react"
+import { toast } from "sonner"
+import { Panel } from "@/components/control/panel"
+import { Skeleton } from "@/components/ui/skeleton"
+import { EmptyState, ErrorCard } from "@/components/shared/async-states"
+import {
+  useAttendance,
+  useMarkAttendance,
+  type AttendanceRecord,
+  type AttendanceStatus,
+} from "@/hooks/use-attendance"
+import {
+  useClassSlots,
+  type ClassSlot,
+  type DayOfWeek,
+} from "@/hooks/use-class-slots"
+import { subjectColorVar } from "@/lib/subject-colors"
+import { cn } from "@/lib/utils"
+
+// JS getDay() order, so today's key is a direct index.
+const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
+
+/**
+ * Sessions are keyed by the UTC calendar day: lib/sessions.ts materializes
+ * with utcDay() and POST /api/attendance defaults to toISOString().slice(0,10).
+ * Matching (and marking) must use the same key, or a mark would appear to
+ * vanish. Which slots count as "today" stays local-weekday, as before.
+ */
+function sessionDateKey(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+/** GET /api/attendance returns full rows; the hook's type just doesn't declare
+ *  slotId. Local widening — hooks are Plan 01's files, read-only. */
+type SessionRecord = AttendanceRecord & { slotId?: string | null }
+
+const BTN =
+  "rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
+function TodayClassRow({ slot, dateKey }: { slot: ClassSlot; dateKey: string }) {
+  // Deduped by React Query — two classes of one subject share one fetch.
+  const { data } = useAttendance(slot.subject.id)
+  const mark = useMarkAttendance()
+
+  const records = (data?.records ?? []) as SessionRecord[]
+  // Prefer the exact slot; fall back to a same-day row that carries no slotId
+  // (e.g. created by the attendance page's manual mark button).
+  const session =
+    records.find(
+      (r) => r.date.slice(0, 10) === dateKey && r.slotId === slot.id
+    ) ??
+    records.find(
+      (r) =>
+        r.date.slice(0, 10) === dateKey &&
+        r.slotId == null &&
+        r.startTime === slot.startTime
+    )
+
+  const marked: AttendanceStatus | "CANCELLED" | null =
+    session?.sessionStatus === "CANCELLED"
+      ? "CANCELLED"
+      : (session?.status ?? null)
+
+  async function onMark(next: "PRESENT" | "ABSENT" | "CANCELLED") {
+    // Pressing the active state again un-marks — unknown, never an absence.
+    const unmark = marked === next
+    const body =
+      next === "CANCELLED"
+        ? {
+            subjectId: slot.subject.id,
+            slotId: slot.id,
+            status: null,
+            sessionStatus: unmark ? ("HELD" as const) : ("CANCELLED" as const),
+          }
+        : {
+            subjectId: slot.subject.id,
+            slotId: slot.id,
+            status: unmark ? null : next,
+            // Marking also revives a class that was cancelled earlier —
+            // without HELD the row would stay void and count toward neither.
+            sessionStatus: "HELD" as const,
+          }
+    try {
+      await mark.mutateAsync(body)
+    } catch {
+      toast.error("Couldn't save that — try again")
+    }
+  }
+
+  const cancelled = marked === "CANCELLED"
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+      <span
+        aria-hidden
+        className="h-9 w-1 shrink-0 rounded-full"
+        style={{ background: subjectColorVar(slot.subject.color) }}
+      />
+      <div className="min-w-0 flex-1">
+        <p
+          className={cn(
+            "truncate text-sm font-medium text-foreground",
+            cancelled && "text-muted-foreground line-through"
+          )}
+        >
+          {slot.subject.name}
+        </p>
+        <p className="text-xs tabular-nums text-muted-foreground">
+          {slot.startTime}–{slot.endTime}
+          {slot.room ? ` · ${slot.room}` : ""}
+          {marked === "LATE" ? " · marked late" : ""}
+          {marked === "EXCUSED" ? " · marked excused" : ""}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          aria-pressed={marked === "PRESENT"}
+          aria-label={`Mark ${slot.subject.name} present`}
+          disabled={mark.isPending}
+          onClick={() => void onMark("PRESENT")}
+          className={cn(
+            BTN,
+            marked === "PRESENT"
+              ? "border-safe/40 bg-safe/15 text-safe"
+              : "border-border bg-card text-muted-foreground hover:border-safe/40 hover:text-safe"
+          )}
+        >
+          Present
+        </button>
+        <button
+          type="button"
+          aria-pressed={marked === "ABSENT"}
+          aria-label={`Mark ${slot.subject.name} absent`}
+          disabled={mark.isPending}
+          onClick={() => void onMark("ABSENT")}
+          className={cn(
+            BTN,
+            marked === "ABSENT"
+              ? "border-critical/40 bg-critical/15 text-critical"
+              : "border-border bg-card text-muted-foreground hover:border-critical/40 hover:text-critical"
+          )}
+        >
+          Absent
+        </button>
+        <button
+          type="button"
+          aria-pressed={cancelled}
+          aria-label={`Mark ${slot.subject.name} cancelled`}
+          disabled={mark.isPending}
+          onClick={() => void onMark("CANCELLED")}
+          className={cn(
+            BTN,
+            cancelled
+              ? "border-border bg-muted text-foreground"
+              : "border-border bg-card text-muted-foreground hover:text-foreground"
+          )}
+        >
+          Cancelled
+        </button>
+      </div>
+    </li>
+  )
+}
+
+/** Wrapper renders in every branch — the ⌘K "Mark today's classes" action
+ *  jumps to #today-classes (contracts §10.9). */
+function Anchor({ children }: { children: ReactNode }) {
+  return (
+    <div id="today-classes" className="scroll-mt-24">
+      {children}
+    </div>
+  )
+}
+
+export function TodayClasses() {
+  const router = useRouter()
+  const { data: slots, isPending, isError, degraded, refetch } = useClassSlots()
+
+  if (isPending) {
+    return (
+      <Anchor>
+        <Panel title="Today's classes" bodyClassName="p-4">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-5/6" />
+          </div>
+        </Panel>
+      </Anchor>
+    )
+  }
+
+  if (isError || degraded) {
+    return (
+      <Anchor>
+        <ErrorCard
+          onRetry={() => void refetch()}
+          title="Couldn't load today's classes"
+        />
+      </Anchor>
+    )
+  }
+
+  if (!slots || slots.length === 0) {
+    return (
+      <Anchor>
+        <EmptyState
+          icon={CalendarPlus}
+          title="No timetable yet"
+          description="Add your weekly classes once — marking attendance then lives right here, one tap from open."
+          action={{
+            label: "Set up timetable",
+            onClick: () => router.push("/timetable"),
+          }}
+        />
+      </Anchor>
+    )
+  }
+
+  const todayKey = DAY_KEYS[new Date().getDay()]
+  const dateKey = sessionDateKey()
+  const todays = slots
+    .filter((s) => s.day === todayKey)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))
+
+  return (
+    <Anchor>
+      <Panel
+        title="Today's classes"
+        headerRight={
+          <Link
+            href="/timetable"
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            Timetable
+          </Link>
+        }
+        bodyClassName="p-0"
+      >
+        {todays.length === 0 ? (
+          <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+            No classes today — a free day.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {todays.map((slot) => (
+              <TodayClassRow key={slot.id} slot={slot} dateKey={dateKey} />
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </Anchor>
+  )
+}
