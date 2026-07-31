@@ -6,6 +6,7 @@ import { TodayClasses } from "@/components/dashboard/today-classes"
 import { TodayTasks } from "@/components/dashboard/today-tasks"
 import { Briefing } from "@/components/dashboard/briefing"
 import { CatchUp } from "@/components/attendance/catch-up"
+import { FinishSetupInvite } from "@/components/onboarding/finish-setup-invite"
 import { useUser } from "@/hooks/use-user"
 
 // The Today screen — dashboard, planner and digest merged into one scrollable
@@ -28,6 +29,9 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      {/* Abandoned onboarding → full-screen invite back in (Plan 06's
+          component; renders null once the account is provisioned). */}
+      <FinishSetupInvite />
       <PageHeader
         eyebrow={new Date().toLocaleDateString("en-GB", {
           weekday: "long",
