@@ -15,6 +15,8 @@ import { Reveal } from "@/components/landing/reveal"
 import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
 import { FlashcardDemo } from "@/components/landing/flashcard-demo"
 
+import { getPrimaryCta } from "@/lib/marketing"
+
 export const metadata: Metadata = {
   title: "Features · Vespor",
   description:
@@ -50,6 +52,7 @@ const more = [
 ]
 
 export default function FeaturesPage() {
+  const cta = getPrimaryCta()
   return (
     <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
@@ -171,8 +174,8 @@ export default function FeaturesPage() {
               beta.
             </p>
             <Button asChild size="lg" className="mt-8">
-              <Link href="/waitlist">
-                Join the waitlist <ArrowRight className="h-4 w-4" />
+              <Link href={cta.href}>
+                {cta.label} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </Reveal>

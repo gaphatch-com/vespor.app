@@ -28,7 +28,7 @@ export function MarketingPage() {
     "Marks & CGPA",
     "Timetable",
     "AI flashcards",
-    "65+ colleges",
+    "Any college",
     "Bunk calculator",
     "Free forever plan",
   ]
@@ -105,7 +105,7 @@ export function MarketingPage() {
     },
     {
       q: "Which colleges does it support?",
-      a: "Any college. The community library is organized by college — 65+ Indian universities are registered so far, and yours gets added the moment you join.",
+      a: "Any college. The community library is organized by college — you type yours in when you sign up, and it is added the moment you join.",
     },
     {
       q: "When does it launch?",

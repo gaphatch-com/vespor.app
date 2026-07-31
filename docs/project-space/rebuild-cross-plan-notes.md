@@ -205,7 +205,39 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
-## Plan 07/Marketing — **PARTIAL**, Task 1 only (2026-07-31)
+## Plan 07/Marketing — **PARTIAL**: Tasks 1, 4 (partial), 5, 7 (2026-07-31)
+
+Landed since the note below: Tasks **5** and **7** in full, and the
+factual-correctness half of Task **4**.
+
+- **Privacy policy named the wrong AI subprocessor.** §4 listed **Groq**; AI has run on DeepSeek since DEC-016. That is a factual error in a legal document naming who processes student data — fixed.
+- **The "65+ colleges" claim was false.** DEC-037 removed university seeding; rows are created from what students type. Both instances (the feature strip and the FAQ answer) now say "Any college" and describe how a college actually gets added.
+- **All five hardcoded CTAs now use `getPrimaryCta()`** — `/about`, `/pricing` ×2, `/features`, `/news`. While waitlist mode is on, `/about` and `/pricing` pointed at `/sign-up`, which **dead-ends signed-out visitors into `/launching-soon`**. `/features` and `/news` hardcoded `/waitlist`, which breaks the other way at launch.
+- **`/features` and `/news` are now on the middleware launch whitelist** — signed-in non-admins were being 307'd off two public pages.
+- **Waitlist form** gained the optional `stream`/`college` fields (UI-only; both were already in the API's `.strict()` schema). Empty values are omitted rather than sent, since `stream: ""` would 400 against the enum.
+
+### HELD for a founder decision: the Telegram → WhatsApp rename
+
+Task 4 also instructs renaming "Telegram bot" to "WhatsApp bot" across `/about`
+and `layout.tsx` metadata. **I did not do it**, because it would make the public
+pages less accurate, not more:
+
+- **Telegram is built and shipped** — `TelegramLink`, `use-telegram.ts`, and a "Free" badge on every plan in Settings.
+- **WhatsApp Cloud API is not connected** (CLAUDE.md's services list), and `lib/plan-gate.ts` makes it Pro-only.
+
+So the copy currently names a working, free feature, and the plan would point it
+at one that does not yet function. That contradicts the same honest-positioning
+principle the plan invokes elsewhere when it drops fabricated testimonials and
+the 65+ colleges claim. The PRD does treat the WhatsApp bot as a headline
+feature, so the rename is probably right *eventually* — it should land when
+WhatsApp keys do, or the copy should name both.
+
+**Still outstanding in Plan 07:** Tasks 2, 3, 6, and the presentational half of
+Task 4 (the `v2-landing` wrapper drops and the WhatsApp naming above).
+
+---
+
+## Plan 07/Marketing — Task 1 (2026-07-31)
 
 Task 1 landed (`4a3a934`): `LAUNCH_DATE` has one home (`lib/marketing.ts`) instead
 of three, both `SiteHeader`/`SiteFooter` and their mobile panel drive their CTA

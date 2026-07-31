@@ -17,33 +17,32 @@ export default function PrivacyPage() {
       <LegalSection n={1} title="Who we are">
         <p>
           Vespor (“Vespor”, “we”, “us”) is an academic productivity app for
-          college students. This policy explains what we collect, why, and
-          the choices you have. It applies to vespor.app and the Vespor
-          mobile apps.
+          college students. This policy explains what we collect, why, and the
+          choices you have. It applies to vespor.app and the Vespor mobile apps.
         </p>
       </LegalSection>
 
       <LegalSection n={2} title="Information we collect">
         <ul>
           <li>
-            Account information: your name, email address, and (if you sign
-            in with Google) your Google profile basics. Authentication is
-            handled by our provider, Clerk.
+            Account information: your name, email address, and (if you sign in
+            with Google) your Google profile basics. Authentication is handled
+            by our provider, Clerk.
           </li>
           <li>
             Content you create: subjects, notes, files you upload, tasks,
-            attendance records, and anything you save to your library. This
-            is yours — we store it so the app works.
+            attendance records, and anything you save to your library. This is
+            yours — we store it so the app works.
           </li>
           <li>
             Usage and device data: pages viewed, features used, approximate
-            region, browser and device type, and diagnostic logs. We use this
-            to keep the product reliable and to improve it.
+            region, browser and device type, and diagnostic logs. We use this to
+            keep the product reliable and to improve it.
           </li>
           <li>
-            Payment information: if you subscribe to Student Pro, payments
-            are processed by our payment partners (Stripe and Razorpay). We
-            do not store your full card details.
+            Payment information: if you subscribe to Student Pro, payments are
+            processed by our payment partners (Stripe and Razorpay). We do not
+            store your full card details.
           </li>
         </ul>
       </LegalSection>
@@ -51,8 +50,8 @@ export default function PrivacyPage() {
       <LegalSection n={3} title="How we use your information">
         <ul>
           <li>
-            To provide and operate the app — your notes, attendance, AI
-            tools, and community library.
+            To provide and operate the app — your notes, attendance, AI tools,
+            and community library.
           </li>
           <li>
             To generate AI study tools (flashcards, quizzes, explainers) from
@@ -60,8 +59,8 @@ export default function PrivacyPage() {
           </li>
           <li>To process subscriptions, prevent abuse, and provide support.</li>
           <li>
-            To understand how the product is used and make it better. We do
-            not sell your personal data.
+            To understand how the product is used and make it better. We do not
+            sell your personal data.
           </li>
         </ul>
       </LegalSection>
@@ -69,38 +68,38 @@ export default function PrivacyPage() {
       <LegalSection n={4} title="Third-party services we rely on">
         <p>
           We use a small set of trusted processors to run Vespor: Clerk
-          (authentication), Supabase (database and file storage), Groq (AI
+          (authentication), Supabase (database and file storage), DeepSeek (AI
           generation), Stripe and Razorpay (payments), Resend (email), and
           PostHog and Sentry (product analytics and error monitoring). Each
           processes data only to provide their service to us.
         </p>
         <p>
-          When you use an AI feature, the specific content you generate from
-          is sent to our AI provider to produce the result. We don’t use your
+          When you use an AI feature, the specific content you generate from is
+          sent to our AI provider to produce the result. We don’t use your
           private content to train third-party models.
         </p>
       </LegalSection>
 
       <LegalSection n={5} title="Data storage and security">
         <p>
-          Your data is stored on managed cloud infrastructure with encryption
-          in transit (HTTPS) and access controls that scope every request to
-          your own account. We take reasonable technical and organizational
-          measures to protect it, though no system can be perfectly secure.
+          Your data is stored on managed cloud infrastructure with encryption in
+          transit (HTTPS) and access controls that scope every request to your
+          own account. We take reasonable technical and organizational measures
+          to protect it, though no system can be perfectly secure.
         </p>
       </LegalSection>
 
       <LegalSection n={6} title="Your rights and choices">
         <p>
-          You can access and edit most of your information directly in the
-          app. You can request a copy of your data or ask us to delete your
-          account and associated content by emailing{" "}
+          You can access and edit most of your information directly in the app.
+          You can request a copy of your data or ask us to delete your account
+          and associated content by emailing{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
         </p>
         <p>
-          Depending on where you live (including under India’s Digital
-          Personal Data Protection Act), you may have additional rights over
-          your personal data. We honour valid requests.
+          Depending on where you live (including under India’s Digital Personal
+          Data Protection Act), you may have additional rights over your
+          personal data. We honour valid requests.
         </p>
       </LegalSection>
 
@@ -118,16 +117,16 @@ export default function PrivacyPage() {
           Vespor is built for college students. If you are below the age of
           digital consent in your country, please use Vespor only with the
           involvement of a parent or guardian. If you believe a minor has
-          provided us personal data without appropriate consent, contact us
-          and we will address it.
+          provided us personal data without appropriate consent, contact us and
+          we will address it.
         </p>
       </LegalSection>
 
       <LegalSection n={9} title="Changes to this policy">
         <p>
           We may update this policy as the product evolves. We’ll change the
-          “last updated” date above and, for material changes, notify you in
-          the app or by email.
+          “last updated” date above and, for material changes, notify you in the
+          app or by email.
         </p>
       </LegalSection>
 
