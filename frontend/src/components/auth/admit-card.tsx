@@ -9,9 +9,8 @@ import { cn } from "@/lib/utils"
  * the Clerk form (or its fallback) sits.
  *
  * Copy here is sentence case, per the Ember rule that uppercase micro-eyebrows
- * are landing-class only. The `glow-primary`/`tick-corners`/`text-glow` classes
- * below are leftovers from the retired Control Room pass and are CSS no-ops —
- * they render nothing and are left dead deliberately.
+ * are landing-class only. The accent word renders as the page's one Instrument
+ * Serif italic — the same editorial signature as the marketing pages.
  *
  * Presentational only (no hooks) so it can render on the server and still show
  * its full frame when auth is not configured — the form area just holds a
@@ -24,7 +23,7 @@ interface AdmitCardProps {
   stamp: string
   /** Serial-number string rendered in mono, e.g. "VSP·26·ENTRY". */
   serial: string
-  /** Headline; `accent` renders in the phosphor glow. */
+  /** Headline; `accent` renders as the serif italic. */
   title: ReactNode
   accent: string
   /** One-line supporting sentence under the title. */
@@ -44,13 +43,7 @@ export function AdmitCard({
 }: AdmitCardProps) {
   return (
     <div className="relative w-full max-w-md">
-      {/* Ambient phosphor glow behind the terminal */}
-      <div
-        aria-hidden
-        className="glow-primary pointer-events-none absolute -inset-6 -z-10 rounded-[28px] opacity-60 blur-2xl"
-      />
-
-      <div className="panel tick-corners relative overflow-hidden rounded-md">
+      <div className="panel relative overflow-hidden rounded-xl">
         {/* Header rail: mono kicker + live status lamp */}
         <header className="flex items-center justify-between gap-3 border-b border-border px-6 py-3 sm:px-8">
           <span className="label-mono">{kicker}</span>
@@ -66,8 +59,7 @@ export function AdmitCard({
 
           {/* Title */}
           <h1 className="mt-5 font-display text-[26px] font-bold leading-tight tracking-tight text-foreground">
-            {title}{" "}
-            <span className="text-glow text-primary">{accent}</span>
+            {title} <em className="serif-accent">{accent}</em>
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
 

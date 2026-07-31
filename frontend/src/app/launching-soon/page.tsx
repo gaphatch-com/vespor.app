@@ -6,6 +6,8 @@ import { Logo } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
 import { LaunchActions } from "@/components/launching-soon/launch-actions"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
 
@@ -16,49 +18,57 @@ const clerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
 export default function LaunchingSoonPage() {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-16 text-foreground">
-      <div
-        aria-hidden
-        className="grid-field scanlines pointer-events-none fixed inset-0 opacity-70"
-      />
+    <main className="relative flex min-h-screen flex-col bg-background text-foreground">
+      <SiteHeader />
 
-      <div className="cr-boot relative mx-auto w-full max-w-lg">
-        <Panel title="Launching soon" bodyClassName="p-8 sm:p-10">
-          <div className="flex flex-col items-center text-center">
-            <Logo size={44} showWordmark={false} />
+      <section className="relative flex flex-1 items-center justify-center px-4 py-16">
+        <div
+          aria-hidden
+          className="ember-glow pointer-events-none absolute inset-x-0 top-0 h-[420px]"
+        />
+        <div className="relative mx-auto w-full max-w-lg">
+          <Panel title="Launching soon" bodyClassName="p-8 sm:p-10">
+            <div className="flex flex-col items-center text-center">
+              <Logo size={44} showWordmark={false} />
 
-            <StatusLamp tone="warn" label="Opening soon" className="mt-5" />
+              <StatusLamp tone="warn" label="Opening soon" className="mt-5" />
 
-            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Launching{" "}
-              <span className="text-glow text-primary">August 1, 2026</span>
-            </h1>
+              <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Launching <em className="serif-accent">August 1, 2026</em>
+              </h1>
 
-            <p className="mt-2 text-sm text-muted-foreground">
-              We&rsquo;re putting the final touches on your academic second
-              brain.
-            </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                We&rsquo;re putting the final touches on your academic second
+                brain.
+              </p>
 
-            <LaunchCountdown className="mt-8" />
+              <LaunchCountdown className="mt-8" />
 
-            <p className="label-mono mt-8">
-              YOU&rsquo;RE ON THE LIST // WE&rsquo;LL NOTIFY YOU
-            </p>
+              <p className="label-mono mt-8">
+                YOU&rsquo;RE ON THE LIST // WE&rsquo;LL NOTIFY YOU
+              </p>
 
-            {clerkConfigured ? (
-              <LaunchActions />
-            ) : (
-              <div className="mt-6 flex w-full flex-col items-center gap-3">
-                <Button asChild variant="outline" className="pressable w-full">
-                  <Link href="/">
-                    Back to home <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </div>
-        </Panel>
-      </div>
+              {clerkConfigured ? (
+                <LaunchActions />
+              ) : (
+                <div className="mt-6 flex w-full flex-col items-center gap-3">
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="pressable w-full"
+                  >
+                    <Link href="/">
+                      Back to home <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </Panel>
+        </div>
+      </section>
+
+      <SiteFooter />
     </main>
   )
 }

@@ -32,15 +32,11 @@ export function LegalLayout({
   children,
 }: LegalLayoutProps) {
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-background text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader />
 
       {/* Hero — document header */}
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="grid-field scanlines pointer-events-none absolute inset-0 opacity-70"
-        />
         <div className="safe-top relative mx-auto w-full max-w-3xl px-4 pb-8 pt-16 sm:px-6">
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
             {kicker}
@@ -64,7 +60,7 @@ export function LegalLayout({
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6">
           <Reveal>
-            <div className="panel tick-corners rounded-md p-6 sm:p-8">
+            <div className="panel rounded-xl p-6 sm:p-8">
               <div
                 className="
                   space-y-9 text-sm leading-relaxed
