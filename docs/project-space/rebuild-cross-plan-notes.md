@@ -205,6 +205,32 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 07/Marketing — **PARTIAL**, Task 1 only (2026-07-31)
+
+Task 1 landed (`4a3a934`): `LAUNCH_DATE` has one home (`lib/marketing.ts`) instead
+of three, both `SiteHeader`/`SiteFooter` and their mobile panel drive their CTA
+from `getPrimaryCta()`, `Reveal` moved onto the motion tokens, and `JoinCta` lost
+its infinite pulse (a banned decoration animation) plus its hardcoded easing.
+Grep-verified: no `2026-08-01T00:00:00` literal survives outside `lib/marketing.ts`.
+
+**Tasks 2–7 are NOT done.** Stopped deliberately at a clean, building tree rather
+than starting Task 3's ~500-line home rebuild without the context to finish it.
+What remains, in the plan's order:
+
+| Task | Scope | Why it matters |
+| --- | --- | --- |
+| 2 | Port `BunkCalculatorWide`, drop legacy vocabulary | Blocks Task 3 (the home renders it) |
+| 3 | Rebuild the home on `SiteHeader`/`SiteFooter`; delete the 669-line inline `MarketingPage` | The largest single piece. Also the only page without a mobile menu today |
+| 4 | Content contradictions: Squad tier, WhatsApp naming, **Groq→DeepSeek**, the "65+ colleges" claim (false since DEC-037 stopped seeding universities) | These are factual errors on live public pages — arguably the highest-value remaining work in the whole corpus |
+| 5 | Waitlist form gains optional `stream`/`college` (UI-only; the API's Zod schema already accepts both) | — |
+| 6 | `/launching-soon` onto the shared shell; dead classes out of auth + legal | — |
+| 7 | Middleware whitelist for `/features` and `/news`, full gate | **`/features` and `/news` may not be publicly reachable** — worth checking before launch regardless of the rest |
+
+Everything before Task 1 in this document is complete. Plan 07 is the only
+unfinished plan besides the nine unowned surfaces.
+
+---
+
 ## Plan 06/Onboarding (file: 2026-07-29-rebuild-06-onboarding.md) — landed 2026-07-31
 
 The 819-line monolithic wizard split into a persistable draft model plus three
