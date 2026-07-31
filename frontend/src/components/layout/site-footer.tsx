@@ -1,5 +1,10 @@
 import Link from "next/link"
 import { Logo } from "@/components/brand/logo"
+import { getPrimaryCta } from "@/lib/marketing"
+
+// WAITLIST_MODE is a build-time-inlined NEXT_PUBLIC_ read, so a module-level
+// call is deterministic — same pattern the header used before this change.
+const cta = getPrimaryCta()
 
 const columns = [
   {
@@ -9,7 +14,7 @@ const columns = [
       { href: "/pricing", label: "Pricing" },
       { href: "/#faq", label: "FAQ" },
       { href: "/news", label: "News & events" },
-      { href: "/waitlist", label: "Join the waitlist" },
+      { href: cta.href, label: cta.label },
     ],
   },
   {

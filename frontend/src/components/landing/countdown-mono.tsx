@@ -1,9 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-
-// August 1, 2026 at 00:00 IST — matches shared/launch-countdown.tsx.
-const LAUNCH_DATE = new Date("2026-08-01T00:00:00+05:30")
+import { LAUNCH_DATE } from "@/lib/marketing"
 
 function parts() {
   const diff = Math.max(0, LAUNCH_DATE.getTime() - Date.now())

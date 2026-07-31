@@ -1,7 +1,7 @@
 "use client"
 
 import { type ReactNode } from "react"
-import { motion, useReducedMotion } from "framer-motion"
+import { DUR, EASE, motion, useReducedMotion } from "@/lib/motion"
 
 interface RevealProps {
   children: ReactNode
@@ -13,9 +13,10 @@ interface RevealProps {
 }
 
 /**
- * Scroll-triggered reveal for Control Room sections — content fades and rises
- * into place once as it enters the viewport, like an instrument waking up.
- * Reduced-motion users get the content immediately with no animation.
+ * Scroll-triggered reveal for marketing sections — content fades and rises
+ * into place once as it enters the viewport. Uses the one motion vocabulary
+ * (slow reveal, single easing). Reduced-motion users get the content
+ * immediately with no animation.
  */
 export function Reveal({
   children,
@@ -35,7 +36,7 @@ export function Reveal({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: DUR.slow, delay, ease: EASE }}
     >
       {children}
     </motion.div>
