@@ -205,6 +205,34 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 11/Degraded envelope — landed 2026-07-31
+
+Plan 01 Task 3's sweep stopped at 19 of 32 hook files. The thirteen it missed
+were almost entirely the hooks behind the nine unowned surfaces. All eleven of
+those files now carry the envelope — eighteen query functions in total
+(`use-resume` alone holds four).
+
+Converted: `use-expenses` · `use-forum` · `use-friends` · `use-library-items` ·
+`use-internship-applications` · `use-resume` · `use-schedule` ·
+`use-shared-notes` · `use-skills` · `use-certifications` · `use-study-groups`.
+
+**Two functions stayed hand-rolled on purpose**, because `fetchDegradable`'s
+401/404/503 rule would have misclassified their answers:
+
+- `fetchSharedNote` swallows **404**, which means "this note is not shared with
+  you" — a real answer, not an outage. It now returns `degraded: false` on 404
+  and `degraded: true` only on 401/503, which is strictly more than it reported
+  before (it previously threw on both).
+- `fetchMessages` swallows **403**, which means "you are not a member of this
+  group". Same treatment. Its `refetchInterval` poll was preserved — dropping
+  that option would have silently killed live group chat.
+
+No page reads the flag yet; the four cluster plans consume it. Every hook's
+exported `data` type is unchanged, which is why no consumer needed editing.
+Gate: lint clean, `tsc --noEmit` clean, `npm run build` clean.
+
+---
+
 ## Plan 07/Marketing — **COMPLETE bar one held item**: Tasks 2, 3, 6 (2026-07-31)
 
 Supersedes the PARTIAL note below. Landed since it:

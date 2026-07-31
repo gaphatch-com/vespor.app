@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type ForumPostSummary = {
   id: string
@@ -29,38 +30,44 @@ export type ForumPostDetail = Omit<ForumPostSummary, "replyCount"> & {
   replies: ForumReply[]
 }
 
-async function fetchPosts(subjectId?: string): Promise<ForumPostSummary[]> {
+async function fetchPosts(subjectId?: string) {
   const qs = subjectId ? `?subjectId=${subjectId}` : ""
-  const res = await fetch(`/api/forum${qs}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load forum posts")
-  return res.json()
+  return fetchDegradable<ForumPostSummary[]>(`/api/forum${qs}`, [])
 }
 
 export function useForumPosts(subjectId?: string) {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["forum-posts", user?.id, subjectId ?? null],
     queryFn: () => fetchPosts(subjectId),
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
-async function fetchPost(id: string): Promise<ForumPostDetail | null> {
-  const res = await fetch(`/api/forum/${id}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) return null
-  if (!res.ok) throw new Error("Failed to load post")
-  return res.json()
+async function fetchPost(id: string) {
+  return fetchDegradable<ForumPostDetail | null>(`/api/forum/${id}`, null)
 }
 
 export function useForumPost(id: string | null) {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["forum-post", user?.id, id],
     queryFn: () => fetchPost(id as string),
     enabled: Boolean(id),
     staleTime: 15 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreatePost() {

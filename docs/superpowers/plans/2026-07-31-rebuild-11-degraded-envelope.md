@@ -912,7 +912,7 @@ cd /Users/nishhaamm/Desktop/projects/vespor
 grep -c "degraded: query.data?.degraded ?? false" frontend/src/hooks/use-expenses.ts frontend/src/hooks/use-forum.ts frontend/src/hooks/use-friends.ts frontend/src/hooks/use-library-items.ts frontend/src/hooks/use-internship-applications.ts frontend/src/hooks/use-resume.ts frontend/src/hooks/use-schedule.ts frontend/src/hooks/use-shared-notes.ts frontend/src/hooks/use-skills.ts frontend/src/hooks/use-certifications.ts frontend/src/hooks/use-study-groups.ts
 ```
 
-Expected counts: `use-resume.ts` 4 · `use-expenses.ts` 2 · `use-forum.ts` 2 · `use-shared-notes.ts` 2 · `use-study-groups.ts` 2 · every other file 1. Total 19 across 17 query functions plus the two hand-rolled ones.
+Expected counts: `use-resume.ts` 4 · `use-expenses.ts` 2 · `use-forum.ts` 2 · `use-shared-notes.ts` 2 · `use-study-groups.ts` 2 · every other file 1. Total 18 — one per query function, including the two that stay hand-rolled.
 
 - [ ] **Step 3: Lint**
 

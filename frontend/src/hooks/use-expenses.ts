@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
 import type { Bucket, Granularity } from "@/lib/expenses"
+import { fetchDegradable } from "@/lib/degraded"
 
 export const EXPENSE_CATEGORIES = [
   "FOOD",
@@ -53,36 +54,45 @@ export type ExpenseSummary = {
   count: number
 }
 
-async function fetchExpenses(): Promise<Expense[]> {
-  const res = await fetch("/api/expenses")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load expenses")
-  return res.json()
+async function fetchExpenses() {
+  return fetchDegradable<Expense[]>("/api/expenses", [])
 }
 
 export function useExpenses() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["expenses", user?.id],
     queryFn: fetchExpenses,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
-async function fetchSummary(granularity: Granularity): Promise<ExpenseSummary | null> {
-  const res = await fetch(`/api/expenses/summary?granularity=${granularity}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) return null
-  if (!res.ok) throw new Error("Failed to load expense summary")
-  return res.json()
+async function fetchSummary(granularity: Granularity) {
+  return fetchDegradable<ExpenseSummary | null>(
+    `/api/expenses/summary?granularity=${granularity}`,
+    null
+  )
 }
 
 export function useExpenseSummary(granularity: Granularity) {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["expenses-summary", user?.id, granularity],
     queryFn: () => fetchSummary(granularity),
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateExpense() {

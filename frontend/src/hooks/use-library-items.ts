@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export const LIBRARY_ITEM_STATUSES = [
   "WISHLIST",
@@ -39,20 +40,23 @@ export type LibraryItemInput = {
   notes?: string
 }
 
-async function fetchLibraryItems(): Promise<LibraryItem[]> {
-  const res = await fetch("/api/library-items")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load library items")
-  return res.json()
+async function fetchLibraryItems() {
+  return fetchDegradable<LibraryItem[]>("/api/library-items", [])
 }
 
 export function useLibraryItems() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["library-items", user?.id],
     queryFn: fetchLibraryItems,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateLibraryItem() {

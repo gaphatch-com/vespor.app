@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export const APPLICATION_STAGES = [
   "WISHLIST",
@@ -40,20 +41,26 @@ export type ApplicationInput = {
   notes?: string
 }
 
-async function fetchApplications(): Promise<InternshipApplication[]> {
-  const res = await fetch("/api/internship-applications")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load applications")
-  return res.json()
+async function fetchApplications() {
+  return fetchDegradable<InternshipApplication[]>(
+    "/api/internship-applications",
+    []
+  )
 }
 
 export function useInternshipApplications() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["internship-applications", user?.id],
     queryFn: fetchApplications,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateApplication() {
