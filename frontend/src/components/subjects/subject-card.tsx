@@ -3,8 +3,14 @@
 import Link from "next/link"
 import { Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { MasteryRing } from "@/components/shared/mastery-ring"
+import { subjectColorVar } from "@/lib/subject-colors"
 import type { Subject } from "@/hooks/use-subjects"
+
+// No mastery signal here any more. `masteryScore` is `Float @default(0)` with
+// zero write paths anywhere in the app, so every card would render an
+// identical 0% — a fake metric that reads as failure on a brand-new subject.
+// The dashboard's "Avg. mastery" tile, the subject hub's mastery gauge and
+// WeaknessRadar were all removed for the same reason (spec §9).
 
 export function SubjectCard({
   subject,
@@ -15,27 +21,25 @@ export function SubjectCard({
   onEdit: () => void
   onDelete: () => void
 }) {
-  const color = subject.color ?? "hsl(var(--primary))"
-  const mastery = Math.round(subject.masteryScore)
+  // Through the token shim, so legacy hex and token keys both resolve to
+  // hsl(var(--subject-N)) — theme-reactive, and no raw color is ever read.
+  const color = subjectColorVar(subject.color)
 
   return (
     <div
-      className="panel group flex h-full flex-col gap-4 rounded-xl border-l-[3px] p-4 transition-all duration-150 hover:-translate-y-px hover:border-primary/30"
+      className="panel group flex h-full flex-col gap-4 rounded-xl border-l-[3px] p-4 transition-colors duration-150 hover:border-primary/30"
       style={{ borderLeftColor: color }}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <Link
-            href={`/subjects/${subject.id}`}
-            className="block truncate font-display text-base font-semibold text-foreground hover:text-primary"
-          >
-            {subject.name}
-          </Link>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {subject.code || "No code"}
-          </p>
-        </div>
-        <MasteryRing percent={mastery} color={color} size={40} />
+      <div className="min-w-0">
+        <Link
+          href={`/subjects/${subject.id}`}
+          className="block truncate font-display text-base font-semibold text-foreground hover:text-primary"
+        >
+          {subject.name}
+        </Link>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {subject.code || "No code"}
+        </p>
       </div>
 
       <div className="mt-auto flex items-center justify-between border-t border-border pt-3">

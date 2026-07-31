@@ -205,6 +205,42 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 09/Subjects list, card & dialog (file: 2026-07-29-rebuild-09-subjects-list.md) — landed 2026-07-31
+
+- PROVIDED: the subject-color token migration is now complete at its **source**. `subject-dialog.tsx` writes `"subject-1"`…`"subject-6"`, never hex. No DB rows were rewritten and no backfill exists — a legacy-hex subject opens with the right swatch pre-selected (via `subjectColorKey`) and migrates itself the next time it is saved. Plan 04's Overview tab already wrote keys independently; the two agree.
+- FIXED — the bug this plan existed for: `/subjects` had **no error state**. A failed `/api/subjects` fell through to "Add your first subject", telling a student with twelve subjects they had none and inviting them to re-create one. Four states now render in order.
+- DELETED: `components/shared/mastery-ring.tsx` — grep-verified zero consumers (Plan 03 removed the dashboard usage and deleted `weakness-radar.tsx`; Task 2 here removed the last one).
+
+### Deviation 18. The mastery meter was dropped, not rebuilt
+
+Plan 09 Task 2 says to replace `MasteryRing` on the subject card with "a compact,
+token-colored meter" so the information survives. It was removed outright instead.
+
+`masteryScore` is `Float @default(0)` in the schema with **zero write paths** in
+the entire app — `grep -rn masteryScore` finds only reads. Every card would
+therefore render an identical 0% bar forever, which on a brand-new subject reads
+as failure rather than as "no data". That is precisely the dead metric spec §9
+names, and the sibling plans already acted on it: Plan 03 deleted the dashboard's
+"Avg. mastery" tile, Plan 04 removed the subject hub's mastery gauge, and
+`WeaknessRadar` died with `/planner`. Rebuilding the signal here would have
+reintroduced, on the most-visited list in the app, the exact thing three other
+plans removed.
+
+**If mastery ever gets a write path, the card is where the meter belongs** — the
+plan's `role="progressbar"` + `aria-valuenow` + never-color-alone spec still
+stands and should be followed then.
+
+### Deviation 19. Swatch selection uses `ring`, focus uses `outline`
+
+Plan 09 Task 1 asks for a selection ring and "a visible focus ring distinct from
+the selection ring". Both drawn with `ring-*` would collide — `focus-visible:ring-ring`
+and `ring-subject-N` set the same property, so focusing the chosen swatch would
+hide which swatch is chosen. Selection is `ring-2 ring-subject-N` (static local
+map, since `lib/subject-colors.ts` is Plan 01's and read-only); focus is
+`focus-visible:outline-2 outline-ring`. Different properties, both visible at once.
+
+---
+
 ## Plan 04/Subjects & Life (file: 2026-07-29-rebuild-04-subjects-life.md) — landed 2026-07-31
 
 Plan 04 says to record these in the PR body rather than here, because parallel

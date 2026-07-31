@@ -15,17 +15,39 @@ import {
   useUpdateSubject,
   type Subject,
 } from "@/hooks/use-subjects"
+import {
+  SUBJECT_BG,
+  SUBJECT_COLOR_KEYS,
+  subjectColorKey,
+  type SubjectColorKey,
+} from "@/lib/subject-colors"
+import { cn } from "@/lib/utils"
 
-// The 6-color subject palette — ember orange leads, matching --chart-1..6:
-// orange, amber, green, violet, rose, blue.
-const COLORS = [
-  "#C4501F",
-  "#D98324",
-  "#3E8E68",
-  "#7C5CC4",
-  "#C93D6B",
-  "#3B77C2",
-]
+// This dialog is the only place in the app that WRITES Subject.color, so it
+// is where the hex-to-token migration has to happen. New writes store a token
+// key; the six legacy hex stay in the database and map display-side forever
+// via subjectColorKey (contracts §5.3, DEC-039).
+
+/** "Choose color #3E8E68" is useless read aloud. Name the colors. */
+const SUBJECT_COLOR_LABEL: Record<SubjectColorKey, string> = {
+  "subject-1": "ember",
+  "subject-2": "amber",
+  "subject-3": "green",
+  "subject-4": "violet",
+  "subject-5": "rose",
+  "subject-6": "blue",
+}
+
+/* Static ring map — Tailwind cannot see a computed `ring-subject-${n}`. Local
+   to this file: lib/subject-colors.ts is Plan 01's and read-only. */
+const SUBJECT_RING: Record<SubjectColorKey, string> = {
+  "subject-1": "ring-subject-1",
+  "subject-2": "ring-subject-2",
+  "subject-3": "ring-subject-3",
+  "subject-4": "ring-subject-4",
+  "subject-5": "ring-subject-5",
+  "subject-6": "ring-subject-6",
+}
 
 export function SubjectDialog({
   open,
@@ -43,14 +65,17 @@ export function SubjectDialog({
   const [name, setName] = useState("")
   const [code, setCode] = useState("")
   const [creditHours, setCreditHours] = useState("")
-  const [color, setColor] = useState(COLORS[0])
+  const [color, setColor] = useState<SubjectColorKey>(SUBJECT_COLOR_KEYS[0])
 
   useEffect(() => {
     if (open) {
       setName(subject?.name ?? "")
       setCode(subject?.code ?? "")
       setCreditHours(subject?.creditHours ? String(subject.creditHours) : "")
-      setColor(subject?.color ?? COLORS[0])
+      // Load-bearing: a subject saved with #3E8E68 must open with the green
+      // swatch already selected. Seeding the raw value would leave nothing
+      // selected and silently reset the student's color on save.
+      setColor(subjectColorKey(subject?.color))
     }
   }, [open, subject])
 
@@ -132,20 +157,21 @@ export function SubjectDialog({
               Color
             </label>
             <div className="flex flex-wrap gap-2.5">
-              {COLORS.map((c) => (
+              {SUBJECT_COLOR_KEYS.map((key) => (
                 <button
-                  key={c}
+                  key={key}
                   type="button"
-                  onClick={() => setColor(c)}
-                  aria-label={`Choose color ${c}`}
-                  className="h-7 w-7 rounded-full transition-shadow duration-150"
-                  style={{
-                    backgroundColor: c,
-                    boxShadow:
-                      color === c
-                        ? `0 0 0 2px hsl(var(--card)), 0 0 0 4px ${c}`
-                        : "none",
-                  }}
+                  onClick={() => setColor(key)}
+                  aria-label={`Choose ${SUBJECT_COLOR_LABEL[key]}`}
+                  aria-pressed={color === key}
+                  className={cn(
+                    // Selection is a ring, focus is an outline — deliberately
+                    // different properties, so a focused swatch never hides
+                    // which swatch is chosen.
+                    "h-7 w-7 rounded-full ring-offset-2 ring-offset-card transition-shadow duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    SUBJECT_BG[key],
+                    color === key && `ring-2 ${SUBJECT_RING[key]}`
+                  )}
                 />
               ))}
             </div>
