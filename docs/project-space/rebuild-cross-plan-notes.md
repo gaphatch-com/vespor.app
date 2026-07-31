@@ -104,7 +104,7 @@ usages.
 | ~~`POST /api/notes` `{}` → `/notes/[id]`~~ — **already works**, no plan action needed | — | ⌘K `new-note` |
 | ~~`?subject=` scoping on `/attendance` and `/marks`~~ — **landed** | Plan 04 | — |
 | ~~`FinishSetupInvite` component~~ — **landed + mounted** `0c771bc` | Plan 06 | — |
-| A plan for the nine unowned surfaces | **unassigned** | their rebuild |
+| ~~A plan for the nine unowned surfaces~~ — **discharged**, Plans 11–15 (2026-07-31) | Plans 11–15 | — |
 
 **All six primary destinations now resolve** as of `1ae8b96`.
 
@@ -204,6 +204,80 @@ they match both the transition and animation plugins.
 `AttendanceSection` rows link to `/attendance?subject=<id>`. Until Plan 04 adds
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
+
+## The nine unowned surfaces are owned — corpus close-out (2026-07-31)
+
+Plans 11–15 closed the gap this document opened with. Every route the three
+`merge: v2 feature batch` commits brought in now belongs to a plan, carries the
+degraded envelope, renders four states, and is reachable from its destination.
+
+The **"Pending obligations"** table's last unassigned row — *"A plan for the nine
+unowned surfaces"* — is discharged.
+
+| Surface | Plan | Page lines before → after |
+| --- | --- | --- |
+| `/library` | 12 | 174 → 155 (+ `library-stats`) |
+| `/shared-notes` (+`[id]`) | 12 | 148 → 140 (+ `shared-note-card`) |
+| `/expenses` | 13 | 484 → 70 (+ 6 files) |
+| `/schedule` | 13 | 176 → 190 |
+| `/forum` | 14 | 615 → 33 (+ 9 files) |
+| `/friends` | 14 | 226 → 230 |
+| `/resume` | 15 | 706 → 78 (+ 6 files) |
+| `/skills` | 15 | 383 → 18 (+ 6 files) |
+| `/placements` | 15 | 96 → 108 |
+
+**What was actually wrong, across all four clusters:** every one of the nine
+rendered its *empty state* when a fetch failed. An outage told a student they had
+no expenses, no shared notes, no friends, no applications, no questions on their
+campus. That is the single defect this whole corpus of work existed to fix, and
+it is now fixed on all nine.
+
+⚠️ **Still unverified by machine, and it matters:** nothing in Plans 11–15 has
+been exercised signed-in. The gates were lint, `tsc --noEmit`, `npm run build`,
+and a 200 from a running dev server — compilation, not behaviour. The
+forced-failure pass that would prove `ErrorCard` renders where an empty state
+used to is the one test that matters most here and it has not been run. Clerk's
+Turnstile still cannot be cleared headlessly (same wall as 2026-07-28).
+
+---
+
+## Plan 15/Career cluster — landed 2026-07-31
+
+`/resume`, `/skills`, `/placements` rebuilt. Career has no hub page — `/resume`
+**is** the destination's landing surface — so it carries the cross-links.
+
+**Two of the corpus' largest page files came apart.** `/resume`'s five sections
+moved to `components/resume/*` (plus `resume-pdf.ts` for the download helper and
+`fmtMonth`); `/skills`' five to `components/skills/*` (plus `cert-format.ts`).
+706 → 78 lines and 383 → 18.
+
+**Defects fixed:**
+
+1. **`/placements` rendered a full-page "Track your first application"
+   invitation on a failed fetch** — to a student with fifteen in flight, it reads
+   as though the board lost them. It now runs the ladder, and its hand-rolled
+   empty panel became the shared `EmptyState`.
+2. **`/resume` navigated with `window.location.href = "/skills"`** — a full
+   document reload that discarded the React tree, the Clerk session state and the
+   entire query cache to move between two pages of the same destination. Now a
+   `router.push`.
+3. **`/placements` was unreachable from its own destination.** `lib/nav.ts` puts
+   it under Career, whose href is `/resume`, and `/resume` linked only `/skills`.
+   `SkillsSummary` now names both.
+4. **Seven reads across the three pages had no error branch.**
+5. **PDF export failure vanished with its toast.** The page now keeps an
+   `exportError` line under the header, so a student who stepped away can still
+   see the last attempt failed.
+
+`ProfileForm`'s render-phase hydration block was kept deliberately (an effect
+there would flash empty inputs), and its failed-read branch returns `ErrorCard`
+rather than falling through to blank inputs — saving a blank form over a profile
+that merely failed to load would have been data loss.
+
+**Verified:** lint clean (zero warnings), `tsc --noEmit` clean, build compiled,
+all three routes serve 200.
+
+---
 
 ## Plan 14/Campus cluster — landed 2026-07-31
 
