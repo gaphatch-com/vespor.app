@@ -103,7 +103,7 @@ usages.
 | ~~`/focus?autostart=1` starts a session on mount~~ — **landed** `46ee4c6` | Plan 05 | — |
 | ~~`POST /api/notes` `{}` → `/notes/[id]`~~ — **already works**, no plan action needed | — | ⌘K `new-note` |
 | ~~`?subject=` scoping on `/attendance` and `/marks`~~ — **landed** | Plan 04 | — |
-| `FinishSetupInvite` component | Plan 06 | Plan 03 mounts it |
+| ~~`FinishSetupInvite` component~~ — **landed + mounted** `0c771bc` | Plan 06 | — |
 | A plan for the nine unowned surfaces | **unassigned** | their rebuild |
 
 **All six primary destinations now resolve** as of `1ae8b96`.
@@ -204,6 +204,50 @@ they match both the transition and animation plugins.
 `AttendanceSection` rows link to `/attendance?subject=<id>`. Until Plan 04 adds
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
+
+## Plan 06/Onboarding (file: 2026-07-29-rebuild-06-onboarding.md) — landed 2026-07-31
+
+The 819-line monolithic wizard split into a persistable draft model plus three
+presentational components. `POST /api/onboarding/complete` is untouched — same
+fields, same `.strict()` schema, same idempotency; the client just started
+sending the `batch` and per-slot `room` fields the API always accepted.
+
+- PROVIDED: `components/onboarding/finish-setup-invite.tsx`. **This closes the last pending obligation in this document** — Plan 03 recorded the mount as pending because the component did not exist when the Today timeline was assembled. `<FinishSetupInvite />` is now mounted at the top of `dashboard/page.tsx` (`0c771bc`).
+
+### The three defects it fixed
+
+1. **A refresh at step 8 cost the student everything.** All nine steps lived in `useState`. Every answer now mirrors into `localStorage` under `vespor:onboarding:v1:<clerkId>`, restores on return with a "Picked up where you left off" toast, and is cleared **only** on a 2xx from the API.
+2. **A 503 told the student "Saved — will sync once the database is connected", then navigated to `/dashboard`.** Nothing had been written and the state was gone. A 503 now says nothing was saved, keeps them on the page, and leaves the draft intact.
+3. **Every 400's `error` string was discarded** by a bare `throw new Error()`, so "endTime must be after startTime" surfaced as "Couldn't save. Please try again." The response body's `error` is now surfaced verbatim.
+
+Also fixed: `defaultTermDates()` used `toISOString().slice(0, 10)`, which set the term start to **yesterday** for every IST student onboarding before 05:30. `localDate()` reads the local calendar instead.
+
+### Interaction cost: ~100 taps → ~25
+
+The timetable step was four dropdowns per class. It is now a paint grid — pick a
+subject, tap the hours it meets. 7 days × 11 hours = 77 cells, deliberately under
+the API's `MAX_SLOTS = 80`, so a fully painted grid can never be rejected. Non-hour-aligned
+times (09:30 starts) are out of scope by design; the hint points at `/timetable`
+for fine-tuning.
+
+The step rail also kills the 6-Back-6-Continue tax: every visited step is one tap
+away, and steps beyond the furthest reached stay locked so a forward jump cannot
+skip validation.
+
+### `/api/universities` is fetched late and windowed
+
+The old wizard fetched the whole university table the moment step 0 mounted. The
+fetch is now deferred until the college step is reached, and the match list is
+hand-windowed (fixed 44px rows, scroll-position slicing — no new dependency; the
+repo has no virtualization library and this plan did not add one). The old
+`slice(0, 5)` cap is gone, so every match is reachable by scrolling.
+
+**Note for whoever owns `/api/universities`:** it still takes no query param, so
+filtering is client-side over the full table. That is fine at current registry
+size and was explicitly in scope-bounds here, but a search param would let the
+picker stop downloading the whole table.
+
+---
 
 ## Plan 10/Settings & Library (file: 2026-07-29-rebuild-10-settings-library.md) — landed 2026-07-31
 
