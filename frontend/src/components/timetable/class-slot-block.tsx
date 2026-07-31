@@ -1,12 +1,14 @@
 "use client"
 
 import { Pencil, Trash2 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { subjectColorKey } from "@/lib/subject-colors"
 import type { ClassSlot } from "@/hooks/use-class-slots"
 
 /**
- * A single scheduled class — colored by subject, with a visible name label
- * (never color-alone) plus a mono time readout and optional room.
+ * A single scheduled class — tinted by its subject's token pair, with a
+ * visible name label (never color-alone) plus a mono time readout and room.
+ * `subjectColorKey` maps whatever the DB holds (legacy hex, token key, null)
+ * to a token, so no raw hex ever reaches an inline style (contracts §5.3).
  */
 export function ClassSlotBlock({
   slot,
@@ -17,18 +19,15 @@ export function ClassSlotBlock({
   onEdit: () => void
   onDelete: () => void
 }) {
-  const color = slot.subject.color
-  const style = color
-    ? { backgroundColor: `${color}1a`, borderLeftColor: color }
-    : undefined
+  const key = subjectColorKey(slot.subject.color)
 
   return (
     <div
-      className={cn(
-        "group relative rounded-md border-l-[3px] border-border/60 bg-card px-2.5 py-2 pressable",
-        !color && "border-l-primary bg-primary/10"
-      )}
-      style={style}
+      className="pressable group relative rounded-md border-l-[3px] bg-card px-2.5 py-2"
+      style={{
+        backgroundColor: `hsl(var(--${key}) / 0.1)`,
+        borderLeftColor: `hsl(var(--${key}))`,
+      }}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">

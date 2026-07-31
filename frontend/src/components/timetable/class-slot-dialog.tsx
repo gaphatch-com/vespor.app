@@ -36,11 +36,16 @@ export function ClassSlotDialog({
   onOpenChange,
   slot,
   defaultDay,
+  defaultStart,
+  defaultEnd,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   slot?: ClassSlot | null
   defaultDay?: DayOfWeek
+  /** Prefill for create mode — the tapped cell's times, not always 09:00. */
+  defaultStart?: string
+  defaultEnd?: string
 }) {
   const isEdit = Boolean(slot)
   const { data: subjects } = useSubjects()
@@ -57,11 +62,11 @@ export function ClassSlotDialog({
     if (open) {
       setSubjectId(slot?.subject.id ?? "")
       setDay(slot?.day ?? defaultDay ?? "MON")
-      setStartTime(slot?.startTime ?? "09:00")
-      setEndTime(slot?.endTime ?? "10:00")
+      setStartTime(slot?.startTime ?? defaultStart ?? "09:00")
+      setEndTime(slot?.endTime ?? defaultEnd ?? "10:00")
       setRoom(slot?.room ?? "")
     }
-  }, [open, slot, defaultDay])
+  }, [open, slot, defaultDay, defaultStart, defaultEnd])
 
   const pending = create.isPending || update.isPending
 
