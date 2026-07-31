@@ -1,7 +1,7 @@
-import { MarketingPage } from "@/components/landing/marketing-page"
+import { HomePage } from "@/components/landing/home-page"
 
-// Always shows the marketing page — no auth redirect — so /landing works as
-// a stable preview URL even while signed in.
+// Always shows the home page — no auth redirect — so /landing works as a
+// stable preview URL even while signed in.
 export default function LandingPage() {
-  return <MarketingPage />
+  return <HomePage />
 }

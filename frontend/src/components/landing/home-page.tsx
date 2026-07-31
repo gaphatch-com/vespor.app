@@ -1,0 +1,382 @@
+import Link from "next/link"
+import { Check } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
+import { BunkCalculatorWide } from "@/components/landing/bunk-calculator-wide"
+import { CountdownMono } from "@/components/landing/countdown-mono"
+import { JoinCta } from "@/components/landing/join-cta"
+import { Reveal } from "@/components/landing/reveal"
+import { WaitlistCount } from "@/components/landing/waitlist-count"
+import { getPrimaryCta } from "@/lib/marketing"
+
+// The one home page, shared by "/" (auth-aware) and "/landing" (no-redirect
+// preview alias). Warm editorial: paper surfaces, Bricolage display with one
+// Instrument Serif accent per heading, JetBrains mono eyebrows, orange as
+// warmth. Built on the shared SiteHeader/SiteFooter shell — the old inline
+// 669-line MarketingPage shell (and its phantom Squad tier, 65+ colleges
+// claim, and marquee) is gone.
+
+const steps = [
+  {
+    n: "01",
+    title: "Add your subjects",
+    body: "Set up each course once — notes, files and deadlines organize themselves underneath it.",
+  },
+  {
+    n: "02",
+    title: "Log a class in seconds",
+    body: "Mark attendance as you go. Vespor tracks the running percentage against your college's minimum.",
+  },
+  {
+    n: "03",
+    title: "Let it do the math",
+    body: "See exactly how many classes you can skip, and let AI turn your notes into flashcards before the exam.",
+  },
+]
+
+const features = [
+  {
+    title: "Subject library",
+    body: "Every course as its own hub — notes, files and links, organized by subject instead of six apps.",
+    wide: true,
+  },
+  {
+    title: "Bunk calculator",
+    body: "See instantly how many classes you can safely skip — live against your college's minimum.",
+  },
+  {
+    title: "AI study tools",
+    body: "Flashcards and quizzes from your own notes in seconds — not a blank prompt box.",
+  },
+  {
+    title: "Marks & CGPA",
+    body: "Your real grades on your own college's scale — not a guess.",
+  },
+  {
+    title: "Community library",
+    body: "Verified notes and past-year papers from seniors and classmates at your own college — your library starts the moment you type your college's name.",
+    wide: true,
+  },
+]
+
+const freePerks = [
+  "Up to 5 subjects",
+  "Notes, files & tasks",
+  "Attendance + bunk calculator",
+  "3 AI generations / day",
+  "1 GB storage",
+]
+
+const proPerks = [
+  "Unlimited subjects",
+  "Unlimited AI flashcards & quizzes",
+  "Unlimited marks, grades & CGPA history",
+  "Upload to the community",
+  "10 GB storage",
+]
+
+const faqs = [
+  {
+    q: "Is Vespor free?",
+    a: "Yes — the Free plan covers subjects, notes, files, tasks and the bunk calculator, forever. Student Pro (₹99/mo) adds unlimited AI tools, full marks history and community uploads.",
+  },
+  {
+    q: "How does the bunk calculator work?",
+    a: "You mark attendance per subject; Vespor tracks your running percentage against your college's minimum (75% by default, adjustable per subject) and tells you exactly how many classes you can still skip — or how many you need to attend to recover.",
+  },
+  {
+    q: "Which colleges does it support?",
+    a: "Any college. You type your college's name when you set up your account, and your community library organizes itself around it from day one — no preset list to wait for.",
+  },
+  {
+    q: "When does it launch?",
+    a: "Beta opens August 1, 2026. Waitlist members get in first, with free Student Pro during the beta.",
+  },
+]
+
+const eyebrow =
+  "font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
+
+export function HomePage() {
+  const cta = getPrimaryCta()
+
+  return (
+    <main className="relative flex min-h-screen flex-col bg-background text-foreground">
+      <SiteHeader />
+
+      {/* ── Hero ───────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className="ember-glow pointer-events-none absolute inset-x-0 top-0 h-[480px]"
+        />
+        <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:px-6 sm:pb-28 sm:pt-24">
+          <p className={`justify-center ${eyebrow} flex items-center gap-2`}>
+            For India&rsquo;s college students — beta opens Aug 1
+          </p>
+          <h1 className="mx-auto mt-6 max-w-3xl font-display text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+            Know exactly when you can{" "}
+            <em className="serif-accent">skip class.</em>
+          </h1>
+          <p className="mx-auto mt-7 max-w-md text-base text-muted-foreground sm:text-lg">
+            Notes, files, deadlines and attendance — out of six apps and a dozen
+            WhatsApp groups, into one calm place that shows you where you stand.
+          </p>
+
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" className="rounded-full px-7">
+              <Link href={cta.href}>{cta.label}</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="rounded-full border-border px-7"
+            >
+              <a href="#calculator">Try the calculator</a>
+            </Button>
+          </div>
+
+          <p className="mt-6 font-mono text-xs text-muted-foreground">
+            <span className="text-muted-foreground/70">launch in</span>{" "}
+            <CountdownMono className="text-foreground" />
+            <WaitlistCount className="ml-3 border-l border-border pl-3 text-muted-foreground" />
+          </p>
+        </div>
+      </section>
+
+      {/* ── Bunk calculator — the honest demo ──────────────────── */}
+      <section id="calculator" className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <Reveal>
+            <p className={eyebrow}>(01) — Live demo</p>
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              The <em className="serif-accent">bunk</em> calculator.
+            </h2>
+            <p className="mt-3 max-w-lg text-muted-foreground">
+              This is the real thing, live — the same production math the app
+              runs. Drag the sliders and watch your margin against the 75%
+              minimum.
+            </p>
+          </Reveal>
+          <div className="mt-10">
+            <BunkCalculatorWide />
+          </div>
+        </div>
+      </section>
+
+      {/* ── How it works ───────────────────────────────────────── */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <Reveal>
+            <p className={eyebrow}>(02) — How it works</p>
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Three steps from <em className="serif-accent">scattered</em> to
+              organized.
+            </h2>
+          </Reveal>
+          <div className="mt-12 divide-y divide-border border-t border-border">
+            {steps.map((s) => (
+              <Reveal key={s.n}>
+                <div className="grid gap-4 py-8 sm:grid-cols-[auto_1fr_1.4fr] sm:items-baseline sm:gap-10">
+                  <span className="font-display text-3xl font-bold text-primary">
+                    {s.n}
+                  </span>
+                  <h3 className="font-display text-lg font-semibold">
+                    {s.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">{s.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Features ───────────────────────────────────────────── */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <Reveal>
+            <p className={eyebrow}>(03) — Features</p>
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Everything you need <em className="serif-accent">for the term.</em>
+            </h2>
+            <p className="mt-3 max-w-lg text-muted-foreground">
+              Nothing to configure — ready the moment you add your first
+              subject.
+            </p>
+          </Reveal>
+
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {features.map((f) => (
+              <Reveal
+                key={f.title}
+                className={f.wide ? "md:col-span-2" : undefined}
+              >
+                <div className="panel h-full rounded-xl p-6">
+                  <h3 className="font-display text-lg font-semibold">
+                    {f.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{f.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal>
+            <p className="mt-8 text-sm text-muted-foreground">
+              Want the live demos?{" "}
+              <Link
+                href="/features"
+                className="font-medium text-primary underline underline-offset-2"
+              >
+                Try two of them on the features page
+              </Link>
+              .
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Pricing (Free + Student Pro — the only two tiers) ──── */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <Reveal>
+            <p className={eyebrow}>(04) — Pricing</p>
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Simple, <em className="serif-accent">student-priced.</em>
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Start free, forever. Upgrade when you want unlimited AI.
+            </p>
+          </Reveal>
+
+          <div className="mx-auto mt-12 grid max-w-3xl gap-5 sm:grid-cols-2">
+            <Reveal>
+              <div className="panel flex h-full flex-col rounded-xl p-7">
+                <h3 className="font-display text-lg font-semibold">Free</h3>
+                <p className="mt-3 font-display text-4xl font-extrabold">
+                  ₹0
+                  <span className="ml-1 text-sm font-medium text-muted-foreground">
+                    / forever
+                  </span>
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Everything to survive the term.
+                </p>
+                <ul className="mt-6 flex-1 space-y-3 text-sm">
+                  {freePerks.map((p) => (
+                    <li key={p} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="mt-7 w-full rounded-full border-border"
+                >
+                  <Link href={cta.href}>{cta.label}</Link>
+                </Button>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.08}>
+              <div className="h-full rounded-xl ring-1 ring-primary/30">
+                <div className="panel flex h-full flex-col rounded-xl p-7">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-display text-lg font-semibold">
+                      Student Pro
+                    </h3>
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                      Most popular
+                    </span>
+                  </div>
+                  <p className="mt-3 font-display text-4xl font-extrabold">
+                    ₹99
+                    <span className="ml-1 text-sm font-medium text-muted-foreground">
+                      / month
+                    </span>
+                  </p>
+                  <p className="mt-2 text-sm text-primary">
+                    or ₹799 / year — save 33%
+                  </p>
+                  <ul className="mt-6 flex-1 space-y-3 text-sm">
+                    {proPerks.map((p) => (
+                      <li key={p} className="flex items-start gap-2.5">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <span>{p}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button asChild className="mt-7 w-full rounded-full">
+                    <Link href={cta.href}>{cta.label}</Link>
+                  </Button>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal>
+            <p className="mt-8 text-center text-sm text-muted-foreground">
+              <Link
+                href="/pricing"
+                className="font-medium text-primary underline underline-offset-2"
+              >
+                Compare plans in full
+              </Link>
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── FAQ ────────────────────────────────────────────────── */}
+      <section id="faq" className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-28">
+          <Reveal>
+            <p className={eyebrow}>(05) — FAQ</p>
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Questions, <em className="serif-accent">answered.</em>
+            </h2>
+          </Reveal>
+          <div className="mt-10 divide-y divide-border border-t border-border">
+            {faqs.map((f) => (
+              <details key={f.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display font-semibold">
+                  {f.q}
+                  <span
+                    aria-hidden
+                    className="text-primary transition-transform group-open:rotate-45"
+                    style={{
+                      transition: "transform var(--dur-fast) var(--ease-out)",
+                    }}
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm text-muted-foreground">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Final CTA — the live counter is the social proof ───── */}
+      <section className="safe-bottom border-t border-border">
+        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24">
+          <Reveal>
+            <JoinCta ctaHref={cta.href} ctaLabel={cta.label} />
+            <p className="mx-auto mt-4 max-w-lg text-sm text-muted-foreground">
+              Opens August 1, 2026 — <CountdownMono />. First through the door
+              get free Student Pro during the beta.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </main>
+  )
+}
