@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard, PageSkeleton } from "@/components/shared/async-states"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { NoteEditor } from "@/components/notes/note-editor"
 import { useSharedNote } from "@/hooks/use-shared-notes"
@@ -12,14 +12,30 @@ export default function SharedNoteViewerPage() {
   const params = useParams<{ id: string }>()
   const id = params.id
   const router = useRouter()
-  const { data: note, isLoading } = useSharedNote(id)
+  const { data: note, isPending, isError, degraded, refetch } = useSharedNote(id)
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-80 w-full rounded-xl" />
+        <PageSkeleton rows={3} />
+      </div>
+    )
+  }
+
+  // `degraded` means we could not ask (401/503). A plain null with no flag is
+  // the API's real answer: this note is not shared with you.
+  if (isError || degraded) {
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => router.push("/shared-notes")}
+        >
+          <ArrowLeft className="h-4 w-4" /> Shared notes
+        </Button>
+        <ErrorCard onRetry={() => void refetch()} />
       </div>
     )
   }
@@ -39,7 +55,7 @@ export default function SharedNoteViewerPage() {
   }
 
   return (
-    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <Button
           variant="ghost"

@@ -205,6 +205,48 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 12/Study cluster — landed 2026-07-31
+
+`/library`, `/shared-notes`, `/shared-notes/[id]` rebuilt; `/study` finally links
+the two surfaces `lib/nav.ts` says it absorbs.
+
+**The defect this cluster existed to fix.** Neither page had an error branch. A
+failed fetch rendered "Nothing shared with you yet" and "Nothing checked out" —
+so an outage told a student with twenty shared notes and an overdue book that
+they had neither. Both now run the standard ladder: `PageSkeleton` → `ErrorCard`
+(on `isError || degraded`) → designed empty → content.
+
+**`/shared-notes/[id]` separates two things that used to read the same.** Plan
+11 made `useSharedNote` distinguish a 404 ("not shared with you" — an answer)
+from a 401/503 ("we could not ask"). The reader now renders `ErrorCard` for the
+second and keeps the honest "isn't shared with you (anymore)" sentence for the
+first. Previously one sentence covered both, and during an outage it was a lie.
+
+**`StatCard` is deleted.** Parent spec §5.4 listed it; `/library` was its last
+product consumer. Replaced by `components/library/library-stats.tsx`, which
+carries the same three numbers in the panel voice with tabular numerals, and
+tones Overdue/Est. fines only as reinforcement — the label and the number still
+say it without colour. `components/admin/ui.tsx` defines its own local
+`StatCard` and was left alone.
+
+**Two new hub sections:** `components/study/shared-notes-section.tsx` and
+`library-section.tsx`, both on the `HubSection` shell with their own four
+states, so one failed hook cannot blank the hub. The library section colours a
+due date by `dueBadge()` — the same function the page uses, not a second
+implementation.
+
+`cr-boot` is gone from all three pages (the shell's `PageTransition` already
+animates route entry). The shared-note card became a `Link` instead of a
+`<button onClick={router.push}>`, which restores middle-click and cmd-click.
+
+**Verified:** lint clean, `tsc --noEmit` clean, `npm run build` compiled, and all
+three routes serve 200 off a running dev server. ⚠️ **Not verified:** the
+signed-in visual pass and the forced-failure pass that would prove `ErrorCard`
+actually appears where the empty state used to — both need a real session, and
+Clerk's Turnstile still cannot be cleared headlessly.
+
+---
+
 ## Plan 11/Degraded envelope — landed 2026-07-31
 
 Plan 01 Task 3's sweep stopped at 19 of 32 hook files. The thirteen it missed

@@ -5,19 +5,24 @@ import { BookMarked, Plus } from "lucide-react"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { EmptyState } from "@/components/shared/empty-state"
-import { StatCard } from "@/components/shared/stat-card"
+import {
+  EmptyState,
+  ErrorCard,
+  PageSkeleton,
+} from "@/components/shared/async-states"
+import { LibraryStats } from "@/components/library/library-stats"
 import { LibraryItemRow } from "@/components/library/library-item-row"
 import { LibraryItemDialog } from "@/components/library/library-item-dialog"
-import {
-  useLibraryItems,
-  type LibraryItem,
-} from "@/hooks/use-library-items"
-import { estimateFine, dueBadge } from "@/lib/library-items"
+import { useLibraryItems, type LibraryItem } from "@/hooks/use-library-items"
 
 export default function LibraryPage() {
-  const { data: items, isLoading } = useLibraryItems()
+  const {
+    data: items,
+    isPending,
+    isError,
+    degraded,
+    refetch,
+  } = useLibraryItems()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<LibraryItem | null>(null)
 
@@ -42,18 +47,12 @@ export default function LibraryPage() {
       if (!b.dueDate) return -1
       return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
     })
-  const history = all.filter((i) => i.status === "RETURNED" || i.status === "LOST")
-
-  const overdueCount = borrowed.filter(
-    (i) => dueBadge(i.status, i.dueDate) === "overdue"
-  ).length
-  const totalFines = borrowed.reduce(
-    (sum, i) => sum + estimateFine(i.dueDate, i.fineRatePerDay, i.returnedDate),
-    0
+  const history = all.filter(
+    (i) => i.status === "RETURNED" || i.status === "LOST"
   )
 
   return (
-    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
         title="Library"
         subtitle={
@@ -69,100 +68,91 @@ export default function LibraryPage() {
         }
       />
 
-      {!isLoading && all.length > 0 ? (
-        <div className="grid grid-cols-3 gap-3">
-          <StatCard label="Borrowed" value={String(borrowed.length)} />
-          <StatCard
-            label="Overdue"
-            value={String(overdueCount)}
-            hint={overdueCount > 0 ? "Renew or return soon" : undefined}
-          />
-          <StatCard
-            label="Est. fines"
-            value={`₹${totalFines.toFixed(2)}`}
-            hint="Across overdue books"
-          />
-        </div>
-      ) : null}
+      {isPending ? (
+        <PageSkeleton rows={3} />
+      ) : isError || degraded ? (
+        // A failed fetch used to render "Nothing checked out" — telling a
+        // student with an overdue book that they owed nothing.
+        <ErrorCard onRetry={() => void refetch()} />
+      ) : (
+        <>
+          {all.length > 0 ? <LibraryStats borrowed={borrowed} /> : null}
 
-      <Panel
-        title="Borrowed"
-        headerRight={
-          <span className="readout text-xs text-muted-foreground">
-            {borrowed.length}
-          </span>
-        }
-        bodyClassName="flex flex-col gap-1 p-2 pt-3"
-      >
-        {isLoading ? (
-          <div className="flex flex-col gap-2 p-2">
-            <Skeleton className="h-14 w-full rounded-md" />
-            <Skeleton className="h-14 w-full rounded-md" />
-          </div>
-        ) : borrowed.length > 0 ? (
-          <ul>
-            {borrowed.map((item) => (
-              <li key={item.id}>
-                <LibraryItemRow item={item} onEdit={openEdit} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            icon={BookMarked}
-            title="Nothing checked out"
-            description="Books you're currently borrowing will show up here with their due dates."
-            variant="row"
-          />
-        )}
-      </Panel>
+          <Panel
+            title="Borrowed"
+            headerRight={
+              <span className="readout text-xs text-muted-foreground">
+                {borrowed.length}
+              </span>
+            }
+            bodyClassName="flex flex-col gap-1 p-2 pt-3"
+          >
+            {borrowed.length > 0 ? (
+              <ul>
+                {borrowed.map((item) => (
+                  <li key={item.id}>
+                    <LibraryItemRow item={item} onEdit={openEdit} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                icon={BookMarked}
+                title="Nothing checked out"
+                description="Books you're currently borrowing will show up here with their due dates."
+                variant="row"
+              />
+            )}
+          </Panel>
 
-      <Panel
-        title="Want to borrow"
-        headerRight={
-          <span className="readout text-xs text-muted-foreground">
-            {wishlist.length}
-          </span>
-        }
-        bodyClassName="flex flex-col gap-1 p-2 pt-3"
-      >
-        {!isLoading && wishlist.length > 0 ? (
-          <ul>
-            {wishlist.map((item) => (
-              <li key={item.id}>
-                <LibraryItemRow item={item} onEdit={openEdit} />
-              </li>
-            ))}
-          </ul>
-        ) : !isLoading ? (
-          <EmptyState
-            icon={BookMarked}
-            title="No books on your list"
-            description="Add titles you're planning to pick up next."
-            variant="row"
-          />
-        ) : null}
-      </Panel>
+          <Panel
+            title="Want to borrow"
+            headerRight={
+              <span className="readout text-xs text-muted-foreground">
+                {wishlist.length}
+              </span>
+            }
+            bodyClassName="flex flex-col gap-1 p-2 pt-3"
+          >
+            {wishlist.length > 0 ? (
+              <ul>
+                {wishlist.map((item) => (
+                  <li key={item.id}>
+                    <LibraryItemRow item={item} onEdit={openEdit} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                icon={BookMarked}
+                title="No books on your list"
+                description="Add titles you're planning to pick up next."
+                variant="row"
+              />
+            )}
+          </Panel>
 
-      {history.length > 0 ? (
-        <Panel
-          title="History"
-          headerRight={
-            <span className="readout text-xs text-muted-foreground">
-              {history.length}
-            </span>
-          }
-          bodyClassName="flex flex-col gap-1 p-2 pt-3"
-        >
-          <ul>
-            {history.map((item) => (
-              <li key={item.id}>
-                <LibraryItemRow item={item} onEdit={openEdit} />
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      ) : null}
+          {history.length > 0 ? (
+            <Panel
+              title="History"
+              headerRight={
+                <span className="readout text-xs text-muted-foreground">
+                  {history.length}
+                </span>
+              }
+              bodyClassName="flex flex-col gap-1 p-2 pt-3"
+            >
+              <ul>
+                {history.map((item) => (
+                  <li key={item.id}>
+                    <LibraryItemRow item={item} onEdit={openEdit} />
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
+        </>
+      )}
 
       <LibraryItemDialog
         open={dialogOpen}
