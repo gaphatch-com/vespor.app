@@ -10,6 +10,7 @@ import {
   type LibraryItem,
 } from "@/hooks/use-library-items"
 import {
+  daysUntilDue,
   dueBadge,
   estimateFine,
   renewedDueDate,
@@ -44,6 +45,27 @@ function formatDate(iso: string | null) {
   })
 }
 
+// The left edge of a borrowed row, tinted by urgency. Colour never carries the
+// meaning alone — the countdown beside it says the same thing in words.
+const RAIL_TONE: Record<DueBadge, string> = {
+  overdue: "bg-critical",
+  "due-soon": "bg-caution",
+  ok: "bg-safe/50",
+  wishlist: "bg-transparent",
+  returned: "bg-transparent",
+  lost: "bg-critical/40",
+}
+
+/** "Due in 3 days" beats "Due 12 Aug" — the reader shouldn't do the subtraction. */
+function countdown(status: LibraryItem["status"], dueDate: string | null) {
+  if (status !== "BORROWED" || !dueDate) return null
+  const days = daysUntilDue(dueDate)
+  if (days === 0) return "Due today"
+  if (days === 1) return "Due tomorrow"
+  if (days > 0) return `${days} days left`
+  return days === -1 ? "1 day overdue" : `${Math.abs(days)} days overdue`
+}
+
 export function LibraryItemRow({
   item,
   onEdit,
@@ -55,6 +77,7 @@ export function LibraryItemRow({
   const badge = dueBadge(item.status, item.dueDate)
   const fine = estimateFine(item.dueDate, item.fineRatePerDay, item.returnedDate)
   const due = formatDate(item.dueDate)
+  const remaining = countdown(item.status, item.dueDate)
 
   async function onRenew(e: React.MouseEvent) {
     e.stopPropagation()
@@ -88,15 +111,33 @@ export function LibraryItemRow({
   return (
     <div
       onClick={() => onEdit(item)}
-      className="pressable group flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-muted/60"
+      className="pressable group flex cursor-pointer items-stretch gap-3 rounded-lg py-2.5 pl-0 pr-3 text-sm hover:bg-muted/60"
     >
+      <span
+        aria-hidden
+        className={`w-[3px] shrink-0 rounded-full ${RAIL_TONE[badge]}`}
+      />
       <BookMarked className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-medium text-foreground">{item.title}</p>
-          <Badge variant="outline" className="h-5 px-1.5 py-0">
-            <StatusLamp tone={BADGE_TONE[badge]} label={BADGE_LABEL[badge]} />
-          </Badge>
+          {remaining ? (
+            <span
+              className={`font-display text-xs font-semibold tabular-nums ${
+                badge === "overdue"
+                  ? "text-critical"
+                  : badge === "due-soon"
+                    ? "text-caution"
+                    : "text-muted-foreground"
+              }`}
+            >
+              {remaining}
+            </span>
+          ) : (
+            <Badge variant="outline" className="h-5 px-1.5 py-0">
+              <StatusLamp tone={BADGE_TONE[badge]} label={BADGE_LABEL[badge]} />
+            </Badge>
+          )}
           {item.renewalCount > 0 ? (
             <span className="text-xs text-muted-foreground">
               Renewed {item.renewalCount}×

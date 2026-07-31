@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Flame, Trophy, UserPlus, X } from "lucide-react"
+import { UserPlus, X } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
@@ -12,6 +12,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
+import { StreakRow } from "@/components/campus/streak-row"
 import { useUser } from "@/hooks/use-user"
 import {
   useFriends,
@@ -46,6 +47,9 @@ export default function FriendsPage() {
   }, [me, data])
 
   const rival = useMemo(() => closestRival(ranked), [ranked])
+  // Bars are scaled against the longest streak on the board, so the leader's
+  // bar is always full and everyone else reads as a fraction of it.
+  const topStreak = ranked[0]?.streak ?? 0
 
   async function onSendRequest() {
     if (!email.trim()) return
@@ -154,17 +158,6 @@ export default function FriendsPage() {
         </Panel>
       ) : null}
 
-      {rival ? (
-        <div className="panel flex items-center gap-3 rounded-xl px-4 py-3">
-          <Trophy className="h-5 w-5 shrink-0 text-tertiary" />
-          <p className="text-sm text-foreground">
-            <span className="font-medium">{rival.name}</span> is only{" "}
-            <span className="font-semibold">{rival.deltaVsMe}</span> day
-            {rival.deltaVsMe === 1 ? "" : "s"} ahead of you — closest to overtake.
-          </p>
-        </div>
-      ) : null}
-
       <Panel
         title="Leaderboard"
         headerRight={
@@ -182,44 +175,12 @@ export default function FriendsPage() {
           <ErrorCard onRetry={() => void refetch()} />
         ) : ranked.length > 1 ? (
           ranked.map((e) => (
-            <div
+            <StreakRow
               key={e.id}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${
-                e.isMe ? "bg-primary/[0.06]" : "hover:bg-muted/60"
-              }`}
-            >
-              <span className="readout w-5 shrink-0 text-center text-xs font-semibold tabular-nums text-muted-foreground">
-                {e.rank}
-              </span>
-              <span
-                className={`min-w-0 flex-1 truncate ${
-                  e.isMe ? "font-semibold text-foreground" : "text-foreground"
-                }`}
-              >
-                {e.name}
-              </span>
-              <span className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground">
-                <Flame className="h-3.5 w-3.5 text-warning" />
-                {e.streak}
-              </span>
-              {!e.isMe ? (
-                <span
-                  className={`readout w-16 shrink-0 text-right text-xs font-medium ${
-                    e.deltaVsMe > 0
-                      ? "text-destructive"
-                      : e.deltaVsMe < 0
-                        ? "text-safe"
-                        : "text-muted-foreground"
-                  }`}
-                >
-                  {e.deltaVsMe === 0
-                    ? "Tied"
-                    : e.deltaVsMe > 0
-                      ? `+${e.deltaVsMe} ahead`
-                      : `${Math.abs(e.deltaVsMe)} behind`}
-                </span>
-              ) : null}
-            </div>
+              entrant={e}
+              max={topStreak}
+              isRival={e.id === rival?.id}
+            />
           ))
         ) : (
           <EmptyState

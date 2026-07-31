@@ -4,8 +4,8 @@ import { useState } from "react"
 import { IndianRupee, Sparkles } from "lucide-react"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
-import { Button } from "@/components/ui/button"
 import { AddExpenseForm } from "@/components/expenses/add-expense-form"
+import { SpendHeadline } from "@/components/expenses/spend-headline"
 import { AiSummaryCard } from "@/components/expenses/ai-summary-card"
 import { CategoryBreakdown } from "@/components/expenses/category-breakdown"
 import { RecentExpenses } from "@/components/expenses/recent-expenses"
@@ -25,29 +25,16 @@ export default function ExpensesPage() {
         actions={<IndianRupee className="h-5 w-5 text-muted-foreground" />}
       />
 
+      <SpendHeadline
+        granularity={granularity}
+        onGranularityChange={setGranularity}
+      />
+
       <Panel title="Log an expense" bodyClassName="p-4">
         <AddExpenseForm />
       </Panel>
 
-      <Panel
-        title="Spend over time"
-        headerRight={
-          <div className="flex gap-1">
-            {(["weekly", "monthly"] as const).map((g) => (
-              <Button
-                key={g}
-                type="button"
-                size="sm"
-                variant={granularity === g ? "default" : "secondary"}
-                onClick={() => setGranularity(g)}
-              >
-                {g === "weekly" ? "Weekly" : "Monthly"}
-              </Button>
-            ))}
-          </div>
-        }
-        bodyClassName="p-4"
-      >
+      <Panel title="Spend over time" bodyClassName="p-4">
         <SpendChart granularity={granularity} />
       </Panel>
 
