@@ -1,10 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { LAUNCH_DATE } from "@/lib/marketing"
 import { cn } from "@/lib/utils"
-
-// August 1, 2026 at 00:00 IST (UTC+5:30)
-const LAUNCH_DATE = new Date("2026-08-01T00:00:00+05:30")
 
 interface Countdown {
   days: number
@@ -48,7 +46,9 @@ function DigitSlot({
   }, [value])
 
   return (
-    <div className={cn("flex flex-col items-center", compact ? "gap-1" : "gap-2")}>
+    <div
+      className={cn("flex flex-col items-center", compact ? "gap-1" : "gap-2")}
+    >
       <div className="flex items-center gap-[3px]">
         {value.split("").map((d, i) => (
           <div
@@ -113,10 +113,26 @@ export function LaunchCountdown({
         className
       )}
     >
-      <DigitSlot value={countdown ? pad(countdown.days) : "--"} label="Days" compact={compact} />
-      <DigitSlot value={countdown ? pad(countdown.hours) : "--"} label="Hours" compact={compact} />
-      <DigitSlot value={countdown ? pad(countdown.minutes) : "--"} label="Minutes" compact={compact} />
-      <DigitSlot value={countdown ? pad(countdown.seconds) : "--"} label="Seconds" compact={compact} />
+      <DigitSlot
+        value={countdown ? pad(countdown.days) : "--"}
+        label="Days"
+        compact={compact}
+      />
+      <DigitSlot
+        value={countdown ? pad(countdown.hours) : "--"}
+        label="Hours"
+        compact={compact}
+      />
+      <DigitSlot
+        value={countdown ? pad(countdown.minutes) : "--"}
+        label="Minutes"
+        compact={compact}
+      />
+      <DigitSlot
+        value={countdown ? pad(countdown.seconds) : "--"}
+        label="Seconds"
+        compact={compact}
+      />
     </div>
   )
 }

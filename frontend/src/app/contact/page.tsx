@@ -31,7 +31,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       <section className="border-b border-border">
@@ -75,7 +75,9 @@ export default function ContactPage() {
                 <MessageCircle className="h-5 w-5" />
               </span>
               <div>
-                <p className="font-medium text-foreground">Telegram</p>
+                <p className="font-medium text-foreground">
+                  Telegram &amp; WhatsApp
+                </p>
                 <p className="text-sm text-muted-foreground">
                   Chat support coming soon with the Vespor bot.
                 </p>

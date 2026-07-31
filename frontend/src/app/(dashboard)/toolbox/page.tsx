@@ -14,7 +14,9 @@ export default function ToolboxPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
+        eyebrow="Study · Toolbox"
         title="Toolbox"
+        accent="at hand"
         subtitle="Quick engineering references — no lookups, no leaving the app."
       />
 

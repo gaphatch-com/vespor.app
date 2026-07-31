@@ -1,0 +1,69 @@
+"use client"
+
+import { useEffect } from "react"
+import { useSearchParams } from "next/navigation"
+import { PageHeader } from "@/components/layout/page-header"
+import { AttendanceSection } from "@/components/life/attendance-section"
+import { ExpensesSection } from "@/components/life/expenses-section"
+import { HabitsSection } from "@/components/life/habits-section"
+import { MarksSection } from "@/components/life/marks-section"
+import { ScheduleSection } from "@/components/life/schedule-section"
+import { TasksSection } from "@/components/life/tasks-section"
+import { TimetableSection } from "@/components/life/timetable-section"
+import { useReducedMotion } from "@/lib/motion"
+
+/**
+ * Life hub (contracts §8): an overview-and-router for the operational week.
+ * The page owns NO data hooks — each section owns its own, which is what lets
+ * one failed hook blank only its own card instead of the whole page.
+ */
+export default function LifePage() {
+  const params = useSearchParams()
+  const view = params.get("view")
+  const reduceMotion = useReducedMotion()
+
+  // `?view=habits` is scroll-to, not a route switch: all five sections stay
+  // mounted and the param only changes what is in view.
+  useEffect(() => {
+    if (view !== "habits") return
+    // The Habits section may still be a skeleton on the first tick, so retry on
+    // the next frame rather than silently missing the anchor.
+    let raf = 0
+    function scroll() {
+      const el = document.getElementById("habits")
+      if (!el) {
+        raf = requestAnimationFrame(scroll)
+        return
+      }
+      el.scrollIntoView({
+        block: "start",
+        behavior: reduceMotion ? "auto" : "smooth",
+      })
+    }
+    raf = requestAnimationFrame(scroll)
+    return () => cancelAnimationFrame(raf)
+  }, [view, reduceMotion])
+
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <PageHeader
+        eyebrow="Life"
+        title="Your week, "
+        accent="in order"
+        subtitle="Tasks, habits, attendance, classes, and marks at a glance."
+      />
+      <div className="grid gap-4 md:grid-cols-2">
+        <TasksSection />
+        {/* `?view=habits` expands this section to the full editable habit list
+            (contracts §8: "scrolls to / expands"), which is where habit edit and
+            delete live now that the /tasks tab is gone. */}
+        <HabitsSection expanded={view === "habits"} />
+        <AttendanceSection />
+        <TimetableSection />
+        <MarksSection />
+        <ScheduleSection />
+        <ExpensesSection />
+      </div>
+    </div>
+  )
+}

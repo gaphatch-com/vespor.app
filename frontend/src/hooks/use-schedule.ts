@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type ScheduleBlockSource = "GENERATED" | "MANUAL"
 
@@ -27,20 +28,23 @@ export type ManualBlockInput = {
   taskId?: string
 }
 
-async function fetchSchedule(date: string): Promise<ScheduleBlock[]> {
-  const res = await fetch(`/api/schedule?date=${date}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load schedule")
-  return res.json()
+async function fetchSchedule(date: string) {
+  return fetchDegradable<ScheduleBlock[]>(`/api/schedule?date=${date}`, [])
 }
 
 export function useSchedule(date: string) {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["schedule", user?.id, date],
     queryFn: () => fetchSchedule(date),
     staleTime: 15 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useGenerateSchedule() {

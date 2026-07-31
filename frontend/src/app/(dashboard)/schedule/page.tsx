@@ -4,9 +4,12 @@ import { useMemo, useState } from "react"
 import { ChevronLeft, ChevronRight, Plus, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/layout/page-header"
-import { EmptyState } from "@/components/shared/empty-state"
+import {
+  EmptyState,
+  ErrorCard,
+  PageSkeleton,
+} from "@/components/shared/async-states"
 import { AddBlockDialog } from "@/components/schedule/add-block-dialog"
 import { ClassSlotRow, ScheduleBlockRow } from "@/components/schedule/timeline-row"
 import { useClassSlots, type DayOfWeek } from "@/hooks/use-class-slots"
@@ -18,8 +21,14 @@ import {
 
 const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
 
+// Local calendar date, NOT `toISOString().slice(0, 10)`. For an IST student
+// (UTC+5:30) between midnight and 05:30, the UTC date is still yesterday, so
+// the ISO form opened this page on the wrong day and labelled it "Today".
 function toDateStr(d: Date) {
-  return d.toISOString().slice(0, 10)
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${y}-${m}-${day}`
 }
 
 function addDays(d: Date, n: number) {
@@ -53,11 +62,24 @@ export default function SchedulePage() {
   const date = toDateStr(cursor)
   const dayKey = DAY_KEYS[cursor.getDay()]
 
-  const { data: classSlots, isLoading: slotsLoading } = useClassSlots()
-  const { data: blocks, isLoading: blocksLoading } = useSchedule(date)
+  const {
+    data: classSlots,
+    isPending: slotsPending,
+    isError: slotsError,
+    degraded: slotsDegraded,
+    refetch: refetchSlots,
+  } = useClassSlots()
+  const {
+    data: blocks,
+    isPending: blocksPending,
+    isError: blocksError,
+    degraded: blocksDegraded,
+    refetch: refetchBlocks,
+  } = useSchedule(date)
   const generate = useGenerateSchedule()
 
-  const isLoading = slotsLoading || blocksLoading
+  const isPending = slotsPending || blocksPending
+  const hasError = slotsError || blocksError || slotsDegraded || blocksDegraded
 
   const timeline: TimelineEntry[] = useMemo(() => {
     const entries: TimelineEntry[] = []
@@ -88,14 +110,19 @@ export default function SchedulePage() {
     }
   }
 
-  const generatedCount = (blocks ?? []).filter((b) => b.source === "GENERATED").length
+  const generatedCount = (blocks ?? []).filter(
+    (b) => b.source === "GENERATED"
+  ).length
+  const hasClassesToday = (classSlots ?? []).some((s) => s.day === dayKey)
 
   return (
-    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Smart schedule"
+        eyebrow="Life · Schedule"
+        title="Your day,"
+        accent="planned"
         subtitle="Fills the gaps between your classes with your most urgent work — overdue tasks and weak subjects first."
-        action={
+        actions={
           <Button onClick={onGenerate} disabled={generate.isPending} size="sm">
             <Sparkles className="h-4 w-4" />
             {generate.isPending ? "Generating…" : "Generate"}
@@ -139,12 +166,17 @@ export default function SchedulePage() {
         </Button>
       </div>
 
-      {isLoading ? (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-14 w-full rounded-lg" />
-          ))}
-        </div>
+      {isPending ? (
+        <PageSkeleton rows={4} />
+      ) : hasError ? (
+        // A failed fetch used to render "Nothing scheduled for this day" —
+        // an outage indistinguishable from a genuinely free afternoon.
+        <ErrorCard
+          onRetry={() => {
+            void refetchSlots()
+            void refetchBlocks()
+          }}
+        />
       ) : timeline.length > 0 ? (
         <div className="flex flex-col gap-2">
           {timeline.map((entry) =>
@@ -162,10 +194,20 @@ export default function SchedulePage() {
           )}
         </div>
       ) : (
+        // Two different empties that used to read the same: a day with no
+        // classes at all, and a day whose gaps nothing has filled yet.
         <EmptyState
           icon={Sparkles}
-          title="Nothing scheduled for this day"
-          description="Generate a plan to fill your free time with overdue work and weak subjects, or add your own block."
+          title={
+            hasClassesToday
+              ? "Nothing scheduled around your classes"
+              : "No classes on this day"
+          }
+          description={
+            hasClassesToday
+              ? "Generate a plan to fill the gaps between this day's classes with overdue work and weak subjects."
+              : "Generate a plan anyway to block out study time, or add your own block."
+          }
           action={{ label: "Generate", onClick: onGenerate }}
         />
       )}

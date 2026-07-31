@@ -3,23 +3,25 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
 import { DEFAULT_LAYOUT, type LayoutEntry } from "@/lib/dashboard-widgets"
+import { fetchDegradable } from "@/lib/degraded"
 
-async function fetchLayout(): Promise<LayoutEntry[]> {
-  const res = await fetch("/api/dashboard-layout")
-  if (res.status === 401 || res.status === 404 || res.status === 503) {
-    return DEFAULT_LAYOUT
-  }
-  if (!res.ok) throw new Error("Failed to load dashboard layout")
-  return res.json()
+async function fetchLayout() {
+  return fetchDegradable<LayoutEntry[]>("/api/dashboard-layout", DEFAULT_LAYOUT)
 }
 
 export function useDashboardLayout() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["dashboard-layout", user?.id],
     queryFn: fetchLayout,
     staleTime: 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useSaveDashboardLayout() {

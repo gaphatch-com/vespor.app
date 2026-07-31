@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { useRouter } from "next/navigation"
 import { CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
@@ -9,7 +9,14 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { EmptyState } from "@/components/shared/empty-state"
+import { EmptyState, ErrorCard } from "@/components/shared/async-states"
+import {
+  AnimatePresence,
+  motion,
+  tFast,
+  tSlow,
+  useReducedMotion,
+} from "@/lib/motion"
 import {
   useReviewQueue,
   useSubmitReview,
@@ -73,6 +80,8 @@ function FlipCard({
 }) {
   const reduceMotion = useReducedMotion()
 
+  // Reduced motion gets a crossfade instead of a 3D flip — same information,
+  // no rotation.
   if (reduceMotion) {
     return (
       <button
@@ -86,7 +95,7 @@ function FlipCard({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={tFast}
             className="font-display text-xl font-semibold text-foreground"
           >
             {flipped ? card.back : card.front}
@@ -112,7 +121,7 @@ function FlipCard({
         className="relative min-h-[260px] w-full cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         style={{ transformStyle: "preserve-3d" }}
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        transition={tSlow}
       >
         <CardFace corner="front" style={{ backfaceVisibility: "hidden" }}>
           <p className="font-display text-xl font-semibold text-foreground">
@@ -133,7 +142,8 @@ function FlipCard({
 }
 
 export default function ReviewPage() {
-  const { data, isLoading } = useReviewQueue()
+  const router = useRouter()
+  const { data, isPending, isError, degraded, refetch } = useReviewQueue()
   const submitReview = useSubmitReview()
 
   const [queue, setQueue] = useState<ReviewCard[]>([])
@@ -170,9 +180,11 @@ export default function ReviewPage() {
 
   const header = (
     <PageHeader
+      eyebrow="Study · Review"
       title="Review"
+      accent="ritual"
       subtitle="Spaced repetition for the cards you've made."
-      action={
+      actions={
         <StatusLamp
           tone={!current ? "safe" : "live"}
           label={!current ? "Deck clear" : "Reviewing"}
@@ -181,11 +193,20 @@ export default function ReviewPage() {
     />
   )
 
-  if (isLoading || !initialized) {
+  if (isPending || (!initialized && !isError && !degraded)) {
     return (
       <div className="mx-auto flex max-w-lg flex-col gap-6">
         {header}
         <Skeleton className="h-64 w-full rounded-xl" />
+      </div>
+    )
+  }
+
+  if (isError || degraded) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col gap-6">
+        {header}
+        <ErrorCard onRetry={() => void refetch()} />
       </div>
     )
   }
@@ -199,6 +220,10 @@ export default function ReviewPage() {
           icon={CheckCircle2}
           title="You're all caught up"
           description="No cards due for review right now. Check back tomorrow."
+          action={{
+            label: "Make more cards",
+            onClick: () => router.push("/ai"),
+          }}
         />
       ) : (
         <Panel title="Flashcards" bodyClassName="flex flex-col gap-5">
@@ -208,7 +233,7 @@ export default function ReviewPage() {
             </span>
             <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-primary transition-[width] duration-300"
+                className="h-full rounded-full bg-primary transition-[width] [transition-duration:var(--dur-base)] [transition-timing-function:var(--ease-out)]"
                 style={{
                   width: `${(doneCount / initialCount) * 100}%`,
                 }}

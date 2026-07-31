@@ -3,9 +3,13 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-07-28._
+_Last updated: 2026-07-31._
 
 ---
+
+## 2026-07-31 — Frontend rebuild plans 03/04/06/09/10 complete; plan 07 partial
+
+- `feat(rebuild)`: **Plans 03/04/06/09/10 COMPLETE; plan 07 PARTIAL.** 28 commits across six UI surfaces, all passed lint + tsc + build, **all pushed and deployed to production**. Five plans done: **Plan 03** (Today timeline: verdict hero + today's classes + tasks + briefing, widgets system retired), **Plan 04** (Subjects hub, /marks and /attendance with ?subject= scoping), **Plan 06** (Onboarding: 9 steps → localStorage draft → FinishSetupInvite abandon-recovery), **Plan 09** (Subjects list/card/dialog; mastery meter dropped not rebuilt), **Plan 10** (Settings + Library; ?tab= links; four-state loading/error). **Plan 07 (Marketing) PARTIAL**: tasks 1, 5, 7, and half of 4 done; tasks 2, 3, 6 deferred. See `docs/project-space/rebuild-cross-plan-notes.md` for comprehensive deviations (20 recorded, DEC-044…048 + 5 pending decisions). **Status:** npm run lint 0 errors, npx tsc --noEmit clean, npm run build clean. **DEPLOYED** via `vercel deploy --prod` (twice — `vespor-jy1bacgrs` then `vespor-b8se2kvu8`); vespor.app verified 200 on `/`, `/pricing`, `/privacy`, `/features`, `/news`, `/waitlist` (with a cookie jar — bare curl 307s through the Clerk dev handshake, expected). Privacy policy verified serving "DeepSeek" live. **The pre-launch gate is intact**, so the rebuilt app is deployed but only reachable by `ADMIN_EMAILS` accounts — students still land on `/launching-soon`. ⚠️ **None of it has been run in a browser** — compiles ≠ works. Next: sign-in walkthrough on real app, complete plan 07 marketing rename/rework/homepage, walk `VERSION_CHECKLIST.md` §1–§7 on prod before gate lift. Ref: branch `feat/frontend-rebuild`, 28 commits, all pushed.
 
 ## 2026-07-28 (cont'd, II) — Design audit round 2 merged and deployed
 

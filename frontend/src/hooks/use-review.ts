@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type ReviewCard = {
   id: string
@@ -17,22 +18,25 @@ export type ReviewCard = {
 /** SM-2-style grade: 0–5, but the review UI only ever sends 2 (Again) through 5 (Easy). */
 export type ReviewGrade = 0 | 1 | 2 | 3 | 4 | 5
 
-async function fetchReviewQueue(): Promise<ReviewCard[]> {
-  const res = await fetch("/api/flashcards/review")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load review queue")
-  return res.json()
+async function fetchReviewQueue() {
+  return fetchDegradable<ReviewCard[]>("/api/flashcards/review", [])
 }
 
 export function useReviewQueue() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["flashcards", "review", user?.id],
     queryFn: fetchReviewQueue,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useSubmitReview() {

@@ -3,6 +3,7 @@
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard } from "@/components/shared/async-states"
 import {
   useNotificationPrefs,
   useUpdateNotificationPrefs,
@@ -10,8 +11,14 @@ import {
 } from "@/hooks/use-digest"
 import { cn } from "@/lib/utils"
 
-// Digest preferences. The cron runs hourly and matches the user's local clock,
-// so the only scheduling choice worth exposing is the hour.
+// Digest preferences. DEC-035 specifies an hourly cron that matches each
+// user's local clock, which is what makes the hour picker below meaningful.
+// The deployed schedule is currently DAILY (`30 1 * * *` = 07:00 IST in
+// vercel.json) because Vercel's Hobby plan refuses sub-daily crons and the
+// refusal fails the whole deploy. So the picker stores a preference the
+// infrastructure does not yet honour — the note under it says so rather than
+// letting the UI promise a delivery time it cannot make. Restoring the hourly
+// schedule on Pro makes the note removable; vercel.json is out of scope here.
 
 const HOURS = Array.from(
   { length: 24 },
@@ -57,7 +64,13 @@ function Toggle({
 }
 
 export function DigestPrefs() {
-  const { data: prefs, isLoading } = useNotificationPrefs()
+  const {
+    data: prefs,
+    isPending,
+    isError,
+    degraded,
+    refetch,
+  } = useNotificationPrefs()
   const update = useUpdateNotificationPrefs()
 
   async function save(patch: Partial<NotificationPrefs>) {
@@ -68,10 +81,23 @@ export function DigestPrefs() {
     }
   }
 
-  if (isLoading || !prefs) {
+  if (isPending) {
     return (
       <Panel title="Daily briefing">
         <Skeleton className="h-32 w-full rounded-md" />
+      </Panel>
+    )
+  }
+
+  // A failed prefs fetch must not render as "everything is switched off" —
+  // that reads as a setting the student chose.
+  if (isError || degraded || !prefs) {
+    return (
+      <Panel title="Daily briefing">
+        <ErrorCard
+          onRetry={() => void refetch()}
+          title="Couldn't load your briefing settings"
+        />
       </Panel>
     )
   }
@@ -90,7 +116,8 @@ export function DigestPrefs() {
           <span className="min-w-0">
             <span className="block text-sm text-foreground">Send at</span>
             <span className="block text-xs text-muted-foreground">
-              Your local time.
+              Your local time. Briefings currently go out once each morning —
+              we&rsquo;ll honour this hour when per-hour sending is switched on.
             </span>
           </span>
           <select

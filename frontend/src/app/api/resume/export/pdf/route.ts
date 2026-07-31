@@ -2,7 +2,11 @@ import { NextResponse } from "next/server"
 import { renderToBuffer } from "@react-pdf/renderer"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit"
 import { certStatus } from "@/lib/certifications"
 import { ResumePdfDocument } from "@/lib/resume-pdf"
 
@@ -46,7 +50,10 @@ export async function GET() {
         where: { userId },
         orderBy: { order: "asc" },
       }),
-      prisma.skill.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+      prisma.skill.findMany({
+        where: { userId },
+        orderBy: { createdAt: "asc" },
+      }),
       prisma.certification.findMany({
         where: { userId },
         orderBy: { expiryDate: "asc" },
@@ -95,7 +102,10 @@ export async function GET() {
     })
   )
 
-  return new NextResponse(buffer, {
+  // Buffer is not a valid BodyInit, and neither is a view over buffer.buffer
+  // (that's ArrayBufferLike, not ArrayBuffer). Copying gives a fresh
+  // ArrayBuffer of exactly byteLength, which also avoids Buffer's shared pool.
+  return new NextResponse(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",

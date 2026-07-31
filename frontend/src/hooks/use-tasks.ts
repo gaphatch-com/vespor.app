@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type TaskPriority = "LOW" | "MEDIUM" | "HIGH"
 
@@ -25,21 +26,24 @@ export type TaskInput = {
   subjectId?: string | null
 }
 
-async function fetchTasks(): Promise<Task[]> {
-  const res = await fetch("/api/tasks")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load tasks")
-  return res.json()
+async function fetchTasks() {
+  return fetchDegradable<Task[]>("/api/tasks", [])
 }
 
 export function useTasks() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["tasks", user?.id],
     queryFn: fetchTasks,
     staleTime: 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateTask() {

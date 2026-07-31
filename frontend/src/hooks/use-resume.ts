@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 // ── Profile ──────────────────────────────────────────────────────────────
 
@@ -27,20 +28,23 @@ export type ResumeProfileInput = Partial<{
   summary: string
 }>
 
-async function fetchProfile(): Promise<ResumeProfile> {
-  const res = await fetch("/api/resume/profile")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return null
-  if (!res.ok) throw new Error("Failed to load resume profile")
-  return res.json()
+async function fetchProfile() {
+  return fetchDegradable<ResumeProfile>("/api/resume/profile", null)
 }
 
 export function useResumeProfile() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["resume-profile", user?.id],
     queryFn: fetchProfile,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useSaveResumeProfile() {
@@ -82,20 +86,23 @@ export type ResumeEducationInput = {
   gpa?: string
 }
 
-async function fetchEducation(): Promise<ResumeEducation[]> {
-  const res = await fetch("/api/resume/education")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load education")
-  return res.json()
+async function fetchEducation() {
+  return fetchDegradable<ResumeEducation[]>("/api/resume/education", [])
 }
 
 export function useResumeEducation() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["resume-education", user?.id],
     queryFn: fetchEducation,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useAddEducation() {
@@ -155,20 +162,23 @@ export type ResumeExperienceInput = {
   bullets?: string[]
 }
 
-async function fetchExperience(): Promise<ResumeExperience[]> {
-  const res = await fetch("/api/resume/experience")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load experience")
-  return res.json()
+async function fetchExperience() {
+  return fetchDegradable<ResumeExperience[]>("/api/resume/experience", [])
 }
 
 export function useResumeExperience() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["resume-experience", user?.id],
     queryFn: fetchExperience,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useAddExperience() {
@@ -222,20 +232,23 @@ export type ResumeProjectInput = {
   link?: string
 }
 
-async function fetchProjects(): Promise<ResumeProject[]> {
-  const res = await fetch("/api/resume/projects")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load projects")
-  return res.json()
+async function fetchProjects() {
+  return fetchDegradable<ResumeProject[]>("/api/resume/projects", [])
 }
 
 export function useResumeProjects() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["resume-projects", user?.id],
     queryFn: fetchProjects,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useAddProject() {

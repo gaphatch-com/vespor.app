@@ -6,13 +6,16 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
 
+import { getPrimaryCta } from "@/lib/marketing"
+
 export const metadata: Metadata = {
   title: "News & Events · Vespor",
   description:
     "Product announcements, updates, and upcoming events from Vespor — your academic second brain.",
 }
 
-type Tag = "Announcement" | "Update" | "Community" | "Launch" | "Webinar" | "Campus"
+type Tag =
+  "Announcement" | "Update" | "Community" | "Launch" | "Webinar" | "Campus"
 
 const tagColor: Record<Tag, string> = {
   Announcement: "text-primary bg-primary/10",
@@ -46,8 +49,8 @@ const news: Notice[] = [
   {
     date: "Jun 2026",
     tag: "Community",
-    title: "65 universities seeded into the community library",
-    body: "Past-year papers and senior notes are being organized by college so your library feels like home from day one.",
+    title: "Community libraries organize around your college",
+    body: "Type your college's name when you join and its library is created on the spot — past-year papers and senior notes organized around it from day one.",
   },
   {
     date: "Jun 2026",
@@ -100,8 +103,9 @@ function NoticeCard({ date, tag, title, body }: Notice) {
 }
 
 export default function NewsPage() {
+  const cta = getPrimaryCta()
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}
@@ -167,8 +171,8 @@ export default function NewsPage() {
                 open.
               </p>
               <Button asChild className="mt-5">
-                <Link href="/waitlist">
-                  Join the waitlist <ArrowRight className="h-4 w-4" />
+                <Link href={cta.href}>
+                  {cta.label} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
             </div>

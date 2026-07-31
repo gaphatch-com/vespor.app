@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type StudyGroup = {
   id: string
@@ -22,20 +23,23 @@ export type GroupMessage = {
   mine: boolean
 }
 
-async function fetchGroups(): Promise<StudyGroup[]> {
-  const res = await fetch("/api/study-groups")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load study groups")
-  return res.json()
+async function fetchGroups() {
+  return fetchDegradable<StudyGroup[]>("/api/study-groups", [])
 }
 
 export function useStudyGroups() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["study-groups", user?.id],
     queryFn: fetchGroups,
     staleTime: 30 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateGroup() {
@@ -109,11 +113,18 @@ export function useDeleteGroup() {
   })
 }
 
-async function fetchMessages(groupId: string): Promise<GroupMessage[]> {
+// 403 is an answer — you are not a member of this group — so it does not
+// raise the degraded flag. 401/503 do: those mean we could not ask.
+async function fetchMessages(
+  groupId: string
+): Promise<{ data: GroupMessage[]; degraded: boolean }> {
   const res = await fetch(`/api/study-groups/${groupId}/messages`)
-  if (res.status === 401 || res.status === 403 || res.status === 503) return []
+  if (res.status === 403) return { data: [], degraded: false }
+  if (res.status === 401 || res.status === 503) {
+    return { data: [], degraded: true }
+  }
   if (!res.ok) throw new Error("Failed to load messages")
-  return res.json()
+  return { data: (await res.json()) as GroupMessage[], degraded: false }
 }
 
 // Polling-based chat, no websockets — see the route's own comment for why.
@@ -121,13 +132,19 @@ const POLL_MS = 4000
 
 export function useGroupMessages(groupId: string | null) {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["group-messages", user?.id, groupId],
     queryFn: () => fetchMessages(groupId as string),
     enabled: Boolean(groupId),
     refetchInterval: POLL_MS,
     staleTime: 0,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useSendGroupMessage(groupId: string) {

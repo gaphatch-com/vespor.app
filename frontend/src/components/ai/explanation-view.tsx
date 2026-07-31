@@ -5,7 +5,7 @@ import type { Explanation } from "@/hooks/use-ai"
 
 export function ExplanationView({ data }: { data: Explanation }) {
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6">
+    <div className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6">
       <div>
         <h3 className="font-display text-xl font-extrabold tracking-tight text-foreground">
           {data.title}

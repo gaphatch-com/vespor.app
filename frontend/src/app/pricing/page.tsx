@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
 
+import { getPrimaryCta } from "@/lib/marketing"
+
 export const metadata: Metadata = {
   title: "Pricing · Vespor",
   description:
@@ -54,8 +56,9 @@ const faqs = [
 ]
 
 export default function PricingPage() {
+  const cta = getPrimaryCta()
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}
@@ -98,7 +101,7 @@ export default function PricingPage() {
                 ))}
               </ul>
               <Button asChild variant="secondary" className="mt-6">
-                <Link href="/sign-up">Get started</Link>
+                <Link href={cta.href}>{cta.label}</Link>
               </Button>
             </div>
           </Reveal>
@@ -133,7 +136,7 @@ export default function PricingPage() {
                   ))}
                 </ul>
                 <Button asChild className="mt-6">
-                  <Link href="/sign-up">Start free, upgrade later</Link>
+                  <Link href={cta.href}>{cta.label}</Link>
                 </Button>
               </div>
             </div>

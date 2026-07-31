@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
 import type { CertStatus } from "@/lib/certifications"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type Certification = {
   id: string
@@ -24,20 +25,23 @@ export type CertificationInput = {
   credentialUrl?: string
 }
 
-async function fetchCertifications(): Promise<Certification[]> {
-  const res = await fetch("/api/certifications")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load certifications")
-  return res.json()
+async function fetchCertifications() {
+  return fetchDegradable<Certification[]>("/api/certifications", [])
 }
 
 export function useCertifications() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["certifications", user?.id],
     queryFn: fetchCertifications,
     staleTime: 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateCertification() {

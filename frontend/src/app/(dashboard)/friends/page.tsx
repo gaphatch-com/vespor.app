@@ -1,14 +1,18 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Flame, Trophy, UserPlus, X } from "lucide-react"
+import { UserPlus, X } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { EmptyState } from "@/components/shared/empty-state"
+import {
+  EmptyState,
+  ErrorCard,
+  PageSkeleton,
+} from "@/components/shared/async-states"
+import { StreakRow } from "@/components/campus/streak-row"
 import { useUser } from "@/hooks/use-user"
 import {
   useFriends,
@@ -20,26 +24,32 @@ import { rankByStreak, closestRival, type StreakEntrant } from "@/lib/streak-com
 
 export default function FriendsPage() {
   const { data: me } = useUser()
-  const { data, isLoading } = useFriends()
+  const { data, isPending, isError, degraded, refetch } = useFriends()
   const sendRequest = useSendFriendRequest()
   const accept = useAcceptFriendRequest()
   const remove = useRemoveFriendship()
   const [email, setEmail] = useState("")
 
-  const friends = data?.friends ?? []
   const incoming = data?.incomingRequests ?? []
   const outgoing = data?.outgoingRequests ?? []
 
+  // `data?.friends ?? []` built a new array every render, so this memo never
+  // actually memoized — the repo's one standing lint warning. Reading `data`
+  // inside the callback fixes the dependency instead of silencing the rule.
   const ranked = useMemo(() => {
     if (!me) return []
+    const friends = data?.friends ?? []
     const entrants: StreakEntrant[] = [
       { id: me.id, name: "You", streak: me.streak },
       ...friends.map((f) => ({ id: f.id, name: f.name, streak: f.streak })),
     ]
     return rankByStreak(entrants, me.id)
-  }, [me, friends])
+  }, [me, data])
 
   const rival = useMemo(() => closestRival(ranked), [ranked])
+  // Bars are scaled against the longest streak on the board, so the leader's
+  // bar is always full and everyone else reads as a fraction of it.
+  const topStreak = ranked[0]?.streak ?? 0
 
   async function onSendRequest() {
     if (!email.trim()) return
@@ -70,9 +80,11 @@ export default function FriendsPage() {
   }
 
   return (
-    <div className="cr-boot mx-auto flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <PageHeader
-        title="Friend streaks"
+        eyebrow="Campus · Streaks"
+        title="Streaks,"
+        accent="side by side"
         subtitle="See how your daily streak stacks up against your friends."
       />
 
@@ -146,17 +158,6 @@ export default function FriendsPage() {
         </Panel>
       ) : null}
 
-      {rival ? (
-        <div className="panel tick-corners flex items-center gap-3 rounded-xl px-4 py-3">
-          <Trophy className="h-5 w-5 shrink-0 text-tertiary" />
-          <p className="text-sm text-foreground">
-            <span className="font-medium">{rival.name}</span> is only{" "}
-            <span className="font-semibold">{rival.deltaVsMe}</span> day
-            {rival.deltaVsMe === 1 ? "" : "s"} ahead of you — closest to overtake.
-          </p>
-        </div>
-      ) : null}
-
       <Panel
         title="Leaderboard"
         headerRight={
@@ -166,51 +167,20 @@ export default function FriendsPage() {
         }
         bodyClassName="flex flex-col gap-1 p-2 pt-3"
       >
-        {isLoading ? (
-          <div className="flex flex-col gap-2 p-2">
-            <Skeleton className="h-12 w-full rounded-md" />
-            <Skeleton className="h-12 w-full rounded-md" />
-          </div>
+        {isPending ? (
+          <PageSkeleton rows={2} />
+        ) : isError || degraded ? (
+          // "No friends yet" on a failed fetch tells a student their friends
+          // left, when in fact the request did.
+          <ErrorCard onRetry={() => void refetch()} />
         ) : ranked.length > 1 ? (
           ranked.map((e) => (
-            <div
+            <StreakRow
               key={e.id}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${
-                e.isMe ? "bg-primary/[0.06]" : "hover:bg-muted/60"
-              }`}
-            >
-              <span className="readout w-5 shrink-0 text-center text-xs font-semibold text-muted-foreground">
-                {e.rank}
-              </span>
-              <span
-                className={`min-w-0 flex-1 truncate ${
-                  e.isMe ? "font-semibold text-foreground" : "text-foreground"
-                }`}
-              >
-                {e.name}
-              </span>
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Flame className="h-3.5 w-3.5 text-warning" />
-                {e.streak}
-              </span>
-              {!e.isMe ? (
-                <span
-                  className={`readout w-16 shrink-0 text-right text-xs font-medium ${
-                    e.deltaVsMe > 0
-                      ? "text-destructive"
-                      : e.deltaVsMe < 0
-                        ? "text-safe"
-                        : "text-muted-foreground"
-                  }`}
-                >
-                  {e.deltaVsMe === 0
-                    ? "Tied"
-                    : e.deltaVsMe > 0
-                      ? `+${e.deltaVsMe} ahead`
-                      : `${Math.abs(e.deltaVsMe)} behind`}
-                </span>
-              ) : null}
-            </div>
+              entrant={e}
+              max={topStreak}
+              isRival={e.id === rival?.id}
+            />
           ))
         ) : (
           <EmptyState

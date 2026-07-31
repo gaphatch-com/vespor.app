@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
 import type { Digest } from "@/lib/digest"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type NotificationPrefs = {
   digestEnabled: boolean
@@ -15,40 +16,47 @@ export type NotificationPrefs = {
   lastSentOn: string | null
 }
 
-async function fetchDigest(): Promise<Digest | null> {
-  const res = await fetch("/api/digest")
-  if (res.status === 401 || res.status === 404 || res.status === 503)
-    return null
-  if (!res.ok) throw new Error("Failed to load your briefing")
-  return res.json()
+async function fetchDigest() {
+  return fetchDegradable<Digest | null>("/api/digest", null)
 }
 
-async function fetchPrefs(): Promise<NotificationPrefs | null> {
-  const res = await fetch("/api/notification-prefs")
-  if (res.status === 401 || res.status === 404 || res.status === 503)
-    return null
-  if (!res.ok) throw new Error("Failed to load preferences")
-  return res.json()
+async function fetchPrefs() {
+  return fetchDegradable<NotificationPrefs | null>(
+    "/api/notification-prefs",
+    null
+  )
 }
 
 export function useDigest() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["digest", user?.id],
     queryFn: fetchDigest,
     staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useNotificationPrefs() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["notification-prefs", user?.id],
     queryFn: fetchPrefs,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useUpdateNotificationPrefs() {
@@ -68,7 +76,12 @@ export function useUpdateNotificationPrefs() {
       return json as NotificationPrefs
     },
     onSuccess: (data) => {
-      qc.setQueryData(["notification-prefs", user?.id], data)
+      // The read hook caches a Degradable envelope, so a direct cache write
+      // has to be wrapped in one — a bare payload here would read as undefined.
+      qc.setQueryData(["notification-prefs", user?.id], {
+        data,
+        degraded: false,
+      })
       // The briefing itself does not change, but its "next at" line does.
       qc.invalidateQueries({ queryKey: ["digest", user?.id] })
     },

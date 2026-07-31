@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, Check, X } from "lucide-react"
 import { toast } from "sonner"
@@ -8,22 +8,50 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
+import { ErrorCard } from "@/components/shared/async-states"
 import { useQuiz, useSubmitQuiz } from "@/hooks/use-ai"
 
 export default function QuizPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
-  const { data: quiz, isLoading } = useQuiz(id)
+  const { data: quiz, isPending, isError, degraded, refetch } = useQuiz(id)
   const submit = useSubmitQuiz(id)
 
   const [current, setCurrent] = useState(0)
   const [answers, setAnswers] = useState<Record<string, number>>({})
+  // Display name derived client-side at creation (spec §6) and carried in the
+  // URL — the quiz API stores no title. Read via window.location so no
+  // Suspense boundary is needed.
+  const [quizName, setQuizName] = useState("Quiz")
 
-  if (isLoading) {
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("name")
+    if (n) setQuizName(n)
+  }, [])
+
+  if (isPending) {
     return (
       <div className="mx-auto flex max-w-xl flex-col gap-4">
         <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-64 w-full rounded-md" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </div>
+    )
+  }
+  if (isError || degraded) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col gap-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => router.push("/ai")}
+        >
+          <ArrowLeft className="h-4 w-4" /> AI tools
+        </Button>
+        <ErrorCard
+          title="Couldn't load this quiz"
+          onRetry={() => void refetch()}
+        />
       </div>
     )
   }
@@ -48,7 +76,7 @@ export default function QuizPage() {
           variant="ghost"
           size="sm"
           onClick={() => router.push("/ai")}
-          className="cr-boot self-start"
+          className="self-start"
         >
           <ArrowLeft className="h-4 w-4" /> AI tools
         </Button>
@@ -141,7 +169,7 @@ export default function QuizPage() {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
-      <div className="cr-boot flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={() => router.push("/ai")}>
           <ArrowLeft className="h-4 w-4" /> AI tools
         </Button>
@@ -151,9 +179,16 @@ export default function QuizPage() {
         </span>
       </div>
 
+      <div>
+        <p className="text-xs font-medium text-muted-foreground">Quiz</p>
+        <h1 className="mt-1 truncate font-display text-xl font-semibold tracking-tight text-foreground">
+          {quizName}
+        </h1>
+      </div>
+
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-primary transition-all duration-300"
+          className="h-full rounded-full bg-primary transition-[width] [transition-duration:var(--dur-base)] [transition-timing-function:var(--ease-out)]"
           style={{ width: `${progressPct}%` }}
         />
       </div>

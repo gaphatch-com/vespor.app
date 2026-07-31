@@ -4,12 +4,16 @@ import { useRef, useState } from "react"
 import { Download, File as FileIcon, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { StatProgress } from "@/components/shared/stat-progress"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import { useConfirm } from "@/components/shared/confirm-dialog"
+import {
+  EmptyState,
+  ErrorCard,
+  PageSkeleton,
+} from "@/components/shared/async-states"
 import {
   useFiles,
   useUploadFile,
@@ -20,7 +24,7 @@ import {
 } from "@/hooks/use-files"
 
 export default function FilesPage() {
-  const { data, isLoading } = useFiles()
+  const { data, isPending, isError, degraded, refetch } = useFiles()
   const upload = useUploadFile()
   const del = useDeleteFile()
   const confirm = useConfirm()
@@ -70,11 +74,13 @@ export default function FilesPage() {
   }
 
   return (
-    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
+        eyebrow="Study · Files"
         title="Files"
+        accent="in order"
         subtitle="Upload PDFs, slides, and images — organized in one place."
-        action={<StatusLamp tone={meterTone} label={`${pct}% used`} />}
+        actions={<StatusLamp tone={meterTone} label={`${pct}% used`} />}
       />
 
       <Panel
@@ -110,7 +116,7 @@ export default function FilesPage() {
           setDragging(false)
           handleFiles(e.dataTransfer.files)
         }}
-        className={`panel flex flex-col items-center justify-center gap-2 rounded-xl py-12 text-center transition-colors duration-150 ${
+        className={`panel flex flex-col items-center justify-center gap-2 rounded-xl py-12 text-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           dragging ? "border-primary/60" : ""
         }`}
       >
@@ -130,13 +136,21 @@ export default function FilesPage() {
         />
       </button>
 
-      {isLoading ? (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-14 w-full rounded-xl" />
-          ))}
-        </div>
-      ) : files.length > 0 ? (
+      {isPending ? (
+        <PageSkeleton rows={3} />
+      ) : isError || degraded ? (
+        <ErrorCard onRetry={() => void refetch()} />
+      ) : files.length === 0 ? (
+        <EmptyState
+          icon={FileIcon}
+          title="Upload your first file"
+          description="PDFs, slides, and images — all in one place."
+          action={{
+            label: "Upload a file",
+            onClick: () => inputRef.current?.click(),
+          }}
+        />
+      ) : (
         <Panel
           title="Files"
           headerRight={
@@ -187,22 +201,6 @@ export default function FilesPage() {
             ))}
           </ul>
         </Panel>
-      ) : (
-        <div className="panel flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
-            <FileIcon className="h-6 w-6" />
-          </span>
-          <h3 className="font-display text-lg font-semibold text-foreground">
-            Upload your first file
-          </h3>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            PDFs, slides, and images — all in one place.
-          </p>
-          <Button onClick={() => inputRef.current?.click()} className="mt-2">
-            <Upload className="h-4 w-4" />
-            Upload a file
-          </Button>
-        </div>
       )}
     </div>
   )

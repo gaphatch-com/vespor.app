@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { NoteEditor } from "@/components/notes/note-editor"
 import { ShareNoteDialog } from "@/components/notes/share-note-dialog"
 import { StatusLamp } from "@/components/control/status-lamp"
+import { ErrorCard } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { useNote, useUpdateNote, useDeleteNote } from "@/hooks/use-notes"
 
@@ -17,7 +18,7 @@ export default function NoteEditorPage() {
   const params = useParams<{ id: string }>()
   const id = params.id
   const router = useRouter()
-  const { data: note, isLoading } = useNote(id)
+  const { data: note, isPending, isError, degraded, refetch } = useNote(id)
   const update = useUpdateNote()
   const del = useDeleteNote()
   const confirm = useConfirm()
@@ -95,7 +96,7 @@ export default function NoteEditorPage() {
     }
   }
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Skeleton className="h-8 w-40" />
@@ -105,19 +106,31 @@ export default function NoteEditorPage() {
     )
   }
 
-  if (!note) {
+  // Post-sweep, a 404'd note arrives as {data: null, degraded: true}, so
+  // "not found" and "service down" are one merged surface here — both are
+  // "we couldn't load it", and both want a retry.
+  if (isError || degraded || !note) {
     return (
-      <div className="mx-auto max-w-3xl">
-        <Button variant="ghost" onClick={() => router.push("/notes")}>
-          <ArrowLeft className="h-4 w-4" /> Back to notes
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => router.push("/notes")}
+        >
+          <ArrowLeft className="h-4 w-4" /> Notes
         </Button>
-        <p className="mt-6 text-sm text-muted-foreground">Note not found.</p>
+        <ErrorCard
+          title="Couldn't load this note"
+          body="It may have been deleted, or the service is unavailable."
+          onRetry={() => void refetch()}
+        />
       </div>
     )
   }
 
   return (
-    <div className="cr-boot mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/notes")}>
           <ArrowLeft className="h-4 w-4" /> Notes

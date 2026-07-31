@@ -20,6 +20,8 @@ const isLaunchWhitelist = createRouteMatcher([
   "/contact(.*)",
   "/pricing(.*)",
   "/about(.*)",
+  "/features(.*)",
+  "/news(.*)",
   "/privacy(.*)",
   "/terms(.*)",
   "/refund(.*)",

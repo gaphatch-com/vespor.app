@@ -3,9 +3,12 @@
 import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useQueryClient } from "@tanstack/react-query"
+import { useUser } from "@clerk/nextjs"
 import { BrainCircuit, Layers, ListChecks, Sparkles, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
@@ -15,11 +18,13 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Slider } from "@/components/ui/slider"
 import { Panel } from "@/components/control/panel"
-import { StatusLamp } from "@/components/control/status-lamp"
 import { PageHeader } from "@/components/layout/page-header"
 import { ExplanationView } from "@/components/ai/explanation-view"
 import { MindMapView } from "@/components/ai/mindmap-view"
+import { isQuotaError, UpgradeCta } from "@/components/ai/upgrade-cta"
+import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { useSubjects } from "@/hooks/use-subjects"
 import { cn } from "@/lib/utils"
 import {
@@ -72,11 +77,33 @@ const MODES: {
   },
 ]
 
+/**
+ * User-visible deck/quiz names (spec §6 last bullet). Verified against the
+ * create APIs: flashcards accept `deckTitle` (≤200 chars, optional) so the
+ * name is stored; the quiz API accepts no title, so its display name is
+ * derived here and carried in the URL — no API change either way.
+ */
+function deriveName(
+  kind: "flashcards" | "quiz",
+  subjectName: string | undefined,
+  source: string
+) {
+  if (subjectName)
+    return kind === "flashcards"
+      ? `${subjectName} flashcards`
+      : `${subjectName} quiz`
+  const stem = source.trim().split(/\s+/).slice(0, 5).join(" ")
+  if (!stem) return kind === "flashcards" ? "Flashcards" : "Quiz"
+  return stem.length > 48 ? `${stem.slice(0, 47)}…` : stem
+}
+
 export default function AiToolsPage() {
   const router = useRouter()
+  const qc = useQueryClient()
+  const { user } = useUser()
   const { data: usage } = useAiUsage()
   const { data: subjects } = useSubjects()
-  const { data: decks, isLoading: decksLoading } = useDecks()
+  const decks = useDecks()
   const genCards = useGenerateFlashcards()
   const genQuiz = useGenerateQuiz()
   const explain = useExplain()
@@ -84,17 +111,27 @@ export default function AiToolsPage() {
 
   const [expandedMode, setExpandedMode] = useState<Mode | null>(null)
   const [text, setText] = useState("")
+  const [deckTitle, setDeckTitle] = useState("")
   const [count, setCount] = useState(10)
   const [subjectId, setSubjectId] = useState("")
   const [level, setLevel] = useState<"beginner" | "advanced">("beginner")
   const [explanation, setExplanation] = useState<Explanation | null>(null)
   const [mindMapData, setMindMapData] = useState<MindMap | null>(null)
+  // Set when a generate call comes back 429 upgradeRequired — the CTA renders
+  // instead of a silent drop (spec §6).
+  const [quotaHit, setQuotaHit] = useState(false)
 
   const pending =
     genCards.isPending ||
     genQuiz.isPending ||
     explain.isPending ||
     mindmap.isPending
+
+  const dailyLimit = usage?.limit ?? 3
+  const outOfQuota = Boolean(
+    usage && !usage.pro && usage.limit !== null && usage.used >= usage.limit
+  )
+  const showUpgrade = quotaHit || outOfQuota
 
   const needsNotes = expandedMode === "flashcards" || expandedMode === "quiz"
   const showsResultInline =
@@ -117,10 +154,14 @@ export default function AiToolsPage() {
     }
     setExplanation(null)
     setMindMapData(null)
+    const subjectName = (subjects ?? []).find((s) => s.id === subjectId)?.name
     try {
       if (expandedMode === "flashcards") {
         const { deckId } = await genCards.mutateAsync({
           sourceText: text,
+          deckTitle: (
+            deckTitle.trim() || deriveName("flashcards", subjectName, text)
+          ).slice(0, 200),
           cardCount: count,
           subjectId: subjectId || null,
         })
@@ -131,7 +172,8 @@ export default function AiToolsPage() {
           questionCount: Math.min(count, 15),
           subjectId: subjectId || null,
         })
-        router.push(`/ai/quiz/${sessionId}`)
+        const name = deriveName("quiz", subjectName, text)
+        router.push(`/ai/quiz/${sessionId}?name=${encodeURIComponent(name)}`)
       } else if (expandedMode === "explain") {
         const { explanation: exp } = await explain.mutateAsync({
           topic: text,
@@ -143,51 +185,71 @@ export default function AiToolsPage() {
         setMindMapData(map)
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Generation failed")
+      if (isQuotaError(e)) {
+        setQuotaHit(true)
+        // The server just counted us out — refresh the meter to 3/3.
+        void qc.invalidateQueries({ queryKey: ["ai-usage", user?.id] })
+      } else {
+        toast.error(e instanceof Error ? e.message : "Generation failed")
+      }
     }
   }
 
-  const quotaLabel = usage
-    ? usage.pro
-      ? "Pro — unlimited"
-      : `${usage.used} of ${usage.limit ?? 3} today`
-    : "—"
-
   return (
-    <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
-      {/* Header */}
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
-        title="AI study tools"
+        eyebrow="Study · AI"
+        title="Study"
+        accent="smarter"
         subtitle="Turn your notes into flashcards, quizzes, explainers, and mind maps."
-        action={
-          usage ? (
-            <StatusLamp tone={usage.pro ? "live" : "idle"} label={quotaLabel} />
+        actions={
+          usage?.pro ? (
+            <span className="readout text-xs font-medium text-muted-foreground">
+              Pro — unlimited
+            </span>
           ) : null
         }
       />
 
-      {/* Quota — free plan only */}
+      {/* Usage meter — free plan only */}
       {usage && !usage.pro ? (
-        <div className="panel flex items-center justify-between rounded-xl px-4 py-3.5">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground">
-              Daily quota
+        <div className="panel flex flex-col gap-3 rounded-xl px-5 py-4">
+          <div className="flex items-center justify-between">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground/80">
+              Daily generations
             </p>
-            <p className="readout mt-1 font-display text-2xl font-semibold text-foreground">
+            <p className="readout text-sm font-semibold text-foreground">
               {usage.used}
-              <span className="text-base font-medium text-muted-foreground">
+              <span className="font-medium text-muted-foreground">
                 {" "}
-                / {usage.limit ?? 3}
+                / {dailyLimit}
               </span>
             </p>
           </div>
-          {usage.used >= (usage.limit ?? 3) ? (
-            <p className="max-w-[14rem] text-right text-xs text-muted-foreground">
-              Come back tomorrow or upgrade to Pro.
-            </p>
-          ) : null}
+          <div
+            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={dailyLimit}
+            aria-valuenow={Math.min(usage.used, dailyLimit)}
+            aria-label="AI generations used today"
+          >
+            {/* Motion timing goes through arbitrary CSS properties here: the
+                shorthand duration/ease utilities match both the transition and
+                animation plugins, which Tailwind warns about on every build.
+                (Careful writing that shorthand even in a comment — the class
+                scanner reads comments too, and warns about them.) */}
+            <div
+              className="h-full rounded-full bg-primary transition-[width] [transition-duration:var(--dur-base)] [transition-timing-function:var(--ease-out)]"
+              style={{
+                width: `${Math.min(100, (usage.used / dailyLimit) * 100)}%`,
+              }}
+            />
+          </div>
         </div>
       ) : null}
+
+      {showUpgrade ? <UpgradeCta /> : null}
 
       {/* Tools */}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -208,7 +270,7 @@ export default function AiToolsPage() {
                 key={m.key}
                 type="button"
                 onClick={() => toggleMode(m.key)}
-                className="panel group flex items-start gap-3 rounded-xl p-5 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="panel group flex items-start gap-3 rounded-xl p-5 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
                   <Icon className="h-[18px] w-[18px]" />
@@ -234,7 +296,7 @@ export default function AiToolsPage() {
                   type="button"
                   onClick={() => toggleMode(m.key)}
                   aria-label="Collapse"
-                  className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -260,19 +322,43 @@ export default function AiToolsPage() {
                 rows={modeNeedsNotes ? 7 : 4}
               />
 
+              {m.key === "flashcards" ? (
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="deck-title"
+                    className="text-xs font-medium text-muted-foreground"
+                  >
+                    Deck name (optional)
+                  </label>
+                  <Input
+                    id="deck-title"
+                    value={deckTitle}
+                    onChange={(e) => setDeckTitle(e.target.value)}
+                    placeholder="e.g. Thermo unit 2"
+                    maxLength={200}
+                  />
+                </div>
+              ) : null}
+
               {modeNeedsNotes ? (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-medium text-muted-foreground">
                       {m.key === "flashcards" ? "Cards" : "Questions"}: {count}
                     </label>
-                    <input
-                      type="range"
+                    <Slider
                       min={3}
                       max={m.key === "flashcards" ? 20 : 15}
-                      value={Math.min(count, m.key === "flashcards" ? 20 : 15)}
-                      onChange={(e) => setCount(Number(e.target.value))}
-                      className="vespor-range h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border"
+                      step={1}
+                      value={[
+                        Math.min(count, m.key === "flashcards" ? 20 : 15),
+                      ]}
+                      onValueChange={([v]) => setCount(v)}
+                      aria-label={
+                        m.key === "flashcards"
+                          ? "Number of cards"
+                          : "Number of questions"
+                      }
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -319,7 +405,7 @@ export default function AiToolsPage() {
                 </div>
               ) : null}
 
-              <Button onClick={onGenerate} disabled={pending}>
+              <Button onClick={onGenerate} disabled={pending || outOfQuota}>
                 <Sparkles className="h-4 w-4" />
                 {modePending ? "Generating…" : m.generateLabel}
               </Button>
@@ -338,52 +424,60 @@ export default function AiToolsPage() {
         })}
       </div>
 
-      {/* Recent decks */}
-      <Panel
-        title="Your flashcard decks"
-        bodyClassName="p-0"
-        headerRight={
-          decks && decks.length > 0 ? (
+      {/* Decks — four states */}
+      <section className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[13px] font-semibold text-foreground">
+            Your flashcard decks
+          </h2>
+          {decks.data && decks.data.length > 0 ? (
             <span className="text-xs text-muted-foreground">
-              {decks.length} total
+              {decks.data.length} total
             </span>
-          ) : undefined
-        }
-      >
-        {decksLoading ? (
-          <div className="flex flex-col gap-3 p-4">
-            <Skeleton className="h-14 w-full" />
-            <Skeleton className="h-14 w-5/6" />
+          ) : null}
+        </div>
+        {decks.isPending ? (
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-14 w-full rounded-lg" />
+            <Skeleton className="h-14 w-5/6 rounded-lg" />
           </div>
-        ) : decks && decks.length > 0 ? (
-          <ul className="divide-y divide-border">
-            {decks.map((d) => (
-              <li key={d.id}>
-                {/* A clickable <li> is invisible to keyboards and screen
-                    readers — the row is a real link. */}
-                <Link
-                  href={`/ai/flashcards/${d.id}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {d.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {d.cardCount} cards
-                    </p>
-                  </div>
-                  <Layers className="h-5 w-5 shrink-0 text-muted-foreground" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+        ) : decks.isError || decks.degraded ? (
+          <ErrorCard onRetry={() => void decks.refetch()} />
+        ) : !decks.data || decks.data.length === 0 ? (
+          <EmptyState
+            icon={Layers}
+            title="No decks yet"
+            description="Generate your first deck from any paragraph of notes."
+            action={{
+              label: "Make flashcards",
+              onClick: () => setExpandedMode("flashcards"),
+            }}
+          />
         ) : (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-            No decks yet — generate your first above.
-          </p>
+          <div className="panel overflow-hidden rounded-xl">
+            <ul className="divide-y divide-border">
+              {decks.data.map((d) => (
+                <li key={d.id}>
+                  <Link
+                    href={`/ai/flashcards/${d.id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {d.title}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {d.cardCount} cards
+                      </p>
+                    </div>
+                    <Layers className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-      </Panel>
+      </section>
     </div>
   )
 }

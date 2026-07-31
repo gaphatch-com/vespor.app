@@ -13,7 +13,7 @@ const BRANCH_ACCENTS = [
 
 export function MindMapView({ data }: { data: MindMap }) {
   return (
-    <div className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface p-6">
+    <div className="flex flex-col items-center gap-5 rounded-xl border border-border bg-surface p-6">
       {/* Central node */}
       <span className="rounded-full bg-primary px-5 py-2 text-center font-display font-bold text-primary-foreground">
         {data.central}

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable, type Degradable } from "@/lib/degraded"
 
 export type StudyDay = {
   date: string // "YYYY-MM-DD"
@@ -19,11 +20,11 @@ export type StudySessionInput = {
   subjectId?: string | null
 }
 
-async function fetchStudySessions(): Promise<StudyDay[]> {
-  const res = await fetch("/api/study-sessions")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load study sessions")
-  const rows = (await res.json()) as RawSession[]
+async function fetchStudySessions(): Promise<Degradable<StudyDay[]>> {
+  const { data: rows, degraded } = await fetchDegradable<RawSession[]>(
+    "/api/study-sessions",
+    []
+  )
 
   // Bucket by the viewer's LOCAL calendar day so the heatmap and "logged
   // today" match the user's clock (the API returns raw UTC timestamps).
@@ -32,20 +33,27 @@ async function fetchStudySessions(): Promise<StudyDay[]> {
     const key = dateKey(new Date(row.date))
     byDay.set(key, (byDay.get(key) ?? 0) + row.minutes)
   }
-  return Array.from(byDay.entries())
+  const data = Array.from(byDay.entries())
     .map(([date, minutes]) => ({ date, minutes }))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+  return { data, degraded }
 }
 
 export function useStudySessions() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["study-sessions", user?.id],
     queryFn: fetchStudySessions,
     staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useLogStudySession() {

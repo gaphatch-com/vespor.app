@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "EXCUSED"
 export type SessionStatus = "SCHEDULED" | "HELD" | "CANCELLED"
@@ -58,39 +59,37 @@ export type UnmarkedSession = {
   endTime: string | null
 }
 
-async function fetchAttendance(subjectId: string): Promise<AttendanceData> {
-  const res = await fetch(`/api/attendance?subjectId=${subjectId}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) {
-    return { records: [], threshold: 75 }
-  }
-  if (!res.ok) throw new Error("Failed to load attendance")
-  return res.json()
+async function fetchAttendance(subjectId: string) {
+  return fetchDegradable<AttendanceData>(
+    `/api/attendance?subjectId=${subjectId}`,
+    { records: [], threshold: 75 }
+  )
 }
 
-async function fetchAttendanceSummary(): Promise<AttendanceSummary[]> {
-  const res = await fetch("/api/attendance/summary")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load attendance summary")
-  return res.json()
+async function fetchAttendanceSummary() {
+  return fetchDegradable<AttendanceSummary[]>("/api/attendance/summary", [])
 }
 
-async function fetchUnmarked(): Promise<UnmarkedSession[]> {
-  const res = await fetch("/api/attendance/unmarked")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load unmarked sessions")
-  return res.json()
+async function fetchUnmarked() {
+  return fetchDegradable<UnmarkedSession[]>("/api/attendance/unmarked", [])
 }
 
 export function useAttendance(subjectId: string | null) {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["attendance", user?.id, subjectId],
     queryFn: () => fetchAttendance(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 /// Batch endpoint — fetches attendance % + bunk stats for ALL subjects in
@@ -98,24 +97,36 @@ export function useAttendance(subjectId: string | null) {
 export function useAttendanceSummary() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["attendance", user?.id, "summary"],
     queryFn: fetchAttendanceSummary,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 /** Classes that already happened and still have no answer. */
 export function useUnmarkedSessions() {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["attendance", user?.id, "unmarked"],
     queryFn: fetchUnmarked,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useMarkAttendance() {

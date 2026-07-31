@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export const SKILL_LEVELS = [
   "BEGINNER",
@@ -26,20 +27,23 @@ export type Skill = {
   updatedAt: string
 }
 
-async function fetchSkills(): Promise<Skill[]> {
-  const res = await fetch("/api/skills")
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load skills")
-  return res.json()
+async function fetchSkills() {
+  return fetchDegradable<Skill[]>("/api/skills", [])
 }
 
 export function useSkills() {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["skills", user?.id],
     queryFn: fetchSkills,
     staleTime: 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateSkill() {

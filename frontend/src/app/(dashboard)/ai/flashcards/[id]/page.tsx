@@ -8,27 +8,47 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
+import { ErrorCard } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { useDeck, useDeleteDeck } from "@/hooks/use-ai"
 
 export default function FlashcardStudyPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
-  const { data: deck, isLoading } = useDeck(id)
+  const { data: deck, isPending, isError, degraded, refetch } = useDeck(id)
   const del = useDeleteDeck()
   const confirm = useConfirm()
 
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="mx-auto flex max-w-xl flex-col gap-4">
         <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-64 w-full rounded-md" />
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
+  if (isError || degraded) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col gap-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => router.push("/ai")}
+        >
+          <ArrowLeft className="h-4 w-4" /> AI tools
+        </Button>
+        <ErrorCard
+          title="Couldn't load this deck"
+          onRetry={() => void refetch()}
+        />
+      </div>
+    )
+  }
+  // Final fallback: a deck that loaded fine but has no cards.
   if (!deck || deck.flashcards.length === 0) {
     return (
       <div className="mx-auto max-w-xl">
@@ -69,7 +89,7 @@ export default function FlashcardStudyPage() {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
-      <div className="cr-boot flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={() => router.push("/ai")}>
           <ArrowLeft className="h-4 w-4" /> AI tools
         </Button>

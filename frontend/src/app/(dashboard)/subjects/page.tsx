@@ -5,7 +5,11 @@ import { BookOpen, Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
-import { Skeleton } from "@/components/ui/skeleton"
+import {
+  EmptyState,
+  ErrorCard,
+  PageSkeleton,
+} from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { SubjectCard } from "@/components/subjects/subject-card"
 import { SubjectDialog } from "@/components/subjects/subject-dialog"
@@ -16,7 +20,13 @@ import {
 } from "@/hooks/use-subjects"
 
 export default function SubjectsPage() {
-  const { data: subjects, isLoading } = useSubjects()
+  const {
+    data: subjects,
+    isPending,
+    isError,
+    degraded,
+    refetch,
+  } = useSubjects()
   const del = useDeleteSubject()
   const confirm = useConfirm()
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -52,15 +62,17 @@ export default function SubjectsPage() {
   const list = subjects ?? []
 
   return (
-    <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
-        title="Subjects"
+        eyebrow="Semester"
+        title="Your"
+        accent="subjects"
         subtitle={
-          subjects
+          subjects !== undefined
             ? `${list.length} course${list.length === 1 ? "" : "s"} you're tracking.`
             : "Every course you're tracking."
         }
-        action={
+        actions={
           <Button onClick={openCreate} size="sm">
             <Plus className="h-4 w-4" />
             Add subject
@@ -68,13 +80,24 @@ export default function SubjectsPage() {
         }
       />
 
-      {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 w-full rounded-xl" />
-          ))}
-        </div>
-      ) : list.length > 0 ? (
+      {/* Four states, in order. The error branch is the one that matters:
+          without it a failed /api/subjects fell through to the empty state and
+          told a student with twelve subjects to add their first. */}
+      {isPending ? (
+        <PageSkeleton />
+      ) : isError || degraded ? (
+        <ErrorCard
+          onRetry={() => void refetch()}
+          title="Couldn't load your subjects"
+        />
+      ) : list.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="Add your first subject"
+          description="Start organizing your notes, tasks, files, and attendance by course."
+          action={{ label: "Add subject", onClick: openCreate }}
+        />
+      ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((subject) => (
             <SubjectCard
@@ -84,22 +107,6 @@ export default function SubjectsPage() {
               onDelete={() => onDelete(subject)}
             />
           ))}
-        </div>
-      ) : (
-        <div className="panel flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
-            <BookOpen className="h-6 w-6" />
-          </span>
-          <h3 className="font-display text-lg font-semibold text-foreground">
-            Add your first subject
-          </h3>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Start organizing your notes, tasks, files, and attendance by course.
-          </p>
-          <Button onClick={openCreate} className="mt-2">
-            <Plus className="h-4 w-4" />
-            Add subject
-          </Button>
         </div>
       )}
 

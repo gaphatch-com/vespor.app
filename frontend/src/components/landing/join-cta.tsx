@@ -3,13 +3,8 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useTransform,
-  useReducedMotion,
-} from "framer-motion"
+import { animate, useMotionValue, useTransform } from "framer-motion"
+import { DUR, EASE, motion, useReducedMotion } from "@/lib/motion"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -19,9 +14,7 @@ const POLL_MS = 10_000
 function BigCount({ value }: { value: number }) {
   const reduce = useReducedMotion()
   const mv = useMotionValue(0)
-  const text = useTransform(mv, (v) =>
-    Math.round(v).toLocaleString("en-US")
-  )
+  const text = useTransform(mv, (v) => Math.round(v).toLocaleString("en-US"))
 
   useEffect(() => {
     if (reduce) {
@@ -29,8 +22,8 @@ function BigCount({ value }: { value: number }) {
       return
     }
     const controls = animate(mv, value, {
-      duration: 1.2,
-      ease: [0.16, 1, 0.3, 1],
+      duration: DUR.slow,
+      ease: EASE,
     })
     return controls.stop
   }, [value, reduce, mv])
@@ -60,7 +53,6 @@ export function JoinCta({
   showButton?: boolean
   className?: string
 }) {
-  const reduce = useReducedMotion()
   const [count, setCount] = useState<number | null>(null)
 
   useEffect(() => {
@@ -90,15 +82,9 @@ export function JoinCta({
       {count !== null ? (
         <h2 className="font-display font-semibold tracking-tight text-foreground">
           <span className="block text-2xl sm:text-3xl">Join</span>
-          <motion.span
-            className="readout block py-1 text-6xl leading-none text-primary sm:text-7xl"
-            animate={
-              reduce ? undefined : { opacity: [1, 0.82, 1], scale: [1, 1.015, 1] }
-            }
-            transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-          >
+          <span className="readout block py-1 text-6xl leading-none text-primary sm:text-7xl">
             <BigCount value={count} />
-          </motion.span>
+          </span>
           <span className="block text-2xl sm:text-3xl">
             others on the waitlist.
           </span>
