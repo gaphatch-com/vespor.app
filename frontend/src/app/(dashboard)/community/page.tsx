@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { PageHeader } from "@/components/layout/page-header"
+import { FriendsSection } from "@/components/campus/friends-section"
+import { ForumSection } from "@/components/campus/forum-section"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import {
@@ -176,6 +178,14 @@ export default function CommunityPage() {
           e.target.value = ""
         }}
       />
+
+      {/* The rest of Campus. `lib/nav.ts` routes /forum and /friends through
+          this destination, so they are named here rather than being reachable
+          only by ⌘K or a typed URL. */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <ForumSection />
+        <FriendsSection />
+      </div>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2">

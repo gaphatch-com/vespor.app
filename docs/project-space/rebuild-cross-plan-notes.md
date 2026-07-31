@@ -205,6 +205,50 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 14/Campus cluster — landed 2026-07-31
+
+`/forum` and `/friends` rebuilt; `/community` links both.
+
+**`/forum` split 615 lines into nine files.** `components/forum/` holds
+`time-ago.ts`, `ask-question-form`, `post-row`, `post-sheet`, `qa-tab`,
+`create-group-form`, `group-chat-sheet`, `group-row`, `groups-tab`. The page is
+33 lines: a header and two tabs.
+
+**Defects fixed:**
+
+1. **No error branch on either surface.** Both forum tabs and the friends
+   leaderboard rendered their empty states on a failed fetch — an outage shown
+   as an empty campus. All three now run the ladder.
+2. **`PostSheet` rendered a skeleton forever on failure.** Its guard was
+   `isLoading || !post`, which cannot distinguish a slow fetch from a dead one;
+   the student got a spinner with no retry and no explanation. Now: pending →
+   `ErrorCard` → "This question was deleted" (a real null) → content.
+3. **`GroupChatSheet` invited students to talk into a room that failed to
+   load** — "No messages yet — say hi" covered the error case too.
+4. **The repo's one standing lint warning is gone.** `/friends` built
+   `data?.friends ?? []` outside a `useMemo` that depended on it, so the memo
+   re-ran every render and `react-hooks/exhaustive-deps` complained. Reading
+   `data` inside the callback fixes the dependency rather than silencing the
+   rule. `npm run lint` now reports **zero** warnings for the first time this
+   session.
+
+**`/community` gains two `HubSection` cards above its library content** —
+`components/campus/forum-section.tsx` and `friends-section.tsx`. It is a full
+page rather than a hub-of-sections, so the cards sit under the header: a student
+landing on Campus sees the three things Campus contains before scrolling into
+one of them.
+
+`cr-boot` and `tick-corners` are out of both pages. Leaderboard ranks, streaks,
+and vote counts got `tabular-nums`. One incidental copy change: the group-name
+placeholder "CS204 exam squad" became "CS204 exam group", which retires the last
+"squad" string in the product.
+
+**Verified:** lint clean (zero warnings), `tsc --noEmit` clean, build compiled,
+`/community`, `/forum`, `/friends` all serve 200. ⚠️ **Not verified:** the
+signed-in pass and the forced-failure pass.
+
+---
+
 ## Plan 13/Life cluster — landed 2026-07-31
 
 `/expenses` and `/schedule` rebuilt; `/life` links both.
