@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useQueryClient } from "@tanstack/react-query"
 import { SignOutButton } from "@clerk/nextjs"
@@ -18,8 +19,10 @@ import {
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
+import { PageHeader } from "@/components/layout/page-header"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ErrorCard } from "@/components/shared/async-states"
 import { PlanActions } from "@/components/shared/plan-actions"
 import { DigestPrefs } from "@/components/settings/digest-prefs"
 import {
@@ -45,6 +48,9 @@ const THEMES = [
   { value: "system", label: "System", icon: Monitor },
 ] as const
 
+const TAB_VALUES = ["profile", "plan", "preferences", "integrations"] as const
+type TabValue = (typeof TAB_VALUES)[number]
+
 function initials(name?: string | null, email?: string) {
   const base = name || email || "U"
   return base
@@ -57,10 +63,32 @@ function initials(name?: string | null, email?: string) {
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
-  const { data: user, isLoading } = useUser()
-  const { data: filesData } = useFiles()
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  // `useUser().degraded` is DELIBERATELY not rendered as an error here
+  // (contracts §3.5): the hook reports degraded on a plain 401, and a lapsed
+  // session is not a failure — the shell redirects those visitors to sign-in.
+  // `user === null` means "not loaded yet", never "something broke".
+  const { data: user, isPending: userPending } = useUser()
+  const files = useFiles()
   const queryClient = useQueryClient()
   const [savingStream, setSavingStream] = useState(false)
+
+  // Tab state lives in the URL so support can link straight at Integrations,
+  // which is where the Telegram/WhatsApp linking flows are.
+  const tabParam = searchParams.get("tab")
+  const tab: TabValue = (TAB_VALUES as readonly string[]).includes(
+    tabParam ?? ""
+  )
+    ? (tabParam as TabValue)
+    : "profile"
+
+  function onTabChange(next: string) {
+    // replace, not push — switching tabs must not stack history entries.
+    router.replace(next === "profile" ? "/settings" : `/settings?tab=${next}`, {
+      scroll: false,
+    })
+  }
 
   const currentStream = user?.studentProfile?.stream ?? null
 
@@ -84,30 +112,24 @@ export default function SettingsPage() {
   }
 
   const isPro = String(user?.plan).toUpperCase() === "PRO"
-  const used = filesData?.used ?? 0
-  const limit = filesData?.limit ?? 1_073_741_824
-  const storagePct = Math.min(100, Math.round((used / limit) * 100))
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-5">
-      {/* Boot header */}
-      <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
-            Settings
-          </h1>
-          <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
-            Manage your profile, plan, and preferences.
-          </p>
-        </div>
-        <StatusLamp
-          tone={isPro ? "live" : "idle"}
-          label={isPro ? "Student Pro" : "Free plan"}
-          pulse={isPro}
-        />
-      </div>
+      <PageHeader
+        eyebrow="Account"
+        title="Your"
+        accent="settings"
+        subtitle="Manage your profile, plan, and preferences."
+        actions={
+          <StatusLamp
+            tone={isPro ? "live" : "idle"}
+            label={isPro ? "Student Pro" : "Free plan"}
+            pulse={isPro}
+          />
+        }
+      />
 
-      <Tabs defaultValue="profile" className="w-full">
+      <Tabs value={tab} onValueChange={onTabChange} className="w-full">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="profile">
             <UserIcon className="h-4 w-4" />
@@ -130,7 +152,7 @@ export default function SettingsPage() {
         {/* Profile + account */}
         <TabsContent value="profile" className="flex flex-col gap-5">
           <Panel title="Profile">
-            {isLoading ? (
+            {userPending ? (
               <div className="flex items-center gap-4">
                 <Skeleton className="h-14 w-14 rounded-full" />
                 <div className="flex flex-col gap-2">
@@ -208,25 +230,53 @@ export default function SettingsPage() {
           </Panel>
 
           <Panel title="Storage" bodyClassName="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="label-mono">USED</span>
-              <span className="readout text-xs text-muted-foreground">
-                {formatBytes(used)} / {formatBytes(limit)}
-              </span>
-            </div>
-            <StatProgress
-              value={storagePct}
-              color={
-                storagePct > 90
-                  ? "hsl(var(--destructive))"
-                  : "hsl(var(--primary))"
-              }
-            />
-            {!isPro ? (
-              <p className="text-xs text-muted-foreground">
-                Free includes 1 GB. Upgrade to Pro for 10 GB.
-              </p>
-            ) : null}
+            {/* No default limit on failure. The old fallback of 1 GB told a
+                Pro user their ceiling was the Free cap whenever the hook
+                degraded — a confident, wrong statement about what they paid
+                for. An unknown quota renders as an error, never as a number. */}
+            {files.isPending ? (
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-2 w-full" />
+              </div>
+            ) : files.isError || files.degraded || !files.data ? (
+              <ErrorCard
+                onRetry={() => void files.refetch()}
+                title="Couldn't load your storage"
+                body="Your files are safe — we just couldn't read the quota."
+              />
+            ) : (
+              (() => {
+                const used = files.data.used
+                const limit = files.data.limit
+                const storagePct = limit
+                  ? Math.min(100, Math.round((used / limit) * 100))
+                  : 0
+                return (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="label-mono">USED</span>
+                      <span className="readout text-xs text-muted-foreground">
+                        {formatBytes(used)} / {formatBytes(limit)}
+                      </span>
+                    </div>
+                    <StatProgress
+                      value={storagePct}
+                      color={
+                        storagePct > 90
+                          ? "hsl(var(--destructive))"
+                          : "hsl(var(--primary))"
+                      }
+                    />
+                    {!isPro ? (
+                      <p className="text-xs text-muted-foreground">
+                        Free includes 1 GB. Upgrade to Pro for 10 GB.
+                      </p>
+                    ) : null}
+                  </>
+                )
+              })()
+            )}
           </Panel>
         </TabsContent>
 
@@ -241,7 +291,7 @@ export default function SettingsPage() {
             <StreamPicker
               value={currentStream}
               onSelect={changeStream}
-              disabled={savingStream || isLoading}
+              disabled={savingStream || userPending}
             />
           </Panel>
 

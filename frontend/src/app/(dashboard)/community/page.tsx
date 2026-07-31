@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import {
   BookMarked,
@@ -17,7 +17,11 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { PageHeader } from "@/components/layout/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import {
+  EmptyState,
+  ErrorCard,
+  PageSkeleton,
+} from "@/components/shared/async-states"
 import {
   Select,
   SelectContent,
@@ -71,11 +75,22 @@ export default function CommunityPage() {
       : ""
   const stream = streamChoice ?? defaultStream
 
-  const { data, isLoading } = useCommunity({
+  // Search updates as you type. The form's onSubmit stays so Enter — and the
+  // mobile keyboard's Go key — still work.
+  useEffect(() => {
+    const t = setTimeout(() => setQ(search), 300)
+    return () => clearTimeout(t)
+  }, [search])
+
+  const { data, isPending, isError, degraded, refetch } = useCommunity({
     universityId: universityId || undefined,
     q: q || undefined,
     stream: stream || undefined,
   })
+  // Inline on purpose: adding a hook file would mean touching src/hooks/,
+  // which is frozen. The silent [] fallback is fine here because "All
+  // universities" is always an option — a failed list degrades to an
+  // unfiltered view rather than a broken filter.
   const { data: universities = [] } = useQuery<University[]>({
     queryKey: ["universities"],
     queryFn: async () => {
@@ -90,7 +105,12 @@ export default function CommunityPage() {
   const [title, setTitle] = useState("")
 
   const files = data?.files ?? []
-  const canUpload = data?.canUpload ?? false
+  // Entitlement is never inferred from a failed request. The old
+  // `data?.canUpload ?? false` turned any 503 into "Uploading is Pro" for a
+  // paying Pro user. `null` means "we don't know yet" — and while it is
+  // unknown, neither the Share button nor the Pro lamp renders.
+  const canUpload: boolean | null =
+    isPending || isError || degraded || !data ? null : data.canUpload
 
   async function onDownload(f: CommunityFile) {
     try {
@@ -117,13 +137,16 @@ export default function CommunityPage() {
   }
 
   return (
-    <div className="cr-boot mx-auto flex max-w-5xl flex-col gap-6">
-      {/* Header */}
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      {/* Titled "Library" per contracts §10.6 — the rename is nav-only, the
+          route stays /community. */}
       <PageHeader
-        title="Community"
+        eyebrow="Campus"
+        title="The"
+        accent="library"
         subtitle="Notes, cheat-sheets, and papers shared by students."
-        action={
-          canUpload ? (
+        actions={
+          canUpload === null ? null : canUpload ? (
             <Button
               onClick={() => inputRef.current?.click()}
               disabled={upload.isPending}
@@ -259,11 +282,16 @@ export default function CommunityPage() {
           ) : undefined
         }
       >
-        {isLoading ? (
-          <div className="flex flex-col gap-2 p-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-md" />
-            ))}
+        {isPending ? (
+          <div className="p-4">
+            <PageSkeleton rows={3} />
+          </div>
+        ) : isError || degraded ? (
+          <div className="p-4">
+            <ErrorCard
+              onRetry={() => void refetch()}
+              title="Couldn't load the library"
+            />
           </div>
         ) : files.length > 0 ? (
           <ul className="divide-y divide-border">
@@ -272,7 +300,7 @@ export default function CommunityPage() {
                 key={f.id}
                 className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                   <BookMarked className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -309,16 +337,26 @@ export default function CommunityPage() {
             ))}
           </ul>
         ) : (
-          <div className="flex flex-col items-center gap-2 py-14 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <BookMarked className="h-6 w-6" />
-            </span>
-            <p className="font-medium text-foreground">Nothing here yet</p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Be the first to share notes with your campus.
-              {!canUpload ? " Uploading is a Student Pro feature." : ""}
-            </p>
-          </div>
+          <EmptyState
+            variant="row"
+            icon={BookMarked}
+            title="Nothing here yet"
+            description={
+              // Only a KNOWN false earns the Pro sentence — an unknown
+              // entitlement must not be reported as a restriction.
+              canUpload === false
+                ? "Be the first to share notes with your campus. Uploading is a Student Pro feature."
+                : "Be the first to share notes with your campus."
+            }
+            action={
+              canUpload
+                ? {
+                    label: "Share a file",
+                    onClick: () => inputRef.current?.click(),
+                  }
+                : undefined
+            }
+          />
         )}
       </Panel>
     </div>

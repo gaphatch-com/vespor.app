@@ -205,6 +205,52 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 10/Settings & Library (file: 2026-07-29-rebuild-10-settings-library.md) — landed 2026-07-31
+
+- PROVIDED: `?tab=profile|plan|preferences|integrations` deep links into `/settings`. No consumer yet — support conversations and future in-app links are the point, particularly Integrations, where the Telegram/WhatsApp linking flows live. Unknown values fall back to `profile` rather than leaving every panel closed.
+- PROVIDED: `/community` is titled **Library**. Nav-only rename per contracts §10.6 — the route is unchanged.
+
+### The three entitlement/error bugs it fixed, all live before this
+
+1. **`/community` misreported entitlement on failure.** `canUpload = data?.canUpload ?? false` turned any 503 into "Uploading is Pro" for a paying Pro user. `canUpload` is now `boolean | null`; while unknown, the action slot renders **neither** the Share button nor the Pro lamp, and the empty state only appends the Pro sentence on a *known* `false`.
+2. **`/settings` misreported a Pro user's storage ceiling on failure.** `limit ?? 1_073_741_824` substituted the Free 1 GB cap whenever the files hook degraded — a confident, wrong statement about what someone paid for. There is no fallback limit any more; an unknown quota renders `ErrorCard`.
+3. **`/settings` Storage panel had no loading or error state at all**, so a failed fetch rendered `0 B / 1 GB`. Four states now.
+
+`digest-prefs.tsx` had the same shape of bug and got the same treatment — a failed prefs fetch used to render as "every channel switched off", which reads as a choice the student made.
+
+### Deviation 20. `components/library/` is NOT dead — Task 4 resolved against the plan's premise
+
+Plan 10 Task 4 says `library-item-row.tsx` / `library-item-dialog.tsx` "may be dead"
+because `community/page.tsx` doesn't import them. They are live: **`app/(dashboard)/library/page.tsx`
+imports both** (`LibraryItemRow` ×3, `LibraryItemDialog` ×1). That page is one of
+the nine surfaces from the v2 feature merges, which landed *after* this plan corpus
+was written — so the plan could not have known.
+
+Consequence: nothing deleted, and `/community` keeps its inline rows (extracting a
+component with one call site is churn). `components/library/` holds live components;
+`components/community/` stays the empty `.gitkeep` stub, untouched — deleting it for
+tidiness risks a conflict with Plan 06, which contracts also pointed at that path.
+**Exactly one of the two directories holds live components, as Task 4 requires.**
+
+### Deviation 21. `StatProgress` has a second consumer
+
+Task 2's grep found `/files` (Plan 05's, already landed) also mounts `StatProgress`.
+Its `color`-prop contract is unchanged, so `/files` is unaffected — recorded because
+the plan asked for second consumers to be named.
+
+### The digest picker promises what the cron cannot deliver
+
+`vercel.json` still schedules `30 1 * * *` (daily, 07:00 IST), not the hourly run
+DEC-035 specifies — Vercel's Hobby plan refuses sub-daily crons and the refusal
+fails the whole deploy. The hour picker therefore stores a preference the
+infrastructure does not honour. Rather than silently dropping the control, the
+field now says briefings currently go out once each morning and that the chosen
+hour applies when per-hour sending is on. **Founder decision still open:** move to
+Vercel Pro and restore `0 * * * *`, or drive the endpoint from an external hourly
+scheduler. `vercel.json` is in no plan's ownership, so it was not touched.
+
+---
+
 ## Plan 09/Subjects list, card & dialog (file: 2026-07-29-rebuild-09-subjects-list.md) — landed 2026-07-31
 
 - PROVIDED: the subject-color token migration is now complete at its **source**. `subject-dialog.tsx` writes `"subject-1"`…`"subject-6"`, never hex. No DB rows were rewritten and no backfill exists — a legacy-hex subject opens with the right swatch pre-selected (via `subjectColorKey`) and migrates itself the next time it is saved. Plan 04's Overview tab already wrote keys independently; the two agree.
