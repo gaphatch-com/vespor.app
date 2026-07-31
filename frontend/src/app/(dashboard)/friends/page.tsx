@@ -78,7 +78,9 @@ export default function FriendsPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <PageHeader
-        title="Friend streaks"
+        eyebrow="Campus · Streaks"
+        title="Streaks,"
+        accent="side by side"
         subtitle="See how your daily streak stacks up against your friends."
       />
 

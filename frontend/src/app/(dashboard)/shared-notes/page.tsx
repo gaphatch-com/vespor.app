@@ -17,7 +17,9 @@ export default function SharedNotesPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
-        title="Shared with me"
+        eyebrow="Study · Shared"
+        title="Shared"
+        accent="with you"
         subtitle="Notes classmates have shared with you directly or through a study group."
       />
 

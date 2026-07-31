@@ -118,9 +118,11 @@ export default function SchedulePage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Smart schedule"
+        eyebrow="Life · Schedule"
+        title="Your day,"
+        accent="planned"
         subtitle="Fills the gaps between your classes with your most urgent work — overdue tasks and weak subjects first."
-        action={
+        actions={
           <Button onClick={onGenerate} disabled={generate.isPending} size="sm">
             <Sparkles className="h-4 w-4" />
             {generate.isPending ? "Generating…" : "Generate"}

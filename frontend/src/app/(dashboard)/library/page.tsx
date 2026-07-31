@@ -54,13 +54,15 @@ export default function LibraryPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Library"
+        eyebrow="Study · Library"
+        title="Books"
+        accent="on loan"
         subtitle={
           items
             ? `${borrowed.length} borrowed, ${wishlist.length} on your want-to-borrow list.`
             : "Track library books, due dates, and renewals."
         }
-        action={
+        actions={
           <Button onClick={openCreate} size="sm">
             <Plus className="h-4 w-4" />
             Add book

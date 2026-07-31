@@ -37,9 +37,11 @@ export default function ResumePage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Resume builder"
+        eyebrow="Career · Resume"
+        title="A resume"
+        accent="worth sending"
         subtitle="Fill this in once — export an ATS-friendly PDF whenever you need it."
-        action={
+        actions={
           <Button
             type="button"
             className="pressable"

@@ -8,7 +8,9 @@ export default function SkillsPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Skills & certifications"
+        eyebrow="Career · Skills"
+        title="What you"
+        accent="can do"
         subtitle="A running log of what you can do and what you've earned."
       />
       <SkillsPanel />

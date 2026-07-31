@@ -9,7 +9,9 @@ export default function ForumPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Forum & groups"
+        eyebrow="Campus · Forum"
+        title="Ask"
+        accent="anything"
         subtitle="Ask questions, share answers, and chat inside a study group."
       />
 

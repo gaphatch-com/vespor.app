@@ -18,9 +18,11 @@ export default function ExpensesPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Expenses"
+        eyebrow="Life · Money"
+        title="Where it"
+        accent="goes"
         subtitle="Track spending and spot where your money actually goes."
-        action={<IndianRupee className="h-5 w-5 text-muted-foreground" />}
+        actions={<IndianRupee className="h-5 w-5 text-muted-foreground" />}
       />
 
       <Panel title="Log an expense" bodyClassName="p-4">

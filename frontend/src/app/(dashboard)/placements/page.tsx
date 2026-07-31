@@ -57,13 +57,15 @@ export default function PlacementsPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
-        title="Placements"
+        eyebrow="Career · Placements"
+        title="Every application,"
+        accent="one board"
         subtitle={
           applications
             ? `${active.length} active application${active.length === 1 ? "" : "s"}.`
             : "Track internship and job applications through every stage."
         }
-        action={
+        actions={
           <Button onClick={openCreate} size="sm">
             <Plus className="h-4 w-4" />
             Add application
