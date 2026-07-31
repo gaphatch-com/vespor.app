@@ -102,7 +102,7 @@ usages.
 | ~~`#today-classes` anchor on Today's classes section~~ — **landed** | Plan 03 (today) | — |
 | ~~`/focus?autostart=1` starts a session on mount~~ — **landed** `46ee4c6` | Plan 05 | — |
 | ~~`POST /api/notes` `{}` → `/notes/[id]`~~ — **already works**, no plan action needed | — | ⌘K `new-note` |
-| `?subject=` scoping on `/attendance` and `/marks` | Plan 04 | Life hub, subject hub |
+| ~~`?subject=` scoping on `/attendance` and `/marks`~~ — **landed** | Plan 04 | — |
 | `FinishSetupInvite` component | Plan 06 | Plan 03 mounts it |
 | A plan for the nine unowned surfaces | **unassigned** | their rebuild |
 
@@ -204,6 +204,24 @@ they match both the transition and animation plugins.
 `AttendanceSection` rows link to `/attendance?subject=<id>`. Until Plan 04 adds
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
+
+## Plan 04/Subjects & Life (file: 2026-07-29-rebuild-04-subjects-life.md) — landed 2026-07-31
+
+Plan 04 says to record these in the PR body rather than here, because parallel
+sessions own the tracker. That window is closed — this session is running the
+plans in sequence — so the record lives with the others.
+
+- PROVIDED: `?subject=` scoping on `/marks` and `/attendance` (the obligation Plan 03's hero chips and Plan 08's Life hub emit links against — both are now live end to end). Also the `?tab=overview|attendance|marks|notes|files|modules` deep-link contract on `/subjects/[id]`.
+- SHARED, not duplicated: `components/marks/subject-marks-card.tsx` (mounted by `/marks` and the hub's Marks tab) and `components/attendance/subject-attendance-panel.tsx` (mounted by `/attendance` and the hub's Attendance tab).
+- Subject-scoped upload uses a **component-local** `useMutation` in `subject-files-tab.tsx` because `src/hooks/*` is frozen (contracts §10.8). Same endpoint, same `["files", userId]` invalidation, plus the optional `subjectId` form field the API already accepts. **Follow-up:** fold into `use-files.ts` post-rebuild.
+- DELETED: `components/subjects/marks-section.tsx` (read-only summary, superseded by `SubjectMarksTab`). Grep-verified: its only consumer was the old detail page. Note `components/life/marks-section.tsx` is a *different* file (Plan 08's) and is untouched.
+- REMOVED, not redesigned: the mastery `Gauge` on the old subject detail page — `masteryScore` still has no write path (spec §9). The page-local `["subject", id]` query also died; the hub reads `useSubjects()` so `useUpdateSubject`'s invalidation refreshes the header for free.
+- FIXED in passing: `/attendance` defaulted to the first subject on every visit (`useState` selection). The URL is now the single source, so refresh and back keep the subject.
+- FIXED in passing: `/timetable` rendered MON–SAT only, so a Sunday class — saveable from both the dialog and onboarding — silently never appeared. The Sunday column now shows when it has classes.
+- NOT TOUCHED (sibling plan 09 owns them): `subjects/page.tsx`, `subject-dialog.tsx`. The hub's Overview writes token keys independently; `subjectColorKey` renders either storage format, so landing order does not matter.
+- DEFERRED by the plan: the `/marks` internal/external split branch stays (it renders from real data); past-date attendance marking stays with `CatchUp`.
+
+---
 
 ## Plan 02/Today (file: 2026-07-29-rebuild-03-today.md) — landed 2026-07-30
 
