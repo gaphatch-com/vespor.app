@@ -49,15 +49,15 @@ export function CollegePicker({
     staleTime: 5 * 60 * 1000,
     enabled,
   })
-  const universities = data?.data ?? []
-
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return []
-    return universities.filter((u) =>
+    // The `?? []` lives inside the memo: as a separate const it is a new array
+    // identity every render, which would defeat the memo entirely.
+    return (data?.data ?? []).filter((u) =>
       `${u.name} ${u.shortName ?? ""} ${u.city ?? ""}`.toLowerCase().includes(q)
     )
-  }, [universities, search])
+  }, [data, search])
 
   const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN)
   const visibleCount = Math.ceil(LIST_HEIGHT / ROW_HEIGHT) + OVERSCAN * 2
