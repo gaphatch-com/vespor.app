@@ -205,6 +205,33 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 07/Marketing — **COMPLETE bar one held item**: Tasks 2, 3, 6 (2026-07-31)
+
+Supersedes the PARTIAL note below. Landed since it:
+
+- **Task 2 — `BunkCalculatorWide` rebuilt** (`03291b6`): onto the `Panel` voice and
+  the motion tokens, decoration ring dropped. Still calls production
+  `calculateBunk` — the demo stays honest.
+- **Task 3 — the home is rebuilt** (`5609280`): new `components/landing/home-page.tsx`
+  (382 lines) on `SiteHeader`/`SiteFooter`, rendered by both `/` and `/landing`.
+  The 669-line inline `MarketingPage` is deleted, and with it `bunk-instrument.tsx`
+  and `hero-float-cards.tsx` (204 lines of orphans). Net −491 lines. The home has a
+  mobile menu for the first time, inherited from the shared shell.
+- **Task 6 — `/launching-soon` joins the shared shell** (`40c6650`), and the dead
+  decoration classes come out of the auth layout, `admit-card.tsx` and
+  `legal-layout.tsx`.
+
+Correctness bar re-run on the resulting tree: `npm run lint` clean, `tsc --noEmit`
+clean. No `v2-landing` wrapper survives anywhere in `frontend/src`, and the phantom
+Squad tier is gone from the product surface (the one "squad" hit left is a
+`/forum` input placeholder, unrelated).
+
+**The only Plan 07 work left is the Telegram → WhatsApp rename**, still held for a
+founder decision — see the section immediately below. Everything else in the plan
+has landed.
+
+---
+
 ## Plan 07/Marketing — **PARTIAL**: Tasks 1, 4 (partial), 5, 7 (2026-07-31)
 
 Landed since the note below: Tasks **5** and **7** in full, and the
