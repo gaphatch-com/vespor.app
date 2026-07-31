@@ -19,8 +19,20 @@ const perks = [
   "Your college's community library, seeded first",
 ]
 
+type WaitlistStream = "" | "ENGINEERING" | "MEDICAL" | "COMMERCE" | "OTHER"
+
+const streamOptions: { value: WaitlistStream; label: string }[] = [
+  { value: "", label: "Your stream (optional)" },
+  { value: "ENGINEERING", label: "Engineering" },
+  { value: "MEDICAL", label: "Medical" },
+  { value: "COMMERCE", label: "Commerce" },
+  { value: "OTHER", label: "Other" },
+]
+
 export default function WaitlistPage() {
   const [email, setEmail] = useState("")
+  const [stream, setStream] = useState<WaitlistStream>("")
+  const [college, setCollege] = useState("")
   const [website, setWebsite] = useState("") // honeypot
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -36,7 +48,15 @@ export default function WaitlistPage() {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source, website }),
+        // Empty values are omitted, never sent: the schema is .strict() and
+        // `stream` is an enum — `stream: ""` would 400.
+        body: JSON.stringify({
+          email,
+          source,
+          website,
+          ...(stream ? { stream } : {}),
+          ...(college.trim() ? { college: college.trim() } : {}),
+        }),
       })
       if (res.ok) {
         const data = await res.json().catch(() => null)
@@ -56,7 +76,7 @@ export default function WaitlistPage() {
   }
 
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero — the one ember moment, same language as the landing page */}
@@ -159,6 +179,40 @@ export default function WaitlistPage() {
                     </span>
                     No spam — one email when it&apos;s your turn.
                   </p>
+
+                  <div className="mt-5 grid gap-3 border-t border-border pt-5 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                        Stream
+                      </span>
+                      <select
+                        value={stream}
+                        onChange={(e) =>
+                          setStream(e.target.value as WaitlistStream)
+                        }
+                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      >
+                        {streamOptions.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                        College
+                      </span>
+                      <input
+                        type="text"
+                        value={college}
+                        onChange={(e) => setCollege(e.target.value)}
+                        placeholder="Your college (optional)"
+                        maxLength={200}
+                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring"
+                      />
+                    </label>
+                  </div>
 
                   {/* Honeypot — hidden from humans, bots fill it */}
                   <input
