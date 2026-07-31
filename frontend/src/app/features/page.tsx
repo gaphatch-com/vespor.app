@@ -36,12 +36,13 @@ const more = [
   },
   {
     icon: MessageCircle,
-    title: "WhatsApp bot",
-    body: "Save a note, ask the AI, or check a bunk count from the app you already live in — no context switch.",
-    // Built and guarded, but it needs Meta Business approval before it can
-    // answer anyone. Shown as upcoming rather than removed: it is a real part
-    // of where Vespor is going, and quietly promising it today is worse than
-    // saying when it lands.
+    title: "Telegram & WhatsApp bots",
+    body: "Save a note, ask the AI, or check a bunk count from the chat app you already live in — no context switch.",
+    // Both are built and guarded, and both wait on platform approval (a
+    // BotFather token / Meta Business review) before they can answer anyone.
+    // Shown as upcoming rather than removed: it is a real part of where Vespor
+    // is going, and quietly promising it today is worse than saying when it
+    // lands.
     soon: true,
   },
   {
@@ -54,7 +55,7 @@ const more = [
 export default function FeaturesPage() {
   const cta = getPrimaryCta()
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}

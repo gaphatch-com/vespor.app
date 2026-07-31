@@ -49,8 +49,8 @@ const news: Notice[] = [
   {
     date: "Jun 2026",
     tag: "Community",
-    title: "65 universities seeded into the community library",
-    body: "Past-year papers and senior notes are being organized by college so your library feels like home from day one.",
+    title: "Community libraries organize around your college",
+    body: "Type your college's name when you join and its library is created on the spot — past-year papers and senior notes organized around it from day one.",
   },
   {
     date: "Jun 2026",
@@ -105,7 +105,7 @@ function NoticeCard({ date, tag, title, body }: Notice) {
 export default function NewsPage() {
   const cta = getPrimaryCta()
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}

@@ -222,13 +222,30 @@ Supersedes the PARTIAL note below. Landed since it:
   `legal-layout.tsx`.
 
 Correctness bar re-run on the resulting tree: `npm run lint` clean, `tsc --noEmit`
-clean. No `v2-landing` wrapper survives anywhere in `frontend/src`, and the phantom
-Squad tier is gone from the product surface (the one "squad" hit left is a
-`/forum` input placeholder, unrelated).
+clean. The phantom Squad tier is gone from the product surface (the one "squad" hit
+left is a `/forum` input placeholder, unrelated).
 
-**The only Plan 07 work left is the Telegram → WhatsApp rename**, still held for a
-founder decision — see the section immediately below. Everything else in the plan
-has landed.
+### Then Task 4's presentational half — the founder decision came back "name both"
+
+- **`v2-landing` dropped from the five standing pages** — `/about`, `/pricing`,
+  `/features`, `/news`, `/contact`. They were still dark-locked while the rebuilt
+  home follows the theme, so the public site changed appearance mid-navigation.
+  The only wrapper left in the tree is `admin/(panel)/layout.tsx` (×2), which no
+  marketing plan owns and which is deliberately dark — left alone.
+- **Bot naming: both, and neither claimed as live.** The plan said rename
+  "Telegram bot" → "WhatsApp bot"; the founder chose to name both. Checked before
+  writing the copy: **neither bot is connected** — `frontend/.env.local` carries no
+  `TELEGRAM_*` and no `WHATSAPP_*` keys, and `telegramConfigured()` /
+  `whatsappConfigured()` both gate on them. So the earlier note below is itself
+  wrong where it calls Telegram "built and shipped": it is built and **guarded**,
+  same as WhatsApp. Copy now names both and describes both as opening once
+  platform approval lands (`/about` card + prose + metadata, `/features` card,
+  `/contact` channel, root `layout.tsx` metadata; `/pricing` already said both).
+- **`/news` retired the "65 universities seeded" item** — the last surviving
+  DEC-037 contradiction on the public site.
+
+**Plan 07 is complete.** The rebuild corpus' only remaining gap is the nine
+unowned surfaces.
 
 ---
 

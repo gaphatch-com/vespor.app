@@ -18,7 +18,7 @@ import { getPrimaryCta } from "@/lib/marketing"
 export const metadata: Metadata = {
   title: "About · Vespor",
   description:
-    "Vespor is the academic second brain for college students — organization, attendance intelligence, AI study tools, a college community, and a Telegram bot, in one place.",
+    "Vespor is the academic second brain for college students — organization, attendance intelligence, AI study tools, a college community, and Telegram + WhatsApp bots, in one place.",
 }
 
 const problems = [
@@ -61,8 +61,11 @@ const differentiators = [
   },
   {
     icon: Send,
-    title: "Telegram bot",
-    body: "Save a note, ask the AI, or check a bunk count entirely from Telegram — nothing to install. A genuine distribution edge in India.",
+    title: "Chat-native bots",
+    // Both bots are built and guarded; neither answers until its platform
+    // approval lands (BotFather token / Meta Business review). Named together
+    // and described as coming, rather than promising either one today.
+    body: "Save a note, ask the AI, or check a bunk count from Telegram or WhatsApp — nothing to install. Both are built and open once platform approval lands. A genuine distribution edge in India.",
   },
   {
     icon: Users,
@@ -74,7 +77,7 @@ const differentiators = [
 export default function AboutPage() {
   const cta = getPrimaryCta()
   return (
-    <main className="v2-landing relative flex min-h-screen flex-col bg-surface text-foreground">
+    <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
 
       {/* Hero */}
@@ -112,7 +115,7 @@ export default function AboutPage() {
               </strong>
               , and a{" "}
               <strong className="text-foreground">
-                Telegram-native interface
+                chat-native interface on Telegram and WhatsApp
               </strong>
               .
             </p>
