@@ -205,6 +205,51 @@ they match both the transition and animation plugins.
 the param handling, `/attendance` ignores it and shows the unfiltered page —
 harmless, and both land before any deploy.
 
+## Plan 13/Life cluster — landed 2026-07-31
+
+`/expenses` and `/schedule` rebuilt; `/life` links both.
+
+**`/expenses` split 484 lines into six files.** `components/expenses/` now holds
+`expense-format.ts` (the `CATEGORY_COLORS` token map + `formatInr`),
+`add-expense-form`, `spend-chart`, `category-breakdown`, `ai-summary-card`, and
+`recent-expenses`. The page is ~70 lines of composition plus the granularity
+toggle. Every data component owns its own four states, so a failed summary no
+longer takes the whole page with it.
+
+**Three defects fixed, all live before this:**
+
+1. **No error branch anywhere on `/expenses`.** A failed summary rendered
+   "Nothing logged in this window yet" and a failed list rendered "No expenses
+   yet" — an outage telling a student who logged forty expenses they had logged
+   none. Both now render `ErrorCard` on `isError || degraded`.
+2. **The AI daily cap was a dead end here.** `/api/ai/expenses/summarize`
+   returns `{ error, upgradeRequired: true }` at 429; the page turned it into a
+   red toast that vanished, leaving a button that appeared broken. It now renders
+   `UpgradeCta` — the same surface every other AI page uses — detected with
+   `isQuotaError()`, which matches the exact server string.
+3. **`/schedule` computed "today" in UTC.** `toDateStr` was
+   `d.toISOString().slice(0, 10)`, so for an IST student between midnight and
+   05:30 the page opened on *yesterday* and labelled it "Today". Now built from
+   `getFullYear`/`getMonth`/`getDate`. `components/life/schedule-section.tsx`
+   carries the same four lines rather than importing from a page file.
+
+**`/schedule` also stopped conflating two empties.** "No classes on this day"
+and "nothing generated around your classes" read identically before; the empty
+state now branches on whether any `ClassSlot` matches the cursor's weekday.
+
+`cr-boot` is out of `/schedule` and `tick-corners` out of the AI tip card — the
+last two dead-class usages in this cluster. The `/library`-style grep gate finds
+one remaining hit for `toISOString().slice(0, 10)`: it is inside the comment
+explaining why the code no longer does that.
+
+**Verified:** lint clean, `tsc --noEmit` clean, build compiled, `/life`,
+`/expenses`, `/schedule` all serve 200 from a running dev server. ⚠️ **Not
+verified:** the signed-in pass, the forced-failure pass, the quota CTA (needs a
+student who has actually spent three generations), and the pre-05:30 IST date
+behaviour — that one needs either a clock change or a patient tester.
+
+---
+
 ## Plan 12/Study cluster — landed 2026-07-31
 
 `/library`, `/shared-notes`, `/shared-notes/[id]` rebuilt; `/study` finally links

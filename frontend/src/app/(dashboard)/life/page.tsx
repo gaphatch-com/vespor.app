@@ -4,8 +4,10 @@ import { useEffect } from "react"
 import { useSearchParams } from "next/navigation"
 import { PageHeader } from "@/components/layout/page-header"
 import { AttendanceSection } from "@/components/life/attendance-section"
+import { ExpensesSection } from "@/components/life/expenses-section"
 import { HabitsSection } from "@/components/life/habits-section"
 import { MarksSection } from "@/components/life/marks-section"
+import { ScheduleSection } from "@/components/life/schedule-section"
 import { TasksSection } from "@/components/life/tasks-section"
 import { TimetableSection } from "@/components/life/timetable-section"
 import { useReducedMotion } from "@/lib/motion"
@@ -59,6 +61,8 @@ export default function LifePage() {
         <AttendanceSection />
         <TimetableSection />
         <MarksSection />
+        <ScheduleSection />
+        <ExpensesSection />
       </div>
     </div>
   )
