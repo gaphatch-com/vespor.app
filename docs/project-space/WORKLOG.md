@@ -3,9 +3,27 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-28._
+_Last updated: 2026-07-31._
 
 ---
+
+## 2026-07-31 — Frontend rebuild plans 03/04/06/09/10 complete; plan 07 partial
+
+**Executed the rebuild plan corpus** (docs/superpowers/plans/2026-07-29-rebuild-*.md). Five of six plans **COMPLETE**; one **PARTIAL**.
+
+**Done:** Plan 03 (Today) — one scrollable timeline (verdict → classes → tasks → briefing, 809 lines of widget/customize system deleted); Plan 04 (Subjects & Life) — six-tab hub, ?subject= scoping on /marks and /attendance; Plan 06 (Onboarding) — 9-step wizard with localStorage draft, step rail with jump-back, timetable paint grid, FinishSetupInvite overlay; Plan 09 (Subjects list/card/dialog) — mastery meter held (no write path, so every card would render 0% failure); Plan 10 (Settings & Library) — ?tab= deep links, four-state loading/error (fixes 3 live bugs where 503 read as entitlement facts). 
+
+**Partial:** Plan 07 (Marketing) — Task 1 done (LAUNCH_DATE constant), Task 5 (waitlist stream/college fields), Task 7 (marketing features whitelist), and half of Task 4 (privacy policy AI subprocessor fix, colleges-count claim fix). **Held:** the Telegram → WhatsApp rename (Task 4 balance, DEC-045) — Telegram is **built and shipped**; WhatsApp is **not connected** and is Pro-gated in plan-gate.ts. Rename would point copy at non-functioning feature. Needs founder call. **Outstanding:** Tasks 2 (delete MarketingPage, rebuild on shared shell, blocks mobile menu), 3 (homepage rebuild), 6 (visual/copy sweep).
+
+**28 commits, all pushed.** Branch `feat/frontend-rebuild`, HEAD `829e260` (fix(marketing): correct AI subprocessor, drop false colleges claim, route CTAs). Every commit passed lint + tsc + build. **DEPLOYED to production** via `vercel deploy --prod` (twice this session — `vespor-jy1bacgrs`, then `vespor-b8se2kvu8` after the marketing fixes). vespor.app verified 200 on `/`, `/pricing`, `/privacy`, `/features`, `/news`, `/waitlist`; the privacy policy verified serving "DeepSeek" live. **The pre-launch gate is intact and that is deliberate** — `middleware.ts` still redirects signed-in non-`ADMIN_EMAILS` users to `/launching-soon`, so the rebuilt app is running in production but only the founder can reach it. Deployed ≠ exposed to students. ⚠️ **Nothing here has been run in a browser** — 28 commits of green gates prove it compiles, not that it works.
+
+**Bugs fixed along the way (15 live production defects):** Four swallowed 401/404/503 read as account facts (no /subjects error state, /community upload gate inferred from fetch failure, /settings Pro storage ceiling substituted on 503, /settings Storage panel had no error state). Onboarding claimed "Saved — will sync when DB connects" on 503, then navigated to /dashboard with nothing written. Onboarding discarded every 400's error string (bare throw). Onboarding lost all 9 steps on refresh (useState only, no draft). Onboarding's defaultTermDates() used toISOString() (UTC), so every IST student before 05:30 got YESTERDAY. /attendance reset to first subject on every visit (useState, not URL). /timetable had DAY_COLUMNS MON–SAT only, so Sunday classes never appeared. /tasks had no error state. Privacy policy named wrong AI subprocessor (Groq in §4, should be DeepSeek since DEC-016). Marketing claimed "65+ colleges" (false since DEC-037). /features and /news hardcoded wrong CTAs during launch gating. Same two pages were missing from middleware whitelist.
+
+**Decisions logged (5 new):** DEC-044 (mastery meter held, not rebuilt); DEC-045 (Telegram/WhatsApp rename held for founder call); DEC-046 (subject-color token migration at source, no DB backfill); DEC-047 (swatch ring/outline focus distinction); DEC-048 (component-local useMutation in file upload, fold post-rebuild).
+
+**Risks/Open:** (1) NOTHING HAS RUN IN A BROWSER — lint + tsc + build pass, which proves it compiles, not works. Clerk Turnstile can't be cleared headlessly; one signed-in walkthrough is highest-value next step, higher than finishing plan 07. (2) Plan 07 tasks 2/3/6 outstanding; MarketingPage still the live homepage (no mobile menu). (3) NINE unowned surfaces remain (/expenses, /forum, /friends, /library, /placements, /resume, /schedule, /shared-notes, /skills) — their 13 hooks still swallow status, carrying the same class of bug fixed this session. (4) Digest cron mismatch persists (daily, not hourly). (5) Production still runs dev Clerk instance.
+
+**Deploy state:** npm run lint 0 errors (one pre-existing in /friends, unowned); tsc --noEmit clean; npm run build clean. Middleware gate INTACT. vespor.app serving public pages 200 (verified with cookie jar; protected routes 307 into Clerk dev handshake, expected).
 
 ## 2026-07-28 (cont'd) — Shipped it, then had to take a claim back
 

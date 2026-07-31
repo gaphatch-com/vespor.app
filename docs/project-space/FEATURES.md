@@ -3,9 +3,22 @@
 Every feature and its journey: **requested → planned → built → shipped**. Scope authority is the PRD; this tracks status + history.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done (built) · 🚀 Shipped (live in prod) · ⛔ Blocked
-_Last updated: 2026-07-28._
+_Last updated: 2026-07-31._
 
 ---
+
+## Frontend rebuild cycle (2026-07-31 — Plans 03/04/06/09/10 complete; plan 07 partial)
+
+| ID | Feature | Area | Status | Requested | Shipped | Ref |
+|---|---|---|---|---|---|---|
+| FEAT-057 | **Today dashboard — one scrollable timeline** — verdict hero (gauge + margin sentence) + inline class marking + due/overdue task checklist + briefing section (every row linked). Retired widget/customize system (6 widgets + customize dialog + activity chart, 809 lines deleted). `/planner` and `/digest` became redirects to `/dashboard`. | frontend | ✅ Done | 2026-07-29 | — | Plan 03; 9 commits through `9c20eff` |
+| FEAT-058 | **Subjects hub — six-tab layout** — Overview (name/code/credits/color edit), Attendance, Marks, Notes, Files, Modules; ?tab= deep links; inline edit on Overview. | frontend/backend | ✅ Done | 2026-07-29 | — | Plan 04; `6c8f9c3` |
+| FEAT-059 | **Scoped subject selection** — /marks and /attendance now support ?subject= URL parameter; scalable selector on both pages. Risk rows in /attendance linkable by subject. | frontend | ✅ Done | 2026-07-29 | — | Plan 04; `2f47f82`, `003e377` |
+| FEAT-060 | **Timetable enhancements** — today column highlighted and markable; "+ Add <day>" prefills the tapped cell's day/time defaults. Token-color writes for subject marks. | frontend | ✅ Done | 2026-07-29 | — | Plan 04; `658c587`, `366745f` |
+| FEAT-061 | **Onboarding refresh — localStorage draft + step rail** — 9-step wizard with free jump-back via step rail. Timetable paint grid (~100 taps → ~25 for a normal week). Skip affordances. Batch/room fields (API already accepts). Honest error toasts on 400/503. FinishSetupInvite overlay on /dashboard for abandon recovery. | frontend/backend | ✅ Done | 2026-07-29 | — | Plan 06; commits `22d05d3` through `0c771bc` |
+| FEAT-062 | **Settings & Library tabs + deep links** — ?tab= navigation (profile\|plan\|preferences\|integrations on settings; Browse\|Uploads on library). Four-state rendering (loading/error/empty/data) on all panels. Community renamed to Library (nav only, route unchanged). | frontend | ✅ Done | 2026-07-29 | — | Plan 10; `366745f` |
+| FEAT-063 | **Waitlist form enhancements** — stream and college fields added as optional UI (API endpoint already accepts them, hidden UI earlier). | frontend | ✅ Done | 2026-07-29 | — | Plan 07 (partial); `5bdd0d6` |
+| FEAT-064 | **Marketing navigation improvements** — /features and /news whitelisted during launch gating; shared getPrimaryCta() routes all CTAs through launch-aware logic (respects waitlist mode); privacy policy factually corrected (AI subprocessor now DeepSeek, not Groq). | frontend | ✅ Done | 2026-07-29 | — | Plan 07 (partial); `829e260` |
 
 ## MVP feature set (target 2026-07-06)
 

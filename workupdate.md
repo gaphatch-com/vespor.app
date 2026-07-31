@@ -48,7 +48,35 @@ Covers the full history: 2026-06-28 (`4b6ab14`, the very first commit) through
 
 ---
 
-## Project Status Snapshot (as of 2026-07-28, end of day)
+## Project Status Snapshot (as of 2026-07-31, end of day)
+
+> **2026-07-31 — frontend rebuild, five of six plans complete.** Branch
+> `feat/frontend-rebuild`, 28 commits, HEAD `829e260`, all pushed and **deployed
+> to production** (`vercel deploy --prod` ×2 — `vespor-jy1bacgrs`, then
+> `vespor-b8se2kvu8`). Plans **03** (Today), **04** (Subjects & Life), **06**
+> (Onboarding), **09** (Subjects list), **10** (Settings & Library) are done;
+> **Plan 07** (Marketing) is partial — tasks 1/5/7 plus the factual half of 4;
+> tasks 2/3/6 outstanding. Gates green: lint 0 errors, `tsc --noEmit` clean,
+> `npm run build` clean.
+>
+> **15 live production bugs fixed**, almost all one root cause: a swallowed
+> 401/404/503 rendered as a *fact about the student's account*. The worst three:
+> the **privacy policy named Groq as the AI subprocessor** when AI has run on
+> DeepSeek since DEC-016 (a factual error in a legal document about who handles
+> student data); `/community` turned any 503 into **"Uploading is Pro" for a
+> paying Pro user**; and onboarding said **"Saved"** on a 503 having written
+> nothing, then navigated away and lost every answer.
+>
+> ⚠️ **None of this has been run in a browser.** Green gates prove it compiles,
+> not that it works — Clerk's Turnstile blocks headless sign-in. **A signed-in
+> walkthrough is the highest-value next action, above finishing Plan 07.**
+> The pre-launch gate is intact, so students still land on `/launching-soon`.
+>
+> Rows below carry 2026-07-28 values except where this session changed them.
+
+---
+
+## Project Status Snapshot (2026-07-28, end of day — superseded above)
 
 **A quick-orientation view** — everything below this point is history (what's been done); this section is "where things stand right now," so anyone opening the file cold doesn't have to read the whole ledger first. Update this section's numbers whenever they change, not just add rows below it.
 
