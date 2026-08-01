@@ -124,11 +124,11 @@ export async function POST(req: Request, { params }: Params) {
       where: { email },
       select: { id: true },
     })
+    // Same membership oracle as friend requests — a distinguishable 404 lets a
+    // signed-in student probe arbitrary addresses for Vespor accounts. Uniform
+    // 202 whether or not the address is one of ours.
     if (!recipient) {
-      return NextResponse.json(
-        { error: "No Vespor account found for that email" },
-        { status: 404 }
-      )
+      return NextResponse.json({ ok: true }, { status: 202 })
     }
     try {
       const share = await prisma.noteShare.create({

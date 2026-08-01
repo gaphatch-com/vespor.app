@@ -56,7 +56,10 @@ export default function FriendsPage() {
     try {
       await sendRequest.mutateAsync(email.trim())
       setEmail("")
-      toast.success("Friend request sent")
+      // Deliberately not "sent to <name>": the API answers the same way whether
+      // or not that address has an account, so it cannot confirm delivery
+      // without also confirming membership.
+      toast.success("Request sent — they'll see it if they're on Vespor")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't send request")
     }

@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { useClerk, useUser } from "@clerk/nextjs"
 import Link from "next/link"
 import { LogOut, ArrowRight } from "lucide-react"
@@ -16,18 +17,28 @@ export function LaunchActions() {
   const { user, isLoaded } = useUser()
 
   // Admin bypass: allowlisted admins get a "Go to Dashboard" shortcut. The
-  // middleware also enforces ADMIN_EMAILS, so this is only a UX affordance.
-  const adminEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-  const isAdmin =
-    isLoaded &&
-    user?.emailAddresses.some(
-      (e) =>
-        adminEmails.includes(e.emailAddress.toLowerCase()) &&
-        e.verification?.status === "verified"
-    )
+  // middleware enforces ADMIN_EMAILS regardless, so this is only a UX
+  // affordance — but it now ASKS the server instead of reading
+  // NEXT_PUBLIC_ADMIN_EMAILS, which shipped the allowlist to every visitor and
+  // handed out a phishing target list on the one page strangers are meant to
+  // see before launch.
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  useEffect(() => {
+    if (!isLoaded || !user) return
+    let cancelled = false
+    fetch("/api/admin/me")
+      .then((r) => (r.ok ? r.json() : { isAdmin: false }))
+      .then((j) => {
+        if (!cancelled) setIsAdmin(Boolean(j.isAdmin))
+      })
+      .catch(() => {
+        // A failed probe means no shortcut, never a granted one.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isLoaded, user])
 
   return (
     <div className="mt-6 flex flex-col items-center gap-3">

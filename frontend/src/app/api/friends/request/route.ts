@@ -59,11 +59,18 @@ export async function POST(req: Request) {
     where: { email },
     select: { id: true },
   })
+
+  // Uniform answer whether or not the address has an account. Distinguishing
+  // 404 "no Vespor account" from 201 turned this into an oracle: any signed-in
+  // student could test arbitrary email addresses for membership, one request at
+  // a time, and learn who is on the platform. Same reason a password-reset form
+  // says "if that address exists, we've sent a link".
+  //
+  // The cost is that a typo'd address looks successful. The UI wording carries
+  // that ("if they have a Vespor account, they'll see it") rather than claiming
+  // delivery we cannot confirm.
   if (!target) {
-    return NextResponse.json(
-      { error: "No Vespor account found for that email" },
-      { status: 404 }
-    )
+    return NextResponse.json({ ok: true }, { status: 202 })
   }
 
   // Did they already request us? Accept it rather than creating a duplicate.
