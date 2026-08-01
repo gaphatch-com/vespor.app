@@ -56,9 +56,16 @@ export default function TermsPage() {
           generate AI study tools, or sync across your devices).
         </p>
         <p>
-          If you upload to the community library, you grant other Vespor
-          users a licence to view and study from that content, and you
-          confirm you have the right to share it.
+          If you upload to the community library, or post publicly — a
+          question, a reply, or an entry on the campus board — you grant
+          other Vespor users a licence to view and study from that content,
+          and you confirm you have the right to share it.
+        </p>
+        <p>
+          Public posts show your name to other students at your college.
+          Anything you post publicly is visible to them, so don’t include
+          personal details you wouldn’t want classmates to see. You can
+          delete your own posts at any time.
         </p>
       </LegalSection>
 
@@ -84,10 +91,19 @@ export default function TermsPage() {
 
       <LegalSection n={8} title="Community guidelines">
         <p>
-          Content shared in the community library must be accurate,
-          respectful, and lawful, and must not violate your institution’s
-          rules or anyone’s intellectual property. We may remove content or
-          restrict accounts that breach these guidelines.
+          Content you share publicly — in the community library, the forum,
+          or the campus board — must be accurate, respectful, and lawful,
+          and must not violate your institution’s rules or anyone’s
+          intellectual property. We may remove content or restrict accounts
+          that breach these guidelines.
+        </p>
+        <p>
+          Every public post, reply, and shared file carries a report control.
+          Reporting is available on every plan. Reports go to a moderation
+          queue we review, and content we remove stops appearing for everyone.
+          If you believe something infringes your copyright, report it and
+          include the detail — or write to{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
         </p>
       </LegalSection>
 

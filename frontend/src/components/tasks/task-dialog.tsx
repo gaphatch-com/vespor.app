@@ -19,6 +19,7 @@ import {
   type TaskPriority,
 } from "@/hooks/use-tasks"
 import { DegradedNote } from "@/components/shared/async-states"
+import { fieldClass } from "@/lib/field"
 import { useSubjects } from "@/hooks/use-subjects"
 
 const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH"]
@@ -27,8 +28,6 @@ const PRIORITY_TONE: Record<TaskPriority, string> = {
   MEDIUM: "--warning",
   HIGH: "--destructive",
 }
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 function toDateInput(iso: string | null) {
   if (!iso) return ""

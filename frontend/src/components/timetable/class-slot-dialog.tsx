@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DegradedNote } from "@/components/shared/async-states"
+import { fieldClass } from "@/lib/field"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
   useCreateClassSlot,
@@ -29,8 +30,6 @@ const DAYS: { value: DayOfWeek; label: string }[] = [
   { value: "SUN", label: "Sunday" },
 ]
 
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 export function ClassSlotDialog({
   open,

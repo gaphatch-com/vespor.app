@@ -2,6 +2,7 @@ import {
   ClipboardList,
   IndianRupee,
   LayoutDashboard,
+  ShieldAlert,
   type LucideIcon,
 } from "lucide-react"
 
@@ -16,4 +17,5 @@ export const adminNavItems: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Waitlist", href: "/admin/waitlist", icon: ClipboardList },
   { label: "Sales", href: "/admin/sales", icon: IndianRupee },
+  { label: "Moderation", href: "/admin/moderation", icon: ShieldAlert },
 ]
