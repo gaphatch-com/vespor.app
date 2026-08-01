@@ -6,7 +6,11 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
 
-import { getPrimaryCta } from "@/lib/marketing"
+import {
+  getPrimaryCta,
+  LAUNCH_LABEL,
+  LAUNCH_LABEL_SHORT,
+} from "@/lib/marketing"
 
 export const metadata: Metadata = {
   title: "News & Events · Vespor",
@@ -37,7 +41,7 @@ const news: Notice[] = [
   {
     date: "Jul 2026",
     tag: "Announcement",
-    title: "Vespor Beta V1 opens August 1",
+    title: `Vespor Beta V1 opens ${LAUNCH_LABEL_SHORT}`,
     body: "Early access rolls out to waitlist members first — join the list and you're first through the door, with free Student Pro during the beta.",
   },
   {
@@ -62,7 +66,7 @@ const news: Notice[] = [
 
 const events: Notice[] = [
   {
-    date: "Aug 1, 2026",
+    date: `${LAUNCH_LABEL_SHORT}, 2026`,
     tag: "Launch",
     title: "Beta V1 goes live",
     body: "The doors open at 00:00 IST. Waitlist members get their invites first.",
@@ -161,7 +165,7 @@ export default function NewsPage() {
           <Reveal delay={0.15}>
             <div className="panel mt-12 rounded-xl p-6 text-center">
               <p className="text-xs font-medium text-muted-foreground">
-                Opens August 1, 2026
+                Opens {LAUNCH_LABEL}
               </p>
               <p className="mt-3 font-display text-lg font-semibold text-foreground">
                 Don&rsquo;t miss launch day.

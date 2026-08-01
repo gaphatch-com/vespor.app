@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { LaunchActions } from "@/components/launching-soon/launch-actions"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
+import { LAUNCH_LABEL } from "@/lib/marketing"
 
 // Clerk hooks would crash the page if auth isn't configured, so the sign-out /
 // admin controls are gated behind this guard (same convention as the rest of
@@ -34,7 +35,7 @@ export default function LaunchingSoonPage() {
               <StatusLamp tone="warn" label="Opening soon" className="mt-5" />
 
               <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Launching <em className="serif-accent">August 1, 2026</em>
+                Launching <em className="serif-accent">{LAUNCH_LABEL}</em>
               </h1>
 
               <p className="mt-2 text-sm text-muted-foreground">

@@ -11,6 +11,7 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
+import { LAUNCH_LABEL } from "@/lib/marketing"
 import { JoinCta } from "@/components/landing/join-cta"
 
 const perks = [
@@ -234,7 +235,7 @@ export default function WaitlistPage() {
             <div className="mt-10">
               <LaunchCountdown compact />
               <p className="mt-2.5 text-xs text-muted-foreground">
-                until launch — August 1, 2026
+                until launch — {LAUNCH_LABEL}
               </p>
             </div>
           </Reveal>

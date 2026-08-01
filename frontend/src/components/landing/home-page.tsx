@@ -8,7 +8,11 @@ import { CountdownMono } from "@/components/landing/countdown-mono"
 import { JoinCta } from "@/components/landing/join-cta"
 import { Reveal } from "@/components/landing/reveal"
 import { WaitlistCount } from "@/components/landing/waitlist-count"
-import { getPrimaryCta } from "@/lib/marketing"
+import {
+  getPrimaryCta,
+  LAUNCH_LABEL,
+  LAUNCH_LABEL_SHORT,
+} from "@/lib/marketing"
 
 // The one home page, shared by "/" (auth-aware) and "/landing" (no-redirect
 // preview alias). Warm editorial: paper surfaces, Bricolage display with one
@@ -91,7 +95,7 @@ const faqs = [
   },
   {
     q: "When does it launch?",
-    a: "Beta opens August 1, 2026. Waitlist members get in first, with free Student Pro during the beta.",
+    a: `Beta opens ${LAUNCH_LABEL}. Waitlist members get in first, with free Student Pro during the beta.`,
   },
 ]
 
@@ -113,7 +117,7 @@ export function HomePage() {
         />
         <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:px-6 sm:pb-28 sm:pt-24">
           <p className={`justify-center ${eyebrow} flex items-center gap-2`}>
-            For India&rsquo;s college students — beta opens Aug 1
+            For India&rsquo;s college students — beta opens {LAUNCH_LABEL_SHORT}
           </p>
           <h1 className="mx-auto mt-6 max-w-3xl font-display text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
             Know exactly when you can{" "}
@@ -369,7 +373,7 @@ export function HomePage() {
           <Reveal>
             <JoinCta ctaHref={cta.href} ctaLabel={cta.label} />
             <p className="mx-auto mt-4 max-w-lg text-sm text-muted-foreground">
-              Opens August 1, 2026 — <CountdownMono />. First through the door
+              Opens {LAUNCH_LABEL} — <CountdownMono />. First through the door
               get free Student Pro during the beta.
             </p>
           </Reveal>
