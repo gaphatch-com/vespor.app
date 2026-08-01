@@ -69,6 +69,7 @@ export function SiteHeader() {
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
+              aria-controls="site-mobile-nav"
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition hover:bg-accent md:hidden"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -76,13 +77,24 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Mobile panel — drops inside the floating island */}
+        {/* Mobile panel — drops inside the floating island.
+            `invisible` when closed is load-bearing, not decoration: max-h-0 +
+            overflow-hidden only clips the panel visually, so without it the
+            seven collapsed links stay in the tab order and the accessibility
+            tree. Visibility is excluded from the transition while opening and
+            delayed by its full duration while closing, so the collapse still
+            animates instead of the links snapping away. */}
         <div
+          id="site-mobile-nav"
           className={cn(
             "overflow-hidden border-t border-border/60 md:hidden",
-            open ? "max-h-96" : "max-h-0 border-t-0"
+            open ? "max-h-96" : "invisible max-h-0 border-t-0"
           )}
-          style={{ transition: "max-height 0.25s ease" }}
+          style={{
+            transition: open
+              ? "max-height 0.25s ease"
+              : "max-height 0.25s ease, visibility 0s linear 0.25s",
+          }}
         >
           <nav className="flex flex-col gap-1 px-4 py-3">
             {navLinks.map((l) => (

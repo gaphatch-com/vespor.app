@@ -2,13 +2,23 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
+import { LAUNCH_LABEL } from "@/lib/marketing"
 
 /** The company entity + support contact, in one place so every legal page agrees. */
 export const LEGAL_ENTITY = "Tuenx Technologies Pvt. Ltd."
 export const LEGAL_VENTURE = "Gaphatch"
 export const SUPPORT_EMAIL = "hello@vespor.app"
-/** Effective date shown on every policy — bump when a policy materially changes. */
-export const LEGAL_EFFECTIVE = "August 1, 2026"
+/**
+ * Effective date shown on every policy. Derived from the launch label rather
+ * than written out, so moving the launch cannot leave the policies claiming to
+ * bind students from a day the service did not exist — the drift that left
+ * these pages reading "August 1" after launch moved to the 10th.
+ *
+ * FREEZE THIS THE DAY WE GO LIVE. Once a real user has accepted a policy on a
+ * given date, that date is a fact about an agreement, not a display value: a
+ * later revision needs its own literal date, not one that moves under them.
+ */
+export const LEGAL_EFFECTIVE = LAUNCH_LABEL
 
 interface LegalLayoutProps {
   /** Small mono kicker above the title, e.g. "Legal // Privacy". */
