@@ -1,0 +1,154 @@
+# Launch readiness — Beta V1, 10 August 2026
+
+Written 2026-08-01. Ordered by *when you must start it*, not by importance —
+two of these have external latency and cannot be done on the 9th.
+
+Status legend: **BLOCKER** (students cannot be served) · **DEGRADED** (ships, but
+you fly blind or a feature is dark) · **DONE**.
+
+---
+
+## 1. Production Clerk instance — **BLOCKER**, start first
+
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in production is `pk_test`. That is a Clerk
+**development** instance: hard user cap, a development banner on the sign-in UI,
+and shared dev OAuth credentials.
+
+Why it leads this list: switching requires DNS records on `vespor.app`, and DNS
+propagates on its own schedule. Start it today; everything else here can be done
+in an afternoon.
+
+Steps:
+1. Clerk dashboard → create a **production** instance for `vespor.app`.
+2. Add the CNAME records Clerk gives you (`clerk`, `accounts`, `clkmail`, plus
+   two DKIM records) to the `vespor.app` DNS zone.
+3. Wait for Clerk to report all records verified.
+4. In Vercel → Settings → Environment Variables → Production, replace
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_live_…`) and `CLERK_SECRET_KEY`
+   (`sk_live_…`).
+5. Redeploy: `vercel deploy --prod`.
+6. **Walk sign-up manually on `vespor.app`.** See §6 — this is the one path no
+   machine has ever tested.
+
+⚠️ Production Clerk starts with **zero users**. The dev instance's accounts do
+not migrate. Existing `User` rows key on `clerkId`, so anyone who signed up
+against the dev instance becomes unreachable — including your own admin account.
+Either accept that (the app has no real students yet) or export/import via
+Clerk's Backend API before the switch.
+
+`docs/CLERK_PRODUCTION_SETUP.md` exists but was written on a wrong premise
+(it blames the dev instance for the July blank-page bug, which was actually a
+broken CSP). Follow the steps above, not that document.
+
+---
+
+## 2. Error monitoring — **DEGRADED**, one hour
+
+No `SENTRY_DSN`, no PostHog key in production. If a student hits a 500 on launch
+day, nothing tells you: no alert, no stack trace, no session. You find out when
+they tell you, if they bother.
+
+The code is already written and guarded — `sentryConfigured()` / PostHog's
+provider no-op until the keys exist. This is purely: create the projects, paste
+the values into Vercel, redeploy.
+
+Do this **before** launch, not after. The first hour of real traffic is when you
+most need to see errors and least want to be blind.
+
+---
+
+## 3. Payments — decide, don't drift
+
+No `STRIPE_*`, no `RAZORPAY_*` in production. Student Pro (₹99/mo) cannot be
+sold. Razorpay in particular has a slow KYC/approval cycle — if Pro must be live
+on the 10th, that application needed to be in already.
+
+The honest options:
+- **Launch free-only.** Everything works; the upgrade CTA needs to say
+  "coming soon" rather than dead-ending at a checkout that 503s. Check what
+  `UpgradeCta` and the Settings plan panel currently promise.
+- **Delay Pro to a follow-up.** Same as above, stated publicly.
+
+Pick one and make the copy match. The pricing page currently sells a tier that
+cannot be bought.
+
+---
+
+## 4. Transactional email — **DEGRADED**
+
+No `RESEND_*`. Consequences:
+- The daily digest computes correctly and then has nowhere to send (§5 is now
+  fixed, so it *runs* — it just cannot deliver by email).
+- No waitlist invite mail. If the launch plan is "waitlist members get in
+  first", that promise needs a delivery mechanism.
+
+---
+
+## 5. Digest cron — **DONE** 2026-08-01
+
+`CRON_SECRET` was never set in production. `authorized()` in
+`api/cron/digest/route.ts` fails *closed* in production without it — correct
+behaviour, but it meant Vercel's scheduler received a 401 every morning and no
+briefing had ever been sent. Nothing logged, because from the app's side nothing
+happened.
+
+Fixed: secret generated and set in Vercel production, redeployed, verified —
+`401` unauthenticated, `200` with the bearer token.
+
+⚠️ Still divergent from DEC-035: the schedule is `30 1 * * *` (daily, 07:00 IST),
+not hourly. Vercel's Hobby plan refuses sub-daily crons and the refusal fails the
+whole deploy. On Pro, restore `0 * * * *` in `frontend/vercel.json`; otherwise
+point an external scheduler at the endpoint hourly with the same bearer token.
+Until then, students outside IST get their briefing at the wrong local hour.
+
+---
+
+## 6. The untested path — **BLOCKER for confidence**
+
+Sign-*up* has never been verified by machine. Clerk's Turnstile cannot be cleared
+headlessly, so every automated walkthrough — including 2026-08-01's, which drove
+all 26 routes clean — entered through a Clerk backend sign-in **ticket**. That
+bypasses the exact path every real student must take.
+
+Walk this manually on production once §1 is done, in a private window:
+
+1. `/` → primary CTA → sign-up
+2. Complete Clerk sign-up including email verification
+3. Land in onboarding; complete all nine steps
+4. Confirm the dashboard shows *your* subjects, timetable and attendance
+5. Confirm `/attendance` materialised session rows for the timetable you entered
+6. Mark one class, confirm the bunk verdict changes
+
+Steps 3–5 are where a first-login failure would hide: `getOrCreateCurrentUser()`
+had a P2002 race on first login in July, and the fix has never been exercised by
+a genuinely new account.
+
+---
+
+## 7. Launch-day switch — one line
+
+`frontend/src/middleware.ts` redirects every signed-in non-`ADMIN_EMAILS` user to
+`/launching-soon`. Until it changes, no student reaches the app no matter what
+else is ready.
+
+Flip it together with `NEXT_PUBLIC_WAITLIST_MODE=false`, which retargets all 12
+public pages' CTAs from `/waitlist` to `/sign-up` in one move (`getPrimaryCta()`
+is the single source — no page hardcodes either).
+
+Order on the day: verify §1 works → flip `NEXT_PUBLIC_WAITLIST_MODE` → flip the
+middleware gate → redeploy → walk §6 once more as a brand-new account.
+
+---
+
+## What is already done
+
+- **Database**: all 15 v2-batch tables migrated to production 2026-08-01;
+  `db:diff` reports no difference. Before this, seven surfaces 500'd on every
+  read.
+- **The nine unowned surfaces**: rebuilt, four states each, reachable from their
+  destination hubs (Plans 11–15).
+- **Design**: every surface elevated within the Ember system; 26 routes driven
+  signed-in with no errors, no failing API calls, no JS errors.
+- **Marketing**: honest copy (no fabricated claims), one launch date source,
+  every CTA through `getPrimaryCta()`.
+- **CI bar**: lint zero warnings, `tsc --noEmit` clean, `npm run build` clean.
