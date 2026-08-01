@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard } from "@/components/shared/async-states"
 import {
   useStudySessions,
   dateKey,
@@ -134,7 +135,7 @@ function Cell({ day }: { day: DayCell }) {
  * its own data; drop it in anywhere with no props.
  */
 export function StudyHeatmap() {
-  const { data, isLoading } = useStudySessions()
+  const { data, isLoading, isError, degraded, refetch } = useStudySessions()
 
   const { columns, totalMinutes } = useMemo(() => buildGrid(data ?? []), [data])
 
@@ -143,6 +144,20 @@ export function StudyHeatmap() {
       <Panel title="Study activity" bodyClassName="p-4 sm:p-5">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="mt-4 h-24 w-full" />
+      </Panel>
+    )
+  }
+
+  // An all-empty grid reads as "you studied nothing for 105 days" — the most
+  // discouraging thing this app can say, and untrue when the fetch just failed.
+  if (isError || degraded) {
+    return (
+      <Panel title="Study activity" bodyClassName="p-4 sm:p-5">
+        <ErrorCard
+          onRetry={() => void refetch()}
+          title="Couldn't load your study activity"
+          body="Your sessions are safe — this is a problem on our side."
+        />
       </Panel>
     )
   }

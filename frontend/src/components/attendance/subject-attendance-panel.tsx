@@ -4,6 +4,7 @@ import { Check, Clock, ShieldCheck, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard } from "@/components/shared/async-states"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import { BunkCalculator } from "@/components/attendance/bunk-calculator"
 import { CarriedAttendance } from "@/components/attendance/carried-attendance"
@@ -69,7 +70,7 @@ export function SubjectAttendancePanel({
   subjectId: string
   subjectName: string
 }) {
-  const { data, isPending } = useAttendance(subjectId)
+  const { data, isPending, isError, degraded, refetch } = useAttendance(subjectId)
   const { data: summary } = useAttendanceSummary()
   const mark = useMarkAttendance()
   const del = useDeleteAttendance(subjectId)
@@ -147,6 +148,15 @@ export function SubjectAttendancePanel({
           <p className="text-xs font-medium text-muted-foreground">History</p>
           {isPending ? (
             <Skeleton className="h-24 w-full rounded-md" />
+          ) : isError || degraded ? (
+            // The gauge above is computed from these same records. If they
+            // failed to load, "No classes marked yet" understates attendance
+            // and the bunk verdict beside it is advice built on nothing.
+            <ErrorCard
+              onRetry={() => void refetch()}
+              title="Couldn't load attendance"
+              body="Your records are safe — this is a problem on our side."
+            />
           ) : records.length > 0 ? (
             <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
               {records.map((r) => (

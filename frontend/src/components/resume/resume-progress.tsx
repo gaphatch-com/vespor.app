@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Circle, CircleCheck } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard } from "@/components/shared/async-states"
 import {
   useResumeProfile,
   useResumeEducation,
@@ -46,6 +47,29 @@ export function ResumeProgress() {
 
   if (pending) {
     return <Skeleton className="h-[104px] w-full rounded-xl" />
+  }
+
+  // Every tick below is derived from a list length, so one failed feed silently
+  // marks a finished section incomplete and drags the completion count down.
+  // Better to admit the gap than to invent homework.
+  const failed = [profile, education, experience, projects, skills, certs].some(
+    (q) => q.isError || q.degraded
+  )
+  if (failed) {
+    return (
+      <ErrorCard
+        onRetry={() => {
+          void profile.refetch()
+          void education.refetch()
+          void experience.refetch()
+          void projects.refetch()
+          void skills.refetch()
+          void certs.refetch()
+        }}
+        title="Couldn't load your resume progress"
+        body="Nothing has been lost — this is a problem on our side."
+      />
+    )
   }
 
   const done: Record<(typeof SECTIONS)[number]["key"], boolean> = {

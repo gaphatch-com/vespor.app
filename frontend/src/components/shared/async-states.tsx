@@ -70,3 +70,39 @@ export function ErrorCard({
     </div>
   )
 }
+
+/**
+ * Inline sibling to ErrorCard, for pickers and other secondary controls where a
+ * full card would be out of proportion. An empty <Select> after a failed fetch
+ * still tells the student "you have no subjects" — this says otherwise in the
+ * one line of space a form field can spare.
+ */
+export function DegradedNote({
+  onRetry,
+  children = "Couldn't load these — the list may be incomplete.",
+  className,
+}: {
+  onRetry: () => void
+  children?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <p
+      role="status"
+      className={cn(
+        "flex items-center gap-1.5 text-xs text-muted-foreground",
+        className
+      )}
+    >
+      <AlertTriangle aria-hidden className="h-3 w-3 shrink-0 text-caution" />
+      <span>{children}</span>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="font-medium text-primary underline underline-offset-2"
+      >
+        Retry
+      </button>
+    </p>
+  )
+}

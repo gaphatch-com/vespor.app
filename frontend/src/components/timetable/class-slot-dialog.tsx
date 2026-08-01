@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DegradedNote } from "@/components/shared/async-states"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
   useCreateClassSlot,
@@ -48,7 +49,13 @@ export function ClassSlotDialog({
   defaultEnd?: string
 }) {
   const isEdit = Boolean(slot)
-  const { data: subjects } = useSubjects()
+  const {
+    data: subjects,
+    isError: subjectsError,
+    degraded: subjectsDegraded,
+    refetch: refetchSubjects,
+  } = useSubjects()
+  const subjectsFailed = subjectsError || subjectsDegraded
   const create = useCreateClassSlot()
   const update = useUpdateClassSlot()
 
@@ -132,6 +139,11 @@ export function ClassSlotDialog({
                 </option>
               ))}
             </select>
+            {subjectsFailed ? (
+              <DegradedNote onRetry={() => void refetchSubjects()}>
+                Couldn&apos;t load your subjects.
+              </DegradedNote>
+            ) : null}
           </div>
 
           <div className="flex flex-col gap-1.5">

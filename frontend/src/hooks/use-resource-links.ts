@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type ResourceLink = {
   id: string
@@ -10,23 +11,29 @@ export type ResourceLink = {
   order: number
 }
 
-async function fetchResourceLinks(subjectId: string): Promise<ResourceLink[]> {
-  const res = await fetch(`/api/resource-links?subjectId=${subjectId}`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load resource links")
-  return res.json()
+async function fetchResourceLinks(subjectId: string) {
+  return fetchDegradable<ResourceLink[]>(
+    `/api/resource-links?subjectId=${subjectId}`,
+    []
+  )
 }
 
 export function useResourceLinks(subjectId: string | null) {
   const { user } = useUser()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["resource-links", user?.id, subjectId],
     queryFn: () => fetchResourceLinks(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useCreateResourceLink(subjectId: string) {

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import { cn } from "@/lib/utils"
 import {
@@ -194,7 +195,8 @@ function ModuleCard({
  * `subjectId`.
  */
 export function ModulesSection({ subjectId }: { subjectId: string }) {
-  const { data: modules, isLoading } = useModules(subjectId)
+  const { data: modules, isLoading, isError, degraded, refetch } =
+    useModules(subjectId)
   const createModule = useCreateModule(subjectId)
   const [moduleTitle, setModuleTitle] = useState("")
 
@@ -219,6 +221,18 @@ export function ModulesSection({ subjectId }: { subjectId: string }) {
   }
 
   const list = modules ?? []
+
+  // Modules carry lesson checkboxes — showing none when the fetch failed hides
+  // completed work and invites the student to rebuild the syllabus by hand.
+  if (isError || degraded) {
+    return (
+      <ErrorCard
+        onRetry={() => void refetch()}
+        title="Couldn't load modules"
+        body="Your progress is safe — this is a problem on our side."
+      />
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3">

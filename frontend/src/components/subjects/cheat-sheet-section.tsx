@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import {
   useFormulas,
@@ -67,7 +68,8 @@ function FormulaCard({
  * KaTeX. Fetches its own data; embed with just a `subjectId`.
  */
 export function CheatSheetSection({ subjectId }: { subjectId: string }) {
-  const { data: formulas, isLoading } = useFormulas(subjectId)
+  const { data: formulas, isLoading, isError, degraded, refetch } =
+    useFormulas(subjectId)
   const create = useCreateFormula(subjectId)
   const del = useDeleteFormula(subjectId)
   const confirm = useConfirm()
@@ -117,6 +119,18 @@ export function CheatSheetSection({ subjectId }: { subjectId: string }) {
   }
 
   const list = formulas ?? []
+
+  // "No formulas yet" invites a student to retype a cheat sheet they already
+  // built. Say what actually happened instead.
+  if (isError || degraded) {
+    return (
+      <ErrorCard
+        onRetry={() => void refetch()}
+        title="Couldn't load your cheat sheet"
+        body="Your formulas are safe — this is a problem on our side."
+      />
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3">

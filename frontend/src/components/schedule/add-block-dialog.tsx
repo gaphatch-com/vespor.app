@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { DegradedNote } from "@/components/shared/async-states"
 import { useSubjects } from "@/hooks/use-subjects"
 import { useAddScheduleBlock } from "@/hooks/use-schedule"
 
@@ -32,7 +33,13 @@ export function AddBlockDialog({
   onOpenChange: (open: boolean) => void
   date: string
 }) {
-  const { data: subjects } = useSubjects()
+  const {
+    data: subjects,
+    isError: subjectsError,
+    degraded: subjectsDegraded,
+    refetch: refetchSubjects,
+  } = useSubjects()
+  const subjectsFailed = subjectsError || subjectsDegraded
   const add = useAddScheduleBlock()
 
   const [label, setLabel] = useState("")
@@ -100,6 +107,12 @@ export function AddBlockDialog({
                 </SelectContent>
               </Select>
             </div>
+          ) : subjectsFailed ? (
+            // Without this the whole field disappears, which reads as "this
+            // block can't be tied to a subject" rather than "we couldn't ask".
+            <DegradedNote onRetry={() => void refetchSubjects()}>
+              Couldn&apos;t load your subjects.
+            </DegradedNote>
           ) : null}
 
           <div className="grid grid-cols-2 gap-3">

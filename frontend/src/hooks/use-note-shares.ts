@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useUser } from "@clerk/nextjs"
+import { fetchDegradable } from "@/lib/degraded"
 
 export type NoteShare = {
   id: string
@@ -11,21 +12,24 @@ export type NoteShare = {
   groupName: string | null
 }
 
-async function fetchShares(noteId: string): Promise<NoteShare[]> {
-  const res = await fetch(`/api/notes/${noteId}/share`)
-  if (res.status === 401 || res.status === 404 || res.status === 503) return []
-  if (!res.ok) throw new Error("Failed to load shares")
-  return res.json()
+async function fetchShares(noteId: string) {
+  return fetchDegradable<NoteShare[]>(`/api/notes/${noteId}/share`, [])
 }
 
 export function useNoteShares(noteId: string | null) {
   const { user } = useUser()
-  return useQuery({
+  const query = useQuery({
     queryKey: ["note-shares", user?.id, noteId],
     queryFn: () => fetchShares(noteId as string),
     enabled: Boolean(noteId),
     staleTime: 15 * 1000,
   })
+
+  return {
+    ...query,
+    data: query.data?.data,
+    degraded: query.data?.degraded ?? false,
+  }
 }
 
 export function useShareNote(noteId: string) {

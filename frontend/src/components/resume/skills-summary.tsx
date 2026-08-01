@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Award, Sparkles } from "lucide-react"
 import { Panel } from "@/components/control/panel"
-import { EmptyState } from "@/components/shared/async-states"
+import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { useCertifications } from "@/hooks/use-certifications"
 import { useSkills } from "@/hooks/use-skills"
 
@@ -15,9 +15,18 @@ import { useSkills } from "@/hooks/use-skills"
  */
 export function SkillsSummary() {
   const router = useRouter()
-  const { data: skills } = useSkills()
-  const { data: certs } = useCertifications()
+  const skillsQuery = useSkills()
+  const certsQuery = useCertifications()
+  const { data: skills } = skillsQuery
+  const { data: certs } = certsQuery
   const hasAny = (skills?.length ?? 0) > 0 || (certs?.length ?? 0) > 0
+  // Either feed failing makes the counts below a lie, and "Nothing logged yet"
+  // the wrong story to tell someone who has logged plenty.
+  const failed =
+    skillsQuery.isError ||
+    skillsQuery.degraded ||
+    certsQuery.isError ||
+    certsQuery.degraded
 
   return (
     <Panel
@@ -25,7 +34,16 @@ export function SkillsSummary() {
       headerRight={<Award className="h-4 w-4 text-muted-foreground" />}
       bodyClassName="p-4"
     >
-      {!hasAny ? (
+      {failed ? (
+        <ErrorCard
+          onRetry={() => {
+            void skillsQuery.refetch()
+            void certsQuery.refetch()
+          }}
+          title="Couldn't load skills"
+          body="Nothing has been lost — this is a problem on our side."
+        />
+      ) : !hasAny ? (
         <div className="flex flex-col gap-3">
           <EmptyState
             icon={Sparkles}

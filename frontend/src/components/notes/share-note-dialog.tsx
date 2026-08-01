@@ -35,7 +35,13 @@ export function ShareNoteDialog({
   onOpenChange: (open: boolean) => void
   noteId: string
 }) {
-  const { data: shares, isLoading } = useNoteShares(open ? noteId : null)
+  const {
+    data: shares,
+    isLoading,
+    isError: sharesFailed,
+    degraded: sharesDegraded,
+    refetch: refetchShares,
+  } = useNoteShares(open ? noteId : null)
   const { data: groups } = useStudyGroups()
   const share = useShareNote(noteId)
   const revoke = useRevokeShare(noteId)
@@ -141,6 +147,22 @@ export function ShareNoteDialog({
             {isLoading ? (
               <div className="flex flex-col gap-2">
                 <Skeleton className="h-9 w-full rounded-md" />
+              </div>
+            ) : sharesFailed || sharesDegraded ? (
+              // "Not shared with anyone yet" is a claim about who can read this
+              // note. Never make it on the strength of a failed request — the
+              // student could revoke nothing and believe the note is private.
+              <div className="flex items-center justify-between gap-3 rounded-md border border-caution/40 bg-caution/10 px-3 py-2">
+                <p className="text-sm text-muted-foreground">
+                  Couldn&apos;t load who this is shared with.
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void refetchShares()}
+                >
+                  Retry
+                </Button>
               </div>
             ) : !shares?.length ? (
               <p className="text-sm text-muted-foreground">

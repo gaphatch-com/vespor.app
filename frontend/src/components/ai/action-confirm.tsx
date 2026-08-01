@@ -4,6 +4,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { NotchCard } from "@/components/ui/notch-card"
+import { DegradedNote } from "@/components/shared/async-states"
 import { useCreateSubject, useSubjects } from "@/hooks/use-subjects"
 import { useCreateTask } from "@/hooks/use-tasks"
 import { useCreateNote, useUpdateNote } from "@/hooks/use-notes"
@@ -141,7 +142,12 @@ export function ActionConfirm({
   const [pending, setPending] = useState(false)
   const [dismissed, setDismissed] = useState(false)
 
-  const { data: subjects } = useSubjects()
+  const {
+    data: subjects,
+    isError: subjectsError,
+    degraded: subjectsDegraded,
+    refetch: refetchSubjects,
+  } = useSubjects()
   const createSubject = useCreateSubject()
   const createTask = useCreateTask()
   const createNote = useCreateNote()
@@ -157,6 +163,13 @@ export function ActionConfirm({
   const resolvedName = resolvedSubjectId
     ? subjects?.find((s) => s.id === resolvedSubjectId)?.name
     : undefined
+
+  // resolveSubjectId returns undefined both when the subject genuinely does not
+  // exist and when the subject list failed to load — and the confirm handler
+  // turns undefined into `subjectId: null`. Confirming through a failed fetch
+  // would file the task nowhere while the card said it was going to "Physics".
+  const subjectLookupFailed =
+    Boolean(subjectName) && (subjectsError || subjectsDegraded)
 
   function handleDismiss() {
     setDismissed(true)
@@ -241,6 +254,12 @@ export function ActionConfirm({
             </div>
           ))}
         </dl>
+        {subjectLookupFailed ? (
+          <DegradedNote onRetry={() => void refetchSubjects()}>
+            Couldn&apos;t check your subjects, so this can&apos;t be filed under
+            &ldquo;{subjectName}&rdquo; yet.
+          </DegradedNote>
+        ) : null}
         <div className="flex justify-end gap-2">
           <Button
             variant="ghost"
@@ -250,7 +269,11 @@ export function ActionConfirm({
           >
             Dismiss
           </Button>
-          <Button size="sm" onClick={handleConfirm} disabled={pending}>
+          <Button
+            size="sm"
+            onClick={handleConfirm}
+            disabled={pending || subjectLookupFailed}
+          >
             {pending ? "Creating…" : "Confirm"}
           </Button>
         </div>

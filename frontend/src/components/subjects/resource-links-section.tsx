@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorCard } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import {
   useResourceLinks,
@@ -61,7 +62,8 @@ function LinkRow({
  * external sites). Fetches its own data; embed with just a `subjectId`.
  */
 export function ResourceLinksSection({ subjectId }: { subjectId: string }) {
-  const { data: links, isLoading } = useResourceLinks(subjectId)
+  const { data: links, isLoading, isError, degraded, refetch } =
+    useResourceLinks(subjectId)
   const create = useCreateResourceLink(subjectId)
   const del = useDeleteResourceLink(subjectId)
   const confirm = useConfirm()
@@ -110,6 +112,18 @@ export function ResourceLinksSection({ subjectId }: { subjectId: string }) {
   }
 
   const list = links ?? []
+
+  // A failed load is not an empty shelf. Without this the student reads
+  // "No resource links yet" and may re-add links they already have.
+  if (isError || degraded) {
+    return (
+      <ErrorCard
+        onRetry={() => void refetch()}
+        title="Couldn't load resource links"
+        body="Your links are safe — this is a problem on our side."
+      />
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3">

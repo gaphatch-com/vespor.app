@@ -18,6 +18,7 @@ import {
   type Task,
   type TaskPriority,
 } from "@/hooks/use-tasks"
+import { DegradedNote } from "@/components/shared/async-states"
 import { useSubjects } from "@/hooks/use-subjects"
 
 const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH"]
@@ -68,7 +69,13 @@ export function TaskDialog({
   const isEdit = Boolean(task)
   const create = useCreateTask()
   const update = useUpdateTask()
-  const { data: subjects } = useSubjects()
+  const {
+    data: subjects,
+    isError: subjectsError,
+    degraded: subjectsDegraded,
+    refetch: refetchSubjects,
+  } = useSubjects()
+  const subjectsFailed = subjectsError || subjectsDegraded
 
   const [title, setTitle] = useState("")
   const [details, setDetails] = useState("")
@@ -171,6 +178,11 @@ export function TaskDialog({
                     </option>
                   ))}
                 </select>
+                {subjectsFailed ? (
+                  <DegradedNote onRetry={() => void refetchSubjects()}>
+                    Couldn&apos;t load your subjects.
+                  </DegradedNote>
+                ) : null}
               </div>
             </div>
 
