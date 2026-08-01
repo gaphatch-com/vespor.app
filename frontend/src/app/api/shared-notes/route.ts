@@ -25,18 +25,29 @@ export async function GET() {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const myGroupIds = (
-    await prisma.groupMember.findMany({
-      where: { userId },
-      select: { groupId: true },
-    })
-  ).map((m) => m.groupId)
+  // Group shares are scoped to membership *at the time of the share*.
+  //
+  // Joining a study group is self-service — any signed-in student can join any
+  // group by id. If group access were resolved purely as "are you a member
+  // now", joining a group later would retroactively hand the joiner every note
+  // ever shared into it. Someone sharing revision notes with their group in
+  // March did not consent to a stranger who joins in August reading them.
+  //
+  // Gating on `createdAt >= joinedAt` keeps the intended behaviour (notes
+  // shared while you are a member reach you) and removes the retroactive read.
+  const myMemberships = await prisma.groupMember.findMany({
+    where: { userId },
+    select: { groupId: true, joinedAt: true },
+  })
 
   const shares = await prisma.noteShare.findMany({
     where: {
       OR: [
         { recipientId: userId },
-        ...(myGroupIds.length > 0 ? [{ groupId: { in: myGroupIds } }] : []),
+        ...myMemberships.map((m) => ({
+          groupId: m.groupId,
+          createdAt: { gte: m.joinedAt },
+        })),
       ],
     },
     orderBy: { createdAt: "desc" },

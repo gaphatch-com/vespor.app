@@ -1,11 +1,40 @@
 import { clerkMiddleware, createRouteMatcher, clerkClient } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
 
-// Routes that require a signed-in user. Everything else (landing, /sign-in,
-// /sign-up, webhooks) is public.
-const isProtectedRoute = createRouteMatcher([
-  "/dashboard(.*)",
-  "/onboarding(.*)",
+// PUBLIC routes. Everything not listed here requires a signed-in user.
+//
+// This used to be the inverse — a list of protected routes, `/dashboard(.*)`
+// and `/onboarding(.*)` — which silently protected exactly one page. `(dashboard)`
+// is a Next.js route GROUP: the parentheses contribute nothing to the URL, so
+// its children serve at /subjects, /notes, /marks, /attendance, /resume,
+// /settings and twenty more, none of which match "/dashboard(.*)". The layout
+// at app/(dashboard)/layout.tsx meanwhile documents "Route protection is
+// handled by middleware.ts", which was false for 24 of the 25 trees under it.
+//
+// Nothing leaked, because every page under the group is a client component that
+// fetches through the API and the API does check auth. But the first server
+// component anyone adds there would have leaked user data with no review signal.
+// Deny-by-default removes the whole class of mistake.
+const isPublicRoute = createRouteMatcher([
+  "/",
+  "/landing(.*)",
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/waitlist(.*)",
+  "/launching-soon(.*)",
+  "/contact(.*)",
+  "/pricing(.*)",
+  "/about(.*)",
+  "/features(.*)",
+  "/news(.*)",
+  "/privacy(.*)",
+  "/terms(.*)",
+  "/refund(.*)",
+  "/api/webhooks(.*)",
+  "/api/waitlist(.*)",
+  "/api/universities(.*)",
+  "/api/cron(.*)",
+  "/monitoring(.*)",
 ])
 
 // Paths that signed-in users can access during the launch-gating period.
@@ -69,8 +98,23 @@ export default hasClerk
         }
       }
 
-      // Existing protected route logic
-      if (isProtectedRoute(req)) await auth.protect()
+      // Deny by default: anything not on the public list needs a session.
+      //
+      // Pages redirect to sign-in with a return path; API routes get a bare
+      // 401. `auth.protect()` alone answers 404 for both, which is right for an
+      // API and wrong for a student who clicked a link to /marks while signed
+      // out — they should land on sign-in and come back, not on a dead end.
+      if (!isPublicRoute(req) && !userId) {
+        if (req.nextUrl.pathname.startsWith("/api/")) {
+          return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+        }
+        const signIn = new URL("/sign-in", req.url)
+        signIn.searchParams.set(
+          "redirect_url",
+          req.nextUrl.pathname + req.nextUrl.search
+        )
+        return NextResponse.redirect(signIn)
+      }
     })
   : function middleware() {
       return NextResponse.next()

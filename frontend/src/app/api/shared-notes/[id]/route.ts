@@ -26,19 +26,24 @@ export async function GET(_req: Request, { params }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const myGroupIds = (
-    await prisma.groupMember.findMany({
-      where: { userId },
-      select: { groupId: true },
-    })
-  ).map((m) => m.groupId)
+  // Same membership-time gate as the list route: a group share only reaches you
+  // if it happened while you were already a member. Group joins are open, so
+  // without this, joining any group by id retroactively unlocks every note ever
+  // shared into it — this is the route that would have served the note body.
+  const myMemberships = await prisma.groupMember.findMany({
+    where: { userId },
+    select: { groupId: true, joinedAt: true },
+  })
 
   const share = await prisma.noteShare.findFirst({
     where: {
       noteId: params.id,
       OR: [
         { recipientId: userId },
-        ...(myGroupIds.length > 0 ? [{ groupId: { in: myGroupIds } }] : []),
+        ...myMemberships.map((m) => ({
+          groupId: m.groupId,
+          createdAt: { gte: m.joinedAt },
+        })),
       ],
     },
     select: { id: true },

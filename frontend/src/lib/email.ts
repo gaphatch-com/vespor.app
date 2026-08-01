@@ -65,7 +65,11 @@ export function welcomeEmail(name?: string | null) {
   return {
     subject: "Welcome to Vespor 🎓",
     html: shell(
-      `Welcome${name ? `, ${name}` : ""}!`,
+      // `name` is Clerk-supplied and therefore user-authored — escape it, per
+      // this module's own rule. Escaped here rather than inside shell() so the
+      // callers that already pass escaped titles (digest-render) don't
+      // double-escape into visible &amp;.
+      `Welcome${name ? `, ${escapeHtml(name)}` : ""}!`,
       `<p>Your academic second brain is ready. Add your subjects, save your notes and files, track attendance with the bunk calculator, and study with AI.</p>
        <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://vespor.app"}/dashboard" style="color:#C4501F">Open your dashboard →</a></p>`
     ),
@@ -89,7 +93,7 @@ export function upgradeEmail(name?: string | null) {
     subject: "You're on Student Pro ⭐",
     html: shell(
       "Welcome to Student Pro",
-      `<p>Thanks${name ? `, ${name}` : ""}! You now have unlimited AI, 10 GB storage, community uploads, and the Telegram bot.</p>
+      `<p>Thanks${name ? `, ${escapeHtml(name)}` : ""}! You now have unlimited AI, 10 GB storage, community uploads, and the Telegram bot.</p>
        <p>Happy studying.</p>`
     ),
   }

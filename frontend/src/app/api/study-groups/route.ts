@@ -27,16 +27,16 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url)
   const subjectId = url.searchParams.get("subjectId")?.slice(0, 100) || undefined
-  let universityId =
-    url.searchParams.get("universityId")?.slice(0, 100) || undefined
 
-  if (universityId === undefined) {
-    const profile = await prisma.studentProfile.findUnique({
-      where: { userId: user.id },
-      select: { universityId: true },
-    })
-    universityId = profile?.universityId ?? undefined
-  }
+  // The campus is the caller's own, never a query parameter. Honouring a
+  // client-supplied `universityId` turned this into an enumeration endpoint:
+  // /api/universities is public, so anyone could walk every campus and list its
+  // groups. Group joins are self-service, which made that list actionable.
+  const profile = await prisma.studentProfile.findUnique({
+    where: { userId: user.id },
+    select: { universityId: true },
+  })
+  const universityId = profile?.universityId ?? undefined
 
   const groups = await prisma.studyGroup.findMany({
     where: {
