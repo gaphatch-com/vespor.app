@@ -10,6 +10,7 @@ import { EducationSection } from "@/components/resume/education-section"
 import { ExperienceSection } from "@/components/resume/experience-section"
 import { ProfileForm } from "@/components/resume/profile-form"
 import { ProjectsSection } from "@/components/resume/projects-section"
+import { ResumeProgress } from "@/components/resume/resume-progress"
 import { SkillsSummary } from "@/components/resume/skills-summary"
 import { downloadResumePdf } from "@/components/resume/resume-pdf"
 
@@ -61,18 +62,30 @@ export default function ResumePage() {
         </p>
       ) : null}
 
-      <Panel
-        title="Profile"
-        headerRight={<FileText className="h-4 w-4 text-muted-foreground" />}
-        bodyClassName="p-4"
-      >
-        <ProfileForm />
-      </Panel>
+      <ResumeProgress />
 
-      <EducationSection />
-      <ExperienceSection />
-      <ProjectsSection />
-      <SkillsSummary />
+      <div id="profile" className="scroll-mt-24">
+        <Panel
+          title="Profile"
+          headerRight={<FileText className="h-4 w-4 text-muted-foreground" />}
+          bodyClassName="p-4"
+        >
+          <ProfileForm />
+        </Panel>
+      </div>
+
+      <div id="education" className="scroll-mt-24">
+        <EducationSection />
+      </div>
+      <div id="experience" className="scroll-mt-24">
+        <ExperienceSection />
+      </div>
+      <div id="projects" className="scroll-mt-24">
+        <ProjectsSection />
+      </div>
+      <div id="skills" className="scroll-mt-24">
+        <SkillsSummary />
+      </div>
     </div>
   )
 }

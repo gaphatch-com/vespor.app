@@ -21,6 +21,13 @@ import {
   useStudySessions,
   getTodayMinutes,
 } from "@/hooks/use-study-sessions"
+import {
+  AnimatePresence,
+  motion,
+  tBase,
+  tFast,
+  useReducedMotion,
+} from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const PRESETS = [15, 25, 50] as const
@@ -67,6 +74,7 @@ export default function FocusPage() {
   const { data: subjects } = useSubjects()
   const { data: sessions } = useStudySessions()
   const logSession = useLogStudySession()
+  const reduceMotion = useReducedMotion()
 
   const [workMinutes, setWorkMinutes] = useState<number>(25)
   const [subjectId, setSubjectId] = useState("")
@@ -81,6 +89,7 @@ export default function FocusPage() {
   const progress = 1 - secondsLeft / totalSeconds
   const dashOffset = CIRCUMFERENCE * (1 - Math.min(1, Math.max(0, progress)))
   const todayMinutes = getTodayMinutes(sessions)
+  const subjectName = (subjects ?? []).find((s) => s.id === subjectId)?.name
 
   // Guards re-entrant completion: StrictMode double-invokes effects in dev,
   // and this makes sure a single 0-tick only completes the session once.
@@ -234,6 +243,57 @@ export default function FocusPage() {
     setSecondsLeft(totalSeconds)
   }
 
+  // The setup controls (work length, subject) only matter before a session
+  // starts — once it's running, the page's one job is to be read at a
+  // glance from across a room. Folding the form away rather than shrinking
+  // it is the design move: an idle timer is a dial you configure, a running
+  // timer is an instrument you glance at.
+  const setup = (
+    <div className="flex w-full flex-col gap-5 border-t border-border pt-6">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          Work length
+        </span>
+        <div className="flex gap-2">
+          {PRESETS.map((m) => (
+            <Button
+              key={m}
+              type="button"
+              size="sm"
+              variant={workMinutes === m ? "default" : "secondary"}
+              onClick={() => selectPreset(m)}
+              className="flex-1"
+            >
+              {m} min
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-medium text-muted-foreground">
+          Subject (optional)
+        </label>
+        <Select
+          value={subjectId || "none"}
+          onValueChange={(v) => setSubjectId(v === "none" ? "" : v)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="No subject" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">No subject</SelectItem>
+            {(subjects ?? []).map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                {s.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+  )
+
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <PageHeader
@@ -251,12 +311,15 @@ export default function FocusPage() {
         }
       />
 
-      <Panel
-        title="Pomodoro timer"
-        bodyClassName="flex flex-col items-center gap-6 p-6 sm:p-8"
-      >
-        <div className="relative flex h-64 w-64 items-center justify-center">
-          <svg viewBox="0 0 240 240" className="h-64 w-64 -rotate-90">
+      {/* The instrument face — no title chrome, so it reads as a dial rather
+          than a form section. */}
+      <Panel bodyClassName="flex flex-col items-center gap-7 p-7 sm:p-10">
+        <span className="label-mono uppercase tracking-[0.14em]">
+          {mode === "work" ? "Focus block" : "Short break"}
+        </span>
+
+        <div className="relative flex h-64 w-64 items-center justify-center sm:h-80 sm:w-80">
+          <svg viewBox="0 0 240 240" className="h-full w-full -rotate-90">
             <circle
               cx={120}
               cy={120}
@@ -279,32 +342,34 @@ export default function FocusPage() {
             />
           </svg>
           <div className="absolute flex flex-col items-center">
-            <span className="readout font-display text-6xl font-semibold text-foreground">
+            <span className="readout font-display text-6xl font-semibold tracking-tight text-foreground sm:text-7xl">
               {formatTime(secondsLeft)}
             </span>
-            <span className="mt-1.5 text-xs font-medium text-muted-foreground">
-              {mode === "work" ? "Focus" : "Break"}
-            </span>
+            {mode === "work" && subjectName ? (
+              <span className="mt-3 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                {subjectName}
+              </span>
+            ) : null}
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <Button
             size="icon"
-            className="h-14 w-14 rounded-full"
+            className="h-16 w-16 rounded-full"
             onClick={toggleRunning}
             aria-label={running ? "Pause" : "Start"}
           >
             {running ? (
-              <Pause className="h-6 w-6" />
+              <Pause className="h-7 w-7" />
             ) : (
-              <Play className="h-6 w-6" />
+              <Play className="h-7 w-7" />
             )}
           </Button>
           <Button
             size="icon"
             variant="outline"
-            className="h-11 w-11 rounded-full"
+            className="h-12 w-12 rounded-full"
             onClick={reset}
             aria-label="Reset"
           >
@@ -312,49 +377,25 @@ export default function FocusPage() {
           </Button>
         </div>
 
-        <div className="flex w-full flex-col gap-4 border-t border-border pt-5">
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">
-              Work length
-            </span>
-            <div className="flex gap-2">
-              {PRESETS.map((m) => (
-                <Button
-                  key={m}
-                  type="button"
-                  size="sm"
-                  variant={workMinutes === m ? "default" : "secondary"}
-                  disabled={running}
-                  onClick={() => selectPreset(m)}
-                >
-                  {m} min
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
-              Subject (optional)
-            </label>
-            <Select
-              value={subjectId || "none"}
-              onValueChange={(v) => setSubjectId(v === "none" ? "" : v)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="No subject" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">No subject</SelectItem>
-                {(subjects ?? []).map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        {reduceMotion ? (
+          !running ? (
+            setup
+          ) : null
+        ) : (
+          <AnimatePresence initial={false}>
+            {!running ? (
+              <motion.div
+                key="setup"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto", transition: tBase }}
+                exit={{ opacity: 0, height: 0, transition: tFast }}
+                className="w-full overflow-hidden"
+              >
+                {setup}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        )}
       </Panel>
 
       <Panel bodyClassName="flex items-center justify-between px-5 py-4">

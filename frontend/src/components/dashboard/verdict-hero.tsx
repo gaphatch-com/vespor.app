@@ -8,6 +8,7 @@ import { type LampTone } from "@/components/control/status-lamp"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
+import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
 import { useAttendanceSummary } from "@/hooks/use-attendance"
 
 /**
@@ -117,10 +118,11 @@ export function VerdictHero() {
           />
         </div>
         <div className="min-w-0 text-center md:text-left">
-          <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
+          <SectionEyebrow>Verdict</SectionEyebrow>
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground">
             {title}
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground md:mx-0">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground md:mx-0">
             {body}
           </p>
           {focus ? (

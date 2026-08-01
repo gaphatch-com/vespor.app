@@ -74,6 +74,20 @@ export function MarksColumns({
           </span>
         )}
       </div>
+      {/* How full the bar is, not how it compares to a requirement — a plain
+          fill, not a safe/caution/critical band (that vocabulary belongs to
+          attendance, which actually has a threshold to clear). */}
+      {totalPercent !== null ? (
+        <div
+          aria-hidden
+          className="h-1 w-full overflow-hidden rounded-full bg-muted"
+        >
+          <div
+            className="h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
+            style={{ width: `${Math.min(100, Math.max(0, totalPercent))}%` }}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

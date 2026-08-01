@@ -42,7 +42,13 @@ type SessionRecord = AttendanceRecord & { slotId?: string | null }
 const BTN =
   "rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
-function TodayClassRow({ slot, dateKey }: { slot: ClassSlot; dateKey: string }) {
+function TodayClassRow({
+  slot,
+  dateKey,
+}: {
+  slot: ClassSlot
+  dateKey: string
+}) {
   // Deduped by React Query — two classes of one subject share one fetch.
   const { data } = useAttendance(slot.subject.id)
   const mark = useMarkAttendance()
@@ -185,7 +191,7 @@ export function TodayClasses() {
   if (isPending) {
     return (
       <Anchor>
-        <Panel title="Today's classes" bodyClassName="p-4">
+        <Panel title="Classes" bodyClassName="p-4">
           <div className="flex flex-col gap-3">
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-5/6" />
@@ -231,14 +237,21 @@ export function TodayClasses() {
   return (
     <Anchor>
       <Panel
-        title="Today's classes"
+        title="Classes"
         headerRight={
-          <Link
-            href="/timetable"
-            className="text-xs font-medium text-primary hover:underline"
-          >
-            Timetable
-          </Link>
+          <div className="flex items-center gap-3">
+            {todays.length > 0 ? (
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                {todays.length} {todays.length === 1 ? "class" : "classes"}
+              </span>
+            ) : null}
+            <Link
+              href="/timetable"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Timetable
+            </Link>
+          </div>
         }
         bodyClassName="p-0"
       >

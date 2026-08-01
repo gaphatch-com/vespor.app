@@ -33,7 +33,7 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
               active
-                ? "bg-primary/[0.08] font-medium text-foreground"
+                ? "register-tab bg-primary/[0.08] font-medium text-foreground"
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
             )}
           >

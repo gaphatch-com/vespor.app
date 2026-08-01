@@ -23,3 +23,21 @@ export function formatDate(iso: string | null) {
     year: "numeric",
   })
 }
+
+// Urgency first, same idea as /library's "3 days left" rail: what's expiring
+// gets read before what's already settled.
+export const STATUS_ORDER: CertStatus[] = [
+  "expiring",
+  "valid",
+  "none",
+  "expired",
+]
+
+export function daysUntil(iso: string | null): number | null {
+  if (!iso) return null
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const target = new Date(iso)
+  target.setHours(0, 0, 0, 0)
+  return Math.round((target.getTime() - now.getTime()) / 86_400_000)
+}

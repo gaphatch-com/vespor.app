@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Check } from "lucide-react"
+import { Building2, Check } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { fetchDegradable } from "@/lib/degraded"
 import { cn } from "@/lib/utils"
@@ -91,11 +91,15 @@ export function CollegePicker({
                   onClick={() => onPick(u)}
                   style={{ top: (start + i) * ROW_HEIGHT, height: ROW_HEIGHT }}
                   className={cn(
-                    "absolute inset-x-0 flex items-center justify-between px-3 text-left text-sm transition-colors hover:bg-muted",
+                    "absolute inset-x-0 flex items-center gap-2.5 px-3 text-left text-sm transition-colors hover:bg-muted",
                     universityId === u.id && "bg-primary/5 text-primary"
                   )}
                 >
-                  <span className="truncate">
+                  <Building2
+                    aria-hidden
+                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                  />
+                  <span className="min-w-0 flex-1 truncate">
                     {u.name}
                     {u.city ? (
                       <span className="text-muted-foreground"> · {u.city}</span>

@@ -20,9 +20,11 @@ export default async function AdminWaitlistPage() {
     <div className="flex flex-col gap-6">
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
+          <p className="label-mono text-primary">Pre-launch signups</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
             Waitlist
           </h1>
+          <span aria-hidden className="register-rule mt-2 block" />
         </div>
         <div className="flex items-center gap-3">
           <StatusLamp tone="live" label="Live" />
@@ -55,7 +57,7 @@ export default async function AdminWaitlistPage() {
         </Panel>
       </div>
 
-      <Section title={`SIGNUPS (LATEST ${waitlist.latest.length})`}>
+      <Section title={`Latest signups (${waitlist.latest.length})`}>
         <WaitlistTable entries={waitlist.latest} />
       </Section>
     </div>

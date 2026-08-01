@@ -9,7 +9,20 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
 import { SkillChip } from "@/components/skills/skill-chip"
-import { useSkills, useCreateSkill } from "@/hooks/use-skills"
+import {
+  useSkills,
+  useCreateSkill,
+  SKILL_LEVEL_LABELS,
+  type SkillLevel,
+} from "@/hooks/use-skills"
+
+// Best first: what you'd lead a resume bullet with, not creation order.
+const LEVEL_ORDER: SkillLevel[] = [
+  "EXPERT",
+  "ADVANCED",
+  "INTERMEDIATE",
+  "BEGINNER",
+]
 
 export function SkillsPanel() {
   const { data: skills, isPending, isError, degraded, refetch } = useSkills()
@@ -45,10 +58,23 @@ export function SkillsPanel() {
             No skills logged yet — add the ones you&apos;d put on a resume.
           </p>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            {skills.map((s) => (
-              <SkillChip key={s.id} skill={s} />
-            ))}
+          <div className="flex flex-col gap-3">
+            {LEVEL_ORDER.map((level) => {
+              const rows = skills.filter((s) => s.level === level)
+              if (rows.length === 0) return null
+              return (
+                <div key={level} className="flex flex-col gap-1.5">
+                  <p className="label-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                    {SKILL_LEVEL_LABELS[level]}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {rows.map((s) => (
+                      <SkillChip key={s.id} skill={s} />
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         )}
 

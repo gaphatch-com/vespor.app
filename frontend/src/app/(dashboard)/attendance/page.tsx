@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { CalendarCheck, ChevronRight } from "lucide-react"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
-import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import {
   EmptyState,
   ErrorCard,
@@ -13,6 +12,7 @@ import {
 } from "@/components/shared/async-states"
 import { openNewSubject } from "@/components/shared/global-actions-host"
 import { CatchUp } from "@/components/attendance/catch-up"
+import { MarginMeter } from "@/components/attendance/margin-meter"
 import { SubjectAttendancePanel } from "@/components/attendance/subject-attendance-panel"
 import {
   Select,
@@ -147,7 +147,8 @@ export default function AttendancePage() {
         />
       ) : null}
 
-      {/* Every subject, quiet rows — each one a door to that subject's hub. */}
+      {/* Every subject, as a risk board: the bar and the pin carry the same
+          fact the words below it state — see it, then read it. */}
       <Panel title="All subjects" bodyClassName="p-0">
         {summaryQuery.isError || summaryQuery.degraded ? (
           <div className="p-4">
@@ -157,62 +158,49 @@ export default function AttendancePage() {
           <ul className="divide-y divide-border">
             {subjects.map((s) => {
               const row = summary?.find((x) => x.subjectId === s.id)
-              // Three states, and "no data" is one of them: a fresh subject is
+              // Three bands, and "no data" is one of them: a fresh subject is
               // not at risk, it is simply unknown.
               const state = row?.state ?? "none"
-              const rowTone: LampTone =
-                state === "critical"
-                  ? "danger"
-                  : state === "caution"
-                    ? "warn"
-                    : state === "safe"
-                      ? "safe"
-                      : "idle"
-              const rowLabel =
-                state === "critical"
-                  ? "At risk"
-                  : state === "caution"
-                    ? "Tight"
-                    : state === "safe"
-                      ? "Safe"
-                      : "No data"
-              const tint =
-                state === "critical"
-                  ? "hsl(var(--critical))"
-                  : state === "caution"
-                    ? "hsl(var(--caution))"
-                    : state === "safe"
-                      ? "hsl(var(--safe))"
-                      : "hsl(var(--muted-foreground))"
+              const pct = row?.percentage ?? null
               return (
                 <li key={s.id}>
                   <Link
                     href={`/subjects/${s.id}?tab=attendance`}
-                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <StatusLamp
-                      tone={rowTone}
-                      label={rowLabel}
-                      className="w-20 shrink-0"
-                    />
                     <div className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-foreground">
-                        {s.name}
-                      </span>
-                      {row ? (
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {row.margin}
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {s.name}
                         </span>
-                      ) : null}
+                        <span
+                          className={cn(
+                            "readout shrink-0 text-xs font-semibold",
+                            state === "critical"
+                              ? "text-critical"
+                              : state === "caution"
+                                ? "text-caution"
+                                : state === "safe"
+                                  ? "text-safe"
+                                  : "text-muted-foreground"
+                          )}
+                        >
+                          {pct === null ? "—" : `${Math.round(pct)}%`}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex items-center gap-2.5">
+                        <MarginMeter
+                          percentage={pct}
+                          threshold={row?.threshold ?? null}
+                          state={state}
+                          size="sm"
+                          className="w-20 shrink-0 sm:w-28"
+                        />
+                        <span className="truncate text-xs text-muted-foreground">
+                          {row?.margin ?? "No classes counted yet"}
+                        </span>
+                      </div>
                     </div>
-                    <span
-                      className="readout text-xs font-semibold"
-                      style={{ color: tint }}
-                    >
-                      {row?.percentage === null || row === undefined
-                        ? "—"
-                        : `${Math.round(row.percentage)}%`}
-                    </span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                   </Link>
                 </li>

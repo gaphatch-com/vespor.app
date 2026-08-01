@@ -50,10 +50,11 @@ export default async function AdminDashboardPage() {
       {/* Boot header */}
       <div className="cr-boot flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          
+          <p className="label-mono text-primary">Live metrics</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
             Dashboard
           </h1>
+          <span aria-hidden className="register-rule mt-2 block" />
         </div>
         <StatusLamp tone="live" label="Live" />
       </div>

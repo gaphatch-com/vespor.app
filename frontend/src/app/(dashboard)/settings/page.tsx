@@ -220,6 +220,7 @@ export default function SettingsPage() {
               </Badge>
             }
             bodyClassName="flex flex-col gap-3"
+            className={!isPro && !userPending ? "ring-1 ring-primary/20" : undefined}
           >
             <p className="text-sm text-muted-foreground">
               {isPro

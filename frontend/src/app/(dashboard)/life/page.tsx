@@ -52,17 +52,23 @@ export default function LifePage() {
         accent="in order"
         subtitle="Tasks, habits, attendance, classes, and marks at a glance."
       />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="flex flex-col gap-4">
+        {/* Tasks is the one card here with an inline mutation — a checkbox that
+            actually completes something. Everything else on this hub is a
+            status readout or a link out. That's the focal point: full width,
+            first, everything else forms a balanced grid below it. */}
         <TasksSection />
-        {/* `?view=habits` expands this section to the full editable habit list
-            (contracts §8: "scrolls to / expands"), which is where habit edit and
-            delete live now that the /tasks tab is gone. */}
-        <HabitsSection expanded={view === "habits"} />
-        <AttendanceSection />
-        <TimetableSection />
-        <MarksSection />
-        <ScheduleSection />
-        <ExpensesSection />
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* `?view=habits` expands this section to the full editable habit
+              list (contracts §8: "scrolls to / expands"), which is where habit
+              edit and delete live now that the /tasks tab is gone. */}
+          <HabitsSection expanded={view === "habits"} />
+          <AttendanceSection />
+          <TimetableSection />
+          <MarksSection />
+          <ScheduleSection />
+          <ExpensesSection />
+        </div>
       </div>
     </div>
   )

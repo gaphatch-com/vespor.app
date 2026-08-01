@@ -165,17 +165,27 @@ export default function TimetablePage() {
                   : "09:00"
               return (
                 <div key={d.value} className="flex flex-col gap-2">
-                  <span
-                    className={cn(
-                      "text-center text-xs font-medium",
-                      isToday
-                        ? "font-semibold text-primary"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {d.label}
-                    {isToday ? " · Today" : ""}
-                  </span>
+                  <div className="flex flex-col items-center gap-0.5">
+                    <span
+                      className={cn(
+                        "text-center text-xs font-medium",
+                        isToday
+                          ? "font-semibold text-primary"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      {d.label}
+                      {isToday ? " · Today" : ""}
+                    </span>
+                    {/* The week's actual shape — which days carry the load —
+                        stated once here instead of left to be counted by eye. */}
+                    {daySlots.length > 0 ? (
+                      <span className="readout text-[10px] text-muted-foreground">
+                        {daySlots.length}{" "}
+                        {daySlots.length === 1 ? "class" : "classes"}
+                      </span>
+                    ) : null}
+                  </div>
                   <div
                     className={cn(
                       "flex flex-col gap-2 rounded-lg border border-dashed border-border p-2 sm:min-h-[10rem]",

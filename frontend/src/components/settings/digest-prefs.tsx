@@ -3,6 +3,7 @@
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import { ErrorCard } from "@/components/shared/async-states"
 import {
   useNotificationPrefs,
@@ -39,10 +40,10 @@ function Toggle({
   onChange: (next: boolean) => void
 }) {
   return (
-    <label
+    <div
       className={cn(
-        "flex cursor-pointer items-start justify-between gap-4 py-2.5",
-        disabled && "cursor-not-allowed opacity-60"
+        "flex items-start justify-between gap-4 py-2.5",
+        disabled && "opacity-60"
       )}
     >
       <span className="min-w-0">
@@ -51,15 +52,14 @@ function Toggle({
           <span className="block text-xs text-muted-foreground">{hint}</span>
         ) : null}
       </span>
-      <input
-        type="checkbox"
-        role="switch"
+      <Switch
+        aria-label={label}
         checked={checked}
         disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]"
+        onCheckedChange={onChange}
+        className="mt-0.5 shrink-0"
       />
-    </label>
+    </div>
   )
 }
 

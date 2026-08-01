@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { MarginMeter } from "@/components/attendance/margin-meter"
 import { useUpdateSubject, type Subject } from "@/hooks/use-subjects"
 import { useAttendanceSummary } from "@/hooks/use-attendance"
 import { useMarks } from "@/hooks/use-marks"
@@ -97,7 +98,14 @@ export function SubjectOverviewTab({ subject }: { subject: Subject }) {
               ? `${Math.round(attRow.percentage)}%`
               : "—"}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <MarginMeter
+            percentage={attRow?.percentage ?? null}
+            threshold={attRow?.threshold ?? null}
+            state={attRow?.state ?? "none"}
+            size="sm"
+            className="mt-2.5"
+          />
+          <p className="mt-1.5 text-xs text-muted-foreground">
             {attRow?.margin ?? "No classes counted yet."}
           </p>
         </Panel>

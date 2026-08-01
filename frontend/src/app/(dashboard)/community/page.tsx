@@ -179,14 +179,6 @@ export default function CommunityPage() {
         }}
       />
 
-      {/* The rest of Campus. `lib/nav.ts` routes /forum and /friends through
-          this destination, so they are named here rather than being reachable
-          only by ⌘K or a typed URL. */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <ForumSection />
-        <FriendsSection />
-      </div>
-
       {/* Filters */}
       <div className="flex flex-wrap gap-2">
         <form
@@ -369,6 +361,20 @@ export default function CommunityPage() {
           />
         )}
       </Panel>
+
+      {/* The library is what this page is titled after — Forum and Friends
+          are satellites `lib/nav.ts` routes through this destination, not the
+          reason a student opened it. Named below the library rather than
+          above it, so the shelf is the first thing anyone actually sees. */}
+      <div className="flex flex-col gap-3 pt-2">
+        <p className="label-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          Also on campus
+        </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <ForumSection />
+          <FriendsSection />
+        </div>
+      </div>
     </div>
   )
 }

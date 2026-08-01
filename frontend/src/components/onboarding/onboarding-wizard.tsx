@@ -38,7 +38,14 @@ import {
 import { StepRail } from "@/components/onboarding/step-rail"
 import { TimetableGrid } from "@/components/onboarding/timetable-grid"
 import { fetchDegradable } from "@/lib/degraded"
-import { motion, motionSafe, pageEnter, useReducedMotion } from "@/lib/motion"
+import {
+  listItem,
+  listStagger,
+  motion,
+  motionSafe,
+  pageEnter,
+  useReducedMotion,
+} from "@/lib/motion"
 import type { GradeScale } from "@/lib/grade-scales"
 import { cn } from "@/lib/utils"
 
@@ -308,6 +315,9 @@ export function OnboardingWizard() {
 
       <Card className="w-full min-w-0 flex-1">
         <CardContent className="flex flex-col gap-6 p-6">
+          <p className="label-mono -mb-4 hidden md:block">
+            Step {draft.step + 1} of {TOTAL_STEPS}
+          </p>
           <motion.div
             key={draft.step}
             {...motionSafe(reduce, {
@@ -324,16 +334,24 @@ export function OnboardingWizard() {
                   title="How will you use Vespor?"
                   subtitle="You can change this later."
                 />
-                <div className="flex flex-col gap-2">
+                <motion.div
+                  className="flex flex-col gap-2"
+                  {...motionSafe(reduce, {
+                    variants: listStagger,
+                    initial: "initial",
+                    animate: "animate",
+                  })}
+                >
                   {MODES.map((m) => {
                     const Icon = m.icon
                     const selected = draft.mode === m.id
                     return (
-                      <button
+                      <motion.button
                         key={m.id}
                         type="button"
                         disabled={!m.enabled}
                         onClick={() => m.enabled && patch({ mode: m.id })}
+                        {...motionSafe(reduce, { variants: listItem })}
                         className={cn(
                           "flex items-center gap-3 rounded-lg border p-3 text-left transition-colors",
                           selected
@@ -357,10 +375,10 @@ export function OnboardingWizard() {
                           </div>
                         </div>
                         {selected && <Check className="h-5 w-5 text-primary" />}
-                      </button>
+                      </motion.button>
                     )
                   })}
-                </div>
+                </motion.div>
               </div>
             )}
 
@@ -770,7 +788,7 @@ export function OnboardingWizard() {
               {showSkip && (
                 <Button
                   variant="ghost"
-                  className="text-muted-foreground"
+                  className="text-muted-foreground underline-offset-4 hover:underline"
                   onClick={skipStep}
                 >
                   {skipLabel}

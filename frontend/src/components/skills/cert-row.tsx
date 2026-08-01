@@ -8,6 +8,7 @@ import { useConfirm } from "@/components/shared/confirm-dialog"
 import {
   STATUS_LABEL,
   STATUS_TONE,
+  daysUntil,
   formatDate,
 } from "@/components/skills/cert-format"
 import {
@@ -36,6 +37,15 @@ export function CertRow({ cert }: { cert: Certification }) {
 
   const issued = formatDate(cert.issueDate)
   const expires = formatDate(cert.expiryDate)
+  // Days-left reads faster than a date, same reasoning as /library's
+  // countdown rail — and it's the reason this row would need attention at all.
+  const days = cert.status === "expiring" ? daysUntil(cert.expiryDate) : null
+  const statusLabel =
+    days !== null
+      ? days <= 0
+        ? "Expires today"
+        : `Expires in ${days}d`
+      : STATUS_LABEL[cert.status]
 
   return (
     <div className="group flex items-start gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-muted/60">
@@ -44,10 +54,7 @@ export function CertRow({ cert }: { cert: Certification }) {
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-medium text-foreground">{cert.name}</p>
           <Badge variant="outline" className="h-5 px-1.5 py-0">
-            <StatusLamp
-              tone={STATUS_TONE[cert.status]}
-              label={STATUS_LABEL[cert.status]}
-            />
+            <StatusLamp tone={STATUS_TONE[cert.status]} label={statusLabel} />
           </Badge>
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">

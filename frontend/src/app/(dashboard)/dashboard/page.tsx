@@ -5,6 +5,7 @@ import { VerdictHero } from "@/components/dashboard/verdict-hero"
 import { TodayClasses } from "@/components/dashboard/today-classes"
 import { TodayTasks } from "@/components/dashboard/today-tasks"
 import { Briefing } from "@/components/dashboard/briefing"
+import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
 import { CatchUp } from "@/components/attendance/catch-up"
 import { FinishSetupInvite } from "@/components/onboarding/finish-setup-invite"
 import { useUser } from "@/hooks/use-user"
@@ -15,6 +16,12 @@ import { useUser } from "@/hooks/use-user"
 // owns its hooks and its four states, so one failed fetch never blanks the
 // page. Rendering the verdict materializes today's session rows (the summary
 // endpoint backfills lazily), which is what the class rows mark against.
+//
+// Three priority tiers, not a uniform card stack: the verdict is the sole
+// focal point (largest type, its own "Verdict" eyebrow); classes + tasks are
+// bound tight under one "Today" label because both take a tap right now;
+// catch-up + briefing sit behind a hairline and a wider gap under "Also
+// today" because they're context to read, not actions to take.
 
 function daypart(): string {
   const h = new Date().getHours()
@@ -44,17 +51,26 @@ export default function DashboardPage() {
       />
 
       <VerdictHero />
-      <TodayClasses />
-      <TodayTasks />
 
-      {/* Unanswered past classes — they make every number above less true.
-          Self-silencing when there is nothing to answer. The briefing's
-          "Catch up" link lands on this anchor. */}
-      <div id="catch-up" className="scroll-mt-24">
-        <CatchUp />
+      {/* Today — the two things worth a tap before the day moves on. */}
+      <div className="flex flex-col gap-3">
+        <SectionEyebrow>Today</SectionEyebrow>
+        <TodayClasses />
+        <TodayTasks />
       </div>
 
-      <Briefing />
+      {/* Also today — context, not action. A hairline + extra top space mark
+          the shift from "do" to "read"; unanswered past classes make every
+          number above less true, so catch-up leads. Self-silencing when
+          there's nothing to answer. The briefing's "Catch up" link lands on
+          this anchor. */}
+      <div className="flex flex-col gap-3 border-t border-border pt-6">
+        <SectionEyebrow>Also today</SectionEyebrow>
+        <div id="catch-up" className="scroll-mt-24">
+          <CatchUp />
+        </div>
+        <Briefing />
+      </div>
     </div>
   )
 }

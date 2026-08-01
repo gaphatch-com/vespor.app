@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { AddCertForm } from "@/components/skills/add-cert-form"
 import { CertRow } from "@/components/skills/cert-row"
+import { STATUS_ORDER } from "@/components/skills/cert-format"
 import { useCertifications } from "@/hooks/use-certifications"
 
 export function CertificationsPanel() {
@@ -16,6 +17,15 @@ export function CertificationsPanel() {
     degraded,
     refetch,
   } = useCertifications()
+
+  // Expiring first, then valid/undated, expired last — the ones that need a
+  // renewal click shouldn't be buried under the ones that don't.
+  const sorted = certs
+    ? [...certs].sort(
+        (a, b) =>
+          STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
+      )
+    : certs
 
   return (
     <Panel
@@ -42,7 +52,7 @@ export function CertificationsPanel() {
             />
           ) : (
             <ul>
-              {certs.map((c) => (
+              {sorted?.map((c) => (
                 <li key={c.id}>
                   <CertRow cert={c} />
                 </li>

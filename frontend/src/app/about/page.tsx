@@ -83,7 +83,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section>
         <div className="safe-top mx-auto w-full max-w-3xl px-4 pb-8 pt-16 sm:px-6">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
             About Vespor
           </p>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -127,7 +127,7 @@ export default function AboutPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
           <Reveal>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               The problem
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -151,7 +151,7 @@ export default function AboutPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
           <Reveal>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               What sets it apart
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -178,7 +178,7 @@ export default function AboutPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               Who it&rsquo;s for
             </p>
             <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -200,7 +200,7 @@ export default function AboutPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               Company
             </p>
             <p className="mt-3 text-muted-foreground">

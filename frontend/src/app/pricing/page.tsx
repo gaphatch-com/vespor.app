@@ -64,7 +64,7 @@ export default function PricingPage() {
       {/* Hero */}
       <section>
         <div className="safe-top mx-auto max-w-2xl px-4 pb-8 pt-16 text-center sm:px-6">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
             Pricing
           </p>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -148,7 +148,7 @@ export default function PricingPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-2xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="text-center text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            <p className="text-center font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               Frequently asked
             </p>
           </Reveal>

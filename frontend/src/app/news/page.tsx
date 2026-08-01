@@ -115,7 +115,7 @@ export default function NewsPage() {
       {/* Hero */}
       <section>
         <div className="safe-top mx-auto max-w-3xl px-4 pb-8 pt-16 text-center sm:px-6">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
             News &amp; events
           </p>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -132,7 +132,7 @@ export default function NewsPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               Latest news
             </p>
           </Reveal>
@@ -150,7 +150,7 @@ export default function NewsPage() {
       <section className="border-t border-border">
         <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
           <Reveal>
-            <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            <p className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
               <CalendarDays className="h-3.5 w-3.5" /> Upcoming events
             </p>
           </Reveal>

@@ -12,7 +12,18 @@ import { GroupRow } from "@/components/forum/group-row"
 import { useStudyGroups } from "@/hooks/use-study-groups"
 
 export function GroupsTab() {
-  const { data: groups, isPending, isError, degraded, refetch } = useStudyGroups()
+  const {
+    data: groups,
+    isPending,
+    isError,
+    degraded,
+    refetch,
+  } = useStudyGroups()
+
+  // Flat and undifferentiated made "which of these am I actually in" a
+  // by-eye search. Membership is real structure the data already carries.
+  const mine = (groups ?? []).filter((g) => g.isMember)
+  const discover = (groups ?? []).filter((g) => !g.isMember)
 
   return (
     <div className="flex flex-col gap-4">
@@ -32,13 +43,38 @@ export function GroupsTab() {
             description="Start one for an upcoming exam or a tough subject."
           />
         ) : (
-          <ul>
-            {groups.map((g) => (
-              <li key={g.id}>
-                <GroupRow group={g} />
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-3">
+            {mine.length > 0 ? (
+              <div>
+                <p className="label-mono px-3 pb-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                  Your groups · {mine.length}
+                </p>
+                <ul>
+                  {mine.map((g) => (
+                    <li key={g.id}>
+                      <GroupRow group={g} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {discover.length > 0 ? (
+              <div>
+                {mine.length > 0 ? (
+                  <p className="label-mono px-3 pb-1 pt-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                    Discover
+                  </p>
+                ) : null}
+                <ul>
+                  {discover.map((g) => (
+                    <li key={g.id}>
+                      <GroupRow group={g} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
         )}
       </Panel>
     </div>

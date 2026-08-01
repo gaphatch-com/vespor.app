@@ -36,7 +36,7 @@ export function TodayTasks() {
 
   if (isPending) {
     return (
-      <Panel title="Due today" bodyClassName="p-4">
+      <Panel title="Tasks" bodyClassName="p-4">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-2/3" />
@@ -84,14 +84,19 @@ export function TodayTasks() {
 
   return (
     <Panel
-      title="Due today"
+      title="Tasks"
       headerRight={
-        <Link
-          href="/tasks"
-          className="text-xs font-medium text-primary hover:underline"
-        >
-          All tasks
-        </Link>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {ranked.length} due
+          </span>
+          <Link
+            href="/tasks"
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            All tasks
+          </Link>
+        </div>
       }
       bodyClassName="p-0"
     >

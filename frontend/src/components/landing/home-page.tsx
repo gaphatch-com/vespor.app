@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { BunkCalculatorWide } from "@/components/landing/bunk-calculator-wide"
 import { CountdownMono } from "@/components/landing/countdown-mono"
+import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
 import { JoinCta } from "@/components/landing/join-cta"
 import { Reveal } from "@/components/landing/reveal"
 import { WaitlistCount } from "@/components/landing/waitlist-count"
@@ -20,6 +21,12 @@ import {
 // warmth. Built on the shared SiteHeader/SiteFooter shell — the old inline
 // 669-line MarketingPage shell (and its phantom Squad tier, 65+ colleges
 // claim, and marquee) is gone.
+//
+// Design thesis: the bunk calculator IS the pitch, so it doesn't wait for a
+// scroll — the tilted "attendance slip" widget sits in the hero next to the
+// headline, answering the question the H1 asks before the visitor has to
+// take our word for it. The full instrument (BunkCalculatorWide) follows
+// immediately after as the same math at full size, with real controls.
 
 const steps = [
   {
@@ -109,59 +116,73 @@ export function HomePage() {
     <main className="relative flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader />
 
-      {/* ── Hero ───────────────────────────────────────────────── */}
+      {/* ── Hero — the question, and the answer, in the same breath ── */}
       <section className="relative overflow-hidden">
         <div
           aria-hidden
           className="ember-glow pointer-events-none absolute inset-x-0 top-0 h-[480px]"
         />
-        <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:px-6 sm:pb-28 sm:pt-24">
-          <p className={`justify-center ${eyebrow} flex items-center gap-2`}>
-            For India&rsquo;s college students — beta opens {LAUNCH_LABEL_SHORT}
-          </p>
-          <h1 className="mx-auto mt-6 max-w-3xl font-display text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
-            Know exactly when you can{" "}
-            <em className="serif-accent">skip class.</em>
-          </h1>
-          <p className="mx-auto mt-7 max-w-md text-base text-muted-foreground sm:text-lg">
-            Notes, files, deadlines and attendance — out of six apps and a dozen
-            WhatsApp groups, into one calm place that shows you where you stand.
-          </p>
+        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+            <div className="text-center lg:text-left">
+              <p
+                className={`justify-center lg:justify-start ${eyebrow} flex items-center gap-2`}
+              >
+                For India&rsquo;s college students — beta opens{" "}
+                {LAUNCH_LABEL_SHORT}
+              </p>
+              <h1 className="mx-auto mt-6 max-w-xl font-display text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:mx-0 lg:text-6xl xl:text-7xl">
+                How many classes can you{" "}
+                <em className="serif-accent">actually skip?</em>
+              </h1>
+              <p className="mx-auto mt-7 max-w-md text-base text-muted-foreground sm:text-lg lg:mx-0">
+                That slip on the right isn&rsquo;t a mockup — it&rsquo;s the
+                real math, live. Notes, files, deadlines and attendance, out
+                of six apps and a dozen WhatsApp groups, into one place that
+                always knows the number.
+              </p>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="rounded-full px-7">
-              <Link href={cta.href}>{cta.label}</Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="rounded-full border-border px-7"
-            >
-              <a href="#calculator">Try the calculator</a>
-            </Button>
+              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+                <Button asChild size="lg" className="rounded-full px-7">
+                  <Link href={cta.href}>{cta.label}</Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="rounded-full border-border px-7"
+                >
+                  <a href="#calculator">See the full instrument</a>
+                </Button>
+              </div>
+
+              <p className="mt-6 font-mono text-xs text-muted-foreground">
+                <span className="text-muted-foreground/70">launch in</span>{" "}
+                <CountdownMono className="text-foreground" />
+                <WaitlistCount className="ml-3 border-l border-border pl-3 text-muted-foreground" />
+              </p>
+            </div>
+
+            <div className="flex justify-center lg:justify-end">
+              <HeroBunkWidget />
+            </div>
           </div>
-
-          <p className="mt-6 font-mono text-xs text-muted-foreground">
-            <span className="text-muted-foreground/70">launch in</span>{" "}
-            <CountdownMono className="text-foreground" />
-            <WaitlistCount className="ml-3 border-l border-border pl-3 text-muted-foreground" />
-          </p>
         </div>
       </section>
 
-      {/* ── Bunk calculator — the honest demo ──────────────────── */}
+      {/* ── Bunk calculator — the honest demo, at full size ─────── */}
       <section id="calculator" className="border-t border-border">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
           <Reveal>
-            <p className={eyebrow}>(01) — Live demo</p>
+            <p className={eyebrow}>(01) — Same math, full instrument</p>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              The <em className="serif-accent">bunk</em> calculator.
+              The <em className="serif-accent">bunk</em> calculator, in full.
             </h2>
             <p className="mt-3 max-w-lg text-muted-foreground">
-              This is the real thing, live — the same production math the app
-              runs. Drag the sliders and watch your margin against the 75%
-              minimum.
+              You just saw the one-slider glance. This is the whole
+              instrument — attended vs. held, a live gauge, and the exact
+              margin against your college&rsquo;s minimum. Same production
+              code the app runs.
             </p>
           </Reveal>
           <div className="mt-10">
@@ -213,13 +234,16 @@ export function HomePage() {
           </Reveal>
 
           <div className="mt-12 grid gap-4 md:grid-cols-3">
-            {features.map((f) => (
+            {features.map((f, i) => (
               <Reveal
                 key={f.title}
                 className={f.wide ? "md:col-span-2" : undefined}
               >
                 <div className="panel h-full rounded-xl p-6">
-                  <h3 className="font-display text-lg font-semibold">
+                  <span className="font-mono text-xs text-muted-foreground/70">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-1 font-display text-lg font-semibold">
                     {f.title}
                   </h3>
                   <p className="mt-2 text-sm text-muted-foreground">{f.body}</p>

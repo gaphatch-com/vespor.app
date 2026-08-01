@@ -12,6 +12,7 @@ import {
 } from "@/components/shared/async-states"
 import { ApplicationBoard } from "@/components/placements/application-board"
 import { ApplicationDialog } from "@/components/placements/application-dialog"
+import { PipelineSummary } from "@/components/placements/pipeline-summary"
 import {
   useInternshipApplications,
   useUpdateApplication,
@@ -81,7 +82,14 @@ export default function PlacementsPage() {
         // flight, it reads as though the board lost them.
         <ErrorCard onRetry={() => void refetch()} />
       ) : all.length > 0 ? (
-        <ApplicationBoard applications={all} onEdit={openEdit} onMove={onMove} />
+        <>
+          <PipelineSummary active={active} />
+          <ApplicationBoard
+            applications={all}
+            onEdit={openEdit}
+            onMove={onMove}
+          />
+        </>
       ) : (
         <EmptyState
           icon={Briefcase}

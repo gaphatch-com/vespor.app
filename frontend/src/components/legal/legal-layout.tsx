@@ -38,7 +38,7 @@ export function LegalLayout({
       {/* Hero — document header */}
       <section className="relative overflow-hidden">
         <div className="safe-top relative mx-auto w-full max-w-3xl px-4 pb-8 pt-16 sm:px-6">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
             {kicker}
           </p>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">

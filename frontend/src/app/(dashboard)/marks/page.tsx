@@ -12,6 +12,7 @@ import {
 import { openNewSubject } from "@/components/shared/global-actions-host"
 import { ImportMarks } from "@/components/marks/import-marks"
 import { SubjectMarksCard } from "@/components/marks/subject-marks-card"
+import { TermProgress } from "@/components/marks/term-progress"
 import { useGradeScales, useMarks } from "@/hooks/use-marks"
 import { scaleById } from "@/lib/grade-scales"
 
@@ -76,6 +77,13 @@ export default function MarksPage() {
     ? (scaleById(scales, activeScaleId)?.name ?? "No scale")
     : "…"
 
+  // The subtitle already says how many credits are graded — this adds the
+  // missing "out of how many", as shape rather than another sentence.
+  const totalCredits = data.subjects.reduce(
+    (sum, r) => sum + (r.subject.creditHours ?? 0),
+    0
+  )
+
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
@@ -95,6 +103,11 @@ export default function MarksPage() {
             </div>
           </div>
         }
+      />
+
+      <TermProgress
+        gradedCredits={data.gradedCredits}
+        totalCredits={totalCredits}
       />
 
       {scopedRow ? (

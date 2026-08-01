@@ -3,6 +3,8 @@
 import Link from "next/link"
 import { Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { MarginMeter } from "@/components/attendance/margin-meter"
+import { useAttendanceSummary } from "@/hooks/use-attendance"
 import { subjectColorVar } from "@/lib/subject-colors"
 import type { Subject } from "@/hooks/use-subjects"
 
@@ -25,6 +27,12 @@ export function SubjectCard({
   // hsl(var(--subject-N)) — theme-reactive, and no raw color is ever read.
   const color = subjectColorVar(subject.color)
 
+  // One shared batch request across every card on the grid (react-query
+  // dedupes on the query key), so this costs nothing extra over the page
+  // that was already fetching it on /attendance.
+  const { data: summary } = useAttendanceSummary()
+  const row = summary?.find((r) => r.subjectId === subject.id)
+
   return (
     <div
       className="panel group flex h-full flex-col gap-4 rounded-xl border-l-[3px] p-4 transition-colors duration-150 hover:border-primary/30"
@@ -40,6 +48,23 @@ export function SubjectCard({
         <p className="mt-1 text-xs text-muted-foreground">
           {subject.code || "No code"}
         </p>
+      </div>
+
+      {/* Attendance at a glance — the number this list used to say nothing
+          about. Bar + words, never colour alone. */}
+      <div className="flex items-center gap-2.5">
+        <MarginMeter
+          percentage={row?.percentage ?? null}
+          threshold={row?.threshold ?? null}
+          state={row?.state ?? "none"}
+          size="sm"
+          className="max-w-[4.5rem]"
+        />
+        <span className="readout truncate text-xs font-medium text-muted-foreground">
+          {row?.percentage != null
+            ? `${Math.round(row.percentage)}% attendance`
+            : "No attendance yet"}
+        </span>
       </div>
 
       <div className="mt-auto flex items-center justify-between border-t border-border pt-3">

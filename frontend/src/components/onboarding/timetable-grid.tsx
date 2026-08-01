@@ -192,7 +192,7 @@ export function TimetableGrid({
                         : undefined
                     }
                     className={cn(
-                      "flex h-9 items-center justify-center rounded-md border text-[10px] font-semibold transition-colors",
+                      "flex h-10 items-center justify-center rounded-md border text-[10px] font-semibold transition-colors motion-safe:transition-transform motion-safe:active:scale-95",
                       key
                         ? SUBJECT_TEXT[key]
                         : "border-border/60 text-transparent hover:border-primary/50 hover:bg-muted hover:text-muted-foreground"
