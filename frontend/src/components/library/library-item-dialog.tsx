@@ -20,6 +20,7 @@ import {
   type LibraryItemStatus,
   type LibraryItem,
 } from "@/hooks/use-library-items"
+import { fieldClass } from "@/lib/field"
 
 const STATUS_LABELS: Record<LibraryItemStatus, string> = {
   WISHLIST: "Want to borrow",
@@ -28,8 +29,6 @@ const STATUS_LABELS: Record<LibraryItemStatus, string> = {
   LOST: "Lost",
 }
 
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 function toDateInput(iso: string | null) {
   if (!iso) return ""

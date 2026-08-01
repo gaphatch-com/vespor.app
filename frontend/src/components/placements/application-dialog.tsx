@@ -20,6 +20,7 @@ import {
   type ApplicationStage,
   type InternshipApplication,
 } from "@/hooks/use-internship-applications"
+import { fieldClass } from "@/lib/field"
 
 const STAGE_LABELS: Record<ApplicationStage, string> = {
   WISHLIST: "Wishlist",
@@ -31,8 +32,6 @@ const STAGE_LABELS: Record<ApplicationStage, string> = {
   WITHDRAWN: "Withdrawn",
 }
 
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 function toDateInput(iso: string | null) {
   if (!iso) return ""

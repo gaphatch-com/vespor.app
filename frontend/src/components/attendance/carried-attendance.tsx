@@ -5,9 +5,12 @@ import { History } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { useSetCarriedAttendance } from "@/hooks/use-attendance"
+import { fieldClass as baseFieldClass } from "@/lib/field"
+import { cn } from "@/lib/utils"
 
-const fieldClass =
-  "w-20 rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+// Two small number inputs sit side by side here, so this is the one caller that
+// overrides the shared full width.
+const fieldClass = cn(baseFieldClass, "w-20")
 
 /**
  * Attendance from before the student started using Vespor. Without this a

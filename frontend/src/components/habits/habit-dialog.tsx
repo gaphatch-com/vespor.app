@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Panel } from "@/components/control/panel"
 import { useCreateHabit, useUpdateHabit, type Habit } from "@/hooks/use-habits"
 import type { DayOfWeek, HabitFrequency } from "@/lib/habit-tracker"
+import { fieldClass } from "@/lib/field"
 
 const FREQUENCIES: { key: HabitFrequency; label: string }[] = [
   { key: "DAILY", label: "Daily" },
@@ -30,8 +31,6 @@ const DAYS: { key: DayOfWeek; label: string }[] = [
   { key: "SUN", label: "Sun" },
 ]
 
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 export function HabitDialog({
   open,

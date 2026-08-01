@@ -48,6 +48,7 @@ import {
 } from "@/lib/motion"
 import type { GradeScale } from "@/lib/grade-scales"
 import { cn } from "@/lib/utils"
+import { fieldClass } from "@/lib/field"
 
 const MODES = [
   {
@@ -96,8 +97,6 @@ const LABEL_TYPES = [
   { value: "year", label: "Year" },
 ]
 
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 export function OnboardingWizard() {
   const router = useRouter()

@@ -8,11 +8,9 @@ import { Panel } from "@/components/control/panel"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/components/landing/reveal"
+import { fieldClass } from "@/lib/field"
 
 const SUPPORT_EMAIL = "hello@vespor.app"
-
-const fieldClass =
-  "w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
 
 export default function ContactPage() {
   const [name, setName] = useState("")
