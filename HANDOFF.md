@@ -1,8 +1,28 @@
 # Vespor — Handoff
 
+**Session end 2026-08-02. All work from `feat/frontend-rebuild` merged to `main` and deployed. Tree clean. Current HEAD `060b24c`.**
+
+## START HERE — 2026-08-02
+
+- ✅ **Frontend rebuild complete and merged to `main`.** All 17 commits (3c7ac29 through 060b24c, minus 4 parallel security/UI fixes) now on main and deployed to production 2026-08-02. The nine unowned surfaces rebuilt with graceful error handling; 11 hooks now degrade failed fetches into "loading / error / empty" states instead of silent failures or false positives.
+- ✅ **Deployed to production.** `vercel deploy --prod` ran once (vespor). vespor.app verified 200 on all public endpoints. Git auto-deploy still does not fire.
+- 🟢 **Launch date moved to 2026-08-10** (was 08-01). One week buffer for verification and key arrivals. Every public date now reads from `launch-date.ts`.
+- 🟢 **Email is off for launch.** Resend keys do not exist; digest cannot send. Landing and app explicitly do not promise email delivery today.
+- ⚠️ **The biggest remaining gap: nothing from this merged rebuild has been verified in a browser.** 17 commits across nine surfaces passed lint + tsc + build. Signed-in app unreachable on prod because `middleware.ts` redirects to `/launching-soon`. **One signed-in walkthrough is worth more than any remaining polish** — Clerk's Turnstile blocks headless sign-up.
+- 🔴 **15 live bugs fixed this session (BUG-058…072).** Nearly all: swallowed 404/401/503 rendered as facts about the student. Examples: privacy policy named Groq (wrong); `/community` told Pro users uploads are Pro-only on 503; onboarding dropped all nine steps' answers on any error.
+- 🟡 **Three founder decisions still open** (in `rebuild-cross-plan-notes.md`, DEC-044…048):
+  1. WhatsApp/Telegram marketing rename is held — Telegram built and shipped; WhatsApp Cloud API not connected. Do not rename until WhatsApp keys land.
+  2. Digest cron runs daily (Vercel Hobby refuses sub-daily), not hourly (DEC-035). Settings now say so.
+  3. Mastery meter dropped from subject cards — no write paths exist for `masteryScore` yet. Rebuild on subject card when mastery backend lands.
+- 🔴 **Production Clerk is still the #1 launch blocker.** Prod runs `pk_test` (dev instance). Swapping keys means every existing dev-instance account becomes unreachable. Plan for account migration.
+
+---
+
+## Previous session — 2026-07-31
+
 **Session end 2026-07-31. Branch `feat/frontend-rebuild` (HEAD `829e260`), 28 commits, all pushed and deployed to production. Tree clean. NOT merged to `main` — it is a branch deploy.**
 
-## START HERE — 2026-07-31
+### START HERE — 2026-07-31
 
 - ✅ **Five of six remaining frontend-rebuild plans are complete.** Plans **03** (Today), **04** (Subjects & Life), **06** (Onboarding), **09** (Subjects list/card/dialog), **10** (Settings & Library). **Plan 07 (Marketing) is PARTIAL** — tasks 1, 5, 7 and the factual half of task 4 are done; **tasks 2, 3, 6 are not**. Every cross-plan obligation in `docs/project-space/rebuild-cross-plan-notes.md` is now closed — that file is the authoritative deviation record (21 deviations), read it before touching any rebuilt surface.
 - ✅ **Deployed.** `vercel deploy --prod` ran twice (`vespor-jy1bacgrs`, then `vespor-b8se2kvu8` after the marketing fixes). vespor.app verified 200 on `/`, `/pricing`, `/privacy`, `/features`, `/news`, `/waitlist` — **probe with a cookie jar**; a bare `curl` 307s through the Clerk dev-instance handshake and loops, which is expected, not a fault. Privacy policy verified serving "DeepSeek" live. Git auto-deploy still does not fire.
