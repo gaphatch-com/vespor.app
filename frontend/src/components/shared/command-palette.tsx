@@ -211,6 +211,10 @@ export function CommandPalette() {
 
         <div className="flex items-center gap-2 border-b border-border px-4">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+          {/* Arrow keys move a purely visual highlight. Without the combobox
+              roles below, a screen reader hears only "Search, edit text" and is
+              never told the list exists, how many results there are, or which
+              one Enter would open. */}
           <input
             autoFocus
             value={query}
@@ -218,16 +222,37 @@ export function CommandPalette() {
             onKeyDown={onKeyDown}
             placeholder="Search subjects, tasks, notes, marks…"
             aria-label="Search"
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="command-palette-results"
+            aria-autocomplete="list"
+            aria-activedescendant={
+              results[active]
+                ? `cmdk-opt-${results[active].kind}-${results[active].id}`
+                : undefined
+            }
             className="h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
         </div>
 
-        <ul ref={listRef} className="max-h-80 overflow-y-auto py-1">
+        <ul
+          ref={listRef}
+          id="command-palette-results"
+          role="listbox"
+          aria-label="Results"
+          className="max-h-80 overflow-y-auto py-1"
+        >
           {results.map((hit, i) => {
             const Icon = hit.icon ?? KIND_ICON[hit.kind]
             return (
-              <li key={`${hit.kind}-${hit.id}`}>
+              <li key={`${hit.kind}-${hit.id}`} role="presentation">
                 <button
+                  id={`cmdk-opt-${hit.kind}-${hit.id}`}
+                  role="option"
+                  aria-selected={i === active}
+                  // Focus stays in the input — the option is referenced by
+                  // aria-activedescendant, so it must not be a tab stop.
+                  tabIndex={-1}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(hit)}
                   className={cn(

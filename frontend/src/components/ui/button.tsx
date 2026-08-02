@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -39,17 +40,55 @@ export interface ButtonProps
     React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  /**
+   * Shows a spinner, disables the button, and marks it aria-busy. Call sites
+   * were each hand-rolling this as `disabled={x.isPending}` plus a swapped
+   * label — which stops the second click but never tells a screen reader that
+   * anything is in flight.
+   *
+   * Ignored when `asChild` is set: the child owns its own rendering, and
+   * adding a sibling would break Slot's single-child contract.
+   */
+  loading?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     const Comp = asChild ? Slot : "button"
+    const busy = loading && !asChild
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
+        disabled={disabled || busy}
+        aria-busy={busy || undefined}
         {...props}
-      />
+      >
+        {/* One expression, not two children. `{spinner}{children}` hands Slot
+            two children even when the spinner is null, and Slot accepts
+            exactly one — which broke every asChild Button on the marketing
+            pages at export time. */}
+        {busy ? (
+          <>
+            <Loader2 aria-hidden className="animate-spin" />
+            {children}
+          </>
+        ) : (
+          children
+        )}
+      </Comp>
     )
   }
 )

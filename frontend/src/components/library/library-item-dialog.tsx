@@ -148,8 +148,11 @@ export function LibraryItemDialog({
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2 flex flex-col gap-1.5">
-                <label className="label-mono">Title</label>
+                <label htmlFor="lib-title" className="label-mono">
+                  Title
+                </label>
                 <Input
+                  id="lib-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Clean Code"
@@ -157,16 +160,22 @@ export function LibraryItemDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Author</label>
+                <label htmlFor="lib-author" className="label-mono">
+                  Author
+                </label>
                 <Input
+                  id="lib-author"
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
                   placeholder="e.g. Robert C. Martin"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Library / branch</label>
+                <label htmlFor="lib-branch" className="label-mono">
+                  Library / branch
+                </label>
                 <Input
+                  id="lib-branch"
                   value={library}
                   onChange={(e) => setLibrary(e.target.value)}
                   placeholder="e.g. Central Library"
@@ -194,8 +203,11 @@ export function LibraryItemDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Borrowed date</label>
+                <label htmlFor="lib-borrowed" className="label-mono">
+                  Borrowed date
+                </label>
                 <input
+                  id="lib-borrowed"
                   type="date"
                   value={borrowedDate}
                   onChange={(e) => setBorrowedDate(e.target.value)}
@@ -203,8 +215,11 @@ export function LibraryItemDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Due date</label>
+                <label htmlFor="lib-due" className="label-mono">
+                  Due date
+                </label>
                 <input
+                  id="lib-due"
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
@@ -214,8 +229,11 @@ export function LibraryItemDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">Fine rate per day (optional)</label>
+              <label htmlFor="lib-fine" className="label-mono">
+                Fine rate per day (optional)
+              </label>
               <Input
+                id="lib-fine"
                 type="number"
                 min="0"
                 step="0.5"
@@ -226,8 +244,11 @@ export function LibraryItemDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">Notes</label>
+              <label htmlFor="lib-notes" className="label-mono">
+                Notes
+              </label>
               <textarea
+                id="lib-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Call number, renewal terms, reservation info…"

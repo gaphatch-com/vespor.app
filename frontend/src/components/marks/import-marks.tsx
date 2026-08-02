@@ -138,7 +138,8 @@ export function ImportMarks() {
             <Button
               variant="ghost"
               size="sm"
-              disabled={runPreview.isPending || !csv.trim()}
+              disabled={!csv.trim()}
+              loading={runPreview.isPending}
               onClick={() => check(csv)}
             >
               {runPreview.isPending ? "Checking…" : "Check"}

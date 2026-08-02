@@ -117,8 +117,11 @@ export function HabitDialog({
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-[1fr_auto] gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Title</label>
+                <label htmlFor="habit-title" className="label-mono">
+                  Title
+                </label>
                 <Input
+                  id="habit-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Read 20 minutes"
@@ -126,8 +129,11 @@ export function HabitDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Icon</label>
+                <label htmlFor="habit-icon" className="label-mono">
+                  Icon
+                </label>
                 <Input
+                  id="habit-icon"
                   value={icon}
                   onChange={(e) => setIcon(e.target.value)}
                   placeholder="📚"
@@ -185,8 +191,11 @@ export function HabitDialog({
 
             {frequencyType === "TIMES_PER_WEEK" ? (
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Times per week</label>
+                <label htmlFor="habit-times" className="label-mono">
+                  Times per week
+                </label>
                 <input
+                  id="habit-times"
                   type="number"
                   min={1}
                   max={7}

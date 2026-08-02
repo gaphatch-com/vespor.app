@@ -97,9 +97,16 @@ export function AdminSidebar() {
         <AdminSidebarFooter />
       </aside>
 
-      {/* Mobile sheet */}
+      {/* Mobile sheet. `v2-landing` is repeated here on purpose: the admin
+          panel's dark lock lives on a wrapper div, but Radix portals this
+          content to document.body, outside that element — so without the class
+          the drawer renders in the app's light/dark theme while the panel
+          behind it stays dark. */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="flex w-64 flex-col p-0">
+        <SheetContent
+          side="left"
+          className="v2-landing flex w-64 flex-col bg-surface p-0 text-foreground"
+        >
           <AdminSidebarBrand />
           <div className="mt-2 flex-1 overflow-y-auto pb-6">
             <AdminNavLinks onNavigate={() => setSidebarOpen(false)} />

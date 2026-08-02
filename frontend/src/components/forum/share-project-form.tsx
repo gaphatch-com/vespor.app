@@ -127,7 +127,8 @@ export function ShareProjectForm() {
         <Button
           size="sm"
           onClick={submit}
-          disabled={!canSubmit || create.isPending}
+          disabled={!canSubmit}
+          loading={create.isPending}
         >
           {create.isPending ? "Posting…" : "Post to the board"}
         </Button>

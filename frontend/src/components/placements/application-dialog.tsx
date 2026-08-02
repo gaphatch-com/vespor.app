@@ -135,8 +135,11 @@ export function ApplicationDialog({
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Company</label>
+                <label htmlFor="app-company" className="label-mono">
+                  Company
+                </label>
                 <Input
+                  id="app-company"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="e.g. Acme Corp"
@@ -144,8 +147,11 @@ export function ApplicationDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Role</label>
+                <label htmlFor="app-role" className="label-mono">
+                  Role
+                </label>
                 <Input
+                  id="app-role"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
                   placeholder="e.g. SWE Intern"
@@ -173,8 +179,11 @@ export function ApplicationDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Applied date</label>
+                <label htmlFor="app-applied" className="label-mono">
+                  Applied date
+                </label>
                 <input
+                  id="app-applied"
                   type="date"
                   value={appliedDate}
                   onChange={(e) => setAppliedDate(e.target.value)}
@@ -182,8 +191,11 @@ export function ApplicationDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Deadline</label>
+                <label htmlFor="app-deadline" className="label-mono">
+                  Deadline
+                </label>
                 <input
+                  id="app-deadline"
                   type="date"
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
@@ -194,16 +206,22 @@ export function ApplicationDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Location</label>
+                <label htmlFor="app-location" className="label-mono">
+                  Location
+                </label>
                 <Input
+                  id="app-location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g. Remote, Bengaluru"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="label-mono">Job posting URL</label>
+                <label htmlFor="app-url" className="label-mono">
+                  Job posting URL
+                </label>
                 <Input
+                  id="app-url"
                   value={jobUrl}
                   onChange={(e) => setJobUrl(e.target.value)}
                   placeholder="https://..."
@@ -213,8 +231,11 @@ export function ApplicationDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">Notes</label>
+              <label htmlFor="app-notes" className="label-mono">
+                Notes
+              </label>
               <textarea
+                id="app-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Referral contact, interview prep notes, recruiter info…"

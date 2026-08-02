@@ -53,6 +53,11 @@
     --input: 28 18% 85%;
     --ring: 20 72% 45%;
 
+    /* Modal/sheet backdrop. The three overlays each hardcoded bg-black/80 —
+       pure neutral black over a warm palette, which reads as a cold grey film
+       rather than the room dimming. Warm near-black instead. */
+    --scrim: 24 14% 8%;
+
     /* Data-viz palette (6) — charts and graphs. Subjects have their own scale
        below; the two are free to diverge. */
     --chart-1: 20 72% 45%; /* orange */
@@ -135,6 +140,9 @@
     --border: 26 9% 17%;
     --input: 26 9% 20%;
     --ring: 20 78% 59%;
+
+    /* Darker than the dark canvas itself, so a modal still reads as lifted. */
+    --scrim: 20 12% 3%;
 
     --chart-1: 20 78% 59%; /* orange, matches v2 primary */
     --chart-2: 30 75% 58%; /* amber */
@@ -233,6 +241,7 @@
      accents + JetBrains mono labels. Dark-locked (redefines tokens locally) so
      the landing keeps this look regardless of the app's light/dark toggle. */
   .v2-landing {
+    --scrim: 41 16% 3%;
     --background: 41 16% 6%; /* #12100d warm near-black */
     --surface: 34 14% 8%; /* #16130f */
     --foreground: 38 34% 90%; /* #f0e9dd warm off-white */

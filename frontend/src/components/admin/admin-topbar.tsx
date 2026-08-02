@@ -88,7 +88,11 @@ export function AdminTopBar() {
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        {/* Same portal-escapes-the-dark-lock problem as the sidebar sheet. */}
+        <DropdownMenuContent
+          align="end"
+          className="v2-landing w-56 bg-popover text-popover-foreground"
+        >
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span className="text-sm font-medium">{name ?? "Admin"}</span>
             {email ? (

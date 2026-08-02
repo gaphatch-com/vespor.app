@@ -223,7 +223,8 @@ export default function QuizPage() {
         {isLast ? (
           <Button
             onClick={onSubmit}
-            disabled={!allAnswered || submit.isPending}
+            disabled={!allAnswered}
+            loading={submit.isPending}
           >
             {submit.isPending ? "Submitting…" : "Submit quiz"}
           </Button>

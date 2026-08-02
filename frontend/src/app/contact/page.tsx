@@ -88,10 +88,14 @@ export default function ContactPage() {
             <Panel title="Send a message">
               <form onSubmit={onSubmit} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">
+                  <label
+                    htmlFor="contact-name"
+                    className="text-xs font-medium text-muted-foreground"
+                  >
                     Your name
                   </label>
                   <Input
+                    id="contact-name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Nisham"
@@ -99,10 +103,14 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">
+                  <label
+                    htmlFor="contact-email"
+                    className="text-xs font-medium text-muted-foreground"
+                  >
                     Email
                   </label>
                   <Input
+                    id="contact-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -111,10 +119,14 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">
+                  <label
+                    htmlFor="contact-message"
+                    className="text-xs font-medium text-muted-foreground"
+                  >
                     Message
                   </label>
                   <textarea
+                    id="contact-message"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="How can we help?"

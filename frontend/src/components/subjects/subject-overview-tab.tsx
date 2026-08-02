@@ -206,7 +206,8 @@ export function SubjectOverviewTab({ subject }: { subject: Subject }) {
           <Button
             size="sm"
             onClick={onSave}
-            disabled={!dirty || update.isPending}
+            disabled={!dirty}
+            loading={update.isPending}
           >
             {update.isPending ? "Saving…" : "Save changes"}
           </Button>
