@@ -3,9 +3,39 @@
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-07-31._
+_Last updated: 2026-08-02._
 
 ---
+
+## 2026-08-02 — Email service is OFF for launch
+
+**The Resend decision was finalized.** A `RESEND_API_KEY` was created for testing, connected to `.env.local`, then deliberately REMOVED from Vercel production. The reason: Resend's free tier allows one domain (`gaphatch.com`), which means `vespor.app` cannot be verified. A key with an unverified domain 403s on every send; no key means the `sendEmail()` guard closes cleanly and the cron + transactional emails no-op. The cost is no welcome/upgrade/waitlist-invite email. The benefit is no 403 errors, no support tickets, no failed scheduled tasks. **This is a DECISION** (DEC-049) and a **RISK** (RISK-22: invitees never get the URL, so "waitlist gets in first" has no delivery mechanism). The gap is acceptable for a launch where the real entrypoint is `/waitlist` (students sign up and wait; nothing mailed). Ref `fb5360a`.
+
+**Deploy state:** `main` = `fb5360a`, production = `fb5360a` (same). Working tree clean.
+
+## 2026-08-01 (cont'd) — Pre-launch security review and production database fixed
+
+**Whole-project security review completed.** Six exploitable findings, all fixed same day: (1) **HIGH**: Group-note exposure — shared-note access checked membership at read-time, so joining any group by ID retroactively unlocked every note ever shared to it. Fixed with `NoteShare.createdAt >= GroupMember.joinedAt` gate. (2) **HIGH**: Study-group listing took `universityId` from query string (enumeration across every campus); now from caller's profile. (3) **HIGH**: `/dashboard` protected only the route group, not 20+ pages underneath; now deny-by-default (pages 307 to sign-in, API 401). (4) **MEDIUM**: CSV formula injection in admin waitlist export (payload from public form executes in admin spreadsheet); escaped. (5) Unescaped Clerk-supplied names in welcome/upgrade emails; now via `escapeHtml()`. (6) `NEXT_PUBLIC_ADMIN_EMAILS` shipped in the client bundle; replaced with `GET /api/admin/me`. (7) Account-existence oracle on friend requests and note shares; both now 202 uniformly. All five webhook signings verified, NEXT_PUBLIC_ secrets verified, AI rate-limit bypass verified across 7 routes, ~40 routine ID IDOR routes verified, Zod `.strict()` verified, XSS verified. Fixes from `a4b7875` + `d4c7066`.
+
+**Production database was missing 15 tables.** The v2 feature batch (expenses, forum, skills, resume, placements, schedule, friends, library, shared-notes plus supporting tables) added models to schema.prisma and never ran a migration. The DB and the migration history agreed (both behind schema), so `prisma migrate status` reported "up to date" — only `migrate diff` saw the drift. `/api/expenses` returned "public.expenses does not exist" (164 such errors across the session). Fixed by migrations `20260801120000_v2_feature_batch` + `20260801120100_rls_refresh_v2` (commit `12ad5b6`); applied to prod; `db:diff` reports clean. This is a BUG (BUG-063 — status command cannot see drift) and a RISK (production can get ahead of the schema while everything reports healthy). Ref `12ad5b6`.
+
+**Whole-project design elevation — 51 files, all surfaces touched.** Parallel work across six UI clusters (Today, Subjects/records, Study, Life/Career/Campus, Onboarding/Settings/Admin, Marketing). Design tokens frozen (globals.css, tailwind.config, PageHeader, components/ui untouched) to preserve native-app parity and DEC-027. Visible changes: new `MarginMeter` primitive; `/focus` became an instrument; marketing hero became the bunk-calculator question with a live widget answering it. Verified by driving all 26 routes signed-in; 0 errors. Ref `ebe3a6c`.
+
+**Launch date moved from Aug 1 to Aug 10** (founder call). `LAUNCH_DATE`, `LAUNCH_LABEL`, `LAUNCH_LABEL_SHORT` in `frontend/src/lib/marketing.ts` are now the single source; nine literal prose dates replaced with computed strings (CLAUDE.md + master-overview.md updated same pass). This is DEC-050. Ref `b5840ef`.
+
+**Bug fixes (secondary):** iOS zooming on dialog input (`12f383e`), mobile menu nav-order a11y (`9ea9935`), nine unowned surfaces now distinguish error state vs. "no data" (`9e9063c`).
+
+**New feature:** Product Hunt mechanics on `/board` — upvoteable feature ideas on a vote ledger keyed `[userId, ideaId, date]` so one vote per student per feature per day. Ref `600ba0a`.
+
+**Decisions logged (2 new):** DEC-049 (Resend OFF for launch); DEC-050 (launch date Aug 1 → Aug 10).
+
+**Risks updated:** RISK-21 logged (nine unowned surfaces carry the error-swallowing bug; NINE.md). RISK-20 status updated (mitigation: `VERSION_CHECKLIST.md` §8 check). RISK-22 logged (waitlist invitees never get email without Resend).
+
+**Deploy state:** `main` = `b5840ef`, production = `b5840ef` (same — db migrations applied; `db:diff` clean). Working tree has ~22 uncommitted files (parallel a11y/legal fix session in progress, unrelated).
+
+## 2026-08-01 — Frontend rebuild complete; launch prep begins
+
+**Frontend rebuild (Plans 11–15): NINE unowned surfaces rebuilt**, carrying forward 13 hooks + 18 query functions. The spec was `docs/superpowers/specs/2026-07-31-nine-surfaces-rebuild-design.md`; plans in `docs/superpowers/plans/2026-07-31-rebuild-{11..15}-*.md`. Every one of them shared one defect: rendered "no data" when a fetch failed, so a 503 told a student they had no expenses/friends/applications. All now have four-state rendering (`<QueryState>`: loading spinner, error card with retry, empty state, data). Commits: degraded envelope (`3c7ac29`), Study (`02d408f`), Life (`c958e8f`), Campus (`3a45853`), Career (`db33306`). All verified by lighthouse gate; all merged to `feat/frontend-rebuild` then to `main` as `2a53599`. This closes RISK-21 mitigation path.
 
 ## 2026-07-31 — Frontend rebuild plans 03/04/06/09/10 complete; plan 07 partial
 
