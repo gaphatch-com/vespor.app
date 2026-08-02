@@ -3,7 +3,18 @@
 What's done, what's in progress, what's left — grouped by milestone. Detailed feature history is in [`FEATURES.md`](./FEATURES.md); this is the actionable board.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
-_Last updated: 2026-07-28._
+_Last updated: 2026-08-02._
+
+## ✅ Done — frontend rebuild merged to main · session-end docs sync · deployed (2026-08-02)
+
+- ✅ **Frontend rebuild complete and merged** — all 17 commits from `feat/frontend-rebuild` (3c7ac29 through 060b24c) merged to `main` on 2026-08-02 and deployed to production via `vercel deploy --prod` once. Nine unowned surfaces rebuilt (Study/Life/Campus/Career clusters) with graceful error handling on 11 hooks. 15 live bugs fixed (BUG-058…072), all root cause: swallowed 404/401/503 rendered as facts about the student.
+- ✅ **Session-end docs sync** — HANDOFF.md updated with 2026-08-02 section, workupdate.md snapshot updated, TASKS.md/FEATURES.md completed, daily updates refreshed. Ledger maintenance per standing rule.
+- ✅ **Launch date moved to 2026-08-10** — was 08-01. One-week buffer for verification and key arrivals. Every public-facing date now reads from `launch-date.ts` (single source).
+- ✅ **Design elevation across 51 files** — token migration, card/panel unification, iOS zoom fix, input styling completed. Ember tokens fully app-wide.
+- ✅ **Pre-launch security fixes** — stopped publishing admin allowlist, closed exploitable pre-launch findings (`a4b7875`, `d4c7066`).
+- ✅ **A11y + UI fixes** — closed mobile menu nav tab-order leak, iOS viewport zoom on inputs (`9ea9935`, `c3fbc42`).
+- ⚠️ **NOT verified in a browser** — all commits passed lint + tsc + build; Clerk's Turnstile blocks headless walkthrough. Signed-in walkthrough is next highest-value action.
+- ⛔ **Production Clerk (pk_test, dev instance) is still #1 launch blocker** — every existing dev-instance account becomes unreachable on launch day. Plan for account migration.
 
 ## ✅ Done — habits tracker merged, migrated, deployed + marketing copy fix (2026-07-28, cont'd)
 

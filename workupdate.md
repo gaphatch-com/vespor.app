@@ -16,7 +16,7 @@
 **Every unit of work done on this project, organized by date first** — so entries
 can be worked through chronologically instead of jumping between topic tabs.
 Covers the full history: 2026-06-28 (`4b6ab14`, the very first commit) through
-2026-07-28.
+2026-08-02.
 
 > **Two builders (confirmed 2026-07-28).** Vespor is built by **Nisham** and
 > **Affan** — between them every layer, including the QA and ops work this file
@@ -48,31 +48,31 @@ Covers the full history: 2026-06-28 (`4b6ab14`, the very first commit) through
 
 ---
 
-## Project Status Snapshot (as of 2026-07-31, end of day)
+## Project Status Snapshot (as of 2026-08-02, end of day)
 
-> **2026-07-31 — frontend rebuild, five of six plans complete.** Branch
-> `feat/frontend-rebuild`, 28 commits, HEAD `829e260`, all pushed and **deployed
-> to production** (`vercel deploy --prod` ×2 — `vespor-jy1bacgrs`, then
-> `vespor-b8se2kvu8`). Plans **03** (Today), **04** (Subjects & Life), **06**
-> (Onboarding), **09** (Subjects list), **10** (Settings & Library) are done;
-> **Plan 07** (Marketing) is partial — tasks 1/5/7 plus the factual half of 4;
-> tasks 2/3/6 outstanding. Gates green: lint 0 errors, `tsc --noEmit` clean,
-> `npm run build` clean.
+> **2026-08-02 — frontend rebuild merged and deployed.** All 17 commits from
+> `feat/frontend-rebuild` (3c7ac29 through 060b24c) merged to `main` and
+> deployed to production via `vercel deploy --prod` once. HEAD `060b24c` (docs
+> sync). Nine unowned surfaces rebuilt with graceful error handling; 11 hooks
+> now degrade to "loading / error / empty" states instead of silent failures.
 >
-> **15 live production bugs fixed**, almost all one root cause: a swallowed
-> 401/404/503 rendered as a *fact about the student's account*. The worst three:
-> the **privacy policy named Groq as the AI subprocessor** when AI has run on
-> DeepSeek since DEC-016 (a factual error in a legal document about who handles
-> student data); `/community` turned any 503 into **"Uploading is Pro" for a
-> paying Pro user**; and onboarding said **"Saved"** on a 503 having written
-> nothing, then navigated away and lost every answer.
+> **Launch date moved to 2026-08-10** (was 08-01). One week buffer for
+> verification and key arrivals. Every public date now reads from
+> `launch-date.ts`.
 >
-> ⚠️ **None of this has been run in a browser.** Green gates prove it compiles,
-> not that it works — Clerk's Turnstile blocks headless sign-in. **A signed-in
-> walkthrough is the highest-value next action, above finishing Plan 07.**
-> The pre-launch gate is intact, so students still land on `/launching-soon`.
+> **15 live production bugs fixed** (BUG-058…072), all swallowed 401/404/503
+> rendered as facts about the student. Worst three: privacy policy named Groq
+> (wrong — AI uses DeepSeek); `/community` told Pro users uploads are Pro-only
+> on 503; onboarding dropped all 9 steps' answers on any error.
 >
-> Rows below carry 2026-07-28 values except where this session changed them.
+> ⚠️ **Merged ≠ verified.** 17 commits passed lint + tsc + build. Signed-in app
+> unreachable on prod (`middleware.ts` redirects to `/launching-soon`). **One
+> signed-in walkthrough is the highest-value next action.** Clerk's Turnstile
+> blocks headless sign-up.
+>
+> **Production Clerk (pk_test, dev instance) is still the #1 launch blocker.**
+> Swapping keys means every existing dev-instance account becomes unreachable.
+> Plan for account migration on launch day.
 
 ---
 

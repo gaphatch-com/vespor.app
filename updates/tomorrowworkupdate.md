@@ -4,44 +4,76 @@
 
 ---
 
-## 2026-08-01 — Saturday · **Beta V1 target date**
+## 2026-08-03 — Sunday · **Eight days to Beta V1 launch (2026-08-10)**
 
-> **Branch state:** `feat/frontend-rebuild`, HEAD `829e260`, 28 commits, pushed and **deployed to production**. Tree clean. **Not merged to `main`** — this is a branch deploy, and merging is a decision, not a formality.
+> **Current state:** `feat/frontend-rebuild` merged to `main`, deployed to production. HEAD `060b24c`. Tree clean. Launch date moved to 2026-08-10 (was 08-01).
 >
-> **Deployed is not the same as verified.** Everything below assumes that distinction.
+> **Everything below is still open.** Prioritize by external latency (slow approvals first).
 
-### 1. Do this first — the signed-in walkthrough
+### 1. Production Clerk instance — START FIRST (longest lead time)
 
-**Nothing from the rebuild has been run in a browser.** 28 commits across six surfaces passed lint + `tsc` + build; that proves it compiles. Clerk's Turnstile blocks headless sign-in, so no walkthrough happened.
+**This is the #1 launch blocker and requires founder action.** The current prod instance is `pk_test` (dev). Swapping means every existing dev-instance account becomes unreachable on launch day — plan for account migration.
 
-**This is worth more than every other item on this page combined.** Precedent: the 2026-07-28 session found two defects in a real browser that reading never surfaced — a `P2002` race in `getOrCreateCurrentUser()` that 500'd on first login, and `marginSentence()` telling every student they had no attendance requirement.
+Prerequisites (founder-only):
+- Create Clerk production instance in the Dashboard
+- Add DNS records for custom domain (if any)
 
-Walk, signed in with an `ADMIN_EMAILS` account:
+Then (Claude can script):
+- `vercel env rm` the dev keys
+- `vercel env add` the prod keys (including `CLERK_WEBHOOK_SECRET`)
+- `vercel deploy --prod` and verify on prod
+- Redirect post-login users through the sign-up flow again
 
-- `/dashboard` — mark a class Present inline; does the gauge move without a reload? Press it again to un-mark. Tick a task; does the row animate out (and disappear instantly under OS reduced-motion)?
-- `/subjects/<id>?tab=attendance` — does the tab land right? Edit a name and colour on Overview; check the network PUT stores `subject-N`, not hex.
-- `/onboarding` — answer to step 4, **refresh**, confirm "Picked up where you left off." Paint ~6 cells on the timetable grid. Finish; confirm the localStorage draft key is gone.
-- `/settings?tab=integrations`, `/community`, `/marks?subject=<id>` — four states, not false empties.
-- Kill the API (sign out mid-session) — every rebuilt surface must show a Retry card, never a designed-empty lie.
+See `docs/CLERK_PRODUCTION_SETUP.md` §3.1–3.4.
 
-### 2. Two things that are wrong on the live public site right now
+### 2. Sentry + PostHog — ten-minute setup each
 
-- **The homepage has no mobile menu.** `MarketingPage` is still what `/` and `/landing` render — Plan 07 Task 3 was to delete it and rebuild on the shared `SiteHeader`/`SiteFooter`, which already has the menu. On launch day this is the first thing a phone visitor hits.
-- **Plan 07 Tasks 2 and 6** — `BunkCalculatorWide` port, `/launching-soon` onto the shared shell. 8 files still carry the `v2-landing` wrapper.
+Both guarded, code-complete. Just need keys:
+- Sentry: create project, get DSN
+- PostHog: create org, get API key
+- Add to `vercel env`; redeploy
 
-### 3. Founder decisions that block other work
+### 3. Payments decision — Stripe / Razorpay / both / none?
 
-| Decision | Why it is blocking |
-| --- | --- |
-| **Telegram → WhatsApp marketing rename** | Plan 07 Task 4 instructs it; **held deliberately**. Telegram is built and shipped (free on every plan); WhatsApp Cloud API is not connected and is Pro-gated. Renaming would point public copy at a non-functioning feature — the same mistake BUG-043/DEC-041 corrected in July. Do it when the keys land, or name both. |
-| **Digest cron** | `vercel.json` is `30 1 * * *` (daily), not the hourly run DEC-035 needs — Hobby refuses sub-daily. The settings picker now says so honestly. Fix = Vercel Pro + `0 * * * *`, or an external scheduler. |
-| **Lift the launch gate?** | `middleware.ts` still sends non-admins to `/launching-soon`. Do **not** lift it before item 1 is done. |
-| **Merge `feat/frontend-rebuild` → `main`?** | Production currently runs a branch deploy. `main` is `526ccd4`. |
+- Stripe ✅ ready, keys needed
+- Razorpay 🟡 slower KYC (days), keys needed
+- `/pricing` sells ₹99/mo Student Pro tier but cannot yet accept payment
+- Either processor alone works; Razorpay's KYC does **not** block launching with Stripe
 
-### 4. The largest remaining correctness gap
+Decision: proceed with Stripe solo, or hold both?
 
-**The nine post-corpus surfaces are still unowned** — `/expenses`, `/forum`, `/friends`, `/library`, `/placements`, `/resume`, `/schedule`, `/shared-notes`, `/skills`. No plan ever covered them, and their **13 hooks still hand-roll the status swallow**. They carry the *same class of bug* fixed everywhere else this session: a failed fetch rendering as "you have nothing" instead of "we couldn't load it." Same sweep, same pattern — see RISK-21 and the Plan 01 deviation note.
+### 4. Signed-in walkthrough — highest technical ROI
 
-### 5. Launch-day instruments
+**Not verified in a browser yet.** 17 commits passed lint + tsc + build; Clerk's Turnstile blocks headless sign-up.
 
-`VERSION_CHECKLIST.md` §1–§7 are untickable until the gate lifts. `docs/project-space/LAUNCH_CHECKLIST.md` stays the go/no-go gates. Keys still pending: Stripe, Razorpay, WhatsApp, Resend, Sentry, PostHog — all code-complete and guarded.
+- Sign in as an admin (existing dev-instance account or new via Backend API token)
+- `/dashboard` — mark a class inline; verify the gauge updates without reload
+- `/subjects/<id>?tab=attendance` — edit a name; verify hex color migrates to token on save
+- `/marks` — add an assessment; verify the total stays null until both internal + external are graded
+- `/community` — trigger a 503 on the hook (kill the API mid-request); verify Retry card appears, never "You have nothing"
+- Onboarding — answer to step 4, **refresh**, confirm "Picked up where you left off"
+
+### 5. Launch-day switches (defer until Clerk prod + verified)
+
+Two separate flags (don't flip just one):
+- `middleware.ts`: remove `/launching-soon` redirect for signed-in non-admins
+- `NEXT_PUBLIC_WAITLIST_MODE=false`: flip all 12 public pages' CTAs from `/waitlist` to `/sign-up`
+
+### 6. Waitlist invite delivery
+
+Email is off (Resend keys do not exist). Currently: no delivery mechanism for the ~N waitlist signups.
+
+Options:
+- Resend keys land → email invites resume
+- Manual bulk CSV export + send via founder's email
+- Defer invites to 2026-08-10
+
+### 7. The nine unowned surfaces — still open (RISK-21)
+
+`/expenses`, `/forum`, `/friends`, `/library`, `/placements`, `/resume`, `/schedule`, `/shared-notes`, `/skills`. Their 13 hooks still hand-roll error states (same bug fixed everywhere else, BUG-058…072). Lower priority than launch blockers, but worth fixing before day 1 users hit them.
+
+---
+
+**Launch Checklist:** See `docs/project-space/LAUNCH_CHECKLIST.md` for go/no-go gates.
+
+**Version Checklist:** See `VERSION_CHECKLIST.md` for the ~74 verification boxes per-feature.
