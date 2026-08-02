@@ -74,13 +74,31 @@ cannot be bought.
 
 ---
 
-## 4. Transactional email — **DEGRADED**
+## 4. Transactional email — **OFF for launch** (founder decision, 2026-08-02)
 
-No `RESEND_*`. Consequences:
-- The daily digest computes correctly and then has nowhere to send (§5 is now
-  fixed, so it *runs* — it just cannot deliver by email).
-- No waitlist invite mail. If the launch plan is "waitlist members get in
-  first", that promise needs a delivery mechanism.
+Investigated 2026-08-02. Resend is connected, but its free plan allows **one
+domain** and `gaphatch.com` already occupies it, so `vespor.app` cannot be
+verified without a plan upgrade. `lib/email.ts` sends from
+`Vespor <hello@vespor.app>` (`EMAIL_FROM`), which would bounce.
+
+Founder call: **ship without email.** A `RESEND_API_KEY` was created and then
+deliberately **removed** from Vercel production — with a key present and the
+domain unverified, every send would attempt and fail with a 403, filling logs
+with errors. Without the key, `sendEmail()` no-ops cleanly, which is the guarded
+behaviour the codebase is built around. The key itself still exists in Resend
+(named `vespor-production`, sending-access only) if you want to switch this on.
+
+Consequences to plan around:
+- The digest cron now runs (§5) and computes correctly, but delivers nothing.
+  The `/digest` screen in-app still works — that is where briefings are visible.
+- **No waitlist invite mail.** If the launch plan is "waitlist members get in
+  first", that promise currently has no delivery mechanism. Either send invites
+  by hand from another address, or change the promise.
+- No welcome or upgrade email.
+
+To turn it on later, in order: upgrade Resend → add `vespor.app` → set its DNS
+records → set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel → redeploy. Nothing in
+the code needs to change.
 
 ---
 
