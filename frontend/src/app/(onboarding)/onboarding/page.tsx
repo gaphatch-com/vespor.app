@@ -1,6 +1,16 @@
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard"
 import { Logo } from "@/components/brand/logo"
 
+// Per-user and behind auth, so it must never be statically prerendered — the
+// wizard calls useUser(), which throws at build time when Clerk isn't
+// configured (e.g. in CI, which passes no keys). Rendering dynamically defers
+// that to request time, where ClerkProvider is mounted.
+//
+// Same convention as (dashboard)/layout.tsx and admin/(panel); this route was
+// the one that got missed, so it broke the build on every PR while main —
+// which doesn't run the build workflow — stayed green.
+export const dynamic = "force-dynamic"
+
 export default function OnboardingPage() {
   return (
     <main className="flex min-h-screen flex-col items-center gap-8 bg-surface p-6 py-10 sm:py-14">
