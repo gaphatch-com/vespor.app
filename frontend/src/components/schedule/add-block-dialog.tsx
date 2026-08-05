@@ -81,8 +81,11 @@ export function AddBlockDialog({
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="label-mono">Title</label>
+            <label htmlFor="block-title" className="label-mono">
+              Title
+            </label>
             <Input
+              id="block-title"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="e.g. Read chapter 4"
@@ -116,8 +119,11 @@ export function AddBlockDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">Start</label>
+              <label htmlFor="block-start" className="label-mono">
+                Start
+              </label>
               <input
+                id="block-start"
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
@@ -125,8 +131,11 @@ export function AddBlockDialog({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="label-mono">End</label>
+              <label htmlFor="block-end" className="label-mono">
+                End
+              </label>
               <input
+                id="block-end"
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
@@ -145,7 +154,7 @@ export function AddBlockDialog({
           >
             Cancel
           </Button>
-          <Button onClick={onSubmit} disabled={add.isPending} className="pressable">
+          <Button onClick={onSubmit} loading={add.isPending} className="pressable">
             {add.isPending ? "Adding…" : "Add block"}
           </Button>
         </div>

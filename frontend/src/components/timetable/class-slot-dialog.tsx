@@ -121,10 +121,14 @@ export function ClassSlotDialog({
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label
+              htmlFor="slot-subject"
+              className="text-xs font-medium text-muted-foreground"
+            >
               Subject
             </label>
             <select
+              id="slot-subject"
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}
               className={fieldClass}
@@ -146,10 +150,14 @@ export function ClassSlotDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label
+              htmlFor="slot-day"
+              className="text-xs font-medium text-muted-foreground"
+            >
               Day
             </label>
             <select
+              id="slot-day"
               value={day}
               onChange={(e) => setDay(e.target.value as DayOfWeek)}
               className={fieldClass}
@@ -164,10 +172,14 @@ export function ClassSlotDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="slot-start"
+                className="text-xs font-medium text-muted-foreground"
+              >
                 Starts
               </label>
               <input
+                id="slot-start"
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
@@ -175,10 +187,14 @@ export function ClassSlotDialog({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="slot-end"
+                className="text-xs font-medium text-muted-foreground"
+              >
                 Ends
               </label>
               <input
+                id="slot-end"
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
@@ -188,10 +204,14 @@ export function ClassSlotDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label
+              htmlFor="slot-room"
+              className="text-xs font-medium text-muted-foreground"
+            >
               Room (optional)
             </label>
             <Input
+              id="slot-room"
               value={room}
               onChange={(e) => setRoom(e.target.value)}
               placeholder="e.g. Block C, Room 204"

@@ -118,11 +118,7 @@ export function ReportButton({
               >
                 Cancel
               </Button>
-              <Button
-                size="sm"
-                onClick={submit}
-                disabled={report.isPending}
-              >
+              <Button size="sm" onClick={submit} loading={report.isPending}>
                 {report.isPending ? "Sending…" : "Report"}
               </Button>
             </div>

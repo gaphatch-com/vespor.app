@@ -170,7 +170,7 @@ export function AddAssessmentForm({
         >
           Cancel
         </Button>
-        <Button type="submit" size="sm" disabled={create.isPending}>
+        <Button type="submit" size="sm" loading={create.isPending}>
           {create.isPending ? "Adding…" : "Add"}
         </Button>
       </div>

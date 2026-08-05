@@ -82,6 +82,7 @@ export function TaskBoard({
 
             {items.map((task) => {
               const due = dueLabel(task.dueAt)
+              const colIndex = COLUMNS.findIndex((c) => c.key === task.priority)
               return (
                 <div
                   key={task.id}
@@ -89,7 +90,26 @@ export function TaskBoard({
                   onDragStart={() => setDragId(task.id)}
                   onDragEnd={() => setDragId(null)}
                   onClick={() => onEdit(task)}
-                  className={`pressable group cursor-grab rounded-md border border-border bg-card p-3 transition-colors hover:border-primary/40 active:cursor-grabbing ${
+                  // Changing a task's priority used to require a mouse drag,
+                  // which meant keyboard and screen-reader users could not do
+                  // it at all. Left/right move between columns; Enter edits.
+                  tabIndex={0}
+                  aria-label={`${task.title}. Priority ${col.label}. Press Enter to edit, left and right arrows to change priority.`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      onEdit(task)
+                      return
+                    }
+                    const dir =
+                      e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0
+                    if (!dir) return
+                    const next = COLUMNS[colIndex + dir]
+                    if (!next) return
+                    e.preventDefault()
+                    onMove(task, next.key)
+                  }}
+                  className={`pressable group cursor-grab rounded-md border border-border bg-card p-3 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing ${
                     dragId === task.id ? "opacity-50" : ""
                   }`}
                 >
