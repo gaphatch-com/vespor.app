@@ -1,23 +1,23 @@
 # Yesterday's Work Update
 
-**Only yesterday's work** — this file holds just the previous day's log and is wiped clean automatically at **00:00 IST** every day (see `.github/workflows/rotate-workupdates.yml`). For the complete, permanent, date-ordered history across the whole project, see [`workupdate.md`](./workupdate.md).
+**Only the previous day's work**, rotated here automatically at **00:00 IST** by `.github/workflows/rotate-workupdates.yml`. The permanent, date-ordered history lives in [`workupdate.md`](../workupdate.md).
 
 ---
 
-## 2026-08-01 — Friday (frontend rebuild: nine surfaces rebuilt · 15 bugs fixed · ready for merge)
+## 2026-08-02 — Saturday (frontend rebuild merged to main · session-end docs sync · deployed)
 
-> Built by Nisham, paired with Claude Code. Branch `feat/frontend-rebuild`, 14 commits, all pushed to origin. Ready for merge and deployment.
+> Built by Nisham, paired with Claude Code. All 17 commits from `feat/frontend-rebuild` merged to `main`, deployed to production. Session-end docs sync completed.
 
-| Time | Category     | What (Added/Changed/Fixed/Removed)                                                                                                                           | Where                                      | Why                                                                        | Ref                  |
-| ---- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------- | -------------------- |
-| —    | Feature      | **Nine surfaces rebuilt with graceful error handling** — Study (library, shared notes), Life (expenses, schedule), Campus (forum, friends), Career (resume, skills, placements) | nine dashboard pages | Closes RISK-21, the largest correctness gap                        | `3c7ac29`…`ebe3a6c`  |
-| —    | Feature      | **Degraded envelope on 11 hooks** — failed fetches no longer render as silent facts; four states now render in order | components across surfaces | Hook-level consistency replaces nine ad-hoc implementations          | `3c7ac29`            |
-| —    | Feature      | **Design elevation across 51 files** — token migration, card/panel unification, iOS zoom fix, input styling | whole-app | DEC-027 color system, Ember tokens full app-wide                   | `ebe3a6c`            |
-| 🔴   | Fix          | **15 live bugs fixed** (BUG-058…072) — swallowed 404/401/503 rendered as facts about student | /community, /settings, onboarding, /privacy | Worst three: privacy policy named Groq; Pro user told uploads are Pro; onboarding dropped all 9 steps on error | `3c7ac29`…`060b24c`  |
-| 📝   | Docs         | **Launch readiness audit** — every public date now reads from `launch-date.ts` (one source) | marketing pages, copy | Single source of truth                                                 | `b5840ef`            |
-| ⚠️   | Security     | **Pre-launch security fixes** — stop publishing admin allowlist, close exploitable findings | api-auth, webhooks | P1 defects before ship                                                 | `a4b7875`, `d4c7066` |
-| 🟢   | A11y/UI      | **A11y + UI fixes** — closed mobile menu nav tab-order leak, iOS viewport zoom on inputs | mobile/dialogs | Round 3 design audit items                                             | `9ea9935`, `c3fbc42` |
+| Time | Category     | What (Added/Changed/Fixed/Removed)                                                                                      | Where                                           | Why                                                                               | Ref           |
+| ---- | ------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------  | ------------- |
+| —    | Merge        | **All 17 commits from `feat/frontend-rebuild` merged to `main`** — 3c7ac29 through 060b24c                              | `main`                                          | Work complete and ready for production                                            | merge commit  |
+| —    | Deploy       | **Deployed to production** via `vercel deploy --prod` once. vespor.app verified 200 on all public endpoints.            | prod                                            | All merges deployed.                                                              | prod deploy   |
+| —    | Docs/Merge   | **Session-end docs sync** — updated HANDOFF.md, workupdate.md, TASKS.md, FEATURES.md, daily updates                    | `docs/project-space/`, root tracker files       | Ledger maintenance; session follows standing rule.                                | `060b24c`     |
+| 📝   | Feature      | **Launch date moved to 2026-08-10** — every public-facing date now reads from `launch-date.ts` (single source)          | `launch-date.ts`, public pages                  | One-week buffer for verification and key arrivals                                 | `b5840ef`     |
+| 🟢   | Feature      | **Nine unowned surfaces rebuilt with graceful error handling** — Study/Life/Campus/Career clusters rebuilt               | nine dashboard surfaces                         | Closes largest correctness gap (RISK-21)                                          | `3c7ac29`…`ebe3a6c` |
+| ⚠️   | Testing      | **Nothing verified in browser yet** — all commits passed lint + tsc + build; Clerk's Turnstile blocks headless walkthrough | all rebuilt surfaces | Merged ≠ verified. Signed-in walkthrough is next highest-value action.            | —             |
+| 🔴   | Risk         | **Production Clerk still dev instance (pk_test).** Swapping keys means every existing dev-instance account becomes unreachable | Clerk setup  | Plan for account migration on launch day                                          | DEC/RISK      |
 
-**Gates:** `npm run lint` 0 errors · `npx tsc --noEmit` clean · `npm run build` clean.
+**Gates:** `npm run lint` 0 errors · `npx tsc --noEmit` clean · `npm run build` clean · all commits passed CI.
 
-**Not verified in a browser.** Clerk's Turnstile blocks headless sign-up. Signed-in walkthrough is next action.
+**Deviation record:** `docs/project-space/rebuild-cross-plan-notes.md` — 21 deviations, authoritative for every rebuilt surface.
