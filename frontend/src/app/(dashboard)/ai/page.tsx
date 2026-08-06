@@ -164,14 +164,14 @@ export default function AiToolsPage() {
         onClick={() => toggleMode(m.key)}
         aria-pressed={isOpen}
         className={cn(
-          "panel group flex gap-3 rounded-xl text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0",
+          "panel group flex gap-3 rounded-xl text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0",
           lead ? "items-start p-5" : "items-center p-4",
-          isOpen && "border-primary/40 bg-primary/[0.04]"
+          isOpen && "border-primary/40 bg-primary/4"
         )}
       >
         <span
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary",
+            "flex shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary",
             lead ? "h-10 w-10" : "h-8 w-8"
           )}
         >
@@ -218,7 +218,7 @@ export default function AiToolsPage() {
             type="button"
             onClick={() => toggleMode(m.key)}
             aria-label="Collapse"
-            className="text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" />
           </button>
@@ -226,7 +226,7 @@ export default function AiToolsPage() {
         bodyClassName="flex flex-col gap-4"
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
             <Icon className="h-[18px] w-[18px]" />
           </span>
           <p className="text-sm text-muted-foreground">{m.description}</p>
@@ -441,7 +441,7 @@ export default function AiToolsPage() {
                 (Careful writing that shorthand even in a comment — the class
                 scanner reads comments too, and warns about them.) */}
             <div
-              className="h-full rounded-full bg-primary transition-[width] [transition-duration:var(--dur-base)] [transition-timing-function:var(--ease-out)]"
+              className="h-full rounded-full bg-primary transition-[width] duration-(--dur-base) ease-out"
               style={{
                 width: `${Math.min(100, (usage.used / dailyLimit) * 100)}%`,
               }}
@@ -511,7 +511,7 @@ export default function AiToolsPage() {
                 <li key={d.id}>
                   <Link
                     href={`/ai/flashcards/${d.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">

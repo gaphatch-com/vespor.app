@@ -79,7 +79,7 @@ export function FinalGradePicker({
         value={gradeLetter ?? ""}
         onChange={(e) => save(e.target.value === "" ? null : e.target.value)}
         className={cn(
-          "h-8 rounded-md border border-border bg-card px-2 text-sm text-foreground outline-none",
+          "h-8 rounded-md border border-border bg-card px-2 text-sm text-foreground outline-hidden",
           "focus:border-primary focus:ring-1 focus:ring-primary",
           (disabled || busy) && "opacity-60"
         )}

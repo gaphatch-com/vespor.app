@@ -56,7 +56,7 @@ function NavSlot({
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex flex-col items-center gap-0.5 px-1 py-2",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         )}
       >
         {/* Colour is never the only signal (WCAG 1.4.1) — the active slot also
@@ -64,7 +64,7 @@ function NavSlot({
         <span
           className={cn(
             "flex h-7 w-10 items-center justify-center rounded-lg",
-            "transition-colors [transition-duration:var(--dur-fast)] [transition-timing-function:var(--ease-out)]",
+            "transition-colors duration-(--dur-fast) ease-out",
             active && "bg-primary/10"
           )}
         >

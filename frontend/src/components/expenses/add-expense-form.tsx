@@ -81,7 +81,7 @@ export function AddExpenseForm() {
           </SelectContent>
         </Select>
       </div>
-      <div className="flex flex-[2] flex-col gap-1.5">
+      <div className="flex flex-2 flex-col gap-1.5">
         <label className="text-xs font-medium text-muted-foreground">
           Note (optional)
         </label>

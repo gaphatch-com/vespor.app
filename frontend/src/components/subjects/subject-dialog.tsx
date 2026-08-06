@@ -168,7 +168,7 @@ export function SubjectDialog({
                     // Selection is a ring, focus is an outline — deliberately
                     // different properties, so a focused swatch never hides
                     // which swatch is chosen.
-                    "h-7 w-7 rounded-full ring-offset-2 ring-offset-card transition-shadow duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    "h-7 w-7 rounded-full ring-offset-2 ring-offset-card transition-shadow duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     SUBJECT_BG[key],
                     color === key && `ring-2 ${SUBJECT_RING[key]}`
                   )}

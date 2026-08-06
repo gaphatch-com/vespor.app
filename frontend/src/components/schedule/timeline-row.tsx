@@ -59,7 +59,7 @@ export function ScheduleBlockRow({ block, date }: { block: ScheduleBlock; date: 
       className={`group flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors ${
         block.completed
           ? "border-border bg-muted/20 opacity-60"
-          : "border-primary/20 bg-primary/[0.03]"
+          : "border-primary/20 bg-primary/3"
       }`}
     >
       <button

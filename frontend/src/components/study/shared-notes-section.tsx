@@ -47,7 +47,7 @@ export function SharedNotesSection() {
             <li key={n.noteId}>
               <Link
                 href={`/shared-notes/${n.noteId}`}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                   {n.title}

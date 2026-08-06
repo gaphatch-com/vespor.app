@@ -156,7 +156,7 @@ export default function WaitlistPage() {
                       placeholder="you@college.edu"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-transparent py-2.5 text-lg text-foreground outline-none placeholder:text-muted-foreground/50"
+                      className="w-full bg-transparent py-2.5 text-lg text-foreground outline-hidden placeholder:text-muted-foreground/50"
                     />
                     <Button
                       type="submit"
@@ -191,7 +191,7 @@ export default function WaitlistPage() {
                         onChange={(e) =>
                           setStream(e.target.value as WaitlistStream)
                         }
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                       >
                         {streamOptions.map((o) => (
                           <option key={o.value} value={o.value}>
@@ -210,7 +210,7 @@ export default function WaitlistPage() {
                         onChange={(e) => setCollege(e.target.value)}
                         placeholder="Your college (optional)"
                         maxLength={200}
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring"
+                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-hidden placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring"
                       />
                     </label>
                   </div>

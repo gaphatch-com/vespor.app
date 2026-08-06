@@ -188,9 +188,9 @@ export default function TimetablePage() {
                   </div>
                   <div
                     className={cn(
-                      "flex flex-col gap-2 rounded-lg border border-dashed border-border p-2 sm:min-h-[10rem]",
+                      "flex flex-col gap-2 rounded-lg border border-dashed border-border p-2 sm:min-h-40",
                       isToday &&
-                        "border-solid border-primary/50 bg-primary/[0.04]"
+                        "border-solid border-primary/50 bg-primary/4"
                     )}
                   >
                     {daySlots.length === 0 ? (
@@ -212,7 +212,7 @@ export default function TimetablePage() {
                     <button
                       type="button"
                       onClick={() => openCreateAt(d.value, nextStart)}
-                      className="mt-auto rounded-md border border-dashed border-border px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="mt-auto rounded-md border border-dashed border-border px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       + Add {d.label}
                     </button>

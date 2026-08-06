@@ -102,7 +102,7 @@ export function AsciiTable() {
         />
       </div>
 
-      <div className="max-h-[28rem] overflow-y-auto rounded-md border border-border">
+      <div className="max-h-112 overflow-y-auto rounded-md border border-border">
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-card">
             <TableRow>

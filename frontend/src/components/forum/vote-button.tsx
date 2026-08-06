@@ -32,7 +32,7 @@ export function VoteButton({
       aria-label={active ? "Remove your upvote" : "Upvote"}
       className={cn(
         "flex h-14 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border transition",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         active
           ? "border-primary/60 bg-primary/10 text-primary"
           : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"

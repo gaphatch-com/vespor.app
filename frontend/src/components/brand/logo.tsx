@@ -47,7 +47,7 @@ export function LogoMark({
       role={hidden ? undefined : "img"}
       aria-label={hidden ? undefined : "Vespor"}
       aria-hidden={hidden}
-      className={cn(tilt && "-rotate-[4deg]", "shrink-0", className)}
+      className={cn(tilt && "rotate-[-4deg]", "shrink-0", className)}
     >
       <mask id={maskId}>
         <rect x="0" y="0" width="36" height="36" rx="8" fill="#fff" />

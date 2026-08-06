@@ -72,7 +72,7 @@ export function ApplicationBoard({
               setDragId(null)
               setOverCol(null)
             }}
-            className="panel tick-corners relative flex min-h-[10rem] flex-col gap-2 overflow-hidden rounded-md p-3 transition-colors"
+            className="panel tick-corners relative flex min-h-40 flex-col gap-2 overflow-hidden rounded-md p-3 transition-colors"
             style={
               isOver
                 ? {

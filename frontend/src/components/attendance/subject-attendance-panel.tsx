@@ -193,7 +193,7 @@ export function SubjectAttendancePanel({
                     <button
                       onClick={() => onDelete(r.id)}
                       aria-label="Delete record"
-                      className="text-muted-foreground transition hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
+                      className="text-muted-foreground transition hover:text-destructive focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

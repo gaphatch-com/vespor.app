@@ -108,7 +108,7 @@ export function MarkInput({ initial, max, disabled, onSave, label }: Props) {
             }
           }}
           className={cn(
-            "h-8 w-14 rounded-md border bg-card px-2 text-right text-sm tabular-nums text-foreground outline-none transition-colors",
+            "h-8 w-14 rounded-md border bg-card px-2 text-right text-sm tabular-nums text-foreground outline-hidden transition-colors",
             "focus:border-primary focus:ring-1 focus:ring-primary",
             error ? "border-critical" : saved ? "border-safe" : "border-border",
             (disabled || busy) && "opacity-60"

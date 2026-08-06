@@ -67,7 +67,7 @@ export function FinishSetupInvite() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="finish-setup-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-xs"
     >
       <div className="panel flex w-full max-w-md flex-col items-center gap-4 rounded-xl px-6 py-10 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">

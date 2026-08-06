@@ -126,7 +126,7 @@ export function SubjectFilesTab({ subjectId }: { subjectId: string }) {
                 )
               }
               aria-label={`Download ${f.name}`}
-              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Download className="h-4 w-4" />
             </button>

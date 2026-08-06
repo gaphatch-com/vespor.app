@@ -58,7 +58,7 @@ export function SubjectCard({
           threshold={row?.threshold ?? null}
           state={row?.state ?? "none"}
           size="sm"
-          className="max-w-[4.5rem]"
+          className="max-w-18"
         />
         <span className="readout truncate text-xs font-medium text-muted-foreground">
           {row?.percentage != null

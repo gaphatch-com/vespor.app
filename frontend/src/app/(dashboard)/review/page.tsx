@@ -98,7 +98,7 @@ function FlipCard({
       <button
         type="button"
         onClick={onFlip}
-        className="panel flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-xl p-8 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="panel flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-xl p-8 text-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <AnimatePresence mode="wait">
           <motion.p
@@ -129,7 +129,7 @@ function FlipCard({
             onFlip()
           }
         }}
-        className="relative min-h-[260px] w-full cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative min-h-[260px] w-full cursor-pointer rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         style={{ transformStyle: "preserve-3d" }}
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={tSlow}
@@ -291,7 +291,7 @@ export default function ReviewPage() {
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-primary transition-[width] [transition-duration:var(--dur-base)] [transition-timing-function:var(--ease-out)]"
+                className="h-full rounded-full bg-primary transition-[width] duration-(--dur-base) ease-out"
                 style={{
                   width: `${(doneCount / initialCount) * 100}%`,
                 }}

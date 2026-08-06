@@ -125,7 +125,7 @@ export function DigestPrefs() {
             value={prefs.digestTime}
             disabled={!prefs.digestEnabled}
             onChange={(e) => save({ digestTime: e.target.value })}
-            className="h-8 rounded-md border border-border bg-card px-2 text-sm tabular-nums text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-60"
+            className="h-8 rounded-md border border-border bg-card px-2 text-sm tabular-nums text-foreground outline-hidden focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-60"
           >
             {HOURS.map((h) => (
               <option key={h} value={h}>

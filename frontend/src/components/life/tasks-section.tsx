@@ -120,7 +120,7 @@ export function TasksSection() {
           {more > 0 ? (
             <Link
               href="/tasks"
-              className="rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               +{more} more
             </Link>

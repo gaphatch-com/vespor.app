@@ -140,7 +140,7 @@ export default function SchedulePage() {
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <span className="min-w-[9rem] px-2 text-center text-sm font-medium text-foreground">
+        <span className="min-w-36 px-2 text-center text-sm font-medium text-foreground">
           {labelForDate(cursor)}
         </span>
         <Button

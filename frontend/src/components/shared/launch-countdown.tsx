@@ -54,7 +54,7 @@ function DigitSlot({
           <div
             key={`${i}`}
             className={cn(
-              "flex items-center justify-center rounded-[6px] border border-border bg-muted shadow-sm",
+              "flex items-center justify-center rounded-[6px] border border-border bg-muted shadow-xs",
               compact
                 ? "h-[34px] w-[24px]"
                 : "h-[50px] w-[32px] sm:h-[84px] sm:w-[54px]"

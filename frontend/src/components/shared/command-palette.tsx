@@ -231,7 +231,7 @@ export function CommandPalette() {
                 ? `cmdk-opt-${results[active].kind}-${results[active].id}`
                 : undefined
             }
-            className="h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-12 w-full bg-transparent text-sm text-foreground outline-hidden placeholder:text-muted-foreground"
           />
         </div>
 

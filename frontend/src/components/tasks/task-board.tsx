@@ -109,7 +109,7 @@ export function TaskBoard({
                     e.preventDefault()
                     onMove(task, next.key)
                   }}
-                  className={`pressable group cursor-grab rounded-md border border-border bg-card p-3 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing ${
+                  className={`pressable group cursor-grab rounded-md border border-border bg-card p-3 transition-colors hover:border-primary/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing ${
                     dragId === task.id ? "opacity-50" : ""
                   }`}
                 >

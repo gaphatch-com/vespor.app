@@ -23,7 +23,7 @@ const TYPES: { value: AssessmentType; label: string }[] = [
 ]
 
 const SELECT_CLASS =
-  "h-9 rounded-md border border-border bg-card px-2 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+  "h-9 rounded-md border border-border bg-card px-2 text-sm text-foreground outline-hidden focus:border-primary focus:ring-1 focus:ring-primary"
 
 export function AddAssessmentForm({
   subjectId,

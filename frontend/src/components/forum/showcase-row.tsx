@@ -27,7 +27,7 @@ export function ShowcaseRow({
           <button
             type="button"
             onClick={onOpen}
-            className="min-w-0 truncate text-left font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-0 truncate text-left font-medium text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {post.title}
           </button>

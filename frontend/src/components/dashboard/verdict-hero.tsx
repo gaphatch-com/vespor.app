@@ -136,7 +136,7 @@ export function VerdictHero() {
                 <Link
                   key={s.subjectId}
                   href={`/attendance?subject=${s.subjectId}`}
-                  className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {s.subjectName} · attend {s.mustAttend} more
                 </Link>

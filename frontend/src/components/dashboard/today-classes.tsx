@@ -40,7 +40,7 @@ function sessionDateKey(): string {
 type SessionRecord = AttendanceRecord & { slotId?: string | null }
 
 const BTN =
-  "rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 
 function TodayClassRow({
   slot,

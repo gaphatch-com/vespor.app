@@ -107,7 +107,7 @@ export function ImportMarks() {
             spellCheck={false}
             aria-label="CSV contents"
             placeholder={SAMPLE_CSV}
-            className="w-full rounded-md border border-border bg-card p-3 font-mono text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full rounded-md border border-border bg-card p-3 font-mono text-xs text-foreground outline-hidden focus:border-primary focus:ring-1 focus:ring-primary"
           />
 
           <div className="flex flex-wrap items-center gap-2">

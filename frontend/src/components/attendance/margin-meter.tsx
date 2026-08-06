@@ -60,7 +60,7 @@ export function MarginMeter({
       </div>
       {pinPct !== null ? (
         <span
-          className="absolute -top-[3px] -bottom-[3px] w-px rounded-full bg-tick-threshold"
+          className="absolute top-[-3px] bottom-[-3px] w-px rounded-full bg-tick-threshold"
           style={{ left: `${pinPct}%` }}
         />
       ) : null}

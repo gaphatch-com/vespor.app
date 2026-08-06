@@ -66,7 +66,7 @@ export function ReportButton({
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Report this"
-        className="rounded p-1 text-muted-foreground transition hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded p-1 text-muted-foreground transition hover:text-destructive focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Flag aria-hidden className="h-3.5 w-3.5" />
       </button>

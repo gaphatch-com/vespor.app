@@ -1,6 +1,416 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* tailwindcss-animate is a v3 plugin; v4 loads it with @plugin rather than
+   through the (now deleted) JS config's plugins array.
+
+   Kept rather than swapped for tw-animate-css. Both were built and the emitted
+   CSS compared: identical rules for every utility this app uses, differing only
+   in that tw-animate-css derives lengths from --spacing while this hardcodes
+   rem. Every Radix overlay depends on these class names, and changing a working
+   dependency days before launch is risk without a benefit. */
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-surface: hsl(var(--surface));
+  --color-scrim: hsl(var(--scrim));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-tertiary: hsl(var(--tertiary));
+  --color-tertiary-foreground: hsl(var(--tertiary-foreground));
+
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-safe: hsl(var(--safe));
+  --color-safe-foreground: hsl(var(--safe-foreground));
+
+  --color-caution: hsl(var(--caution));
+  --color-caution-foreground: hsl(var(--caution-foreground));
+
+  --color-critical: hsl(var(--critical));
+  --color-critical-foreground: hsl(var(--critical-foreground));
+
+  --color-tick-filled: hsl(var(--tick-filled));
+  --color-tick-empty: hsl(var(--tick-empty));
+  --color-tick-pending: hsl(var(--tick-pending));
+  --color-tick-threshold: hsl(var(--tick-threshold));
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-chart-6: hsl(var(--chart-6));
+
+  --color-subject-1: hsl(var(--subject-1));
+  --color-subject-2: hsl(var(--subject-2));
+  --color-subject-3: hsl(var(--subject-3));
+  --color-subject-4: hsl(var(--subject-4));
+  --color-subject-5: hsl(var(--subject-5));
+  --color-subject-6: hsl(var(--subject-6));
+
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --font-sans: var(--font-sans-body), system-ui, sans-serif;
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility font-serif-accent {
+  /* Craft system — quiet surfaces, felt-not-seen depth. Several class names
+     are kept from earlier passes (tick-corners, glow, scanlines, grid-field)
+     but intentionally neutralized so no page can reintroduce decoration. */
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+@utility panel {
+  /* The one card treatment: raised surface + hairline border + soft shadow.
+     In dark, elevation reads as a lighter surface catching warm light. */
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px hsl(20 30% 4% / 0.06);
+  .dark & {
+    box-shadow:
+      inset 0 1px 0 hsl(40 30% 90% / 0.03),
+      0 1px 2px hsl(0 0% 0% / 0.35),
+      0 12px 32px -18px hsl(0 0% 0% / 0.55);
+  }
+}
+
+@utility dark {
+  & .panel {
+    box-shadow:
+      inset 0 1px 0 hsl(40 30% 90% / 0.03),
+      0 1px 2px hsl(0 0% 0% / 0.35),
+      0 12px 32px -18px hsl(0 0% 0% / 0.55);
+  }
+}
+
+@utility ember-glow {
+  /* The signature: a single warm ember bloom. Place behind the landing hero
+     and the dashboard gauge — nowhere else. Static, reduced-motion safe. */
+  background: radial-gradient(
+    ellipse 55% 45% at 50% 42%,
+    hsl(16 80% 50% / 0.16),
+    hsl(20 70% 40% / 0.06) 55%,
+    transparent 75%
+  );
+}
+
+@utility v2-landing {
+  /* ── Vespor Landing v2 — SCOPED to the marketing page. Warm-black canvas,
+     brighter orange + gold accents, Bricolage display + Instrument Serif italic
+     accents + JetBrains mono labels. Dark-locked (redefines tokens locally) so
+     the landing keeps this look regardless of the app's light/dark toggle. */
+  --scrim: 41 16% 3%;
+  --background: 41 16% 6%; /* #12100d warm near-black */
+  --surface: 34 14% 8%; /* #16130f */
+  --foreground: 38 34% 90%; /* #f0e9dd warm off-white */
+  --card: 34 16% 9%; /* #1a1713 */
+  --card-foreground: 38 34% 90%;
+  --popover: 34 16% 9%;
+  --popover-foreground: 38 34% 90%;
+  --primary: 20 78% 59%; /* #e87a45 */
+  --primary-foreground: 30 40% 8%;
+  --secondary: 35 15% 14%; /* #2b2620 quiet action */
+  --secondary-foreground: 38 24% 82%;
+  --muted: 34 14% 11%;
+  --muted-foreground: 38 12% 60%; /* #b0a795-ish */
+  --accent: 34 15% 13%;
+  --accent-foreground: 38 34% 90%;
+  --border: 37 15% 17%; /* #332e26 */
+  --input: 37 15% 20%;
+  --ring: 20 78% 59%;
+  --v2-gold: 49 78% 59%; /* #e8c945 secondary accent */
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+
+@utility text-v2-gold {
+  color: hsl(var(--v2-gold));
+}
+
+@utility serif-accent {
+  /* One emphasis word per heading — Instrument Serif italic in the orange. */
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: hsl(var(--primary));
+}
+
+@utility v2-hero-rings {
+  /* Concentric ring behind the hero's floating stat cards. */
+  background:
+    radial-gradient(
+      circle at 78% 34%,
+      hsl(var(--primary) / 0.08),
+      transparent 38%
+    ),
+    repeating-radial-gradient(
+      circle at 82% 30%,
+      transparent 0,
+      transparent 118px,
+      hsl(var(--border) / 0.5) 119px,
+      transparent 120px
+    );
+}
+
+@utility v2-marquee-track {
+  /* Scrolling marquee strip. */
+  display: inline-flex;
+  white-space: nowrap;
+  animation: v2-marquee 28s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-floaty {
+  /* ── v2 motion system (matches the design file) ─────────────────────
+     floaty  — the hero's stat cards bob gently, keeping their tilt
+     spinSlow— the ambient rings behind hero + calculator rotate
+     v2-pulse— the eyebrow status dot
+     rise    — staggered on-load entrance for hero + section headers */
+  animation: v2-floaty 7s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-floaty-alt {
+  animation: v2-floaty 8s 1s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-spin-slow {
+  animation: v2-spin-slow 60s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-spin-slow-fast {
+  animation: v2-spin-slow 30s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-pulse {
+  animation: v2-pulse 2s infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-rise {
+  animation: v2-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-rise-1 {
+  animation: v2-rise 1s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-rise-2 {
+  animation: v2-rise 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility v2-card {
+  /* Card hover lift — features / pricing / testimonials. */
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s;
+  &:hover {
+    transform: translateY(-4px);
+    border-color: hsl(var(--primary) / 0.45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+      padding-left: 14px;
+    }
+  }
+}
+
+@utility v2-step-row {
+  /* How-it-works rows nudge right on hover. */
+  transition:
+    background 0.3s,
+    padding-left 0.3s;
+  &:hover {
+    background: hsl(var(--foreground) / 0.03);
+    padding-left: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+      padding-left: 14px;
+    }
+  }
+}
+
+@utility v2-tilt {
+  /* The calculator card's 3D mouse tilt (transform set in JS). */
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+}
+
+@utility tick-corners {
+  /* Neutralized decorations (kept as valid selectors, render nothing). */
+  position: relative;
+}
+
+@utility glow-primary {
+  box-shadow: none;
+}
+
+@utility text-glow {
+  text-shadow: none;
+}
+
+@utility scanlines {
+  background-image: none;
+}
+
+@utility grid-field {
+  background-image: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@utility glass {
+  /* Frosted header/nav surface. */
+  background-color: hsl(var(--background) / 0.8);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+@utility safe-top {
+  /* Respect the notch / home indicator (matters in installed PWA mode). */
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility readout {
+  /* Numeric data — tabular figures so columns of numbers align. */
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility label-mono {
+  /* Small caption label above a value or section. Quiet, sentence-friendly. */
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: hsl(var(--muted-foreground));
+}
 
 @layer base {
   :root {
@@ -202,95 +612,6 @@
 }
 
 @layer utilities {
-  /* Craft system — quiet surfaces, felt-not-seen depth. Several class names
-     are kept from earlier passes (tick-corners, glow, scanlines, grid-field)
-     but intentionally neutralized so no page can reintroduce decoration. */
-
-  .font-serif-accent {
-    font-family: var(--font-display), system-ui, sans-serif;
-    letter-spacing: -0.01em;
-  }
-
-  /* The one card treatment: raised surface + hairline border + soft shadow.
-     In dark, elevation reads as a lighter surface catching warm light. */
-  .panel {
-    background-color: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-    box-shadow: 0 1px 2px hsl(20 30% 4% / 0.06);
-  }
-  .dark .panel {
-    box-shadow:
-      inset 0 1px 0 hsl(40 30% 90% / 0.03),
-      0 1px 2px hsl(0 0% 0% / 0.35),
-      0 12px 32px -18px hsl(0 0% 0% / 0.55);
-  }
-
-  /* The signature: a single warm ember bloom. Place behind the landing hero
-     and the dashboard gauge — nowhere else. Static, reduced-motion safe. */
-  .ember-glow {
-    background: radial-gradient(
-      ellipse 55% 45% at 50% 42%,
-      hsl(16 80% 50% / 0.16),
-      hsl(20 70% 40% / 0.06) 55%,
-      transparent 75%
-    );
-  }
-
-  /* ── Vespor Landing v2 — SCOPED to the marketing page. Warm-black canvas,
-     brighter orange + gold accents, Bricolage display + Instrument Serif italic
-     accents + JetBrains mono labels. Dark-locked (redefines tokens locally) so
-     the landing keeps this look regardless of the app's light/dark toggle. */
-  .v2-landing {
-    --scrim: 41 16% 3%;
-    --background: 41 16% 6%; /* #12100d warm near-black */
-    --surface: 34 14% 8%; /* #16130f */
-    --foreground: 38 34% 90%; /* #f0e9dd warm off-white */
-    --card: 34 16% 9%; /* #1a1713 */
-    --card-foreground: 38 34% 90%;
-    --popover: 34 16% 9%;
-    --popover-foreground: 38 34% 90%;
-    --primary: 20 78% 59%; /* #e87a45 */
-    --primary-foreground: 30 40% 8%;
-    --secondary: 35 15% 14%; /* #2b2620 quiet action */
-    --secondary-foreground: 38 24% 82%;
-    --muted: 34 14% 11%;
-    --muted-foreground: 38 12% 60%; /* #b0a795-ish */
-    --accent: 34 15% 13%;
-    --accent-foreground: 38 34% 90%;
-    --border: 37 15% 17%; /* #332e26 */
-    --input: 37 15% 20%;
-    --ring: 20 78% 59%;
-    --v2-gold: 49 78% 59%; /* #e8c945 secondary accent */
-    color: hsl(var(--foreground));
-    background-color: hsl(var(--background));
-  }
-  .text-v2-gold {
-    color: hsl(var(--v2-gold));
-  }
-  /* One emphasis word per heading — Instrument Serif italic in the orange. */
-  .serif-accent {
-    font-family: var(--font-serif), Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    color: hsl(var(--primary));
-  }
-  /* Concentric ring behind the hero's floating stat cards. */
-  .v2-hero-rings {
-    background:
-      radial-gradient(
-        circle at 78% 34%,
-        hsl(var(--primary) / 0.08),
-        transparent 38%
-      ),
-      repeating-radial-gradient(
-        circle at 82% 30%,
-        transparent 0,
-        transparent 118px,
-        hsl(var(--border) / 0.5) 119px,
-        transparent 120px
-      );
-  }
-  /* Scrolling marquee strip. */
   @keyframes v2-marquee {
     from {
       transform: translateX(0);
@@ -299,17 +620,6 @@
       transform: translateX(-50%);
     }
   }
-  .v2-marquee-track {
-    display: inline-flex;
-    white-space: nowrap;
-    animation: v2-marquee 28s linear infinite;
-  }
-
-  /* ── v2 motion system (matches the design file) ─────────────────────
-     floaty  — the hero's stat cards bob gently, keeping their tilt
-     spinSlow— the ambient rings behind hero + calculator rotate
-     v2-pulse— the eyebrow status dot
-     rise    — staggered on-load entrance for hero + section headers */
   @keyframes v2-floaty {
     0%,
     100% {
@@ -345,120 +655,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-  .v2-floaty {
-    animation: v2-floaty 7s ease-in-out infinite;
-  }
-  .v2-floaty-alt {
-    animation: v2-floaty 8s 1s ease-in-out infinite;
-  }
-  .v2-spin-slow {
-    animation: v2-spin-slow 60s linear infinite;
-  }
-  .v2-spin-slow-fast {
-    animation: v2-spin-slow 30s linear infinite;
-  }
-  .v2-pulse {
-    animation: v2-pulse 2s infinite;
-  }
-  .v2-rise {
-    animation: v2-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .v2-rise-1 {
-    animation: v2-rise 1s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .v2-rise-2 {
-    animation: v2-rise 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  /* Card hover lift — features / pricing / testimonials. */
-  .v2-card {
-    transition:
-      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.35s;
-  }
-  .v2-card:hover {
-    transform: translateY(-4px);
-    border-color: hsl(var(--primary) / 0.45);
-  }
-  /* How-it-works rows nudge right on hover. */
-  .v2-step-row {
-    transition:
-      background 0.3s,
-      padding-left 0.3s;
-  }
-  .v2-step-row:hover {
-    background: hsl(var(--foreground) / 0.03);
-    padding-left: 14px;
-  }
-  /* The calculator card's 3D mouse tilt (transform set in JS). */
-  .v2-tilt {
-    transform-style: preserve-3d;
-    transition: transform 0.15s ease-out;
-    will-change: transform;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .v2-marquee-track,
-    .v2-floaty,
-    .v2-floaty-alt,
-    .v2-spin-slow,
-    .v2-spin-slow-fast,
-    .v2-pulse,
-    .v2-rise,
-    .v2-rise-1,
-    .v2-rise-2 {
-      animation: none;
-    }
-    .v2-card:hover,
-    .v2-step-row:hover {
-      transform: none;
-      padding-left: 14px;
-    }
-  }
-
-  /* Neutralized decorations (kept as valid selectors, render nothing). */
-  .tick-corners {
-    position: relative;
-  }
-  .glow-primary {
-    box-shadow: none;
-  }
-  .text-glow {
-    text-shadow: none;
-  }
-  .scanlines {
-    background-image: none;
-  }
-  .grid-field {
-    background-image: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  /* Frosted header/nav surface. */
-  .glass {
-    background-color: hsl(var(--background) / 0.8);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    backdrop-filter: blur(12px) saturate(150%);
-  }
-  /* Respect the notch / home indicator (matters in installed PWA mode). */
-  .safe-top {
-    padding-top: env(safe-area-inset-top);
-  }
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  /* Numeric data — tabular figures so columns of numbers align. */
-  .readout {
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-  }
-  /* Small caption label above a value or section. Quiet, sentence-friendly. */
-  .label-mono {
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: hsl(var(--muted-foreground));
   }
 }
 

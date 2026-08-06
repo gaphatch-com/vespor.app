@@ -12,7 +12,7 @@ export function SharedNoteCard({ note }: { note: SharedNoteSummary }) {
   return (
     <Link
       href={`/shared-notes/${note.noteId}`}
-      className="panel flex flex-col gap-2 rounded-xl p-4 text-left transition-colors duration-150 hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="panel flex flex-col gap-2 rounded-xl p-4 text-left transition-colors duration-150 hover:border-primary/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <h3 className="truncate font-display text-sm font-semibold text-foreground">
         {note.title}
