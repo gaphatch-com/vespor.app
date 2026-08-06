@@ -28,7 +28,7 @@
     "@types/node": "^20",
     "dotenv-cli": "^7.4.4",
     "prisma": "^6.16.3",
-    "tsx": "^4.23.1",
+    "tsx": "^4.23.5",
     "typescript": "^5"
   }
 }
