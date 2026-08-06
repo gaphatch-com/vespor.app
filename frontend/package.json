@@ -70,7 +70,7 @@
     "eslint-config-prettier": "^10.1.8",
     "postcss": "^8.5.25",
     "prisma": "^6.16.3",
-    "tailwindcss": "^3.4.1",
+    "tailwindcss": "^4.3.3",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5"
   }
