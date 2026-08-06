@@ -55,7 +55,7 @@ function NoteCard({
   return (
     <button
       onClick={onOpen}
-      className="panel group flex gap-3 rounded-xl p-4 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0"
+      className="panel group flex gap-3 rounded-xl p-4 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0"
     >
       <span
         aria-hidden

@@ -239,11 +239,11 @@ export default function FilesPage() {
           setDragging(false)
           handleFiles(e.dataTransfer.files)
         }}
-        className={`panel flex flex-col items-center justify-center gap-2 rounded-xl py-12 text-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        className={`panel flex flex-col items-center justify-center gap-2 rounded-xl py-12 text-center transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
           dragging ? "border-primary/60" : ""
         }`}
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/8 text-primary">
           <Upload className="h-5 w-5" />
         </span>
         <p className="text-sm font-medium text-foreground">

@@ -127,7 +127,7 @@ export function TodayTasks() {
                     body opens the list; the checkbox is the primary action. */}
                 <Link
                   href="/tasks"
-                  className="min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-w-0 flex-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="block truncate text-sm font-medium text-foreground">
                     {task.title}

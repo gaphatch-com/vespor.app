@@ -215,7 +215,7 @@ export default function ChatPage() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="rounded-lg border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-lg border border-border bg-card/60 p-3 text-left text-sm text-foreground transition-colors duration-150 hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {s}
                   </button>
@@ -275,7 +275,7 @@ export default function ChatPage() {
               onKeyDown={onKeyDown}
               placeholder="Ask Vespor anything…"
               rows={1}
-              className="max-h-40 min-h-0 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm shadow-none outline-none focus-visible:ring-0"
+              className="max-h-40 min-h-0 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm shadow-none outline-hidden focus-visible:ring-0"
             />
             {streaming ? (
               <Button

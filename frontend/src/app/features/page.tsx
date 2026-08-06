@@ -144,7 +144,7 @@ export default function FeaturesPage() {
             {more.map(({ icon: Icon, title, body, soon }, i) => (
               <Reveal key={title} delay={0.05 * i}>
                 <div className="panel flex h-full flex-col gap-3 rounded-xl p-6">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/8 text-primary">
                     <Icon className="h-[18px] w-[18px]" aria-hidden />
                   </span>
                   <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-semibold text-foreground">

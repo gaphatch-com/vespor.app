@@ -24,7 +24,7 @@ export const StatProgress = React.forwardRef<
   <Progress
     ref={ref}
     className={cn(
-      color && "[&>[data-state]]:bg-[var(--stat-progress-color)]",
+      color && "*:data-state:bg-(--stat-progress-color)",
       className
     )}
     style={

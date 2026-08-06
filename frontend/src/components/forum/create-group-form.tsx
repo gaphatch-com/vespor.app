@@ -42,7 +42,7 @@ export function CreateGroupForm() {
           placeholder="e.g. CS204 exam group"
         />
       </div>
-      <div className="flex flex-[2] flex-col gap-1.5">
+      <div className="flex flex-2 flex-col gap-1.5">
         <label className="text-xs font-medium text-muted-foreground">
           Description (optional)
         </label>

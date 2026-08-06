@@ -34,7 +34,7 @@ export function HubSection({
           {headerRight}
           <Link
             href={href}
-            className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {linkLabel}
             <ChevronRight aria-hidden className="h-3.5 w-3.5" />

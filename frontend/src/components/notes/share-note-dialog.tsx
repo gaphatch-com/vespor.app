@@ -187,7 +187,7 @@ export function ShareNoteDialog({
                       type="button"
                       onClick={() => onRevoke(s.id)}
                       aria-label="Revoke share"
-                      className="shrink-0 rounded p-1 text-muted-foreground transition-opacity hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
+                      className="shrink-0 rounded p-1 text-muted-foreground transition-opacity hover:text-destructive focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

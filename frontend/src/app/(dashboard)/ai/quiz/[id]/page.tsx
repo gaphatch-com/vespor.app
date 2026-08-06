@@ -188,7 +188,7 @@ export default function QuizPage() {
 
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-primary transition-[width] [transition-duration:var(--dur-base)] [transition-timing-function:var(--ease-out)]"
+          className="h-full rounded-full bg-primary transition-[width] duration-(--dur-base) ease-out"
           style={{ width: `${progressPct}%` }}
         />
       </div>

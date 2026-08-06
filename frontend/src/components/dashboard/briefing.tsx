@@ -28,7 +28,7 @@ function SectionLabel({ children }: { children: string }) {
 }
 
 const ROW =
-  "flex items-center gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "flex items-center gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 
 export function Briefing() {
   const { data: digest, isPending, isError, degraded, refetch } = useDigest()
@@ -218,7 +218,7 @@ export function Briefing() {
           aren&rsquo;t counted in your attendance until you say.{" "}
           <a
             href="#catch-up"
-            className="text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-primary underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             Catch up
           </a>

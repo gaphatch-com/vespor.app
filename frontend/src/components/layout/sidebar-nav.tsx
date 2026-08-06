@@ -34,8 +34,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm",
-              "transition-colors [transition-duration:var(--dur-fast)] [transition-timing-function:var(--ease-out)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "transition-colors duration-(--dur-fast) ease-out",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               isActive
                 ? "bg-primary/10 font-medium text-foreground"
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
@@ -68,7 +68,7 @@ export function SidebarBrand() {
     <Link
       href="/dashboard"
       aria-label="Vespor — today"
-      className="flex items-center gap-2.5 rounded-lg px-6 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-2.5 rounded-lg px-6 py-5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <LogoMark size={26} aria-hidden />
       <span className="font-display text-[15px] font-semibold tracking-tight text-foreground">

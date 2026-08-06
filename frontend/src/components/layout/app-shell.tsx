@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main"
           tabIndex={-1}
-          className="flex-1 p-4 pb-24 outline-none md:p-6 md:pb-6"
+          className="flex-1 p-4 pb-24 outline-hidden md:p-6 md:pb-6"
         >
           <PageTransition>{children}</PageTransition>
         </main>

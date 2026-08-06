@@ -42,7 +42,7 @@ export function UpgradeCta({
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08] text-primary">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
           <Sparkles aria-hidden className="h-[18px] w-[18px]" />
         </span>
         <div>

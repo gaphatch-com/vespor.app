@@ -129,7 +129,7 @@ export default function TasksPage() {
             land somewhere real, not conclude the feature was removed. */}
         <Link
           href="/life?view=habits"
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Flame className="h-4 w-4" />
           Habits moved to Life

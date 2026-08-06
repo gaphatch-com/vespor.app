@@ -136,7 +136,7 @@ export function SubjectMarksCard({
                   }
                 }}
                 aria-label={`Delete ${a.title}`}
-                className="shrink-0 text-muted-foreground transition hover:text-destructive focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
+                className="shrink-0 text-muted-foreground transition hover:text-destructive focus:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 sm:opacity-0"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -185,7 +185,7 @@ export function SubjectMarksCard({
                 toast.error("Could not change that")
               }
             }}
-            className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {excluded ? "Excluded from CGPA" : "Counts toward CGPA"}
           </button>

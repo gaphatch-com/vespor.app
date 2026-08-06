@@ -79,7 +79,7 @@ export function SlotMarkButtons({ slot }: { slot: ClassSlot }) {
           onClick={() => run(c.key)}
           aria-pressed={marked === c.key}
           className={cn(
-            "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+            "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
             c.className,
             marked === c.key && "ring-1 ring-current"
           )}

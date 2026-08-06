@@ -47,7 +47,7 @@ export function AdminTopBar() {
     )
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-surface/80 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-surface/80 px-4 backdrop-blur-sm md:px-6">
       <Button
         variant="ghost"
         size="icon"

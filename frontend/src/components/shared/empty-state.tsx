@@ -53,7 +53,7 @@ export function EmptyState({
       )}
     >
       <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/[0.08]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/8">
           <Icon className="h-5 w-5 text-primary" />
         </div>
         <h3 className="font-display text-base font-semibold text-foreground">

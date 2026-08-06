@@ -27,7 +27,7 @@ export function StreakRow({
   return (
     <div
       className={`flex flex-col gap-1.5 rounded-lg px-3 py-2.5 ${
-        entrant.isMe ? "bg-primary/[0.06]" : "hover:bg-muted/60"
+        entrant.isMe ? "bg-primary/6" : "hover:bg-muted/60"
       }`}
     >
       <div className="flex items-center gap-3 text-sm">
