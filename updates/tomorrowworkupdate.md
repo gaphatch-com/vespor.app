@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-08-08 — Saturday
+## 2026-08-09 — Sunday
 
 | Priority | Track | What | Why it matters |
 |---|---|---|---|
