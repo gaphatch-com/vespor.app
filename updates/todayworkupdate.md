@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-08-16 — Sunday
+## 2026-08-17 — Monday
 
 | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
 |---|---|---|---|---|---|
