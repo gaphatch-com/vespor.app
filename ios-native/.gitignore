@@ -1,0 +1,14 @@
+# XcodeGen output — the project is generated from project.yml (`xcodegen generate`)
+Vespor.xcodeproj/
+
+# Xcode / SPM
+.build/
+DerivedData/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+.swiftpm/
+
+# Local secrets override (see README)
+Local.xcconfig
+
+.DS_Store
