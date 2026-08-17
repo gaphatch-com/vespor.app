@@ -1,3 +1,42 @@
+# Session writeup — 2026-08-17
+
+**What this session was:** a wrap-up. The working tree arrived holding a finished-but-uncommitted React Query identity refactor (42 files) plus launch-checklist and team-TASKS edits. Session ran the gate (lint + build, clean), synced the whole paper trail, committed and pushed.
+
+---
+
+## The work that shipped
+
+### Identity-free query keys (DEC-051)
+
+Every data hook under `frontend/src/hooks/` — 34 of them — used to key its TanStack Query entries with `["thing", user?.id]`. That looks like cache isolation, and it is, sort of. But Clerk hydrates asynchronously: first render keys off `undefined`, the fetch goes out, Clerk resolves, the key changes, and every query on the page refetches. Every cold load doubled every request.
+
+The fix inverts the arrangement:
+
+- **Keys are now identity-free.** Each query fires exactly once per load.
+- **Isolation moved to one component.** `frontend/src/components/layout/query-identity-reset.tsx`, mounted under ClerkProvider in `providers.tsx`, watches the signed-in identity and calls `queryClient.clear()` only when it actually *changes* — account switch, sign-out. The first-known-id is deliberately not cleared: that is the initial sign-in, not a switch, and clearing there would throw away the in-flight results just paid for.
+- Call sites that invalidated by key (e.g. `ai-usage`) were updated to the new key shape.
+
+### `/api/attendance/day`
+
+The Today screen rendered N tick marks by calling `/api/attendance?subjectId=…` once per distinct timetable subject, and each call returned that subject's *entire* attendance history just so the UI could find the one record for today. The new `GET /api/attendance/day?date=yyyy-mm-dd` returns every session row for a single day across all subjects in one round-trip. Standard route recipe: `serviceConfigured()` → `getCurrentUserId()` → `checkRateLimit(RATE_LIMITS.read)` → regex-validated date → userId-scoped Prisma query, `Cache-Control: private, max-age=15`. Read-only on purpose — session rows still materialize lazily via `lib/sessions.ts` from the existing summary/unmarked endpoints, so there is nothing to backfill here. `use-attendance.ts` was rewritten to consume it; `today-classes.tsx` fetches the day once.
+
+### Doc corrections
+
+`VERSION_CHECKLIST.md` still said "Target: 1 August 2026" — launch moved to Aug 10 on the 2026-08-01 founder call (DEC-050) — and carried a stale July warning block quoting old deploy SHAs. Date corrected, warning replaced with a pointer to HANDOFF.md. Team TASKS files carried week-of-Aug-11 plans; committed. The trackers had a pre-existing hole: the Tailwind v4 / TipTap v3 merges (PR #176/#177, 2026-08-06) were never logged; backfilled.
+
+## Guardrails, because this class of refactor punishes optimism
+
+- **Gate before commit.** `npm run lint` + `npm run build` both clean. That proves it compiles; it does not prove the doubled-fetch behaviour is actually gone in a browser. The next signed-in walkthrough should watch devtools: one fetch per query per cold load, and a cache flush on account switch.
+- **Parallel sessions share this tree.** All commits were explicit-path, never `git add -A`.
+
+## State
+
+- Pushed on `chore/remove-duplicate-codeql` (1 commit ahead of `main`: the CodeQL-removal commit). Refactor + docs live on that branch until PR'd to `main`.
+- Production deploy **not** re-verified this session — no Vercel CLI auth here; last verified state is the 2026-08-02 handoff block. Every ship is a manual `vercel deploy --prod`.
+- Standing blockers unchanged: production Clerk is still the dev instance (longest lead time, needs DNS + a `clerkId` user-migration plan); sign-up never machine-verified (Turnstile); no payment keys; Sentry/PostHog unconnected. Full runbook: `docs/LAUNCH_READINESS.md`.
+
+---
+
 # Session writeup — 2026-07-21
 
 **What this session was:** two `/code-review` passes over the metrics bridge committed the day before (`d5f3c72`), then fixing everything they found. One commit shipped: `9d576b4`. Nothing deployed.
