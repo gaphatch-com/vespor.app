@@ -1,5 +1,30 @@
 # Session writeup — 2026-08-17
 
+**What this session was (PM continuation):** shipped the Life-hub AI chat, drove a signed-in prod walkthrough that found and fixed a real defect, rebuilt the deploy pipeline after three failures, and landed the native iOS rebuild on a branch. The morning half — the Query identity refactor wrap-up — is below this addendum.
+
+---
+
+## The walkthrough earned its keep
+
+The refactor was verified live with two real accounts (Clerk backend sign-in tokens + Playwright): cold loads fire each query exactly once, `/api/attendance/day` serves the Today strip in one round-trip, and account switch clears cleanly. It also caught what reading never would: on the sign-in landing, `QueryIdentityReset` records the pre-hydration `null` as its first-known id, so `null → user` counted as a switch and refired all ten dashboard queries ~1.3s later. One wasted wave, no wrong data. Fixed in PR #185: transitions from `null` now just record.
+
+## Deploys upload the working tree, not HEAD — two scars from that
+
+1. `missing_archive`: the CLI uploaded the whole monorepo (native sources, iOS DerivedData, worktrees) — 29,920 files against a 15,000 cap. Root `.vercelignore` now pins the upload to the four npm workspaces plus root config.
+2. Vercel build failed while local passed: fresh `npm install` resolves newer TypeScript than stale local node_modules, and `groq.ts` was *untracked* — CI never compiled it, but the CLI uploaded it from disk. Fix: cast typed, file committed.
+
+## Life hub swap
+
+`/life` lost its Attendance card and gained **Ask Vespor** — the full chat extracted verbatim from `/ai/chat` into `ChatPanel` (compact variant for the hub). Attendance deliberately stays in subject tabs and `/attendance`.
+
+## Native iOS rebuild
+
+`8b8818b` on `feat/ios-native-rebuild`: onboarding, AI hub, RootView gate, APIClient. Three build fixes this session: xcodegen regen (AI files absent from the Xcode project), QuizView "New quiz" let-shadowing, and onboarding Finish being a no-op — inline flows don't dismiss, so the app stayed stuck on setup; an `onFinished` closure now flips RootView into MainTabView.
+
+---
+
+# Session writeup — 2026-08-17 (morning)
+
 **What this session was:** a wrap-up. The working tree arrived holding a finished-but-uncommitted React Query identity refactor (42 files) plus launch-checklist and team-TASKS edits. Session ran the gate (lint + build, clean), synced the whole paper trail, committed and pushed.
 
 ---

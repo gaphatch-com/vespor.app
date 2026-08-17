@@ -1,0 +1,51 @@
+name: Vespor
+options:
+  bundleIdPrefix: com.vespor
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+packages:
+  Clerk:
+    url: https://github.com/clerk/clerk-ios
+    from: 1.0.0
+
+settings:
+  base:
+    # Backend the native app talks to (same Next.js API routes the web app uses).
+    API_BASE_URL: "https://vespor.app"
+    # Clerk publishable key (dev instance). Publishable keys are safe to ship
+    # in a client — they are not secrets.
+    CLERK_PUBLISHABLE_KEY: "pk_test_c2luY2VyZS1sYWItNDAuY2xlcmsuYWNjb3VudHMuZGV2JA"
+
+targets:
+  Vespor:
+    type: application
+    platform: iOS
+    sources:
+      - path: Vespor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vespor.ios
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Vespor/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_PREVIEWS: YES
+        DEVELOPMENT_ASSET_PATHS: ""
+        # Ad-hoc sign ("Sign to Run Locally"). Required: an *unsigned* app has
+        # no keychain entitlement, Clerk's keychain writes fail, and every
+        # Clerk request comes back 401 "signed out".
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "YES"
+        DEVELOPMENT_TEAM: ""
+        PROVISIONING_PROFILE_SPECIFIER: ""
+    dependencies:
+      - package: Clerk
+        product: ClerkKit
+      - package: Clerk
+        product: ClerkKitUI
