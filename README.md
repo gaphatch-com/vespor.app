@@ -18,6 +18,8 @@ a community library, and a WhatsApp bot — built for college students, India-fi
 
 ---
 
+Docs index: [docs/README.md](docs/README.md) · Code map: [CODEBASE_MAP.md](CODEBASE_MAP.md)
+
 ## Overview
 
 **Vespor** is an academic second brain for college students. It brings everything a
