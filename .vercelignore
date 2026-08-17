@@ -1,0 +1,14 @@
+# Exclude local tooling and the native apps from the Vercel upload. The four
+# npm workspaces (frontend/backend/database/ai) MUST stay — the root install
+# and `npm run build -w frontend` run on Vercel and fail without them. Docs
+# and native sources are what blow past Vercel's 15000-file limit
+# (missing_archive) when left in.
+.claude/
+mobile-native/
+android-native/
+ios-native/
+docs/
+updates/
+node_modules/
+.DS_Store
+*.log
