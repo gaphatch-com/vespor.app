@@ -30,3 +30,7 @@
 ---
 
 _Format matches `workupdate.md`'s Work Log table exactly. Add a row here the same session a change lands; `workupdate.md` gets the same row independently — the two are kept in sync manually, not derived from each other._
+| — | Shipped | iOS rebuild merged (PR #187) + security/code review passes — 18 findings fixed (`f977630`, `7dfed11`) + redeploy `vespor-koi9armr7` | `ios-native/`, backend AI routes | Review gates before merge | `f977630` `7dfed11` |
+| — | Shipped | android-native rebuilt in place mirroring the iOS spec (`e87c08f`, `5bc97f8`) — Ember v2, correct bunk port, all screens, PYQ practice generate | `android-native/` | Founder decision: replace, not side-by-side | `e87c08f` `5bc97f8` |
+| — | Verified | Android emulator E2E vs prod (real account): marking updates bunk verdict, task CRUD persists; fixed transient 401 (retry once) + nav gaps (`52580bf`) | `android-native/`, `ios-native/` | Walkthrough findings | `52580bf` |
+| — | Fixed | Android build: JDK 25 breaks Gradle 8.11 — build with Android Studio JBR 21 | build tooling | System JDK too new | memory note |

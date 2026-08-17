@@ -30,10 +30,14 @@ database/         Prisma — prisma/schema.prisma (59 models, 19 enums), migrati
                   Exported as @vespor/database so frontend/ and backend/ share one client
 ai/               Placeholder for AI logic shared across services — currently thin;
                   the actual AI client lives in frontend/src/lib/anthropic.ts
-mobile-native/    Native SwiftUI iOS app (Xcode/XcodeGen, not an npm workspace) — talks
-                  directly to the frontend/ API with the native Clerk iOS SDK
-android-native/   Native Kotlin/Compose Android app (Gradle, not an npm workspace) — same
-                  pattern, native Clerk Android SDK
+mobile-native/    Legacy SwiftUI iOS app (core parity, superseded) — kept side-by-side,
+                  untouched
+ios-native/       THE iOS app — SwiftUI + XcodeGen rebuild (2026-08-17), all features,
+                  talks to the frontend/ API with the native Clerk iOS SDK
+android-native/   THE Android app — Kotlin/Compose, rebuilt in place 2026-08-17
+                  mirroring the iOS spec, native Clerk Android SDK. Build with
+                  JDK 21 (Android Studio JBR) — system JDK 25 breaks Gradle 8.11:
+                  JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug
 docs/             PRDs, sprint specs, BUILD_PLAN.md, project-space/ (live trackers)
 ```
 
