@@ -10,9 +10,9 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { openNewSubject } from "@/components/shared/global-actions-host"
-import { ImportMarks } from "@/components/marks/import-marks"
-import { SubjectMarksCard } from "@/components/marks/subject-marks-card"
-import { TermProgress } from "@/components/marks/term-progress"
+import { ImportMarks } from "@/features/marks/components/import-marks"
+import { SubjectMarksCard } from "@/features/marks/components/subject-marks-card"
+import { TermProgress } from "@/features/marks/components/term-progress"
 import { useGradeScales, useMarks } from "@/features/marks/hooks/use-marks"
 import { scaleById } from "@/lib/grade-scales"
 

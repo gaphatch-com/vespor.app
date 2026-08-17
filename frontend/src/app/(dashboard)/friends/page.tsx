@@ -12,7 +12,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { StreakRow } from "@/components/campus/streak-row"
+import { StreakRow } from "@/features/community/components/streak-row"
 import { useUser } from "@/hooks/use-user"
 import {
   useFriends,

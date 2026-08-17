@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input"
 import { StatProgress } from "@/components/shared/stat-progress"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
-import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
+import { SectionEyebrow } from "@/features/dashboard/components/section-eyebrow"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import { useConfirm } from "@/components/shared/confirm-dialog"
 import {

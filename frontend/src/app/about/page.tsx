@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
-import { Reveal } from "@/components/landing/reveal"
+import { Reveal } from "@/features/marketing/components/reveal"
 
 import { getPrimaryCta } from "@/lib/marketing"
 

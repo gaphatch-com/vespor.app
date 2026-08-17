@@ -10,8 +10,8 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { AddBlockDialog } from "@/components/schedule/add-block-dialog"
-import { ClassSlotRow, ScheduleBlockRow } from "@/components/schedule/timeline-row"
+import { AddBlockDialog } from "@/features/schedule/components/add-block-dialog"
+import { ClassSlotRow, ScheduleBlockRow } from "@/features/schedule/components/timeline-row"
 import { useClassSlots, type DayOfWeek } from "@/features/timetable/hooks/use-class-slots"
 import {
   useSchedule,

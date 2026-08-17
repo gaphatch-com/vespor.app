@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
 import { Input } from "@/components/ui/input"
-import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
+import { SectionEyebrow } from "@/features/dashboard/components/section-eyebrow"
 import {
   EmptyState,
   ErrorCard,

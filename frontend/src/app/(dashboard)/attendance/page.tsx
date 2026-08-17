@@ -11,9 +11,9 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { openNewSubject } from "@/components/shared/global-actions-host"
-import { CatchUp } from "@/components/attendance/catch-up"
-import { MarginMeter } from "@/components/attendance/margin-meter"
-import { SubjectAttendancePanel } from "@/components/attendance/subject-attendance-panel"
+import { CatchUp } from "@/features/attendance/components/catch-up"
+import { MarginMeter } from "@/features/attendance/components/margin-meter"
+import { SubjectAttendancePanel } from "@/features/attendance/components/subject-attendance-panel"
 import {
   Select,
   SelectContent,

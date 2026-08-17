@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react"
 import { loadSalesStats } from "@/lib/admin-stats"
-import { fmt, KpiReadout, Section } from "@/components/admin/ui"
+import { fmt, KpiReadout, Section } from "@/features/admin/components/ui"
 import { StatusLamp } from "@/components/control/status-lamp"
 
 export const dynamic = "force-dynamic"

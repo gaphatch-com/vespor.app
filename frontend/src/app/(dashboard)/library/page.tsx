@@ -10,9 +10,9 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { LibraryStats } from "@/components/library/library-stats"
-import { LibraryItemRow } from "@/components/library/library-item-row"
-import { LibraryItemDialog } from "@/components/library/library-item-dialog"
+import { LibraryStats } from "@/features/library/components/library-stats"
+import { LibraryItemRow } from "@/features/library/components/library-item-row"
+import { LibraryItemDialog } from "@/features/library/components/library-item-dialog"
 import { useLibraryItems, type LibraryItem } from "@/features/library/hooks/use-library-items"
 
 export default function LibraryPage() {

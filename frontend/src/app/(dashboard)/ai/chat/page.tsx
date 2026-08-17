@@ -1,6 +1,6 @@
 "use client"
 
-import { ChatPanel } from "@/components/ai/chat-panel"
+import { ChatPanel } from "@/features/ai/components/chat-panel"
 
 // Page chrome only — the chat itself (state, streaming, intent detection,
 // composer) lives in the shared ChatPanel so the Life hub can render the

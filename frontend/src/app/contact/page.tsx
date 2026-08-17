@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Panel } from "@/components/control/panel"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
-import { Reveal } from "@/components/landing/reveal"
+import { Reveal } from "@/features/marketing/components/reveal"
 import { fieldClass } from "@/lib/field"
 
 const SUPPORT_EMAIL = "hello@vespor.app"

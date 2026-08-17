@@ -7,7 +7,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { SharedNoteCard } from "@/components/shared-notes/shared-note-card"
+import { SharedNoteCard } from "@/features/notes/components/shared-note-card"
 import { useSharedNotes } from "@/features/notes/hooks/use-shared-notes"
 
 export default function SharedNotesPage() {

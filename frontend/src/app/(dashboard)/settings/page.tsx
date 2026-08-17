@@ -24,7 +24,7 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ErrorCard } from "@/components/shared/async-states"
 import { PlanActions } from "@/components/shared/plan-actions"
-import { DigestPrefs } from "@/components/settings/digest-prefs"
+import { DigestPrefs } from "@/features/settings/components/digest-prefs"
 import {
   StreamPicker,
   type StreamValue,

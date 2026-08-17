@@ -1,8 +1,8 @@
 "use client"
 
 import { PageHeader } from "@/components/layout/page-header"
-import { CertificationsPanel } from "@/components/skills/certifications-panel"
-import { SkillsPanel } from "@/components/skills/skills-panel"
+import { CertificationsPanel } from "@/features/skills/components/certifications-panel"
+import { SkillsPanel } from "@/features/skills/components/skills-panel"
 
 export default function SkillsPage() {
   return (
