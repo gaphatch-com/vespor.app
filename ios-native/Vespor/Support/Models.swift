@@ -86,10 +86,18 @@ struct Digest: Decodable {
   let tasks: [DigestTask]
   let warnings: [DigestWarning]
   let exams: [DigestExam]
-  let undoneHabits: [String]
+  let undoneHabits: [DigestHabit]
   let unmarkedCount: Int
   let isEmpty: Bool
   let headline: String
+}
+
+/// `undoneHabits` is an array of objects `{title, icon, cadence}`.
+struct DigestHabit: Decodable, Identifiable {
+  var id: String { title }
+  let title: String
+  let icon: String?
+  let cadence: String?
 }
 
 struct DigestClass: Decodable, Identifiable {
@@ -100,9 +108,9 @@ struct DigestClass: Decodable, Identifiable {
 }
 
 struct DigestTask: Decodable, Identifiable {
-  var id: String { title + subject + (dueAt ?? "") }
+  var id: String { title + (subject ?? "") + (dueAt ?? "") }
   let title: String
-  let subject: String
+  let subject: String?
   let dueAt: String?
   let overdue: Bool
 }
@@ -238,11 +246,69 @@ struct TaskPatch: Encodable {
 struct Note: Decodable, Identifiable {
   let id: String
   let title: String?
-  let content: String?
+  let content: NoteContent?
   let subjectId: String?
   let pinned: Bool?
   let tags: [String]?
   let updatedAt: Date?
+}
+
+/// `Note.content` is TipTap rich-doc JSON on web-created notes and a plain
+/// string on iOS-created ones. Decode both: strings pass through, doc objects
+/// render as their concatenated text (editing such a note overwrites with a
+/// plain string — the web editor expects the doc shape, so warn in the UI).
+enum NoteContent: Decodable {
+  case text(String)
+  case richDoc(String)
+
+  init(from decoder: Decoder) throws {
+    let container = try decoder.singleValueContainer()
+    if let s = try? container.decode(String.self) {
+      self = .text(s)
+      return
+    }
+    if let doc = try? container.decode(TipTapDoc.self) {
+      self = .richDoc(doc.extractedText)
+      return
+    }
+    // Neither shape — treat as empty rather than failing the whole note.
+    self = .text("")
+  }
+
+  var displayText: String {
+    switch self {
+    case let .text(s): return s
+    case let .richDoc(s): return s
+    }
+  }
+
+  var isRichDoc: Bool {
+    if case .richDoc = self { return true }
+    return false
+  }
+}
+
+/// Minimal TipTap document shape — only the text nodes are read.
+private struct TipTapDoc: Decodable {
+  struct Node: Decodable {
+    let type: String?
+    let text: String?
+    let content: [Node]?
+  }
+
+  let content: [Node]?
+
+  var extractedText: String {
+    var parts: [String] = []
+    func walk(_ nodes: [Node]?) {
+      for node in nodes ?? [] {
+        if let text = node.text { parts.append(text) }
+        walk(node.content)
+      }
+    }
+    walk(content)
+    return parts.joined(separator: "\n")
+  }
 }
 
 struct NoteCreate: Encodable {

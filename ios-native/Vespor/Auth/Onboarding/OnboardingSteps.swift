@@ -136,11 +136,11 @@ struct CollegeStep: View {
           // Debounce the search slightly.
           try? await Task.sleep(for: .milliseconds(250))
           do {
-            struct UniversitiesResponse: Decodable { let universities: [University] }
-            let r: UniversitiesResponse = try await APIClient.shared.get(
+            // `/api/universities` returns a BARE ARRAY, not a wrapper.
+            let r: [University] = try await APIClient.shared.get(
               "api/universities", query: ["search": q]
             )
-            results = r.universities
+            results = r
           } catch {
             results = []
           }
@@ -308,9 +308,9 @@ struct GradingStep: View {
     .task {
       guard !loaded else { return }
       do {
-        struct GradeScalesResponse: Decodable { let scales: [GradeScale] }
-        let r: GradeScalesResponse = try await APIClient.shared.get("api/grade-scales")
-        scales = r.scales
+        // `/api/grade-scales` returns a BARE ARRAY, not a wrapper.
+        let r: [GradeScale] = try await APIClient.shared.get("api/grade-scales")
+        scales = r
       } catch {
         scales = []
       }
@@ -477,6 +477,15 @@ struct TimetableStep: View {
   @State private var startTime = "09:00"
   @State private var endTime = "10:00"
   @State private var room = ""
+  @State private var timeError: String?
+
+  /// The server's TIME_RE accepts exactly HH:MM (00:00-23:59) — a typo like
+  /// "9:00" fails the whole onboarding submit with a generic 400. Validate
+  /// here so the student sees which field is wrong.
+  private var timeIsValid: Bool {
+    let re = /^([01]\d|2[0-3]):([0-5]\d)$/
+    return startTime.wholeMatch(of: re) != nil && endTime.wholeMatch(of: re) != nil
+  }
 
   var body: some View {
     VStack(spacing: 12) {
@@ -535,7 +544,16 @@ struct TimetableStep: View {
                 .stroke(Color.vesporBorder, lineWidth: 1)
             )
           Button {
-            guard draft.slots.count < 80, endTime > startTime else { return }
+            guard draft.slots.count < 80 else { return }
+            guard timeIsValid else {
+              timeError = "Times must be HH:MM, e.g. 09:00"
+              return
+            }
+            guard endTime > startTime else {
+              timeError = "End time must be after start time"
+              return
+            }
+            timeError = nil
             draft.slots.append(
               DraftSlot(
                 subjectIndex: subjectIndex,
@@ -552,6 +570,11 @@ struct TimetableStep: View {
               .foregroundStyle(Color.vesporPrimary)
           }
           .buttonStyle(.plain)
+        }
+        if let timeError {
+          Text(timeError)
+            .font(.vesporCaption)
+            .foregroundStyle(Color.vesporDestructive)
         }
         ScrollView {
           ForEach(Array(draft.slots.enumerated()), id: \.offset) { i, s in

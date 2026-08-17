@@ -194,7 +194,8 @@ struct TodayView: View {
 
   private func toggle(_ task: TaskItem) async {
     do {
-      let _: TaskItem = try await APIClient.shared.patch(
+      // tasks/[id] implements PUT, not PATCH — the wrong verb is a 405.
+      let _: TaskItem = try await APIClient.shared.put(
         "api/tasks/\(task.id)", body: TaskPatch(completed: !task.completed, title: nil, details: nil, dueAt: nil, priority: nil)
       )
       if let fresh: [TaskItem] = try? await APIClient.shared.get("api/tasks") {

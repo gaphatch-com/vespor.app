@@ -4,12 +4,14 @@ import SwiftUI
 /// with the standard 45 s server timeout — show progress and a retry on 502.
 struct ExplainView: View {
   @State private var topic = ""
-  @State private var level = "college"
+  @State private var level = "beginner"
   @State private var explanation: Explanation?
   @State private var busy = false
   @State private var errorMessage: String?
 
-  private let levels = ["high-school", "college", "exam-crash"]
+  // The server only distinguishes "advanced" from everything else (which is
+  // beginner) — a three-way picker would be decorative.
+  private let levels = ["beginner", "advanced"]
 
   var body: some View {
     ScrollView {
@@ -29,9 +31,8 @@ struct ExplainView: View {
                 .stroke(Color.vesporBorder, lineWidth: 1)
             )
           Picker("Level", selection: $level) {
-            Text("High school").tag("high-school")
-            Text("College").tag("college")
-            Text("Exam crash course").tag("exam-crash")
+            Text("Beginner").tag("beginner")
+            Text("Advanced").tag("advanced")
           }
           .pickerStyle(.segmented)
           Button {

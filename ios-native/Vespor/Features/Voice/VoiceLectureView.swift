@@ -179,7 +179,8 @@ struct VoiceLectureView: View {
         "api/notes",
         body: NoteCreate(title: title, subjectId: subjectId)
       )
-      let _: Note = try await APIClient.shared.patch(
+      // notes/[id] implements PUT, not PATCH — the wrong verb is a 405.
+      let _: Note = try await APIClient.shared.put(
         "api/notes/\(created.id)",
         body: NotePatch(
           title: title,

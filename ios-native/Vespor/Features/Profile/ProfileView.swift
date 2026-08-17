@@ -40,9 +40,7 @@ struct ProfileView: View {
                   Text("STUDENT PROFILE")
                     .font(.vesporLabelMono())
                     .foregroundStyle(Color.vesporMutedForeground)
-                  if let university = profile.universityName {
-                    row("College", university)
-                  }
+                  // The API doesn't return the college name — branch/year only.
                   if let branch = profile.branch {
                     row("Branch", branch)
                   }

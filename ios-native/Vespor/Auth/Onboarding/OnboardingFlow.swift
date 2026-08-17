@@ -170,7 +170,11 @@ struct OnboardingFlow: View {
       mode: draft.mode,
       stream: draft.stream,
       universityId: draft.universityId?.isEmpty == false ? draft.universityId : nil,
-      universityName: draft.universityName.isEmpty ? nil : draft.universityName,
+      // A typed-but-not-picked college must still be sent — the server
+      // creates the University row on first use (DEC-037).
+      universityName: draft.universityName.isEmpty
+        ? (draft.search.isEmpty ? nil : draft.search)
+        : draft.universityName,
       branch: draft.branch.isEmpty ? nil : draft.branch,
       year: draft.year,
       batch: draft.batch.isEmpty ? nil : draft.batch,
@@ -187,10 +191,14 @@ struct OnboardingFlow: View {
         ),
       subjects: draft.subjects.compactMap { s in
         guard !s.name.isEmpty else { return nil }
+        // The onboarding Zod requires an INT (0-30) for creditHours — a
+        // decimal like 3.5 would fail .strict() and sink the whole wizard.
         return OnboardingSubject(
           name: s.name,
           code: s.code.isEmpty ? nil : s.code,
-          creditHours: Double(s.creditHours)
+          creditHours: s.creditHours.isEmpty
+            ? nil
+            : Double(Int((Double(s.creditHours) ?? 0).rounded()))
         )
       },
       slots: draft.slots.compactMap { slot in

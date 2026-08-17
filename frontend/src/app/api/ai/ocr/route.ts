@@ -200,12 +200,23 @@ export async function POST(req: Request) {
   let deckId: string | null = null
 
   if (action === "note") {
+    // `Note.content` is TipTap rich-doc JSON — write the minimal doc shape so
+    // the web editor renders it (a plain string would not).
+    const doc = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [{ type: "text", text }],
+        },
+      ],
+    }
     const note = await prisma.note.create({
       data: {
         userId: user.id,
         subjectId,
         title: "OCR capture",
-        content: text,
+        content: doc as unknown as object,
       },
     })
     noteId = note.id

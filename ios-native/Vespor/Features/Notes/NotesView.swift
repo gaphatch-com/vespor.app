@@ -107,6 +107,7 @@ struct NoteEditorView: View {
   @State private var createdId: String?
   @State private var saving = false
   @State private var errorMessage: String?
+  @State private var richDocWarning = false
   @State private var autosaveTask: Task<Void, Never>?
 
   var body: some View {
@@ -129,6 +130,12 @@ struct NoteEditorView: View {
         .padding(8)
         .onChange(of: content) { scheduleAutosave() }
 
+      if richDocWarning {
+        Text("This note was written in the web editor. Saving here converts it to plain text.")
+          .font(.vesporCaption)
+          .foregroundStyle(Color.vesporCaution)
+          .padding(8)
+      }
       if let errorMessage {
         Text(errorMessage)
           .font(.vesporCaption)
@@ -163,7 +170,8 @@ struct NoteEditorView: View {
         do {
           let full: Note = try await APIClient.shared.get("api/notes/\(noteId)")
           title = full.title ?? ""
-          content = full.content ?? ""
+          content = full.content?.displayText ?? ""
+          richDocWarning = full.content?.isRichDoc == true
           pinned = full.pinned ?? false
         } catch {
           errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
@@ -186,8 +194,9 @@ struct NoteEditorView: View {
     saving = true
     defer { saving = false }
     do {
+      // notes/[id] implements PUT, not PATCH — the wrong verb is a 405.
       if let id = createdId ?? noteId {
-        let _: Note = try await APIClient.shared.patch(
+        let _: Note = try await APIClient.shared.put(
           "api/notes/\(id)",
           body: NotePatch(
             title: title,
@@ -204,7 +213,7 @@ struct NoteEditorView: View {
         )
         createdId = created.id
         if !content.isEmpty {
-          let _: Note = try await APIClient.shared.patch(
+          let _: Note = try await APIClient.shared.put(
             "api/notes/\(created.id)",
             body: NotePatch(title: title.isEmpty ? nil : title, content: content, subjectId: subjectId, pinned: pinned, tags: nil)
           )

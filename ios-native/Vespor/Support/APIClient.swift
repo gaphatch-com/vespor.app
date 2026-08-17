@@ -47,7 +47,9 @@ struct APIClient {
 
   @discardableResult
   func patch<Body: Encodable, T: Decodable>(_ path: String, body: Body) async throws -> T {
-    try await send(path, method: "PATCH", body: body)
+    let result: T = try await send(path, method: "PATCH", body: body)
+    memoryCache.remove(prefix: cacheKey(path, query: [:]))
+    return result
   }
 
   @discardableResult

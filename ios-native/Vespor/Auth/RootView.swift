@@ -20,6 +20,10 @@ struct RootView: View {
           OnboardingFlow {
             // The flow is inline, not a sheet — flipping this here is the
             // only thing that lands the user in MainTabView after Finish.
+            // Persist the flag so the next launch skips the gate.
+            if let userId = clerk.user?.id {
+              UserDefaults.standard.set(true, forKey: onboardingDoneKey(userId))
+            }
             onboardingIncomplete = false
           }
         } else if onboardingIncomplete == false {
@@ -51,17 +55,27 @@ struct RootView: View {
       splashTimeout = true
     }
     .task(id: clerk.user?.id) {
-      // Route signed-in users: onboarding until /api/user/me reports it done.
-      // The id change also wipes client caches — accounts must never share
-      // cached responses on a shared device.
+      // Route signed-in users: onboarding until it's done. The id change also
+      // wipes client caches — accounts must never share cached responses on
+      // a shared device.
       APIClient.shared.resetCaches()
-      guard clerk.user != nil else {
+      guard let userId = clerk.user?.id else {
         onboardingIncomplete = nil
         return
       }
+      // The API has no "onboarding completed" field — a local flag set when
+      // the wizard finishes, backed by a subjects-count check for accounts
+      // onboarded on the web before this app was installed.
+      if UserDefaults.standard.bool(forKey: onboardingDoneKey(userId)) {
+        onboardingIncomplete = false
+        return
+      }
       do {
-        let me: UserMe = try await APIClient.shared.get("api/user/me")
-        onboardingIncomplete = me.studentProfile?.onboardingCompleted != true
+        let subjects: [Subject] = try await APIClient.shared.get("api/subjects")
+        onboardingIncomplete = subjects.isEmpty
+        if !subjects.isEmpty {
+          UserDefaults.standard.set(true, forKey: onboardingDoneKey(userId))
+        }
       } catch {
         // Server unreachable or profile not yet created — show the app; the
         // Today screen's own error state handles the rest.
@@ -141,6 +155,10 @@ struct SignedOutView: View {
     }
     .padding(.horizontal, 24)
   }
+}
+
+private func onboardingDoneKey(_ userId: String) -> String {
+  "vespor:onboarding:done:\(userId)"
 }
 
 /// Brand mark — rounded "V" tile (stands in for the app icon).
