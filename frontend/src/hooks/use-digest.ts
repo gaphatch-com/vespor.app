@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { Digest } from "@/lib/digest"
+import type { Digest } from "@/lib/notifications/digest"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type NotificationPrefs = {

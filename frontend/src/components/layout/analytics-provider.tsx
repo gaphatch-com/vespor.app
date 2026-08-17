@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
-import { initAnalytics, capturePageview } from "@/lib/analytics"
+import { initAnalytics, capturePageview } from "@/lib/integrations/analytics"
 
 // Initialises PostHog (guarded) and captures a pageview on every route change.
 // Client-side Sentry init also lives here, guarded by the public DSN.

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { isAdminSession } from "@/lib/admin-auth"
-import { serviceConfigured } from "@/lib/api-auth"
+import { isAdminSession } from "@/lib/auth/admin-auth"
+import { serviceConfigured } from "@/lib/auth/api-auth"
 
 /**
  * Is the caller an admin? Server-side answer to a question the client used to

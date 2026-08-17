@@ -4,17 +4,17 @@ import { prisma } from "@/lib/prisma"
 import {
   getOrCreateCurrentUser,
   serviceConfigured,
-} from "@/lib/api-auth"
-import { groqConfigured, ocrImage } from "@/lib/groq"
-import { generateJson, aiConfigured } from "@/lib/ai"
+} from "@/lib/auth/api-auth"
+import { groqConfigured, ocrImage } from "@/lib/ai/groq"
+import { generateJson, aiConfigured } from "@/lib/ai/client"
 import {
   checkAiLimit,
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
-} from "@/lib/ai-rate-limit"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
-import { createServerSupabaseClient } from "@/lib/supabase-server"
+} from "@/lib/ai/ai-rate-limit"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
 
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024 // 15 MB per capture
 

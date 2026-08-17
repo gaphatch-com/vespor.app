@@ -17,7 +17,7 @@ import {
   useSetThreshold,
   type AttendanceStatus,
 } from "@/hooks/use-attendance"
-import { countSessions, marginSentence, summarize } from "@/lib/bunk-calculator"
+import { countSessions, marginSentence, summarize } from "@/lib/attendance/bunk-calculator"
 import { cn } from "@/lib/utils"
 
 const STATUS_META: Record<

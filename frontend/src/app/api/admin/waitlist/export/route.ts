@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { isAdminSession } from "@/lib/admin-auth"
+import { isAdminSession } from "@/lib/auth/admin-auth"
 import {
   checkRateLimit,
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 export const dynamic = "force-dynamic"
 

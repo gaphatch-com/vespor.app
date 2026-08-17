@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import type { DayOfWeek } from "@prisma/client"
-import { countSessions, marginSentence, summarize } from "@/lib/bunk-calculator"
+import { countSessions, marginSentence, summarize } from "@/lib/attendance/bunk-calculator"
 import {
   dateKey,
   frequencyLabel,

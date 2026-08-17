@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { animate, useMotionValue, useTransform } from "framer-motion"
-import { DUR, EASE, motion, useReducedMotion } from "@/lib/motion"
+import { DUR, EASE, motion, useReducedMotion } from "@/lib/motion/motion"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 

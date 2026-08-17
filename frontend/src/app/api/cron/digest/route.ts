@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { sendEmail, emailConfigured } from "@/lib/email"
-import { sendPush, pushConfigured } from "@/lib/notify"
-import { buildDigest, isDueNow, localDate, type DueReason } from "@/lib/digest"
-import { renderDigestHtml, renderDigestPush } from "@/lib/digest-render"
+import { sendEmail, emailConfigured } from "@/lib/notifications/email"
+import { sendPush, pushConfigured } from "@/lib/notifications/notify"
+import { buildDigest, isDueNow, localDate, type DueReason } from "@/lib/notifications/digest"
+import { renderDigestHtml, renderDigestPush } from "@/lib/notifications/digest-render"
 import {
   checkRateLimit,
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 // The daily briefing cron.
 //

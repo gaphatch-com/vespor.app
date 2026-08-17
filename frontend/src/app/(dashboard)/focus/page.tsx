@@ -27,7 +27,7 @@ import {
   tBase,
   tFast,
   useReducedMotion,
-} from "@/lib/motion"
+} from "@/lib/motion/motion"
 import { cn } from "@/lib/utils"
 
 const PRESETS = [15, 25, 50] as const

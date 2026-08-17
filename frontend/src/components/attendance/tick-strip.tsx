@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import type { AttendanceSummary } from "@/lib/bunk-calculator"
+import type { AttendanceSummary } from "@/lib/attendance/bunk-calculator"
 
 // One cell per class held: filled = attended, empty = missed, pending = marked
 // but not yet counted. The marker sits where the requirement falls, so "am I

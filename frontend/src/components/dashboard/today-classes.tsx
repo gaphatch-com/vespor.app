@@ -21,7 +21,7 @@ import {
 } from "@/hooks/use-class-slots"
 import { subjectColorVar } from "@/lib/subject-colors"
 import { cn } from "@/lib/utils"
-import { istDateParts } from "@/lib/ist-time"
+import { istDateParts } from "@/lib/time/ist-time"
 
 // JS getDay() order, so today's key is a direct index.
 const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]

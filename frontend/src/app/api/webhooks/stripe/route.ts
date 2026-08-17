@@ -2,14 +2,14 @@ import { NextResponse } from "next/server"
 import type Stripe from "stripe"
 import type { SubscriptionStatus } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { getStripe } from "@/lib/stripe"
-import { sendEmail, upgradeEmail } from "@/lib/email"
+import { getStripe } from "@/lib/payments/stripe"
+import { sendEmail, upgradeEmail } from "@/lib/notifications/email"
 import {
   checkRateLimit,
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 // Stripe billing webhook. Configure the endpoint in Stripe → Developers →
 // Webhooks (BUILD_PLAN §5.7) with events checkout.session.completed,

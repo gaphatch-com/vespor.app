@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react"
 import { STEPS, TOTAL_STEPS } from "@/components/onboarding/onboarding-draft"
-import { motion, motionSafe, tBase, useReducedMotion } from "@/lib/motion"
+import { motion, motionSafe, tBase, useReducedMotion } from "@/lib/motion/motion"
 import { cn } from "@/lib/utils"
 
 interface StepRailProps {

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
 import { SignOutButton } from "@clerk/nextjs"
-import { adminConfigured, isAdminSession } from "@/lib/admin-auth"
+import { adminConfigured, isAdminSession } from "@/lib/auth/admin-auth"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import { AdminTopBar } from "@/components/admin/admin-topbar"
 import { ConfirmDialogHost } from "@/components/shared/confirm-dialog"

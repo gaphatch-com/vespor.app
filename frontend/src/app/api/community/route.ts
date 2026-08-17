@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server"
 import type { StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
-import { createServerSupabaseClient } from "@/lib/supabase-server"
-import { limitsFor } from "@/lib/plan-gate"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
+import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
+import { limitsFor } from "@/lib/auth/plan-gate"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 const BUCKET = "scholr-files"
 // Per-file cap for community uploads (guards against abuse of the shared space).

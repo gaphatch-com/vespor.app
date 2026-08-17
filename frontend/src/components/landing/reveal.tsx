@@ -1,7 +1,7 @@
 "use client"
 
 import { type ReactNode } from "react"
-import { DUR, EASE, motion, useReducedMotion } from "@/lib/motion"
+import { DUR, EASE, motion, useReducedMotion } from "@/lib/motion/motion"
 
 interface RevealProps {
   children: ReactNode

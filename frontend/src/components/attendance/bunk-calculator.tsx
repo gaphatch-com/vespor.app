@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Gauge } from "@/components/control/gauge"
 import type { LampTone } from "@/components/control/status-lamp"
-import { calculateBunk } from "@/lib/bunk-calculator"
+import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { cn } from "@/lib/utils"
 
 export function BunkCalculator({

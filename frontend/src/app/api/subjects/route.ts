@@ -5,9 +5,9 @@ import {
   getCurrentUserId,
   getOrCreateCurrentUser,
   serviceConfigured,
-} from "@/lib/api-auth"
-import { canCreateSubject, limitsFor } from "@/lib/plan-gate"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+} from "@/lib/auth/api-auth"
+import { canCreateSubject, limitsFor } from "@/lib/auth/plan-gate"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // GET /api/subjects — list the current user's subjects (newest first).
 export async function GET() {

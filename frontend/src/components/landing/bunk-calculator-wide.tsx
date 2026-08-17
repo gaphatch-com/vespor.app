@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { calculateBunk } from "@/lib/bunk-calculator"
+import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { Gauge } from "@/components/control/gauge"
 import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 

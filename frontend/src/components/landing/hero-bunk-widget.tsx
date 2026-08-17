@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { calculateBunk } from "@/lib/bunk-calculator"
+import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { cn } from "@/lib/utils"
 
 export function HeroBunkWidget() {

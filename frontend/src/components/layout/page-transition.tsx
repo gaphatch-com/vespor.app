@@ -2,7 +2,7 @@
 
 import { type ReactNode } from "react"
 import { usePathname } from "next/navigation"
-import { motion, useReducedMotion, pageEnter } from "@/lib/motion"
+import { motion, useReducedMotion, pageEnter } from "@/lib/motion/motion"
 
 // Enter-only page transition: the new route renders immediately and fades up.
 // No exit animation — an exit wait (AnimatePresence mode="wait") adds ~200ms of

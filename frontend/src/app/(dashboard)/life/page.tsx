@@ -10,7 +10,7 @@ import { MarksSection } from "@/components/life/marks-section"
 import { ScheduleSection } from "@/components/life/schedule-section"
 import { TasksSection } from "@/components/life/tasks-section"
 import { TimetableSection } from "@/components/life/timetable-section"
-import { useReducedMotion } from "@/lib/motion"
+import { useReducedMotion } from "@/lib/motion/motion"
 
 /**
  * Life hub (contracts §8): an overview-and-router for the operational week.

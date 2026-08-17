@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   getStripe,
   stripeConfigured,
   STRIPE_PRICES,
   type BillingInterval,
-} from "@/lib/stripe"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+} from "@/lib/payments/stripe"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // .strict() rejects any field not listed here.
 const Body = z

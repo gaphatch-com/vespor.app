@@ -9,7 +9,7 @@ import {
   motion,
   motionSafe,
   useReducedMotion,
-} from "@/lib/motion"
+} from "@/lib/motion/motion"
 import { Panel } from "@/components/control/panel"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -17,7 +17,7 @@ import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { openNewTask } from "@/components/shared/global-actions-host"
 import { useTasks, useUpdateTask, type Task } from "@/hooks/use-tasks"
 import { cn } from "@/lib/utils"
-import { daysUntil as istDaysUntil } from "@/lib/ist-time"
+import { daysUntil as istDaysUntil } from "@/lib/time/ist-time"
 
 // Calendar-day difference (not a rounded hours delta) so a task due later
 // today counts as "due today" and one due tomorrow morning isn't pulled in.

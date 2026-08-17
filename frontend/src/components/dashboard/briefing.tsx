@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
 import { useDigest, useNotificationPrefs } from "@/hooks/use-digest"
 import { cn } from "@/lib/utils"
-import { istDayLabel } from "@/lib/ist-time"
+import { istDayLabel } from "@/lib/time/ist-time"
 
 // The in-app briefing, ported from the retired /digest page. It reads the
 // same payload the cron sends, so this section is a faithful copy of what

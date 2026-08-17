@@ -1,5 +1,5 @@
-import { escapeHtml, shell } from "@/lib/email"
-import type { Digest } from "@/lib/digest"
+import { escapeHtml, shell } from "@/lib/notifications/email"
+import type { Digest } from "@/lib/notifications/digest"
 
 // Three renders, one payload. The in-app /digest screen reads the same object,
 // so what a student sees on the site is exactly what landed in their inbox —

@@ -16,7 +16,7 @@ import {
   tFast,
   tSlow,
   useReducedMotion,
-} from "@/lib/motion"
+} from "@/lib/motion/motion"
 import { useDecks } from "@/hooks/use-ai"
 import {
   useReviewQueue,
