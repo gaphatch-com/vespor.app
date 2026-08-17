@@ -6,7 +6,7 @@
 - ✅ **PR #185 merged + deployed** (`09b01c5`): the null → user cache-clear fix from the morning walkthrough (see block below).
 - ✅ **Deploy pipeline fixed, three failures explained:** (1) `missing_archive` — tree bloat (native apps + DerivedData + worktrees) exceeded Vercel's 15000-file cap → new root `.vercelignore`; (2) Vercel build failed while local passed — fresh install resolves newer TypeScript than local node_modules; `groq.ts` `segments?: unknown` cast rejected (the file was untracked, so CI never saw it but the CLI uploaded it — deploys upload the working tree, not HEAD). Both fixed in `bcad4c9`. **Deploys today: `vespor-azj08u1vz` → `vespor-bjv3aodsv` → `vespor-9xizirz4n`, all Ready on vespor.app.**
 - 📱 **Native iOS rebuild committed** (`8b8818b`, branch `feat/ios-native-rebuild`): nine-step onboarding, AI hub (flashcards/quiz/explainer), chat, RootView Clerk gate, APIClient (Clerk bearer against the same Next.js API routes). Build fixes: xcodegen regen (AI files missing from the Xcode project), QuizView "New quiz" let-shadowing, and **onboarding Finish was a no-op** (inline flow, `dismiss()` does nothing) — now an `onFinished` closure flips RootView's flag into MainTabView. `4a5432e` fixes DashboardView ForEach identity (mobile-native).
-- ▶️ **Next:** merge `feat/ios-native-rebuild` to `main` via PR, then `vercel deploy --prod`. iOS app itself ships via Xcode/TestFlight, not Vercel.
+- ✅ **PR #187 merged + deployed** (`fb4a958` → `vespor-ofcpm5ezw`): the ios-native rebuild and all fixes are on `main` and live. iOS app itself ships via Xcode/TestFlight, not Vercel.
 
 ---
 
