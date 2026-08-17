@@ -62,7 +62,7 @@ import java.io.File
 // ── Notes ───────────────────────────────────────────────────────────────────
 
 @Composable
-fun NotesScreen() {
+fun NotesScreen(onBack: (() -> Unit)? = null) {
   val colors = Vespor.colors
   var notes by remember { mutableStateOf<List<Note>>(emptyList()) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -77,6 +77,7 @@ fun NotesScreen() {
 
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      onBack?.let { TextButton(onClick = it) { Text("‹ Back", color = colors.primary) } }
       Text("Notes", style = VesporType.title, color = colors.foreground, modifier = Modifier.weight(1f))
       TextButton(onClick = { editing = Note(id = "new") }) { Text("+ New", color = colors.primary) }
     }
@@ -150,7 +151,7 @@ private fun NoteEditor(note: Note, onClose: () -> Unit) {
 // ── Files ───────────────────────────────────────────────────────────────────
 
 @Composable
-fun FilesScreen() {
+fun FilesScreen(onBack: (() -> Unit)? = null) {
   val colors = Vespor.colors
   var files by remember { mutableStateOf<List<FileItem>>(emptyList()) }
   var used by remember { mutableStateOf(0.0) }
@@ -186,6 +187,7 @@ fun FilesScreen() {
 
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      onBack?.let { TextButton(onClick = it) { Text("‹ Back", color = colors.primary) } }
       Text("Files", style = VesporType.title, color = colors.foreground, modifier = Modifier.weight(1f))
       if (uploading) CircularProgressIndicator(Modifier.size(20.dp), color = colors.primary)
       else TextButton(onClick = { picker.launch("*/*") }) { Text("+ Upload", color = colors.primary) }
@@ -234,7 +236,7 @@ fun FilesScreen() {
 // ── Tasks ───────────────────────────────────────────────────────────────────
 
 @Composable
-fun TasksScreen() {
+fun TasksScreen(onBack: (() -> Unit)? = null) {
   val colors = Vespor.colors
   var tasks by remember { mutableStateOf<List<TaskItem>>(emptyList()) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -249,6 +251,7 @@ fun TasksScreen() {
 
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      onBack?.let { TextButton(onClick = it) { Text("‹ Back", color = colors.primary) } }
       Text("Tasks", style = VesporType.title, color = colors.foreground, modifier = Modifier.weight(1f))
       TextButton(onClick = { showCreate = true }) { Text("+ New", color = colors.primary) }
     }

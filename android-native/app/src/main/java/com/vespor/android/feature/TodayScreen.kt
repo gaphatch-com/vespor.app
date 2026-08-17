@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.vespor.android.core.ApiClient
+import com.vespor.android.core.Dim
 import com.vespor.android.core.ApiException
 import com.vespor.android.core.AttendanceDay
 import com.vespor.android.core.AttendanceMark
@@ -61,6 +62,7 @@ fun TodayScreen() {
   var loading by remember { mutableStateOf(true) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
   var showDigest by remember { mutableStateOf(false) }
+  var showScreen by remember { mutableStateOf<String?>(null) }
 
   suspend fun load() = coroutineScope {
     loading = true
@@ -77,6 +79,13 @@ fun TodayScreen() {
 
   androidx.compose.runtime.LaunchedEffect(Unit) { load() }
 
+  when (showScreen) {
+    "notes" -> { NotesScreen(onBack = { showScreen = null }); return }
+    "files" -> { FilesScreen(onBack = { showScreen = null }); return }
+    "tasks" -> { TasksScreen(onBack = { showScreen = null }); return }
+    "attendance" -> { AttendanceScreen(onBack = { showScreen = null }); return }
+    "marks" -> { MarksScreen(onBack = { showScreen = null }); return }
+  }
   if (showDigest) { DigestScreen(onBack = { showDigest = false }); return }
 
   Column(Modifier.fillMaxSize()) {
@@ -90,6 +99,24 @@ fun TodayScreen() {
       Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+      // Quick links — Notes/Files/Tasks/Attendance/Marks live off-tab.
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+          "notes" to "Notes",
+          "files" to "Files",
+          "tasks" to "Tasks",
+          "attendance" to "Attendance",
+          "marks" to "Marks",
+        ).forEach { (key, label) ->
+          Text(label, style = VesporType.labelMono(11),
+            color = colors.foreground,
+            modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(Dim.radiusSmall))
+              .background(colors.card)
+              .clickable { showScreen = key }
+              .padding(horizontal = 12.dp, vertical = 6.dp))
+        }
+      }
+
       summary.minByOrNull { it.percentage ?: 101.0 }?.let { VerdictGauge(it) }
       errorMessage?.let { ErrorBanner(it) { errorMessage = null } }
 

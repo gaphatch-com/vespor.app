@@ -132,7 +132,7 @@ object ApiClient {
       file.asRequestBody(mimeType.toMediaType()),
     )
     val request = authRequest(url).post(multipart.build()).build()
-    val body = execute(request)
+    val body = executeWithRetry(request)
     return vesporJson.decodeFromString(body)
   }
 
@@ -156,7 +156,7 @@ object ApiClient {
     val request = authRequest(builder.build().toString())
       .method(method, jsonBody?.toRequestBody(jsonMedia))
       .build()
-    return execute(request)
+    return executeWithRetry(request)
   }
 
   @PublishedApi
@@ -192,6 +192,23 @@ object ApiClient {
   }
 
   @PublishedApi
+  /** One retry on 401: the cached JWT may have crossed its ~60 s lifetime —
+   *  fetch a fresh token and replay once instead of surfacing a spurious
+   *  "signed out". */
+  internal suspend fun executeWithRetry(request: Request): String {
+    try {
+      return execute(request)
+    } catch (e: ApiException) {
+      if (e.status == 401) {
+        cachedToken = null // force a fresh fetch
+        val builder = request.newBuilder()
+        token()?.let { builder.header("Authorization", "Bearer $it") }
+        return execute(builder.build())
+      }
+      throw e
+    }
+  }
+
   internal suspend fun execute(request: Request): String = withContext(Dispatchers.IO) {
     client.newCall(request).execute().use { response ->
       val body = response.body?.string().orEmpty()

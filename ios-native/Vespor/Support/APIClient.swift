@@ -128,8 +128,19 @@ struct APIClient {
       request.httpBody = try Self.encoder.encode(body)
     }
 
-    let (data, response) = try await session.data(for: request)
-    return try Self.handle(data: data, response: response, method: method, key: key)
+    do {
+      let (data, response) = try await session.data(for: request)
+      return try Self.handle(data: data, response: response, method: method, key: key)
+    } catch let error as APIError {
+      // One retry on 401: the cached JWT may have crossed its ~60 s lifetime.
+      if case let .server(status, _, _, _) = error, status == 401 {
+        guard let token = try await tokenCache.refresh() else { throw error }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await session.data(for: request)
+        return try Self.handle(data: data, response: response, method: method, key: key)
+      }
+      throw error
+    }
   }
 
   private func sendMultipart<T: Decodable>(
@@ -362,6 +373,10 @@ private final class TokenCache {
     if let cached, Date() < expiresAt {
       return cached
     }
+    return try await refresh()
+  }
+
+  func refresh() async throws -> String? {
     let (fresh, userId) = try await fetchToken()
     cached = fresh
     lastUserId = userId

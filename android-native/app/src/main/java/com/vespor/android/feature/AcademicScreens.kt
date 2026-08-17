@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 // ── Attendance + bunk calculator ────────────────────────────────────────────
 
 @Composable
-fun AttendanceScreen() {
+fun AttendanceScreen(onBack: (() -> Unit)? = null) {
   val colors = Vespor.colors
   var summary by remember { mutableStateOf<List<AttendanceSummaryRow>>(emptyList()) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -61,7 +61,8 @@ fun AttendanceScreen() {
   LaunchedEffect(Unit) { load() }
 
   Column(Modifier.fillMaxSize()) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      onBack?.let { TextButton(onClick = it) { Text("‹ Back", color = colors.primary) } }
       Text("Attendance", style = VesporType.title, color = colors.foreground)
     }
     LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -131,7 +132,7 @@ private fun BunkSheet(row: AttendanceSummaryRow, onDismiss: () -> Unit) {
 // ── Marks / GPA ─────────────────────────────────────────────────────────────
 
 @Composable
-fun MarksScreen() {
+fun MarksScreen(onBack: (() -> Unit)? = null) {
   val colors = Vespor.colors
   var rows by remember { mutableStateOf<List<MarksRow>>(emptyList()) }
   var cgpa by remember { mutableStateOf<Double?>(null) }
@@ -148,7 +149,8 @@ fun MarksScreen() {
   LaunchedEffect(Unit) { load() }
 
   Column(Modifier.fillMaxSize()) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      onBack?.let { TextButton(onClick = it) { Text("‹ Back", color = colors.primary) } }
       Text("Marks", style = VesporType.title, color = colors.foreground)
     }
     LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
