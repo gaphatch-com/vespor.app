@@ -65,7 +65,7 @@ struct DashboardView: View {
     if !store.dueSoon.isEmpty {
       VStack(alignment: .leading, spacing: Metric.gap) {
         SectionHeader(title: "Due soon")
-        ForEach(store.dueSoon) { task in
+        ForEach(store.dueSoon.map { $0 }) { task in
           TaskRow(task: task) { }
             .allowsHitTesting(false)
         }
@@ -79,7 +79,7 @@ struct DashboardView: View {
     if !subjects.isEmpty {
       VStack(alignment: .leading, spacing: Metric.gap) {
         SectionHeader(title: "Your subjects")
-        ForEach(subjects.prefix(5)) { subject in
+        ForEach(subjects.prefix(5).map { $0 }) { subject in
           NavigationLink(value: subject) { SubjectRow(subject: subject) }
             .buttonStyle(.plain)
         }
@@ -94,3 +94,4 @@ struct DashboardView: View {
     }
   }
 }
+
