@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable, type Degradable } from "@/lib/degraded"
 
 export type StudyDay = {
@@ -40,10 +39,9 @@ async function fetchStudySessions(): Promise<Degradable<StudyDay[]>> {
 }
 
 export function useStudySessions() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["study-sessions", user?.id],
+    queryKey: ["study-sessions"],
     queryFn: fetchStudySessions,
     staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -58,7 +56,6 @@ export function useStudySessions() {
 
 export function useLogStudySession() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: StudySessionInput) => {
       const res = await fetch("/api/study-sessions", {
@@ -70,7 +67,7 @@ export function useLogStudySession() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["study-sessions", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["study-sessions"] }),
   })
 }
 

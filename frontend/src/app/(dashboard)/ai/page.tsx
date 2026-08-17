@@ -4,7 +4,6 @@ import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { BrainCircuit, Layers, ListChecks, Sparkles, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -101,7 +100,6 @@ function deriveName(
 export default function AiToolsPage() {
   const router = useRouter()
   const qc = useQueryClient()
-  const { user } = useUser()
   const { data: usage } = useAiUsage()
   const { data: subjects } = useSubjects()
   const decks = useDecks()
@@ -389,7 +387,7 @@ export default function AiToolsPage() {
       if (isQuotaError(e)) {
         setQuotaHit(true)
         // The server just counted us out — refresh the meter to 3/3.
-        void qc.invalidateQueries({ queryKey: ["ai-usage", user?.id] })
+        void qc.invalidateQueries({ queryKey: ["ai-usage"] })
       } else {
         toast.error(e instanceof Error ? e.message : "Generation failed")
       }

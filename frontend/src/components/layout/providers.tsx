@@ -9,6 +9,7 @@ import { ThemeProvider } from "next-themes"
 import { Toaster } from "@/components/ui/sonner"
 import { AnalyticsProvider } from "@/components/layout/analytics-provider"
 import { ThemeColorMeta } from "@/components/layout/theme-color-meta"
+import { QueryIdentityReset } from "@/components/layout/query-identity-reset"
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -23,8 +24,12 @@ export function Providers({ children }: { children: ReactNode }) {
       })
   )
 
-  const tree = (
+  const tree = (clerked: boolean) => (
     <QueryClientProvider client={queryClient}>
+      {/* Query keys are identity-free so a cold load fires each request once;
+          this drops the cache when the signed-in user actually changes. Only
+          mountable under ClerkProvider, hence the flag. */}
+      {clerked && <QueryIdentityReset />}
       <ThemeProvider
         attribute="class"
         defaultTheme="dark"
@@ -48,8 +53,8 @@ export function Providers({ children }: { children: ReactNode }) {
   // Clerk is only mounted once its publishable key is configured, so the app
   // builds and runs before auth keys are wired in (services connected later).
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-    return tree
+    return tree(false)
   }
 
-  return <ClerkProvider appearance={clerkAppearance}>{tree}</ClerkProvider>
+  return <ClerkProvider appearance={clerkAppearance}>{tree(true)}</ClerkProvider>
 }

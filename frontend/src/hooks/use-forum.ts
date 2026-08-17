@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type PostKind = "QUESTION" | "SHOWCASE"
@@ -58,9 +57,8 @@ export function useForumPosts(
   kind: PostKind = "QUESTION",
   topic?: string
 ) {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["forum-posts", user?.id, subjectId ?? null, kind, topic ?? null],
+    queryKey: ["forum-posts", subjectId ?? null, kind, topic ?? null],
     queryFn: () => fetchPosts({ subjectId, kind, topic }),
     staleTime: 30 * 1000,
   })
@@ -82,9 +80,8 @@ async function fetchPost(id: string) {
 }
 
 export function useForumPost(id: string | null) {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["forum-post", user?.id, id],
+    queryKey: ["forum-post", id],
     queryFn: () => fetchPost(id as string),
     enabled: Boolean(id),
     staleTime: 15 * 1000,
@@ -99,7 +96,6 @@ export function useForumPost(id: string | null) {
 
 export function useCreatePost() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       title: string
@@ -119,13 +115,12 @@ export function useCreatePost() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["forum-posts", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["forum-posts"] }),
   })
 }
 
 export function useCreateReply(postId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (body: string) => {
       const res = await fetch(`/api/forum/${postId}/replies`, {
@@ -137,15 +132,14 @@ export function useCreateReply(postId: string) {
       return res.json()
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["forum-post", user?.id, postId] })
-      qc.invalidateQueries({ queryKey: ["forum-posts", user?.id] })
+      qc.invalidateQueries({ queryKey: ["forum-post", postId] })
+      qc.invalidateQueries({ queryKey: ["forum-posts"] })
     },
   })
 }
 
 export function useVotePost(postId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (direction: "up" | "down") => {
       const res = await fetch(`/api/forum/${postId}/vote`, {
@@ -161,12 +155,12 @@ export function useVotePost(postId: string) {
     // button and gets clicked again. The server is still the authority — the
     // ledger's unique constraint means a double click cannot double-count.
     onMutate: async (direction) => {
-      await qc.cancelQueries({ queryKey: ["forum-posts", user?.id] })
-      const previous = qc.getQueriesData({ queryKey: ["forum-posts", user?.id] })
+      await qc.cancelQueries({ queryKey: ["forum-posts"] })
+      const previous = qc.getQueriesData({ queryKey: ["forum-posts"] })
 
       const value = direction === "up" ? 1 : -1
       qc.setQueriesData(
-        { queryKey: ["forum-posts", user?.id] },
+        { queryKey: ["forum-posts"] },
         (old: { data?: ForumPostSummary[]; degraded?: boolean } | undefined) => {
           if (!old?.data) return old
           return {
@@ -195,8 +189,8 @@ export function useVotePost(postId: string) {
     },
 
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: ["forum-post", user?.id, postId] })
-      qc.invalidateQueries({ queryKey: ["forum-posts", user?.id] })
+      qc.invalidateQueries({ queryKey: ["forum-post", postId] })
+      qc.invalidateQueries({ queryKey: ["forum-posts"] })
     },
   })
 }
@@ -223,7 +217,6 @@ export function useReportContent() {
 
 export function useDeletePost() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/forum/${id}`, { method: "DELETE" })
@@ -231,6 +224,6 @@ export function useDeletePost() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["forum-posts", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["forum-posts"] }),
   })
 }

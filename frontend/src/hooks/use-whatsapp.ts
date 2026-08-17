@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type WhatsAppStatus = {
@@ -15,10 +14,9 @@ async function fetchStatus() {
 }
 
 export function useWhatsApp() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["whatsapp", user?.id],
+    queryKey: ["whatsapp"],
     queryFn: fetchStatus,
     staleTime: 30 * 1000,
   })
@@ -51,13 +49,12 @@ export function useLinkWhatsApp() {
 
 export function useUnlinkWhatsApp() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async () => {
       const res = await fetch("/api/whatsapp/link", { method: "DELETE" })
       if (!res.ok) throw new Error("Could not unlink")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["whatsapp", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["whatsapp"] }),
   })
 }

@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "EXCUSED"
@@ -47,6 +46,10 @@ export type AttendanceSummary = {
   carriedTotal: number
 }
 
+/** One session row on a single day. Carries `slotId`, which the per-subject
+ *  shape omits — the Today screen needs it to tell a lecture from a lab. */
+export type DaySession = AttendanceRecord & { slotId: string | null }
+
 /** A class that happened but has not been answered for. */
 export type UnmarkedSession = {
   id: string
@@ -70,15 +73,21 @@ async function fetchAttendanceSummary() {
   return fetchDegradable<AttendanceSummary[]>("/api/attendance/summary", [])
 }
 
+async function fetchAttendanceDay(date: string) {
+  return fetchDegradable<{ records: DaySession[] }>(
+    `/api/attendance/day?date=${date}`,
+    { records: [] }
+  )
+}
+
 async function fetchUnmarked() {
   return fetchDegradable<UnmarkedSession[]>("/api/attendance/unmarked", [])
 }
 
 export function useAttendance(subjectId: string | null) {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["attendance", user?.id, subjectId],
+    queryKey: ["attendance", subjectId],
     queryFn: () => fetchAttendance(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
@@ -92,13 +101,35 @@ export function useAttendance(subjectId: string | null) {
   }
 }
 
+/**
+ * Every session on one day, across all subjects, in a single request.
+ *
+ * Prefer this over calling useAttendance() per row: that fetches a subject's
+ * whole attendance history, once per subject on the timetable, to read one
+ * day out of it.
+ */
+export function useAttendanceDay(date: string) {
+  const query = useQuery({
+    queryKey: ["attendance", "day", date],
+    queryFn: () => fetchAttendanceDay(date),
+    enabled: Boolean(date),
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
+  })
+
+  return {
+    ...query,
+    data: query.data?.data.records,
+    degraded: query.data?.degraded ?? false,
+  }
+}
+
 /// Batch endpoint — fetches attendance % + bunk stats for ALL subjects in
 /// a single round-trip.  Use this for overview/list views to avoid N+1.
 export function useAttendanceSummary() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["attendance", user?.id, "summary"],
+    queryKey: ["attendance", "summary"],
     queryFn: fetchAttendanceSummary,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -113,10 +144,9 @@ export function useAttendanceSummary() {
 
 /** Classes that already happened and still have no answer. */
 export function useUnmarkedSessions() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["attendance", user?.id, "unmarked"],
+    queryKey: ["attendance", "unmarked"],
     queryFn: fetchUnmarked,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -131,7 +161,6 @@ export function useUnmarkedSessions() {
 
 export function useMarkAttendance() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       subjectId: string
@@ -153,14 +182,13 @@ export function useMarkAttendance() {
     // Every attendance key, not just this subject's: the summary drives the
     // dashboard verdict and the catch-up count, and both go stale on any mark.
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["attendance", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["attendance"] }),
   })
 }
 
 /** Answer for one already-known session — what the catch-up strip calls. */
 export function useMarkSession() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       id: string
@@ -177,27 +205,26 @@ export function useMarkSession() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["attendance", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["attendance"] }),
   })
 }
 
-export function useDeleteAttendance(subjectId: string | null) {
+export function useDeleteAttendance() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/attendance/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Failed to delete record")
       return res.json()
     },
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["attendance", user?.id, subjectId] }),
+    // Whole tree, not just this subject: dropping a record moves the
+    // percentage, so the summary verdict and the day view go stale too.
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["attendance"] }),
   })
 }
 
 export function useSetThreshold() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: { subjectId: string; minThreshold: number }) => {
       const res = await fetch("/api/attendance/settings", {
@@ -210,7 +237,7 @@ export function useSetThreshold() {
     },
     onSuccess: (_d, vars) =>
       qc.invalidateQueries({
-        queryKey: ["attendance", user?.id, vars.subjectId],
+        queryKey: ["attendance", vars.subjectId],
       }),
   })
 }
@@ -222,7 +249,6 @@ export function useSetThreshold() {
  */
 export function useSetCarriedAttendance() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       subjectId: string
@@ -241,6 +267,6 @@ export function useSetCarriedAttendance() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["attendance", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["attendance"] }),
   })
 }

@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export const SKILL_LEVELS = [
@@ -32,9 +31,8 @@ async function fetchSkills() {
 }
 
 export function useSkills() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["skills", user?.id],
+    queryKey: ["skills"],
     queryFn: fetchSkills,
     staleTime: 60 * 1000,
   })
@@ -48,7 +46,6 @@ export function useSkills() {
 
 export function useCreateSkill() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: { name: string; level?: SkillLevel }) => {
       const res = await fetch("/api/skills", {
@@ -62,13 +59,12 @@ export function useCreateSkill() {
       }
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills"] }),
   })
 }
 
 export function useUpdateSkill() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -85,19 +81,18 @@ export function useUpdateSkill() {
       if (!res.ok) throw new Error("Failed to update skill")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills"] }),
   })
 }
 
 export function useDeleteSkill() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/skills/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Failed to delete skill")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills"] }),
   })
 }

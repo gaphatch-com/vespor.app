@@ -1,7 +1,6 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type SharedNoteSummary = {
@@ -27,9 +26,8 @@ async function fetchSharedNotes() {
 }
 
 export function useSharedNotes() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["shared-notes", user?.id],
+    queryKey: ["shared-notes"],
     queryFn: fetchSharedNotes,
     staleTime: 30 * 1000,
   })
@@ -57,9 +55,8 @@ async function fetchSharedNote(
 }
 
 export function useSharedNote(id: string) {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["shared-note", user?.id, id],
+    queryKey: ["shared-note", id],
     queryFn: () => fetchSharedNote(id),
     staleTime: 15 * 1000,
   })

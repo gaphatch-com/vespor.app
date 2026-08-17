@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type Formula = {
@@ -16,10 +15,9 @@ async function fetchFormulas(subjectId: string) {
 }
 
 export function useFormulas(subjectId: string | null) {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["formulas", user?.id, subjectId],
+    queryKey: ["formulas", subjectId],
     queryFn: () => fetchFormulas(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
@@ -35,7 +33,6 @@ export function useFormulas(subjectId: string | null) {
 
 export function useCreateFormula(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: { title: string; latex: string }) => {
       const res = await fetch("/api/formulas", {
@@ -47,13 +44,12 @@ export function useCreateFormula(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["formulas", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["formulas", subjectId] }),
   })
 }
 
 export function useDeleteFormula(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/formulas/${id}`, { method: "DELETE" })
@@ -61,6 +57,6 @@ export function useDeleteFormula(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["formulas", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["formulas", subjectId] }),
   })
 }

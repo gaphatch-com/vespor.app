@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type ReviewCard = {
@@ -23,10 +22,9 @@ async function fetchReviewQueue() {
 }
 
 export function useReviewQueue() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["flashcards", "review", user?.id],
+    queryKey: ["flashcards", "review"],
     queryFn: fetchReviewQueue,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -41,7 +39,6 @@ export function useReviewQueue() {
 
 export function useSubmitReview() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({ id, grade }: { id: string; grade: ReviewGrade }) => {
       const res = await fetch(`/api/flashcards/${id}/review`, {
@@ -53,6 +50,6 @@ export function useSubmitReview() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["flashcards", "review", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["flashcards", "review"] }),
   })
 }

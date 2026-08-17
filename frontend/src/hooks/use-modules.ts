@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable, type Degradable } from "@/lib/degraded"
 
 export type Lesson = {
@@ -26,10 +25,9 @@ async function fetchModules(subjectId: string) {
 }
 
 export function useModules(subjectId: string | null) {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["modules", user?.id, subjectId],
+    queryKey: ["modules", subjectId],
     queryFn: () => fetchModules(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
@@ -45,7 +43,6 @@ export function useModules(subjectId: string | null) {
 
 export function useCreateModule(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (title: string) => {
       const res = await fetch("/api/modules", {
@@ -57,13 +54,12 @@ export function useCreateModule(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["modules", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["modules", subjectId] }),
   })
 }
 
 export function useUpdateModule(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -82,13 +78,12 @@ export function useUpdateModule(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["modules", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["modules", subjectId] }),
   })
 }
 
 export function useDeleteModule(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/modules/${id}`, { method: "DELETE" })
@@ -96,13 +91,12 @@ export function useDeleteModule(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["modules", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["modules", subjectId] }),
   })
 }
 
 export function useCreateLesson(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       moduleId,
@@ -120,14 +114,13 @@ export function useCreateLesson(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["modules", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["modules", subjectId] }),
   })
 }
 
 export function useUpdateLesson(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
-  const queryKey = ["modules", user?.id, subjectId]
+  const queryKey = ["modules", subjectId]
 
   return useMutation({
     mutationFn: async ({
@@ -177,7 +170,6 @@ export function useUpdateLesson(subjectId: string) {
 
 export function useDeleteLesson(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/lessons/${id}`, { method: "DELETE" })
@@ -185,6 +177,6 @@ export function useDeleteLesson(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["modules", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["modules", subjectId] }),
   })
 }

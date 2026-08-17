@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export const APPLICATION_STAGES = [
@@ -49,9 +48,8 @@ async function fetchApplications() {
 }
 
 export function useInternshipApplications() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["internship-applications", user?.id],
+    queryKey: ["internship-applications"],
     queryFn: fetchApplications,
     staleTime: 30 * 1000,
   })
@@ -65,7 +63,6 @@ export function useInternshipApplications() {
 
 export function useCreateApplication() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ApplicationInput) => {
       const res = await fetch("/api/internship-applications", {
@@ -80,7 +77,7 @@ export function useCreateApplication() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["internship-applications", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["internship-applications"] }),
   })
 }
 
@@ -88,7 +85,6 @@ export type ApplicationUpdateInput = Partial<ApplicationInput> & { id: string }
 
 export function useUpdateApplication() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({ id, ...input }: ApplicationUpdateInput) => {
       const res = await fetch(`/api/internship-applications/${id}`, {
@@ -103,13 +99,12 @@ export function useUpdateApplication() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["internship-applications", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["internship-applications"] }),
   })
 }
 
 export function useDeleteApplication() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/internship-applications/${id}`, {
@@ -119,6 +114,6 @@ export function useDeleteApplication() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["internship-applications", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["internship-applications"] }),
   })
 }

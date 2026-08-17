@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { GraduationCap } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { fetchDegradable } from "@/lib/degraded"
@@ -21,10 +20,9 @@ const DISMISS_KEY = "vespor:setup-invite-dismissed"
  * including loading/degraded (an outage must never nag a set-up user).
  */
 export function FinishSetupInvite() {
-  const { user } = useUser()
   const subjectsQuery = useSubjects()
   const semestersQuery = useQuery({
-    queryKey: ["semesters", user?.id],
+    queryKey: ["semesters"],
     queryFn: () => fetchDegradable<Semester[]>("/api/semesters", []),
     staleTime: 60 * 1000,
   })

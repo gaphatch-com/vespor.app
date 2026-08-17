@@ -73,7 +73,7 @@ export function SubjectAttendancePanel({
   const { data, isPending, isError, degraded, refetch } = useAttendance(subjectId)
   const { data: summary } = useAttendanceSummary()
   const mark = useMarkAttendance()
-  const del = useDeleteAttendance(subjectId)
+  const del = useDeleteAttendance()
   const setThreshold = useSetThreshold()
 
   const records = data?.records ?? []

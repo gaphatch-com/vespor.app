@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 // ── Profile ──────────────────────────────────────────────────────────────
@@ -33,9 +32,8 @@ async function fetchProfile() {
 }
 
 export function useResumeProfile() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["resume-profile", user?.id],
+    queryKey: ["resume-profile"],
     queryFn: fetchProfile,
     staleTime: 30 * 1000,
   })
@@ -49,7 +47,6 @@ export function useResumeProfile() {
 
 export function useSaveResumeProfile() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ResumeProfileInput) => {
       const res = await fetch("/api/resume/profile", {
@@ -61,7 +58,7 @@ export function useSaveResumeProfile() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resume-profile", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["resume-profile"] }),
   })
 }
 
@@ -91,9 +88,8 @@ async function fetchEducation() {
 }
 
 export function useResumeEducation() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["resume-education", user?.id],
+    queryKey: ["resume-education"],
     queryFn: fetchEducation,
     staleTime: 30 * 1000,
   })
@@ -107,7 +103,6 @@ export function useResumeEducation() {
 
 export function useAddEducation() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ResumeEducationInput) => {
       const res = await fetch("/api/resume/education", {
@@ -119,13 +114,12 @@ export function useAddEducation() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resume-education", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["resume-education"] }),
   })
 }
 
 export function useDeleteEducation() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/resume/education/${id}`, {
@@ -135,7 +129,7 @@ export function useDeleteEducation() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resume-education", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["resume-education"] }),
   })
 }
 
@@ -167,9 +161,8 @@ async function fetchExperience() {
 }
 
 export function useResumeExperience() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["resume-experience", user?.id],
+    queryKey: ["resume-experience"],
     queryFn: fetchExperience,
     staleTime: 30 * 1000,
   })
@@ -183,7 +176,6 @@ export function useResumeExperience() {
 
 export function useAddExperience() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ResumeExperienceInput) => {
       const res = await fetch("/api/resume/experience", {
@@ -195,13 +187,12 @@ export function useAddExperience() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resume-experience", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["resume-experience"] }),
   })
 }
 
 export function useDeleteExperience() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/resume/experience/${id}`, {
@@ -211,7 +202,7 @@ export function useDeleteExperience() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resume-experience", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["resume-experience"] }),
   })
 }
 
@@ -237,9 +228,8 @@ async function fetchProjects() {
 }
 
 export function useResumeProjects() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["resume-projects", user?.id],
+    queryKey: ["resume-projects"],
     queryFn: fetchProjects,
     staleTime: 30 * 1000,
   })
@@ -253,7 +243,6 @@ export function useResumeProjects() {
 
 export function useAddProject() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ResumeProjectInput) => {
       const res = await fetch("/api/resume/projects", {
@@ -268,13 +257,12 @@ export function useAddProject() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resume-projects", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["resume-projects"] }),
   })
 }
 
 export function useDeleteProject() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/resume/projects/${id}`, {
@@ -284,6 +272,6 @@ export function useDeleteProject() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resume-projects", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["resume-projects"] }),
   })
 }

@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export const LIBRARY_ITEM_STATUSES = [
@@ -45,9 +44,8 @@ async function fetchLibraryItems() {
 }
 
 export function useLibraryItems() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["library-items", user?.id],
+    queryKey: ["library-items"],
     queryFn: fetchLibraryItems,
     staleTime: 30 * 1000,
   })
@@ -61,7 +59,6 @@ export function useLibraryItems() {
 
 export function useCreateLibraryItem() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: LibraryItemInput) => {
       const res = await fetch("/api/library-items", {
@@ -76,7 +73,7 @@ export function useCreateLibraryItem() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["library-items", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["library-items"] }),
   })
 }
 
@@ -95,7 +92,6 @@ export type LibraryItemUpdateInput = Partial<{
 
 export function useUpdateLibraryItem() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({ id, ...input }: LibraryItemUpdateInput) => {
       const res = await fetch(`/api/library-items/${id}`, {
@@ -110,13 +106,12 @@ export function useUpdateLibraryItem() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["library-items", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["library-items"] }),
   })
 }
 
 export function useDeleteLibraryItem() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/library-items/${id}`, { method: "DELETE" })
@@ -124,6 +119,6 @@ export function useDeleteLibraryItem() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["library-items", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["library-items"] }),
   })
 }

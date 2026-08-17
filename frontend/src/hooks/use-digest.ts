@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import type { Digest } from "@/lib/digest"
 import { fetchDegradable } from "@/lib/degraded"
 
@@ -28,9 +27,8 @@ async function fetchPrefs() {
 }
 
 export function useDigest() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["digest", user?.id],
+    queryKey: ["digest"],
     queryFn: fetchDigest,
     staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -44,9 +42,8 @@ export function useDigest() {
 }
 
 export function useNotificationPrefs() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["notification-prefs", user?.id],
+    queryKey: ["notification-prefs"],
     queryFn: fetchPrefs,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -61,7 +58,6 @@ export function useNotificationPrefs() {
 
 export function useUpdateNotificationPrefs() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (
       input: Partial<NotificationPrefs> & { timezone?: string }
@@ -78,12 +74,12 @@ export function useUpdateNotificationPrefs() {
     onSuccess: (data) => {
       // The read hook caches a Degradable envelope, so a direct cache write
       // has to be wrapped in one — a bare payload here would read as undefined.
-      qc.setQueryData(["notification-prefs", user?.id], {
+      qc.setQueryData(["notification-prefs"], {
         data,
         degraded: false,
       })
       // The briefing itself does not change, but its "next at" line does.
-      qc.invalidateQueries({ queryKey: ["digest", user?.id] })
+      qc.invalidateQueries({ queryKey: ["digest"] })
     },
   })
 }
