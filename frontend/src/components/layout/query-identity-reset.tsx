@@ -17,8 +17,11 @@ import { useQueryClient } from "@tanstack/react-query"
  * request exactly once; when the identity actually changes (account switch,
  * sign-out) the whole cache is dropped, so no query can outlive the user it
  * was fetched for. Nothing is cleared on the first known id — that is the
- * initial sign-in, not a switch, and clearing there would throw away the
- * in-flight results we just paid for.
+ * initial sign-in, not a switch — and nothing is cleared when the previous
+ * id was `null` either: that is the pre-hydration (or signed-out) state, and
+ * treating null -> user as a switch refired every query on the sign-in
+ * landing (walkthrough finding, 2026-08-17). Sign-out (user -> null) still
+ * clears, so a later null -> next-user has nothing stale to drop.
  */
 export function QueryIdentityReset() {
   const { isLoaded, user } = useUser()
@@ -33,7 +36,10 @@ export function QueryIdentityReset() {
       seen.current = id
       return
     }
-    if (seen.current === id) return
+    if (seen.current === id || seen.current === null) {
+      seen.current = id
+      return
+    }
 
     seen.current = id
     queryClient.clear()
