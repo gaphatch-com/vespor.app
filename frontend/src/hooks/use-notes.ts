@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type NoteSummary = {
@@ -23,10 +22,9 @@ async function fetchNotes() {
 }
 
 export function useNotes() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["notes", user?.id],
+    queryKey: ["notes"],
     queryFn: fetchNotes,
     staleTime: 30 * 1000,
   })
@@ -43,10 +41,9 @@ async function fetchNote(id: string) {
 }
 
 export function useNote(id: string) {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["note", user?.id, id],
+    queryKey: ["note", id],
     queryFn: () => fetchNote(id),
     staleTime: 10 * 1000,
   })
@@ -60,7 +57,6 @@ export function useNote(id: string) {
 
 export function useCreateNote() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (
       input: { title?: string; subjectId?: string | null } = {}
@@ -74,13 +70,12 @@ export function useCreateNote() {
       return res.json() as Promise<Note>
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["notes", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["notes"] }),
   })
 }
 
 export function useUpdateNote() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -102,15 +97,14 @@ export function useUpdateNote() {
       return res.json()
     },
     onSuccess: (_d, vars) => {
-      qc.invalidateQueries({ queryKey: ["notes", user?.id] })
-      qc.invalidateQueries({ queryKey: ["note", user?.id, vars.id] })
+      qc.invalidateQueries({ queryKey: ["notes"] })
+      qc.invalidateQueries({ queryKey: ["note", vars.id] })
     },
   })
 }
 
 export function useDeleteNote() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/notes/${id}`, { method: "DELETE" })
@@ -118,6 +112,6 @@ export function useDeleteNote() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["notes", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["notes"] }),
   })
 }

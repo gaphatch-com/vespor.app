@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type ResourceLink = {
@@ -19,10 +18,9 @@ async function fetchResourceLinks(subjectId: string) {
 }
 
 export function useResourceLinks(subjectId: string | null) {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["resource-links", user?.id, subjectId],
+    queryKey: ["resource-links", subjectId],
     queryFn: () => fetchResourceLinks(subjectId as string),
     enabled: Boolean(subjectId),
     staleTime: 30 * 1000,
@@ -38,7 +36,6 @@ export function useResourceLinks(subjectId: string | null) {
 
 export function useCreateResourceLink(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: { title: string; url: string }) => {
       const res = await fetch("/api/resource-links", {
@@ -53,13 +50,12 @@ export function useCreateResourceLink(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resource-links", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["resource-links", subjectId] }),
   })
 }
 
 export function useDeleteResourceLink(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/resource-links/${id}`, { method: "DELETE" })
@@ -67,6 +63,6 @@ export function useDeleteResourceLink(subjectId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["resource-links", user?.id, subjectId] }),
+      qc.invalidateQueries({ queryKey: ["resource-links", subjectId] }),
   })
 }

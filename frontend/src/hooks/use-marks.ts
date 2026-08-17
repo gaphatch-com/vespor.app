@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import type { GradeScale } from "@/lib/grade-scales"
 import type { ImportPlan } from "@/lib/import-marks"
 import type { MarksColumn } from "@/lib/marks"
@@ -78,9 +77,8 @@ async function fetchScales() {
 }
 
 export function useMarks() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["marks", user?.id],
+    queryKey: ["marks"],
     queryFn: fetchMarks,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -94,9 +92,8 @@ export function useMarks() {
 }
 
 export function useGradeScales() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["grade-scales", user?.id],
+    queryKey: ["grade-scales"],
     queryFn: fetchScales,
     // Scales are effectively static; refetching them is wasted work.
     staleTime: 60 * 60 * 1000,
@@ -112,8 +109,7 @@ export function useGradeScales() {
 
 function useInvalidateMarks() {
   const qc = useQueryClient()
-  const { user } = useUser()
-  return () => qc.invalidateQueries({ queryKey: ["marks", user?.id] })
+  return () => qc.invalidateQueries({ queryKey: ["marks"] })
 }
 
 export function useCreateAssessment() {

@@ -9,10 +9,10 @@ import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import {
-  useAttendance,
+  useAttendanceDay,
   useMarkAttendance,
-  type AttendanceRecord,
   type AttendanceStatus,
+  type DaySession,
 } from "@/hooks/use-attendance"
 import {
   useClassSlots,
@@ -35,37 +35,17 @@ function sessionDateKey(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
-/** GET /api/attendance returns full rows; the hook's type just doesn't declare
- *  slotId. Local widening — hooks are Plan 01's files, read-only. */
-type SessionRecord = AttendanceRecord & { slotId?: string | null }
-
 const BTN =
   "rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 
 function TodayClassRow({
   slot,
-  dateKey,
+  session,
 }: {
   slot: ClassSlot
-  dateKey: string
+  session: DaySession | undefined
 }) {
-  // Deduped by React Query — two classes of one subject share one fetch.
-  const { data } = useAttendance(slot.subject.id)
   const mark = useMarkAttendance()
-
-  const records = (data?.records ?? []) as SessionRecord[]
-  // Prefer the exact slot; fall back to a same-day row that carries no slotId
-  // (e.g. created by the attendance page's manual mark button).
-  const session =
-    records.find(
-      (r) => r.date.slice(0, 10) === dateKey && r.slotId === slot.id
-    ) ??
-    records.find(
-      (r) =>
-        r.date.slice(0, 10) === dateKey &&
-        r.slotId == null &&
-        r.startTime === slot.startTime
-    )
 
   const marked: AttendanceStatus | "CANCELLED" | null =
     session?.sessionStatus === "CANCELLED"
@@ -184,9 +164,27 @@ function Anchor({ children }: { children: ReactNode }) {
   )
 }
 
+/**
+ * Prefer the row written for this exact slot; fall back to a same-day row that
+ * carries no slotId (e.g. one the attendance page's manual mark button made).
+ * The day endpoint already filters to one date, so only the slot has to match.
+ */
+function sessionFor(
+  sessions: DaySession[] | undefined,
+  slot: ClassSlot
+): DaySession | undefined {
+  if (!sessions) return undefined
+  return (
+    sessions.find((r) => r.slotId === slot.id) ??
+    sessions.find((r) => r.slotId == null && r.startTime === slot.startTime)
+  )
+}
+
 export function TodayClasses() {
   const router = useRouter()
   const { data: slots, isPending, isError, degraded, refetch } = useClassSlots()
+  // One request for the whole day, not one per subject on the timetable.
+  const { data: sessions } = useAttendanceDay(sessionDateKey())
 
   if (isPending) {
     return (
@@ -229,7 +227,6 @@ export function TodayClasses() {
   }
 
   const todayKey = DAY_KEYS[new Date().getDay()]
-  const dateKey = sessionDateKey()
   const todays = slots
     .filter((s) => s.day === todayKey)
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
@@ -262,7 +259,11 @@ export function TodayClasses() {
         ) : (
           <ul className="divide-y divide-border">
             {todays.map((slot) => (
-              <TodayClassRow key={slot.id} slot={slot} dateKey={dateKey} />
+              <TodayClassRow
+                key={slot.id}
+                slot={slot}
+                session={sessionFor(sessions, slot)}
+              />
             ))}
           </ul>
         )}

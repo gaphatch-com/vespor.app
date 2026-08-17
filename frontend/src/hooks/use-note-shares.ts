@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type NoteShare = {
@@ -17,9 +16,8 @@ async function fetchShares(noteId: string) {
 }
 
 export function useNoteShares(noteId: string | null) {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["note-shares", user?.id, noteId],
+    queryKey: ["note-shares", noteId],
     queryFn: () => fetchShares(noteId as string),
     enabled: Boolean(noteId),
     staleTime: 15 * 1000,
@@ -34,7 +32,6 @@ export function useNoteShares(noteId: string | null) {
 
 export function useShareNote(noteId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: { recipientEmail?: string; groupId?: string }) => {
       const res = await fetch(`/api/notes/${noteId}/share`, {
@@ -49,13 +46,12 @@ export function useShareNote(noteId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["note-shares", user?.id, noteId] }),
+      qc.invalidateQueries({ queryKey: ["note-shares", noteId] }),
   })
 }
 
 export function useRevokeShare(noteId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (shareId: string) => {
       const res = await fetch(`/api/notes/${noteId}/share/${shareId}`, {
@@ -65,6 +61,6 @@ export function useRevokeShare(noteId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["note-shares", user?.id, noteId] }),
+      qc.invalidateQueries({ queryKey: ["note-shares", noteId] }),
   })
 }

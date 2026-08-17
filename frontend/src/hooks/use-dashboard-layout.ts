@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { DEFAULT_LAYOUT, type LayoutEntry } from "@/lib/dashboard-widgets"
 import { fetchDegradable } from "@/lib/degraded"
 
@@ -10,9 +9,8 @@ async function fetchLayout() {
 }
 
 export function useDashboardLayout() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["dashboard-layout", user?.id],
+    queryKey: ["dashboard-layout"],
     queryFn: fetchLayout,
     staleTime: 60 * 1000,
   })
@@ -26,7 +24,6 @@ export function useDashboardLayout() {
 
 export function useSaveDashboardLayout() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (widgets: LayoutEntry[]) => {
       const res = await fetch("/api/dashboard-layout", {
@@ -38,6 +35,6 @@ export function useSaveDashboardLayout() {
       return res.json() as Promise<LayoutEntry[]>
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["dashboard-layout", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["dashboard-layout"] }),
   })
 }

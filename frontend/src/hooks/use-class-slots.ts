@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type DayOfWeek = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN"
@@ -32,10 +31,9 @@ async function fetchClassSlots() {
 }
 
 export function useClassSlots() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["class-slots", user?.id],
+    queryKey: ["class-slots"],
     queryFn: fetchClassSlots,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -50,7 +48,6 @@ export function useClassSlots() {
 
 export function useCreateClassSlot() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ClassSlotInput) => {
       const res = await fetch("/api/class-slots", {
@@ -62,13 +59,12 @@ export function useCreateClassSlot() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["class-slots", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["class-slots"] }),
   })
 }
 
 export function useUpdateClassSlot() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -83,13 +79,12 @@ export function useUpdateClassSlot() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["class-slots", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["class-slots"] }),
   })
 }
 
 export function useDeleteClassSlot() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/class-slots/${id}`, { method: "DELETE" })
@@ -97,6 +92,6 @@ export function useDeleteClassSlot() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["class-slots", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["class-slots"] }),
   })
 }

@@ -1,5 +1,20 @@
 # Vespor — Handoff
 
+**Session end 2026-08-17. Wrap-up session: React Query identity refactor verified, committed, pushed on `chore/remove-duplicate-codeql` (1 commit ahead of `main` — the CodeQL-removal commit `3a02a9e`). Full paper trail synced.**
+
+## START HERE — 2026-08-17
+
+- ✅ **React Query identity-free keys + centralized cache reset (DEC-051).** All 34 data hooks under `frontend/src/hooks/` drop `user?.id` from query keys. Why: Clerk hydrates asynchronously, so user-id keys made the first render key off `undefined`, the fetch fire, then the key change on hydration — every query fetched twice per cold load. Keys are now identity-free (each load fires once); isolation moved to `frontend/src/components/layout/query-identity-reset.tsx`, mounted under ClerkProvider in `providers.tsx`, which calls `queryClient.clear()` only when the signed-in identity *changes* (first-known-id is never cleared — initial sign-in is not a switch).
+- ✅ **New `GET /api/attendance/day?date=yyyy-mm-dd`** — one day's session rows across all subjects in one round-trip. The Today screen used to call `/api/attendance?subjectId=…` once per timetable subject, each returning that subject's *entire* history just to find today's row. `use-attendance.ts` + `today-classes.tsx` now consume the day endpoint. Standard route recipe (serviceConfigured → getCurrentUserId → rate limit → strict validation → userId-scoped query); read-only on purpose, session rows still materialize lazily via `lib/sessions.ts`.
+- ✅ **Gates:** `npm run lint` + `npm run build` clean before commit. No browser walkthrough of the refactor — worth doing: the query-key change touches every authenticated screen's fetch behaviour.
+- 📋 **`VERSION_CHECKLIST.md` cleaned:** target date corrected to **10 August 2026** (DEC-050 — launch moved from Aug 1 on the 2026-08-01 founder call), the stale July deploy-SHA warning replaced with a pointer here, "Sign up with email" row added. §1–§7 remain untickable until the launch gate lifts (#158).
+- 🟡 **Production deploy state NOT re-verified this session** (no `vercel` CLI auth here). Last verified: the 2026-08-02 block below. Every ship is a manual `vercel deploy --prod`.
+- 🔴 **Standing blockers, unchanged:** production Clerk is still the dev instance (`pk_test`) — the #1 launch blocker, needs DNS + a user-migration plan (`User` rows key on `clerkId`, a production instance starts with zero users); sign-UP still unverified by machine (Turnstile can't be cleared headlessly); no Stripe/Razorpay keys so `/pricing` sells an unpurchasable tier; Sentry + PostHog not connected. Full runbook: `docs/LAUNCH_READINESS.md`.
+- ▶️ **Next session kickoff:** read `summarizechat.md` (2026-08-17 writeup at top), merge/push `chore/remove-duplicate-codeql` toward `main` via PR (repo convention is squash-merge PRs — zero open PRs as of 2026-07-28), then `vercel deploy --prod` and walk the refactor signed-in: cold-load fetch counts in devtools (each query should fire exactly once), the Today screen's attendance tick strip, then account-switch/sign-out to see the cache clear.
+- ⚠️ **Standing rule, again:** never `git add -A` here — parallel sessions share this working tree.
+
+---
+
 **Session end 2026-08-02. Everything merged to `main` and deployed. Tree clean apart from a parallel session's in-flight work.**
 
 ## START HERE — 2026-08-02

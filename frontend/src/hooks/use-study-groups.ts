@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type StudyGroup = {
@@ -28,9 +27,8 @@ async function fetchGroups() {
 }
 
 export function useStudyGroups() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["study-groups", user?.id],
+    queryKey: ["study-groups"],
     queryFn: fetchGroups,
     staleTime: 30 * 1000,
   })
@@ -44,7 +42,6 @@ export function useStudyGroups() {
 
 export function useCreateGroup() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: {
       name: string
@@ -60,13 +57,12 @@ export function useCreateGroup() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["study-groups", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["study-groups"] }),
   })
 }
 
 export function useJoinGroup() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/study-groups/${id}/join`, {
@@ -76,13 +72,12 @@ export function useJoinGroup() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["study-groups", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["study-groups"] }),
   })
 }
 
 export function useLeaveGroup() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/study-groups/${id}/join`, {
@@ -95,13 +90,12 @@ export function useLeaveGroup() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["study-groups", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["study-groups"] }),
   })
 }
 
 export function useDeleteGroup() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/study-groups/${id}`, { method: "DELETE" })
@@ -109,7 +103,7 @@ export function useDeleteGroup() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["study-groups", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["study-groups"] }),
   })
 }
 
@@ -131,9 +125,8 @@ async function fetchMessages(
 const POLL_MS = 4000
 
 export function useGroupMessages(groupId: string | null) {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["group-messages", user?.id, groupId],
+    queryKey: ["group-messages", groupId],
     queryFn: () => fetchMessages(groupId as string),
     enabled: Boolean(groupId),
     refetchInterval: POLL_MS,
@@ -149,7 +142,6 @@ export function useGroupMessages(groupId: string | null) {
 
 export function useSendGroupMessage(groupId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (body: string) => {
       const res = await fetch(`/api/study-groups/${groupId}/messages`, {
@@ -161,6 +153,6 @@ export function useSendGroupMessage(groupId: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["group-messages", user?.id, groupId] }),
+      qc.invalidateQueries({ queryKey: ["group-messages", groupId] }),
   })
 }

@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type ScheduleBlockSource = "GENERATED" | "MANUAL"
@@ -33,9 +32,8 @@ async function fetchSchedule(date: string) {
 }
 
 export function useSchedule(date: string) {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["schedule", user?.id, date],
+    queryKey: ["schedule", date],
     queryFn: () => fetchSchedule(date),
     staleTime: 15 * 1000,
   })
@@ -49,7 +47,6 @@ export function useSchedule(date: string) {
 
 export function useGenerateSchedule() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       date,
@@ -70,13 +67,12 @@ export function useGenerateSchedule() {
       return res.json()
     },
     onSuccess: (_d, vars) =>
-      qc.invalidateQueries({ queryKey: ["schedule", user?.id, vars.date] }),
+      qc.invalidateQueries({ queryKey: ["schedule", vars.date] }),
   })
 }
 
 export function useAddScheduleBlock() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ManualBlockInput) => {
       const res = await fetch("/api/schedule", {
@@ -91,13 +87,12 @@ export function useAddScheduleBlock() {
       return res.json()
     },
     onSuccess: (_d, vars) =>
-      qc.invalidateQueries({ queryKey: ["schedule", user?.id, vars.date] }),
+      qc.invalidateQueries({ queryKey: ["schedule", vars.date] }),
   })
 }
 
 export function useUpdateScheduleBlock(date: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -118,13 +113,12 @@ export function useUpdateScheduleBlock(date: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["schedule", user?.id, date] }),
+      qc.invalidateQueries({ queryKey: ["schedule", date] }),
   })
 }
 
 export function useDeleteScheduleBlock(date: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/schedule/${id}`, { method: "DELETE" })
@@ -132,6 +126,6 @@ export function useDeleteScheduleBlock(date: string) {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["schedule", user?.id, date] }),
+      qc.invalidateQueries({ queryKey: ["schedule", date] }),
   })
 }

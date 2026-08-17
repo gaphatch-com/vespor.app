@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import type { HabitFrequency, DayOfWeek } from "@/lib/habit-tracker"
 import { fetchDegradable, type Degradable } from "@/lib/degraded"
 
@@ -32,10 +31,9 @@ async function fetchHabits() {
 }
 
 export function useHabits() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["habits", user?.id],
+    queryKey: ["habits"],
     queryFn: fetchHabits,
     staleTime: 60 * 1000,
   })
@@ -49,7 +47,6 @@ export function useHabits() {
 
 export function useCreateHabit() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: HabitInput) => {
       const res = await fetch("/api/habits", {
@@ -60,13 +57,12 @@ export function useCreateHabit() {
       if (!res.ok) throw new Error("Failed to create habit")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["habits", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["habits"] }),
   })
 }
 
 export function useUpdateHabit() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -80,20 +76,19 @@ export function useUpdateHabit() {
       if (!res.ok) throw new Error("Failed to update habit")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["habits", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["habits"] }),
   })
 }
 
 export function useDeleteHabit() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/habits/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Failed to delete habit")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["habits", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["habits"] }),
   })
 }
 
@@ -101,8 +96,7 @@ export function useDeleteHabit() {
 // locally before the request round-trips, and rolls back on error.
 export function useToggleHabitLog() {
   const qc = useQueryClient()
-  const { user } = useUser()
-  const queryKey = ["habits", user?.id]
+  const queryKey = ["habits"]
 
   return useMutation({
     mutationFn: async ({

@@ -2,7 +2,6 @@
 
 import { useRef } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { Download, File as FileIcon, FolderOpen, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Panel } from "@/components/control/panel"
@@ -22,7 +21,6 @@ import { downloadFile, formatBytes, useFiles } from "@/hooks/use-files"
  */
 function useUploadSubjectFile(subjectId: string) {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (file: File) => {
       const form = new FormData()
@@ -35,7 +33,7 @@ function useUploadSubjectFile(subjectId: string) {
       }
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["files", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["files"] }),
   })
 }
 

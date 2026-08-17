@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import type { CertStatus } from "@/lib/certifications"
 import { fetchDegradable } from "@/lib/degraded"
 
@@ -30,9 +29,8 @@ async function fetchCertifications() {
 }
 
 export function useCertifications() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["certifications", user?.id],
+    queryKey: ["certifications"],
     queryFn: fetchCertifications,
     staleTime: 60 * 1000,
   })
@@ -46,7 +44,6 @@ export function useCertifications() {
 
 export function useCreateCertification() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: CertificationInput) => {
       const res = await fetch("/api/certifications", {
@@ -61,13 +58,12 @@ export function useCreateCertification() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["certifications", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["certifications"] }),
   })
 }
 
 export function useDeleteCertification() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/certifications/${id}`, {
@@ -77,6 +73,6 @@ export function useDeleteCertification() {
       return res.json()
     },
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["certifications", user?.id] }),
+      qc.invalidateQueries({ queryKey: ["certifications"] }),
   })
 }

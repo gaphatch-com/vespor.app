@@ -16,7 +16,7 @@
 **Every unit of work done on this project, organized by date first** — so entries
 can be worked through chronologically instead of jumping between topic tabs.
 Covers the full history: 2026-06-28 (`4b6ab14`, the very first commit) through
-2026-08-02.
+2026-08-17.
 
 > **Two builders (confirmed 2026-07-28).** Vespor is built by **Nisham** and
 > **Affan** — between them every layer, including the QA and ops work this file
@@ -48,7 +48,38 @@ Covers the full history: 2026-06-28 (`4b6ab14`, the very first commit) through
 
 ---
 
-## Project Status Snapshot (as of 2026-08-02, end of day)
+## Project Status Snapshot (as of 2026-08-17, end of day)
+
+> **2026-08-17 — Query keys identity-free; the Today screen's attendance is one
+> round-trip.** On branch `chore/remove-duplicate-codeql` and **uncommitted** —
+> nothing merged to `main`, nothing deployed. All 34 hooks under
+> `frontend/src/hooks/` dropped `user?.id` from their React Query keys: keys
+> carrying the Clerk user id look like cache isolation, but Clerk hydrates
+> asynchronously — first render keys off `undefined`, fetch fires, Clerk
+> resolves, key changes, every query refetches. Every request was doubling on
+> every cold load. Keys are now identity-free and each load fires exactly once.
+> Cache isolation is centralized in the new `QueryIdentityReset` component
+> (mounted inside `ClerkProvider` via `providers.tsx`): it clears the whole
+> QueryClient cache when the signed-in identity actually changes (account
+> switch / sign-out) and deliberately skips the first known id — initial
+> sign-in is not a switch (DEC-051). New route
+> **`GET /api/attendance/day?date=yyyy-mm-dd`** returns every attendance record
+> for one day across all subjects in one round-trip; the Today screen used to
+> call `/api/attendance?subjectId=…` once per timetable subject, each
+> downloading that subject's full history for a single row. `use-attendance.ts`
+> rewritten around it; `today-classes.tsx` fetches the day once. Also on the
+> branch: the duplicate CodeQL workflow removed (`3a02a9e`, the branch's
+> committed head); `VERSION_CHECKLIST.md` gained a "Sign up with email"
+> onboarding row (+ formatting fixes); week-of-Aug-11 plans in
+> `docs/team/{affan,nisham,sumayya}/TASKS.md` (production Clerk key swap,
+> CI-green verification, authenticated E2E pass with Sumayya, service-key
+> flips). `main` = `f67aa7f` (PR #177, TipTap v3 — landed 2026-08-06). ✅ The
+> PR #176/#177 gap is now closed — backfilled into CHANGELOG.md, WORKLOG.md and
+> the dated Work Log below on 2026-08-17. Still missing from THIS dated Work
+> Log: the 08-01/08-02 sessions (they are logged in CHANGELOG.md/WORKLOG.md),
+> and the Appendix is behind per its own note.
+
+## Project Status Snapshot (as of 2026-08-02, end of day — superseded above)
 
 > **2026-08-02 — frontend rebuild merged and deployed.** All 17 commits from
 > `feat/frontend-rebuild` (3c7ac29 through 060b24c) merged to `main` and
@@ -457,6 +488,29 @@ Full bios: `docs/TEAM.md`, `docs/TEAM_OVERVIEW.md`, `docs/Gaphatch.md`.
 ## Work Log — by Date
 
 One section per calendar day, newest first — the main organizing structure. Each day is a single table with a **Category** column; copy each day's table as one block into your Google Sheet (or paste everything into one continuous sheet with a Date column) and use Sheets' own sort/filter to slice by Category — easier to keep in sync than juggling separate category tabs.
+
+### 2026-08-17 — Monday (React Query keys identity-free · attendance-day endpoint · duplicate CodeQL removed)
+
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+| ---- | -------- | --------------------------------- | ----- | --- | --- |
+| —    | Performance | **All 34 hooks under `frontend/src/hooks/` dropped `user?.id` from their React Query keys** (`use-ai`, `use-attendance`, `use-certifications`, `use-class-slots`, `use-community`, `use-dashboard-layout`, `use-digest`, `use-expenses`, `use-files`, `use-formulas`, `use-forum`, `use-friends`, `use-habits`, `use-internship-applications`, `use-library-items`, `use-marks`, `use-modules`, `use-note-shares`, `use-notes`, `use-resource-links`, `use-resume`, `use-review`, `use-schedule`, `use-shared-notes`, `use-skills`, `use-study-groups`, `use-study-sessions`, `use-subjects`, `use-tasks`, `use-telegram`, `use-user`, `use-whatsapp`, plus more). Problem being fixed: keys carrying the Clerk user id look like cache isolation, but Clerk hydrates asynchronously — first render keys off `undefined`, fetch fires, Clerk resolves, key changes, every query refetches. **Every request was doubling on every cold load.** Keys are now identity-free; each load fires every request exactly once. | frontend/src/hooks/** (34 files) | Per-key user ids were a race with async hydration, not cache isolation. | branch `chore/remove-duplicate-codeql` (uncommitted) |
+| —    | Web Feature | **New `QueryIdentityReset` component — cache isolation centralized in one mount.** Watches the signed-in Clerk identity and calls `queryClient.clear()` only when it actually changes (account switch / sign-out). The **first known id is NOT cleared** — that is the initial sign-in, not a switch, and clearing there would throw away the in-flight results the cold load just paid for. Mounted inside `ClerkProvider` via `providers.tsx` (only when the Clerk publishable key exists, so the app still builds before auth is wired). | frontend/src/components/layout/query-identity-reset.tsx (new), frontend/src/components/layout/providers.tsx | The mechanism replacing per-key user ids. DEC-051. | branch `chore/remove-duplicate-codeql` (uncommitted) |
+| —    | Web Feature | **New `GET /api/attendance/day?date=yyyy-mm-dd` — every attendance record on one day, across all subjects, in one round-trip.** Standard recipe: `serviceConfigured()` guard → `getCurrentUserId()` → `checkRateLimit` (`RATE_LIMITS.read`) → regex validation of the date param (400 unless `yyyy-mm-dd`) → userId-scoped Prisma query → `Cache-Control: private, max-age=15`. Read-only on purpose — session rows stay materialised lazily by `lib/sessions.ts` via the existing summary/unmarked endpoints. | frontend/src/app/api/attendance/day/route.ts (new) | The Today screen called `/api/attendance?subjectId=…` once per distinct timetable subject, each returning that subject's ENTIRE history just to find today's row — N requests + a full history download to render N tick marks. | branch `chore/remove-duplicate-codeql` (uncommitted) |
+| —    | Performance | **Today screen fetches the day once.** `use-attendance.ts` rewritten to consume the day endpoint (day records carry `slotId`, which the per-subject shape omits — the Today screen needs it to tell a lecture from a lab); `today-classes.tsx` fetches the day once instead of per-subject history. | frontend/src/hooks/use-attendance.ts, frontend/src/components/dashboard/today-classes.tsx | The same information for one day, once. | branch `chore/remove-duplicate-codeql` (uncommitted) |
+| —    | CI/DevOps | **Duplicate CodeQL workflow removed.** One CodeQL config remains; the private-plan code-scanning caveat (RISK-10) is unchanged. | .github/workflows/ | The repo carried two CodeQL workflows doing the same job. | `3a02a9e` (committed head of the branch) |
+| —    | Docs | **`VERSION_CHECKLIST.md` updated** — a **"Sign up with email" row added to the onboarding section**, plus formatting fixes. | VERSION_CHECKLIST.md | The Beta V1 launch instrument must reflect the real sign-up flow. | branch `chore/remove-duplicate-codeql` (uncommitted) |
+| —    | Docs | **Week-of-Aug-11 plans added to the team trackers** — production Clerk key swap, CI-green verification, authenticated E2E pass with Sumayya, service-key flips. | docs/team/{affan,nisham,sumayya}/TASKS.md | Pre-launch week planning for the two-person build. | branch `chore/remove-duplicate-codeql` (uncommitted) |
+
+**End of day.** The React Query refactor, the day endpoint, the Today-screen change and the doc updates are all **uncommitted** on `chore/remove-duplicate-codeql` (42 modified + 2 new files) — the main session commits and merges. `main` = `f67aa7f` (PR #177, TipTap v3 — landed 2026-08-06). ✅ **The PR #176/#177 backfill gap is closed:** the `### 2026-08-06` section above logs the Tailwind v4 (PR #176) and TipTap v3 (PR #177) merges, mirroring the new CHANGELOG.md/WORKLOG.md entries. Still missing from THIS dated log: the 08-01/08-02 sessions (present in CHANGELOG.md/WORKLOG.md); the Appendix is behind per its own note.
+
+### 2026-08-06 — Thursday (Tailwind v4 and TipTap v3 migrated — PRs #176/#177)
+
+| Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
+| ---- | -------- | --------------------------------- | ----- | --- | --- |
+| —    | CI/DevOps | **Tailwind v4 migration (PR #176).** Dependabot #173 bumped `tailwindcss` 3.4.19 → 4.3.3 and the build failed on `darkMode: ["class"]` no longer being a valid config type — that was a migration, not a bump. v4 is CSS-first: `tailwind.config.ts` deleted, its theme now an `@theme` block in `globals.css` (all 47 colour tokens plus every radius/font token carried over — checked by diffing the token names out of both files, not by eye); `darkMode: ["class"]` became `@custom-variant dark`; the container config became `@utility container`; `postcss.config.mjs` uses `@tailwindcss/postcss` (postcss-import + autoprefixer dropped — built into v4); `tailwindcss-animate` loads via `@plugin`. Ran with the official `@tailwindcss/upgrade` codemod, then reviewed: it renamed utilities in ~130 of the app's 245 components across 91 files (+1120/−1104). The codemod got three things wrong, all the same mistake — `outline` is both a Tailwind utility and a shadcn Button variant, so `variant="outline"` was rewritten to `variant="outline-solid"` in three files and broke the type-check; reverted (the one real class usage kept the rename). Verified: lint clean; production build passes both with Clerk keys and with `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` empty (what CI does); landing and waitlist render correctly in a browser with the custom palette, serif accents, cards and countdown intact; the dark variant applies. | frontend/ — 91 files (`globals.css`, `postcss.config.mjs`, `tailwind.config.ts` deleted, ~130 components) | Dependabot #173's "bump" was actually a framework migration; the old config type stopped being valid in v4. | `46245d8` (merged `4ae65f1`) |
+| —    | CI/DevOps | **TipTap v3 migration (PR #177).** Dependabot #170/#172 each bumped one `@tiptap/*` package to v3 and both failed TS2769 — TipTap requires every `@tiptap/*` package on a matching major, so a one-package bump produces a mismatched schema whose types do not line up; split across two PRs, neither could ever pass. Bumping all five together (react, starter-kit, pm, extension-task-item, extension-task-list) compiles with **no source change at all** — only one file imports TipTap, and every API it uses (`useEditor`, `EditorContent`, the `toggle*` chain commands, `isActive`) is unchanged in v3. The real risk was stored notes still parsing: v3's StarterKit adds link, underline and list-keymap and drops nothing this editor produces — verified by building the v3 schema from the exact extension list this component uses (registers every node/mark the toolbar can create: heading, bulletList, orderedList, listItem, taskList, taskItem, blockquote, codeBlock, horizontalRule, hardBreak) and round-tripping a representative stored doc through `nodeFromJSON` + `check()` with its text intact. Lint clean; production build passes with and without Clerk keys. **NOT verified: the editor driven by hand** — /notes is behind auth, so nobody has typed into it under v3. | frontend/package.json, package-lock.json | A partial major bump of TipTap can never typecheck; the whole set must move together. | `31bc36f` (merged `f67aa7f`) |
+
+**End of day.** `main` = `f67aa7f` (PR #177, TipTap v3). Backfilled 2026-08-17: these two merges were never logged in CHANGELOG.md/WORKLOG.md; the gap is now closed there and here.
 
 ### 2026-07-28 — Tuesday (v1 parity gaps closed · onboarding provisions the account · first real browser walkthrough)
 

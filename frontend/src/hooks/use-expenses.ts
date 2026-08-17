@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import type { Bucket, Granularity } from "@/lib/expenses"
 import { fetchDegradable } from "@/lib/degraded"
 
@@ -59,9 +58,8 @@ async function fetchExpenses() {
 }
 
 export function useExpenses() {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["expenses", user?.id],
+    queryKey: ["expenses"],
     queryFn: fetchExpenses,
     staleTime: 30 * 1000,
   })
@@ -81,9 +79,8 @@ async function fetchSummary(granularity: Granularity) {
 }
 
 export function useExpenseSummary(granularity: Granularity) {
-  const { user } = useUser()
   const query = useQuery({
-    queryKey: ["expenses-summary", user?.id, granularity],
+    queryKey: ["expenses-summary", granularity],
     queryFn: () => fetchSummary(granularity),
     staleTime: 30 * 1000,
   })
@@ -97,7 +94,6 @@ export function useExpenseSummary(granularity: Granularity) {
 
 export function useCreateExpense() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: ExpenseInput) => {
       const res = await fetch("/api/expenses", {
@@ -112,15 +108,14 @@ export function useCreateExpense() {
       return res.json()
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["expenses", user?.id] })
-      qc.invalidateQueries({ queryKey: ["expenses-summary", user?.id] })
+      qc.invalidateQueries({ queryKey: ["expenses"] })
+      qc.invalidateQueries({ queryKey: ["expenses-summary"] })
     },
   })
 }
 
 export function useDeleteExpense() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/expenses/${id}`, { method: "DELETE" })
@@ -128,8 +123,8 @@ export function useDeleteExpense() {
       return res.json()
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["expenses", user?.id] })
-      qc.invalidateQueries({ queryKey: ["expenses-summary", user?.id] })
+      qc.invalidateQueries({ queryKey: ["expenses"] })
+      qc.invalidateQueries({ queryKey: ["expenses-summary"] })
     },
   })
 }

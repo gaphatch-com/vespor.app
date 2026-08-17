@@ -1,7 +1,6 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useUser } from "@clerk/nextjs"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type TaskPriority = "LOW" | "MEDIUM" | "HIGH"
@@ -31,10 +30,9 @@ async function fetchTasks() {
 }
 
 export function useTasks() {
-  const { user } = useUser()
 
   const query = useQuery({
-    queryKey: ["tasks", user?.id],
+    queryKey: ["tasks"],
     queryFn: fetchTasks,
     staleTime: 60 * 1000,
   })
@@ -48,7 +46,6 @@ export function useTasks() {
 
 export function useCreateTask() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (input: TaskInput) => {
       const res = await fetch("/api/tasks", {
@@ -59,13 +56,12 @@ export function useCreateTask() {
       if (!res.ok) throw new Error("Failed to create task")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["tasks", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["tasks"] }),
   })
 }
 
 export function useUpdateTask() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async ({
       id,
@@ -79,19 +75,18 @@ export function useUpdateTask() {
       if (!res.ok) throw new Error("Failed to update task")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["tasks", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["tasks"] }),
   })
 }
 
 export function useDeleteTask() {
   const qc = useQueryClient()
-  const { user } = useUser()
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/tasks/${id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Failed to delete task")
       return res.json()
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["tasks", user?.id] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["tasks"] }),
   })
 }
