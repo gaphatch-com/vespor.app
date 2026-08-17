@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import { useSearchParams } from "next/navigation"
 import { PageHeader } from "@/components/layout/page-header"
-import { AttendanceSection } from "@/components/life/attendance-section"
+import { AiChatSection } from "@/components/life/ai-chat-section"
 import { ExpensesSection } from "@/components/life/expenses-section"
 import { HabitsSection } from "@/components/life/habits-section"
 import { MarksSection } from "@/components/life/marks-section"
@@ -50,7 +50,7 @@ export default function LifePage() {
         eyebrow="Life"
         title="Your week, "
         accent="in order"
-        subtitle="Tasks, habits, attendance, classes, and marks at a glance."
+        subtitle="Tasks, habits, classes, and marks — plus Ask Vespor — at a glance."
       />
       <div className="flex flex-col gap-4">
         {/* Tasks is the one card here with an inline mutation — a checkbox that
@@ -63,7 +63,7 @@ export default function LifePage() {
               list (contracts §8: "scrolls to / expands"), which is where habit
               edit and delete live now that the /tasks tab is gone. */}
           <HabitsSection expanded={view === "habits"} />
-          <AttendanceSection />
+          <AiChatSection />
           <TimetableSection />
           <MarksSection />
           <ScheduleSection />
