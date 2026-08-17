@@ -3,7 +3,7 @@
 Welcome to **Vespor** — the academic second brain for college students.
 
 ## New to the team? Do this:
-**→ Open [`docs/ONBOARDING.md`](./docs/ONBOARDING.md)** and follow the steps.
+**→ Open [`docs/ONBOARDING.md`](./docs/archive/ONBOARDING.md)** and follow the steps.
 
 It walks you from *accepting the GitHub invite* → setup → running the app → **finding your folder** → your first pull request. ~30–45 minutes.
 

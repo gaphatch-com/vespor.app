@@ -1,5 +1,7 @@
 # CODEBASE_MAP — where things live
 
+> Target-state map — reflects the organization after the 2026-08-17 restructure completes. See the table's rows for which folders exist today.
+
 Read this before touching code. Feature code lives in `frontend/src/features/<feature>/`;
 shared code in `lib/` or `components/`. `app/` is Next routing ONLY (never add logic there).
 
@@ -18,5 +20,5 @@ shared code in `lib/` or `components/`. `app/` is Next routing ONLY (never add l
 | `frontend/src/components/ui` | shadcn primitives | add with `npx shadcn@2 add` |
 | `frontend/src/components/layout` | shell: sidebar, topbar, providers | |
 | `frontend/src/components/shared` | async-states, hub-section, stream-picker | |
-| `frontend/src/store` `types` | Zustand store, shared types | |
+| `frontend/src/store`, `frontend/src/types` | Zustand store, shared types | |
 | `database/` | Prisma schema + migrations | schema edits → `npm run db:migrate` → `npm run sync:schema` |
