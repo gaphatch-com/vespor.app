@@ -17,6 +17,13 @@
 | — | Changed | Week-of-Aug-11 plans committed (Clerk prod swap, CI-green verification, E2E pass) | `docs/team/{affan,nisham,sumayya}/TASKS.md` | Teammate task sync | — |
 | — | Changed | Session-end paper trail: HANDOFF block, summarizechat writeup, project-space trackers, workupdate ledger | `HANDOFF.md`, `summarizechat.md`, `docs/project-space/*`, `workupdate.md` | Standing rule — next session resumes from HANDOFF + summarizechat | — |
 | — | Shipped | Committed code + docs and pushed branch `chore/remove-duplicate-codeql` | git | Full wrap-up per founder request | — |
+| — | Verified | Signed-in prod walkthrough (2 real accounts, Playwright) — one fetch per query, day endpoint, A→B cache clear all PASS | prod | QA of the identity refactor | — |
+| — | Fixed | `QueryIdentityReset` cleared cache on null→user (pre-hydration null recorded as first-known) — one wasted wave on sign-in landing | `frontend/src/components/layout/query-identity-reset.tsx` (PR #185) | Walkthrough finding; null→user is arrival, not switch | — |
+| — | Added | Ask Vespor chat section on `/life`; Attendance card removed (attendance stays in subject tabs + `/attendance`); `ChatPanel` extracted from `/ai/chat` | `frontend/src/components/{life/ai-chat-section,ai/chat-panel}.tsx`, `life/page.tsx` (PR #186) | Founder request — chat replaces attendance on the hub | — |
+| — | Added | `.vercelignore` — excludes native apps/docs/worktrees/node_modules from the Vercel upload | repo root | Tree exceeded Vercel's 15000-file cap (`missing_archive`); four npm workspaces stay for the root install | — |
+| — | Fixed | `groq.ts` `segments?: unknown` cast typed — Vercel build failed while local passed (fresh install, newer TS; file was untracked so CI never saw it) | `frontend/src/lib/groq.ts` (`bcad4c9`) | Deploys upload the working tree, not git HEAD | — |
+| — | Fixed | iOS: xcodegen regen (AI files missing from project), QuizView "New quiz" let-shadowing, onboarding Finish no-op → `onFinished` closure lands user in MainTabView | `ios-native/` (`8b8818b`, branch `feat/ios-native-rebuild`) | Build broken + stuck-on-setup after Finish | — |
+| — | Deployed | Three prod deploys: `vespor-azj08u1vz` → `vespor-bjv3aodsv` → `vespor-9xizirz4n`, all Ready on vespor.app | Vercel | Refactor + #185 + #186 to production | — |
 
 ---
 

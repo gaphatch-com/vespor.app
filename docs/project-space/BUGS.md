@@ -4,7 +4,7 @@ Every bug that shows up goes here. When it's fixed, flip the status and add the 
 
 **Status:** 🆕 Open · 🔧 In progress · ✅ Fixed · ↩️ Reopened
 **Severity:** 🔴 Blocker · 🟠 Major · 🟡 Minor
-_Last updated: 2026-08-02._
+_Last updated: 2026-08-17._
 
 > **How to add one:** next `BUG-###` ID, today's date, what happened, where, severity, status `🆕 Open`. On fix: status `✅ Fixed` + fix date + PR.
 
@@ -24,6 +24,7 @@ _Last updated: 2026-08-02._
 
 | ID | Sev | Found | Fixed | Bug | Fix |
 |---|---|---|---|---|---|
+| BUG-082 | 🟠 | 2026-08-17 | 2026-08-17 | **iOS onboarding Finish was a no-op — the flow never left.** `OnboardingFlow` is presented inline, so `dismiss()` after Finish did nothing and the user stayed stuck on the setup screen. Found during the native iOS rebuild session (branch `feat/ios-native-rebuild`). | The flow now takes an `onFinished` closure; `RootView` flips its onboarding flag to land in `MainTabView`. Ref `8b8818b`. |
 | BUG-058 | 🟠 | 2026-07-31 | 2026-07-31 | **/subjects page had NO error state** — failed fetch showed "Add your first subject" to a student with twelve, inviting them to recreate one | Four-state loading/error/data/empty renders; fetch failure now shows error card with retry, not a false empty state |
 | BUG-059 | 🟠 | 2026-07-31 | 2026-07-31 | **/community inferred entitlement from failure** — `canUpload = data?.canUpload ?? false` turned any 503 into "Uploading is Pro" for paying PRO users | Renamed to Library; four-state rendering distinguishes error from data absence; false entitlement claim is gone |
 | BUG-060 | 🟠 | 2026-07-31 | 2026-07-31 | **/settings misreported Pro storage ceiling** — `limit ?? 1_073_741_824` substituted the Free 1GB cap on any hook failure | Four-state rendering; storage ceiling reads as "—" (unknown) on error, not a substitute guess |
