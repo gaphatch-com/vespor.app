@@ -21,6 +21,7 @@ import {
 } from "@/hooks/use-class-slots"
 import { subjectColorVar } from "@/lib/subject-colors"
 import { cn } from "@/lib/utils"
+import { istDateParts } from "@/lib/ist-time"
 
 // JS getDay() order, so today's key is a direct index.
 const DAY_KEYS: DayOfWeek[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
@@ -226,7 +227,9 @@ export function TodayClasses() {
     )
   }
 
-  const todayKey = DAY_KEYS[new Date().getDay()]
+  // Weekday via IST, not `new Date().getDay()`: SSR (UTC) and the client
+  // (IST) can disagree about "today" around midnight — hydration error #425.
+  const todayKey = DAY_KEYS[istDateParts().weekday]
   const todays = slots
     .filter((s) => s.day === todayKey)
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
