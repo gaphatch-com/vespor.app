@@ -19,12 +19,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useStudyGroups } from "@/hooks/use-study-groups"
+import { useStudyGroups } from "@/features/forum/hooks/use-study-groups"
 import {
   useNoteShares,
   useShareNote,
   useRevokeShare,
-} from "@/hooks/use-note-shares"
+} from "@/features/notes/hooks/use-note-shares"
 
 export function ShareNoteDialog({
   open,

@@ -9,7 +9,7 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { timeAgo } from "@/components/forum/time-ago"
-import { useForumPosts } from "@/hooks/use-forum"
+import { useForumPosts } from "@/features/forum/hooks/use-forum"
 
 export function ForumSection() {
   const router = useRouter()

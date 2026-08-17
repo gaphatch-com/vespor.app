@@ -7,7 +7,7 @@ import {
   useUpdateScheduleBlock,
   useDeleteScheduleBlock,
   type ScheduleBlock,
-} from "@/hooks/use-schedule"
+} from "@/features/schedule/hooks/use-schedule"
 
 export function ClassSlotRow({
   startTime,

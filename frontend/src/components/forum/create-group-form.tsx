@@ -5,7 +5,7 @@ import { Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useCreateGroup } from "@/hooks/use-study-groups"
+import { useCreateGroup } from "@/features/forum/hooks/use-study-groups"
 
 export function CreateGroupForm() {
   const create = useCreateGroup()

@@ -6,9 +6,9 @@ import { Panel } from "@/components/control/panel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { MarginMeter } from "@/components/attendance/margin-meter"
-import { useUpdateSubject, type Subject } from "@/hooks/use-subjects"
-import { useAttendanceSummary } from "@/hooks/use-attendance"
-import { useMarks } from "@/hooks/use-marks"
+import { useUpdateSubject, type Subject } from "@/features/subjects/hooks/use-subjects"
+import { useAttendanceSummary } from "@/features/attendance/hooks/use-attendance"
+import { useMarks } from "@/features/marks/hooks/use-marks"
 import {
   SUBJECT_BG,
   SUBJECT_COLOR_KEYS,

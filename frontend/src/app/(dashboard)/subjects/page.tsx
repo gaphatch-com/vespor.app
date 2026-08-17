@@ -17,7 +17,7 @@ import {
   useSubjects,
   useDeleteSubject,
   type Subject,
-} from "@/hooks/use-subjects"
+} from "@/features/subjects/hooks/use-subjects"
 
 export default function SubjectsPage() {
   const {

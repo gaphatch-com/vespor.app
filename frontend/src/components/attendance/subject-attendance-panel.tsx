@@ -16,7 +16,7 @@ import {
   useMarkAttendance,
   useSetThreshold,
   type AttendanceStatus,
-} from "@/hooks/use-attendance"
+} from "@/features/attendance/hooks/use-attendance"
 import { countSessions, marginSentence, summarize } from "@/lib/attendance/bunk-calculator"
 import { cn } from "@/lib/utils"
 

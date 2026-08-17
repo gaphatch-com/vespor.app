@@ -13,7 +13,7 @@ import { openNewSubject } from "@/components/shared/global-actions-host"
 import { ImportMarks } from "@/components/marks/import-marks"
 import { SubjectMarksCard } from "@/components/marks/subject-marks-card"
 import { TermProgress } from "@/components/marks/term-progress"
-import { useGradeScales, useMarks } from "@/hooks/use-marks"
+import { useGradeScales, useMarks } from "@/features/marks/hooks/use-marks"
 import { scaleById } from "@/lib/grade-scales"
 
 export default function MarksPage() {

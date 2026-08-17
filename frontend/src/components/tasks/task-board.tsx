@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Circle } from "lucide-react"
-import type { Task, TaskPriority } from "@/hooks/use-tasks"
+import type { Task, TaskPriority } from "@/features/tasks/hooks/use-tasks"
 
 const COLUMNS: { key: TaskPriority; label: string; dot: string }[] = [
   { key: "HIGH", label: "High", dot: "bg-destructive" },

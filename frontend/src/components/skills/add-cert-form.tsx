@@ -5,7 +5,7 @@ import { Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useCreateCertification } from "@/hooks/use-certifications"
+import { useCreateCertification } from "@/features/skills/hooks/use-certifications"
 
 export function AddCertForm() {
   const create = useCreateCertification()

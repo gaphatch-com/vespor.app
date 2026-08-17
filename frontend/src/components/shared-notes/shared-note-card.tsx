@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import type { SharedNoteSummary } from "@/hooks/use-shared-notes"
+import type { SharedNoteSummary } from "@/features/notes/hooks/use-shared-notes"
 
 /**
  * One shared note. A Link, not a button-with-router.push: middle-click and

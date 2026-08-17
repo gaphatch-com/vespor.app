@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
 import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
-import { useAttendanceSummary } from "@/hooks/use-attendance"
+import { useAttendanceSummary } from "@/features/attendance/hooks/use-attendance"
 
 /**
  * The verdict hero — the product's soul, kept. One gauge, the verdict in

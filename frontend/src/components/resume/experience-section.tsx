@@ -16,7 +16,7 @@ import {
   useAddExperience,
   useDeleteExperience,
   type ResumeExperience,
-} from "@/hooks/use-resume"
+} from "@/features/resume/hooks/use-resume"
 
 export function ExperienceSection() {
   const {

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { History } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { useSetCarriedAttendance } from "@/hooks/use-attendance"
+import { useSetCarriedAttendance } from "@/features/attendance/hooks/use-attendance"
 import { fieldClass as baseFieldClass } from "@/lib/field"
 import { cn } from "@/lib/utils"
 

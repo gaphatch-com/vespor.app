@@ -10,7 +10,7 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { useDecks } from "@/hooks/use-ai"
-import { useNotes } from "@/hooks/use-notes"
+import { useNotes } from "@/features/notes/hooks/use-notes"
 
 export function ContinueSection() {
   const router = useRouter()

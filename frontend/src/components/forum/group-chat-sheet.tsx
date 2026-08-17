@@ -17,7 +17,7 @@ import {
   useGroupMessages,
   useSendGroupMessage,
   type StudyGroup,
-} from "@/hooks/use-study-groups"
+} from "@/features/forum/hooks/use-study-groups"
 
 export function GroupChatSheet({
   group,

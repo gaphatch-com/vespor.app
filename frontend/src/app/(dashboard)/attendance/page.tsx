@@ -21,8 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useAttendanceSummary } from "@/hooks/use-attendance"
-import { useSubjects } from "@/hooks/use-subjects"
+import { useAttendanceSummary } from "@/features/attendance/hooks/use-attendance"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
 import { cn } from "@/lib/utils"
 
 // Past this many subjects a chip row stops scanning and starts wrapping into

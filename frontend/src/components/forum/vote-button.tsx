@@ -1,7 +1,7 @@
 "use client"
 
 import { ChevronUp } from "lucide-react"
-import { useVotePost } from "@/hooks/use-forum"
+import { useVotePost } from "@/features/forum/hooks/use-forum"
 import { cn } from "@/lib/utils"
 
 /**

@@ -7,7 +7,7 @@ import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { AddCertForm } from "@/components/skills/add-cert-form"
 import { CertRow } from "@/components/skills/cert-row"
 import { STATUS_ORDER } from "@/components/skills/cert-format"
-import { useCertifications } from "@/hooks/use-certifications"
+import { useCertifications } from "@/features/skills/hooks/use-certifications"
 
 export function CertificationsPanel() {
   const {

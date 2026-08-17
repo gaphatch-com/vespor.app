@@ -11,7 +11,7 @@ import {
   useLeaveGroup,
   useDeleteGroup,
   type StudyGroup,
-} from "@/hooks/use-study-groups"
+} from "@/features/forum/hooks/use-study-groups"
 
 export function GroupRow({ group }: { group: StudyGroup }) {
   const join = useJoinGroup()

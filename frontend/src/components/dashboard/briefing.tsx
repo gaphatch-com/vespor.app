@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Panel } from "@/components/control/panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
-import { useDigest, useNotificationPrefs } from "@/hooks/use-digest"
+import { useDigest, useNotificationPrefs } from "@/features/settings/hooks/use-digest"
 import { cn } from "@/lib/utils"
 import { istDayLabel } from "@/lib/time/ist-time"
 

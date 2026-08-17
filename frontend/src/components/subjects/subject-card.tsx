@@ -4,9 +4,9 @@ import Link from "next/link"
 import { Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MarginMeter } from "@/components/attendance/margin-meter"
-import { useAttendanceSummary } from "@/hooks/use-attendance"
+import { useAttendanceSummary } from "@/features/attendance/hooks/use-attendance"
 import { subjectColorVar } from "@/lib/subject-colors"
-import type { Subject } from "@/hooks/use-subjects"
+import type { Subject } from "@/features/subjects/hooks/use-subjects"
 
 // No mastery signal here any more. `masteryScore` is `Float @default(0)` with
 // zero write paths anywhere in the app, so every card would render an

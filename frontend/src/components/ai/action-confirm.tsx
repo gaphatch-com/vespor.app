@@ -5,9 +5,9 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { NotchCard } from "@/components/ui/notch-card"
 import { DegradedNote } from "@/components/shared/async-states"
-import { useCreateSubject, useSubjects } from "@/hooks/use-subjects"
-import { useCreateTask } from "@/hooks/use-tasks"
-import { useCreateNote, useUpdateNote } from "@/hooks/use-notes"
+import { useCreateSubject, useSubjects } from "@/features/subjects/hooks/use-subjects"
+import { useCreateTask } from "@/features/tasks/hooks/use-tasks"
+import { useCreateNote, useUpdateNote } from "@/features/notes/hooks/use-notes"
 
 // Mirrors the `ProposedAction` shape returned by POST /api/ai/chat/action.
 // Kept as a local type (rather than importing from the route) so this

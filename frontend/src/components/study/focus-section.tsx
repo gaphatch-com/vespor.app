@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { HubSection } from "@/components/study/hub-section"
 import { StudyHeatmap } from "@/components/study/study-heatmap"
 import { ErrorCard, PageSkeleton } from "@/components/shared/async-states"
-import { getTodayMinutes, useStudySessions } from "@/hooks/use-study-sessions"
+import { getTodayMinutes, useStudySessions } from "@/features/study/hooks/use-study-sessions"
 
 export function FocusSection() {
   const { data, isPending, isError, degraded, refetch } = useStudySessions()

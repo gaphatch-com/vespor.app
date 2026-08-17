@@ -18,7 +18,7 @@ import {
   useDeleteClassSlot,
   type ClassSlot,
   type DayOfWeek,
-} from "@/hooks/use-class-slots"
+} from "@/features/timetable/hooks/use-class-slots"
 
 const DAY_COLUMNS: { value: DayOfWeek; label: string }[] = [
   { value: "MON", label: "Mon" },

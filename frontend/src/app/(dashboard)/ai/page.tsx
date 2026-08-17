@@ -25,7 +25,7 @@ import { ExplanationView } from "@/components/ai/explanation-view"
 import { MindMapView } from "@/components/ai/mindmap-view"
 import { isQuotaError, UpgradeCta } from "@/components/ai/upgrade-cta"
 import { EmptyState, ErrorCard } from "@/components/shared/async-states"
-import { useSubjects } from "@/hooks/use-subjects"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
 import { cn } from "@/lib/utils"
 import {
   useAiUsage,

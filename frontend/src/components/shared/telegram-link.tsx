@@ -10,7 +10,7 @@ import {
   useTelegram,
   useLinkTelegram,
   useUnlinkTelegram,
-} from "@/hooks/use-telegram"
+} from "@/features/settings/hooks/use-telegram"
 
 // Settings section to link/unlink the Telegram bot. Issues a one-time code the
 // user sends to the bot (via a t.me deep link, or manually) to confirm the chat.

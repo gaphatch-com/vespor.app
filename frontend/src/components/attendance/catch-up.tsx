@@ -9,7 +9,7 @@ import {
   useUnmarkedSessions,
   type AttendanceStatus,
   type UnmarkedSession,
-} from "@/hooks/use-attendance"
+} from "@/features/attendance/hooks/use-attendance"
 
 // Classes that happened but were never answered for. They count toward neither
 // side of the percentage, so every unanswered class makes the number less true

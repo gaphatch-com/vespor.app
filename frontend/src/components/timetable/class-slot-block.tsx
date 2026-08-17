@@ -2,7 +2,7 @@
 
 import { Pencil, Trash2 } from "lucide-react"
 import { subjectColorKey } from "@/lib/subject-colors"
-import type { ClassSlot } from "@/hooks/use-class-slots"
+import type { ClassSlot } from "@/features/timetable/hooks/use-class-slots"
 
 /**
  * A single scheduled class — tinted by its subject's token pair, with a

@@ -18,7 +18,7 @@ import {
   useUpdateApplication,
   type ApplicationStage,
   type InternshipApplication,
-} from "@/hooks/use-internship-applications"
+} from "@/features/placements/hooks/use-internship-applications"
 
 export default function PlacementsPage() {
   const {

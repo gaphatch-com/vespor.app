@@ -4,7 +4,7 @@ import { ExternalLink, MessageSquare } from "lucide-react"
 import { VoteButton } from "@/components/forum/vote-button"
 import { ReportButton } from "@/components/forum/report-button"
 import { timeAgo } from "@/components/forum/time-ago"
-import type { ForumPostSummary } from "@/hooks/use-forum"
+import type { ForumPostSummary } from "@/features/forum/hooks/use-forum"
 
 /**
  * One entry on the board. A <div> rather than a <button>, because it contains

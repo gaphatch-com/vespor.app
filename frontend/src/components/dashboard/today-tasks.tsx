@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { openNewTask } from "@/components/shared/global-actions-host"
-import { useTasks, useUpdateTask, type Task } from "@/hooks/use-tasks"
+import { useTasks, useUpdateTask, type Task } from "@/features/tasks/hooks/use-tasks"
 import { cn } from "@/lib/utils"
 import { daysUntil as istDaysUntil } from "@/lib/time/ist-time"
 

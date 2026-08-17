@@ -9,7 +9,7 @@ import {
   useNotificationPrefs,
   useUpdateNotificationPrefs,
   type NotificationPrefs,
-} from "@/hooks/use-digest"
+} from "@/features/settings/hooks/use-digest"
 import { cn } from "@/lib/utils"
 
 // Digest preferences. DEC-035 specifies an hourly cron that matches each

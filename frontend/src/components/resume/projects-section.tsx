@@ -15,7 +15,7 @@ import {
   useAddProject,
   useDeleteProject,
   type ResumeProject,
-} from "@/hooks/use-resume"
+} from "@/features/resume/hooks/use-resume"
 
 export function ProjectsSection() {
   const {

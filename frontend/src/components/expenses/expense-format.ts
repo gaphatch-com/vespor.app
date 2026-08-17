@@ -1,4 +1,4 @@
-import type { ExpenseCategory } from "@/hooks/use-expenses"
+import type { ExpenseCategory } from "@/features/expenses/hooks/use-expenses"
 
 // Semantic tokens only (no hardcoded hex), cycled with opacity to get 8
 // distinguishable slices from a 3-color palette.

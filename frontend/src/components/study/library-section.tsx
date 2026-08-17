@@ -8,7 +8,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { useLibraryItems } from "@/hooks/use-library-items"
+import { useLibraryItems } from "@/features/library/hooks/use-library-items"
 import { dueBadge } from "@/lib/library-items"
 
 export function LibrarySection() {

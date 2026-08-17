@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
 import {
   useMarkAttendance,
   type AttendanceStatus,
-} from "@/hooks/use-attendance"
-import type { ClassSlot } from "@/hooks/use-class-slots"
+} from "@/features/attendance/hooks/use-attendance"
+import type { ClassSlot } from "@/features/timetable/hooks/use-class-slots"
 
 type MarkChoice = AttendanceStatus | "CANCELLED"
 

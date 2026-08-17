@@ -8,7 +8,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { useFriends } from "@/hooks/use-friends"
+import { useFriends } from "@/features/friends/hooks/use-friends"
 import { useUser } from "@/hooks/use-user"
 
 export function FriendsSection() {

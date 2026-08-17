@@ -10,7 +10,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { useReviewQueue } from "@/hooks/use-review"
+import { useReviewQueue } from "@/features/ai/hooks/use-review"
 
 export function ReviewSection() {
   const router = useRouter()

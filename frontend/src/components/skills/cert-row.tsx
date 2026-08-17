@@ -14,7 +14,7 @@ import {
 import {
   useDeleteCertification,
   type Certification,
-} from "@/hooks/use-certifications"
+} from "@/features/skills/hooks/use-certifications"
 
 export function CertRow({ cert }: { cert: Certification }) {
   const del = useDeleteCertification()

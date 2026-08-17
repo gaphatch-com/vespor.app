@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query"
 import { GraduationCap } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { fetchDegradable } from "@/lib/degraded"
-import { useSubjects } from "@/hooks/use-subjects"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
 
 type Semester = { id: string }
 

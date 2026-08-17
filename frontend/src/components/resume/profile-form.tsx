@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
-import { useResumeProfile, useSaveResumeProfile } from "@/hooks/use-resume"
+import { useResumeProfile, useSaveResumeProfile } from "@/features/resume/hooks/use-resume"
 
 export function ProfileForm() {
   const {

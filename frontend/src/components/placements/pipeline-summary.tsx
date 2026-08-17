@@ -3,7 +3,7 @@
 import type {
   ApplicationStage,
   InternshipApplication,
-} from "@/hooks/use-internship-applications"
+} from "@/features/placements/hooks/use-internship-applications"
 
 // Same five stages and colours as the board's columns (REJECTED has no place
 // in a funnel — it's an exit, not a stage the pipeline moves through).

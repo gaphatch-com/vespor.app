@@ -13,7 +13,7 @@ import {
 import { LibraryStats } from "@/components/library/library-stats"
 import { LibraryItemRow } from "@/components/library/library-item-row"
 import { LibraryItemDialog } from "@/components/library/library-item-dialog"
-import { useLibraryItems, type LibraryItem } from "@/hooks/use-library-items"
+import { useLibraryItems, type LibraryItem } from "@/features/library/hooks/use-library-items"
 
 export default function LibraryPage() {
   const {

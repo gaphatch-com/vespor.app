@@ -5,7 +5,7 @@ import { Briefcase } from "lucide-react"
 import type {
   ApplicationStage,
   InternshipApplication,
-} from "@/hooks/use-internship-applications"
+} from "@/features/placements/hooks/use-internship-applications"
 
 const COLUMNS: { key: ApplicationStage; label: string; dot: string }[] = [
   { key: "WISHLIST", label: "Wishlist", dot: "bg-muted-foreground" },

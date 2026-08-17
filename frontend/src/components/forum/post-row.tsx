@@ -2,7 +2,7 @@
 
 import { MessageSquare } from "lucide-react"
 import { timeAgo } from "@/components/forum/time-ago"
-import type { ForumPostSummary } from "@/hooks/use-forum"
+import type { ForumPostSummary } from "@/features/forum/hooks/use-forum"
 
 export function PostRow({
   post,

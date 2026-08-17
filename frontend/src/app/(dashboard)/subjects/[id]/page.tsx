@@ -15,7 +15,7 @@ import { SubjectFilesTab } from "@/components/subjects/subject-files-tab"
 import { ModulesSection } from "@/components/subjects/modules-section"
 import { CheatSheetSection } from "@/components/subjects/cheat-sheet-section"
 import { ResourceLinksSection } from "@/components/subjects/resource-links-section"
-import { useSubjects } from "@/hooks/use-subjects"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
 import { subjectColorKey } from "@/lib/subject-colors"
 
 const TAB_VALUES = [

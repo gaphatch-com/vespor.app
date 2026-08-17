@@ -19,7 +19,7 @@ import {
   useUpdateLesson,
   useDeleteLesson,
   type Module,
-} from "@/hooks/use-modules"
+} from "@/features/subjects/hooks/use-modules"
 
 function LessonRow({
   lesson,

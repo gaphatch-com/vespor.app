@@ -13,7 +13,7 @@ import {
   useAttendanceSummary,
   type AttendanceState,
   type AttendanceSummary,
-} from "@/hooks/use-attendance"
+} from "@/features/attendance/hooks/use-attendance"
 import { cn } from "@/lib/utils"
 
 const MAX_ROWS = 4

@@ -2,7 +2,7 @@
 
 import { Check, Circle, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { Task } from "@/hooks/use-tasks"
+import type { Task } from "@/features/tasks/hooks/use-tasks"
 
 const PRIORITY_TAG: Record<
   Task["priority"],

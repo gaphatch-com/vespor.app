@@ -8,7 +8,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { useSchedule } from "@/hooks/use-schedule"
+import { useSchedule } from "@/features/schedule/hooks/use-schedule"
 
 // Local calendar date, not `toISOString()`: for an IST student before 05:30
 // the UTC date is still yesterday, and this card would show the wrong day.

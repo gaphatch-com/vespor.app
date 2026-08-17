@@ -19,7 +19,7 @@ import {
   APPLICATION_STAGES,
   type ApplicationStage,
   type InternshipApplication,
-} from "@/hooks/use-internship-applications"
+} from "@/features/placements/hooks/use-internship-applications"
 import { fieldClass } from "@/lib/field"
 
 const STAGE_LABELS: Record<ApplicationStage, string> = {

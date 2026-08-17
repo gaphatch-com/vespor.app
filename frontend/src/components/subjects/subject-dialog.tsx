@@ -14,7 +14,7 @@ import {
   useCreateSubject,
   useUpdateSubject,
   type Subject,
-} from "@/hooks/use-subjects"
+} from "@/features/subjects/hooks/use-subjects"
 import {
   SUBJECT_BG,
   SUBJECT_COLOR_KEYS,

@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation"
 import { Award, Sparkles } from "lucide-react"
 import { Panel } from "@/components/control/panel"
 import { EmptyState, ErrorCard } from "@/components/shared/async-states"
-import { useCertifications } from "@/hooks/use-certifications"
-import { useSkills } from "@/hooks/use-skills"
+import { useCertifications } from "@/features/skills/hooks/use-certifications"
+import { useSkills } from "@/features/skills/hooks/use-skills"
 
 /**
  * Read-only — skills and certifications are managed on /skills. This card is

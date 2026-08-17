@@ -1,6 +1,6 @@
 "use client"
 
-import type { LibraryItem } from "@/hooks/use-library-items"
+import type { LibraryItem } from "@/features/library/hooks/use-library-items"
 import { dueBadge, estimateFine } from "@/lib/library-items"
 
 /**

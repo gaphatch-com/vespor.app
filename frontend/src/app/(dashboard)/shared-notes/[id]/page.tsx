@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ErrorCard, PageSkeleton } from "@/components/shared/async-states"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { NoteEditor } from "@/components/notes/note-editor"
-import { useSharedNote } from "@/hooks/use-shared-notes"
+import { useSharedNote } from "@/features/notes/hooks/use-shared-notes"
 
 export default function SharedNoteViewerPage() {
   const params = useParams<{ id: string }>()

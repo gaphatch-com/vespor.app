@@ -8,7 +8,7 @@ import { StatusLamp, type LampTone } from "@/components/control/status-lamp"
 import {
   useUpdateLibraryItem,
   type LibraryItem,
-} from "@/hooks/use-library-items"
+} from "@/features/library/hooks/use-library-items"
 import {
   daysUntilDue,
   dueBadge,

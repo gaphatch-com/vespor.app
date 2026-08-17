@@ -8,7 +8,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import type { Habit } from "@/hooks/use-habits"
+import type { Habit } from "@/features/habits/hooks/use-habits"
 import { dateKey, isOutstandingOn } from "@/lib/habit-tracker"
 
 export function HabitsView({

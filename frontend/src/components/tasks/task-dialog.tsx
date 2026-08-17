@@ -17,10 +17,10 @@ import {
   useUpdateTask,
   type Task,
   type TaskPriority,
-} from "@/hooks/use-tasks"
+} from "@/features/tasks/hooks/use-tasks"
 import { DegradedNote } from "@/components/shared/async-states"
 import { fieldClass } from "@/lib/field"
-import { useSubjects } from "@/hooks/use-subjects"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
 
 const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH"]
 const PRIORITY_TONE: Record<TaskPriority, string> = {

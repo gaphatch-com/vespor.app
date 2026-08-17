@@ -13,7 +13,7 @@ import {
   useCreateResourceLink,
   useDeleteResourceLink,
   type ResourceLink,
-} from "@/hooks/use-resource-links"
+} from "@/features/files/hooks/use-resource-links"
 
 function hostnameOf(url: string) {
   try {

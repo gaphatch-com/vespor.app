@@ -17,7 +17,7 @@ import {
   SKILL_LEVEL_LABELS,
   type SkillLevel,
   type Skill,
-} from "@/hooks/use-skills"
+} from "@/features/skills/hooks/use-skills"
 
 export function SkillChip({ skill }: { skill: Skill }) {
   const update = useUpdateSkill()

@@ -17,7 +17,7 @@ import {
   useDeleteExpense,
   CATEGORY_LABELS,
   type Expense,
-} from "@/hooks/use-expenses"
+} from "@/features/expenses/hooks/use-expenses"
 
 export function RecentExpenses() {
   const { data: expenses, isPending, isError, degraded, refetch } = useExpenses()

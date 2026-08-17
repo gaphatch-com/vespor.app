@@ -8,7 +8,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { useMarks } from "@/hooks/use-marks"
+import { useMarks } from "@/features/marks/hooks/use-marks"
 
 export function MarksSection() {
   const router = useRouter()

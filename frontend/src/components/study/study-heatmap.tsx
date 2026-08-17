@@ -8,7 +8,7 @@ import {
   useStudySessions,
   dateKey,
   type StudyDay,
-} from "@/hooks/use-study-sessions"
+} from "@/features/study/hooks/use-study-sessions"
 import { cn } from "@/lib/utils"
 
 const WEEKS = 15

@@ -8,7 +8,7 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { SubjectMarksCard } from "@/components/marks/subject-marks-card"
-import { useGradeScales, useMarks } from "@/hooks/use-marks"
+import { useGradeScales, useMarks } from "@/features/marks/hooks/use-marks"
 
 export function SubjectMarksTab({ subjectId }: { subjectId: string }) {
   const router = useRouter()

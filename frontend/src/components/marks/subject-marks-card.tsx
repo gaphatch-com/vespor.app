@@ -16,7 +16,7 @@ import {
   useUpdateAssessment,
   type AssessmentType,
   type SubjectMarksRow,
-} from "@/hooks/use-marks"
+} from "@/features/marks/hooks/use-marks"
 import { scaleById } from "@/lib/grade-scales"
 import { cn } from "@/lib/utils"
 

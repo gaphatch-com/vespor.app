@@ -11,7 +11,7 @@ import {
 import { AskQuestionForm } from "@/components/forum/ask-question-form"
 import { PostRow } from "@/components/forum/post-row"
 import { PostSheet } from "@/components/forum/post-sheet"
-import { useForumPosts } from "@/hooks/use-forum"
+import { useForumPosts } from "@/features/forum/hooks/use-forum"
 
 export function QaTab() {
   const { data: posts, isPending, isError, degraded, refetch } = useForumPosts()

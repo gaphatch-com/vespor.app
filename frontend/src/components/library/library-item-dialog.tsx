@@ -19,7 +19,7 @@ import {
   LIBRARY_ITEM_STATUSES,
   type LibraryItemStatus,
   type LibraryItem,
-} from "@/hooks/use-library-items"
+} from "@/features/library/hooks/use-library-items"
 import { fieldClass } from "@/lib/field"
 
 const STATUS_LABELS: Record<LibraryItemStatus, string> = {

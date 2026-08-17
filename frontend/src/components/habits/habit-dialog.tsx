@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Panel } from "@/components/control/panel"
-import { useCreateHabit, useUpdateHabit, type Habit } from "@/hooks/use-habits"
+import { useCreateHabit, useUpdateHabit, type Habit } from "@/features/habits/hooks/use-habits"
 import type { DayOfWeek, HabitFrequency } from "@/lib/habit-tracker"
 import { fieldClass } from "@/lib/field"
 

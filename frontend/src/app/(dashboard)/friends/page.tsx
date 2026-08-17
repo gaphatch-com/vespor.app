@@ -19,7 +19,7 @@ import {
   useSendFriendRequest,
   useAcceptFriendRequest,
   useRemoveFriendship,
-} from "@/hooks/use-friends"
+} from "@/features/friends/hooks/use-friends"
 import { rankByStreak, closestRival, type StreakEntrant } from "@/lib/streak-compare"
 
 export default function FriendsPage() {

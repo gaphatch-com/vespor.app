@@ -14,7 +14,7 @@ import {
   useCreateSkill,
   SKILL_LEVEL_LABELS,
   type SkillLevel,
-} from "@/hooks/use-skills"
+} from "@/features/skills/hooks/use-skills"
 
 // Best first: what you'd lead a resume bullet with, not creation order.
 const LEVEL_ORDER: SkillLevel[] = [

@@ -9,7 +9,7 @@ import {
   useCreateAssessment,
   type AssessmentCategory,
   type AssessmentType,
-} from "@/hooks/use-marks"
+} from "@/features/marks/hooks/use-marks"
 
 const TYPES: { value: AssessmentType; label: string }[] = [
   { value: "ASSIGNMENT", label: "Assignment" },

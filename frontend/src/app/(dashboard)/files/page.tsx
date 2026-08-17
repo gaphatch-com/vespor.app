@@ -33,8 +33,8 @@ import {
   downloadFile,
   formatBytes,
   type StorageFile,
-} from "@/hooks/use-files"
-import { useSubjects, type Subject } from "@/hooks/use-subjects"
+} from "@/features/files/hooks/use-files"
+import { useSubjects, type Subject } from "@/features/subjects/hooks/use-subjects"
 import {
   subjectColorKey,
   SUBJECT_BG,

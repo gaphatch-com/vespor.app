@@ -13,12 +13,12 @@ import {
   useMarkAttendance,
   type AttendanceStatus,
   type DaySession,
-} from "@/hooks/use-attendance"
+} from "@/features/attendance/hooks/use-attendance"
 import {
   useClassSlots,
   type ClassSlot,
   type DayOfWeek,
-} from "@/hooks/use-class-slots"
+} from "@/features/timetable/hooks/use-class-slots"
 import { subjectColorVar } from "@/lib/subject-colors"
 import { cn } from "@/lib/utils"
 import { istDateParts } from "@/lib/time/ist-time"

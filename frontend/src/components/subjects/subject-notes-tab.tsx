@@ -11,7 +11,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { useCreateNote, useNotes } from "@/hooks/use-notes"
+import { useCreateNote, useNotes } from "@/features/notes/hooks/use-notes"
 
 export function SubjectNotesTab({ subjectId }: { subjectId: string }) {
   const router = useRouter()

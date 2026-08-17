@@ -19,8 +19,8 @@ import {
 } from "@/components/ui/select"
 import { DegradedNote } from "@/components/shared/async-states"
 import { fieldClass } from "@/lib/field"
-import { useSubjects } from "@/hooks/use-subjects"
-import { useAddScheduleBlock } from "@/hooks/use-schedule"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
+import { useAddScheduleBlock } from "@/features/schedule/hooks/use-schedule"
 
 
 export function AddBlockDialog({

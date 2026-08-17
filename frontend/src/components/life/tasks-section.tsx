@@ -11,7 +11,7 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { openNewTask } from "@/components/shared/global-actions-host"
-import { useTasks, useUpdateTask, type Task } from "@/hooks/use-tasks"
+import { useTasks, useUpdateTask, type Task } from "@/features/tasks/hooks/use-tasks"
 
 const MAX_ROWS = 5
 

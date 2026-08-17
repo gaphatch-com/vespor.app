@@ -15,7 +15,7 @@ import {
   useAddEducation,
   useDeleteEducation,
   type ResumeEducation,
-} from "@/hooks/use-resume"
+} from "@/features/resume/hooks/use-resume"
 
 export function EducationSection() {
   const {

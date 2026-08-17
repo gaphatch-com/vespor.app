@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { useReportContent } from "@/hooks/use-forum"
+import { useReportContent } from "@/features/forum/hooks/use-forum"
 import { fieldClass } from "@/lib/field"
 
 const REASONS = [

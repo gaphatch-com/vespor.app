@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { UpgradeCta, isQuotaError } from "@/components/ai/upgrade-cta"
 import { formatInr } from "@/components/expenses/expense-format"
-import { useSummarizeSpending } from "@/hooks/use-expenses"
+import { useSummarizeSpending } from "@/features/expenses/hooks/use-expenses"
 import type { Granularity } from "@/lib/expenses"
 
 export function AiSummaryCard({ granularity }: { granularity: Granularity }) {

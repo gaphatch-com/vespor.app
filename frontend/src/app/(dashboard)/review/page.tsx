@@ -23,7 +23,7 @@ import {
   useSubmitReview,
   type ReviewCard,
   type ReviewGrade,
-} from "@/hooks/use-review"
+} from "@/features/ai/hooks/use-review"
 
 const GRADES: {
   grade: ReviewGrade

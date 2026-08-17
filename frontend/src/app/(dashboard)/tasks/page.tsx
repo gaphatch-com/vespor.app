@@ -22,7 +22,7 @@ import {
   useDeleteTask,
   type Task,
   type TaskPriority,
-} from "@/hooks/use-tasks"
+} from "@/features/tasks/hooks/use-tasks"
 
 type View = "list" | "board" | "calendar"
 

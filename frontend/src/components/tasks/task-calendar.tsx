@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { Task } from "@/hooks/use-tasks"
+import type { Task } from "@/features/tasks/hooks/use-tasks"
 
 const PRIORITY_DOT: Record<Task["priority"], string> = {
   HIGH: "bg-destructive",

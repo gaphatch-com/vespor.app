@@ -19,7 +19,7 @@ import {
   useCreateReply,
   useVotePost,
   useDeletePost,
-} from "@/hooks/use-forum"
+} from "@/features/forum/hooks/use-forum"
 
 export function PostSheet({
   postId,

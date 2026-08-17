@@ -16,7 +16,7 @@ import {
   useCommitImport,
   usePreviewImport,
   type PreviewResult,
-} from "@/hooks/use-marks"
+} from "@/features/marks/hooks/use-marks"
 import { MAX_CSV_BYTES, SAMPLE_CSV } from "@/lib/import-marks"
 
 // CSV import with a mandatory preview.

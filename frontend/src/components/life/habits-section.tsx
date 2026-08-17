@@ -16,7 +16,7 @@ import {
   useHabits,
   useToggleHabitLog,
   type Habit,
-} from "@/hooks/use-habits"
+} from "@/features/habits/hooks/use-habits"
 import { computeProgress, dateKey } from "@/lib/habit-tracker"
 
 /**

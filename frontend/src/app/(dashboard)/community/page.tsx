@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatBytes } from "@/hooks/use-files"
+import { formatBytes } from "@/features/files/hooks/use-files"
 import { useUser } from "@/hooks/use-user"
 import { STREAMS, type StreamValue } from "@/components/shared/stream-picker"
 import {
@@ -39,7 +39,7 @@ import {
   useUploadCommunity,
   downloadCommunityFile,
   type CommunityFile,
-} from "@/hooks/use-community"
+} from "@/features/community/hooks/use-community"
 
 type University = { id: string; name: string; shortName: string | null }
 

@@ -15,7 +15,7 @@ import {
   useCreateFormula,
   useDeleteFormula,
   type Formula,
-} from "@/hooks/use-formulas"
+} from "@/features/notes/hooks/use-formulas"
 
 function renderLatex(latex: string) {
   if (!latex.trim()) return ""

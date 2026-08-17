@@ -11,7 +11,7 @@ import {
 import { ShareProjectForm } from "@/components/forum/share-project-form"
 import { ShowcaseRow } from "@/components/forum/showcase-row"
 import { PostSheet } from "@/components/forum/post-sheet"
-import { useShowcase } from "@/hooks/use-forum"
+import { useShowcase } from "@/features/forum/hooks/use-forum"
 
 export function ShowcaseTab() {
   const [topic, setTopic] = useState<string | undefined>(undefined)

@@ -11,7 +11,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { downloadFile, formatBytes, useFiles } from "@/hooks/use-files"
+import { downloadFile, formatBytes, useFiles } from "@/features/files/hooks/use-files"
 
 /**
  * Upload scoped to this subject. `useUploadFile` (frozen, contracts §10.8)

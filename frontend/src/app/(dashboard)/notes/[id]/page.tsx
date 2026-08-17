@@ -12,7 +12,7 @@ import { ShareNoteDialog } from "@/components/notes/share-note-dialog"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { ErrorCard } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
-import { useNote, useUpdateNote, useDeleteNote } from "@/hooks/use-notes"
+import { useNote, useUpdateNote, useDeleteNote } from "@/features/notes/hooks/use-notes"
 
 export default function NoteEditorPage() {
   const params = useParams<{ id: string }>()

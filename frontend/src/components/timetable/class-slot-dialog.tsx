@@ -12,13 +12,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DegradedNote } from "@/components/shared/async-states"
 import { fieldClass } from "@/lib/field"
-import { useSubjects } from "@/hooks/use-subjects"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
 import {
   useCreateClassSlot,
   useUpdateClassSlot,
   type ClassSlot,
   type DayOfWeek,
-} from "@/hooks/use-class-slots"
+} from "@/features/timetable/hooks/use-class-slots"
 
 const DAYS: { value: DayOfWeek; label: string }[] = [
   { value: "MON", label: "Monday" },

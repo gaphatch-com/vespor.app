@@ -8,7 +8,7 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { formatBytes, useFiles } from "@/hooks/use-files"
+import { formatBytes, useFiles } from "@/features/files/hooks/use-files"
 
 export function FilesSection() {
   const router = useRouter()

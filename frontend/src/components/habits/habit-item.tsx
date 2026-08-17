@@ -2,7 +2,7 @@
 
 import { Check, Circle, Flame, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { Habit } from "@/hooks/use-habits"
+import type { Habit } from "@/features/habits/hooks/use-habits"
 import {
   computeProgress,
   dateKey,

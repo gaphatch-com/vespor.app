@@ -17,7 +17,7 @@ import {
   EXPENSE_CATEGORIES,
   CATEGORY_LABELS,
   type ExpenseCategory,
-} from "@/hooks/use-expenses"
+} from "@/features/expenses/hooks/use-expenses"
 
 export function AddExpenseForm() {
   const create = useCreateExpense()

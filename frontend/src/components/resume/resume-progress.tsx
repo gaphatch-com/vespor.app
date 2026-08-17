@@ -9,9 +9,9 @@ import {
   useResumeEducation,
   useResumeExperience,
   useResumeProjects,
-} from "@/hooks/use-resume"
-import { useSkills } from "@/hooks/use-skills"
-import { useCertifications } from "@/hooks/use-certifications"
+} from "@/features/resume/hooks/use-resume"
+import { useSkills } from "@/features/skills/hooks/use-skills"
+import { useCertifications } from "@/features/skills/hooks/use-certifications"
 
 const SECTIONS = [
   { key: "profile", label: "Profile", href: "#profile" },

@@ -9,7 +9,7 @@ import {
 } from "@/components/shared/async-states"
 import { CreateGroupForm } from "@/components/forum/create-group-form"
 import { GroupRow } from "@/components/forum/group-row"
-import { useStudyGroups } from "@/hooks/use-study-groups"
+import { useStudyGroups } from "@/features/forum/hooks/use-study-groups"
 
 export function GroupsTab() {
   const {
