@@ -17,16 +17,16 @@ import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { openNewTask } from "@/components/shared/global-actions-host"
 import { useTasks, useUpdateTask, type Task } from "@/hooks/use-tasks"
 import { cn } from "@/lib/utils"
+import { daysUntil as istDaysUntil } from "@/lib/ist-time"
 
 // Calendar-day difference (not a rounded hours delta) so a task due later
 // today counts as "due today" and one due tomorrow morning isn't pulled in.
 // Absorbed from the retired planner (today-plan.tsx) — its ranking wins.
+// Day arithmetic runs through lib/ist-time.ts: Vercel SSRs in UTC while
+// browsers run IST, and the two "todays" disagreed at the boundary
+// (hydration error #425).
 function daysUntil(iso: string): number {
-  const due = new Date(iso)
-  const now = new Date()
-  const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate())
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  return Math.round((dueDay.getTime() - today.getTime()) / 86_400_000)
+  return istDaysUntil(iso)
 }
 
 export function TodayTasks() {

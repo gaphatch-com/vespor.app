@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
 import { useDigest, useNotificationPrefs } from "@/hooks/use-digest"
 import { cn } from "@/lib/utils"
+import { istDayLabel } from "@/lib/ist-time"
 
 // The in-app briefing, ported from the retired /digest page. It reads the
 // same payload the cron sends, so this section is a faithful copy of what
@@ -13,10 +14,9 @@ import { cn } from "@/lib/utils"
 
 function dueLabel(iso: string, overdue: boolean): string {
   if (overdue) return "overdue"
-  return new Date(iso).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-  })
+  // IST-aware and server/client-stable — bare toLocaleDateString(undefined)
+  // rendered UTC on the server and IST in the browser (hydration #425).
+  return istDayLabel(iso)
 }
 
 function SectionLabel({ children }: { children: string }) {
