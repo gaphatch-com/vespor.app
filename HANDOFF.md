@@ -1,5 +1,7 @@
 # Vespor — Handoff
 
+**Session end 2026-08-17 (final). Everything merged to `main` (`3c2d4b0`), deployed (`vespor-ofcpm5ezw`), tree clean. The #185 null-switch fix was re-verified live after deploy: one wave of 10 data queries on sign-in landing, zero duplicates — the walkthrough's only finding is closed.**
+
 **Same-day addendum (PM, 2026-08-17). Life hub AI chat shipped; native iOS rebuild landed on a branch; deploy pipeline hardened. Current branch `feat/ios-native-rebuild` (1 commit ahead of `main`: the ios-native rebuild `8b8818b` — everything else below is merged).**
 
 - ✅ **PR #186 merged + deployed** (`5d6385e` → `vespor-9xizirz4n`): `/life` loses the Attendance card, gains **Ask Vespor** chat (`ChatPanel` extracted verbatim from `/ai/chat`, `compact` variant). Attendance stays in subject tabs + `/attendance`.

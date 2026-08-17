@@ -24,6 +24,8 @@
 | — | Fixed | `groq.ts` `segments?: unknown` cast typed — Vercel build failed while local passed (fresh install, newer TS; file was untracked so CI never saw it) | `frontend/src/lib/groq.ts` (`bcad4c9`) | Deploys upload the working tree, not git HEAD | — |
 | — | Fixed | iOS: xcodegen regen (AI files missing from project), QuizView "New quiz" let-shadowing, onboarding Finish no-op → `onFinished` closure lands user in MainTabView | `ios-native/` (`8b8818b`, branch `feat/ios-native-rebuild`) | Build broken + stuck-on-setup after Finish | — |
 | — | Deployed | Three prod deploys: `vespor-azj08u1vz` → `vespor-bjv3aodsv` → `vespor-9xizirz4n`, all Ready on vespor.app | Vercel | Refactor + #185 + #186 to production | — |
+| — | Merged | PR #187 (ios-native rebuild + fixes) → `fb4a958`, deployed `vespor-ofcpm5ezw` | git/Vercel | Full day close-out | — |
+| — | Verified | #185 fix re-probed live: one wave of 10 data queries on sign-in landing, zero duplicates | prod | Walkthrough finding closed on production | — |
 
 ---
 

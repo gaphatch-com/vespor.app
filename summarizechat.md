@@ -21,6 +21,10 @@ The refactor was verified live with two real accounts (Clerk backend sign-in tok
 
 `8b8818b` on `feat/ios-native-rebuild`: onboarding, AI hub, RootView gate, APIClient. Three build fixes this session: xcodegen regen (AI files absent from the Xcode project), QuizView "New quiz" let-shadowing, and onboarding Finish being a no-op — inline flows don't dismiss, so the app stayed stuck on setup; an `onFinished` closure now flips RootView into MainTabView.
 
+## Close-out
+
+PR #187 merged (`fb4a958`), deployed (`vespor-ofcpm5ezw`). The #185 fix was then **re-verified live**: sign-in landing fires exactly one wave of 10 data queries, no second wave — the session's one walkthrough finding is closed on production. Session ends with `main` = production, tree clean.
+
 ---
 
 # Session writeup — 2026-08-17 (morning)
