@@ -51,12 +51,13 @@ export async function GET(req: Request) {
     where: {
       ...(universityId ? { universityId } : {}),
       ...(q ? { title: { contains: q, mode: "insensitive" } } : {}),
-      // Pre-streams uploads (stream null) are treated as OTHER everywhere.
-      ...(stream === "OTHER"
-        ? { OR: [{ stream: "OTHER" }, { stream: null }] }
-        : stream
-          ? { stream }
-          : {}),
+      // Pre-streams uploads (stream null) are untagged, not OTHER-only — a
+      // null-stream file belongs to every stream, or ENGINEERING students
+      // would see an empty library while legacy files exist (sweep finding,
+      // 2026-08-17). Every concrete stream filter therefore also admits null.
+      ...(stream
+        ? { OR: [{ stream }, { stream: null }] }
+        : {}),
     },
     orderBy: [{ verified: "desc" }, { createdAt: "desc" }],
     take: 100,
