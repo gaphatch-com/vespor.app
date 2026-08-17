@@ -140,7 +140,7 @@ private fun SignedOutScreen(onSignIn: () -> Unit) {
       modifier = Modifier.fillMaxWidth(),
       colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
     ) {
-      Text("Sign in / Create account", style = VesporType.headline, color = Color.White)
+      Text("Sign in / Create account", style = VesporType.headline, color = colors.primaryForeground)
     }
     Text(
       "India-first · Built for college students",

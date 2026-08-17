@@ -181,25 +181,5 @@ fun LoadingCenter(modifier: Modifier = Modifier) {
   }
 }
 
-/** Simple brand mark (rounded gradient "V" tile) — stands in for the app icon. */
-@Composable
-fun LogoMark(size: Int = 64, modifier: Modifier = Modifier) {
-  val colors = Vespor.colors
-  Box(
-    modifier = modifier
-      .size(size.dp)
-      .clip(RoundedCornerShape((size * 0.28).dp))
-      .background(Brush.linearGradient(listOf(colors.primary, colors.secondary))),
-    contentAlignment = Alignment.Center,
-  ) {
-    Text(
-      "V",
-      color = Color.White,
-      fontSize = (size * 0.55).sp,
-      fontWeight = FontWeight.ExtraBold,
-    )
-  }
-}
-
 /** Reusable strikethrough helper for completed task titles. */
 val strikethrough = TextDecoration.LineThrough
