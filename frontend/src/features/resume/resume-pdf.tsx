@@ -5,7 +5,7 @@
 // order, and no text-in-images — every word here is real, selectable PDF
 // text using the built-in Helvetica font (no custom font embedding needed).
 import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer"
-import type { CertStatus } from "@/lib/certifications"
+import type { CertStatus } from "@/features/skills/certifications"
 
 export type ResumeProfileData = {
   fullName: string | null

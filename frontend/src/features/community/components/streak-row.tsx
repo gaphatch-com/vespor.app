@@ -1,7 +1,7 @@
 "use client"
 
 import { Flame } from "lucide-react"
-import type { RankedEntrant } from "@/lib/streak-compare"
+import type { RankedEntrant } from "@/features/friends/streak-compare"
 
 /**
  * One leaderboard row. The point of a leaderboard is relative standing, and

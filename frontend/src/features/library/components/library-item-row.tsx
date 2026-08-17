@@ -16,7 +16,7 @@ import {
   renewedDueDate,
   SOFT_RENEWAL_LIMIT,
   type DueBadge,
-} from "@/lib/library-items"
+} from "@/features/library/library-items"
 
 const BADGE_TONE: Record<DueBadge, LampTone> = {
   wishlist: "idle",

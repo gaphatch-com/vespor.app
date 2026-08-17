@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
-import type { GradeScale } from "@/lib/grade-scales"
-import { defaultsForCountry } from "@/lib/grade-scales"
+import type { GradeScale } from "@/features/marks/grade-scales"
+import { defaultsForCountry } from "@/features/marks/grade-scales"
 
 // Server-only helpers shared by the marks import preview and commit routes.
 // Kept out of lib/import-marks.ts so that file stays pure and importable from

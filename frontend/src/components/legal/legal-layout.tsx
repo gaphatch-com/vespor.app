@@ -2,7 +2,7 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/features/marketing/components/reveal"
-import { LAUNCH_LABEL } from "@/lib/marketing"
+import { LAUNCH_LABEL } from "@/features/marketing/marketing"
 
 /** The company entity + support contact, in one place so every legal page agrees. */
 export const LEGAL_ENTITY = "Tuenx Technologies Pvt. Ltd."

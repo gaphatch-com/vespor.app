@@ -6,7 +6,7 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
-import { gpa, gradedCredits, summarizeMarks } from "@/lib/marks"
+import { gpa, gradedCredits, summarizeMarks } from "@/features/marks/marks"
 
 // GET /api/marks — everything the /marks page renders, in one round-trip:
 // every subject with its assessments, its derived internal/external columns,

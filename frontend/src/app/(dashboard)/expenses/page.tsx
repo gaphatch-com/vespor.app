@@ -10,7 +10,7 @@ import { AiSummaryCard } from "@/features/expenses/components/ai-summary-card"
 import { CategoryBreakdown } from "@/features/expenses/components/category-breakdown"
 import { RecentExpenses } from "@/features/expenses/components/recent-expenses"
 import { SpendChart } from "@/features/expenses/components/spend-chart"
-import type { Granularity } from "@/lib/expenses"
+import type { Granularity } from "@/features/expenses/expenses"
 
 export default function ExpensesPage() {
   const [granularity, setGranularity] = useState<Granularity>("weekly")

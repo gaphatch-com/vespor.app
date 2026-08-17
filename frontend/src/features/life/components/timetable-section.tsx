@@ -9,7 +9,7 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { useClassSlots } from "@/features/timetable/hooks/use-class-slots"
-import { dayOfWeekFor } from "@/lib/habit-tracker"
+import { dayOfWeekFor } from "@/features/habits/habit-tracker"
 import { SUBJECT_BG, subjectColorKey } from "@/lib/subject-colors"
 import { cn } from "@/lib/utils"
 

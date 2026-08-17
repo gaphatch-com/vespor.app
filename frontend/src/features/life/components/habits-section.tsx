@@ -17,7 +17,7 @@ import {
   useToggleHabitLog,
   type Habit,
 } from "@/features/habits/hooks/use-habits"
-import { computeProgress, dateKey } from "@/lib/habit-tracker"
+import { computeProgress, dateKey } from "@/features/habits/habit-tracker"
 
 /**
  * Habits on the Life hub. Two densities, per contracts §8's "scrolls to /

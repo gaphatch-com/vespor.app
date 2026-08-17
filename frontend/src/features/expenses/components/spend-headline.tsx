@@ -9,7 +9,7 @@ import {
   CATEGORY_LABELS,
   type ExpenseCategory,
 } from "@/features/expenses/hooks/use-expenses"
-import type { Granularity } from "@/lib/expenses"
+import type { Granularity } from "@/features/expenses/expenses"
 
 /**
  * The page asks "where does my money go?" — this answers it before any chart

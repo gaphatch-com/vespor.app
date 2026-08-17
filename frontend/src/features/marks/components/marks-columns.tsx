@@ -1,4 +1,4 @@
-import type { MarksColumn } from "@/lib/marks"
+import type { MarksColumn } from "@/features/marks/marks"
 
 // Internal vs external, side by side, plus the total.
 //

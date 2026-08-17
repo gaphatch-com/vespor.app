@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { LAUNCH_DATE } from "@/lib/marketing"
+import { LAUNCH_DATE } from "@/features/marketing/marketing"
 
 function parts() {
   const diff = Math.max(0, LAUNCH_DATE.getTime() - Date.now())

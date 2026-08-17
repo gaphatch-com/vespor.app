@@ -1,5 +1,5 @@
 import { Download } from "lucide-react"
-import { loadWaitlistStats } from "@/lib/admin-stats"
+import { loadWaitlistStats } from "@/lib/auth/admin-stats"
 import {
   BreakdownBars,
   fmt,

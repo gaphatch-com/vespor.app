@@ -3,7 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
-import { certStatus } from "@/lib/certifications"
+import { certStatus } from "@/features/skills/certifications"
 
 // GET /api/certifications — the current user's certifications, soonest-expiring first.
 export async function GET() {

@@ -12,8 +12,8 @@ import {
   planImport,
   MAX_CSV_BYTES,
   MAX_IMPORT_ROWS,
-} from "@/lib/import-marks"
-import { loadActiveScale } from "@/lib/marks-import-server"
+} from "@/features/marks/import-marks"
+import { loadActiveScale } from "@/features/marks/marks-import-server"
 
 // POST /api/marks/import/commit — writes the plan.
 //

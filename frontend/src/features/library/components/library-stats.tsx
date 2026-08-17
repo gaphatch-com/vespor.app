@@ -1,7 +1,7 @@
 "use client"
 
 import type { LibraryItem } from "@/features/library/hooks/use-library-items"
-import { dueBadge, estimateFine } from "@/lib/library-items"
+import { dueBadge, estimateFine } from "@/features/library/library-items"
 
 /**
  * Three numbers about what you are holding. Replaces the deleted StatCard —

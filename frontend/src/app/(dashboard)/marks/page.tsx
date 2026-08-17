@@ -14,7 +14,7 @@ import { ImportMarks } from "@/features/marks/components/import-marks"
 import { SubjectMarksCard } from "@/features/marks/components/subject-marks-card"
 import { TermProgress } from "@/features/marks/components/term-progress"
 import { useGradeScales, useMarks } from "@/features/marks/hooks/use-marks"
-import { scaleById } from "@/lib/grade-scales"
+import { scaleById } from "@/features/marks/grade-scales"
 
 export default function MarksPage() {
   const router = useRouter()

@@ -7,8 +7,8 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
-import { certStatus } from "@/lib/certifications"
-import { ResumePdfDocument } from "@/lib/resume-pdf"
+import { certStatus } from "@/features/skills/certifications"
+import { ResumePdfDocument } from "@/features/resume/resume-pdf"
 
 // @react-pdf/renderer uses Node Buffer/stream internals — this route must run
 // on the Node runtime, not Edge.

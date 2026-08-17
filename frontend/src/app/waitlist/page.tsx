@@ -11,7 +11,7 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/features/marketing/components/reveal"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
-import { LAUNCH_LABEL } from "@/lib/marketing"
+import { LAUNCH_LABEL } from "@/features/marketing/marketing"
 import { JoinCta } from "@/features/marketing/components/join-cta"
 
 const perks = [

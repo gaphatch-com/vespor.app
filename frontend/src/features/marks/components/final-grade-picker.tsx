@@ -7,7 +7,7 @@ import {
   formatGradeValue,
   suggestGrade,
   type GradeScale,
-} from "@/lib/grade-scales"
+} from "@/features/marks/grade-scales"
 import { cn } from "@/lib/utils"
 
 // The published final grade. Entered by hand, never derived from assessments:

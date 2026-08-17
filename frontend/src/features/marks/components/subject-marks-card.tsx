@@ -17,7 +17,7 @@ import {
   type AssessmentType,
   type SubjectMarksRow,
 } from "@/features/marks/hooks/use-marks"
-import { scaleById } from "@/lib/grade-scales"
+import { scaleById } from "@/features/marks/grade-scales"
 import { cn } from "@/lib/utils"
 
 const TYPE_LABEL: Record<AssessmentType, string> = {

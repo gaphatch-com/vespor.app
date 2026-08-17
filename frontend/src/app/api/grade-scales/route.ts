@@ -6,7 +6,7 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
-import type { GradeScale } from "@/lib/grade-scales"
+import type { GradeScale } from "@/features/marks/grade-scales"
 
 // GET /api/grade-scales — every scale this user can pick from: the seeded
 // system scales plus any of their own. Prisma returns Decimal objects, which

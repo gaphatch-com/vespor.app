@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { CertStatus } from "@/lib/certifications"
+import type { CertStatus } from "@/features/skills/certifications"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type Certification = {

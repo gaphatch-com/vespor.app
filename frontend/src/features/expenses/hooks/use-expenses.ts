@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { Bucket, Granularity } from "@/lib/expenses"
+import type { Bucket, Granularity } from "@/features/expenses/expenses"
 import { fetchDegradable } from "@/lib/degraded"
 
 export const EXPENSE_CATEGORIES = [

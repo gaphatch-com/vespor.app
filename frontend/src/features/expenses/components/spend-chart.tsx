@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ErrorCard } from "@/components/shared/async-states"
 import { formatInr } from "@/features/expenses/components/expense-format"
 import { useExpenseSummary } from "@/features/expenses/hooks/use-expenses"
-import type { Granularity } from "@/lib/expenses"
+import type { Granularity } from "@/features/expenses/expenses"
 
 export function SpendChart({ granularity }: { granularity: Granularity }) {
   const {

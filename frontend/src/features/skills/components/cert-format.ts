@@ -1,5 +1,5 @@
 import type { LampTone } from "@/components/control/status-lamp"
-import type { CertStatus } from "@/lib/certifications"
+import type { CertStatus } from "@/features/skills/certifications"
 
 export const STATUS_TONE: Record<CertStatus, LampTone> = {
   valid: "safe",

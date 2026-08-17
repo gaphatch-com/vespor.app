@@ -3,7 +3,7 @@
 import { Menu, LogOut } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { useUser, SignOutButton } from "@clerk/nextjs"
-import { adminNavItems } from "@/lib/admin-nav"
+import { adminNavItems } from "@/lib/auth/admin-nav"
 import { Button } from "@/components/ui/button"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"

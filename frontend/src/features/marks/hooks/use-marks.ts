@@ -1,9 +1,9 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { GradeScale } from "@/lib/grade-scales"
-import type { ImportPlan } from "@/lib/import-marks"
-import type { MarksColumn } from "@/lib/marks"
+import type { GradeScale } from "@/features/marks/grade-scales"
+import type { ImportPlan } from "@/features/marks/import-marks"
+import type { MarksColumn } from "@/features/marks/marks"
 import { fetchDegradable } from "@/lib/degraded"
 
 export type AssessmentType =

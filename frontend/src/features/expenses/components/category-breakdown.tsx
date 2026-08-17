@@ -13,7 +13,7 @@ import {
   CATEGORY_LABELS,
   type ExpenseCategory,
 } from "@/features/expenses/hooks/use-expenses"
-import type { Granularity } from "@/lib/expenses"
+import type { Granularity } from "@/features/expenses/expenses"
 
 export function CategoryBreakdown({
   granularity,

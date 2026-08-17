@@ -1,5 +1,5 @@
-import { normalizeHeader, parseCsv } from "@/lib/csv"
-import type { GradeScale } from "@/lib/grade-scales"
+import { normalizeHeader, parseCsv } from "@/features/marks/csv"
+import type { GradeScale } from "@/features/marks/grade-scales"
 
 /**
  * Marks import — parse, match and validate, but never write.

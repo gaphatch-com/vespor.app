@@ -4,7 +4,7 @@ import {
   loadProductStats,
   loadSalesStats,
   loadWaitlistStats,
-} from "@/lib/admin-stats"
+} from "@/lib/auth/admin-stats"
 import {
   BreakdownBars,
   fmt,

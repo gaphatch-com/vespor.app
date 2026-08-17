@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { ExternalLink } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { LogoMark } from "@/components/brand/logo"
-import { adminNavItems } from "@/lib/admin-nav"
+import { adminNavItems } from "@/lib/auth/admin-nav"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { useAppStore } from "@/store/app-store"
 

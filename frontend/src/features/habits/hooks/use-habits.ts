@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { HabitFrequency, DayOfWeek } from "@/lib/habit-tracker"
+import type { HabitFrequency, DayOfWeek } from "@/features/habits/habit-tracker"
 import { fetchDegradable, type Degradable } from "@/lib/degraded"
 
 export type Habit = {

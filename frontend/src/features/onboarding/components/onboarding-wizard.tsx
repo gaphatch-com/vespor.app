@@ -46,7 +46,7 @@ import {
   pageEnter,
   useReducedMotion,
 } from "@/lib/motion/motion"
-import type { GradeScale } from "@/lib/grade-scales"
+import type { GradeScale } from "@/features/marks/grade-scales"
 import { cn } from "@/lib/utils"
 import { fieldClass } from "@/lib/field"
 

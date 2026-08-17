@@ -17,7 +17,7 @@ import {
   usePreviewImport,
   type PreviewResult,
 } from "@/features/marks/hooks/use-marks"
-import { MAX_CSV_BYTES, SAMPLE_CSV } from "@/lib/import-marks"
+import { MAX_CSV_BYTES, SAMPLE_CSV } from "@/features/marks/import-marks"
 
 // CSV import with a mandatory preview.
 //

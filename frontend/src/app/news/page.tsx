@@ -10,7 +10,7 @@ import {
   getPrimaryCta,
   LAUNCH_LABEL,
   LAUNCH_LABEL_SHORT,
-} from "@/lib/marketing"
+} from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
   title: "News & Events · Vespor",

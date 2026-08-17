@@ -13,7 +13,7 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/features/marketing/components/reveal"
 
-import { getPrimaryCta } from "@/lib/marketing"
+import { getPrimaryCta } from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
   title: "About · Vespor",

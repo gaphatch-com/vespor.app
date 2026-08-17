@@ -7,7 +7,7 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
-import { isExamType } from "@/lib/import-marks"
+import { isExamType } from "@/features/marks/import-marks"
 
 const TYPES = [
   "ASSIGNMENT",

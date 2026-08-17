@@ -9,7 +9,7 @@ import {
   frequencyLabel,
   isScheduledOn,
   startOfWeek,
-} from "@/lib/habit-tracker"
+} from "@/features/habits/habit-tracker"
 
 export function HabitItem({
   habit,

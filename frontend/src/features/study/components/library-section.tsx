@@ -9,7 +9,7 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { useLibraryItems } from "@/features/library/hooks/use-library-items"
-import { dueBadge } from "@/lib/library-items"
+import { dueBadge } from "@/features/library/library-items"
 
 export function LibrarySection() {
   const router = useRouter()

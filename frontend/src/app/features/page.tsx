@@ -15,7 +15,7 @@ import { Reveal } from "@/features/marketing/components/reveal"
 import { HeroBunkWidget } from "@/features/marketing/components/hero-bunk-widget"
 import { FlashcardDemo } from "@/features/marketing/components/flashcard-demo"
 
-import { getPrimaryCta } from "@/lib/marketing"
+import { getPrimaryCta } from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
   title: "Features · Vespor",

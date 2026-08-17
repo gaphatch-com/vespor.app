@@ -7,7 +7,7 @@ import {
   isOutstandingOn,
   startOfWeek,
   type HabitLike,
-} from "@/lib/habit-tracker"
+} from "@/features/habits/habit-tracker"
 
 // The daily briefing.
 //

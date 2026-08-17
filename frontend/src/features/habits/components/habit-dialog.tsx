@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Panel } from "@/components/control/panel"
 import { useCreateHabit, useUpdateHabit, type Habit } from "@/features/habits/hooks/use-habits"
-import type { DayOfWeek, HabitFrequency } from "@/lib/habit-tracker"
+import type { DayOfWeek, HabitFrequency } from "@/features/habits/habit-tracker"
 import { fieldClass } from "@/lib/field"
 
 const FREQUENCIES: { key: HabitFrequency; label: string }[] = [

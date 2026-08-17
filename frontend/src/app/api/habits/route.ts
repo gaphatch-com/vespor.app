@@ -7,7 +7,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const
 
 // GET /api/habits — the current user's active habits, each with its logged
-// dates flattened to a plain YYYY-MM-DD string array so lib/habit-tracker.ts
+// dates flattened to a plain YYYY-MM-DD string array so features/habits/habit-tracker.ts
 // (framework-agnostic) can build the loggedDateKeys Set client-side.
 export async function GET() {
   if (!serviceConfigured()) {
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
 
   // Cadence-specific fields must actually be set for their cadence — a
   // WEEKDAYS habit with no days, or a TIMES_PER_WEEK habit with no target,
-  // would silently never be "outstanding" per lib/habit-tracker.ts.
+  // would silently never be "outstanding" per features/habits/habit-tracker.ts.
   if (frequencyType === "WEEKDAYS" && (body.daysOfWeek?.length ?? 0) === 0) {
     return NextResponse.json(
       { error: "Select at least one day" },

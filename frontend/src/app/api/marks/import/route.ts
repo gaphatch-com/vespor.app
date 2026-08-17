@@ -7,8 +7,8 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
-import { planImport, MAX_CSV_BYTES, MAX_IMPORT_ROWS } from "@/lib/import-marks"
-import { loadActiveScale } from "@/lib/marks-import-server"
+import { planImport, MAX_CSV_BYTES, MAX_IMPORT_ROWS } from "@/features/marks/import-marks"
+import { loadActiveScale } from "@/features/marks/marks-import-server"
 
 // POST /api/marks/import — PREVIEW ONLY. Parses, matches and validates the
 // CSV and returns the plan. Writes nothing; the student approves the plan

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { LAUNCH_DATE } from "@/lib/marketing"
+import { LAUNCH_DATE } from "@/features/marketing/marketing"
 import { cn } from "@/lib/utils"
 
 interface Countdown {

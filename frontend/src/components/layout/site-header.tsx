@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/brand/logo"
-import { getPrimaryCta } from "@/lib/marketing"
+import { getPrimaryCta } from "@/features/marketing/marketing"
 import { cn } from "@/lib/utils"
 
 const navLinks = [

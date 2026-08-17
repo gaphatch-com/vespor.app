@@ -20,7 +20,7 @@ import {
   useAcceptFriendRequest,
   useRemoveFriendship,
 } from "@/features/friends/hooks/use-friends"
-import { rankByStreak, closestRival, type StreakEntrant } from "@/lib/streak-compare"
+import { rankByStreak, closestRival, type StreakEntrant } from "@/features/friends/streak-compare"
 
 export default function FriendsPage() {
   const { data: me } = useUser()

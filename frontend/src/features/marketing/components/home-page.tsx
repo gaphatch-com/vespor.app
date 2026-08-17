@@ -13,7 +13,7 @@ import {
   getPrimaryCta,
   LAUNCH_LABEL,
   LAUNCH_LABEL_SHORT,
-} from "@/lib/marketing"
+} from "@/features/marketing/marketing"
 
 // The one home page, shared by "/" (auth-aware) and "/landing" (no-redirect
 // preview alias). Warm editorial: paper surfaces, Bricolage display with one

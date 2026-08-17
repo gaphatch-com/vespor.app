@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
-import { bucketExpenses, totalsByCategory, grandTotal } from "@/lib/expenses"
+import { bucketExpenses, totalsByCategory, grandTotal } from "@/features/expenses/expenses"
 
 // GET /api/expenses/summary?granularity=weekly|monthly — bucketed spend data
 // for the charts on /expenses. Window is fixed (12 weeks / 6 months back)

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { UpgradeCta, isQuotaError } from "@/features/ai/components/upgrade-cta"
 import { formatInr } from "@/features/expenses/components/expense-format"
 import { useSummarizeSpending } from "@/features/expenses/hooks/use-expenses"
-import type { Granularity } from "@/lib/expenses"
+import type { Granularity } from "@/features/expenses/expenses"
 
 export function AiSummaryCard({ granularity }: { granularity: Granularity }) {
   const summarize = useSummarizeSpending()

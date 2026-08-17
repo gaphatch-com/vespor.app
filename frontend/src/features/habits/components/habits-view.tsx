@@ -9,7 +9,7 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import type { Habit } from "@/features/habits/hooks/use-habits"
-import { dateKey, isOutstandingOn } from "@/lib/habit-tracker"
+import { dateKey, isOutstandingOn } from "@/features/habits/habit-tracker"
 
 export function HabitsView({
   habits,

@@ -10,7 +10,7 @@ import {
   recordAiTokens,
 } from "@/lib/ai/ai-rate-limit"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
-import { bucketExpenses, totalsByCategory, grandTotal } from "@/lib/expenses"
+import { bucketExpenses, totalsByCategory, grandTotal } from "@/features/expenses/expenses"
 
 // .strict() rejects any field not listed here.
 const Body = z
