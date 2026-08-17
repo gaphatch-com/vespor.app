@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.vespor.android.feature
 
 import android.Manifest
@@ -163,12 +165,17 @@ fun PyqScreen(onBack: () -> Unit) {
   val scope = rememberCoroutineScope()
   val context = LocalContext.current
   var papers by remember { mutableStateOf<List<PyqPaperSummary>>(emptyList()) }
+  var subjects by remember { mutableStateOf<List<com.vespor.android.core.Subject>>(emptyList()) }
   var viewing by remember { mutableStateOf<String?>(null) }
+  var showGenerate by remember { mutableStateOf(false) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
 
   suspend fun load() {
-    try { papers = ApiClient.get("api/pyq/papers"); errorMessage = null }
-    catch (e: ApiException) { errorMessage = e.message }
+    try {
+      papers = ApiClient.get("api/pyq/papers")
+      subjects = ApiClient.get("api/subjects")
+      errorMessage = null
+    } catch (e: ApiException) { errorMessage = e.message }
   }
   LaunchedEffect(Unit) { load() }
 
@@ -191,6 +198,7 @@ fun PyqScreen(onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
       TextButton(onClick = onBack) { Text("‹ Back", color = colors.primary) }
       Text("Past-year questions", style = VesporType.title, color = colors.foreground, modifier = Modifier.weight(1f))
+      TextButton(onClick = { showGenerate = true }) { Text("Practice", color = colors.primary) }
       TextButton(onClick = { picker.launch("application/pdf") }) { Text("Upload", color = colors.primary) }
     }
     LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -211,6 +219,70 @@ fun PyqScreen(onBack: () -> Unit) {
     }
   }
   errorMessage?.let { ErrorBanner(it) { errorMessage = null } }
+
+  if (showGenerate) {
+    GeneratePyqSheet(
+      subjects = subjects,
+      onDismiss = { showGenerate = false },
+      onGenerated = { showGenerate = false; scope.launch { load() } },
+    )
+  }
+}
+
+@Composable
+private fun GeneratePyqSheet(
+  subjects: List<com.vespor.android.core.Subject>,
+  onDismiss: () -> Unit,
+  onGenerated: () -> Unit,
+) {
+  val colors = Vespor.colors
+  val scope = rememberCoroutineScope()
+  var subjectId by remember { mutableStateOf("") }
+  var syllabus by remember { mutableStateOf("") }
+  var count by remember { androidx.compose.runtime.mutableIntStateOf(10) }
+  var busy by remember { mutableStateOf(false) }
+  var errorMessage by remember { mutableStateOf<String?>(null) }
+
+  androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.card) {
+    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Text("AI predicted set", style = VesporType.title, color = colors.foreground)
+      Text("Questions in the style of the subject's past papers.", style = VesporType.caption, color = colors.mutedForeground)
+      LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(subjects) { s ->
+          Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Dim.radiusSmall))
+            .background(if (subjectId == s.id) colors.primary else colors.muted)
+            .clickable { subjectId = s.id }.padding(12.dp)) {
+            Text(s.name, style = VesporType.body,
+              color = if (subjectId == s.id) colors.primaryForeground else colors.foreground)
+          }
+        }
+      }
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Questions: $count", style = VesporType.body, color = colors.foreground, modifier = Modifier.weight(1f))
+        TextButton(onClick = { count = (count - 1).coerceAtLeast(3) }) { Text("−") }
+        TextButton(onClick = { count = (count + 1).coerceAtMost(30) }) { Text("+") }
+      }
+      OutlinedTextField(syllabus, { syllabus = it }, placeholder = { Text("Syllabus context (optional)") },
+        modifier = Modifier.fillMaxWidth(), minLines = 2)
+      errorMessage?.let { Text(it, color = colors.critical, style = VesporType.caption) }
+      Button(onClick = {
+        scope.launch {
+          busy = true
+          try {
+            ApiClient.post<PyqGenerateRequest, com.vespor.android.core.PyqPaperIdResponse>(
+              "api/pyq/generate",
+              PyqGenerateRequest(subjectId = subjectId, syllabus = syllabus.ifEmpty { null }, count = count),
+            )
+            onGenerated()
+          } catch (e: ApiException) { errorMessage = e.message }
+          busy = false
+        }
+      }, enabled = subjectId.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.primaryForeground)) {
+        Text(if (busy) "Generating…" else "Generate")
+      }
+    }
+  }
 }
 
 @Composable
