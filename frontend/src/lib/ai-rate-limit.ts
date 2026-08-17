@@ -54,8 +54,10 @@ export async function logAiUsage(
 // after the response has already begun streaming to the client).
 export async function recordAiTokens(id: string, tokens: number) {
   if (!tokens || tokens <= 0) return
+  // Increment, not overwrite: a route may record several spends against
+  // the same reserved row (e.g. OCR + follow-on flashcard generation).
   await prisma.aiUsageLog
-    .update({ where: { id }, data: { tokens } })
+    .update({ where: { id }, data: { tokens: { increment: tokens } } })
     .catch(() => {})
 }
 

@@ -52,6 +52,9 @@ struct RootView: View {
     }
     .task(id: clerk.user?.id) {
       // Route signed-in users: onboarding until /api/user/me reports it done.
+      // The id change also wipes client caches — accounts must never share
+      // cached responses on a shared device.
+      APIClient.shared.resetCaches()
       guard clerk.user != nil else {
         onboardingIncomplete = nil
         return

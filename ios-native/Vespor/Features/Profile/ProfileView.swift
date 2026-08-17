@@ -74,6 +74,7 @@ struct ProfileView: View {
 
           Button {
             Task {
+              APIClient.shared.resetCaches()
               try? await clerk.auth.signOut()
             }
           } label: {

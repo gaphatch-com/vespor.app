@@ -117,8 +117,6 @@ export async function POST(req: Request) {
     )
   }
 
-  const usage = await logAiUsage(user.id, "pyq", 0)
-
   let form: FormData
   try {
     form = await req.formData()
@@ -164,6 +162,10 @@ export async function POST(req: Request) {
     }
   }
 
+  // Reserve the daily-cap row only now — validated requests count, garbage
+  // uploads (missing file, wrong mime, oversized) must not burn quota.
+  const usage = await logAiUsage(user.id, "pyq", 0)
+
   // Extract text per file: images go through Groq LLaVA; PDFs get a simple
   // text layer pass first (native PDF text extraction needs a dependency —
   // most scanned papers are images anyway, so PDFs also fall back to OCR of
@@ -187,10 +189,12 @@ export async function POST(req: Request) {
     } else if (file.type === "application/pdf") {
       // Minimal PDF text-layer read: pull out strings between BT/ET text
       // operators. Good enough for digitally-generated papers; scanned PDFs
-      // (no text layer) surface the clear error below.
+      // (no text layer) surface the clear error below. The match array is
+      // capped — a hostile 20 MB PDF could otherwise yield millions of
+      // elements and OOM the request.
       const buffer = Buffer.from(await file.arrayBuffer())
       const raw = buffer.toString("latin1")
-      const streams = raw.match(/\((?:[^()\\]|\\.)*\)\s*Tj/g) ?? []
+      const streams = (raw.match(/\((?:[^()\\]|\\.)*\)\s*Tj/g) ?? []).slice(0, 50_000)
       const extracted = streams
         .map((s) => s.slice(1, s.lastIndexOf(")")).replace(/\\(.)/g, "$1"))
         .join(" ")
@@ -290,21 +294,29 @@ export async function POST(req: Request) {
   for (const q of questions) {
     const key = q.question.toLowerCase().trim()
     const match = byText.get(key)
-    if (match) {
+    // A match with an empty id is a question created earlier in THIS batch —
+    // bumping its frequency would P2025 on id:"", so count it and move on.
+    if (match && match.id) {
       await prisma.pyqQuestion.update({
         where: { id: match.id },
         data: { frequency: { increment: 1 } },
       })
     } else {
-      await prisma.pyqQuestion.create({
-        data: {
-          paperId: paper.id,
-          question: q.question.trim(),
-          topic: q.topic?.trim() || null,
-        },
-      })
-      created++
-      byText.set(key, { question: q.question, id: "", frequency: 1 })
+      try {
+        const row = await prisma.pyqQuestion.create({
+          data: {
+            paperId: paper.id,
+            question: q.question.trim(),
+            topic: q.topic?.trim() || null,
+          },
+        })
+        created++
+        byText.set(key, { question: q.question, id: row.id, frequency: 1 })
+      } catch {
+        // A duplicate that raced past the map (or a constraint failure) must
+        // not nuke the whole response — the paper + stored file exist already.
+        continue
+      }
     }
   }
 

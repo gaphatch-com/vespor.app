@@ -12,7 +12,7 @@ struct APIClient {
   private let session: URLSession = {
     let config = URLSessionConfiguration.default
     config.timeoutIntervalForRequest = 10   // per-request: fast feedback
-    config.timeoutIntervalForResource = 60  // total (uploads): hard cap
+    config.timeoutIntervalForResource = 300 // total: uploads up to 50 MB need minutes
     config.waitsForConnectivity = true      // wait for network instead of failing instantly
 
     // 10 MB disk-backed HTTP cache — respects the Cache-Control headers the
@@ -147,8 +147,10 @@ struct APIClient {
       request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     }
 
-    // Stream from disk rather than loading into memory — uploads can be large
-    // (200 MB server cap; the app caps itself lower in the UI layer).
+    // The whole file is buffered in memory (uploads can be large — 200 MB
+    // server cap, the app caps itself lower in the UI layer). Streaming via a
+    // URLSession upload task is the future fix; for now the dedicated upload
+    // session's resource timeout below keeps slow mobile uploads alive.
     let boundary = "vespor-\(UUID().uuidString)"
     request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
@@ -156,14 +158,25 @@ struct APIClient {
     func append(_ string: String) {
       body.append(Data(string.utf8))
     }
+    // Sanitize: a value or filename containing CR/LF (or the boundary) could
+    // terminate the current part and smuggle extra parts into the request.
+    func sanitize(_ value: String) -> String {
+      value
+        .replacingOccurrences(of: "\r\n", with: " ")
+        .replacingOccurrences(of: "\r", with: " ")
+        .replacingOccurrences(of: "\n", with: " ")
+        .replacingOccurrences(of: boundary, with: " ")
+    }
     for (name, value) in fields {
       append("--\(boundary)\r\n")
-      append("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n")
-      append("\(value)\r\n")
+      append("Content-Disposition: form-data; name=\"\(sanitize(name))\"\r\n\r\n")
+      append("\(sanitize(value))\r\n")
     }
     append("--\(boundary)\r\n")
-    append("Content-Disposition: form-data; name=\"\(fileField)\"; filename=\"\(fileURL.lastPathComponent)\"\r\n")
-    append("Content-Type: \(mimeType)\r\n\r\n")
+    let filename = sanitize(fileURL.lastPathComponent)
+      .replacingOccurrences(of: "\"", with: "_")
+    append("Content-Disposition: form-data; name=\"\(sanitize(fileField))\"; filename=\"\(filename)\"\r\n")
+    append("Content-Type: \(sanitize(mimeType))\r\n\r\n")
     let fileData = try Data(contentsOf: fileURL)
     body.append(fileData)
     append("\r\n--\(boundary)--\r\n")
@@ -206,7 +219,18 @@ struct APIClient {
 
   private func cacheKey(_ path: String, query: [String: String]) -> String {
     let qs = query.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
-    return qs.isEmpty ? path : "\(path)?\(qs)"
+    let pathKey = qs.isEmpty ? path : "\(path)?\(qs)"
+    // Scope caches per account — a shared device must never serve one user's
+    // notes/attendance to the next sign-in.
+    return "\(tokenCache.lastUserId ?? "anon")|\(pathKey)"
+  }
+
+  /// Wipe both caches — call on sign-out and whenever the signed-in user id
+  /// changes. Without this, user A's 30 s-cached GETs are served to user B
+  /// who signs in right after on the same device.
+  func resetCaches() {
+    memoryCache.removeAll()
+    session.configuration.urlCache?.removeAllCachedResponses()
   }
 
   private static func errorMessage(from data: Data) -> String? {
@@ -305,6 +329,12 @@ private final class MemoryCache {
       store[key] = nil
     }
   }
+
+  func removeAll() {
+    lock.lock()
+    defer { lock.unlock() }
+    store.removeAll()
+  }
 }
 
 // MARK: - Token cache
@@ -315,10 +345,14 @@ private final class MemoryCache {
 private final class TokenCache {
   private var cached: String?
   private var expiresAt = Date.distantPast
+  /// Snapshot of the signed-in user's id, captured with each token fetch —
+  /// cache keys are scoped by it so accounts never share cached responses.
+  private(set) var lastUserId: String?
 
   func token() async throws -> String? {
     guard Config.clerkConfigured else {
       cached = nil
+      lastUserId = nil
       return nil
     }
     // Fresh for ~45 s of the ~60 s JWT lifetime — conservative enough that we
@@ -326,16 +360,18 @@ private final class TokenCache {
     if let cached, Date() < expiresAt {
       return cached
     }
-    let fresh = try await fetchToken()
+    let (fresh, userId) = try await fetchToken()
     cached = fresh
+    lastUserId = userId
     expiresAt = Date().addingTimeInterval(45)
     return fresh
   }
 
   @MainActor
-  private func fetchToken() async throws -> String? {
-    guard let session = Clerk.shared.session else { return nil }
-    return try await session.getToken()
+  private func fetchToken() async throws -> (token: String?, userId: String?) {
+    guard let session = Clerk.shared.session else { return (nil, nil) }
+    let token = try await session.getToken()
+    return (token, Clerk.shared.user?.id)
   }
 }
 

@@ -65,8 +65,6 @@ export async function POST(req: Request) {
     )
   }
 
-  const usage = await logAiUsage(user.id, "transcribe", 0)
-
   let form: FormData
   try {
     form = await req.formData()
@@ -106,6 +104,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Subject not found" }, { status: 404 })
     }
   }
+
+  // Reserve the daily-cap row only now — validated requests count, garbage
+  // uploads (missing file, wrong mime, oversized) must not burn quota.
+  const usage = await logAiUsage(user.id, "transcribe", 0)
 
   let result
   try {

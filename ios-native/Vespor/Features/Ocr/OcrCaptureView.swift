@@ -123,11 +123,17 @@ struct OcrCaptureView: View {
     busy = true
     defer { busy = false }
 
-    // Write the picked data to a temp file for the multipart upload.
+    // Normalize to JPEG — PhotosPicker hands over HEIC/PNG depending on the
+    // library item, and the server OCR expects a real image mime.
+    guard let image = UIImage(data: pickedData),
+          let jpeg = image.jpegData(compressionQuality: 0.85) else {
+      errorMessage = "Couldn't read that image."
+      return
+    }
     let tmp = FileManager.default.temporaryDirectory
       .appendingPathComponent("ocr-\(Int(Date().timeIntervalSince1970)).jpg")
     do {
-      try pickedData.write(to: tmp)
+      try jpeg.write(to: tmp)
     } catch {
       errorMessage = error.localizedDescription
       return
