@@ -79,7 +79,7 @@ CODEBASE_MAP.md            # code twin of docs/README.md: one line per folder
 | 1. `lib/` split | `git mv` 52 lib files into `lib/{auth,ai,attendance,time}` + import fixes | low (mechanical) |
 | 2. Hooks split | data hooks → their feature folders; cross-cutting hooks stay in `hooks/` | low |
 | 3. Components split | 190 components → `features/*/components`; only shared remain in `components/` | medium (largest) |
-| 4. Schemas | per-feature `schemas.ts` extracted from route files | low |
+| 4. Lib tail | feature-scoped `lib/` files move into their features (schemas.ts extraction deferred — route files keep their Zod schemas; revisit if route files grow) | low |
 
 **Constraints:** Next `app/` (incl. `app/api/`) never moves. Parallel sessions
 share the tree — each phase is a short-lived branch merged quickly; no `git
