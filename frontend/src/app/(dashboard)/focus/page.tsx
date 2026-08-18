@@ -15,19 +15,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useSubjects } from "@/hooks/use-subjects"
+import { useSubjects } from "@/features/subjects/hooks/use-subjects"
 import {
   useLogStudySession,
   useStudySessions,
   getTodayMinutes,
-} from "@/hooks/use-study-sessions"
+} from "@/features/study/hooks/use-study-sessions"
 import {
   AnimatePresence,
   motion,
   tBase,
   tFast,
   useReducedMotion,
-} from "@/lib/motion"
+} from "@/lib/motion/motion"
 import { cn } from "@/lib/utils"
 
 const PRESETS = [15, 25, 50] as const

@@ -10,15 +10,15 @@ import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
 import { EmptyState, ErrorCard } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
-import { ClassSlotDialog } from "@/components/timetable/class-slot-dialog"
-import { ClassSlotBlock } from "@/components/timetable/class-slot-block"
-import { SlotMarkButtons } from "@/components/timetable/slot-mark-buttons"
+import { ClassSlotDialog } from "@/features/timetable/components/class-slot-dialog"
+import { ClassSlotBlock } from "@/features/timetable/components/class-slot-block"
+import { SlotMarkButtons } from "@/features/timetable/components/slot-mark-buttons"
 import {
   useClassSlots,
   useDeleteClassSlot,
   type ClassSlot,
   type DayOfWeek,
-} from "@/hooks/use-class-slots"
+} from "@/features/timetable/hooks/use-class-slots"
 
 const DAY_COLUMNS: { value: DayOfWeek; label: string }[] = [
   { value: "MON", label: "Mon" },

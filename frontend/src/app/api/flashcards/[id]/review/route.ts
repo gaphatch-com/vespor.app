@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
-import { scheduleSm2 } from "@/lib/srs"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import { scheduleSm2 } from "@/features/ai/srs"
 
 type Params = { params: { id: string } }
 

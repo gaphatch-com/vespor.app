@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import { getStripe, stripeConfigured } from "@/lib/stripe"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
+import { getStripe, stripeConfigured } from "@/lib/payments/stripe"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 function appUrl(req: Request) {
   return (process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin).replace(

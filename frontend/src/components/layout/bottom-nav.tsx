@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { motion, useReducedMotion, motionSafe } from "@/lib/motion"
+import { motion, useReducedMotion, motionSafe } from "@/lib/motion/motion"
 import { activePrimary, navItems, type NavItem } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 

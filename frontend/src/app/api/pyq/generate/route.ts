@@ -5,16 +5,16 @@ import {
   getCurrentStream,
   getOrCreateCurrentUser,
   serviceConfigured,
-} from "@/lib/api-auth"
-import { aiConfigured, generateJson } from "@/lib/ai"
+} from "@/lib/auth/api-auth"
+import { aiConfigured, generateJson } from "@/lib/ai/client"
 import {
   checkAiLimit,
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
-} from "@/lib/ai-rate-limit"
-import { streamPersona } from "@/lib/stream-persona"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+} from "@/lib/ai/ai-rate-limit"
+import { streamPersona } from "@/lib/ai/stream-persona"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // .strict() rejects any field not listed here.
 const Body = z

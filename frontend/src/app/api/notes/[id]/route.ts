@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import type { Prisma } from "@prisma/client"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 type Params = { params: { id: string } }
 

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import type { StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // Returns the current user's DB record (auto-created on first access if the
 // Clerk webhook hasn't synced yet), with student profile and subscription.

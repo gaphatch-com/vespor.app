@@ -11,13 +11,13 @@ import {
   PageSkeleton,
 } from "@/components/shared/async-states"
 import { useConfirm } from "@/components/shared/confirm-dialog"
-import { SubjectCard } from "@/components/subjects/subject-card"
-import { SubjectDialog } from "@/components/subjects/subject-dialog"
+import { SubjectCard } from "@/features/subjects/components/subject-card"
+import { SubjectDialog } from "@/features/subjects/components/subject-dialog"
 import {
   useSubjects,
   useDeleteSubject,
   type Subject,
-} from "@/hooks/use-subjects"
+} from "@/features/subjects/hooks/use-subjects"
 
 export default function SubjectsPage() {
   const {

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
-import { gpa, gradedCredits, summarizeMarks } from "@/lib/marks"
+} from "@/lib/auth/rate-limit"
+import { gpa, gradedCredits, summarizeMarks } from "@/features/marks/marks"
 
 // GET /api/marks — everything the /marks page renders, in one round-trip:
 // every subject with its assessments, its derived internal/external columns,

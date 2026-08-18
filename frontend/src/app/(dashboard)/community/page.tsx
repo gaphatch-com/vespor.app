@@ -15,8 +15,8 @@ import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { PageHeader } from "@/components/layout/page-header"
-import { FriendsSection } from "@/components/campus/friends-section"
-import { ForumSection } from "@/components/campus/forum-section"
+import { FriendsSection } from "@/features/community/components/friends-section"
+import { ForumSection } from "@/features/community/components/forum-section"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import {
@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatBytes } from "@/hooks/use-files"
+import { formatBytes } from "@/features/files/hooks/use-files"
 import { useUser } from "@/hooks/use-user"
 import { STREAMS, type StreamValue } from "@/components/shared/stream-picker"
 import {
@@ -39,7 +39,7 @@ import {
   useUploadCommunity,
   downloadCommunityFile,
   type CommunityFile,
-} from "@/hooks/use-community"
+} from "@/features/community/hooks/use-community"
 
 type University = { id: string; name: string; shortName: string | null }
 

@@ -18,6 +18,8 @@ a community library, and a WhatsApp bot — built for college students, India-fi
 
 ---
 
+Docs index: [docs/README.md](docs/README.md) · Code map: [CODEBASE_MAP.md](CODEBASE_MAP.md)
+
 ## Overview
 
 **Vespor** is an academic second brain for college students. It brings everything a
@@ -75,7 +77,7 @@ college is **typed, not picked from a list** — Vespor is for students at any c
 
 > 👥 **Vespor is built by two full-stack developers** — **Nisham** (founder) and **Affan** — working together across the whole codebase. No swim lanes, no per-area owners: either of them touches any part of it. Between them they also cover the QA, design and ops work older docs hand to other people.
 >
-> Setting up a fresh machine? [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/ONBOARDING.md) has the install-to-first-PR path.
+> Setting up a fresh machine? [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/archive/ONBOARDING.md) has the install-to-first-PR path.
 
 > 🧱 **This is a monorepo** (npm workspaces): `frontend/` (Next.js app), `backend/` (API), `database/` (Prisma), `ai/` (AI logic). One `npm install` at the root sets up all of them. See [`docs/CODEBASE_MAP.md`](./docs/CODEBASE_MAP.md).
 

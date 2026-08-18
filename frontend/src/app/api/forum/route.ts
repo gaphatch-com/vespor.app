@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // GET /api/forum?subjectId=&universityId= — browse Q&A posts. Defaults to the
 // caller's own university (like /api/community) so a student's default view

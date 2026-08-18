@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
-import { isExamType } from "@/lib/import-marks"
+} from "@/lib/auth/rate-limit"
+import { isExamType } from "@/features/marks/import-marks"
 
 const TYPES = [
   "ASSIGNMENT",

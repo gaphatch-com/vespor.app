@@ -1,8 +1,8 @@
 import crypto from "crypto"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // Manage the current user's Telegram link.
 // GET    — current link status + bot username (for the deep link).

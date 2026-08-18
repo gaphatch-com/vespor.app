@@ -7,7 +7,7 @@ import {
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 // Razorpay billing webhook. Configure in Razorpay Dashboard → Webhooks
 // (BUILD_PLAN §5.6) with subscription.* events. Verified via HMAC-SHA256 of the

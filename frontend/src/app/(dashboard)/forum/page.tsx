@@ -2,11 +2,11 @@
 
 import { PageHeader } from "@/components/layout/page-header"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { GroupsTab } from "@/components/forum/groups-tab"
-import { QaTab } from "@/components/forum/qa-tab"
-import { ShowcaseTab } from "@/components/forum/showcase-tab"
-import { useForumPosts, useShowcase } from "@/hooks/use-forum"
-import { useStudyGroups } from "@/hooks/use-study-groups"
+import { GroupsTab } from "@/features/forum/components/groups-tab"
+import { QaTab } from "@/features/forum/components/qa-tab"
+import { ShowcaseTab } from "@/features/forum/components/showcase-tab"
+import { useForumPosts, useShowcase } from "@/features/forum/hooks/use-forum"
+import { useStudyGroups } from "@/features/forum/hooks/use-study-groups"
 
 export default function ForumPage() {
   // Read-only summaries for the tab labels — the same query keys QaTab,

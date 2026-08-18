@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { TaskDialog } from "@/components/tasks/task-dialog"
-import { SubjectDialog } from "@/components/subjects/subject-dialog"
+import { TaskDialog } from "@/features/tasks/components/task-dialog"
+import { SubjectDialog } from "@/features/subjects/components/subject-dialog"
 
 // Global create surfaces. Mounted ONCE in AppShell so ⌘K actions and empty-state
 // CTAs on any page can open the same dialog without every page mounting its own

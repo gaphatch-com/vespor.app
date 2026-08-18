@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
-import { aiConfigured, generateJson } from "@/lib/ai"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
+import { aiConfigured, generateJson } from "@/lib/ai/client"
 import {
   checkAiLimit,
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
-} from "@/lib/ai-rate-limit"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
-import { bucketExpenses, totalsByCategory, grandTotal } from "@/lib/expenses"
+} from "@/lib/ai/ai-rate-limit"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import { bucketExpenses, totalsByCategory, grandTotal } from "@/features/expenses/expenses"
 
 // .strict() rejects any field not listed here.
 const Body = z

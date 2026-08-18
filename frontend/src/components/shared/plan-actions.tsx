@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Sparkles, ExternalLink, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { capture } from "@/lib/analytics"
+import { capture } from "@/lib/integrations/analytics"
 
 // Plan card actions for Settings. Free users start checkout — India-first via
 // Razorpay, falling back to Stripe, then the marketing pricing page when neither

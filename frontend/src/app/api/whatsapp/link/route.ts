@@ -6,9 +6,9 @@ import {
   getCurrentUserId,
   getOrCreateCurrentUser,
   serviceConfigured,
-} from "@/lib/api-auth"
-import { limitsFor } from "@/lib/plan-gate"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+} from "@/lib/auth/api-auth"
+import { limitsFor } from "@/lib/auth/plan-gate"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // Manage the current user's WhatsApp link. WhatsApp is a Pro-only channel
 // (Telegram is available to everyone — see /api/telegram/link).

@@ -5,14 +5,14 @@ import {
   isDuplicateMessage,
   sendWhatsAppMessage,
   verifyWhatsAppSignature,
-} from "@/lib/whatsapp"
-import { handleIncoming } from "@/lib/whatsapp-bot"
+} from "@/lib/integrations/whatsapp"
+import { handleIncoming } from "@/lib/integrations/whatsapp-bot"
 import {
   checkRateLimit,
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 // WhatsApp Cloud API webhook (Pro-only channel; BUILD_PLAN §5.5).
 // GET  — Meta's verification handshake (hub.challenge).

@@ -24,7 +24,7 @@ import { StatusLamp } from "@/components/control/status-lamp"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ErrorCard } from "@/components/shared/async-states"
 import { PlanActions } from "@/components/shared/plan-actions"
-import { DigestPrefs } from "@/components/settings/digest-prefs"
+import { DigestPrefs } from "@/features/settings/components/digest-prefs"
 import {
   StreamPicker,
   type StreamValue,
@@ -36,7 +36,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useUser } from "@/hooks/use-user"
-import { useFiles, formatBytes } from "@/hooks/use-files"
+import { useFiles, formatBytes } from "@/features/files/hooks/use-files"
 
 // SignOutButton needs ClerkProvider, which providers.tsx only mounts once keys
 // exist — guard so the page builds/prerenders before Clerk is configured.

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
-import { generateRecentSessions } from "@/lib/sessions"
+} from "@/lib/auth/rate-limit"
+import { generateRecentSessions } from "@/lib/attendance/sessions"
 
 // GET /api/attendance/unmarked — classes that have already happened but that
 // the student never answered for. These count toward neither side of the

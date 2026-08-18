@@ -1,4 +1,4 @@
-import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard"
+import { OnboardingWizard } from "@/features/onboarding/components/onboarding-wizard"
 import { Logo } from "@/components/brand/logo"
 
 // Per-user and behind auth, so it must never be statically prerendered — the

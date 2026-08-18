@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
-import { HomePage } from "@/components/landing/home-page"
+import { HomePage } from "@/features/marketing/components/home-page"
 
 // Auth-aware root: signed-in users go to the launching-soon countdown;
 // everyone else sees the home page. auth() only runs once Clerk keys are

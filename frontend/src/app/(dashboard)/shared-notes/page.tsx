@@ -7,8 +7,8 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { SharedNoteCard } from "@/components/shared-notes/shared-note-card"
-import { useSharedNotes } from "@/hooks/use-shared-notes"
+import { SharedNoteCard } from "@/features/notes/components/shared-note-card"
+import { useSharedNotes } from "@/features/notes/hooks/use-shared-notes"
 
 export default function SharedNotesPage() {
   const { data: notes, isPending, isError, degraded, refetch } = useSharedNotes()

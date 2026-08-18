@@ -12,15 +12,15 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { StreakRow } from "@/components/campus/streak-row"
+import { StreakRow } from "@/features/community/components/streak-row"
 import { useUser } from "@/hooks/use-user"
 import {
   useFriends,
   useSendFriendRequest,
   useAcceptFriendRequest,
   useRemoveFriendship,
-} from "@/hooks/use-friends"
-import { rankByStreak, closestRival, type StreakEntrant } from "@/lib/streak-compare"
+} from "@/features/friends/hooks/use-friends"
+import { rankByStreak, closestRival, type StreakEntrant } from "@/features/friends/streak-compare"
 
 export default function FriendsPage() {
   const { data: me } = useUser()

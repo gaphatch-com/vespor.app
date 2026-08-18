@@ -7,14 +7,14 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
 import { Input } from "@/components/ui/input"
-import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
+import { SectionEyebrow } from "@/features/dashboard/components/section-eyebrow"
 import {
   EmptyState,
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { useNotes, useCreateNote, type NoteSummary } from "@/hooks/use-notes"
-import { useSubjects, type Subject } from "@/hooks/use-subjects"
+import { useNotes, useCreateNote, type NoteSummary } from "@/features/notes/hooks/use-notes"
+import { useSubjects, type Subject } from "@/features/subjects/hooks/use-subjects"
 import { subjectColorKey, SUBJECT_BG, SUBJECT_TEXT } from "@/lib/subject-colors"
 import { cn } from "@/lib/utils"
 

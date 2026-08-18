@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
-import { createServerSupabaseClient } from "@/lib/supabase-server"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
+import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 const BUCKET = "scholr-files"
 const LIMIT_BYTES = { FREE: 1_073_741_824, PRO: 10_737_418_240 } // 1 GB / 10 GB

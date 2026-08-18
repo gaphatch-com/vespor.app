@@ -4,14 +4,14 @@ import {
   isDuplicateUpdate,
   sendTelegramMessage,
   verifyTelegramSecret,
-} from "@/lib/telegram"
-import { handleIncoming } from "@/lib/telegram-bot"
+} from "@/lib/integrations/telegram"
+import { handleIncoming } from "@/lib/integrations/telegram-bot"
 import {
   checkRateLimit,
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 // Telegram Bot API webhook. Telegram POSTs an Update object for each message.
 // Authenticated by the secret_token set on setWebhook, echoed in the

@@ -1199,7 +1199,7 @@ model ClassSlot {
 // Distinct from the Planner ("Today's plan"), which is a ranked worklist of
 // what's due — this actually places timed study blocks into the free gaps
 // between a day's ClassSlots. GENERATED blocks come from the heuristic in
-// lib/schedule-optimizer.ts (see that file for the ranking algorithm);
+// features/schedule/schedule-optimizer.ts (see that file for the ranking algorithm);
 // MANUAL blocks are ones the student added themselves. Regenerating a day
 // only ever replaces GENERATED blocks, so a manually placed block is never
 // silently discarded.

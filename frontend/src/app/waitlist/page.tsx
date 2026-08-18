@@ -9,10 +9,10 @@ import { CountUp } from "@/components/control/count-up"
 import { StatusLamp } from "@/components/control/status-lamp"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
-import { Reveal } from "@/components/landing/reveal"
+import { Reveal } from "@/features/marketing/components/reveal"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
-import { LAUNCH_LABEL } from "@/lib/marketing"
-import { JoinCta } from "@/components/landing/join-cta"
+import { LAUNCH_LABEL } from "@/features/marketing/marketing"
+import { JoinCta } from "@/features/marketing/components/join-cta"
 
 const perks = [
   "First in line for early access",

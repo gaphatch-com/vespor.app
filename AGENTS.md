@@ -48,9 +48,9 @@ docs/             PRDs, plans, business docs, team folders, toolkits
 
 > **Mobile is native-only.** The original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `mobile-native/` and `android-native/` — both talk directly to the `frontend/` API with native Clerk SDKs, no backend changes needed. See `docs/PLATFORMS.md`.
 
-One `npm install` at the root installs all workspaces. Full map: `docs/CODEBASE_MAP.md`.
+One `npm install` at the root installs all workspaces. Full map: `CODEBASE_MAP.md` (repo root).
 
-Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/supabase.ts` (browser), `frontend/src/lib/supabase-server.ts` (admin — never import client-side), `frontend/src/lib/prisma.ts` (re-exports `@vespor/database`), `database/index.ts` (prisma singleton), `frontend/src/components/layout/providers.tsx`, `frontend/src/middleware.ts`, `frontend/src/types/index.ts`.
+Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/integrations/supabase.ts` (browser), `frontend/src/lib/integrations/supabase-server.ts` (admin — never import client-side), `frontend/src/lib/prisma.ts` (re-exports `@vespor/database`), `database/index.ts` (prisma singleton), `frontend/src/components/layout/providers.tsx`, `frontend/src/middleware.ts`, `frontend/src/types/index.ts`.
 
 > **Path note:** older docs/playbooks say `src/...` — that now means `frontend/src/...`; `prisma/` is now `database/prisma/`.
 

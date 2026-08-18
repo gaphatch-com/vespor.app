@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import type { StudentStream, UserMode } from "@prisma/client"
 import {
   checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 const MODE_MAP: Record<string, UserMode> = {
   student: "STUDENT",

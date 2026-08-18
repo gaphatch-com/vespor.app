@@ -1,13 +1,13 @@
 "use client"
 
 import { PageHeader } from "@/components/layout/page-header"
-import { VerdictHero } from "@/components/dashboard/verdict-hero"
-import { TodayClasses } from "@/components/dashboard/today-classes"
-import { TodayTasks } from "@/components/dashboard/today-tasks"
-import { Briefing } from "@/components/dashboard/briefing"
-import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
-import { CatchUp } from "@/components/attendance/catch-up"
-import { FinishSetupInvite } from "@/components/onboarding/finish-setup-invite"
+import { VerdictHero } from "@/features/dashboard/components/verdict-hero"
+import { TodayClasses } from "@/features/dashboard/components/today-classes"
+import { TodayTasks } from "@/features/dashboard/components/today-tasks"
+import { Briefing } from "@/features/dashboard/components/briefing"
+import { SectionEyebrow } from "@/features/dashboard/components/section-eyebrow"
+import { CatchUp } from "@/features/attendance/components/catch-up"
+import { FinishSetupInvite } from "@/features/onboarding/components/finish-setup-invite"
 import { useUser } from "@/hooks/use-user"
 
 // The Today screen — dashboard, planner and digest merged into one scrollable

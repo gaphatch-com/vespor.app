@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { LaunchActions } from "@/components/launching-soon/launch-actions"
 import { LaunchCountdown } from "@/components/shared/launch-countdown"
-import { LAUNCH_LABEL } from "@/lib/marketing"
+import { LAUNCH_LABEL } from "@/features/marketing/marketing"
 
 // Clerk hooks would crash the page if auth isn't configured, so the sign-out /
 // admin controls are gated behind this guard (same convention as the rest of

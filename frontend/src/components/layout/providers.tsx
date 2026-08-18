@@ -2,7 +2,7 @@
 
 import { Suspense, useState, type ReactNode } from "react"
 import { ClerkProvider } from "@clerk/nextjs"
-import { clerkAppearance } from "@/lib/clerk-appearance"
+import { clerkAppearance } from "@/lib/integrations/clerk-appearance"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { ThemeProvider } from "next-themes"

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { sendEmail, waitlistEmail } from "@/lib/email"
+import { sendEmail, waitlistEmail } from "@/lib/notifications/email"
 import {
   checkRateLimit,
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 export const dynamic = "force-dynamic"
 

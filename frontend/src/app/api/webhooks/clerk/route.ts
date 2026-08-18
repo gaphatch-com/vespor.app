@@ -3,13 +3,13 @@ import { NextResponse } from "next/server"
 import { Webhook } from "svix"
 import type { WebhookEvent } from "@clerk/nextjs/server"
 import { prisma } from "@/lib/prisma"
-import { sendEmail, welcomeEmail } from "@/lib/email"
+import { sendEmail, welcomeEmail } from "@/lib/notifications/email"
 import {
   checkRateLimit,
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 // Clerk → Supabase user sync. Configure in Clerk → Webhooks with events
 // user.created, user.updated, user.deleted (BUILD_PLAN §5.2). The signing secret

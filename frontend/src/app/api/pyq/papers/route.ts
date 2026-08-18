@@ -3,17 +3,17 @@ import { prisma } from "@/lib/prisma"
 import {
   getOrCreateCurrentUser,
   serviceConfigured,
-} from "@/lib/api-auth"
-import { aiConfigured, generateJson } from "@/lib/ai"
-import { groqConfigured, ocrImage } from "@/lib/groq"
+} from "@/lib/auth/api-auth"
+import { aiConfigured, generateJson } from "@/lib/ai/client"
+import { groqConfigured, ocrImage } from "@/lib/ai/groq"
 import {
   checkAiLimit,
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
-} from "@/lib/ai-rate-limit"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
-import { createServerSupabaseClient } from "@/lib/supabase-server"
+} from "@/lib/ai/ai-rate-limit"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
 import type { ExamType } from "@prisma/client"
 
 const MAX_FILES = 5

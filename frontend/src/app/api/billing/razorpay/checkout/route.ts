@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/api-auth"
+import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   getRazorpay,
   razorpayConfigured,
   RAZORPAY_PLANS,
   RAZORPAY_TOTAL_COUNT,
   type RazorpayInterval,
-} from "@/lib/razorpay"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
+} from "@/lib/payments/razorpay"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 // .strict() rejects any field not listed here.
 const Body = z

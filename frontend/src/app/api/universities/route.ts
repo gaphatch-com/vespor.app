@@ -5,7 +5,7 @@ import {
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
+} from "@/lib/auth/rate-limit"
 
 // Re-evaluate per request (don't cache the empty offline result into the build).
 export const dynamic = "force-dynamic"

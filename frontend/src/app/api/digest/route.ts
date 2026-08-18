@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getCurrentUserId, serviceConfigured } from "@/lib/api-auth"
+import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
-import { buildDigest } from "@/lib/digest"
+} from "@/lib/auth/rate-limit"
+import { buildDigest } from "@/lib/notifications/digest"
 
 // GET /api/digest — the same payload the cron sends, on demand.
 //

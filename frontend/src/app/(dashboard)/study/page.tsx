@@ -1,12 +1,12 @@
 import { PageHeader } from "@/components/layout/page-header"
-import { SectionEyebrow } from "@/components/dashboard/section-eyebrow"
-import { AiToolkitSection } from "@/components/study/ai-toolkit-section"
-import { ContinueSection } from "@/components/study/continue-section"
-import { FilesSection } from "@/components/study/files-section"
-import { FocusSection } from "@/components/study/focus-section"
-import { LibrarySection } from "@/components/study/library-section"
-import { ReviewSection } from "@/components/study/review-section"
-import { SharedNotesSection } from "@/components/study/shared-notes-section"
+import { SectionEyebrow } from "@/features/dashboard/components/section-eyebrow"
+import { AiToolkitSection } from "@/features/study/components/ai-toolkit-section"
+import { ContinueSection } from "@/features/study/components/continue-section"
+import { FilesSection } from "@/features/study/components/files-section"
+import { FocusSection } from "@/features/study/components/focus-section"
+import { LibrarySection } from "@/features/study/components/library-section"
+import { ReviewSection } from "@/features/study/components/review-section"
+import { SharedNotesSection } from "@/features/study/components/shared-notes-section"
 
 // Same three-tier read as the Today screen (dashboard/page.tsx): a uniform
 // grid of equal-weight cards has no focal point, so hierarchy comes from

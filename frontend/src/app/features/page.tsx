@@ -11,11 +11,11 @@ import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
-import { Reveal } from "@/components/landing/reveal"
-import { HeroBunkWidget } from "@/components/landing/hero-bunk-widget"
-import { FlashcardDemo } from "@/components/landing/flashcard-demo"
+import { Reveal } from "@/features/marketing/components/reveal"
+import { HeroBunkWidget } from "@/features/marketing/components/hero-bunk-widget"
+import { FlashcardDemo } from "@/features/marketing/components/flashcard-demo"
 
-import { getPrimaryCta } from "@/lib/marketing"
+import { getPrimaryCta } from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
   title: "Features · Vespor",

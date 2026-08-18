@@ -4,8 +4,8 @@ import {
   getClientIp,
   rateLimitResponse,
   RATE_LIMITS,
-} from "@/lib/rate-limit"
-import { bridgeConfigured, isBridgeRequest } from "@/lib/bridge-auth"
+} from "@/lib/auth/rate-limit"
+import { bridgeConfigured, isBridgeRequest } from "@/lib/auth/bridge-auth"
 import { prisma } from "@/lib/prisma"
 
 export const dynamic = "force-dynamic"

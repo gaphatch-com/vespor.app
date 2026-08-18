@@ -10,15 +10,15 @@ import {
   ErrorCard,
   PageSkeleton,
 } from "@/components/shared/async-states"
-import { ApplicationBoard } from "@/components/placements/application-board"
-import { ApplicationDialog } from "@/components/placements/application-dialog"
-import { PipelineSummary } from "@/components/placements/pipeline-summary"
+import { ApplicationBoard } from "@/features/placements/components/application-board"
+import { ApplicationDialog } from "@/features/placements/components/application-dialog"
+import { PipelineSummary } from "@/features/placements/components/pipeline-summary"
 import {
   useInternshipApplications,
   useUpdateApplication,
   type ApplicationStage,
   type InternshipApplication,
-} from "@/hooks/use-internship-applications"
+} from "@/features/placements/hooks/use-internship-applications"
 
 export default function PlacementsPage() {
   const {

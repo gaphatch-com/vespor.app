@@ -1,12 +1,12 @@
 import { Download } from "lucide-react"
-import { loadWaitlistStats } from "@/lib/admin-stats"
+import { loadWaitlistStats } from "@/lib/auth/admin-stats"
 import {
   BreakdownBars,
   fmt,
   KpiReadout,
   Section,
   WaitlistTable,
-} from "@/components/admin/ui"
+} from "@/features/admin/components/ui"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"

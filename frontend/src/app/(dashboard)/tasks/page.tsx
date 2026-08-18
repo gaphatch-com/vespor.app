@@ -5,10 +5,10 @@ import Link from "next/link"
 import { CalendarDays, CheckSquare, Columns3, Flame, List, Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { TaskItem } from "@/components/tasks/task-item"
-import { TaskDialog } from "@/components/tasks/task-dialog"
-import { TaskBoard } from "@/components/tasks/task-board"
-import { TaskCalendar } from "@/components/tasks/task-calendar"
+import { TaskItem } from "@/features/tasks/components/task-item"
+import { TaskDialog } from "@/features/tasks/components/task-dialog"
+import { TaskBoard } from "@/features/tasks/components/task-board"
+import { TaskCalendar } from "@/features/tasks/components/task-calendar"
 import { Panel } from "@/components/control/panel"
 import { PageHeader } from "@/components/layout/page-header"
 import {
@@ -22,7 +22,7 @@ import {
   useDeleteTask,
   type Task,
   type TaskPriority,
-} from "@/hooks/use-tasks"
+} from "@/features/tasks/hooks/use-tasks"
 
 type View = "list" | "board" | "calendar"
 

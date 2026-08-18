@@ -3,16 +3,16 @@ import { prisma } from "@/lib/prisma"
 import {
   getOrCreateCurrentUser,
   serviceConfigured,
-} from "@/lib/api-auth"
-import { groqConfigured, transcribeAudio } from "@/lib/groq"
+} from "@/lib/auth/api-auth"
+import { groqConfigured, transcribeAudio } from "@/lib/ai/groq"
 import {
   checkAiLimit,
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
-} from "@/lib/ai-rate-limit"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit"
-import { createServerSupabaseClient } from "@/lib/supabase-server"
+} from "@/lib/ai/ai-rate-limit"
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
 
 const MAX_AUDIO_BYTES = 50 * 1024 * 1024 // 50 MB per lecture
 

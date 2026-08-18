@@ -4,14 +4,14 @@ import {
   loadProductStats,
   loadSalesStats,
   loadWaitlistStats,
-} from "@/lib/admin-stats"
+} from "@/lib/auth/admin-stats"
 import {
   BreakdownBars,
   fmt,
   KpiReadout,
   Section,
   WaitlistTable,
-} from "@/components/admin/ui"
+} from "@/features/admin/components/ui"
 import { Panel } from "@/components/control/panel"
 import { StatusLamp } from "@/components/control/status-lamp"
 

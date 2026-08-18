@@ -4,13 +4,13 @@ import { ArrowRight, CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
-import { Reveal } from "@/components/landing/reveal"
+import { Reveal } from "@/features/marketing/components/reveal"
 
 import {
   getPrimaryCta,
   LAUNCH_LABEL,
   LAUNCH_LABEL_SHORT,
-} from "@/lib/marketing"
+} from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
   title: "News & Events · Vespor",
