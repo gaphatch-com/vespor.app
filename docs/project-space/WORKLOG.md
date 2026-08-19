@@ -2,6 +2,22 @@
 
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
+## 2026-08-19 — iOS device signing; real-device prep
+
+**Automatic signing with a personal team (`1f9b60b`).** `ios-native/project.yml` gained `CODE_SIGN_STYLE: Automatic` + the personal Apple team id `W5Y853TQYX` (nishhaamm@icloud.com), so `xcodebuild` can install the app to a physical iPhone instead of simulators only. One caveat surfaced: Xcode's account store must be signed in once through the GUI before CLI builds can fetch signing profiles — no profiles fetched yet, so real-device installs wait on that one-time manual step.
+
+**Simulator verification, two form factors.** Built, installed, and launched on the iPhone 16 Pro and iPad Pro 11-inch (M4) simulators — the iPad run exercises the family-2 layout added yesterday. iPhone 15 Pro Max is connected and ready; device install pending the Xcode GUI sign-in.
+
+Deploy state: no web deploy — native-only commits. `main` == `1f9b60b`; prod still serving `vespor-8j0orhxwe` (`2cf1bbe`, PR #190).
+
+## 2026-08-18 — Codebase reorganization (PR #190); iOS iPad support
+
+**PR #190 (`2cf1bbe`) merged + deployed — the codebase reorganization: features own their code.** Every feature now owns its UI + data + feature-scoped logic under `frontend/src/features/*` (25 feature folders); `lib/` was split into 8 domain subfolders — `lib/auth`, `lib/ai` (the DeepSeek client, now `ai/client.ts`), `lib/attendance`, `lib/time`, `lib/payments`, `lib/notifications`, `lib/integrations`, `lib/motion` — plus 9 cross-cutting files that stay at `lib/` root. `components/` shrank to shared-only units, `hooks/` to 3 cross-cutting hooks, and `app/` was left untouched: pure Next routing. Pure restructure per `docs/superpowers/specs/2026-08-17-codebase-organization-design.md`, executed with `git mv` + import rewrites and **zero frontend logic change** — verified by a 1,729-line pairwise diff, clean `tsc`, per-phase task reviews, and a final whole-branch review. The docs system caught up: `docs/README.md` index, `CODEBASE_MAP.md` as the stranger-meets-repo entry point ("where does feature X live" answers itself), and 6 superseded docs archived to `docs/archive/`. Decision DEC-053. Deployed `vespor-8j0orhxwe` → vespor.app.
+
+**iOS iPad support (`54b3470`).** `ios-native/project.yml` `TARGETED_DEVICE_FAMILY` `"1,2"` — the app now builds for and runs on iPad. Verified on the iPad Pro 11-inch (M4) simulator.
+
+Deploy state: `vespor-8j0orhxwe` (`2cf1bbe`, PR #190) live on vespor.app; `main` == production.
+
 ## 2026-08-17 (cont'd, PM) — iOS review passes; Android rebuilt in place; first native emulator walkthrough
 
 **PR #187 (`fb4a958`) merged + deployed — the ios-native rebuild, all six phases.** Then two review agents ran against the merge: security (no Highs; six Medium/Low) and code (12 findings, 3 HIGH). Every finding was fixed across two commits (`f977630` security, `7dfed11` code): the 3 HIGHs were (1) the onboarding gate read `onboardingCompleted` — a field the API doesn't return, so the wizard would have forced every launch; now a persisted per-user flag with a subjects-count fallback, (2) `APIClient.patch` used against PUT-only `tasks/[id]`/`notes/[id]` — task toggle and note save were 405ing; switched to `put`, (3) `Note.content` is TipTap JSON on web notes — a `String` decode threw on every web-created note; NoteContent now decodes string or doc (text extracted) and the editor warns before overwriting with plain text. Plus: digest `undoneHabits` objects and nullable task subject, bare-array decodes for `/api/universities` + `/api/grade-scales`, typed-but-not-picked college sent as `universityName`, creditHours rounded to int (Zod `.int()` rejects decimals), slot HH:MM validation, explainer levels cut to the two the server understands, `recordAiTokens` now increments so multi-spend routes count fully, AiUsageLog reserved only after form validation so garbage uploads can't burn quota, PDF text-layer match array capped at 50k, multipart CR/LF + boundary sanitization, per-account cache keys + `resetCaches()` on sign-in/sign-out, and the OCR→note path writes the minimal TipTap doc so the web editor renders it. Redeployed (`vespor-koi9armr7`).
@@ -11,7 +27,7 @@ A dated journal of work sessions — what was done, decided, found, and what's n
 **First native walkthrough — on the Android emulator, against prod, with a real signed-in account.** Every tab renders real data (Today gauge "Data Structure 100% · 1 class to spare · Requirement 85%", AI badge "3 of 3 generations left today", community files, profile). Marking a class Present live-updated the bunk verdict (0→1 class to spare); task creation POSTed and persisted across relaunch. Two defects found and fixed (`52580bf`): a transient 401 on cold start — the cached JWT (~60s lifetime) can expire inside the 45s token-cache window, so both clients now retry once on 401 with a forced-fresh token — and Android had five screens (Notes/Files/Tasks/Attendance/Marks) with no navigation path; Today gained a quick-links row and all five gained back buttons. The iOS simulator walkthrough still needs a human sign-in (Clerk Turnstile can't be automated).
 
 _Add an entry at the end of each work session._
-_Last updated: 2026-08-17._
+_Last updated: 2026-08-19._
 
 ---
 

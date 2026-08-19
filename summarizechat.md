@@ -1,3 +1,34 @@
+# Session writeup — 2026-08-18
+
+**What this session was:** the codebase reorganization. Features now own their code, `lib/` holds only cross-cutting logic, docs answer one question each — and every step was a move plus an import rewrite, never a logic edit. Plus: iPad and real-device iOS testing wired.
+
+---
+
+## The restructure (DEC-053, PR #190)
+
+The founder's ask: "organize the codebase so future changes don't confuse." The design went through brainstorming → spec (`docs/superpowers/specs/2026-08-17-codebase-organization-design.md`) → plan → six phased tasks, each with its own reviewer, then a final whole-branch review.
+
+What moved:
+- **`frontend/src/features/*`** — 25 feature folders (attendance, subjects, notes, files, tasks, timetable, marks, habits, expenses, schedule, ai, community, forum, friends, library, resume, skills, placements, marketing, dashboard, life, study, onboarding, settings, admin), each owning its components, hooks, and feature-scoped logic.
+- **`lib/`** — 8 domain subfolders (`auth/`, `ai/` with the DeepSeek client as `client.ts`, `attendance/`, `time/`, `payments/`, `notifications/`, `integrations/`, `motion/`) plus 9 cross-cutting root files.
+- **`components/`, `hooks/`** — reduced to shared-only (3 cross-cutting hooks remain).
+- **`app/`** — untouched. Next's routing convention is the URL map; pages stay thin.
+
+The invariant that made it safe: **every changed line is an import rewrite, a doc-path fix, or a pure rename.** The final reviewer proved it with a 1,729-line pairwise diff and an independent `tsc --noEmit` on the branch's own install. One foreign commit (`a20b9db`, the parallel session's native-app 401-retry fix) landed in the branch and was ratified in the PR body rather than smuggled.
+
+Docs grew a spine: `docs/README.md` (one question → one doc), `CODEBASE_MAP.md` (one row per folder), six superseded docs archived. Deployed `vespor-8j0orhxwe`.
+
+## iPad + real-device iOS
+
+- iPad was never going to run: `TARGETED_DEVICE_FAMILY: "1"` (iPhone-only). Now `"1,2"`, built, installed, and launched on the iPad Pro simulator alongside iPhone 16 Pro.
+- Real-device installs: iPhone 15 Pro Max connected, Apple Development identity present, project on automatic signing with the personal team. One manual step remains — Xcode GUI account sign-in (profiles can't be fetched headlessly). After one ⌘R from Xcode, all future installs work from the terminal.
+
+## Left for the next session
+
+The founder's feature list — each new feature = one `features/*` folder + one map row. Standing blockers unchanged (prod Clerk dev instance, no payment keys, GROQ key missing).
+
+---
+
 # Session writeup — 2026-08-17
 
 **What this session was (PM continuation):** shipped the Life-hub AI chat, drove a signed-in prod walkthrough that found and fixed a real defect, rebuilt the deploy pipeline after three failures, and landed the native iOS rebuild on a branch. The morning half — the Query identity refactor wrap-up — is below this addendum.

@@ -3,9 +3,20 @@
 What shipped, newest first. One line per merge to `main`. Dates are merge dates.
 
 _Format: `YYYY-MM-DD` · `type(scope): summary` · PR/commit._
-_Last updated: 2026-08-17._
+_Last updated: 2026-08-19._
 
 ---
+
+## 2026-08-19 — iOS device signing; simulator runs
+
+- `chore(ios)`: **Automatic signing with a personal team for real-device installs (`1f9b60b`).** `ios-native/project.yml` now sets `CODE_SIGN_STYLE: Automatic` + the personal team id `W5Y853TQYX` (nishhaamm@icloud.com) so `xcodebuild` can install to a physical iPhone. Caveat: Xcode's account store must be signed in once via the GUI before CLI builds can fetch signing profiles — no profiles fetched yet.
+- `feat(ios)`: **Simulator verification** — built, installed, and launched on iPhone 16 Pro and iPad Pro 11-inch (M4) simulators; iPhone 15 Pro Max connected, awaiting the one-time Xcode GUI sign-in before device install.
+
+## 2026-08-18 — Codebase reorganization (PR #190); iPad support
+
+- `refactor(frontend)`: **Codebase reorganization (PR #190, `2cf1bbe`)** — features own their code. `frontend/src/features/*` (25 feature folders owning their components/hooks/feature-scoped lib), `lib/` split into 8 domain subfolders (auth, ai — DeepSeek client now `ai/client.ts` — attendance, time, payments, notifications, integrations, motion) + 9 cross-cutting root files, `components/` reduced to shared-only, `hooks/` to 3 cross-cutting hooks. `app/` untouched — pure Next routing. Pure restructure per `docs/superpowers/specs/2026-08-17-codebase-organization-design.md`; verified zero frontend logic change (1,729-line pairwise diff, tsc clean, per-phase + whole-branch reviews). 6 superseded docs archived to `docs/archive/`; new `docs/README.md` index + `CODEBASE_MAP.md` entry point. Deployed `vespor-8j0orhxwe` → vespor.app. DEC-053.
+- `feat(ios)`: **iPad support (`54b3470`)** — `ios-native/project.yml` `TARGETED_DEVICE_FAMILY "1,2"`; app runs on the iPad simulator.
+
 
 ## 2026-08-17 — Query keys identity-free; attendance day is one round-trip; Life hub gains AI chat
 
