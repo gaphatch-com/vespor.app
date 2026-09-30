@@ -141,9 +141,10 @@ export async function GET(req: Request) {
         { name: string; percentage: number | null; required: number | null }
       >()
       if (p.attendanceAlerts && dueSlots.length > 0) {
-        const summaries = await loadSubjectSummaries(p.userId, [
-          ...new Set(dueSlots.map((s) => s.subjectId)),
-        ])
+        const summaries = await loadSubjectSummaries(
+          p.userId,
+          Array.from(new Set(dueSlots.map((s) => s.subjectId)))
+        )
         for (const s of summaries) {
           if (s.summary.state === "critical") {
             criticalSubjects.set(s.subjectId, {
