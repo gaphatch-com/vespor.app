@@ -55,6 +55,11 @@ jobs:
       - name: API contract check
         run: node scripts/api-contract-check.mjs
 
+      - name: Design tokens (generated Swift up to date, WCAG contrast)
+        run: |
+          node --test scripts/tokens.test.mjs
+          npm run tokens:check
+
       - name: Type-check (frontend)
         run: cd frontend && npx tsc --noEmit
 

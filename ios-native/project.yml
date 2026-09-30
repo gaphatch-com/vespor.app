@@ -12,7 +12,7 @@ packages:
 
 settings:
   base:
-    # Backend the native app talks to (same Next.js API routes the web app uses).
+    # Backend the app talks to (the Next.js API routes).
     API_BASE_URL: "https://vespor.app"
     # Clerk publishable key (dev instance). Publishable keys are safe to ship
     # in a client — they are not secrets.
@@ -22,8 +22,8 @@ settings:
     DEV_SKIP_AUTH: "NO"
   configs:
     Debug:
-      # Local development: talk to `npm run dev:local` on this Mac (port 3100) and skip
-      # Clerk sign-in. Set DEV_SKIP_AUTH to "NO" (and API_BASE_URL to
+      # Local development: talk to `npm run dev:local` on this Mac (port 3100)
+      # and skip Clerk sign-in. Set DEV_SKIP_AUTH to "NO" (and API_BASE_URL to
       # https://vespor.app) to test the real sign-in flow from a Debug build.
       API_BASE_URL: "http://localhost:3100"
       DEV_SKIP_AUTH: "YES"
@@ -37,25 +37,47 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vespor.ios
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "0.2.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO
-        INFOPLIST_FILE: Vespor/Info.plist
+        INFOPLIST_FILE: Vespor/Config/Info.plist
         SWIFT_VERSION: "5.0"
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
         ENABLE_PREVIEWS: YES
-        DEVELOPMENT_ASSET_PATHS: ""
-        # Ad-hoc sign ("Sign to Run Locally"). Required: an *unsigned* app has
-        # no keychain entitlement, Clerk's keychain writes fail, and every
-        # Clerk request comes back 401 "signed out".
+        # Signed ("Sign to Run Locally"). Required: an unsigned app has no
+        # keychain entitlement, Clerk's keychain writes fail, and every Clerk
+        # request comes back 401 "signed out".
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "Apple Development"
-        CODE_SIGNING_REQUIRED: "YES"
-        CODE_SIGNING_ALLOWED: "YES"
         DEVELOPMENT_TEAM: "W5Y853TQYX"
-        PROVISIONING_PROFILE_SPECIFIER: ""
     dependencies:
       - package: Clerk
         product: ClerkKit
       - package: Clerk
         product: ClerkKitUI
+
+  VesporTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: VesporTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Vespor.app/Vespor"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: "W5Y853TQYX"
+    dependencies:
+      - target: Vespor
+
+schemes:
+  Vespor:
+    build:
+      targets:
+        Vespor: all
+        VesporTests: [test]
+    test:
+      targets:
+        - VesporTests

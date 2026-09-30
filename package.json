@@ -16,6 +16,8 @@
     "start": "npm run start -w frontend",
     "lint": "npm run lint -w frontend",
     "format": "prettier --write .",
+    "tokens": "node scripts/gen-tokens.mjs",
+    "tokens:check": "node scripts/gen-tokens.mjs --check && node scripts/check-contrast.mjs",
     "sync:schema": "cp database/prisma/schema.prisma frontend/prisma/schema.prisma",
     "db:generate": "npm run db:generate -w database",
     "db:migrate": "npm run db:migrate -w database",
