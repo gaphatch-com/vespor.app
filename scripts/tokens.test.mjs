@@ -56,3 +56,13 @@ test("renderSwift is deterministic and emits every color, radius and space", () 
   assert.match(a, /static let md: CGFloat = 12/)
   assert.match(a, /GENERATED/)
 })
+
+test("renderCss scopes light values to .mint and dark values to .dark .mint", async () => {
+  const { renderCss } = await import("./gen-tokens.mjs")
+  const css = renderCss(tiny)
+  assert.match(css, /\.mint \{[^}]*--m-ink: 0 0 0;/)
+  assert.match(css, /\.dark \.mint \{[^}]*--m-ink: 255 255 255;/)
+  // shadcn variables are remapped inside the scope, as HSL channels.
+  assert.match(css, /\.mint \{[^}]*--background: 0 0% 100%;/)
+  assert.match(css, /\.mint \{[^}]*--primary: 157 61% 47%;/)
+})

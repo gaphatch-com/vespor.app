@@ -1,37 +1,58 @@
 /**
- * THE launch instant — single source. Both countdown components
- * (components/shared/launch-countdown.tsx, components/landing/countdown-mono.tsx)
- * import this and delete their local copies.
+ * Public-site configuration — the one place the call to action is decided.
+ *
+ * Vespor is an iPhone and Android app; the website sells it. Before the apps
+ * are in the stores every CTA leads to the waitlist. Flip
+ * NEXT_PUBLIC_LAUNCH_STAGE to `beta` or `live` and set the store URLs, and every
+ * page retargets at once. (NEXT_PUBLIC_ vars are inlined at build time, so
+ * they are read with static property access below, never process.env[key].)
  */
-export const LAUNCH_DATE = new Date("2026-08-10T00:00:00+05:30")
 
-/**
- * The same instant in prose. Kept as literal strings rather than formatted from
- * LAUNCH_DATE at render time: `toLocaleDateString` resolves against the
- * *viewer's* timezone, so a student west of IST would read a different day than
- * the countdown is counting to, and server/client would disagree on first
- * paint. Move the date, move these two — they sit here so it is one edit.
- */
-export const LAUNCH_LABEL = "August 10, 2026"
-export const LAUNCH_LABEL_SHORT = "Aug 10"
+export type LaunchStage = "waitlist" | "beta" | "live"
 
-/**
- * Pre-launch gate. Same expression middleware and the landing pages already
- * use: waitlist mode is ON unless the env var is exactly "false".
- * (NEXT_PUBLIC_ vars are inlined at build time — this must remain a static
- * property access, never process.env[dynamic].)
- */
-export const WAITLIST_MODE = process.env.NEXT_PUBLIC_WAITLIST_MODE !== "false"
-
-export type PrimaryCta = { label: string; href: "/waitlist" | "/sign-up" }
-
-/**
- * The one sign-up CTA every public surface renders. Flipping
- * NEXT_PUBLIC_WAITLIST_MODE at launch retargets all 12 pages at once —
- * no page may hardcode /sign-up or /waitlist as its primary CTA again.
- */
-export function getPrimaryCta(): PrimaryCta {
-  return WAITLIST_MODE
-    ? { label: "Join the waitlist", href: "/waitlist" }
-    : { label: "Get started free", href: "/sign-up" }
+export type PrimaryCta = {
+  label: string
+  href: string
+  /** A store link: opens outside the site. */
+  external: boolean
 }
+
+export type StoreLinks = { ios?: string; android?: string }
+
+export function parseStage(raw: string | undefined): LaunchStage {
+  return raw === "beta" || raw === "live" ? raw : "waitlist"
+}
+
+const WAITLIST_CTA: PrimaryCta = {
+  label: "Join the waitlist",
+  href: "/waitlist",
+  external: false,
+}
+
+export function ctaFor(stage: LaunchStage, stores: StoreLinks): PrimaryCta {
+  if (stage === "waitlist") return WAITLIST_CTA
+  const href = stores.ios || stores.android
+  return href ? { label: "Get the app", href, external: true } : WAITLIST_CTA
+}
+
+export const LAUNCH_STAGE = parseStage(process.env.NEXT_PUBLIC_LAUNCH_STAGE)
+
+export const STORE_LINKS: StoreLinks = {
+  ios: process.env.NEXT_PUBLIC_IOS_URL || undefined,
+  android: process.env.NEXT_PUBLIC_ANDROID_URL || undefined,
+}
+
+/** The CTA every public surface renders. No page hardcodes its own. */
+export function getPrimaryCta(): PrimaryCta {
+  return ctaFor(LAUNCH_STAGE, STORE_LINKS)
+}
+
+/**
+ * A launch date, when one is announced ("2026-11-15"). Null shows no date
+ * anywhere; the site never renders a countdown.
+ */
+export const LAUNCH_DATE: string | null = null
+
+export const SUPPORT_EMAIL = "hello@vespor.app"
+
+export const PRO_PRICE = "₹99"

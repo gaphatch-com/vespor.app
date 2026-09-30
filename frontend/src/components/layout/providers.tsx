@@ -32,8 +32,8 @@ export function Providers({ children }: { children: ReactNode }) {
       {clerked && <QueryIdentityReset />}
       <ThemeProvider
         attribute="class"
-        defaultTheme="dark"
-        enableSystem={false}
+        defaultTheme="system"
+        enableSystem
         disableTransitionOnChange
       >
         <ThemeColorMeta />

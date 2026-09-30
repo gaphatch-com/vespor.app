@@ -4,11 +4,10 @@ import {
   Hanken_Grotesk,
   Instrument_Serif,
   JetBrains_Mono,
+  Nunito,
 } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
-import { PWARegister } from "@/components/layout/pwa-register"
-import { AuroraBackground } from "@/components/layout/aurora-background"
 
 // "Vespor v2" type system: Bricolage Grotesque carries display (bold, rounded
 // grotesque), Hanken Grotesk carries body, Instrument Serif is the italic accent
@@ -43,10 +42,23 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 })
 
+// Mint: the public site's typeface (rounded, friendly). The fonts above stay
+// for the admin panel and sign-in.
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-nunito",
+  display: "swap",
+})
+
 export const metadata: Metadata = {
-  title: "Vespor — Your Academic Second Brain",
+  metadataBase: new URL("https://vespor.app"),
+  title: {
+    default: "Vespor — your whole semester, on one calm screen",
+    template: "%s · Vespor",
+  },
   description:
-    "Notes, attendance tracking, AI study tools, and Telegram + WhatsApp bots — all in one platform. Built for Indian college students.",
+    "Attendance you can trust, a timetable that reminds you, marks and CGPA in one place, and an AI study buddy. The student app for Indian colleges, coming to iPhone and Android.",
   applicationName: "Vespor",
   icons: {
     icon: [
@@ -55,19 +67,15 @@ export const metadata: Metadata = {
     ],
     apple: "/icon.svg",
   },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "Vespor",
-  },
   formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
-  // Light by default (the app defaults to light); ThemeColorMeta re-syncs this
-  // to the dark surface when the user toggles dark mode, so the iOS status-bar
-  // area always matches the header instead of staying black.
-  themeColor: "#121009",
+  // Mint page background; ThemeColorMeta re-syncs it when the theme toggles.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F3FBF6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1A15" },
+  ],
   width: "device-width",
   initialScale: 1,
 }
@@ -80,11 +88,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${bricolage.variable} ${hanken.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        className={`${bricolage.variable} ${hanken.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${nunito.variable} font-sans antialiased`}
       >
-        <AuroraBackground />
         <Providers>{children}</Providers>
-        <PWARegister />
       </body>
     </html>
   )
