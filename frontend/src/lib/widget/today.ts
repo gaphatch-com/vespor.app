@@ -15,6 +15,8 @@ export type WidgetClass = {
   startTime: string
   endTime: string
   subject: string
+  /** Lets a client mark attendance for this class directly. */
+  subjectId: string
   room: string | null
 }
 export type WidgetMargin = {
@@ -86,6 +88,7 @@ export function buildWidgetPayload(input: {
     startTime: s.startTime,
     endTime: s.endTime,
     subject: s.subjectName,
+    subjectId: s.subjectId,
     room: s.room,
   }))
 

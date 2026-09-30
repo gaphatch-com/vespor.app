@@ -47,7 +47,7 @@ Response `200 {"ok": true}`.
 
 ### GET /api/widget/today
 Returns `{ date, nextClass, classes[], margins[], tasks[] }`:
-- `classes[]`: `{ id, startTime, endTime, subject, room }` (cancelled excluded)
+- `classes[]`: `{ id, startTime, endTime, subject, subjectId, room }` (cancelled excluded; `id` is the class slot)
 - `margins[]`: up to 3 of `{ subject, sentence, state }`, state one of
   `safe | caution | critical | none`
 - `tasks[]`: up to 5 of `{ id, title, dueAt, overdue }`, overdue or due within 24 h

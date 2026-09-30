@@ -293,6 +293,12 @@ export async function POST(req: Request) {
             startTime: slot.startTime,
             endTime: slot.endTime,
             room: slot.room?.trim() || null,
+            // A class only runs inside its term. Without this window the
+            // lazy session generator back-filled two weeks of classes from
+            // before the term began, and a brand-new student opened the app
+            // to a catch-up list of classes that never happened.
+            effectiveFrom: termDates?.startDate ?? null,
+            effectiveTo: termDates?.endDate ?? null,
           },
         })
       }

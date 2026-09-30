@@ -17,6 +17,7 @@ const cls = (id: string, start: string, end: string): WidgetClass => ({
   startTime: start,
   endTime: end,
   subject: id,
+  subjectId: `sub-${id}`,
   room: null,
 })
 
@@ -112,6 +113,7 @@ describe("buildWidgetPayload", () => {
         startTime: "10:00",
         endTime: "11:00",
         subject: "Data Structures",
+        subjectId: "sub1",
         room: "B204",
       },
     ])
