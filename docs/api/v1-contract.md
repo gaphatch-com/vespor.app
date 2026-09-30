@@ -13,8 +13,9 @@ or method no longer exists. It does not check request or response bodies.
 - **Auth:** `Authorization: Bearer <Clerk session JWT>`. No cookies. A 401 means
   refresh the token once and retry.
 - **Bodies:** JSON, strict (unknown fields are rejected with 400).
-- **Idempotency:** `POST /api/tasks`, `POST /api/notes`, `POST /api/attendance`
-  accept `Idempotency-Key: <8-128 chars of A-Za-z0-9_->`. A retry with the same
+- **Idempotency:** `POST /api/tasks`, `/api/notes`, `/api/attendance`,
+  `/api/class-slots`, `/api/schedule`, `/api/habits`, `/api/assessments` and
+  `/api/study-sessions` accept `Idempotency-Key: <8-128 chars of A-Za-z0-9_->`. A retry with the same
   key returns the first result with header `Idempotent-Replay: true`. Keys expire
   after 24 hours. Only 2xx results are stored.
 - **Dates:** `YYYY-MM-DD` for calendar dates; ISO 8601 UTC for instants.
@@ -94,7 +95,7 @@ Rows in this table are machine-checked. Notes are informational.
 | PATCH | /api/lessons/{id} | |
 | DELETE | /api/lessons/{id} | |
 | GET | /api/class-slots | Timetable |
-| POST | /api/class-slots | |
+| POST | /api/class-slots | Idempotency-Key supported |
 | PATCH | /api/class-slots/{id} | |
 | DELETE | /api/class-slots/{id} | |
 | GET | /api/attendance | |
@@ -111,7 +112,7 @@ Rows in this table are machine-checked. Notes are informational.
 | GET | /api/grade-scales | |
 | PUT | /api/subject-results/{subjectId} | |
 | GET | /api/assessments | |
-| POST | /api/assessments | |
+| POST | /api/assessments | Idempotency-Key supported |
 | PATCH | /api/assessments/{id} | |
 | DELETE | /api/assessments/{id} | |
 | GET | /api/tasks | |
@@ -119,15 +120,15 @@ Rows in this table are machine-checked. Notes are informational.
 | PUT | /api/tasks/{id} | |
 | DELETE | /api/tasks/{id} | |
 | GET | /api/schedule | Blocks for a day, all sources |
-| POST | /api/schedule | Manual block |
+| POST | /api/schedule | Manual block; Idempotency-Key supported |
 | PATCH | /api/schedule/{id} | |
 | DELETE | /api/schedule/{id} | |
 | POST | /api/schedule/generate | Free heuristic optimizer |
 | POST | /api/ai/study-plan | Student Pro (above) |
 | GET | /api/study-sessions | Focus timer |
-| POST | /api/study-sessions | |
+| POST | /api/study-sessions | Idempotency-Key supported |
 | GET | /api/habits | |
-| POST | /api/habits | |
+| POST | /api/habits | Idempotency-Key supported |
 | PUT | /api/habits/{id} | |
 | DELETE | /api/habits/{id} | |
 | POST | /api/habits/{id}/log/{date} | |

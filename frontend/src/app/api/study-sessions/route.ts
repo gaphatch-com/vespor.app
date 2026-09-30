@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { withIdempotency } from "@/lib/idempotency"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 const HEATMAP_DAYS = 105 // ~15 weeks
 
@@ -79,6 +84,12 @@ export async function POST(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  return withIdempotency(req, userId, "study-sessions:create", () =>
+    createStudySession(req, userId)
+  )
+}
+
+async function createStudySession(req: Request, userId: string) {
   let raw: unknown
   try {
     raw = await req.json()

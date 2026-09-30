@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { withIdempotency } from "@/lib/idempotency"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/ // HH:MM, 00:00-23:59
@@ -66,6 +71,12 @@ export async function POST(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  return withIdempotency(req, userId, "class-slots:create", () =>
+    createClassSlot(req, userId)
+  )
+}
+
+async function createClassSlot(req: Request, userId: string) {
   let raw: unknown
   try {
     raw = await req.json()
