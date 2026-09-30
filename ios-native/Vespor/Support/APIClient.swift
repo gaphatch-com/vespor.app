@@ -363,6 +363,15 @@ private final class TokenCache {
   private(set) var lastUserId: String?
 
   func token() async throws -> String? {
+    #if DEBUG
+    // Dev sign-in bypass: the local backend (`npm run dev:local`) treats every
+    // request as the dev user, so no Clerk token is sent.
+    if Config.devSkipAuth {
+      cached = nil
+      lastUserId = "dev"
+      return nil
+    }
+    #endif
     guard Config.clerkConfigured else {
       cached = nil
       lastUserId = nil

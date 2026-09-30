@@ -22,6 +22,17 @@ enum Config {
     return key.hasPrefix("pk_")
   }
 
+  /// DEBUG builds only: skip Clerk sign-in and talk to the local backend started
+  /// with `npm run dev:local`, which treats every request as one fixed dev user.
+  /// Always false in Release, whatever the build setting says.
+  static var devSkipAuth: Bool {
+    #if DEBUG
+    return infoString("VesporDevSkipAuth")?.uppercased() == "YES"
+    #else
+    return false
+    #endif
+  }
+
   private static func infoString(_ key: String) -> String? {
     guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String else {
       return nil

@@ -17,6 +17,16 @@ settings:
     # Clerk publishable key (dev instance). Publishable keys are safe to ship
     # in a client — they are not secrets.
     CLERK_PUBLISHABLE_KEY: "pk_test_c2luY2VyZS1sYWItNDAuY2xlcmsuYWNjb3VudHMuZGV2JA"
+    # Sign-in bypass for local development. Only honored in DEBUG builds (see
+    # Config.devSkipAuth) and overridden below for the Debug configuration.
+    DEV_SKIP_AUTH: "NO"
+  configs:
+    Debug:
+      # Local development: talk to `npm run dev:local` on this Mac (port 3100) and skip
+      # Clerk sign-in. Set DEV_SKIP_AUTH to "NO" (and API_BASE_URL to
+      # https://vespor.app) to test the real sign-in flow from a Debug build.
+      API_BASE_URL: "http://localhost:3100"
+      DEV_SKIP_AUTH: "YES"
 
 targets:
   Vespor:

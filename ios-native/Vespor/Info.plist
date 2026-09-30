@@ -22,10 +22,12 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>UILaunchScreen</key>
-	<dict/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Capture notes and screenshots to convert into text.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record lectures so Vespor can transcribe them into notes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick screenshots and papers to convert into text.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>BricolageGrotesque.ttf</string>
@@ -35,19 +37,24 @@
 		<string>InstrumentSerif-Italic.ttf</string>
 		<string>JetBrainsMono.ttf</string>
 	</array>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>VesporAPIBaseURL</key>
 	<string>$(API_BASE_URL)</string>
+	<key>VesporDevSkipAuth</key>
+	<string>$(DEV_SKIP_AUTH)</string>
 	<key>VesporClerkPublishableKey</key>
 	<string>$(CLERK_PUBLISHABLE_KEY)</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Record lectures so Vespor can transcribe them into notes.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Capture notes and screenshots to convert into text.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Pick screenshots and papers to convert into text.</string>
 </dict>
 </plist>

@@ -15,17 +15,33 @@ struct VesporApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if Config.clerkConfigured {
-          RootView()
+        #if DEBUG
+        if Config.devSkipAuth {
+          // Local dev: no sign-in. Clerk is still injected because a few screens
+          // (onboarding drafts, profile) read it; with no session it is inert.
+          DevRootView()
             .environment(Clerk.shared)
         } else {
-          SetupGateView()
+          authGate
         }
+        #else
+        authGate
+        #endif
       }
       .tint(.vesporPrimary)
       // The Ember palette has real light + dark variants (unlike the old
       // app's dark-locked v2) — let the system theme pick. Both variants
       // resolve from the light/dark token pairs in Theme.swift.
+    }
+  }
+
+  @ViewBuilder
+  private var authGate: some View {
+    if Config.clerkConfigured {
+      RootView()
+        .environment(Clerk.shared)
+    } else {
+      SetupGateView()
     }
   }
 }
