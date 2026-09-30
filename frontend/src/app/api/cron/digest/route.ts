@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { isCronAuthorized } from "@/lib/auth/cron-auth"
 import { sendEmail, emailConfigured } from "@/lib/notifications/email"
 import { sendPush, pushConfigured } from "@/lib/notifications/notify"
 import { buildDigest, isDueNow, localDate, type DueReason } from "@/lib/notifications/digest"
@@ -54,11 +55,7 @@ const SCAN_PAGE = 500
 const MAX_DIGESTS = 200
 
 function authorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET
-  // With no secret set, allow it in dev only. Production without a secret must
-  // stay closed rather than fall open.
-  if (!secret) return process.env.NODE_ENV !== "production"
-  return req.headers.get("authorization") === `Bearer ${secret}`
+  return isCronAuthorized(req.headers.get("authorization"), process.env)
 }
 
 export async function GET(req: Request) {
