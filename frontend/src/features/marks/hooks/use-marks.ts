@@ -64,9 +64,16 @@ export type MarksData = {
   subjects: SubjectMarksRow[]
   cgpa: number | null
   gradedCredits: number
+  /** Profile default scale — used only when a subject has no result yet. */
+  gradeScaleId: string | null
 }
 
-const EMPTY: MarksData = { subjects: [], cgpa: null, gradedCredits: 0 }
+const EMPTY: MarksData = {
+  subjects: [],
+  cgpa: null,
+  gradedCredits: 0,
+  gradeScaleId: null,
+}
 
 async function fetchMarks() {
   return fetchDegradable<MarksData>("/api/marks", EMPTY)

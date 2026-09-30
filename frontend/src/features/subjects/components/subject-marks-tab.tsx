@@ -37,10 +37,13 @@ export function SubjectMarksTab({ subjectId }: { subjectId: string }) {
     )
   }
 
-  // A result carries the scale it was graded on (see /marks) — fall back to
-  // the first available scale for a not-yet-graded subject.
+  // Graded subjects use their snapshotted scale; ungraded fall back to the
+  // profile default (then first available). Never paint every card with one
+  // shared scale — that remaps UK letters onto a US 4.0 (BUG-033).
   const activeScaleId =
-    row.result?.scaleId ?? (scales && scales.length > 0 ? scales[0].id : null)
+    row.result?.scaleId ??
+    data?.gradeScaleId ??
+    (scales && scales.length > 0 ? scales[0].id : null)
 
   return <SubjectMarksCard row={row} scaleId={activeScaleId} />
 }

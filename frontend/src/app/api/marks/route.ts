@@ -53,6 +53,11 @@ export async function GET() {
     },
   })
 
+  const profile = await prisma.studentProfile.findUnique({
+    where: { userId },
+    select: { gradeScaleId: true },
+  })
+
   const rows = subjects.map((s) => {
     const assessments = s.assessments.map((a) => ({
       id: a.id,
@@ -100,6 +105,10 @@ export async function GET() {
       subjects: rows,
       cgpa: gpa(results),
       gradedCredits: gradedCredits(results),
+      // Profile default for not-yet-graded subjects. Each SubjectResult keeps
+      // its own scaleId snapshot — cards must not all render against one scale
+      // (BUG-033).
+      gradeScaleId: profile?.gradeScaleId ?? null,
     },
     {
       headers: {

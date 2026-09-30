@@ -85,6 +85,11 @@ export function FinalGradePicker({
         )}
       >
         <option value="">Not graded</option>
+        {gradeLetter && !current ? (
+          <option value={gradeLetter}>
+            {gradeLetter} (stored · other scale)
+          </option>
+        ) : null}
         {scale.entries.map((e) => (
           <option key={e.letter} value={e.letter}>
             {e.letter} · {e.value}
@@ -95,6 +100,13 @@ export function FinalGradePicker({
       {current ? (
         <span className="text-xs tabular-nums text-muted-foreground">
           {formatGradeValue(scale, current.value)}
+        </span>
+      ) : gradeLetter ? (
+        // Letter not on this scale (orphan snapshot / scale deleted). Show the
+        // stored letter and the assessment % rather than inventing a remap.
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {gradeLetter}
+          {basisPercent !== null ? ` · ${basisPercent.toFixed(1)}%` : ""}
         </span>
       ) : null}
 

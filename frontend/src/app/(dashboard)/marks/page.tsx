@@ -22,13 +22,11 @@ export default function MarksPage() {
   const { data, isPending, isError, degraded, refetch } = useMarks()
   const { data: scales } = useGradeScales()
 
-  const scale = scales && scales.length > 0 ? scales[0] : undefined
-  // A result carries the scale it was graded on, so a student who switches
-  // scales mid-degree does not silently rewrite their past terms.
-  const activeScaleId =
-    data?.subjects.find((s) => s.result?.scaleId)?.result?.scaleId ??
-    scale?.id ??
-    null
+  // Profile default for ungraded subjects. Each graded subject renders against
+  // its own snapshotted scaleId so a mid-degree scale switch cannot rewrite
+  // past letters (BUG-033).
+  const defaultScaleId =
+    data?.gradeScaleId ?? (scales && scales.length > 0 ? scales[0].id : null)
 
   if (isPending) {
     return <PageSkeleton className="mx-auto max-w-5xl" />
@@ -74,7 +72,7 @@ export default function MarksPage() {
   const rows = scopedRow ? [scopedRow] : data.subjects
 
   const scaleName = scales
-    ? (scaleById(scales, activeScaleId)?.name ?? "No scale")
+    ? (scaleById(scales, defaultScaleId)?.name ?? "No scale")
     : "…"
 
   // The subtitle already says how many credits are graded — this adds the
@@ -134,7 +132,7 @@ export default function MarksPage() {
           <SubjectMarksCard
             key={row.subject.id}
             row={row}
-            scaleId={activeScaleId}
+            scaleId={row.result?.scaleId ?? defaultScaleId}
           />
         ))}
       </div>
