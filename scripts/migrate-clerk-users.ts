@@ -55,8 +55,30 @@ async function findClerkUserId(email: string): Promise<string | null> {
     { headers }
   )
   if (!res.ok) throw new Error(`list users ${res.status}: ${await res.text()}`)
-  const users = (await res.json()) as { id: string }[]
-  return users[0]?.id ?? null
+  const users = (await res.json()) as {
+    id: string
+    email_addresses: {
+      email_address: string
+      verification: { status: string } | null
+    }[]
+  }[]
+  if (users.length === 0) return null
+  // Only trust a match where the address is VERIFIED on that Clerk user —
+  // otherwise someone could pre-register, add a student's email unverified,
+  // and have this script hand them the student's row.
+  const owners = users.filter((cu) =>
+    cu.email_addresses.some(
+      (e) =>
+        e.email_address.toLowerCase() === email.toLowerCase() &&
+        e.verification?.status === "verified"
+    )
+  )
+  if (owners.length !== 1) {
+    throw new Error(
+      `${users.length} Clerk user(s) match, ${owners.length} with it verified — resolve manually`
+    )
+  }
+  return owners[0].id
 }
 
 async function createClerkUser(u: {
