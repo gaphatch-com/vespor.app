@@ -1,12 +1,6 @@
 import Observation
 import SwiftUI
 
-/// A subject's id and name, for pickers and labels.
-struct SubjectRef: Codable, Equatable, Identifiable, Hashable {
-  let id: String
-  let name: String
-}
-
 @MainActor
 @Observable
 final class TasksModel {
