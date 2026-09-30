@@ -30,6 +30,7 @@ export interface RateLimitResult {
 // reference a category instead of repeating magic numbers.
 export const RATE_LIMITS = {
   read: { limit: 60, windowMs: 60_000 }, // authenticated GETs
+  sync: { limit: 120, windowMs: 60_000 }, // native app launch/reconnect refetch bursts and widget refreshes
   write: { limit: 20, windowMs: 60_000 }, // authenticated create/update/delete
   autosave: { limit: 60, windowMs: 60_000 }, // debounced saves (e.g. notes, 700ms debounce)
   upload: { limit: 10, windowMs: 60_000 }, // file/community uploads
