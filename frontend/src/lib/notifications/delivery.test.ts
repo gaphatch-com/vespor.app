@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { claimDelivery } from "@/lib/notifications/delivery"
+import { claimDelivery, releaseDelivery } from "@/lib/notifications/delivery"
 
 function fakeDb(behaviour: "ok" | "duplicate" | "boom") {
   const rows: unknown[] = []
@@ -45,5 +45,29 @@ describe("claimDelivery", () => {
     await expect(
       claimDelivery("u1", "task", "t1:2026-09-30", db)
     ).rejects.toThrow("db offline")
+  })
+})
+
+describe("releaseDelivery", () => {
+  it("deletes exactly the claimed row", async () => {
+    const calls: unknown[] = []
+    const db = {
+      pushDelivery: {
+        deleteMany: async (args: unknown) => {
+          calls.push(args)
+          return { count: 1 }
+        },
+      },
+    }
+    await releaseDelivery("u1", "task", "t1:2026-09-30T05:00:00.000Z", db)
+    expect(calls).toEqual([
+      {
+        where: {
+          userId: "u1",
+          kind: "task",
+          refKey: "t1:2026-09-30T05:00:00.000Z",
+        },
+      },
+    ])
   })
 })

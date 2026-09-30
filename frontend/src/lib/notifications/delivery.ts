@@ -35,3 +35,25 @@ export async function claimDelivery(
     throw err
   }
 }
+
+export type ReleaseDb = {
+  pushDelivery: {
+    deleteMany(args: {
+      where: { userId: string; kind: string; refKey: string }
+    }): Promise<unknown>
+  }
+}
+
+/**
+ * Give a claim back. Called when a send failed outright (every device errored),
+ * so the next cron run can try again instead of the reminder being lost. A
+ * reminder whose window has passed simply stops being planned.
+ */
+export async function releaseDelivery(
+  userId: string,
+  kind: DeliveryKind,
+  refKey: string,
+  db: ReleaseDb = prisma
+): Promise<void> {
+  await db.pushDelivery.deleteMany({ where: { userId, kind, refKey } })
+}
