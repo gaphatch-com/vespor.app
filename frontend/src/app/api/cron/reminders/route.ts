@@ -52,7 +52,8 @@ export async function GET(req: Request) {
   if (!isCronAuthorized(req.headers.get("authorization"), process.env)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  // Everything this route touches is the database; it needs no Supabase keys.
+  if (!process.env.DATABASE_URL) {
     return NextResponse.json({ skipped: "not configured" })
   }
 
