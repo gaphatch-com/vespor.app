@@ -8,6 +8,8 @@ struct WidgetToday: Decodable, Equatable {
     let startTime: String
     let endTime: String
     let subject: String
+    /// Lets Today mark attendance for this class directly.
+    let subjectId: String
     let room: String?
   }
 

@@ -63,8 +63,10 @@ final class APIClient: @unchecked Sendable {
   }
 
   /// Conditional GET returning the raw bytes, for callers that also cache them.
-  func getConditionalRaw(_ path: String, etag: String?) async throws -> Conditional<Data> {
-    var request = try makeRequest("GET", path)
+  func getConditionalRaw(
+    _ path: String, query: [String: String] = [:], etag: String?
+  ) async throws -> Conditional<Data> {
+    var request = try makeRequest("GET", path, query: query)
     if let etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
     do {
       let (data, response) = try await perform(request)

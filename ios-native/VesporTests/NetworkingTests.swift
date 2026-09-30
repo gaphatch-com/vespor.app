@@ -183,7 +183,7 @@ struct NoTokenProvider: TokenProvider {
 final class WidgetDecodingTests: XCTestCase {
   /// Copied from a live GET /api/widget/today response (2026-09-30).
   static let fixture = #"""
-  {"date":"2026-09-30","nextClass":{"id":"cmunrucyb0019a7viwer0kjf6","startTime":"13:16","endTime":"14:16","subject":"Widget Subject","room":"B204"},"classes":[{"id":"cmunrucyb0019a7viwer0kjf6","startTime":"13:16","endTime":"14:16","subject":"Widget Subject","room":"B204"}],"margins":[{"subject":"Widget Subject","sentence":"No attendance requirement set","state":"none"}],"tasks":[{"id":"cmunrud0m001ca7vi9ni3351m","title":"Due soon","dueAt":"2026-09-30T10:16:08.347Z","overdue":false}]}
+  {"date":"2026-09-30","nextClass":{"id":"cmunrucyb0019a7viwer0kjf6","startTime":"13:16","endTime":"14:16","subject":"Widget Subject","subjectId":"sub1","room":"B204"},"classes":[{"id":"cmunrucyb0019a7viwer0kjf6","startTime":"13:16","endTime":"14:16","subject":"Widget Subject","subjectId":"sub1","room":"B204"}],"margins":[{"subject":"Widget Subject","sentence":"No attendance requirement set","state":"none"}],"tasks":[{"id":"cmunrud0m001ca7vi9ni3351m","title":"Due soon","dueAt":"2026-09-30T10:16:08.347Z","overdue":false}]}
   """#
 
   func testDecodesTheLivePayload() throws {
