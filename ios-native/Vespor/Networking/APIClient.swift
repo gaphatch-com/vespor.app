@@ -80,6 +80,16 @@ final class APIClient: @unchecked Sendable {
     return try decode(data)
   }
 
+  /// Send pre-encoded JSON and return the raw response bytes (outbox replay).
+  @discardableResult
+  func sendRaw(method: String, path: String, body: Data, idempotencyKey: String?) async throws -> Data {
+    var request = try makeRequest(method, path)
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = body
+    if let idempotencyKey { request.setValue(idempotencyKey, forHTTPHeaderField: "Idempotency-Key") }
+    return try await perform(request).0
+  }
+
   // MARK: Plumbing
 
   private func makeRequest(_ method: String, _ path: String, query: [String: String] = [:]) throws -> URLRequest {

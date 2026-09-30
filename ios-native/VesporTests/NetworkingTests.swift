@@ -147,6 +147,19 @@ final class APIClientTests: XCTestCase {
     guard case .notModified = second else { return XCTFail("expected notModified") }
   }
 
+  func testSendRawForwardsBodyAndIdempotencyKey() async throws {
+    StubProtocol.handler = { _ in (200, [:], Data(#"{"ok":true}"#.utf8)) }
+    let data = try await client.sendRaw(
+      method: "PUT", path: "api/tasks/t1", body: Data(#"{"completed":true}"#.utf8),
+      idempotencyKey: "key-12345678"
+    )
+    let req = StubProtocol.requests.last!
+    XCTAssertEqual(req.httpMethod, "PUT")
+    XCTAssertEqual(req.value(forHTTPHeaderField: "Idempotency-Key"), "key-12345678")
+    XCTAssertEqual(req.value(forHTTPHeaderField: "Content-Type"), "application/json")
+    XCTAssertEqual(String(data: data, encoding: .utf8), #"{"ok":true}"#)
+  }
+
   func testNoTokenMeansNoAuthorizationHeader() async throws {
     let config = URLSessionConfiguration.ephemeral
     config.protocolClasses = [StubProtocol.self]
