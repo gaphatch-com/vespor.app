@@ -1,5 +1,10 @@
-import { clerkMiddleware, createRouteMatcher, clerkClient } from "@clerk/nextjs/server"
+import {
+  clerkMiddleware,
+  createRouteMatcher,
+  clerkClient,
+} from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
+import { launchGateOn } from "@/lib/auth/launch-gate"
 
 // PUBLIC routes. Everything not listed here requires a signed-in user.
 //
@@ -37,8 +42,8 @@ const isPublicRoute = createRouteMatcher([
   "/monitoring(.*)",
 ])
 
-// Paths that signed-in users can access during the launch-gating period.
-// Everything else redirects to /launching-soon.
+// Paths that signed-in users can access while the launch gate is on
+// (lib/auth/launch-gate.ts). Everything else redirects to /launching-soon.
 const isLaunchWhitelist = createRouteMatcher([
   "/",
   "/landing(.*)",
@@ -62,6 +67,8 @@ const isLaunchWhitelist = createRouteMatcher([
 // Clerk middleware only runs once keys are configured, so the app builds and runs
 // before auth is wired in. Without keys, middleware is a pass-through.
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
+
+const isLaunchingSoon = createRouteMatcher(["/launching-soon(.*)"])
 
 /** Fetch the Clerk user record and check their email against ADMIN_EMAILS. */
 async function isAdminUser(userId: string): Promise<boolean> {
@@ -89,9 +96,17 @@ export default hasClerk
   ? clerkMiddleware(async (auth, req) => {
       const { userId } = await auth()
 
-      // Launch gating: signed-in users get redirected to /launching-soon
-      // unless they are on the whitelist or are an admin.
-      if (userId && !isLaunchWhitelist(req)) {
+      // Launch gating: while the gate is on, signed-in users get redirected to
+      // /launching-soon unless they are on the whitelist or are an admin.
+      // Once it's off, the countdown page has nothing left to say — send
+      // anyone who lands there (old bookmark, stale tab) into the app.
+      const gated = launchGateOn()
+      if (!gated && isLaunchingSoon(req)) {
+        return NextResponse.redirect(
+          new URL(userId ? "/dashboard" : "/", req.url)
+        )
+      }
+      if (gated && userId && !isLaunchWhitelist(req)) {
         const admin = await isAdminUser(userId)
         if (!admin) {
           return NextResponse.redirect(new URL("/launching-soon", req.url))

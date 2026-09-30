@@ -143,18 +143,22 @@ a genuinely new account.
 
 ---
 
-## 7. Launch-day switch — one line
+## 7. Launch-day switch — two env vars
 
-`frontend/src/middleware.ts` redirects every signed-in non-`ADMIN_EMAILS` user to
-`/launching-soon`. Until it changes, no student reaches the app no matter what
-else is ready.
+While `LAUNCH_GATE` is on (the default — anything but exactly `"false"`),
+`frontend/src/middleware.ts` **and** the root page `frontend/src/app/page.tsx`
+send every signed-in non-`ADMIN_EMAILS` user to `/launching-soon`. Both read
+`launchGateOn()` from `lib/auth/launch-gate.ts` (DEC-054). Until it flips, no
+student reaches the app no matter what else is ready. With the gate off,
+signed-in users on `/` go to `/dashboard`, and `/launching-soon` redirects into
+the app (or home when signed out).
 
 Flip it together with `NEXT_PUBLIC_WAITLIST_MODE=false`, which retargets all 12
 public pages' CTAs from `/waitlist` to `/sign-up` in one move (`getPrimaryCta()`
 is the single source — no page hardcodes either).
 
-Order on the day: verify §1 works → flip `NEXT_PUBLIC_WAITLIST_MODE` → flip the
-middleware gate → redeploy → walk §6 once more as a brand-new account.
+Order on the day: verify §1 works → flip `NEXT_PUBLIC_WAITLIST_MODE` → set
+`LAUNCH_GATE=false` in Vercel production env → redeploy → walk §6 once more as a brand-new account.
 
 ---
 
