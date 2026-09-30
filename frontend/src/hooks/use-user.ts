@@ -15,6 +15,8 @@ export type CurrentUser = User & {
     batch: string | null
   } | null
   subscription: Subscription | null
+  /** Can Student Pro be bought yet? False until a checkout gateway has keys. */
+  paymentsAvailable?: boolean
 }
 
 // 401/404/503 → `{data: null, degraded: true}`. A signed-out visitor is NOT an
@@ -26,7 +28,6 @@ async function fetchCurrentUser() {
 
 // Current signed-in user's DB record. Returns null when signed out / not yet synced.
 export function useUser() {
-
   const query = useQuery({
     queryKey: ["user", "me"],
     queryFn: fetchCurrentUser,

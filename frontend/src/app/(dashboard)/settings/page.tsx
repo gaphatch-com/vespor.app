@@ -220,14 +220,21 @@ export default function SettingsPage() {
               </Badge>
             }
             bodyClassName="flex flex-col gap-3"
-            className={!isPro && !userPending ? "ring-1 ring-primary/20" : undefined}
+            className={
+              !isPro && !userPending ? "ring-1 ring-primary/20" : undefined
+            }
           >
             <p className="text-sm text-muted-foreground">
               {isPro
                 ? "You're on Student Pro — unlimited AI, larger storage, and priority features."
-                : "You're on the Free plan. Upgrade to Student Pro for unlimited AI generations and more."}
+                : user?.paymentsAvailable === false
+                  ? "You're on the Free plan. Student Pro — unlimited AI generations and more — is coming soon."
+                  : "You're on the Free plan. Upgrade to Student Pro for unlimited AI generations and more."}
             </p>
-            <PlanActions isPro={isPro} />
+            <PlanActions
+              isPro={isPro}
+              paymentsAvailable={user?.paymentsAvailable}
+            />
           </Panel>
 
           <Panel title="Storage" bodyClassName="flex flex-col gap-2">

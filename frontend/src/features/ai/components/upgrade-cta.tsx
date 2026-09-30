@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useUser } from "@/hooks/use-user"
 import { cn } from "@/lib/utils"
 
 /**
@@ -26,6 +27,10 @@ export function isQuotaError(e: unknown): boolean {
  * The 429 upgradeRequired surface (spec §6): a warm invitation, not a dead
  * end. Links to /settings, where the plan section lives. DEC-027: the Button
  * default variant pairs bg-primary with near-black primary-foreground ink.
+ *
+ * While Pro can't be bought (`paymentsAvailable === false`, DEC-054) the button
+ * becomes a "coming soon" note — the cap resets tomorrow, so it's still not a
+ * dead end.
  */
 export function UpgradeCta({
   body,
@@ -34,6 +39,9 @@ export function UpgradeCta({
   body?: string
   className?: string
 }) {
+  const { data: user } = useUser()
+  const canBuy = user?.paymentsAvailable !== false
+
   return (
     <div
       className={cn(
@@ -55,9 +63,15 @@ export function UpgradeCta({
           </p>
         </div>
       </div>
-      <Button asChild size="sm" className="shrink-0">
-        <Link href="/settings">Upgrade to Pro</Link>
-      </Button>
+      {canBuy ? (
+        <Button asChild size="sm" className="shrink-0">
+          <Link href="/settings">Upgrade to Pro</Link>
+        </Button>
+      ) : (
+        <p className="shrink-0 text-xs font-medium text-muted-foreground">
+          Student Pro is coming soon · resets tomorrow
+        </p>
+      )}
     </div>
   )
 }

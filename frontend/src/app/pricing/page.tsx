@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/site-footer"
 import { Reveal } from "@/features/marketing/components/reveal"
 
 import { getPrimaryCta } from "@/features/marketing/marketing"
+import { paymentsConfigured } from "@/lib/payments/availability"
 
 export const metadata: Metadata = {
   title: "Pricing · Vespor",
@@ -57,6 +58,9 @@ const faqs = [
 
 export default function PricingPage() {
   const cta = getPrimaryCta()
+  // Free-only launch (DEC-054): Pro is described but not sold until a checkout
+  // gateway has keys. Evaluated at build — setting keys means a redeploy anyway.
+  const proAvailable = paymentsConfigured()
   return (
     <main className="relative flex min-h-screen flex-col bg-surface text-foreground">
       <SiteHeader />
@@ -114,7 +118,7 @@ export default function PricingPage() {
                     Student Pro
                   </p>
                   <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                    Popular
+                    {proAvailable ? "Popular" : "Coming soon"}
                   </span>
                 </div>
                 <p className="readout mt-1 font-display text-4xl font-semibold text-foreground">
@@ -135,9 +139,16 @@ export default function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <Button asChild className="mt-6">
-                  <Link href={cta.href}>{cta.label}</Link>
-                </Button>
+                {proAvailable ? (
+                  <Button asChild className="mt-6">
+                    <Link href={cta.href}>{cta.label}</Link>
+                  </Button>
+                ) : (
+                  <p className="mt-6 text-center text-sm text-muted-foreground">
+                    Launching after Beta V1 — start free today and upgrade from
+                    Settings when it opens.
+                  </p>
+                )}
               </div>
             </div>
           </Reveal>

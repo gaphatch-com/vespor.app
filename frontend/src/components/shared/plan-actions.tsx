@@ -10,13 +10,23 @@ import { capture } from "@/lib/integrations/analytics"
 // Plan card actions for Settings. Free users start checkout — India-first via
 // Razorpay, falling back to Stripe, then the marketing pricing page when neither
 // gateway is configured (both endpoints 503 until their keys land). Pro users
-// open the Stripe customer portal.
+// open the Stripe customer portal. When no gateway is configured at all
+// (`paymentsAvailable === false`, Beta V1 launches free-only — DEC-054), Free
+// users see a disabled "coming soon" state instead of a button that bounces to
+// /pricing and back.
 const CHECKOUT_ENDPOINTS = [
   "/api/billing/razorpay/checkout",
   "/api/billing/stripe/checkout",
 ]
 
-export function PlanActions({ isPro }: { isPro: boolean }) {
+export function PlanActions({
+  isPro,
+  paymentsAvailable,
+}: {
+  isPro: boolean
+  /** From /api/user/me. `undefined` (loading / degraded) keeps the old path. */
+  paymentsAvailable?: boolean
+}) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
 
@@ -92,6 +102,15 @@ export function PlanActions({ isPro }: { isPro: boolean }) {
           <ExternalLink className="h-4 w-4" />
         )}
         Manage billing
+      </Button>
+    )
+  }
+
+  if (paymentsAvailable === false) {
+    return (
+      <Button className="self-start" variant="secondary" disabled>
+        <Sparkles className="h-4 w-4" />
+        Student Pro — coming soon
       </Button>
     )
   }
