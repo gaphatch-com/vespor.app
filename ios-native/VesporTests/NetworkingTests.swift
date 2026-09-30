@@ -97,6 +97,7 @@ final class APIClientTests: XCTestCase {
     XCTAssertEqual(item, Item(id: "a"))
     XCTAssertEqual(StubProtocol.requests.first?.value(forHTTPHeaderField: "Authorization"), "Bearer stale")
     XCTAssertEqual(StubProtocol.requests.first?.url?.absoluteString, "http://api.test/api/things")
+    XCTAssertEqual(StubProtocol.requests.first?.cachePolicy, .reloadIgnoringLocalCacheData)
   }
 
   func testRefreshesTheTokenOnceOn401() async throws {

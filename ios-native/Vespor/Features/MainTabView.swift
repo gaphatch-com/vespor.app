@@ -17,11 +17,7 @@ struct MainTabView: View {
       )
       .tabItem { Label("Plan", systemImage: "calendar") }
       .tag(AppTab.plan)
-      ComingSoonView(
-        title: "Subjects",
-        heading: "Every subject in one place",
-        message: "Attendance, marks, notes and files for each subject are coming in the next update."
-      )
+      SubjectsView()
       .tabItem { Label("Subjects", systemImage: "books.vertical") }
       .tag(AppTab.subjects)
       ComingSoonView(

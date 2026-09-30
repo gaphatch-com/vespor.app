@@ -110,7 +110,10 @@ final class APIClient: @unchecked Sendable {
       components.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
     }
     guard let url = components.url else { throw APIError.server(status: 0, message: nil) }
-    var request = URLRequest(url: url)
+    // The server sends `Cache-Control: max-age=30` for browsers. The app keeps
+    // its own response cache, and a URLCache hit right after a write would
+    // show the student their old data, so every request goes to the network.
+    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
     request.httpMethod = method
     request.setValue("application/json", forHTTPHeaderField: "Accept")
     return request

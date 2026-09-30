@@ -205,3 +205,67 @@ final class CachedResourceTests: XCTestCase {
     XCTAssertEqual(decoded?.count, 2)
   }
 }
+
+// MARK: - Write bodies
+
+final class WriteBodyTests: XCTestCase {
+  private func json(_ value: some Encodable) throws -> [String: Any] {
+    let data = try APIClient.encoder.encode(value)
+    return try JSONSerialization.jsonObject(with: data) as! [String: Any]
+  }
+
+  private let record = SessionRecord(
+    id: "r1", subjectId: "s1", slotId: "slot1", status: nil, sessionStatus: .cancelled,
+    date: .now, startTime: "09:00", endTime: "10:00"
+  )
+
+  func testMarkChoicesSetStatusAndSession() throws {
+    let present = MarkChoice.present.applied(to: record)
+    XCTAssertEqual(present.status, .present)
+    XCTAssertEqual(present.sessionStatus, .held)
+    XCTAssertEqual(try json(MarkChoice.present.patchBody) as NSDictionary, ["status": "PRESENT", "sessionStatus": "HELD"])
+
+    let cancelled = MarkChoice.cancelled.applied(to: record)
+    XCTAssertNil(cancelled.status)
+    XCTAssertEqual(cancelled.sessionStatus, .cancelled)
+    XCTAssertEqual(try json(MarkChoice.cancelled.patchBody) as NSDictionary, ["status": NSNull(), "sessionStatus": "CANCELLED"])
+
+    // Clearing makes the class unknown again, not an absence.
+    let cleared = MarkChoice.clear.applied(to: present)
+    XCTAssertNil(cleared.status)
+    XCTAssertEqual(cleared.sessionStatus, .scheduled)
+    XCTAssertEqual(try json(MarkChoice.clear.patchBody) as NSDictionary, ["status": NSNull(), "sessionStatus": "SCHEDULED"])
+  }
+
+  func testTodayMarkBodyNamesTheClassAndDay() throws {
+    let body = TodayMarkBody(subjectId: "s1", slotId: "slot1", status: .absent, date: "2026-09-30")
+    XCTAssertEqual(
+      try json(body) as NSDictionary,
+      ["subjectId": "s1", "slotId": "slot1", "status": "ABSENT", "date": "2026-09-30"]
+    )
+  }
+
+  func testTaskWriteSendsExplicitNullsSoEditsCanClearFields() throws {
+    let task = TaskItem(
+      id: "t1", subjectId: nil, title: "Lab record", details: nil, dueAt: nil,
+      priority: .high, completed: false
+    )
+    XCTAssertEqual(
+      try json(TaskWrite(task)) as NSDictionary,
+      ["title": "Lab record", "details": NSNull(), "dueAt": NSNull(), "priority": "HIGH", "subjectId": NSNull()]
+    )
+    var due = task
+    due.dueAt = Date(timeIntervalSince1970: 0)
+    XCTAssertEqual(try json(TaskWrite(due))["dueAt"] as? String, "1970-01-01T00:00:00Z")
+  }
+
+  func testClassHasStartedComparesLocalClockTimes() {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+    let now = cal.date(from: DateComponents(year: 2026, month: 9, day: 30, hour: 9, minute: 30))!
+    XCTAssertTrue(ClassClock.hasStarted("09:00", now: now, calendar: cal))
+    XCTAssertTrue(ClassClock.hasStarted("09:30", now: now, calendar: cal))
+    XCTAssertFalse(ClassClock.hasStarted("10:00", now: now, calendar: cal))
+    XCTAssertFalse(ClassClock.hasStarted("garbage", now: now, calendar: cal))
+  }
+}

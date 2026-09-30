@@ -12,6 +12,8 @@ final class AppModel {
   let sync: SyncEngine
   let cache: ResponseCache
   var selectedTab: AppTab = .today
+  /// A subject a deep link asked for; the Subjects tab opens it and clears it.
+  var openSubjectId: String?
   /// Set when any request comes back `launch_gate`; the root swaps to the
   /// "not open yet" screen instead of showing a broken app.
   var launchGateClosed = false
@@ -52,6 +54,7 @@ final class AppModel {
 
   func open(_ link: DeepLink) {
     selectedTab = link.tab
+    if case let .subject(id) = link { openSubjectId = id }
   }
 
   // MARK: Account
