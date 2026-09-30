@@ -23,22 +23,35 @@ Steps:
 2. Add the CNAME records Clerk gives you (`clerk`, `accounts`, `clkmail`, plus
    two DKIM records) to the `vespor.app` DNS zone.
 3. Wait for Clerk to report all records verified.
-4. In Vercel → Settings → Environment Variables → Production, replace
-   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_live_…`) and `CLERK_SECRET_KEY`
-   (`sk_live_…`).
-5. Redeploy: `vercel deploy --prod`.
-6. **Walk sign-up manually on `vespor.app`.** See §6 — this is the one path no
+4. Clerk production → configure the same sign-in methods as dev (email code,
+   Google with **your own** OAuth client — production can't use Clerk's shared
+   dev credentials). Webhooks → endpoint `https://vespor.app/api/webhooks/clerk`,
+   events `user.created`, `user.updated`, `user.deleted`; copy the signing
+   secret.
+5. **Migrate users (DEC-054)** — dry run first, against the production DB:
+   ```bash
+   CLERK_PROD_SECRET_KEY=sk_live_… npx tsx scripts/migrate-clerk-users.ts
+   CLERK_PROD_SECRET_KEY=sk_live_… npx tsx scripts/migrate-clerk-users.ts --execute
+   ```
+   It creates each student in production Clerk (passwordless, email verified,
+   `external_id` = `User.id`) and points `User.clerkId` at the new id. Re-runnable.
+6. In Vercel → Settings → Environment Variables → Production, replace
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_live_…`), `CLERK_SECRET_KEY`
+   (`sk_live_…`) and `CLERK_WEBHOOK_SECRET`.
+7. Redeploy: `vercel deploy --prod`.
+8. Sign in as yourself (email code) → confirm your data is there and `/admin`
+   works (`ADMIN_EMAILS` matches on verified email, so it carries over).
+9. **Walk sign-up manually on `vespor.app`.** See §6 — this is the one path no
    machine has ever tested.
 
-⚠️ Production Clerk starts with **zero users**. The dev instance's accounts do
-not migrate. Existing `User` rows key on `clerkId`, so anyone who signed up
-against the dev instance becomes unreachable — including your own admin account.
-Either accept that (the app has no real students yet) or export/import via
-Clerk's Backend API before the switch.
-
-`docs/CLERK_PRODUCTION_SETUP.md` exists but was written on a wrong premise
-(it blames the dev instance for the July blank-page bug, which was actually a
-broken CSP). Follow the steps above, not that document.
+**Safety net — `lib/auth/clerk-relink.ts`.** `User.email` is unique, so before
+this change a migrated student's first request tried to insert a duplicate row
+and 500'd (the webhook too). Now `getOrCreateCurrentUser()` and the Clerk
+webhook re-attach the existing row when the new Clerk user's email is
+**verified** *and* the row's old `clerkId` does not exist in the current
+instance (dev ids 404 against production). A live old id means a stale email,
+not a migration — the relink is refused and logged (`[clerk-relink] refused`),
+never handed over. So anyone the script misses still lands on their own data.
 
 ---
 
