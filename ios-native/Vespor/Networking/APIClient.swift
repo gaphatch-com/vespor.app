@@ -56,11 +56,19 @@ final class APIClient: @unchecked Sendable {
 
   /// GET with an ETag. Returns `.notModified` on 304 so callers keep what they have.
   func getConditional<T: Decodable>(_ path: String, etag: String?) async throws -> Conditional<T> {
+    switch try await getConditionalRaw(path, etag: etag) {
+    case let .fresh(data, newTag): return .fresh(try decode(data), etag: newTag)
+    case .notModified: return .notModified
+    }
+  }
+
+  /// Conditional GET returning the raw bytes, for callers that also cache them.
+  func getConditionalRaw(_ path: String, etag: String?) async throws -> Conditional<Data> {
     var request = try makeRequest("GET", path)
     if let etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
     do {
       let (data, response) = try await perform(request)
-      return .fresh(try decode(data), etag: response.value(forHTTPHeaderField: "ETag"))
+      return .fresh(data, etag: response.value(forHTTPHeaderField: "ETag"))
     } catch APIError.notModified {
       return .notModified
     }

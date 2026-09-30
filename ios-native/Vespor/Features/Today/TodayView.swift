@@ -16,30 +16,53 @@ final class TodayModel {
     case failed(APIError)
   }
 
+  static let path = "api/widget/today"
+
   private(set) var phase: Phase = .loading
   private(set) var firstName: String?
+  /// Showing cached data because the network is unreachable.
+  private(set) var showingCachedOffline = false
+  /// Tasks checked off on this screen (applied before the server confirms).
+  private(set) var completed: Set<String> = []
   private var etag: String?
 
   func load(using app: AppModel) async {
+    // Cache first: the screen is never blank if we have ever loaded it.
+    if case .loading = phase, let cached = await app.cache.get(Self.path),
+       let today = try? APIClient.decoder.decode(WidgetToday.self, from: cached.data) {
+      etag = cached.etag
+      phase = .loaded(today)
+    }
+
     do {
       async let me: MeSummary? = try? app.api.get("api/user/me")
-      let result: Conditional<WidgetToday> = try await app.api.getConditional(
-        "api/widget/today", etag: etag
-      )
-      switch result {
-      case let .fresh(today, newTag):
+      switch try await app.api.getConditionalRaw(Self.path, etag: etag) {
+      case let .fresh(data, newTag):
+        let today = try APIClient.decoder.decode(WidgetToday.self, from: data)
         etag = newTag
         phase = .loaded(today)
+        await app.cache.put(Self.path, data: data, etag: newTag)
       case .notModified:
-        break // keep what is on screen
+        break
       }
-      firstName = await me?.name?.split(separator: " ").first.map(String.init)
+      showingCachedOffline = false
+      if let name = await me?.name?.split(separator: " ").first { firstName = String(name) }
     } catch {
       app.handle(error)
-      // Keep showing the last good data; only surface the error if there is none.
-      if case .loaded = phase { return }
-      phase = .failed(error as? APIError ?? .server(status: 0, message: nil))
+      let apiError = error as? APIError ?? .decoding
+      if case .loaded = phase {
+        showingCachedOffline = apiError == .offline
+        return
+      }
+      phase = .failed(apiError)
     }
+  }
+
+  func toggle(_ task: WidgetToday.TaskItem, using app: AppModel) async {
+    let done = !completed.contains(task.id)
+    if done { completed.insert(task.id) } else { completed.remove(task.id) }
+    struct Body: Encodable { let completed: Bool }
+    await app.enqueue(method: "PUT", path: "api/tasks/\(task.id)", body: Body(completed: done))
   }
 }
 
@@ -52,6 +75,9 @@ struct TodayView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: VesporSpace.xxl) {
           header
+          if model.showingCachedOffline {
+            Banner(tone: .warning, message: "You're offline. This is your last update, and changes will sync when you're back.")
+          }
           content
         }
         .padding(.horizontal, VesporSpace.gutter)
@@ -98,7 +124,7 @@ struct TodayView: View {
           EmptyState(
             pose: .celebrating,
             title: "Nothing on today",
-            message: "No classes and nothing due. Add your timetable in Subjects to see your day here."
+            message: "No classes and nothing due today. Your timetable and tasks show up here as they come."
           )
         }
       } else {
@@ -145,8 +171,11 @@ struct TodayView: View {
               TaskRow(
                 title: task.title,
                 detail: dueText(task),
-                isOverdue: task.overdue
-              )
+                isOverdue: task.overdue && !model.completed.contains(task.id),
+                isDone: model.completed.contains(task.id)
+              ) {
+                Task { await model.toggle(task, using: app) }
+              }
             }
           }
         }

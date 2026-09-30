@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct VesporApp: App {
   @State private var model = AppModel.live()
+  @Environment(\.scenePhase) private var scenePhase
 
   init() {
     // Guard until keys exist: only touch Clerk when a real key is present.
@@ -32,6 +33,10 @@ struct VesporApp: App {
         .environment(model)
         .environment(Clerk.shared)
         .tint(VesporColor.mintDeep)
+        .onChange(of: scenePhase) { _, phase in
+          // Coming back to the app is a good moment to send queued writes.
+          if phase == .active { Task { await model.drain() } }
+        }
         .onOpenURL { url in
           if let link = DeepLink(url: url) { model.open(link) }
         }
