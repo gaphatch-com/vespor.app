@@ -1,9 +1,17 @@
 import { auth, currentUser } from "@clerk/nextjs/server"
 import { Prisma, type Plan, type StudentStream } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import {
+  devBypassConfig,
+  devBypassRequested,
+  type DevBypassConfig,
+} from "@/lib/auth/dev-bypass"
 
 // True when the keys needed for authed DB calls are present.
 export function serviceConfigured() {
+  // The local-development bypass needs neither Clerk nor Supabase, only the
+  // local database its own guard already verified.
+  if (devBypassConfig(process.env)) return true
   return Boolean(
     process.env.CLERK_SECRET_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL
   )
@@ -51,6 +59,15 @@ function cacheSet<T>(
 // access. This is a resilient fallback so the app works even if the Clerk
 // webhook hasn't synced the user yet. Returns null when signed out.
 export async function getOrCreateCurrentUser() {
+  // Local-development bypass (see lib/auth/dev-bypass.ts for the three fences).
+  const bypass = devBypassConfig(process.env)
+  if (bypass) return getOrCreateDevUser(bypass)
+  if (devBypassRequested(process.env)) {
+    console.error(
+      "[auth] DEV_AUTH_BYPASS ignored: DATABASE_URL and DIRECT_URL must both point at localhost. Use `npm run dev:local`."
+    )
+  }
+
   const { userId: clerkId } = await auth()
   if (!clerkId) return null
 
@@ -113,6 +130,47 @@ export async function getOrCreateCurrentUser() {
     name: user.name,
   })
   return user
+}
+
+// The single fixed user behind the local-development bypass. Created on first
+// use; the plan follows DEV_AUTH_PLAN so Pro features can be tried locally.
+async function getOrCreateDevUser(bypass: DevBypassConfig) {
+  const cached = cacheGet(userCache, bypass.clerkId)
+  if (cached && cached.plan === bypass.plan) return cached
+
+  let user
+  try {
+    user = await prisma.user.upsert({
+      where: { clerkId: bypass.clerkId },
+      update: { plan: bypass.plan },
+      create: {
+        clerkId: bypass.clerkId,
+        email: bypass.email,
+        name: bypass.name,
+        plan: bypass.plan,
+      },
+    })
+  } catch (err) {
+    // Concurrent first requests race on the unique clerk_id (same as the real
+    // path above); the row existing is the outcome we wanted.
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
+      user = await prisma.user.findUnique({ where: { clerkId: bypass.clerkId } })
+      if (!user) throw err
+    } else {
+      throw err
+    }
+  }
+  const entry = {
+    id: user.id,
+    plan: user.plan,
+    email: user.email,
+    name: user.name,
+  }
+  cacheSet(userCache, bypass.clerkId, entry)
+  return entry
 }
 
 // Convenience: just the DB user id (or null if signed out).

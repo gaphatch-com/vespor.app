@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
 import { launchGate } from "@/lib/auth/launch-gate-clerk"
+import { devBypassRequested } from "@/lib/auth/dev-bypass"
 
 // PUBLIC routes. Everything not listed here requires a signed-in user.
 //
@@ -64,7 +65,18 @@ const isLaunchWhitelist = createRouteMatcher([
 // before auth is wired in. Without keys, middleware is a pass-through.
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
-export default hasClerk
+// Local-development sign-in bypass (`npm run dev:local`): skip Clerk entirely.
+// Route handlers still refuse to trust it unless the database is local — see
+// lib/auth/dev-bypass.ts — so this alone can never expose production data.
+const devBypass = devBypassRequested(process.env)
+
+function passthrough() {
+  return NextResponse.next()
+}
+
+export default devBypass
+  ? passthrough
+  : hasClerk
   ? clerkMiddleware(async (auth, req) => {
       const { userId } = await auth()
 
