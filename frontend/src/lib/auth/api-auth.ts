@@ -20,8 +20,9 @@ export function serviceConfigured() {
 // ── In-memory auth cache ──────────────────────────────────────────────
 // Every API route calls getCurrentUserId(), which does a Clerk JWT verify
 // (~100-300ms on cold starts) + a DB user lookup (~10-50ms).  The clerkId
-// → userId mapping is stable (the user row is created once and never
-// deleted), so we cache it aggressively with a 5-minute TTL.  This
+// → userId mapping is stable (the row is created once; the only deletion path
+// is DELETE /api/user/me, which calls invalidateUserCache), so we cache it
+// aggressively with a 5-minute TTL.  This
 // eliminates the DB lookup on 95%+ of API calls.
 
 interface CacheEntry<T> {
@@ -51,6 +52,13 @@ function cacheSet<T>(
   value: T
 ): void {
   cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS })
+}
+
+// Called after an account is deleted so this instance stops serving the dead
+// user id. Other serverless instances expire their copy within the TTL; a
+// request that races it fails on a foreign-key error rather than leaking data.
+export function invalidateUserCache(clerkId: string): void {
+  userCache.delete(clerkId)
 }
 
 // ── Public API ───────────────────────────────────────────────────────
