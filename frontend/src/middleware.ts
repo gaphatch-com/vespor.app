@@ -1,5 +1,6 @@
-import { clerkMiddleware, createRouteMatcher, clerkClient } from "@clerk/nextjs/server"
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
+import { launchGate } from "@/lib/auth/launch-gate-clerk"
 
 // PUBLIC routes. Everything not listed here requires a signed-in user.
 //
@@ -37,8 +38,8 @@ const isPublicRoute = createRouteMatcher([
   "/monitoring(.*)",
 ])
 
-// Paths that signed-in users can access during the launch-gating period.
-// Everything else redirects to /launching-soon.
+// Paths that signed-in users can access while LAUNCH_GATE is on.
+// Everything else is gated (see launchGate below).
 const isLaunchWhitelist = createRouteMatcher([
   "/",
   "/landing(.*)",
@@ -63,37 +64,19 @@ const isLaunchWhitelist = createRouteMatcher([
 // before auth is wired in. Without keys, middleware is a pass-through.
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
-/** Fetch the Clerk user record and check their email against ADMIN_EMAILS. */
-async function isAdminUser(userId: string): Promise<boolean> {
-  try {
-    const adminEmails = (process.env.ADMIN_EMAILS || "")
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean)
-    if (adminEmails.length === 0) return false
-
-    const client = await clerkClient()
-    const user = await client.users.getUser(userId)
-    return user.emailAddresses.some(
-      (e) =>
-        e.verification?.status === "verified" &&
-        adminEmails.includes(e.emailAddress.toLowerCase())
-    )
-  } catch {
-    // On error, err on the side of gating — redirect to launching-soon.
-    return false
-  }
-}
-
 export default hasClerk
   ? clerkMiddleware(async (auth, req) => {
       const { userId } = await auth()
 
-      // Launch gating: signed-in users get redirected to /launching-soon
-      // unless they are on the whitelist or are an admin.
+      // Launch gating (LAUNCH_GATE, default on): only admins and BETA_EMAILS
+      // pass until LAUNCH_GATE=off. API callers get a machine-readable 403 the
+      // native apps can map to a "not open yet" screen; pages redirect.
       if (userId && !isLaunchWhitelist(req)) {
-        const admin = await isAdminUser(userId)
-        if (!admin) {
+        const allowed = await launchGate.isAllowed(userId)
+        if (!allowed) {
+          if (req.nextUrl.pathname.startsWith("/api/")) {
+            return NextResponse.json({ error: "launch_gate" }, { status: 403 })
+          }
           return NextResponse.redirect(new URL("/launching-soon", req.url))
         }
       }

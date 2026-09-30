@@ -49,6 +49,9 @@ jobs:
       - name: Lint (frontend)
         run: npm run lint
 
+      - name: Unit tests (frontend)
+        run: npm run test -w frontend
+
       - name: Type-check (frontend)
         run: cd frontend && npx tsc --noEmit
 
