@@ -3,7 +3,7 @@
  * (components/shared/launch-countdown.tsx, components/landing/countdown-mono.tsx)
  * import this and delete their local copies.
  */
-export const LAUNCH_DATE = new Date("2026-08-10T00:00:00+05:30")
+export const LAUNCH_DATE = new Date("2026-10-15T00:00:00+05:30")
 
 /**
  * The same instant in prose. Kept as literal strings rather than formatted from
@@ -12,8 +12,8 @@ export const LAUNCH_DATE = new Date("2026-08-10T00:00:00+05:30")
  * the countdown is counting to, and server/client would disagree on first
  * paint. Move the date, move these two — they sit here so it is one edit.
  */
-export const LAUNCH_LABEL = "August 10, 2026"
-export const LAUNCH_LABEL_SHORT = "Aug 10"
+export const LAUNCH_LABEL = "October 15, 2026"
+export const LAUNCH_LABEL_SHORT = "Oct 15"
 
 /**
  * Pre-launch gate. Same expression middleware and the landing pages already

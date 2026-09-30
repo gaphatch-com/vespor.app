@@ -3,7 +3,20 @@
 What's done, what's in progress, what's left — grouped by milestone. Detailed feature history is in [`FEATURES.md`](./FEATURES.md); this is the actionable board.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
-_Last updated: 2026-08-02._
+_Last updated: 2026-09-30._
+
+## 🔄 Beta V1 restart — launch Oct 15, 2026 (DEC-054, started 2026-09-30)
+
+Full plan: phases 0–3 (housekeeping → launch-critical → landing redesign → AI upgrade).
+
+- 🔄 **Phase 0 — housekeeping:** ✅ launch date → Oct 15 · ✅ Dependabot ignores majors of pinned stack · ✅ stale tasks closed · ⬜ merge #196 (BUG-031/032/033) + #195 (deps) · ⬜ close #180–183 (majors)
+- ⬜ **Phase 1a — production Clerk** (DNS first; migrate users by verified email + relink fallback in `getOrCreateCurrentUser()`; CSP for `clerk.vespor.app`)
+- ⬜ **Phase 1b — free-only launch:** Pro shows "coming soon" when no payment provider configured
+- ⬜ **Phase 1c — Sentry + PostHog** keys (incl. server `SENTRY_DSN`, missing from `.env.example`)
+- ⬜ **Phase 1d — launch gate → env flag** in `middleware.ts` **and** `app/page.tsx`
+- ⬜ **Phase 1e — verification:** human sign-up on prod, `VERSION_CHECKLIST.md` §1–§7, digest cron, Lighthouse ≥ 85
+- ⬜ **Phase 2 — landing full visual redesign** (drop duplicate `/landing` → redirect `/`)
+- ⬜ **Phase 3 — AI upgrade (post-launch):** generate from notes/files → streaming → persistence → RAG tutor
 
 ## ✅ Done — frontend rebuild merged to main · session-end docs sync · deployed (2026-08-02)
 
@@ -53,7 +66,7 @@ _Last updated: 2026-08-02._
 - ✅ **"No attendance requirement set" lie fixed** — BUG-040.
 - ✅ **Walked the wizard in a real browser** — Playwright + Chromium against a scratch Postgres on :5433, all nine steps, 0 console/API errors. Result: 1 user, 1 typed college, 1 term, 3 subjects, 3 class slots, 7 auto-materialised attendance sessions.
 - ⬜ **Delete the 65 seeded universities from production** (**#157**) — deliberately NOT done: `onDelete: SetNull` would blank `universityId` on existing profiles and community files. Needs a founder call on whether to migrate or leave them as legitimate user-visible suggestions.
-- ⬜ **Decide on `weekStartDay` and `country`** (**#160**) — still on `StudentProfile`, still read by nothing, still not asked in onboarding even after the wizard grew to 9 steps. Wire them in or mark them deliberately inert.
+- ✅ **Decide on `weekStartDay` and `country`** (**#160**) — **decided 2026-09-30: deliberately inert for Beta V1.** Both stay on `StudentProfile`, unread and not asked in onboarding; revisit post-launch if a feature needs them (DEC-054).
 - ⬜ **Sign-up itself is still unwalked** (**#159**) — Cloudflare Turnstile on Clerk's sign-up form cannot be cleared headlessly, so the walkthrough entered via a Backend-API sign-in ticket. The `/sign-up` form renders correctly but the submit path is unverified by machine.
 - ⬜ **Launch gate blocks all non-admin accounts** (**#158**) — `middleware.ts` redirects every signed-in user who isn't in `ADMIN_EMAILS` to `/launching-soon`. Correct pre-launch, but it means onboarding is currently unreachable in production; it must be lifted (or the whitelist widened) on launch day. **This is one of two switches** — `NEXT_PUBLIC_WAITLIST_MODE=false` is the other, and flipping either alone breaks the funnel. See RISK-18 and `LAUNCH_CHECKLIST.md`.
 
@@ -68,8 +81,8 @@ _Last updated: 2026-08-02._
 - ⬜ **Restore the hourly digest cron.** `frontend/vercel.json` runs `30 1 * * *` (daily, 07:00 IST) because Vercel's Hobby plan refuses sub-daily crons *and fails the whole deploy* when it sees one. DEC-035's hourly design is intact in the handler — only the schedule is degraded, so non-IST users only get a briefing if their hour coincides. Fix by moving to a plan that allows it (`0 * * * *`), or by driving `/api/cron/digest` from a GitHub Actions `schedule` with `CRON_SECRET` (free; the endpoint is already idempotent on the user's local date). **Must land before `RESEND_API_KEY`/`FCM_SERVER_KEY` do** — until then the digest cannot send and this is academic.
 - 🔄 **Walk it manually** — *the onboarding → dashboard → planner → attendance path was walked in a real browser on 2026-07-28 (see the section above); everything below is still unexercised.* Mark Present/Absent/Excused, cancel one, leave one unmarked, confirm the unmarked and cancelled ones move neither numerator nor denominator. Add internal + external assessments, confirm the total stays blank until both are graded, then edit the subject's credits and confirm CGPA does **not** move. Import `SAMPLE_CSV`, then break a subject name and confirm that row is skipped with a reason rather than guessed. ⌘K. `/digest` + the settings panel. (No longer blocked — PR #154 merged; the attendance bug is off `main`.)
 - ⬜ **Exercise the cron** — `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/digest?dry=1`. Confirm 401 without the header, `wrong-hour` for a user off their digest hour, `already-sent` on a second run the same local day, and that an empty digest is suppressed.
-- ⬜ **Fix false comment in `(dashboard)/layout.tsx`** — it claims "Route protection is handled by middleware.ts" but `/marks`, `/digest`, and every other `(dashboard)` path sit outside the middleware matcher (only `/dashboard(.*)` and `/onboarding(.*)` are listed) — these are client shells fed by auth-guarded routes. No exposure, but the comment will mislead whoever first adds a server-rendered page there.
-- ⬜ **Decide on `weekStartDay` and `country`** — both are on `StudentProfile` and read by nothing yet; onboarding does not ask. Either wire them into the onboarding wizard or note them as deliberately-inert.
+- ✅ **Fix false comment in `(dashboard)/layout.tsx`** — _closed 2026-09-30: stale. `middleware.ts` now protects every non-public path by default, so the layout comment is accurate._ Original: it claims "Route protection is handled by middleware.ts" but `/marks`, `/digest`, and every other `(dashboard)` path sit outside the middleware matcher (only `/dashboard(.*)` and `/onboarding(.*)` are listed) — these are client shells fed by auth-guarded routes. No exposure, but the comment will mislead whoever first adds a server-rendered page there.
+- ✅ **Decide on `weekStartDay` and `country`** — duplicate of #160 above; decided inert for Beta V1 (2026-09-30).
 
 ## 🔄 Doing — iOS-parity feature integration + "Warm Paper" redesign (Jul 14–ongoing, working tree)
 
@@ -216,7 +229,7 @@ _Last updated: 2026-08-02._
 - ⬜ Lecture + Whisper · PYQ intelligence · screenshot OCR · AI tutor/RAG
 - ⬜ Commerce stream mode (un-reserve) · Teacher mode · Institution mode
 - ✅ Telegram bot (built Jul 14 — free + Pro; awaiting bot token) · ⬜ gamification
-- ⬜ Housekeeping: rebase + merge Dependabot #45 (minor-and-patch group, 14 updates) — GH-Actions bumps (#1–#4) already merged
+- ✅ _(superseded 2026-09-30 by #195 minor/patch group; majors now ignored in `dependabot.yml`)_ Housekeeping: rebase + merge Dependabot #45 (minor-and-patch group, 14 updates) — GH-Actions bumps (#1–#4) already merged
 - ✅ **Wired `DataStore.swift` into the iOS app** (Jul 14) — replaced the 5 per-view ViewModels + `SessionStore` with the shared `DataStore` (owned by `MainTabView`, injected via `.environment`, `prefetchAll()` on sign-in for instant tab-switches + optimistic mutations + SWR caching). Added `LoadState` projections so views were near drop-in. Attendance tab now derives each bunk verdict locally from prefetched data (dropped the per-tab `/api/attendance/summary` call). Deleted `SubjectsViewModel.swift`, `TasksViewModel.swift`, `AttendanceViewModel.swift`; regenerated the Xcode project; **`xcodebuild` BUILD SUCCEEDED** on the iOS 26 Simulator SDK.
 - ⬜ Native mobile feature parity: AI tools, community, billing, WhatsApp on both `mobile-native/` + `android-native/`
 - ⬜ Native mobile store submission (App Store / Play Store) — signing, listings, review

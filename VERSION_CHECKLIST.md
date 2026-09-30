@@ -2,7 +2,7 @@
 
 # Vespor — Beta V1 Launch Checklist
 
-**Target: 10 August 2026** · Tick a box when *you* have used the feature on **production** as a real student would. (Launch moved from Aug 1 — DEC-050; `LAUNCH_DATE` in `frontend/src/features/marketing/marketing.ts` is the single source.)
+**Target: 15 October 2026** · Tick a box when *you* have used the feature on **production** as a real student would. (Launch moved Aug 1 → Aug 10 → Oct 15 — DEC-050, DEC-054; `LAUNCH_DATE` in `frontend/src/features/marketing/marketing.ts` is the single source.)
 
 > **How to use this file.** Every box starts unticked on purpose — including features that are already built and deployed. "Built" and "works for a student on vespor.app" are different claims, and only the second one matters on launch day. Code status is in the **Built** column so you can see the gap; the checkbox is yours.
 >

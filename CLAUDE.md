@@ -8,7 +8,7 @@ This project builds at **`/Users/nishhaamm/Desktop/projects/vespor`** (local SSD
 
 ## What Vespor is
 
-An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: August 10, 2026** (moved from Aug 1 on 2026-08-01 — founder call; `LAUNCH_DATE`/`LAUNCH_LABEL` in `frontend/src/features/marketing/marketing.ts` are the single source the public countdowns and prose both read).
+An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: October 15, 2026** (moved Aug 1 → Aug 10 → Oct 15; DEC-050, DEC-054 on 2026-09-30 — founder call; `LAUNCH_DATE`/`LAUNCH_LABEL` in `frontend/src/features/marketing/marketing.ts` are the single source the public countdowns and prose both read).
 
 - **Source of truth for scope:** `docs/Vespor_PRD_BetaV1.md` + `docs/Vespor_Sprint{1..5}_PRD.md`. If it's not in the PRD, it's not in Beta V1.
 - **How we build it (roadmap, agents, skills, service setup, risks, live task checklist):** `docs/BUILD_PLAN.md`. Keep this updated as days complete.
