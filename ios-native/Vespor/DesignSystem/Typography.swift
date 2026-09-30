@@ -44,6 +44,14 @@ enum VesporTextStyle: CaseIterable {
   fileprivate var tabular: Bool { self == .number }
 }
 
+/// Weight overrides for a style (Nunito wght axis). Use these instead of
+/// SwiftUI's `.fontWeight()`, which has no effect on fonts built from a UIFont.
+enum VesporWeight: CGFloat {
+  case medium = 500
+  case bold = 700
+  case heavy = 800
+}
+
 enum VesporTypography {
   /// 'wght' as a four-char code.
   private static let weightAxis = 0x7767_6874
@@ -53,10 +61,12 @@ enum VesporTypography {
   /// disappears.
   static func uiFont(
     _ style: VesporTextStyle,
+    weight: VesporWeight? = nil,
     sizeCategory: UIContentSizeCategory
   ) -> UIFont {
-    let base = nunito(size: style.size, weight: style.weight, tabular: style.tabular)
-      ?? roundedSystem(size: style.size, weight: style.weight)
+    let w = weight?.rawValue ?? style.weight
+    let base = nunito(size: style.size, weight: w, tabular: style.tabular)
+      ?? roundedSystem(size: style.size, weight: w)
     let traits = UITraitCollection(preferredContentSizeCategory: sizeCategory)
     return UIFontMetrics(forTextStyle: style.metricsStyle)
       .scaledFont(for: base, compatibleWith: traits)
@@ -108,18 +118,20 @@ extension DynamicTypeSize {
 
 private struct VesporFontModifier: ViewModifier {
   let style: VesporTextStyle
+  let weight: VesporWeight?
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   func body(content: Content) -> some View {
     content.font(
-      Font(VesporTypography.uiFont(style, sizeCategory: dynamicTypeSize.contentSizeCategory))
+      Font(VesporTypography.uiFont(style, weight: weight, sizeCategory: dynamicTypeSize.contentSizeCategory))
     )
   }
 }
 
 extension View {
-  /// Apply a Mint text style. Re-renders when the user changes text size.
-  func vesporFont(_ style: VesporTextStyle) -> some View {
-    modifier(VesporFontModifier(style: style))
+  /// Apply a Mint text style, optionally at a different weight. Re-renders
+  /// when the user changes text size.
+  func vesporFont(_ style: VesporTextStyle, weight: VesporWeight? = nil) -> some View {
+    modifier(VesporFontModifier(style: style, weight: weight))
   }
 }

@@ -42,6 +42,18 @@ final class DesignSystemTests: XCTestCase {
     XCTAssertGreaterThan(width(.display), width(.body))
   }
 
+  func testExplicitWeightOverridesTheStyleWeight() {
+    // SwiftUI's .fontWeight() is ignored for fonts built from a UIFont, so
+    // bold body text must come from the weight parameter.
+    let text = "Data Structures"
+    func width(_ weight: VesporWeight?) -> CGFloat {
+      let font = VesporTypography.uiFont(.body, weight: weight, sizeCategory: .large)
+      return (text as NSString).size(withAttributes: [.font: font]).width
+    }
+    XCTAssertGreaterThan(width(.bold), width(nil))
+    XCTAssertGreaterThan(width(.heavy), width(.bold))
+  }
+
   func testDynamicTypeScalesUp() {
     let normal = VesporTypography.uiFont(.body, sizeCategory: .large)
     let huge = VesporTypography.uiFont(
