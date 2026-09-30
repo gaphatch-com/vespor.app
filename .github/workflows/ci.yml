@@ -52,6 +52,9 @@ jobs:
       - name: Unit tests (frontend)
         run: npm run test -w frontend
 
+      - name: API contract check
+        run: node scripts/api-contract-check.mjs
+
       - name: Type-check (frontend)
         run: cd frontend && npx tsc --noEmit
 
