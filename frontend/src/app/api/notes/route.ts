@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
+import { withIdempotency } from "@/lib/idempotency"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import type { Prisma } from "@prisma/client"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
@@ -70,6 +71,12 @@ export async function POST(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  return withIdempotency(req, userId, "notes:create", () =>
+    createNote(req, userId)
+  )
+}
+
+async function createNote(req: Request, userId: string) {
   let body: z.infer<typeof NoteBody> = {}
   try {
     const raw = await req.json()

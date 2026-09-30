@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
+import { withIdempotency } from "@/lib/idempotency"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
@@ -90,6 +91,12 @@ export async function POST(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  return withIdempotency(req, userId, "attendance:mark", () =>
+    markAttendance(req, userId)
+  )
+}
+
+async function markAttendance(req: Request, userId: string) {
   let raw: unknown
   try {
     raw = await req.json()
