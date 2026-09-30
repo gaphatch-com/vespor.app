@@ -242,6 +242,8 @@ model User {
   subjectResults         SubjectResult[]
   notificationPref       NotificationPref?
   pushTokens             PushToken[]
+  pushDeliveries         PushDelivery[]
+  idempotencyKeys        IdempotencyKey[]
   habits                 Habit[]
   habitLogs              HabitLog[]
   resourceLinks          ResourceLink[]
@@ -1208,6 +1210,7 @@ model ClassSlot {
 enum ScheduleBlockSource {
   GENERATED
   MANUAL
+  AI_PLAN
 }
 
 model ScheduleBlock {
@@ -1397,6 +1400,42 @@ model PushToken {
 
   @@index([userId])
   @@map("push_tokens")
+}
+
+// One row per push actually sent (or claimed). The unique key is what makes
+// the cron safe to retry and to overlap: a second attempt for the same
+// (user, kind, refKey) fails to insert and is skipped.
+model PushDelivery {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  kind      String // class | task | attendance | digest
+  refKey    String   @map("ref_key") // e.g. "<slotId>:2026-09-30"
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, refKey])
+  @@index([createdAt])
+  @@map("push_deliveries")
+}
+
+// Replay protection for writes queued by the native apps while offline. A
+// repeated (userId, key) returns the stored response instead of creating a
+// duplicate. Rows older than 24 hours are purged by the reminders cron.
+model IdempotencyKey {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  key            String
+  route          String
+  responseStatus Int      @map("response_status")
+  responseBody   Json     @map("response_body")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([createdAt])
+  @@map("idempotency_keys")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
