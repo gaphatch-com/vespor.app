@@ -31,7 +31,8 @@ import {
 // with CRON_SECRET at no cost) and drop the `crons` block entirely.
 //
 // Academic until then: sendEmail and sendPush both no-op without
-// RESEND_API_KEY / FCM_SERVER_KEY, neither of which is configured yet.
+// RESEND_API_KEY / FCM_PROJECT_ID + FCM_SERVICE_ACCOUNT_JSON, none of which are
+// configured yet.
 //
 // Protected by CRON_SECRET (Vercel sends it as a Bearer token).
 
