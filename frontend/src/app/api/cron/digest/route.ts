@@ -19,17 +19,10 @@ import {
 // lets a single schedule serve every timezone, and it is why the idempotency
 // key is the user's LOCAL date — extra invocations are harmless by design.
 //
-// ⚠️ It is currently SCHEDULED DAILY, at `30 1 * * *` in frontend/vercel.json.
-// Vercel's Hobby plan refuses any cron running more than once a day, and the
-// refusal fails the entire deploy, not just the cron. 01:30 UTC is 07:00 IST —
-// the default digestTime for the India-first launch market — so IST users are
-// served at the right local hour and users elsewhere only get a briefing if
-// their chosen hour happens to coincide with that one run.
-//
-// To restore the intended behaviour, either move to a Vercel plan that allows
-// sub-daily crons and set the schedule back to `0 * * * *`, or drive this
-// endpoint hourly from outside Vercel (a GitHub Actions `schedule` can curl it
-// with CRON_SECRET at no cost) and drop the `crons` block entirely.
+// It runs HOURLY, driven by .github/workflows/cron.yml, which curls this
+// endpoint with CRON_SECRET. (Vercel's Hobby plan refuses any cron running
+// more than once a day and the refusal fails the entire deploy, so there is no
+// `crons` block in frontend/vercel.json.)
 //
 // Academic until then: sendEmail and sendPush both no-op without
 // RESEND_API_KEY / FCM_PROJECT_ID + FCM_SERVICE_ACCOUNT_JSON, none of which are
