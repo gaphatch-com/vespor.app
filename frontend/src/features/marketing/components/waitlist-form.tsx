@@ -5,6 +5,7 @@ import { useClerk } from "@clerk/nextjs"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
 import { track } from "@/features/marketing/track"
+import { mintWaitlistAppearance } from "@/lib/integrations/clerk-appearance"
 import { cn } from "@/lib/utils"
 
 const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
@@ -27,7 +28,7 @@ function ClerkWaitlistButton({ location }: { location: string }) {
       type="button"
       onClick={() => {
         track("waitlist_open", { location })
-        clerk.openWaitlist({ afterJoinWaitlistUrl: "/waitlist?joined=1" })
+        clerk.openWaitlist({ afterJoinWaitlistUrl: "/waitlist?joined=1", appearance: mintWaitlistAppearance })
       }}
       className="group flex w-full items-center gap-3 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 text-left shadow-[0_12px_30px_-18px_rgba(18,38,30,0.45)] transition-colors hover:border-m-mint focus-visible:border-m-mint"
     >
