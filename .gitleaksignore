@@ -1,0 +1,5 @@
+# False positives: the dummy idempotency key "key-12345678" in test fixtures
+# and a plan document (generic-api-key matches the word "key" near a value).
+493f6038e06180fcda280ca192a8acf7ff6d1c8b:ios-native/VesporTests/NetworkingTests.swift:generic-api-key:154
+0b42f52a4706256698f0dbde94eb38ca69a2d96e:frontend/src/lib/idempotency/core.test.ts:generic-api-key:45
+e37e9200410cb564a541f48a5d5a5fc5714bc6bd:docs/superpowers/plans/2026-09-30-phase2b-reminders-deletion-widget-plan.md:generic-api-key:1324

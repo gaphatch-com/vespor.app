@@ -1,17 +1,18 @@
-// Vespor service worker — minimal, makes the app installable (PWA).
-// Network-first pass-through; a real offline cache can be added later.
-
+// Vespor retired its installable web app: the product is the iPhone and
+// Android apps now. Browsers that installed the old service worker still ask
+// for this file, so it removes itself and reloads open pages onto the network.
 self.addEventListener("install", () => {
   self.skipWaiting()
 })
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim())
-})
-
-self.addEventListener("fetch", (event) => {
-  // Let the network handle requests; fall back to cache if offline.
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys()
+      await Promise.all(keys.map((key) => caches.delete(key)))
+      await self.registration.unregister()
+      const clients = await self.clients.matchAll({ type: "window" })
+      clients.forEach((client) => client.navigate(client.url))
+    })()
   )
 })

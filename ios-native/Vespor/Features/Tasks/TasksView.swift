@@ -1,262 +1,288 @@
+import Observation
 import SwiftUI
 
-/// Tasks — open first (server sorts completed asc, dueAt asc), overdue flagged
-/// client-side. Create/complete/delete.
-struct TasksView: View {
-  @State private var tasks: [TaskItem] = []
-  @State private var subjects: [Subject] = []
-  @State private var loading = true
-  @State private var errorMessage: String?
-  @State private var showingCreate = false
+@MainActor
+@Observable
+final class TasksModel {
+  let tasks = CachedResource<[TaskItem]>(path: "api/tasks")
+  let subjects = CachedResource<[SubjectRef]>(path: "api/subjects")
 
-  var body: some View {
-    NavigationStack {
-      ScrollView {
-        VStack(spacing: 10) {
-          if let errorMessage {
-            ErrorBanner(message: errorMessage) {
-              Task { await load() }
-            }
-          }
+  /// Tasks made offline carry a local id until the server has created them;
+  /// they cannot be edited until then, because the server doesn't know them.
+  static let localPrefix = "local-"
 
-          let open = tasks.filter { !$0.completed }
-          let done = tasks.filter(\.completed)
-
-          if tasks.isEmpty {
-            Text("No tasks yet.")
-              .font(.vesporCaption)
-              .foregroundStyle(Color.vesporMutedForeground)
-              .padding(.top, 24)
-          }
-
-          ForEach(open) { task in
-            TaskRow(task: task, subjectName: subjectName(for: task)) {
-              Task { await toggle(task) }
-            } onDelete: {
-              Task { await deleteTask(task) }
-            }
-          }
-
-          if !done.isEmpty {
-            Text("DONE")
-              .font(.vesporLabelMono())
-              .foregroundStyle(Color.vesporMutedForeground)
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .padding(.top, 12)
-            ForEach(done) { task in
-              TaskRow(task: task, subjectName: subjectName(for: task)) {
-                Task { await toggle(task) }
-              } onDelete: {
-                Task { await deleteTask(task) }
-              }
-            }
-          }
-        }
-        .padding(16)
-      }
-      .vesporBackground()
-      .navigationTitle("Tasks")
-      .toolbar {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            showingCreate = true
-          } label: {
-            Image(systemName: "plus")
-          }
-          .tint(.vesporPrimary)
-        }
-      }
-      .sheet(isPresented: $showingCreate) {
-        CreateTaskSheet(subjects: subjects) {
-          Task { await load() }
-        }
-      }
-      .refreshable { await load() }
-    }
-    .task { await load() }
+  func load(using app: AppModel) async {
+    async let subjectsLoad: Void = subjects.load(api: app.api, cache: app.cache)
+    await tasks.load(api: app.api, cache: app.cache)
+    await subjectsLoad
+    if let error = tasks.error { app.handle(error) }
   }
 
-  private func load() async {
-    loading = true
-    defer { loading = false }
-    do {
-      async let tasksTask: [TaskItem] = APIClient.shared.get("api/tasks")
-      async let subjectsTask: [Subject] = APIClient.shared.get("api/subjects")
-      (tasks, subjects) = try await (tasksTask, subjectsTask)
-      errorMessage = nil
-    } catch {
-      errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
-    }
+  var open: [TaskItem] { (tasks.value ?? []).filter { !$0.completed } }
+  var done: [TaskItem] { (tasks.value ?? []).filter(\.completed) }
+
+  func subjectName(_ id: String?) -> String? {
+    guard let id else { return nil }
+    return subjects.value?.first { $0.id == id }?.name
   }
 
-  private func subjectName(for task: TaskItem) -> String? {
-    guard let subjectId = task.subjectId else { return nil }
-    return subjects.first(where: { $0.id == subjectId })?.name
+  static func isLocal(_ task: TaskItem) -> Bool { task.id.hasPrefix(localPrefix) }
+
+  private func apply(_ op: TaskList.Operation, cache: ResponseCache) async {
+    await tasks.replace(TaskList.apply(op, to: tasks.value ?? []), cache: cache)
   }
 
-  private func toggle(_ task: TaskItem) async {
-    do {
-      // tasks/[id] implements PUT, not PATCH — the wrong verb is a 405.
-      let _: TaskItem = try await APIClient.shared.put(
-        "api/tasks/\(task.id)",
-        body: TaskPatch(completed: !task.completed, title: nil, details: nil, dueAt: nil, priority: nil)
-      )
-      await load()
-    } catch {
-      errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
-    }
-  }
-
-  private func deleteTask(_ task: TaskItem) async {
-    do {
-      try await APIClient.shared.delete("api/tasks/\(task.id)")
-      await load()
-    } catch {
-      errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
-    }
-  }
-}
-
-// MARK: - Row
-
-private struct TaskRow: View {
-  let task: TaskItem
-  let subjectName: String?
-  let onToggle: () -> Void
-  let onDelete: () -> Void
-
-  var body: some View {
-    HStack(spacing: 10) {
-      Button(action: onToggle) {
-        Image(systemName: task.completed ? "checkmark.circle.fill" : "circle")
-          .font(.system(size: 20))
-          .foregroundStyle(task.completed ? Color.vesporTertiary : Color.vesporBorder)
-      }
-      .buttonStyle(.plain)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(task.title)
-          .font(.vesporBody)
-          .foregroundStyle(Color.vesporForeground)
-          .strikethrough(task.completed)
-        HStack(spacing: 8) {
-          if let dueAt = task.dueAt {
-            Text(dueAt.formatted(date: .abbreviated, time: .omitted))
-              .font(.vesporLabelMono(10))
-              .foregroundStyle(task.overdue ? Color.vesporDestructive : Color.vesporMutedForeground)
-          }
-          if task.overdue {
-            Text("OVERDUE")
-              .font(.vesporLabelMono(10))
-              .foregroundStyle(Color.vesporDestructive)
-          }
-          if let priority = task.priority {
-            Text(priority)
-              .font(.vesporLabelMono(10))
-              .foregroundStyle(Color.vesporMutedForeground)
-          }
-          if let subjectName {
-            Text(subjectName)
-              .font(.vesporLabelMono(10))
-              .foregroundStyle(Color.vesporMutedForeground)
-          }
-        }
-      }
-      Spacer()
-      Button(action: onDelete) {
-        Image(systemName: "trash")
-          .font(.system(size: 13))
-          .foregroundStyle(Color.vesporMutedForeground)
-      }
-      .buttonStyle(.plain)
-    }
-    .padding(12)
-    .background(Color.vesporCard)
-    .clipShape(RoundedRectangle(cornerRadius: Metric.radius, style: .continuous))
-    .overlay(
-      RoundedRectangle(cornerRadius: Metric.radius, style: .continuous)
-        .stroke(Color.vesporBorder, lineWidth: 1)
+  func add(_ draft: TaskItem, using app: AppModel) async {
+    var task = draft
+    task = TaskItem(
+      id: Self.localPrefix + UUID().uuidString, subjectId: task.subjectId, title: task.title,
+      details: task.details, dueAt: task.dueAt, priority: task.priority, completed: false
     )
+    await apply(.add(task), cache: app.cache)
+    await app.enqueue(method: "POST", path: "api/tasks", body: TaskWrite(task))
+    // Online, the POST has gone through: fetch the real id.
+    if app.syncStatus.pending == 0 { await load(using: app) }
+  }
+
+  func update(_ task: TaskItem, using app: AppModel) async {
+    guard !Self.isLocal(task) else { return }
+    await apply(.update(task), cache: app.cache)
+    await app.enqueue(method: "PUT", path: "api/tasks/\(task.id)", body: TaskWrite(task))
+  }
+
+  func toggle(_ task: TaskItem, using app: AppModel) async {
+    guard !Self.isLocal(task) else { return }
+    await apply(.toggle(id: task.id), cache: app.cache)
+    struct Body: Encodable { let completed: Bool }
+    await app.enqueue(method: "PUT", path: "api/tasks/\(task.id)", body: Body(completed: !task.completed))
+  }
+
+  func delete(_ task: TaskItem, using app: AppModel) async {
+    guard !Self.isLocal(task) else { return }
+    await apply(.delete(id: task.id), cache: app.cache)
+    struct Empty: Encodable {}
+    await app.enqueue(method: "DELETE", path: "api/tasks/\(task.id)", body: Empty())
   }
 }
 
-// MARK: - Create sheet
+/// All tasks: open ones by due date, then done. Add, edit, complete, delete —
+/// every change is applied at once and synced through the outbox.
+struct TasksView: View {
+  @Environment(AppModel.self) private var app
+  @State private var model = TasksModel()
+  @State private var editing: EditorTarget?
+  @State private var showDone = false
 
-private struct CreateTaskSheet: View {
-  let subjects: [Subject]
-  let onSaved: () -> Void
+  enum EditorTarget: Identifiable {
+    case new
+    case edit(TaskItem)
+    var id: String {
+      switch self {
+      case .new: return "new"
+      case let .edit(task): return task.id
+      }
+    }
+  }
+
+  var body: some View {
+    List {
+      if model.tasks.isStale, model.tasks.value != nil {
+        Banner(tone: .warning, message: "You're offline. Changes will sync when you're back.")
+          .listRowBackground(Color.clear)
+          .listRowSeparator(.hidden)
+      }
+      content
+    }
+    .listStyle(.insetGrouped)
+    .scrollContentBackground(.hidden)
+    .background(VesporColor.bg)
+    .navigationTitle("Tasks")
+    .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        Button { editing = .new } label: { Label("Add task", systemImage: "plus") }
+      }
+    }
+    .refreshable { await model.load(using: app) }
+    .task { await model.load(using: app) }
+    // When queued writes finish (e.g. back online), pick up server ids.
+    .onChange(of: app.syncStatus.pending) { old, new in
+      if old > 0, new == 0 { Task { await model.load(using: app) } }
+    }
+    .sheet(item: $editing) { target in
+      TaskEditor(task: task(for: target), subjects: model.subjects.value ?? [], isNew: isNew(target)) { saved in
+        editing = nil
+        Task {
+          if isNew(target) { await model.add(saved, using: app) } else { await model.update(saved, using: app) }
+        }
+      }
+    }
+  }
+
+  private func isNew(_ target: EditorTarget) -> Bool {
+    if case .new = target { return true }
+    return false
+  }
+
+  private func task(for target: EditorTarget) -> TaskItem {
+    switch target {
+    case .new:
+      return TaskItem(id: "", subjectId: nil, title: "", details: nil, dueAt: nil, priority: .medium, completed: false)
+    case let .edit(task):
+      return task
+    }
+  }
+
+  @ViewBuilder private var content: some View {
+    if model.tasks.value != nil {
+      if model.open.isEmpty && model.done.isEmpty {
+        EmptyState(
+          pose: .celebrating,
+          title: "No tasks yet",
+          message: "Add assignments, readings and anything else you need to get done.",
+          actionTitle: "Add a task"
+        ) { editing = .new }
+          .listRowBackground(Color.clear)
+      } else {
+        Section("To do") {
+          if model.open.isEmpty {
+            Text("All done. Nice work.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          }
+          ForEach(model.open) { row($0) }
+        }
+        if !model.done.isEmpty {
+          Section {
+            if showDone { ForEach(model.done) { row($0) } }
+          } header: {
+            Button(showDone ? "Hide done (\(model.done.count))" : "Show done (\(model.done.count))") {
+              showDone.toggle()
+            }
+            .vesporFont(.callout, weight: .bold)
+          }
+        }
+      }
+    } else if let error = model.tasks.error {
+      Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+        Task { await model.load(using: app) }
+      }
+      .listRowBackground(Color.clear)
+    } else {
+      LoadingView(label: "Loading tasks").listRowBackground(Color.clear)
+    }
+  }
+
+  private func row(_ task: TaskItem) -> some View {
+    let local = TasksModel.isLocal(task)
+    return TaskRow(
+      title: task.title,
+      detail: local ? "Waiting to sync" : detail(task),
+      isOverdue: task.isOverdue(),
+      isDone: task.completed,
+      onToggle: local ? nil : { Task { await model.toggle(task, using: app) } }
+    )
+    .contentShape(Rectangle())
+    .onTapGesture { if !local { editing = .edit(task) } }
+    .accessibilityAction(named: "Edit") { if !local { editing = .edit(task) } }
+    .listRowBackground(VesporColor.surface)
+    .swipeActions(edge: .trailing) {
+      if !local {
+        Button(role: .destructive) { Task { await model.delete(task, using: app) } } label: {
+          Label("Delete", systemImage: "trash")
+        }
+      }
+    }
+  }
+
+  private func detail(_ task: TaskItem) -> String? {
+    var parts: [String] = []
+    if let due = task.dueAt {
+      let when = Calendar.current.isDateInToday(due)
+        ? "today, \(due.formatted(date: .omitted, time: .shortened))"
+        : due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+      parts.append(task.isOverdue() ? "Was due \(when)" : "Due \(when)")
+    }
+    if let name = model.subjectName(task.subjectId) { parts.append(name) }
+    if task.priority == .high { parts.append("High priority") }
+    return parts.isEmpty ? nil : parts.joined(separator: " · ")
+  }
+}
+
+/// Add or edit a task.
+struct TaskEditor: View {
+  let isNew: Bool
+  let subjects: [SubjectRef]
+  let onSave: (TaskItem) -> Void
+
+  @State private var task: TaskItem
+  @State private var hasDue: Bool
   @Environment(\.dismiss) private var dismiss
-  @State private var title = ""
-  @State private var details = ""
-  @State private var priority = "MEDIUM"
-  @State private var subjectId: String?
-  @State private var hasDue = false
-  @State private var dueDate = Date()
-  @State private var errorMessage: String?
-  @State private var saving = false
+
+  init(task: TaskItem, subjects: [SubjectRef], isNew: Bool, onSave: @escaping (TaskItem) -> Void) {
+    self.isNew = isNew
+    self.subjects = subjects
+    self.onSave = onSave
+    _task = State(initialValue: task)
+    _hasDue = State(initialValue: task.dueAt != nil)
+  }
+
+  private var trimmedTitle: String { task.title.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   var body: some View {
     NavigationStack {
       Form {
-        Section("Task") {
-          TextField("Title", text: $title)
-          TextField("Details (optional)", text: $details, axis: .vertical)
-            .lineLimit(3...6)
-          Picker("Priority", selection: $priority) {
-            Text("Low").tag("LOW")
-            Text("Medium").tag("MEDIUM")
-            Text("High").tag("HIGH")
-          }
-          Picker("Subject", selection: Binding(
-            get: { subjectId ?? "" },
-            set: { subjectId = $0.isEmpty ? nil : $0 }
-          )) {
-            Text("None").tag("")
-            ForEach(subjects) { s in Text(s.name).tag(s.id) }
-          }
-          Toggle("Due date", isOn: $hasDue)
+        Section {
+          TextField("What needs doing?", text: $task.title, axis: .vertical)
+            .vesporFont(.body)
+          TextField("Details (optional)", text: Binding(
+            get: { task.details ?? "" },
+            set: { task.details = $0.isEmpty ? nil : $0 }
+          ), axis: .vertical)
+            .vesporFont(.callout)
+            .lineLimit(2...5)
+        }
+        Section {
+          Toggle("Due date", isOn: $hasDue.animation())
+            .onChange(of: hasDue) { _, on in
+              task.dueAt = on ? (task.dueAt ?? Self.defaultDue()) : nil
+            }
           if hasDue {
-            DatePicker("Due", selection: $dueDate)
+            DatePicker("Due", selection: Binding(
+              get: { task.dueAt ?? Self.defaultDue() },
+              set: { task.dueAt = $0 }
+            ))
           }
         }
-        if let errorMessage {
-          Text(errorMessage)
-            .font(.vesporCaption)
-            .foregroundStyle(Color.vesporDestructive)
+        Section {
+          Picker("Subject", selection: $task.subjectId) {
+            Text("None").tag(String?.none)
+            ForEach(subjects) { Text($0.name).tag(String?.some($0.id)) }
+          }
+          Picker("Priority", selection: $task.priority) {
+            ForEach(TaskItem.Priority.allCases, id: \.self) { Text($0.label).tag($0) }
+          }
+          .pickerStyle(.segmented)
         }
       }
-      .navigationTitle("New task")
+      .scrollContentBackground(.hidden)
+      .background(VesporColor.bg)
+      .navigationTitle(isNew ? "New task" : "Edit task")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
-        }
+        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Add") { Task { await save() } }
-            .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || saving)
+          Button(isNew ? "Add" : "Save") {
+            task.title = trimmedTitle
+            onSave(task)
+          }
+          .disabled(trimmedTitle.isEmpty)
         }
       }
     }
   }
 
-  private func save() async {
-    saving = true
-    defer { saving = false }
-    do {
-      let iso = ISO8601DateFormatter()
-      let _: TaskItem = try await APIClient.shared.post(
-        "api/tasks",
-        body: TaskCreate(
-          title: title.trimmingCharacters(in: .whitespaces),
-          details: details.isEmpty ? nil : details,
-          dueAt: hasDue ? iso.string(from: dueDate) : nil,
-          priority: priority,
-          subjectId: subjectId
-        )
-      )
-      onSaved()
-      dismiss()
-    } catch {
-      errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
-    }
+  /// Tomorrow at 9 am: a sensible first guess for a new due date.
+  static func defaultDue() -> Date {
+    let cal = Calendar.current
+    let tomorrow = cal.date(byAdding: .day, value: 1, to: .now) ?? .now
+    return cal.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow) ?? tomorrow
   }
 }

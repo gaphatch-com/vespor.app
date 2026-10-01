@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest"
+import { ctaFor, parseStage } from "@/features/marketing/marketing"
+
+describe("launch stage CTA", () => {
+  it("defaults to the waitlist", () => {
+    expect(parseStage(undefined)).toBe("waitlist")
+    expect(parseStage("nonsense")).toBe("waitlist")
+    expect(ctaFor("waitlist", {})).toEqual({
+      label: "Join the waitlist",
+      href: "/waitlist",
+      external: false,
+    })
+  })
+
+  it("points at the stores once the apps are out", () => {
+    expect(parseStage("live")).toBe("live")
+    expect(ctaFor("live", { ios: "https://apps.apple.com/x" })).toEqual({
+      label: "Get the app",
+      href: "https://apps.apple.com/x",
+      external: true,
+    })
+    expect(ctaFor("beta", { android: "https://play.google.com/x" }).href).toBe(
+      "https://play.google.com/x"
+    )
+  })
+
+  it("falls back to the waitlist when no store link exists yet", () => {
+    expect(ctaFor("live", {}).href).toBe("/waitlist")
+  })
+})

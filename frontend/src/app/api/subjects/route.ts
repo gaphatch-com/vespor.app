@@ -24,8 +24,8 @@ export async function GET() {
 
   const limit = checkRateLimit(
     `${userId}:subjects:read`,
-    RATE_LIMITS.read.limit,
-    RATE_LIMITS.read.windowMs
+    RATE_LIMITS.sync.limit,
+    RATE_LIMITS.sync.windowMs
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 

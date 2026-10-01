@@ -59,11 +59,43 @@ const securityHeaders = [
   },
 ]
 
+// Routes of the retired web dashboard and onboarding.
+const RETIRED_APP_ROUTES = [
+  "dashboard", "ai", "attendance", "community", "digest", "expenses", "files",
+  "focus", "forum", "friends", "library", "life", "marks", "notes",
+  "placements", "planner", "resume", "review", "schedule", "settings",
+  "shared-notes", "skills", "study", "subjects", "tasks", "timetable",
+  "toolbox", "onboarding",
+]
+
 const nextConfig = {
+  // A separate build folder for local preview builds, so they don't collide
+  // with a `next dev` running in the same checkout. Unset (".next") on Vercel.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Enables instrumentation.ts (server-side Sentry init) on Next 14.
   experimental: { instrumentationHook: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
+  },
+  // Redirects run before middleware, so signed-out visitors following an old
+  // link never bounce through sign-in first.
+  async redirects() {
+    return [
+      // Retired marketing pages (Phase 4).
+      ...["/news", "/about", "/landing"].flatMap((p) => [
+        { source: p, destination: "/", permanent: true },
+        { source: `${p}/:path*`, destination: "/", permanent: true },
+      ]),
+      // Web sign-up retired: students sign up in the apps.
+      { source: "/sign-up/:path*", destination: "/waitlist", permanent: false },
+      { source: "/sign-up", destination: "/waitlist", permanent: false },
+      // The web app moved to iPhone and Android (Phase 5). Old bookmarks land
+      // on the invite page instead of a 404. Temporary, in case paths are reused.
+      ...RETIRED_APP_ROUTES.flatMap((p) => [
+        { source: `/${p}`, destination: "/launching-soon", permanent: false },
+        { source: `/${p}/:path*`, destination: "/launching-soon", permanent: false },
+      ]),
+    ]
   },
 }
 

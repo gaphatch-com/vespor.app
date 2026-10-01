@@ -36,8 +36,8 @@ export async function GET(req: Request) {
 
   const limit = checkRateLimit(
     `${user.id}:pyq:read`,
-    RATE_LIMITS.read.limit,
-    RATE_LIMITS.read.windowMs
+    RATE_LIMITS.sync.limit,
+    RATE_LIMITS.sync.windowMs
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 

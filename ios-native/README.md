@@ -1,45 +1,52 @@
-# Vespor — Native iOS app (rebuilt, mobile-first)
+# Vespor for iOS (Mint)
 
-Fresh SwiftUI iOS app for Vespor, built from scratch as the **primary mobile
-client** (Android mirrors this spec next). Lives beside [`../mobile-native/`](../mobile-native/)
-(the original core-parity app, untouched) and talks to the **same Next.js API**
-the web app uses (`vespor.app`), authenticating with the **native Clerk iOS SDK**.
+The SwiftUI app, rebuilt from scratch on the Mint design system (Phase 3).
+The previous Ember app is preserved at git tag `pre-mint-rebuild`.
 
-## Decisions
+- Spec: `docs/superpowers/specs/2026-09-30-native-apps-design.md`
+- Design system: `docs/superpowers/specs/2026-09-30-brand-design-system-design.md`
+- API contract: `docs/api/v1-contract.md`
 
-- Reuses the live API — no new backend except AI extras (Phase 4).
-- Ember v2 design tokens ported 1:1 from `frontend/src/app/globals.css` —
-  real light + dark variants (the old app was dark-locked).
-- Fonts bundled as TTFs: Bricolage Grotesque (display), Hanken Grotesk (body),
-  Instrument Serif (accent), JetBrains Mono (labels).
-- iOS v1 scope: core loop, marks/GPA, AI study tools, community, digest
-  (no push — APNs deferred), AI extras (transcription/PYQ/OCR). No billing.
+## Run it locally (no sign-in)
 
-## Requirements
+```bash
+npm run dev:local                    # from the repo root: local DB + API on :3100, sign-in skipped
+cd ios-native && xcodegen generate   # after adding or removing Swift files
+open Vespor.xcodeproj                # Run the "Vespor" scheme on an iPhone simulator
+```
 
-- Xcode 16+ (iOS 17 SDK), an iOS 17+ Simulator
-- [XcodeGen](https://github.com/yonkod/XcodeGen) — `brew install xcodegen`
+Debug builds talk to `http://localhost:3100` and skip Clerk (`DEV_SKIP_AUTH=YES`
+in `project.yml`). Release builds use `https://vespor.app` and real sign-in; the
+bypass is compiled out.
 
-## Build & run
+## Tests
 
 ```bash
 cd ios-native
-xcodegen generate          # generates Vespor.xcodeproj from project.yml
-open Vespor.xcodeproj       # then ⌘R in Xcode
-
-# …or from the command line:
-xcodebuild -project Vespor.xcodeproj -scheme Vespor \
-  -destination 'platform=iOS Simulator,name=iPhone 16' build
+xcodebuild test -project Vespor.xcodeproj -scheme Vespor \
+  -destination "platform=iOS Simulator,name=iPhone 17 Pro Max"
 ```
 
-The project is **generated** — edit `project.yml` and Swift sources, not the
-`.xcodeproj` (gitignored). Re-run `xcodegen generate` after changing
-`project.yml`.
+## Layout
 
-## Phases
+| Folder | What lives there |
+|---|---|
+| `Vespor/App` | App entry, `AppModel` (dependencies and app-wide state), root auth gate, deep links |
+| `Vespor/Config` | `Config.swift`, `Info.plist` (values come from `project.yml` build settings) |
+| `Vespor/DesignSystem` | `Tokens.generated.swift` (do not edit), color, typography, motion, components |
+| `Vespor/Networking` | `APIClient`, `APIError` (server error contract), token providers |
+| `Vespor/Domain` | Attendance status logic (port of the server's), API models |
+| `Vespor/Features` | One folder per tab and flow |
+| `VesporTests` | Unit tests |
 
-- [x] Phase 0 — scaffold: auth gate, theme, API client, tab shell
-- [x] Phase 1 — core loop: onboarding, Today, subjects, notes, files, tasks, attendance + bunk
-- [x] Phase 2 — marks/GPA + AI study tools
-- [x] Phase 3 — community + digest
-- [x] Phase 4 — AI extras (backend routes + iOS screens)
+## Design rules that code must follow
+
+- Colors come from `VesporColor` only. Change them in `design/tokens.json`, then run
+  `npm run tokens` from the repo root (CI fails if the generated file is stale or a
+  declared color pair falls below WCAG AA).
+- Text on `mint` uses `onMint`, never white or `ink` (both fail contrast).
+- Use `.vesporFont(style, weight:)` for text. SwiftUI's `.fontWeight()` has no effect
+  on these fonts.
+- Attendance state is always shown with an icon shape and words, never color alone.
+- Check new screens at the largest accessibility text size; stack layouts that
+  would otherwise break words.

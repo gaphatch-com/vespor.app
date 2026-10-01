@@ -1,5 +1,7 @@
-import { clerkMiddleware, createRouteMatcher, clerkClient } from "@clerk/nextjs/server"
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
+import { launchGate } from "@/lib/auth/launch-gate-clerk"
+import { devBypassRequested } from "@/lib/auth/dev-bypass"
 
 // PUBLIC routes. Everything not listed here requires a signed-in user.
 //
@@ -17,16 +19,16 @@ import { NextResponse } from "next/server"
 // Deny-by-default removes the whole class of mistake.
 const isPublicRoute = createRouteMatcher([
   "/",
-  "/landing(.*)",
   "/sign-in(.*)",
-  "/sign-up(.*)",
   "/waitlist(.*)",
   "/launching-soon(.*)",
   "/contact(.*)",
   "/pricing(.*)",
-  "/about(.*)",
   "/features(.*)",
-  "/news(.*)",
+  "/faq(.*)",
+  "/support(.*)",
+  "/sitemap.xml",
+  "/robots.txt",
   "/privacy(.*)",
   "/terms(.*)",
   "/refund(.*)",
@@ -37,20 +39,20 @@ const isPublicRoute = createRouteMatcher([
   "/monitoring(.*)",
 ])
 
-// Paths that signed-in users can access during the launch-gating period.
-// Everything else redirects to /launching-soon.
+// Paths that signed-in users can access while LAUNCH_GATE is on.
+// Everything else is gated (see launchGate below).
 const isLaunchWhitelist = createRouteMatcher([
   "/",
-  "/landing(.*)",
   "/sign-in(.*)",
-  "/sign-up(.*)",
   "/waitlist(.*)",
   "/launching-soon(.*)",
   "/contact(.*)",
   "/pricing(.*)",
-  "/about(.*)",
   "/features(.*)",
-  "/news(.*)",
+  "/faq(.*)",
+  "/support(.*)",
+  "/sitemap.xml",
+  "/robots.txt",
   "/privacy(.*)",
   "/terms(.*)",
   "/refund(.*)",
@@ -63,37 +65,30 @@ const isLaunchWhitelist = createRouteMatcher([
 // before auth is wired in. Without keys, middleware is a pass-through.
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
-/** Fetch the Clerk user record and check their email against ADMIN_EMAILS. */
-async function isAdminUser(userId: string): Promise<boolean> {
-  try {
-    const adminEmails = (process.env.ADMIN_EMAILS || "")
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean)
-    if (adminEmails.length === 0) return false
+// Local-development sign-in bypass (`npm run dev:local`): skip Clerk entirely.
+// Route handlers still refuse to trust it unless the database is local — see
+// lib/auth/dev-bypass.ts — so this alone can never expose production data.
+const devBypass = devBypassRequested(process.env)
 
-    const client = await clerkClient()
-    const user = await client.users.getUser(userId)
-    return user.emailAddresses.some(
-      (e) =>
-        e.verification?.status === "verified" &&
-        adminEmails.includes(e.emailAddress.toLowerCase())
-    )
-  } catch {
-    // On error, err on the side of gating — redirect to launching-soon.
-    return false
-  }
+function passthrough() {
+  return NextResponse.next()
 }
 
-export default hasClerk
+export default devBypass
+  ? passthrough
+  : hasClerk
   ? clerkMiddleware(async (auth, req) => {
       const { userId } = await auth()
 
-      // Launch gating: signed-in users get redirected to /launching-soon
-      // unless they are on the whitelist or are an admin.
+      // Launch gating (LAUNCH_GATE, default on): only admins and BETA_EMAILS
+      // pass until LAUNCH_GATE=off. API callers get a machine-readable 403 the
+      // native apps can map to a "not open yet" screen; pages redirect.
       if (userId && !isLaunchWhitelist(req)) {
-        const admin = await isAdminUser(userId)
-        if (!admin) {
+        const allowed = await launchGate.isAllowed(userId)
+        if (!allowed) {
+          if (req.nextUrl.pathname.startsWith("/api/")) {
+            return NextResponse.json({ error: "launch_gate" }, { status: 403 })
+          }
           return NextResponse.redirect(new URL("/launching-soon", req.url))
         }
       }

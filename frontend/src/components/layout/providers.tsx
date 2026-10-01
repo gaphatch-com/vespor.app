@@ -6,12 +6,16 @@ import { clerkAppearance } from "@/lib/integrations/clerk-appearance"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { ThemeProvider } from "next-themes"
+import { usePathname } from "next/navigation"
 import { Toaster } from "@/components/ui/sonner"
 import { AnalyticsProvider } from "@/components/layout/analytics-provider"
 import { ThemeColorMeta } from "@/components/layout/theme-color-meta"
 import { QueryIdentityReset } from "@/components/layout/query-identity-reset"
 
 export function Providers({ children }: { children: ReactNode }) {
+  // The public site is light only; the admin panel keeps its theme toggle.
+  const pathname = usePathname()
+  const forcedTheme = pathname?.startsWith("/admin") ? undefined : "light"
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -33,6 +37,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider
         attribute="class"
         defaultTheme="dark"
+        forcedTheme={forcedTheme}
         enableSystem={false}
         disableTransitionOnChange
       >

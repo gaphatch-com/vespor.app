@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { withIdempotency } from "@/lib/idempotency"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -30,14 +35,17 @@ export async function GET(req: Request) {
 
   const limit = checkRateLimit(
     `${userId}:schedule:read`,
-    RATE_LIMITS.read.limit,
-    RATE_LIMITS.read.windowMs
+    RATE_LIMITS.sync.limit,
+    RATE_LIMITS.sync.windowMs
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
   const date = parseDateParam(new URL(req.url).searchParams.get("date"))
   if (!date) {
-    return NextResponse.json({ error: "Invalid or missing date" }, { status: 400 })
+    return NextResponse.json(
+      { error: "Invalid or missing date" },
+      { status: 400 }
+    )
   }
 
   const blocks = await prisma.scheduleBlock.findMany({
@@ -82,6 +90,12 @@ export async function POST(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  return withIdempotency(req, userId, "schedule:create", () =>
+    createBlock(req, userId)
+  )
+}
+
+async function createBlock(req: Request, userId: string) {
   let raw: unknown
   try {
     raw = await req.json()

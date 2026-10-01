@@ -1,99 +1,72 @@
 import Link from "next/link"
-import { Logo } from "@/components/brand/logo"
-import { getPrimaryCta } from "@/features/marketing/marketing"
+import { BrandMark } from "@/components/brand/mascot"
+import { Container } from "@/features/marketing/components/ui"
+import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
 
-// WAITLIST_MODE is a build-time-inlined NEXT_PUBLIC_ read, so a module-level
-// call is deterministic — same pattern the header used before this change.
-const cta = getPrimaryCta()
-
-const columns = [
+const GROUPS = [
   {
     title: "Product",
     links: [
       { href: "/features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/#faq", label: "FAQ" },
-      { href: "/news", label: "News & events" },
-      { href: cta.href, label: cta.label },
+      { href: "/waitlist", label: "Waitlist" },
     ],
   },
   {
-    title: "Company",
+    title: "Help",
     links: [
-      { href: "/about", label: "About" },
+      { href: "/faq", label: "FAQ" },
+      { href: "/support", label: "Support" },
       { href: "/contact", label: "Contact" },
-      { href: "mailto:hello@vespor.app", label: "hello@vespor.app" },
     ],
   },
   {
     title: "Legal",
     links: [
-      { href: "/privacy", label: "Privacy policy" },
-      { href: "/terms", label: "Terms of service" },
-      { href: "/refund", label: "Refund policy" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+      { href: "/refund", label: "Refunds" },
     ],
   },
 ]
 
-/** Shared quiet footer — logo, a one-liner, and three sentence-case link columns. */
 export function SiteFooter() {
   return (
-    <footer className="safe-bottom border-t border-border">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          {/* Brand */}
-          <div className="flex flex-col gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <Logo size={30} />
-            </Link>
-            <p className="max-w-xs text-sm text-muted-foreground">
-              Your academic second brain — notes, attendance, marks, and AI
-              study tools. Built for Indian college students.
-            </p>
-          </div>
-
-          {/* Link columns */}
-          {columns.map((col) => (
-            <div key={col.title} className="flex flex-col gap-3">
-              <p className="text-xs font-medium text-muted-foreground">
-                {col.title}
-              </p>
-              <ul className="flex flex-col gap-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <Link
-                      href={l.href}
-                      className="text-sm text-foreground/80 transition hover:text-primary"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+    <footer className="border-t border-m-line bg-m-surface">
+      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="lg:col-span-2">
+          <BrandMark />
+          <p className="mt-3 max-w-xs text-sm text-m-ink-muted">
+            The student app for college life. Coming to iPhone and Android.
+          </p>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="mt-3 inline-block text-sm font-bold text-m-mint-deep underline-offset-4 hover:underline"
+          >
+            {SUPPORT_EMAIL}
+          </a>
         </div>
-
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 sm:flex-row">
-          <span className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Vespor. All rights reserved.
-          </span>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-            <Link href="/privacy" className="hover:text-primary">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-primary">
-              Terms
-            </Link>
-            <Link href="/refund" className="hover:text-primary">
-              Refund
-            </Link>
-            <Link href="/contact" className="hover:text-primary">
-              Contact
-            </Link>
-          </div>
-        </div>
-      </div>
+        {GROUPS.map((group) => (
+          <nav key={group.title} aria-label={group.title}>
+            <h2 className="text-sm font-extrabold text-m-ink">{group.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-m-ink-muted hover:text-m-ink"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </Container>
+      <Container className="border-t border-m-line py-6 text-xs text-m-ink-muted">
+        © {new Date().getFullYear()} Tuenx Technologies Pvt. Ltd. Made in India.
+      </Container>
     </footer>
   )
 }

@@ -3,10 +3,10 @@
 import { useEffect } from "react"
 import { useTheme } from "next-themes"
 
-// Surface colors per theme — keep in sync with --surface in globals.css.
+// Mint page background per theme — design/tokens.json `bg`.
 const THEME_COLORS = {
-  light: "#FAF8F5",
-  dark: "#121009",
+  light: "#F3FBF6",
+  dark: "#0F1A15",
 }
 
 /**

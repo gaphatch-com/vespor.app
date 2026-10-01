@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { withIdempotency } from "@/lib/idempotency"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const
 
@@ -40,7 +45,9 @@ export async function GET() {
   }))
 
   return NextResponse.json(payload, {
-    headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
+    headers: {
+      "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+    },
   })
 }
 
@@ -75,6 +82,12 @@ export async function POST(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  return withIdempotency(req, userId, "habits:create", () =>
+    createHabit(req, userId)
+  )
+}
+
+async function createHabit(req: Request, userId: string) {
   let raw: unknown
   try {
     raw = await req.json()
@@ -98,10 +111,7 @@ export async function POST(req: Request) {
     )
   }
   if (frequencyType === "TIMES_PER_WEEK" && !body.timesPerWeek) {
-    return NextResponse.json(
-      { error: "Set a weekly target" },
-      { status: 400 }
-    )
+    return NextResponse.json({ error: "Set a weekly target" }, { status: 400 })
   }
 
   const habit = await prisma.habit.create({

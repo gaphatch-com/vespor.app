@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { withIdempotency } from "@/lib/idempotency"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
@@ -46,8 +47,8 @@ export async function GET(req: Request) {
 
   const limit = checkRateLimit(
     `${userId}:assessments:read`,
-    RATE_LIMITS.read.limit,
-    RATE_LIMITS.read.windowMs
+    RATE_LIMITS.sync.limit,
+    RATE_LIMITS.sync.windowMs
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
@@ -107,6 +108,12 @@ export async function POST(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  return withIdempotency(req, userId, "assessments:create", () =>
+    createAssessment(req, userId)
+  )
+}
+
+async function createAssessment(req: Request, userId: string) {
   let raw: unknown
   try {
     raw = await req.json()

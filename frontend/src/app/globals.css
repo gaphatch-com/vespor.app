@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Mint tokens for the public site, generated from design/tokens.json. */
+@import './mint.generated.css';
 
 /* tailwindcss-animate is a v3 plugin; v4 loads it with @plugin rather than
    through the (now deleted) JS config's plugins array.
@@ -1347,4 +1349,77 @@ input[type="range"].vespor-range::-moz-range-thumb {
   border: 2px solid hsl(var(--background));
   box-shadow: 0 1px 2px hsl(20 30% 4% / 0.25);
   cursor: pointer;
+}
+
+/* ── Mint (public site) ────────────────────────────────────────────────────
+   Scoped to `.mint`: the marketing layout wraps every public page in it, so
+   the admin panel and sign-in keep their own palette. Values come from
+   mint.generated.css (npm run tokens); utilities read them as m-* colors.
+   `inline` matters: the --m-* values exist only inside `.mint`, so each
+   utility must carry `rgb(var(--m-…))` itself. A plain @theme would resolve
+   the expression on :root, where it is invalid, and every element would
+   inherit the invalid value. */
+@theme inline {
+  --color-m-bg: rgb(var(--m-bg));
+  --color-m-surface: rgb(var(--m-surface));
+  --color-m-ink: rgb(var(--m-ink));
+  --color-m-ink-muted: rgb(var(--m-ink-muted));
+  --color-m-line: rgb(var(--m-line));
+  --color-m-mint: rgb(var(--m-mint));
+  --color-m-on-mint: rgb(var(--m-on-mint));
+  --color-m-mint-deep: rgb(var(--m-mint-deep));
+  --color-m-butter: rgb(var(--m-butter));
+  --color-m-on-butter: rgb(var(--m-on-butter));
+  --color-m-coral: rgb(var(--m-coral));
+  --color-m-coral-tint: rgb(var(--m-coral-tint));
+  --color-m-sky: rgb(var(--m-sky));
+  --font-mint: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+}
+
+.mint {
+  background-color: rgb(var(--m-bg));
+  color: rgb(var(--m-ink));
+  font-family: var(--font-mint);
+}
+
+.mint :focus-visible {
+  outline: 2px solid rgb(var(--m-mint-deep));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mint *,
+  .mint *::before,
+  .mint *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes blob-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(4%, -6%) scale(1.08);
+  }
+  66% {
+    transform: translate(-5%, 4%) scale(0.94);
+  }
+}
+
+/* The public site has no dark mode: keep the page canvas (and the overscroll
+   area on phones) on the Mint background even if the admin theme is dark. */
+html:has(.mint),
+html:has(.mint) body {
+  background-color: rgb(var(--m-bg));
+  color-scheme: light;
 }
