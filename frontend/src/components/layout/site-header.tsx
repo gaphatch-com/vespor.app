@@ -3,6 +3,7 @@ import { Menu } from "lucide-react"
 import { BrandMark } from "@/components/brand/mascot"
 import { Container, PrimaryCta } from "@/features/marketing/components/ui"
 import { SITE_MODE } from "@/features/marketing/marketing"
+import { SignInButton } from "@/components/layout/sign-in-button"
 
 const FULL_NAV = [
   { href: "/features", label: "Features" },
@@ -43,6 +44,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <SignInButton />
           <PrimaryCta className="hidden min-h-11 px-5 text-sm sm:inline-flex" />
           <details className="group relative md:hidden">
             <summary

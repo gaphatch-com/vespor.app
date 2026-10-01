@@ -5,22 +5,26 @@ import { useClerk } from "@clerk/nextjs"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
 import { track } from "@/features/marketing/track"
-import { mintWaitlistAppearance } from "@/lib/integrations/clerk-appearance"
+import { mintModalAppearance } from "@/lib/integrations/clerk-appearance"
 import { cn } from "@/lib/utils"
 
 const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
 /**
- * The waitlist call to action. With Clerk configured it opens Clerk's own
- * waitlist (the email is entered there, and entries are managed in the Clerk
- * dashboard; the instance's sign-up mode must be "Waitlist"). Without Clerk it
- * falls back to an email-only form posting to /api/waitlist.
+ * The waitlist call to action. With Clerk configured it opens Clerk's sign-up
+ * (Google, Apple when enabled in the Clerk dashboard, or email). Joining the
+ * waitlist is creating an account: the launch gate (middleware) keeps new
+ * accounts on /launching-soon until they're let in. Without Clerk it falls
+ * back to an email-only form posting to /api/waitlist.
  */
 export function WaitlistForm({ location }: { compact?: boolean; location: string }) {
   return CLERK_CONFIGURED ? <ClerkWaitlistButton location={location} /> : <EmailForm location={location} />
 }
 
-/** Looks like an email field; a click opens Clerk's waitlist. */
+/** Where new and returning accounts land while the launch gate is on. */
+export const AFTER_AUTH_URL = "/launching-soon?joined=1"
+
+/** Looks like an email field; a click opens Clerk's sign-up. */
 function ClerkWaitlistButton({ location }: { location: string }) {
   const clerk = useClerk()
   return (
@@ -28,12 +32,16 @@ function ClerkWaitlistButton({ location }: { location: string }) {
       type="button"
       onClick={() => {
         track("waitlist_open", { location })
-        clerk.openWaitlist({ afterJoinWaitlistUrl: "/waitlist?joined=1", appearance: mintWaitlistAppearance })
+        clerk.openSignUp({
+          appearance: mintModalAppearance,
+          forceRedirectUrl: AFTER_AUTH_URL,
+          signInForceRedirectUrl: AFTER_AUTH_URL,
+        })
       }}
       className="group flex w-full items-center gap-3 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 text-left shadow-[0_12px_30px_-18px_rgba(18,38,30,0.45)] transition-colors hover:border-m-mint focus-visible:border-m-mint"
     >
       <Mail className="h-5 w-5 shrink-0 text-m-ink-muted" aria-hidden />
-      <span className="flex-1 truncate text-base text-m-ink-muted">Enter your email</span>
+      <span className="flex-1 truncate text-base text-m-ink-muted">Continue with Google or email</span>
       <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
         Join the waitlist <ArrowRight className="h-4 w-4" aria-hidden />
       </span>
