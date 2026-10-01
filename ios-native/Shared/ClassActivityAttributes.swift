@@ -15,4 +15,7 @@ struct ClassActivityAttributes: ActivityAttributes {
   let subjectId: String
   let subject: String
   let room: String?
+  /// Timetable times as written ("12:00"), shown as labels.
+  let startTime: String
+  let endTime: String
 }

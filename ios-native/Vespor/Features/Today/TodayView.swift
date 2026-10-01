@@ -91,12 +91,16 @@ final class TodayModel {
   /// The timetable and tasks feed class and deadline reminders.
   private let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
   private let allTasks = CachedResource<[TaskItem]>(path: "api/tasks")
+  /// Attendance per subject, for the attendance widgets.
+  private let summary = CachedResource<[SubjectAttendance]>(path: "api/attendance/summary")
 
   private func refreshReminders(hasClasses: Bool, using app: AppModel) async {
     await LiveSurfaces.requestNotificationsIfUseful(hasClasses: hasClasses)
     async let a: Void = slots.load(api: app.api, cache: app.cache)
     async let b: Void = allTasks.load(api: app.api, cache: app.cache)
-    _ = await (a, b)
+    async let c: Void = summary.load(api: app.api, cache: app.cache)
+    _ = await (a, b, c)
+    if let subjects = summary.value { LiveSurfaces.publishSubjects(subjects.map(WidgetSubject.init)) }
     await LiveSurfaces.scheduleReminders(slots: slots.value ?? [], tasks: allTasks.value ?? [])
   }
 

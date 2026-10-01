@@ -7,9 +7,22 @@ import SwiftUI
 struct RootView: View {
   @Environment(AppModel.self) private var model
 
+  /// Debug: `-VesporWidgetGallery` opens the widget gallery for screenshots.
+  private static var showWidgetGallery: Bool {
+    #if DEBUG
+    CommandLine.arguments.contains("-VesporWidgetGallery")
+    #else
+    false
+    #endif
+  }
+
   var body: some View {
     Group {
-      if model.launchGateClosed {
+      if Self.showWidgetGallery {
+        #if DEBUG
+        WidgetGalleryView()
+        #endif
+      } else if model.launchGateClosed {
         LaunchGateView()
       } else if Config.devSkipAuth {
         AccountGate(account: "dev")

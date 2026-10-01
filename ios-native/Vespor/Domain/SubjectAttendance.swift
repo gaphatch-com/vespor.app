@@ -68,3 +68,9 @@ enum BunkWhatIf {
     return String(format: "%g%%", value)
   }
 }
+
+extension WidgetSubject {
+  init(_ subject: SubjectAttendance) {
+    self.init(name: subject.subjectName, percentage: subject.percentage, state: subject.state, margin: subject.margin)
+  }
+}

@@ -162,3 +162,42 @@ extension WidgetToday {
     }
   }
 }
+
+/// One subject's attendance, as the attendance widget shows it.
+struct WidgetSubject: Codable, Equatable, Identifiable {
+  let name: String
+  let percentage: Double?
+  let state: Attendance.State
+  let margin: String
+
+  var id: String { name }
+
+  private static let severity: [Attendance.State: Int] = [.critical: 0, .caution: 1, .safe: 2, .neutral: 3]
+
+  /// The subjects that need attention first: worst state, then lowest percent.
+  static func ranked(_ subjects: [WidgetSubject]) -> [WidgetSubject] {
+    subjects.sorted {
+      let a = severity[$0.state] ?? 3, b = severity[$1.state] ?? 3
+      if a != b { return a < b }
+      return ($0.percentage ?? 101) < ($1.percentage ?? 101)
+    }
+  }
+}
+
+extension WidgetSnapshotStore {
+  private static let subjectsKey = "vespor.widget.subjects"
+
+  static func saveSubjects(_ subjects: [WidgetSubject]) {
+    guard let data = try? JSONEncoder().encode(WidgetSubject.ranked(subjects)) else { return }
+    UserDefaults(suiteName: appGroup)?.set(data, forKey: subjectsKey)
+  }
+
+  static func loadSubjects() -> [WidgetSubject] {
+    guard let data = UserDefaults(suiteName: appGroup)?.data(forKey: subjectsKey) else { return [] }
+    return (try? JSONDecoder().decode([WidgetSubject].self, from: data)) ?? []
+  }
+
+  static func clearSubjects() {
+    UserDefaults(suiteName: appGroup)?.removeObject(forKey: subjectsKey)
+  }
+}

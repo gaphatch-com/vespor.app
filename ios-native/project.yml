@@ -35,6 +35,13 @@ targets:
     sources:
       - path: Vespor
       - path: Shared
+      # The widget views, so Debug builds can render them in the app's
+      # widget gallery (screenshots). The extension's entry point stays out.
+      - path: VesporWidgets
+        excludes:
+          - LiveActivityWidget.swift
+          - Info.plist
+          - "*.entitlements"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vespor.ios

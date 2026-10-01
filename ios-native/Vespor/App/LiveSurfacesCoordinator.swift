@@ -16,6 +16,11 @@ enum LiveSurfaces {
     syncLiveActivity(today)
   }
 
+  static func publishSubjects(_ subjects: [WidgetSubject]) {
+    WidgetSnapshotStore.saveSubjects(subjects)
+    WidgetCenter.shared.reloadAllTimelines()
+  }
+
   // MARK: Live Activity
 
   static func syncLiveActivity(_ today: WidgetToday, now: Date = AppClock.now) {
@@ -28,8 +33,15 @@ enum LiveSurfaces {
     }
     guard let target else { return }
 
-    let state = ClassActivityAttributes.ContentState(phase: target.phase, start: target.start, end: target.end)
-    let content = ActivityContent(state: state, staleDate: target.end)
+    // Countdowns run on the real clock. When Debug pins the time for
+    // screenshots, move the class by the same offset so they still count.
+    let shift = Date().timeIntervalSince(now)
+    let state = ClassActivityAttributes.ContentState(
+      phase: target.phase,
+      start: target.start.addingTimeInterval(shift),
+      end: target.end.addingTimeInterval(shift)
+    )
+    let content = ActivityContent(state: state, staleDate: state.end)
     if let existing = running.first(where: { $0.attributes.classId == target.classItem.id }) {
       if existing.content.state != state { Task { await existing.update(content) } }
       return
@@ -38,7 +50,9 @@ enum LiveSurfaces {
       classId: target.classItem.id,
       subjectId: target.classItem.subjectId,
       subject: target.classItem.subject,
-      room: target.classItem.room
+      room: target.classItem.room,
+      startTime: target.classItem.startTime,
+      endTime: target.classItem.endTime
     )
     _ = try? Activity.request(attributes: attributes, content: content, pushType: nil)
   }
@@ -81,6 +95,7 @@ enum LiveSurfaces {
 
   static func clear() {
     WidgetSnapshotStore.clear()
+    WidgetSnapshotStore.clearSubjects()
     WidgetCenter.shared.reloadAllTimelines()
     for activity in Activity<ClassActivityAttributes>.activities {
       Task { await activity.end(nil, dismissalPolicy: .immediate) }

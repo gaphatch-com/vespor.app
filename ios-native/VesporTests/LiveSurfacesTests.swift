@@ -162,3 +162,27 @@ final class UpNextTests: XCTestCase {
     #endif
   }
 }
+
+// MARK: - Attendance widget data
+
+final class WidgetSubjectTests: XCTestCase {
+  func testRanksTheSubjectsThatNeedAttentionFirst() {
+    let ranked = WidgetSubject.ranked([
+      WidgetSubject(name: "Safe high", percentage: 100, state: .safe, margin: ""),
+      WidgetSubject(name: "Critical", percentage: 66.67, state: .critical, margin: ""),
+      WidgetSubject(name: "Nothing yet", percentage: nil, state: .neutral, margin: ""),
+      WidgetSubject(name: "Caution", percentage: 75, state: .caution, margin: ""),
+      WidgetSubject(name: "Safe low", percentage: 85.71, state: .safe, margin: ""),
+    ])
+    XCTAssertEqual(ranked.map(\.name), ["Critical", "Caution", "Safe low", "Safe high", "Nothing yet"])
+  }
+
+  func testMapsFromTheAttendanceSummary() {
+    let subject = SubjectAttendance(
+      subjectId: "s", subjectName: "DBMS", subjectCode: nil, percentage: 75, threshold: 75,
+      total: 4, attended: 3, state: .caution, canBunk: 0, mustAttend: 0,
+      margin: "0 classes to spare", carriedAttended: 0, carriedTotal: 0
+    )
+    XCTAssertEqual(WidgetSubject(subject), WidgetSubject(name: "DBMS", percentage: 75, state: .caution, margin: "0 classes to spare"))
+  }
+}
