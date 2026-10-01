@@ -2,8 +2,8 @@ import Foundation
 
 /// GET /api/widget/today — the compact "today" payload. The Today tab and the
 /// home-screen widgets both render from it. Contract: docs/api/v1-contract.md.
-struct WidgetToday: Decodable, Equatable {
-  struct ClassItem: Decodable, Equatable, Identifiable {
+struct WidgetToday: Codable, Equatable {
+  struct ClassItem: Codable, Equatable, Identifiable {
     let id: String
     let startTime: String
     let endTime: String
@@ -13,14 +13,14 @@ struct WidgetToday: Decodable, Equatable {
     let room: String?
   }
 
-  struct Margin: Decodable, Equatable, Identifiable {
+  struct Margin: Codable, Equatable, Identifiable {
     let subject: String
     let sentence: String
     let state: Attendance.State
     var id: String { subject }
   }
 
-  struct TaskItem: Decodable, Equatable, Identifiable {
+  struct TaskItem: Codable, Equatable, Identifiable {
     let id: String
     let title: String
     let dueAt: Date

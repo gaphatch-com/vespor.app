@@ -1,9 +1,9 @@
 import Link from "next/link"
 import { BrandMark } from "@/components/brand/mascot"
 import { Container } from "@/features/marketing/components/ui"
-import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
+import { FULL_SITE_PATHS, SITE_MODE, SUPPORT_EMAIL } from "@/features/marketing/marketing"
 
-const GROUPS = [
+const ALL_GROUPS = [
   {
     title: "Product",
     links: [
@@ -30,6 +30,12 @@ const GROUPS = [
   },
 ]
 
+// In teaser mode, drop links to pages that only exist in the full site.
+const GROUPS = ALL_GROUPS.map((g) => ({
+  ...g,
+  links: g.links.filter((l) => SITE_MODE === "full" || !FULL_SITE_PATHS.includes(l.href)),
+}))
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-m-line bg-m-surface">
@@ -37,7 +43,7 @@ export function SiteFooter() {
         <div className="lg:col-span-2">
           <BrandMark />
           <p className="mt-3 max-w-xs text-sm text-m-ink-muted">
-            The student app for college life. Coming to iPhone and Android.
+            A new app for students. Coming soon to iPhone and Android.
           </p>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}

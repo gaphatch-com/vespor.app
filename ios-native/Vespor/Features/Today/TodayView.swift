@@ -70,6 +70,10 @@ final class TodayModel {
       case .notModified:
         break
       }
+      if case let .loaded(widget) = phase {
+        LiveSurfaces.publish(widget)
+        Task { await refreshReminders(hasClasses: !widget.classes.isEmpty, using: app) }
+      }
       showingCachedOffline = false
       if let name = await me?.name?.split(separator: " ").first { firstName = String(name) }
     } catch {
@@ -82,6 +86,22 @@ final class TodayModel {
       }
     }
     _ = await (dayLoad, unmarkedLoad)
+  }
+
+  /// The timetable and tasks feed class and deadline reminders.
+  private let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
+  private let allTasks = CachedResource<[TaskItem]>(path: "api/tasks")
+  /// Attendance per subject, for the attendance widgets.
+  private let summary = CachedResource<[SubjectAttendance]>(path: "api/attendance/summary")
+
+  private func refreshReminders(hasClasses: Bool, using app: AppModel) async {
+    await LiveSurfaces.requestNotificationsIfUseful(hasClasses: hasClasses)
+    async let a: Void = slots.load(api: app.api, cache: app.cache)
+    async let b: Void = allTasks.load(api: app.api, cache: app.cache)
+    async let c: Void = summary.load(api: app.api, cache: app.cache)
+    _ = await (a, b, c)
+    if let subjects = summary.value { LiveSurfaces.publishSubjects(subjects.map(WidgetSubject.init)) }
+    await LiveSurfaces.scheduleReminders(slots: slots.value ?? [], tasks: allTasks.value ?? [])
   }
 
   func toggle(_ task: WidgetToday.TaskItem, using app: AppModel) async {
@@ -176,7 +196,7 @@ struct TodayView: View {
 
   private var header: some View {
     VStack(alignment: .leading, spacing: VesporSpace.xs) {
-      Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+      Text(AppClock.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
         .vesporFont(.callout)
         .foregroundStyle(VesporColor.inkMuted)
       Text(greeting)
@@ -188,7 +208,7 @@ struct TodayView: View {
   }
 
   private var greeting: String {
-    let hour = Calendar.current.component(.hour, from: .now)
+    let hour = Calendar.current.component(.hour, from: AppClock.now)
     let part = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
     if let name = model.firstName { return "\(part), \(name)" }
     return part
@@ -263,12 +283,12 @@ struct TodayView: View {
               endTime: item.endTime,
               subject: item.subject,
               room: item.room,
-              isNext: item.id == today.nextClass?.id
+              isNext: item.id == today.upNext(at: AppClock.now)?.id
             )
             if model.session(for: item)?.sessionStatus == .cancelled {
               Chip(text: "Cancelled", systemImage: "slash.circle")
                 .frame(maxWidth: .infinity, alignment: .leading)
-            } else if ClassClock.hasStarted(item.startTime) {
+            } else if ClassClock.hasStarted(item.startTime, now: AppClock.now) {
               AttendanceToggle(subject: item.subject, current: model.mark(for: item)) { status in
                 Task { await model.markClass(item, as: status, using: app) }
               }

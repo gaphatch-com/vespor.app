@@ -34,6 +34,14 @@ targets:
     platform: iOS
     sources:
       - path: Vespor
+      - path: Shared
+      # The widget views, so Debug builds can render them in the app's
+      # widget gallery (screenshots). The extension's entry point stays out.
+      - path: VesporWidgets
+        excludes:
+          - LiveActivityWidget.swift
+          - Info.plist
+          - "*.entitlements"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vespor.ios
@@ -41,6 +49,7 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Vespor/Config/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Vespor/Config/Vespor.entitlements
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_PREVIEWS: YES
@@ -55,6 +64,33 @@ targets:
         product: ClerkKit
       - package: Clerk
         product: ClerkKitUI
+      - target: VesporWidgets
+        embed: true
+
+  # Home-screen and lock-screen widgets, and the class Live Activity. Reads the
+  # snapshot the app leaves in the App Group; no network, no Clerk.
+  VesporWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: VesporWidgets
+      - path: Shared
+      - path: Vespor/DesignSystem/Tokens.generated.swift
+      - path: Vespor/DesignSystem/Color+Hex.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vespor.ios.widgets
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: VesporWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VesporWidgets/VesporWidgets.entitlements
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        DEVELOPMENT_TEAM: "W5Y853TQYX"
+        APPLICATION_EXTENSION_API_ONLY: YES
 
   VesporTests:
     type: bundle.unit-test

@@ -2,13 +2,23 @@ import Link from "next/link"
 import { Menu } from "lucide-react"
 import { BrandMark } from "@/components/brand/mascot"
 import { Container, PrimaryCta } from "@/features/marketing/components/ui"
+import { SITE_MODE } from "@/features/marketing/marketing"
 
-const NAV = [
+const FULL_NAV = [
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
   { href: "/support", label: "Support" },
 ]
+
+// Before launch: nothing that reveals the product.
+const TEASER_NAV = [
+  { href: "/waitlist", label: "Waitlist" },
+  { href: "/support", label: "Support" },
+  { href: "/contact", label: "Contact" },
+]
+
+const NAV = SITE_MODE === "full" ? FULL_NAV : TEASER_NAV
 
 /** Public site header: solid surface, hairline border, one CTA. The mobile
  *  menu is a native <details>, so it works before (or without) JavaScript. */

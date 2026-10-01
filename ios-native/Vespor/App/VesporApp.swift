@@ -1,12 +1,20 @@
 import ClerkKit
 import SwiftUI
+import UserNotifications
 
 @main
 struct VesporApp: App {
   @State private var model = AppModel.live()
   @Environment(\.scenePhase) private var scenePhase
 
+  /// Kept for the app's lifetime: the notification center holds it weakly.
+  private static let notifications = NotificationRouter()
+
   init() {
+    #if DEBUG
+    AppClock.configureFromLaunchArguments()
+    #endif
+    UNUserNotificationCenter.current().delegate = Self.notifications
     // Guard until keys exist: only touch Clerk when a real key is present.
     if Config.clerkConfigured {
       Clerk.configure(publishableKey: Config.clerkPublishableKey)
@@ -40,6 +48,7 @@ struct VesporApp: App {
         .onOpenURL { url in
           if let link = DeepLink(url: url) { model.open(link) }
         }
+        .task { Self.notifications.open = { model.open($0) } }
     }
   }
 }

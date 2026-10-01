@@ -21,6 +21,14 @@ export const SCREENS = {
     src: "/app-screens/catchup.webp",
     alt: "The catch-up sheet: an unmarked Computer Networks class with Present, Absent and Cancelled buttons",
   },
+  lockscreen: {
+    src: "/app-screens/lockscreen.webp",
+    alt: "The lock screen with a Vespor Live Activity: in class now, Mathematics III, 12:00 to 13:00 in LH-1, ends in 37 minutes, and a classes-left widget",
+  },
+  homescreen: {
+    src: "/app-screens/homescreen.webp",
+    alt: "The home screen with Vespor widgets: Mathematics III in class with a 40-minute countdown and the day's timetable, and two tasks due soon",
+  },
   tasks: {
     src: "/app-screens/tasks.webp",
     alt: "The Tasks screen: an overdue tutorial sheet, a lab record due today, and upcoming assignments with their subjects",
