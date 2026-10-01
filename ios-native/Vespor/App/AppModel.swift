@@ -67,6 +67,7 @@ final class AppModel {
     guard previous != key else { return }
     await cache.wipe()
     await sync.wipe()
+    LiveSurfaces.clear()
     UserDefaults.standard.set(key, forKey: storedKey)
     await refreshSync()
   }
