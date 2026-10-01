@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Check, Minus } from "lucide-react"
-import { Card, Chip, Container, PrimaryCta, Section, SectionHeading } from "@/features/marketing/components/ui"
+import { Backdrop, Card, Chip, Container, PrimaryCta, Section, SectionHeading } from "@/features/marketing/components/ui"
 import { FAQ, FaqList } from "@/features/marketing/faq"
 import { PRO_PRICE } from "@/features/marketing/marketing"
 
@@ -49,7 +49,8 @@ function Cell({ value, plan }: { value: string | boolean; plan: string }) {
 export default function PricingPage() {
   return (
     <>
-      <Section className="pt-12 sm:pt-16">
+      <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
+      <Backdrop className="opacity-70" />
         <Container>
           <SectionHeading
             eyebrow="Pricing"

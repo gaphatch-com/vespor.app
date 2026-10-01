@@ -71,7 +71,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: "Which grading scales work?",
-        a: "The 10-point scale used across India, percentage marks, the US 4.0 and Canadian 4.3 GPA, the German 5-point scale and UK honours classes. Your CGPA uses the grades your college publishes.",
+        a: "The 10-point scale, percentage marks, the US 4.0 and Canadian 4.3 GPA, the German 5-point scale and UK honours classes. Your CGPA uses the grades your college publishes.",
       },
     ],
   },

@@ -1396,3 +1396,30 @@ input[type="range"].vespor-range::-moz-range-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes blob-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(4%, -6%) scale(1.08);
+  }
+  66% {
+    transform: translate(-5%, 4%) scale(0.94);
+  }
+}
+
+/* The public site has no dark mode: keep the page canvas (and the overscroll
+   area on phones) on the Mint background even if the admin theme is dark. */
+html:has(.mint),
+html:has(.mint) body {
+  background-color: rgb(var(--m-bg));
+  color-scheme: light;
+}

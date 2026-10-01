@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Mail } from "lucide-react"
-import { Card, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
+import { Backdrop, Card, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
 import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
 import { ContactForm } from "./contact-form"
 
@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <Section className="pt-12 sm:pt-16">
+    <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
+      <Backdrop className="opacity-70" />
       <Container className="max-w-5xl">
         <SectionHeading
           eyebrow="Contact"

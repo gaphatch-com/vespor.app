@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Mascot } from "@/components/brand/mascot"
-import { Container, Section } from "@/features/marketing/components/ui"
+import { Backdrop, Container, Section } from "@/features/marketing/components/ui"
 import { WaitlistForm } from "@/features/marketing/components/waitlist-form"
 
 export const metadata: Metadata = {
@@ -14,7 +14,8 @@ export const metadata: Metadata = {
  *  where old links into the retired web app now point. */
 export default function LaunchingSoonPage() {
   return (
-    <Section className="pt-12 sm:pt-20">
+    <Section className="relative isolate overflow-hidden pt-12 sm:pt-20">
+      <Backdrop className="opacity-70" />
       <Container className="max-w-xl text-center">
         <Mascot pose="thinking" size={110} className="mx-auto" />
         <h1 className="mt-4 text-4xl font-black tracking-tight text-m-ink text-balance">

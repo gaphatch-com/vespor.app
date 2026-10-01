@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { HelpCircle, Mail, ShieldCheck } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
-import { Card, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
+import { Backdrop, Card, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
 import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function SupportPage() {
   return (
-    <Section className="pt-12 sm:pt-16">
+    <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
+      <Backdrop className="opacity-70" />
       <Container className="max-w-4xl">
         <div className="flex flex-col items-center">
           <Mascot pose="thinking" size={96} />

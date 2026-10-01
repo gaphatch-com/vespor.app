@@ -54,9 +54,49 @@ export function SectionHeading({
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("rounded-3xl border border-m-line bg-m-surface p-6 sm:p-7", className)}
+      className={cn(
+        "rounded-[28px] border border-m-line/80 bg-m-surface p-6 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_12px_32px_-18px_rgba(18,38,30,0.18)] sm:p-7",
+        className
+      )}
       {...props}
     />
+  )
+}
+
+/** Frosted glass: for cards floating over the backdrop or a phone. */
+export function GlassCard({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "rounded-[24px] border border-white/70 bg-white/70 shadow-[0_18px_40px_-20px_rgba(18,38,30,0.35)] backdrop-blur-xl",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** Mint gradient text for one accent phrase per heading. */
+export function GradientText({ className, ...props }: ComponentProps<"span">) {
+  return (
+    <span
+      className={cn(
+        "bg-gradient-to-r from-[#13a06c] via-[#289a8a] to-[#2a95c4] bg-clip-text text-transparent",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** Soft drifting colour blobs behind a section. Decorative. */
+export function Backdrop({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}>
+      <div className="absolute -left-[10%] -top-[20%] h-[60%] w-[55%] rounded-full bg-m-mint/30 blur-[90px] animate-[blob-drift_18s_ease-in-out_infinite] motion-reduce:animate-none" />
+      <div className="absolute -right-[10%] top-[10%] h-[55%] w-[45%] rounded-full bg-m-sky/40 blur-[90px] animate-[blob-drift_22s_ease-in-out_infinite_reverse] motion-reduce:animate-none" />
+      <div className="absolute bottom-[-20%] left-[30%] h-[50%] w-[40%] rounded-full bg-m-butter/35 blur-[90px] animate-[blob-drift_26s_ease-in-out_infinite] motion-reduce:animate-none" />
+    </div>
   )
 }
 
@@ -72,7 +112,11 @@ export function PrimaryCta({ className, label }: { className?: string; label?: s
       <ArrowRight className="h-4 w-4" aria-hidden />
     </>
   )
-  const classes = cn(pill, "bg-m-mint text-m-on-mint hover:brightness-105", className)
+  const classes = cn(
+    pill,
+    "bg-gradient-to-b from-[#45d39b] to-m-mint text-m-on-mint shadow-[0_10px_24px_-10px_rgb(var(--m-mint))] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgb(var(--m-mint))]",
+    className
+  )
   if (cta.external) {
     return (
       <a href={cta.href} className={classes} rel="noopener noreferrer">
@@ -90,7 +134,11 @@ export function PrimaryCta({ className, label }: { className?: string; label?: s
 export function SecondaryLink({ className, ...props }: ComponentProps<typeof Link>) {
   return (
     <Link
-      className={cn(pill, "border-2 border-m-line bg-m-surface text-m-ink hover:border-m-mint", className)}
+      className={cn(
+        pill,
+        "border border-m-line bg-white/80 text-m-ink shadow-sm backdrop-blur hover:-translate-y-0.5 hover:border-m-mint",
+        className
+      )}
       {...props}
     />
   )

@@ -37,7 +37,7 @@ export function SiteFooter() {
         <div className="lg:col-span-2">
           <BrandMark />
           <p className="mt-3 max-w-xs text-sm text-m-ink-muted">
-            The student app for Indian colleges. Coming to iPhone and Android.
+            The student app for college life. Coming to iPhone and Android.
           </p>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}

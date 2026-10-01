@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { Menu } from "lucide-react"
 import { BrandMark } from "@/components/brand/mascot"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Container, PrimaryCta } from "@/features/marketing/components/ui"
 
 const NAV = [
@@ -15,7 +14,7 @@ const NAV = [
  *  menu is a native <details>, so it works before (or without) JavaScript. */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-m-line bg-m-surface/95 backdrop-blur supports-[backdrop-filter]:bg-m-surface/85">
+    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/70 shadow-[0_1px_0_rgba(18,38,30,0.06)] backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link href="/" aria-label="Vespor home" className="rounded-full">
           <BrandMark />
@@ -26,7 +25,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-full px-4 py-2 text-sm font-bold text-m-ink hover:bg-m-line"
+              className="rounded-full px-4 py-2 text-sm font-bold text-m-ink transition-colors hover:bg-m-mint/15 hover:text-m-mint-deep"
             >
               {item.label}
             </Link>
@@ -34,7 +33,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <ThemeToggle />
           <PrimaryCta className="hidden min-h-11 px-5 text-sm sm:inline-flex" />
           <details className="group relative md:hidden">
             <summary
@@ -45,7 +43,7 @@ export function SiteHeader() {
             </summary>
             <nav
               aria-label="Mobile"
-              className="absolute right-0 top-12 w-56 rounded-2xl border border-m-line bg-m-surface p-2 shadow-lg"
+              className="absolute right-0 top-12 w-60 rounded-3xl border border-white/70 bg-white/90 p-2 shadow-xl backdrop-blur-xl"
             >
               {NAV.map((item) => (
                 <Link

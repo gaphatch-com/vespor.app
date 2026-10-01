@@ -12,6 +12,7 @@ coverage/
 # next.js (any workspace)
 .next/
 .next-preview/
+.next-devlocal/
 out/
 
 # production

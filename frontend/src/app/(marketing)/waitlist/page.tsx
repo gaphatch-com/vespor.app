@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Check } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
-import { Card, Container, Section } from "@/features/marketing/components/ui"
+import { Backdrop, Card, Container, Section } from "@/features/marketing/components/ui"
 import { WaitlistForm } from "@/features/marketing/components/waitlist-form"
 
 export const metadata: Metadata = {
@@ -19,7 +19,8 @@ const PERKS = [
 
 export default function WaitlistPage() {
   return (
-    <Section className="pt-12 sm:pt-16">
+    <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
+      <Backdrop className="opacity-70" />
       <Container className="max-w-2xl text-center">
         <Mascot pose="waving" size={110} className="mx-auto" />
         <h1 className="mt-4 text-4xl font-black tracking-tight text-m-ink text-balance sm:text-5xl">

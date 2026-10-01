@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     template: "%s · Vespor",
   },
   description:
-    "Attendance you can trust, a timetable that reminds you, marks and CGPA in one place, and an AI study buddy. The student app for Indian colleges, coming to iPhone and Android.",
+    "Attendance you can trust, a timetable that reminds you, marks and CGPA in one place, and an AI study buddy. The student app for college life, coming to iPhone and Android.",
   applicationName: "Vespor",
   icons: {
     icon: [

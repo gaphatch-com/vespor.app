@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Container, Section, SectionHeading } from "@/features/marketing/components/ui"
+import { Backdrop, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
 import { FAQ, FaqList } from "@/features/marketing/faq"
 
 export const metadata: Metadata = {
@@ -24,7 +24,8 @@ const jsonLd = {
 
 export default function FaqPage() {
   return (
-    <Section className="pt-12 sm:pt-16">
+    <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
+      <Backdrop className="opacity-70" />
       {/* Static, first-party content only: safe to inline as JSON-LD. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Container className="max-w-3xl">
