@@ -5,7 +5,8 @@ import { Marquee } from "@/features/marketing/components/motion"
 export function StackRibbon() {
   return (
     <section aria-labelledby="stack-title" className="py-10">
-      <p id="stack-title" className="mb-5 text-center text-sm font-extrabold tracking-wide text-m-ink-muted">
+      {/* Label kept for screen readers only. */}
+      <p id="stack-title" className="sr-only">
         Runs on
       </p>
       <Marquee>
@@ -14,9 +15,9 @@ export function StackRibbon() {
           <span
             key={`${logo.name}-${round}`}
             aria-hidden={round > 0}
-            className="inline-flex items-center gap-2.5 rounded-2xl border border-m-line bg-white px-5 py-3 text-sm font-extrabold text-m-ink shadow-sm"
+            className="inline-flex items-center gap-3 px-8 py-2 text-xl font-black text-m-ink opacity-80 transition-opacity hover:opacity-100 sm:px-12 sm:text-2xl"
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill={logo.hex} aria-hidden>
+            <svg viewBox="0 0 24 24" className="h-7 w-7 sm:h-8 sm:w-8" fill={logo.hex} aria-hidden>
               <path d={logo.path} />
             </svg>
             {logo.name}

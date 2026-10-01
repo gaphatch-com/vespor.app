@@ -76,17 +76,15 @@ export function GlassCard({ className, ...props }: ComponentProps<"div">) {
   )
 }
 
+/** The flowing Mint gradient for accent text. Apply it to the element that
+ *  holds the glyphs: background-clip:text can't reach into transformed
+ *  (animated) children, so animated words take the class themselves. */
+export const GRADIENT_TEXT =
+  "bg-gradient-to-r from-[#13a06c] via-[#289a8a] via-60% to-[#2a95c4] bg-[length:200%_auto] bg-clip-text text-transparent animate-[gradient-pan_8s_ease-in-out_infinite] motion-reduce:animate-none"
+
 /** Mint gradient text for one accent phrase per heading. */
 export function GradientText({ className, ...props }: ComponentProps<"span">) {
-  return (
-    <span
-      className={cn(
-        "bg-gradient-to-r from-[#13a06c] via-[#289a8a] to-[#2a95c4] bg-clip-text text-transparent",
-        className
-      )}
-      {...props}
-    />
-  )
+  return <span className={cn(GRADIENT_TEXT, className)} {...props} />
 }
 
 /** Soft drifting colour blobs behind a section. Decorative. */

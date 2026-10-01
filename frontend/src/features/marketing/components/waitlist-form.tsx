@@ -42,8 +42,13 @@ function ClerkWaitlistButton({ location }: { location: string }) {
     >
       <Mail className="h-5 w-5 shrink-0 text-m-ink-muted" aria-hidden />
       <span className="flex-1 truncate text-base text-m-ink-muted">Continue with Google or email</span>
-      <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
-        Join the waitlist <ArrowRight className="h-4 w-4" aria-hidden />
+      <span className="relative inline-flex min-h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[shine_3.2s_ease-in-out_infinite] motion-reduce:animate-none"
+        />
+        <span className="relative">Join the waitlist</span>
+        <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
       </span>
     </button>
   )
