@@ -84,12 +84,12 @@ export const clerkAppearance: Appearance = {
 }
 
 /**
- * Clerk's waitlist modal on the public site. It renders in a portal outside
+ * Clerk's sign-up and sign-in modals on the public site. It renders in a portal outside
  * the `.mint` scope, so colours are the Mint token values (design/tokens.json,
  * light) written out, and it restores the card chrome the global appearance
  * above flattens for the sign-in frame.
  */
-export const mintWaitlistAppearance: Appearance = {
+export const mintModalAppearance: Appearance = {
   // Production runs Clerk's development instance for now; its orange
   // "Development mode" badge must not show to visitors.
   layout: { unsafe_disableDevelopmentModeWarnings: true },
@@ -107,7 +107,18 @@ export const mintWaitlistAppearance: Appearance = {
     fontSize: "1rem",
   },
   elements: {
-    modalBackdrop: { backgroundColor: "rgba(18, 38, 30, 0.45)", backdropFilter: "blur(6px)" },
+    // Centre the card in the viewport (Clerk pins modals near the top).
+    // "safe center": centred when the card fits, scrolls from the top when a
+    // tall card (sign-up on a phone) doesn't, instead of clipping its top.
+    modalBackdrop: {
+      backgroundColor: "rgba(18, 38, 30, 0.45)",
+      backdropFilter: "blur(6px)",
+      alignItems: "safe center",
+      justifyContent: "center",
+      padding: "1rem",
+      overflowY: "auto",
+    },
+    modalContent: { margin: "auto 0" },
     cardBox: {
       backgroundColor: "#FFFFFF",
       border: "1px solid #DCEFE4",
@@ -124,6 +135,7 @@ export const mintWaitlistAppearance: Appearance = {
       borderRadius: "0",
       padding: "2rem 2rem 1.5rem",
       margin: "0",
+      "@media (max-width: 480px)": { padding: "1.5rem 1.25rem 1.25rem" },
     },
     header: { display: "flex" },
     headerTitle: { fontSize: "1.6rem", fontWeight: 900, color: "#12261E" },
@@ -153,6 +165,15 @@ export const mintWaitlistAppearance: Appearance = {
       borderTop: "1px solid #DCEFE4",
       padding: "0.9rem 0",
     },
+    socialButtonsBlockButton: {
+      border: "2px solid #DCEFE4",
+      borderRadius: "999px",
+      padding: "0.75rem 1rem",
+      backgroundColor: "#FFFFFF",
+    },
+    socialButtonsBlockButtonText: { fontWeight: 800, color: "#12261E", fontSize: "1rem" },
+    dividerLine: { backgroundColor: "#DCEFE4" },
+    dividerText: { color: "#4F6B5E" },
     footerActionText: { color: "#4F6B5E" },
     footerActionLink: { color: "#0E7A54", fontWeight: 700 },
     modalCloseButton: { color: "#4F6B5E" },
