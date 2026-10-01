@@ -90,6 +90,9 @@ export const clerkAppearance: Appearance = {
  * above flattens for the sign-in frame.
  */
 export const mintWaitlistAppearance: Appearance = {
+  // Production runs Clerk's development instance for now; its orange
+  // "Development mode" badge must not show to visitors.
+  layout: { unsafe_disableDevelopmentModeWarnings: true },
   variables: {
     colorPrimary: "#2FBF87",
     colorTextOnPrimaryBackground: "#12261E",
