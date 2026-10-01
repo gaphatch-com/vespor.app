@@ -41,7 +41,7 @@ function ClerkWaitlistButton({ location }: { location: string }) {
       className="group flex w-full items-center gap-3 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 text-left shadow-[0_12px_30px_-18px_rgba(18,38,30,0.45)] transition-colors hover:border-m-mint focus-visible:border-m-mint"
     >
       <Mail className="h-5 w-5 shrink-0 text-m-ink-muted" aria-hidden />
-      <span className="flex-1 truncate text-base text-m-ink-muted">Continue with Google or email</span>
+      <span className="flex-1 truncate text-base text-m-ink-muted">Enter your email</span>
       <span className="relative inline-flex min-h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
         <span
           aria-hidden

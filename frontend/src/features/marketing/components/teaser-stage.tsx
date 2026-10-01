@@ -79,25 +79,53 @@ export function TeaserStage() {
   )
 }
 
+/**
+ * An iPhone 15 Pro Max to scale: body 76.7 × 159.9 mm, a 1290 × 2796 display
+ * behind a thin black border, natural titanium band, Dynamic Island 126 ×
+ * 37 pt, the Action button and volume buttons on the left and the side
+ * button on the right. Its screen is a heavily blurred glimpse of the app.
+ */
 function LockedPhone() {
+  const band = "bg-gradient-to-br from-[#d8d4cc] via-[#9b968e] to-[#cfcac1]"
+  const button = "bg-gradient-to-b from-[#bdb8af] to-[#8f8a82]"
   return (
     <div
       role="img"
-      aria-label="A phone with Vespor's screen blurred and locked: a sneak peek at launch"
-      className="relative aspect-[78/163.4] w-[230px] sm:w-[260px]"
+      aria-label="An iPhone with Vespor's screen blurred and locked: a sneak peek at launch"
+      className="relative aspect-[76.7/159.9] w-[240px] sm:w-[280px]"
     >
-      <div className="absolute inset-0 rounded-[15.5%/7.4%] bg-gradient-to-br from-[#f4f5f7] via-[#c9ccd1] to-[#eef0f2] p-[1.3%] shadow-[0_50px_90px_-30px_rgba(18,38,30,0.55)]">
-        <div className="relative h-full w-full rounded-[14.6%/7%] bg-[#0b0c0d] p-[2.6%]">
-          <div aria-hidden className="relative h-full w-full overflow-hidden rounded-[12.8%/5.9%] bg-m-bg">
+      {/* Action button, volume up, volume down (left); side button (right) */}
+      <span aria-hidden className={`absolute -left-[1.4%] top-[16.5%] h-[3.6%] w-[2.2%] rounded-l-[3px] ${button}`} />
+      <span aria-hidden className={`absolute -left-[1.4%] top-[23.5%] h-[6.4%] w-[2.2%] rounded-l-[3px] ${button}`} />
+      <span aria-hidden className={`absolute -left-[1.4%] top-[31.3%] h-[6.4%] w-[2.2%] rounded-l-[3px] ${button}`} />
+      <span aria-hidden className={`absolute -right-[1.4%] top-[25%] h-[10.2%] w-[2.2%] rounded-r-[3px] ${button}`} />
+
+      {/* titanium band */}
+      <div
+        className={`absolute inset-0 rounded-[16.4%/7.9%] p-[1.15%] shadow-[0_50px_90px_-30px_rgba(18,38,30,0.55),inset_0_0_0_1px_rgba(255,255,255,0.35)] ${band}`}
+      >
+        {/* black border around the display */}
+        <div className="relative h-full w-full rounded-[15.4%/7.4%] bg-[#0a0a0b] p-[2.2%]">
+          <div aria-hidden className="relative h-full w-full overflow-hidden rounded-[13.4%/6.2%] bg-m-bg">
             <Image
               src="/app-screens/today.webp"
               alt=""
               fill
-              sizes="260px"
-              className="scale-110 object-cover object-top blur-[14px] saturate-150"
+              sizes="280px"
+              className="scale-110 object-cover object-top blur-[12px] saturate-150"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-white/10 to-white/40" />
-            <span className="absolute left-1/2 top-[1.15%] h-[3.85%] w-[28.6%] -translate-x-1/2 rounded-full bg-black" />
+            <div className="absolute inset-0 bg-gradient-to-b from-white/25 via-white/5 to-white/30" />
+            {/* status bar */}
+            <div className="absolute inset-x-[8%] top-[1.6%] flex items-center justify-between text-[10px] font-bold text-m-ink sm:text-[11px]">
+              <span>9:41</span>
+              <span className="flex items-center gap-1">
+                <span className="h-[7px] w-[14px] rounded-[2px] border border-m-ink/80" />
+              </span>
+            </div>
+            {/* Dynamic Island */}
+            <span className="absolute left-1/2 top-[1.18%] h-[3.97%] w-[29.3%] -translate-x-1/2 rounded-full bg-black" />
+            {/* home indicator */}
+            <span className="absolute bottom-[0.9%] left-1/2 h-[0.55%] w-[33%] -translate-x-1/2 rounded-full bg-m-ink/70" />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/80 shadow-lg backdrop-blur">
                 <Lock className="h-6 w-6 text-m-ink" />
