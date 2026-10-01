@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { FULL_SITE_PATHS, SITE_MODE } from "@/features/marketing/marketing"
 
 const BASE = "https://vespor.app"
 
@@ -18,7 +19,7 @@ const PAGES: { path: string; priority: number }[] = [
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PAGES.map(({ path, priority }) => ({
+  return PAGES.filter(({ path }) => SITE_MODE === "full" || !FULL_SITE_PATHS.includes(path)).map(({ path, priority }) => ({
     url: `${BASE}${path}`,
     changeFrequency: "monthly",
     priority,

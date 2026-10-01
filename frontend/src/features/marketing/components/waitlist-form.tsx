@@ -1,30 +1,48 @@
 "use client"
 
 import { useState } from "react"
-import { Loader2 } from "lucide-react"
+import { useClerk } from "@clerk/nextjs"
+import { ArrowRight, Loader2, Mail } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
 import { track } from "@/features/marketing/track"
 import { cn } from "@/lib/utils"
 
-type Stream = "" | "ENGINEERING" | "MEDICAL" | "COMMERCE" | "OTHER"
+const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
-const STREAMS: { value: Stream; label: string }[] = [
-  { value: "", label: "Choose your stream (optional)" },
-  { value: "ENGINEERING", label: "Engineering" },
-  { value: "MEDICAL", label: "Medical" },
-  { value: "COMMERCE", label: "Commerce" },
-  { value: "OTHER", label: "Something else" },
-]
+/**
+ * The waitlist call to action. With Clerk configured it opens Clerk's own
+ * waitlist (the email is entered there, and entries are managed in the Clerk
+ * dashboard; the instance's sign-up mode must be "Waitlist"). Without Clerk it
+ * falls back to an email-only form posting to /api/waitlist.
+ */
+export function WaitlistForm({ location }: { compact?: boolean; location: string }) {
+  return CLERK_CONFIGURED ? <ClerkWaitlistButton location={location} /> : <EmailForm location={location} />
+}
 
-const field =
-  "h-12 w-full rounded-2xl border-2 border-m-line bg-m-surface px-4 text-base text-m-ink placeholder:text-m-ink-muted outline-none focus:border-m-mint"
+/** Looks like an email field; a click opens Clerk's waitlist. */
+function ClerkWaitlistButton({ location }: { location: string }) {
+  const clerk = useClerk()
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        track("waitlist_open", { location })
+        clerk.openWaitlist({ afterJoinWaitlistUrl: "/waitlist?joined=1" })
+      }}
+      className="group flex w-full items-center gap-3 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 text-left shadow-[0_12px_30px_-18px_rgba(18,38,30,0.45)] transition-colors hover:border-m-mint focus-visible:border-m-mint"
+    >
+      <Mail className="h-5 w-5 shrink-0 text-m-ink-muted" aria-hidden />
+      <span className="flex-1 truncate text-base text-m-ink-muted">Enter your email</span>
+      <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
+        Join the waitlist <ArrowRight className="h-4 w-4" aria-hidden />
+      </span>
+    </button>
+  )
+}
 
-/** Waitlist signup against POST /api/waitlist (strict schema: empty optional
- *  fields are omitted, never sent as ""). */
-export function WaitlistForm({ compact = false, location }: { compact?: boolean; location: string }) {
+/** Email only, to POST /api/waitlist (strict schema). */
+function EmailForm({ location }: { location: string }) {
   const [email, setEmail] = useState("")
-  const [stream, setStream] = useState<Stream>("")
-  const [college, setCollege] = useState("")
   const [website, setWebsite] = useState("") // honeypot: people never fill it
   const [state, setState] = useState<"idle" | "sending" | "done">("idle")
   const [error, setError] = useState<string | null>(null)
@@ -39,13 +57,7 @@ export function WaitlistForm({ compact = false, location }: { compact?: boolean;
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          source,
-          website,
-          ...(stream ? { stream } : {}),
-          ...(college.trim() ? { college: college.trim() } : {}),
-        }),
+        body: JSON.stringify({ email: email.trim(), source, website }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => null)
@@ -53,7 +65,7 @@ export function WaitlistForm({ compact = false, location }: { compact?: boolean;
         setState("idle")
         return
       }
-      track("waitlist_submit", { location, stream: stream || null })
+      track("waitlist_submit", { location })
       setState("done")
     } catch {
       setError("You seem to be offline. Try again when you're connected.")
@@ -66,16 +78,14 @@ export function WaitlistForm({ compact = false, location }: { compact?: boolean;
       <div role="status" className="flex flex-col items-center rounded-[28px] border border-m-line bg-m-surface p-8 text-center">
         <Mascot pose="celebrating" size={96} />
         <p className="mt-3 text-2xl font-black text-m-ink">You&rsquo;re on the list</p>
-        <p className="mt-2 max-w-sm text-m-ink-muted">
-          We&rsquo;ll email you when Vespor opens for your college. No spam, just the invite.
-        </p>
+        <p className="mt-2 max-w-sm text-m-ink-muted">We&rsquo;ll email you when Vespor opens for you.</p>
       </div>
     )
   }
 
   return (
-    <form onSubmit={onSubmit} className={cn("grid gap-3", !compact && "sm:grid-cols-2")} noValidate={false}>
-      <div className={cn(!compact && "sm:col-span-2")}>
+    <form onSubmit={onSubmit}>
+      <div className="flex w-full items-center gap-2 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 focus-within:border-m-mint">
         <label htmlFor={`${location}-email`} className="sr-only">
           Email address
         </label>
@@ -84,71 +94,28 @@ export function WaitlistForm({ compact = false, location }: { compact?: boolean;
           type="email"
           required
           autoComplete="email"
-          placeholder="you@college.edu"
+          placeholder="Enter your email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className={field}
+          className="min-w-0 flex-1 bg-transparent text-base text-m-ink placeholder:text-m-ink-muted outline-none"
         />
+        <button
+          type="submit"
+          disabled={state === "sending"}
+          className={cn(
+            "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint active:scale-[0.97] disabled:opacity-70"
+          )}
+        >
+          {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          Join the waitlist
+        </button>
       </div>
-      {!compact && (
-        <>
-          <div>
-            <label htmlFor={`${location}-stream`} className="sr-only">
-              Your stream
-            </label>
-            <select
-              id={`${location}-stream`}
-              value={stream}
-              onChange={(e) => setStream(e.target.value as Stream)}
-              className={field}
-            >
-              {STREAMS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor={`${location}-college`} className="sr-only">
-              Your college (optional)
-            </label>
-            <input
-              id={`${location}-college`}
-              type="text"
-              autoComplete="organization"
-              placeholder="Your college (optional)"
-              value={college}
-              maxLength={200}
-              onChange={(e) => setCollege(e.target.value)}
-              className={field}
-            />
-          </div>
-        </>
-      )}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor={`${location}-website`}>Website</label>
-        <input
-          id={`${location}-website`}
-          tabIndex={-1}
-          autoComplete="off"
-          value={website}
-          onChange={(e) => setWebsite(e.target.value)}
-        />
+        <input id={`${location}-website`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>
-      <button
-        type="submit"
-        disabled={state === "sending"}
-        className={cn(
-          "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-m-mint px-6 text-base font-extrabold text-m-on-mint transition-transform active:scale-[0.97] disabled:opacity-70",
-          !compact && "sm:col-span-2"
-        )}
-      >
-        {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-        {state === "sending" ? "Joining…" : "Join the waitlist"}
-      </button>
       {error && (
-        <p role="alert" className={cn("text-sm font-bold text-m-coral", !compact && "sm:col-span-2")}>
+        <p role="alert" className="mt-2 text-sm font-bold text-m-coral">
           {error}
         </p>
       )}

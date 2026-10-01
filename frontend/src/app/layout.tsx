@@ -8,6 +8,7 @@ import {
 } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
+import { SITE_MODE } from "@/features/marketing/marketing"
 
 // "Vespor v2" type system: Bricolage Grotesque carries display (bold, rounded
 // grotesque), Hanken Grotesk carries body, Instrument Serif is the italic accent
@@ -54,11 +55,16 @@ const nunito = Nunito({
 export const metadata: Metadata = {
   metadataBase: new URL("https://vespor.app"),
   title: {
-    default: "Vespor — your whole semester, on one calm screen",
+    default:
+      SITE_MODE === "full"
+        ? "Vespor — your whole semester, on one calm screen"
+        : "Vespor — something calmer is coming",
     template: "%s · Vespor",
   },
   description:
-    "Attendance you can trust, a timetable that reminds you, marks and CGPA in one place, and an AI study buddy. The student app for college life, coming to iPhone and Android.",
+    SITE_MODE === "full"
+      ? "Attendance you can trust, a timetable that reminds you, marks and CGPA in one place, and an AI study buddy. The student app for college life, coming to iPhone and Android."
+      : "Vespor is a new app for students, in development for iPhone and Android. Join the waitlist to be first in.",
   applicationName: "Vespor",
   icons: {
     icon: [

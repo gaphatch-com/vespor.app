@@ -28,3 +28,12 @@ describe("launch stage CTA", () => {
     expect(ctaFor("live", {}).href).toBe("/waitlist")
   })
 })
+
+describe("site mode", () => {
+  it("keeps the product under wraps unless the full site is switched on", async () => {
+    const { parseSiteMode } = await import("@/features/marketing/marketing")
+    expect(parseSiteMode(undefined)).toBe("teaser")
+    expect(parseSiteMode("anything")).toBe("teaser")
+    expect(parseSiteMode("full")).toBe("full")
+  })
+})

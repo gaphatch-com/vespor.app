@@ -81,7 +81,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: "When can I download Vespor?",
-        a: "Vespor is invite-only while we test it with students. Join the waitlist and we'll email you when it opens for your college.",
+        a: "Vespor is invite-only while we test it with students. Join the waitlist and we'll email you when it opens.",
       },
       {
         q: "Is there a web version?",

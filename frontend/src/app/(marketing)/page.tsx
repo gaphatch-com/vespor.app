@@ -36,7 +36,8 @@ import {
 } from "@/features/marketing/components/ui"
 import { WaitlistForm } from "@/features/marketing/components/waitlist-form"
 import { FAQ, FaqList } from "@/features/marketing/faq"
-import { PRO_PRICE } from "@/features/marketing/marketing"
+import { PRO_PRICE, SITE_MODE } from "@/features/marketing/marketing"
+import { TeaserHome } from "@/features/marketing/components/teaser-home"
 
 const RIBBON = [
   { icon: ListChecks, label: "Bunk calculator" },
@@ -75,6 +76,12 @@ const jsonLd = {
 }
 
 export default function HomePage() {
+  // Before launch the site keeps the product under wraps (see SITE_MODE).
+  if (SITE_MODE === "teaser") return <TeaserHome />
+  return <FullHome />
+}
+
+function FullHome() {
   return (
     <>
       {/* Static first-party data only: safe to inline as JSON-LD. */}
@@ -523,7 +530,7 @@ export default function HomePage() {
               <Float className="absolute -right-4 -top-4" distance={10} duration={5}>
                 <Mascot pose="waving" size={120} />
               </Float>
-              <h2 className="max-w-xs text-3xl font-black tracking-tight text-m-ink">Be first in your college.</h2>
+              <h2 className="max-w-xs text-3xl font-black tracking-tight text-m-ink">Be the first in.</h2>
               <p className="mt-3 max-w-sm text-m-ink-muted">
                 Vespor is invite-only while we test it with students. Leave your email and we&rsquo;ll send your
                 invite.

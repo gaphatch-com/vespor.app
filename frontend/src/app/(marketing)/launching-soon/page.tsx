@@ -22,7 +22,7 @@ export default function LaunchingSoonPage() {
           Vespor is invite-only right now.
         </h1>
         <p className="mt-4 text-lg text-m-ink-muted">
-          Vespor now lives on iPhone and Android. We&rsquo;re letting students in a college at a time. Join the
+          Vespor now lives on iPhone and Android. We&rsquo;re letting students in a few at a time. Join the
           waitlist and we&rsquo;ll email your invite.
         </p>
         <div className="mt-8 rounded-3xl border border-m-line bg-m-surface p-6 text-left">

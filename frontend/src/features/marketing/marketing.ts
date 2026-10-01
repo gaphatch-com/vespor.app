@@ -56,3 +56,21 @@ export const LAUNCH_DATE: string | null = null
 export const SUPPORT_EMAIL = "hello@vespor.app"
 
 export const PRO_PRICE = "₹99"
+
+/**
+ * How much of the product the public site shows.
+ *   teaser (default): what Vespor is, that it's in development, and the
+ *     waitlist. No screens, no feature list; /features, /pricing and /faq
+ *     redirect home.
+ *   full: the whole product site. Set NEXT_PUBLIC_SITE_MODE=full to reveal.
+ */
+export type SiteMode = "teaser" | "full"
+
+export function parseSiteMode(raw: string | undefined): SiteMode {
+  return raw === "full" ? "full" : "teaser"
+}
+
+export const SITE_MODE = parseSiteMode(process.env.NEXT_PUBLIC_SITE_MODE)
+
+/** Pages that exist only in the full site. */
+export const FULL_SITE_PATHS = ["/features", "/pricing", "/faq"]
