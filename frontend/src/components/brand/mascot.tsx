@@ -34,8 +34,10 @@ export function Mascot({
       {/* body */}
       <ellipse cx="60" cy="72" rx="42" ry="36" fill="rgb(var(--m-mint))" />
       {/* face */}
-      <circle cx="47" cy="66" r="4.5" fill="rgb(var(--m-on-mint))" />
-      <circle cx="73" cy="66" r="4.5" fill="rgb(var(--m-on-mint))" />
+      <g className="mascot-eyes">
+        <circle cx="47" cy="66" r="4.5" fill="rgb(var(--m-on-mint))" />
+        <circle cx="73" cy="66" r="4.5" fill="rgb(var(--m-on-mint))" />
+      </g>
       <circle cx="38" cy="78" r="5" fill="rgb(var(--m-butter))" />
       <circle cx="82" cy="78" r="5" fill="rgb(var(--m-butter))" />
       {pose === "thinking" ? (
@@ -51,6 +53,7 @@ export function Mascot({
       )}
       {pose === "waving" && (
         <path
+          className="mascot-arm"
           d="M101 58 q9 -10 5 -22"
           stroke="rgb(var(--m-mint))"
           strokeWidth="9"
