@@ -159,23 +159,8 @@ function FullHome() {
               </>
             }
           />
-          <p className="mt-2 text-center text-xs text-m-ink-muted">Real screens from the Vespor iPhone app.</p>
         </div>
       </section>
-
-      {/* ── Ribbon ───────────────────────────────────────────────────── */}
-      <div className="border-y border-m-line/70 bg-white/60 py-5">
-        <Marquee>
-          {RIBBON.map((r) => (
-            <span
-              key={r.label}
-              className="inline-flex items-center gap-2 rounded-full border border-m-line bg-white px-4 py-2 text-sm font-bold text-m-ink shadow-sm"
-            >
-              <r.icon className="h-4 w-4 text-m-mint-deep" aria-hidden /> {r.label}
-            </span>
-          ))}
-        </Marquee>
-      </div>
 
       <StackRibbon />
 
@@ -291,6 +276,20 @@ function FullHome() {
         </Container>
       </Section>
 
+      {/* ── Ribbon ───────────────────────────────────────────────────── */}
+      <div className="border-y border-m-line/70 bg-white/60 py-5">
+        <Marquee>
+          {RIBBON.map((r) => (
+            <span
+              key={r.label}
+              className="inline-flex items-center gap-2 rounded-full border border-m-line bg-white px-4 py-2 text-sm font-bold text-m-ink shadow-sm"
+            >
+              <r.icon className="h-4 w-4 text-m-mint-deep" aria-hidden /> {r.label}
+            </span>
+          ))}
+        </Marquee>
+      </div>
+
       {/* ── Widgets and Live Activity ───────────────────────────────── */}
       <Section className="relative isolate overflow-hidden">
         <Backdrop className="opacity-80" />
@@ -343,7 +342,6 @@ function FullHome() {
               </StaggerItem>
             </Stagger>
           </div>
-          <p className="mt-6 text-center text-xs text-m-ink-muted">Real widgets from the Vespor iPhone app.</p>
         </Container>
       </Section>
 
