@@ -1354,8 +1354,12 @@ input[type="range"].vespor-range::-moz-range-thumb {
 /* ── Mint (public site) ────────────────────────────────────────────────────
    Scoped to `.mint`: the marketing layout wraps every public page in it, so
    the admin panel and sign-in keep their own palette. Values come from
-   mint.generated.css (npm run tokens); utilities read them as m-* colors. */
-@theme {
+   mint.generated.css (npm run tokens); utilities read them as m-* colors.
+   `inline` matters: the --m-* values exist only inside `.mint`, so each
+   utility must carry `rgb(var(--m-…))` itself. A plain @theme would resolve
+   the expression on :root, where it is invalid, and every element would
+   inherit the invalid value. */
+@theme inline {
   --color-m-bg: rgb(var(--m-bg));
   --color-m-surface: rgb(var(--m-surface));
   --color-m-ink: rgb(var(--m-ink));
