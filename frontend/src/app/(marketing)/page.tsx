@@ -29,10 +29,8 @@ import {
   Eyebrow,
   GlassCard,
   GradientText,
-  PrimaryCta,
   Section,
   SectionHeading,
-  SecondaryLink,
 } from "@/features/marketing/components/ui"
 import { WaitlistForm } from "@/features/marketing/components/waitlist-form"
 import { FAQ, FaqList } from "@/features/marketing/faq"
@@ -108,13 +106,7 @@ function FullHome() {
             </p>
           </Reveal>
           <Reveal delay={0.15}>
-            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <PrimaryCta className="min-h-14 px-8 text-lg" />
-              <SecondaryLink href="#showcase" className="min-h-14 px-8 text-lg">
-                See the app
-              </SecondaryLink>
-            </div>
-            <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-bold text-m-ink-muted">
+            <ul className="mt-9 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-bold text-m-ink-muted">
               {["Free to start", "Works offline", "Your data stays yours"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-m-mint-deep" aria-hidden /> {t}
@@ -357,7 +349,7 @@ function FullHome() {
                   Can I skip <GradientText>the next class?</GradientText>
                 </>
               }
-              lead="Put in your numbers. Vespor answers with the same maths as the app, in plain words."
+              lead="Slide in your numbers, then skip a class or two. Vespor answers with the same maths as the app, in plain words."
             />
           </Reveal>
           <Reveal delay={0.1} className="mt-12">
