@@ -3,7 +3,7 @@ import { Check } from "lucide-react"
 import { IPhone, type ScreenName } from "@/features/marketing/components/iphone"
 import { Float, Reveal } from "@/features/marketing/components/motion"
 import { MarksPreview, PlanPreview, StudyPreview } from "@/features/marketing/components/previews"
-import { OfflineMock, WidgetMock } from "@/features/marketing/components/showcase"
+import { WidgetImage } from "@/features/marketing/components/widget-image"
 import {
   Backdrop,
   Chip,
@@ -121,10 +121,11 @@ function BlockVisual({ visual }: { visual: Visual }) {
     )
   }
   return (
-    <div className="flex flex-col items-center gap-6">
-      <WidgetMock className="scale-110" />
-      <div className="rounded-[28px] bg-gradient-to-br from-[#eef0ff] to-[#f6f2ff] p-6 ring-1 ring-m-line">
-        <OfflineMock />
+    <div className="flex items-center gap-6">
+      <IPhone screen="homescreen" className="w-[260px] sm:w-[280px]" />
+      <div className="hidden flex-col gap-4 sm:flex">
+        <WidgetImage name="next-small" className="w-36" />
+        <WidgetImage name="due-small" className="w-36" />
       </div>
     </div>
   )

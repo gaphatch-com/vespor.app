@@ -18,7 +18,9 @@ import { BunkDemo } from "@/features/marketing/components/bunk-demo"
 import { FlashcardDemo } from "@/features/marketing/components/flashcard-demo"
 import { IPhone, SCREENS } from "@/features/marketing/components/iphone"
 import { Float, HeroStage, Marquee, Reveal, Stagger, StaggerItem, TiltCard } from "@/features/marketing/components/motion"
-import { OfflineMock, ScreenCrop, WidgetMock } from "@/features/marketing/components/showcase"
+import { OfflineMock, ScreenCrop } from "@/features/marketing/components/showcase"
+import { StackRibbon } from "@/features/marketing/components/stack-ribbon"
+import { WidgetImage } from "@/features/marketing/components/widget-image"
 import {
   Backdrop,
   Card,
@@ -54,6 +56,8 @@ const SHOWCASE: { screen: keyof typeof SCREENS; title: string; body: string }[] 
   { screen: "subject", title: "What if I skip?", body: "See where one more absence leaves you before you decide." },
   { screen: "catchup", title: "Catch up", body: "Forgot to mark a class? Fix it in one tap from the list." },
   { screen: "tasks", title: "Tasks", body: "Deadlines in order, with the subject and what's overdue." },
+  { screen: "homescreen", title: "Widgets", body: "Next class and deadlines on your home screen, ticking down live." },
+  { screen: "lockscreen", title: "Live Activity", body: "A countdown on the lock screen while class is on." },
 ]
 
 const jsonLd = {
@@ -117,7 +121,7 @@ export default function HomePage() {
           <HeroStage
             center={<IPhone screen="today" priority className="w-[270px] sm:w-[310px]" />}
             left={<IPhone screen="subjects" finish="blue" className="w-[250px]" />}
-            right={<IPhone screen="subject" finish="orange" className="w-[250px]" />}
+            right={<IPhone screen="lockscreen" finish="orange" className="w-[250px]" />}
             chips={
               <>
                 <Float className="absolute left-[4%] top-[18%] z-20 hidden lg:block" delay={0.5}>
@@ -165,6 +169,8 @@ export default function HomePage() {
           ))}
         </Marquee>
       </div>
+
+      <StackRibbon />
 
       {/* ── Bento ────────────────────────────────────────────────────── */}
       <Section className="relative isolate">
@@ -230,7 +236,7 @@ export default function HomePage() {
                     <p className="mt-2 text-sm text-m-ink">Next class and your margin, without unlocking.</p>
                   </div>
                   <Float distance={6} duration={5}>
-                    <WidgetMock className="mx-auto mt-6" />
+                    <WidgetImage name="next-small" className="mx-auto mt-6 w-40" />
                   </Float>
                 </div>
               </TiltCard>
@@ -275,6 +281,62 @@ export default function HomePage() {
               </TiltCard>
             </StaggerItem>
           </Stagger>
+        </Container>
+      </Section>
+
+      {/* ── Widgets and Live Activity ───────────────────────────────── */}
+      <Section className="relative isolate overflow-hidden">
+        <Backdrop className="opacity-80" />
+        <Container>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Widgets and Live Activities"
+              title={
+                <>
+                  Your day, <GradientText>before you unlock.</GradientText>
+                </>
+              }
+              lead="A live countdown on the lock screen and in the Dynamic Island while class is on, and widgets that keep moving through the day, even offline."
+            />
+          </Reveal>
+          <div className="mt-14 grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
+            <Stagger className="flex flex-col items-center gap-5 lg:items-end">
+              <StaggerItem>
+                <TiltCard>
+                  <WidgetImage name="next-medium" className="w-[340px] max-w-full" />
+                </TiltCard>
+              </StaggerItem>
+              <StaggerItem>
+                <TiltCard>
+                  <WidgetImage name="attendance-medium" className="w-[340px] max-w-full" />
+                </TiltCard>
+              </StaggerItem>
+              <StaggerItem className="flex gap-5">
+                <TiltCard>
+                  <WidgetImage name="due-small" className="w-[160px]" />
+                </TiltCard>
+                <TiltCard>
+                  <WidgetImage name="attendance-small" className="w-[160px]" />
+                </TiltCard>
+              </StaggerItem>
+            </Stagger>
+            <Reveal delay={0.1} className="flex justify-center">
+              <Float distance={10} duration={7}>
+                <IPhone screen="lockscreen" finish="blue" className="w-[280px] sm:w-[300px]" />
+              </Float>
+            </Reveal>
+            <Stagger className="flex flex-col items-center gap-5 lg:items-start">
+              <StaggerItem>
+                <TiltCard>
+                  <WidgetImage name="day-large" className="w-[300px] max-w-full" />
+                </TiltCard>
+              </StaggerItem>
+              <StaggerItem>
+                <WidgetImage name="lock-widgets" className="w-[300px] max-w-full" />
+              </StaggerItem>
+            </Stagger>
+          </div>
+          <p className="mt-6 text-center text-xs text-m-ink-muted">Real widgets from the Vespor iPhone app.</p>
         </Container>
       </Section>
 
