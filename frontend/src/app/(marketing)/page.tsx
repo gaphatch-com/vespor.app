@@ -163,20 +163,6 @@ function FullHome() {
         </div>
       </section>
 
-      {/* ── Ribbon ───────────────────────────────────────────────────── */}
-      <div className="border-y border-m-line/70 bg-white/60 py-5">
-        <Marquee>
-          {RIBBON.map((r) => (
-            <span
-              key={r.label}
-              className="inline-flex items-center gap-2 rounded-full border border-m-line bg-white px-4 py-2 text-sm font-bold text-m-ink shadow-sm"
-            >
-              <r.icon className="h-4 w-4 text-m-mint-deep" aria-hidden /> {r.label}
-            </span>
-          ))}
-        </Marquee>
-      </div>
-
       <StackRibbon />
 
       {/* ── Bento ────────────────────────────────────────────────────── */}
@@ -290,6 +276,20 @@ function FullHome() {
           </Stagger>
         </Container>
       </Section>
+
+      {/* ── Ribbon ───────────────────────────────────────────────────── */}
+      <div className="border-y border-m-line/70 bg-white/60 py-5">
+        <Marquee>
+          {RIBBON.map((r) => (
+            <span
+              key={r.label}
+              className="inline-flex items-center gap-2 rounded-full border border-m-line bg-white px-4 py-2 text-sm font-bold text-m-ink shadow-sm"
+            >
+              <r.icon className="h-4 w-4 text-m-mint-deep" aria-hidden /> {r.label}
+            </span>
+          ))}
+        </Marquee>
+      </div>
 
       {/* ── Widgets and Live Activity ───────────────────────────────── */}
       <Section className="relative isolate overflow-hidden">
