@@ -82,3 +82,79 @@ export const clerkAppearance: Appearance = {
     alertText: "text-sm",
   },
 }
+
+/**
+ * Clerk's waitlist modal on the public site. It renders in a portal outside
+ * the `.mint` scope, so colours are the Mint token values (design/tokens.json,
+ * light) written out, and it restores the card chrome the global appearance
+ * above flattens for the sign-in frame.
+ */
+export const mintWaitlistAppearance: Appearance = {
+  // Production runs Clerk's development instance for now; its orange
+  // "Development mode" badge must not show to visitors.
+  layout: { unsafe_disableDevelopmentModeWarnings: true },
+  variables: {
+    colorPrimary: "#2FBF87",
+    colorTextOnPrimaryBackground: "#12261E",
+    colorBackground: "#FFFFFF",
+    colorText: "#12261E",
+    colorTextSecondary: "#4F6B5E",
+    colorInputBackground: "#F3FBF6",
+    colorInputText: "#12261E",
+    colorDanger: "#B4341F",
+    borderRadius: "1rem",
+    fontFamily: "var(--font-nunito), ui-rounded, system-ui, sans-serif",
+    fontSize: "1rem",
+  },
+  elements: {
+    modalBackdrop: { backgroundColor: "rgba(18, 38, 30, 0.45)", backdropFilter: "blur(6px)" },
+    cardBox: {
+      backgroundColor: "#FFFFFF",
+      border: "1px solid #DCEFE4",
+      borderRadius: "28px",
+      boxShadow: "0 40px 80px -30px rgba(18, 38, 30, 0.55)",
+      width: "100%",
+      maxWidth: "440px",
+      overflow: "hidden",
+    },
+    card: {
+      backgroundColor: "#FFFFFF",
+      boxShadow: "none",
+      border: "none",
+      borderRadius: "0",
+      padding: "2rem 2rem 1.5rem",
+      margin: "0",
+    },
+    header: { display: "flex" },
+    headerTitle: { fontSize: "1.6rem", fontWeight: 900, color: "#12261E" },
+    headerSubtitle: { color: "#4F6B5E", fontSize: "1rem" },
+    formFieldLabel: { color: "#12261E", fontWeight: 700 },
+    formFieldInput: {
+      backgroundColor: "#F3FBF6",
+      border: "2px solid #DCEFE4",
+      borderRadius: "999px",
+      padding: "0.85rem 1.1rem",
+      fontSize: "1rem",
+      boxShadow: "none",
+    },
+    formButtonPrimary: {
+      background: "linear-gradient(180deg, #45D39B, #2FBF87)",
+      color: "#12261E",
+      borderRadius: "999px",
+      padding: "0.85rem 1rem",
+      fontSize: "1rem",
+      fontWeight: 800,
+      textTransform: "none",
+      boxShadow: "0 10px 24px -12px #2FBF87",
+    },
+    footer: {
+      background: "#F3FBF6",
+      backgroundImage: "none",
+      borderTop: "1px solid #DCEFE4",
+      padding: "0.9rem 0",
+    },
+    footerActionText: { color: "#4F6B5E" },
+    footerActionLink: { color: "#0E7A54", fontWeight: 700 },
+    modalCloseButton: { color: "#4F6B5E" },
+  },
+}
