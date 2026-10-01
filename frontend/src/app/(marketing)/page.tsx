@@ -159,7 +159,6 @@ function FullHome() {
               </>
             }
           />
-          <p className="mt-2 text-center text-xs text-m-ink-muted">Real screens from the Vespor iPhone app.</p>
         </div>
       </section>
 
@@ -343,7 +342,6 @@ function FullHome() {
               </StaggerItem>
             </Stagger>
           </div>
-          <p className="mt-6 text-center text-xs text-m-ink-muted">Real widgets from the Vespor iPhone app.</p>
         </Container>
       </Section>
 
