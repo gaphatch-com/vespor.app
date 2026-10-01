@@ -23,7 +23,6 @@ import {
 } from "@/features/marketing/components/coming-soon"
 import {
   FillBar,
-  Magnetic,
   Parallax,
   SparkleField,
   Spotlight,
@@ -81,36 +80,25 @@ export function TeaserHome() {
           <Container className="text-center">
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-4 py-1.5 text-sm font-extrabold text-m-ink shadow-sm backdrop-blur">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-m-mint opacity-75 motion-reduce:animate-none" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-m-mint-deep" />
-                </span>
-                Currently under development
+                <Rocket className="h-4 w-4 text-m-mint-deep" aria-hidden />
+                Launching soon
               </span>
             </Reveal>
             <Reveal delay={0.05}>
               <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-black leading-[1.02] tracking-tight text-m-ink text-balance sm:text-7xl">
                 <WordsReveal text="Something calmer is" />{" "}
-                <WordsReveal text="coming." delay={0.32} wordClassName={GRADIENT_TEXT} />
+                <WordsReveal
+                  text="coming."
+                  delay={0.32}
+                  wordClassName={GRADIENT_TEXT}
+                />
               </h1>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mx-auto mt-6 max-w-2xl text-lg text-m-ink-muted text-pretty sm:text-xl">
                 Vespor is a new app for students, being built right now for
                 iPhone and Android. We&rsquo;re keeping it under wraps until
-                launch. Join the waitlist to be first in.
-              </p>
-            </Reveal>
-            <Reveal delay={0.15}>
-              <Magnetic
-                strength={0.12}
-                className="mx-auto mt-9 max-w-md text-left"
-              >
-                <WaitlistForm compact location="teaser-hero" />
-              </Magnetic>
-              <p className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-m-ink-muted">
-                <Rocket className="h-4 w-4 text-m-mint-deep" aria-hidden />{" "}
-                Launching soon
+                launch.
               </p>
             </Reveal>
           </Container>
