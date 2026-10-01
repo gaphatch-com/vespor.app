@@ -27,3 +27,22 @@ describe("home page bunk demo", () => {
     expect(bunkDemo({ held: -3, attended: -1, required: 140 }).percentage).toBeNull()
   })
 })
+
+describe("skip simulator", () => {
+  it("adds a class and remembers whether it was attended", async () => {
+    const { simulate } = await import("@/features/marketing/bunk-demo")
+    const start = { held: 27, attended: 23, history: [] as boolean[] }
+    const skipped = simulate(start, "skip")
+    expect(skipped).toEqual({ held: 28, attended: 23, history: [false] })
+    const attended = simulate(skipped, "attend")
+    expect(attended).toEqual({ held: 29, attended: 24, history: [false, true] })
+  })
+
+  it("keeps only the last 12 simulated classes", async () => {
+    const { simulate } = await import("@/features/marketing/bunk-demo")
+    let s = { held: 0, attended: 0, history: [] as boolean[] }
+    for (let i = 0; i < 15; i++) s = simulate(s, i % 2 ? "attend" : "skip")
+    expect(s.history).toHaveLength(12)
+    expect(s.held).toBe(15)
+  })
+})

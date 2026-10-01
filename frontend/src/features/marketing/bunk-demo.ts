@@ -35,3 +35,17 @@ export function bunkDemo(input: BunkDemoInput): BunkDemoResult {
     sentence: marginSentence(s),
   }
 }
+
+export type SimState = { held: number; attended: number; history: boolean[] }
+
+const HISTORY = 12
+
+/** One more class happens: skipped, or attended. */
+export function simulate(state: SimState, action: "skip" | "attend"): SimState {
+  const went = action === "attend"
+  return {
+    held: state.held + 1,
+    attended: state.attended + (went ? 1 : 0),
+    history: [...state.history, went].slice(-HISTORY),
+  }
+}
