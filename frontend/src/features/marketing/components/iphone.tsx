@@ -50,6 +50,7 @@ export function IPhone({
   className,
   priority = false,
   finish = "silver",
+  live = false,
 }: {
   /** A real app screenshot… */
   screen?: ScreenName
@@ -60,6 +61,8 @@ export function IPhone({
   className?: string
   priority?: boolean
   finish?: "silver" | "orange" | "blue"
+  /** `children` is interactive and fills the display edge to edge. */
+  live?: boolean
 }) {
   const s = screen ? SCREENS[screen] : null
   const band = {
@@ -93,7 +96,9 @@ export function IPhone({
         <div className="relative h-full w-full rounded-[14.6%/7%] bg-[#0b0c0d] p-[2.6%] ring-1 ring-black/40">
           {/* display */}
           <div className="relative h-full w-full overflow-hidden rounded-[12.8%/5.9%] bg-m-bg">
-            {s ? (
+            {live ? (
+              children
+            ) : s ? (
               <Image
                 src={s.src}
                 alt={s.alt}
@@ -112,12 +117,12 @@ export function IPhone({
             {/* Dynamic Island */}
             <span
               aria-hidden
-              className="absolute left-1/2 top-[1.15%] h-[3.85%] w-[28.6%] -translate-x-1/2 rounded-full bg-black"
+              className="pointer-events-none absolute left-1/2 top-[1.15%] z-20 h-[3.85%] w-[28.6%] -translate-x-1/2 rounded-full bg-black"
             />
             {/* glass sheen */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/10"
+              className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-tr from-transparent via-transparent to-white/10"
             />
           </div>
         </div>

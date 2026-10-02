@@ -17,6 +17,7 @@ import { Mascot } from "@/components/brand/mascot"
 import { BunkDemo } from "@/features/marketing/components/bunk-demo"
 import { FlashcardDemo } from "@/features/marketing/components/flashcard-demo"
 import { IPhone } from "@/features/marketing/components/iphone"
+import { TryPhone } from "@/features/marketing/components/try-phone"
 import { Float, HeroStage, Marquee, Reveal, Stagger, StaggerItem, TiltCard } from "@/features/marketing/components/motion"
 import { OfflineMock, ScreenCrop } from "@/features/marketing/components/showcase"
 import { StackRibbon } from "@/features/marketing/components/stack-ribbon"
@@ -309,9 +310,7 @@ function FullHome() {
               </StaggerItem>
             </Stagger>
             <Reveal delay={0.1} className="flex justify-center">
-              <Float distance={10} duration={7}>
-                <IPhone screen="lockscreen" finish="blue" className="w-[280px] sm:w-[300px]" />
-              </Float>
+              <TryPhone />
             </Reveal>
             <Stagger className="flex flex-col items-center gap-5 lg:items-start">
               <StaggerItem>
