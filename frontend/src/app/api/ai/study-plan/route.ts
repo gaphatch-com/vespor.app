@@ -13,6 +13,7 @@ import {
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
+  releaseAiUsage,
 } from "@/lib/ai/ai-rate-limit"
 import {
   PlanBody,
@@ -203,6 +204,7 @@ export async function POST(req: Request) {
   try {
     result = await generateJson<unknown>(prompt.system, prompt.user, 4096)
   } catch {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "AI generation failed. Please try again." },
       { status: 502 }
@@ -218,6 +220,7 @@ export async function POST(req: Request) {
     maxMinutesPerDay: body.hoursPerDay * 60,
   })
   if (blocks.length === 0) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "Couldn't build a plan. Try again." },
       { status: 502 }

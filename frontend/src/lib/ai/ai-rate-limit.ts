@@ -49,6 +49,13 @@ export async function logAiUsage(
   return prisma.aiUsageLog.create({ data: { userId, feature, tokens } })
 }
 
+// Gives a reserved row back when the request fails (bad input, upstream error,
+// nothing usable generated), so a student doesn't lose one of their daily
+// generations to an error they didn't cause.
+export async function releaseAiUsage(id: string) {
+  await prisma.aiUsageLog.deleteMany({ where: { id } }).catch(() => {})
+}
+
 // Backfills the real token count onto a reserved row after the model responds.
 // Best-effort: never throws (esp. important for the chat route, where it runs
 // after the response has already begun streaming to the client).

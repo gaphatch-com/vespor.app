@@ -12,6 +12,7 @@ import {
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
+  releaseAiUsage,
 } from "@/lib/ai/ai-rate-limit"
 import { streamPersona } from "@/lib/ai/stream-persona"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
@@ -88,10 +89,12 @@ export async function POST(req: Request) {
   try {
     raw = await req.json()
   } catch {
+    await releaseAiUsage(usage.id)
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
   const parsed = Body.safeParse(raw)
   if (!parsed.success || parsed.data.sourceText.length < 40) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "Add more text — at least a paragraph." },
       { status: 400 }
@@ -111,6 +114,7 @@ export async function POST(req: Request) {
       3000
     )
   } catch {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "AI generation failed. Please try again." },
       { status: 502 }
@@ -133,6 +137,7 @@ export async function POST(req: Request) {
     .slice(0, count)
 
   if (questions.length === 0) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "Couldn't build a quiz from that. Try different text." },
       { status: 502 }
@@ -146,6 +151,7 @@ export async function POST(req: Request) {
       select: { id: true },
     })
     if (!owned) {
+      await releaseAiUsage(usage.id)
       return NextResponse.json({ error: "Subject not found" }, { status: 404 })
     }
   }
