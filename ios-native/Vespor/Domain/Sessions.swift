@@ -25,6 +25,17 @@ struct SessionRecord: Codable, Equatable, Identifiable {
 
   /// "YYYY-MM-DD" as stored, read in UTC so the day never shifts.
   var dayKey: String { DayKey.string(from: date) }
+
+  /// Has the class begun? Earlier days have; today's has once its start
+  /// time passes on the student's clock. A class that hasn't started can't
+  /// be "not marked" yet.
+  func hasStarted(now: Date = AppClock.now, calendar: Calendar = .current) -> Bool {
+    let today = DayKey.key(of: now, calendar: calendar)
+    if dayKey != today { return dayKey < today }
+    guard let start = startTime, let minutes = ClassClock.minutes(start) else { return true }
+    let parts = calendar.dateComponents([.hour, .minute], from: now)
+    return (parts.hour ?? 0) * 60 + (parts.minute ?? 0) >= minutes
+  }
 }
 
 struct SessionRecordList: Codable, Equatable {
