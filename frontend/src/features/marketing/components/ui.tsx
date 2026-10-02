@@ -68,7 +68,7 @@ export function GlassCard({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-[24px] border border-white/70 bg-white/70 shadow-[0_18px_40px_-20px_rgba(18,38,30,0.35)] backdrop-blur-xl",
+        "rounded-[24px] border border-white/70 bg-white/90 shadow-[0_18px_40px_-20px_rgba(18,38,30,0.35)]",
         className
       )}
       {...props}
@@ -88,12 +88,19 @@ export function GradientText({ className, ...props }: ComponentProps<"span">) {
 }
 
 /** Soft drifting colour blobs behind a section. Decorative. */
-export function Backdrop({ className }: { className?: string }) {
+export function Backdrop({ className, fade = false }: { className?: string; fade?: boolean }) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}>
-      <div className="absolute -left-[10%] -top-[20%] h-[60%] w-[55%] rounded-full bg-m-mint/30 blur-[90px] animate-[blob-drift_18s_ease-in-out_infinite] motion-reduce:animate-none" />
-      <div className="absolute -right-[10%] top-[10%] h-[55%] w-[45%] rounded-full bg-m-sky/40 blur-[90px] animate-[blob-drift_22s_ease-in-out_infinite_reverse] motion-reduce:animate-none" />
-      <div className="absolute bottom-[-20%] left-[30%] h-[50%] w-[40%] rounded-full bg-m-butter/35 blur-[90px] animate-[blob-drift_26s_ease-in-out_infinite] motion-reduce:animate-none" />
+      {/* Soft glows drawn as radial gradients, not blurred circles: a 90px
+          blur on a drifting shape forces a full repaint every frame, and
+          halved the page's frame rate. A gradient moves on the GPU for free. */}
+      <div className="absolute -left-[20%] -top-[35%] h-[90%] w-[75%] bg-[radial-gradient(closest-side,rgb(var(--m-mint)/0.32),transparent)] will-change-transform animate-[blob-drift_18s_ease-in-out_infinite] motion-reduce:animate-none" />
+      <div className="absolute -right-[20%] -top-[5%] h-[85%] w-[65%] bg-[radial-gradient(closest-side,rgb(var(--m-sky)/0.4),transparent)] will-change-transform animate-[blob-drift_22s_ease-in-out_infinite_reverse] motion-reduce:animate-none" />
+      <div className="absolute bottom-[-35%] left-[20%] h-[80%] w-[60%] bg-[radial-gradient(closest-side,rgb(var(--m-butter)/0.38),transparent)] will-change-transform animate-[blob-drift_26s_ease-in-out_infinite] motion-reduce:animate-none" />
+      {/* `fade`: blend into the page at the bottom, so a full-width section's
+          glow doesn't end in a hard line where the next section starts. A
+          static overlay, not a mask, so the drifting glows stay cheap. */}
+      {fade && <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-m-bg" />}
     </div>
   )
 }
@@ -134,7 +141,7 @@ export function SecondaryLink({ className, ...props }: ComponentProps<typeof Lin
     <Link
       className={cn(
         pill,
-        "border border-m-line bg-white/80 text-m-ink shadow-sm backdrop-blur hover:-translate-y-0.5 hover:border-m-mint",
+        "border border-m-line bg-white/90 text-m-ink shadow-sm hover:-translate-y-0.5 hover:border-m-mint",
         className
       )}
       {...props}

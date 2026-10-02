@@ -61,7 +61,7 @@ export function TeaserStage() {
         {/* glow floor */}
         <div
           aria-hidden
-          className="absolute left-1/2 top-[62%] h-40 w-[70%] -translate-x-1/2 rounded-full bg-m-mint/35 blur-3xl [transform:translateZ(-120px)_rotateX(70deg)]"
+          className="absolute left-1/2 top-[55%] h-64 w-[90%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(var(--m-mint)/0.4),transparent)] [transform:translateZ(-120px)_rotateX(70deg)]"
         />
 
         {/* the locked phone */}
@@ -70,10 +70,10 @@ export function TeaserStage() {
         </div>
 
         {/* orbiting hint cards */}
-        <HintCard icon={CalendarDays} label="Your day" className="left-[2%] top-[14%] sm:left-[6%]" z={140} delay={0.2} tint="from-[#fff6d6] to-[#ffe7a3]" />
-        <HintCard icon={TrendingUp} label="Your progress" className="right-[0%] top-[20%] sm:right-[4%]" z={90} delay={0.5} tint="from-[#e6f6fd] to-[#cdeefb]" />
-        <HintCard icon={Bell} label="Right on time" className="bottom-[16%] left-[0%] sm:left-[8%]" z={60} delay={0.8} tint="from-[#e3f7ec] to-[#c8f0dc]" />
-        <HintCard icon={Sparkles} label="A little magic" className="bottom-[10%] right-[2%] sm:right-[10%]" z={170} delay={1.1} tint="from-[#f3ecff] to-[#e4d8ff]" />
+        <HintCard icon={CalendarDays} label="Your day" className="-left-[2%] top-[8%] sm:left-[6%] sm:top-[14%]" z={140} delay={0.2} tint="from-[#fff6d6] to-[#ffe7a3]" />
+        <HintCard icon={TrendingUp} label="Your progress" className="-right-[2%] top-[24%] sm:right-[4%] sm:top-[20%]" z={90} delay={0.5} tint="from-[#e6f6fd] to-[#cdeefb]" />
+        <HintCard icon={Bell} label="Right on time" className="-left-[2%] bottom-[4%] sm:bottom-[16%] sm:left-[8%]" z={60} delay={0.8} tint="from-[#e3f7ec] to-[#c8f0dc]" />
+        <HintCard icon={Sparkles} label="A little magic" className="-right-[2%] bottom-[14%] sm:bottom-[10%] sm:right-[10%]" z={170} delay={1.1} tint="from-[#f3ecff] to-[#e4d8ff]" />
       </motion.div>
     </div>
   )
@@ -102,17 +102,19 @@ function LockedPhone() {
 
       {/* titanium band */}
       <div
-        className={`absolute inset-0 rounded-[16.4%/7.9%] p-[1.15%] shadow-[0_50px_90px_-30px_rgba(18,38,30,0.55),inset_0_0_0_1px_rgba(255,255,255,0.35)] ${band}`}
+        className={`absolute inset-0 rounded-[16.4%/7.9%] p-[1.15%] shadow-[0_32px_48px_-24px_rgba(18,38,30,0.5),inset_0_0_0_1px_rgba(255,255,255,0.35)] ${band}`}
       >
         {/* black border around the display */}
         <div className="relative h-full w-full rounded-[15.4%/7.4%] bg-[#0a0a0b] p-[2.2%]">
           <div aria-hidden className="relative h-full w-full overflow-hidden rounded-[13.4%/6.2%] bg-m-bg">
+            {/* Blurred ahead of time: a live CSS blur inside the drifting 3D
+                scene was re-rendered every frame. */}
             <Image
-              src="/app-screens/today.webp"
+              src="/app-screens/today-blurred.webp"
               alt=""
               fill
               sizes="280px"
-              className="scale-110 object-cover object-top blur-[12px] saturate-150"
+              className="object-cover object-top"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-white/25 via-white/5 to-white/30" />
             {/* status bar */}
@@ -127,10 +129,10 @@ function LockedPhone() {
             {/* home indicator */}
             <span className="absolute bottom-[0.9%] left-1/2 h-[0.55%] w-[33%] -translate-x-1/2 rounded-full bg-m-ink/70" />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/80 shadow-lg backdrop-blur">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 shadow-lg">
                 <Lock className="h-6 w-6 text-m-ink" />
               </span>
-              <span className="rounded-full bg-white/80 px-4 py-1.5 text-sm font-black text-m-ink shadow backdrop-blur">
+              <span className="rounded-full bg-white/90 px-4 py-1.5 text-sm font-black text-m-ink shadow">
                 Sneak peek at launch
               </span>
             </div>
@@ -169,14 +171,14 @@ function HintCard({
         animate={reduce ? undefined : { y: [0, -12, 0] }}
         transition={{ duration: 5 + delay * 2, repeat: Infinity, ease: "easeInOut" }}
         className={cn(
-          "w-40 rounded-3xl border border-white/80 bg-gradient-to-br p-4 shadow-[0_24px_40px_-20px_rgba(18,38,30,0.45)] sm:w-44",
+          "w-28 rounded-2xl border border-white/80 bg-gradient-to-br p-3 shadow-[0_24px_40px_-20px_rgba(18,38,30,0.45)] sm:w-44 sm:rounded-3xl sm:p-4",
           tint
         )}
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/80 shadow-sm">
-          <Icon className="h-5 w-5 text-m-ink" aria-hidden />
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/80 shadow-sm sm:h-10 sm:w-10 sm:rounded-2xl">
+          <Icon className="h-4 w-4 text-m-ink sm:h-5 sm:w-5" aria-hidden />
         </span>
-        <p className="mt-3 text-sm font-black text-m-ink">{label}</p>
+        <p className="mt-2 text-xs font-black text-m-ink sm:mt-3 sm:text-sm">{label}</p>
         {/* redacted lines: there is more, but not yet */}
         <div aria-hidden className="mt-2 space-y-1.5">
           <div className="h-2 w-[85%] rounded-full bg-m-ink/15" />

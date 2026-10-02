@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" />
+      <Backdrop className="opacity-70" fade />
       <Container className="max-w-5xl">
         <SectionHeading
           eyebrow="Contact"

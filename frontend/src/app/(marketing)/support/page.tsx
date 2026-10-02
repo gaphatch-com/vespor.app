@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function SupportPage() {
   return (
     <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" />
+      <Backdrop className="opacity-70" fade />
       <Container className="max-w-4xl">
         <div className="flex flex-col items-center">
           <Mascot pose="thinking" size={96} />

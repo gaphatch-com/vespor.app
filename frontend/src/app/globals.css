@@ -1558,3 +1558,9 @@ html:has(.mint) body {
   outline: 2px solid #0e7a54;
   outline-offset: 6px;
 }
+
+/* Sections out of view pause their CSS loops (PauseOffscreen). */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
+}

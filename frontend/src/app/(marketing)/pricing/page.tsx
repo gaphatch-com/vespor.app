@@ -50,7 +50,7 @@ export default function PricingPage() {
   return (
     <>
       <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" />
+      <Backdrop className="opacity-70" fade />
         <Container>
           <SectionHeading
             eyebrow="Pricing"

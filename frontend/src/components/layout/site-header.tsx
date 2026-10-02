@@ -25,7 +25,7 @@ const NAV = SITE_MODE === "full" ? FULL_NAV : TEASER_NAV
  *  menu is a native <details>, so it works before (or without) JavaScript. */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/70 shadow-[0_1px_0_rgba(18,38,30,0.06)] backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/85 shadow-[0_1px_0_rgba(18,38,30,0.06)]">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link href="/" aria-label="Vespor home" className="rounded-full">
           <BrandMark />
@@ -55,7 +55,7 @@ export function SiteHeader() {
             </summary>
             <nav
               aria-label="Mobile"
-              className="absolute right-0 top-12 w-60 rounded-3xl border border-white/70 bg-white/90 p-2 shadow-xl backdrop-blur-xl"
+              className="absolute right-0 top-12 w-60 rounded-3xl border border-white/70 bg-white/90 p-2 shadow-xl"
             >
               {NAV.map((item) => (
                 <Link

@@ -17,7 +17,7 @@ export default function LaunchingSoonPage({ searchParams }: { searchParams: { jo
   if (searchParams.joined) {
     return (
       <Section className="relative isolate overflow-hidden pt-12 sm:pt-20">
-        <Backdrop className="opacity-70" />
+        <Backdrop className="opacity-70" fade />
         <Container className="max-w-xl text-center">
           <Mascot pose="celebrating" size={120} className="mx-auto" />
           <h1 className="mt-4 text-4xl font-black tracking-tight text-m-ink text-balance sm:text-5xl">
@@ -35,7 +35,7 @@ export default function LaunchingSoonPage({ searchParams }: { searchParams: { jo
 
   return (
     <Section className="relative isolate overflow-hidden pt-12 sm:pt-20">
-      <Backdrop className="opacity-70" />
+      <Backdrop className="opacity-70" fade />
       <Container className="max-w-xl text-center">
         <Mascot pose="thinking" size={110} className="mx-auto" />
         <h1 className="mt-4 text-4xl font-black tracking-tight text-m-ink text-balance">
