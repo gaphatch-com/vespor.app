@@ -10,12 +10,8 @@ struct MainTabView: View {
       TodayView()
         .tabItem { Label("Today", systemImage: "sun.max") }
         .tag(AppTab.today)
-      ComingSoonView(
-        title: "Plan",
-        heading: "Your week, planned",
-        message: "Timetable, study blocks and a focus timer are coming in the next update."
-      )
-      .tabItem { Label("Plan", systemImage: "calendar") }
+      PlanView()
+        .tabItem { Label("Plan", systemImage: "calendar") }
       .tag(AppTab.plan)
       SubjectsView()
       .tabItem { Label("Subjects", systemImage: "books.vertical") }
