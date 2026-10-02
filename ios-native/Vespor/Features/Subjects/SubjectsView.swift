@@ -5,6 +5,7 @@ struct SubjectsView: View {
   @Environment(AppModel.self) private var app
   @State private var model = SubjectsModel()
   @State private var path: [String] = []
+  @State private var marks = MarksModel()
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -20,8 +21,14 @@ struct SubjectsView: View {
       }
       .background(VesporColor.bg)
       .navigationTitle("Subjects")
-      .refreshable { await model.load(using: app) }
+      .toolbar { ToolbarItem(placement: .primaryAction) { SearchButton() } }
+      .refreshable {
+        async let m: Void = marks.load(using: app)
+        await model.load(using: app)
+        await m
+      }
       .task {
+        Task { await marks.load(using: app) }
         await model.load(using: app)
         openRequestedSubject()
       }
@@ -42,6 +49,12 @@ struct SubjectsView: View {
         )
         .padding(.top, VesporSpace.xxl)
       } else {
+        NavigationLink {
+          MarksListView()
+        } label: {
+          MarksSummaryCard(overview: marks.overview.value)
+        }
+        .buttonStyle(PressScale())
         ForEach(subjects) { subject in
           NavigationLink(value: subject.id) {
             SubjectCard(subject: subject)

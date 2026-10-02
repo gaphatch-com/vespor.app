@@ -23,6 +23,20 @@ struct SubjectDetailView: View {
         if let subject = model.subject(subjectId) {
           overview(subject)
           if subject.threshold != nil { whatIf(subject) }
+          NavigationLink {
+            SubjectMarksScreen(subjectId: subjectId)
+          } label: {
+            Card {
+              HStack {
+                Label("Marks and grade", systemImage: "graduationcap")
+                  .vesporFont(.body, weight: .bold)
+                  .foregroundStyle(VesporColor.ink)
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
+              }
+            }
+          }
+          .buttonStyle(PressScale())
           history
         } else {
           LoadingView(label: "Loading subject")

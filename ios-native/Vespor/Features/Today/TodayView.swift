@@ -196,9 +196,13 @@ struct TodayView: View {
 
   private var header: some View {
     VStack(alignment: .leading, spacing: VesporSpace.xs) {
-      Text(AppClock.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-        .vesporFont(.callout)
-        .foregroundStyle(VesporColor.inkMuted)
+      HStack {
+        Text(AppClock.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+          .vesporFont(.callout)
+          .foregroundStyle(VesporColor.inkMuted)
+        Spacer()
+        SearchButton().foregroundStyle(VesporColor.mintDeep)
+      }
       Text(greeting)
         .vesporFont(.display)
         .foregroundStyle(VesporColor.ink)

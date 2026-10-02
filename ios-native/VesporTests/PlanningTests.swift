@@ -199,6 +199,15 @@ final class MarksTests: XCTestCase {
     XCTAssertNil(scale.suggest(forPercent: nil))
   }
 
+  /// Scales without percent bands (US letter GPA, classifications) send
+  /// null percents; one of them must not break decoding the whole list.
+  func testDecodesAScaleWithoutPercentBandsAndSuggestsNothing() throws {
+    let json = #"[{"id":"sc2","key":"us-4","name":"US 4.0","kind":"GPA","maxValue":4,"regionHint":"US","inverted":false,"entries":[{"letter":"A","value":4,"minPercent":null,"maxPercent":null,"isFailing":false,"sort":0},{"letter":"F","value":0,"minPercent":null,"maxPercent":null,"isFailing":true,"sort":1}]}]"#
+    let scale = try decode([GradeScale].self, json)[0]
+    XCTAssertEqual(scale.entries.count, 2)
+    XCTAssertNil(scale.suggest(forPercent: 95))
+  }
+
   func testGPAWeighsByFrozenCreditsAndSkipsUncounted() {
     XCTAssertEqual(GPA.compute([
       .init(credits: 4, value: 9, counts: true),
