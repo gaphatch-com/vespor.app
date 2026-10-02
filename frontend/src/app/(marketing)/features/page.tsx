@@ -104,9 +104,9 @@ const BLOCKS: Block[] = [
   },
 ]
 
-function BlockVisual({ visual }: { visual: Visual }) {
+function BlockVisual({ visual, priority = false }: { visual: Visual; priority?: boolean }) {
   if (visual.kind === "screen") {
-    return <IPhone screen={visual.screen} finish={visual.finish} className="w-[270px] sm:w-[300px] lg:w-[250px]" />
+    return <IPhone screen={visual.screen} finish={visual.finish} priority={priority} className="w-[270px] sm:w-[300px] lg:w-[250px]" />
   }
   if (visual.kind === "preview") {
     return (
@@ -135,7 +135,7 @@ export default function FeaturesPage() {
   return (
     <>
       <section className="relative isolate overflow-hidden pb-6 pt-14 sm:pt-20">
-        <Backdrop />
+        <Backdrop fade />
         <Container>
           <Reveal>
             <SectionHeading
@@ -173,7 +173,7 @@ export default function FeaturesPage() {
               </ul>
             </>
           ),
-          visual: <BlockVisual visual={b.visual} />,
+          visual: <BlockVisual visual={b.visual} priority={i === 0} />,
         }))}
       />
       <div className="h-16" aria-hidden />

@@ -50,7 +50,9 @@ export function WordsReveal({
           <motion.span
             className={cn("inline-block", wordClassName)}
             initial={reduce ? false : { opacity: 0, y: "0.45em", filter: "blur(10px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            // Drop the filter once settled: even blur(0px) keeps each word
+            // on its own filtered layer for the life of the page.
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
             transition={{ duration: 0.8, ease: EASE, delay: delay + i * 0.08 }}
           >
             {word}

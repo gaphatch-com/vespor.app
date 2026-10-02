@@ -23,6 +23,18 @@ enum DeepLink: Equatable {
     }
   }
 
+  /// A website path, for pushes written with web URLs (/subjects/{id},
+  /// /tasks/{id}, /plan). Anything else opens Today.
+  init(webPath: String) {
+    let parts = webPath.split(separator: "/").map(String.init)
+    switch (parts.first, parts.dropFirst().first) {
+    case ("plan", _): self = .plan
+    case let ("subjects", id?): self = .subject(id)
+    case let ("tasks", id?): self = .task(id)
+    default: self = .today
+    }
+  }
+
   var tab: AppTab {
     switch self {
     case .today, .task: return .today

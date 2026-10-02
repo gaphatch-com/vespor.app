@@ -169,7 +169,7 @@ export function TryPhone({ className }: { className?: string }) {
       {/* tab bar */}
       <nav
         aria-label="Demo tabs"
-        className="absolute inset-x-[4%] bottom-[4.5%] flex justify-between rounded-full border border-m-line bg-white/90 p-1 shadow-lg backdrop-blur"
+        className="absolute inset-x-[4%] bottom-[4.5%] flex justify-between rounded-full border border-m-line bg-white/90 p-1 shadow-lg"
       >
         {(
           [
@@ -253,7 +253,7 @@ export function TryPhone({ className }: { className?: string }) {
               <button
                 type="button"
                 onClick={() => setLocked(false)}
-                className="absolute bottom-[5%] left-1/2 flex -translate-x-1/2 flex-col items-center gap-0.5 rounded-full bg-white/15 px-4 py-2 text-[11px] font-bold text-white backdrop-blur"
+                className="absolute bottom-[5%] left-1/2 flex -translate-x-1/2 flex-col items-center gap-0.5 rounded-full bg-black/25 px-4 py-2 text-[11px] font-bold text-white"
               >
                 <ChevronUp
                   className="h-4 w-4 animate-bounce motion-reduce:animate-none"
@@ -307,6 +307,7 @@ function Ring({
         strokeLinecap="round"
         transform="rotate(-90 18 18)"
         strokeDasharray={c}
+        initial={{ strokeDashoffset: c }}
         animate={{
           strokeDashoffset: c * (1 - Math.min(value ?? 0, 100) / 100),
         }}

@@ -267,14 +267,15 @@ export function BunkDemo() {
           <div className="relative">
             <motion.div
               aria-hidden
-              className="absolute inset-4 rounded-full blur-2xl"
-              animate={{
-                backgroundColor: s.glow,
-                scale: reduce ? 1 : [1, 1.08, 1],
+              // A radial gradient, not a blurred disc: the pulse is then a
+              // GPU scale, and only a state change repaints the colour.
+              className="absolute -inset-6 rounded-full transition-[background] duration-500 will-change-transform"
+              style={{
+                background: `radial-gradient(closest-side, ${s.glow}, transparent)`,
               }}
+              animate={{ scale: reduce ? 1 : [1, 1.08, 1] }}
               transition={{
                 scale: { duration: 2.4, repeat: Infinity, ease: "easeInOut" },
-                backgroundColor: { duration: 0.6 },
               }}
             />
             <svg
@@ -301,6 +302,8 @@ export function BunkDemo() {
                 strokeLinecap="round"
                 transform="rotate(-90 60 60)"
                 strokeDasharray={C}
+                // Start empty so the ring draws in instead of snapping.
+                initial={{ strokeDashoffset: C }}
                 animate={{
                   strokeDashoffset: C * (1 - Math.min(pct, 100) / 100),
                   stroke: s.ring,

@@ -73,13 +73,13 @@ export function TeaserHome() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden pb-6 pt-12 sm:pt-20">
-        <Backdrop />
+      <section className="relative isolate overflow-hidden pb-16 pt-12 sm:pb-20 sm:pt-20">
+        <Backdrop fade />
         <SparkleField count={22} />
         <Spotlight>
           <Container className="text-center">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-4 py-1.5 text-sm font-extrabold text-m-ink shadow-sm backdrop-blur">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-4 py-1.5 text-sm font-extrabold text-m-ink shadow-sm">
                 <Rocket className="h-4 w-4 text-m-mint-deep" aria-hidden />
                 Launching soon
               </span>

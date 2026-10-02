@@ -78,10 +78,10 @@ function FullHome() {
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden pb-10 pt-12 sm:pt-20">
-        <Backdrop />
+        <Backdrop fade />
         <Container className="text-center">
           <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 py-1.5 pl-1.5 pr-4 text-sm font-bold text-m-ink shadow-sm backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-bold text-m-ink shadow-sm">
               <Mascot size={26} /> Built for college students
             </span>
           </Reveal>
@@ -275,7 +275,7 @@ function FullHome() {
 
       {/* ── Widgets and Live Activity ───────────────────────────────── */}
       <Section className="relative isolate overflow-hidden">
-        <Backdrop className="opacity-80" />
+        <Backdrop className="opacity-80" fade />
         <Container>
           <Reveal>
             <SectionHeading
@@ -352,7 +352,7 @@ function FullHome() {
 
       {/* ── AI study ─────────────────────────────────────────────────── */}
       <Section className="relative isolate overflow-hidden">
-        <Backdrop className="opacity-60" />
+        <Backdrop className="opacity-60" fade />
         <Container className="grid items-center gap-12 lg:grid-cols-2">
           <Reveal>
             <SectionHeading
@@ -435,7 +435,7 @@ function FullHome() {
             <StaggerItem>
               <TiltCard className="h-full">
                 <div className="relative h-full overflow-hidden rounded-[28px] bg-gradient-to-br from-[#d6f5e6] via-[#eefbf4] to-[#e3f4fc] p-8 text-m-ink shadow-[0_24px_48px_-28px_rgba(47,191,135,0.7)] ring-2 ring-m-mint">
-                  <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-m-mint/30 blur-2xl" />
+                  <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 bg-[radial-gradient(closest-side,rgb(var(--m-mint)/0.35),transparent)]" />
                   <div className="relative flex items-center justify-between gap-2">
                     <h3 className="text-xl font-black">Student Pro</h3>
                     <span className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-m-mint-deep shadow-sm">

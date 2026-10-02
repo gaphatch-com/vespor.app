@@ -2,8 +2,8 @@ import { createSign } from "node:crypto"
 
 // Firebase Cloud Messaging HTTP v1. The legacy `fcm/send` endpoint with a
 // server key is retired; v1 authenticates with an OAuth2 access token minted
-// from a service-account key. iOS devices are reached through FCM as well
-// (an APNs key is uploaded to the Firebase project), so one path serves both.
+// from a service-account key. FCM serves Android (and web); iPhones register
+// raw APNs tokens and go through lib/notifications/apns.ts instead.
 
 export type ServiceAccount = { client_email: string; private_key: string }
 export type PushMessage = { title: string; body: string; url?: string }

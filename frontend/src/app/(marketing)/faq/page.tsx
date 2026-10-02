@@ -25,7 +25,7 @@ const jsonLd = {
 export default function FaqPage() {
   return (
     <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" />
+      <Backdrop className="opacity-70" fade />
       {/* Static, first-party content only: safe to inline as JSON-LD. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Container className="max-w-3xl">

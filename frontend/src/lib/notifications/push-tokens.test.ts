@@ -3,6 +3,7 @@ import {
   MAX_TOKENS_PER_USER,
   RegisterBody,
   UnregisterBody,
+  splitByChannel,
   tokenIdsToPrune,
 } from "@/lib/notifications/push-tokens"
 
@@ -69,5 +70,32 @@ describe("tokenIdsToPrune", () => {
   it("does not depend on input order", () => {
     const shuffled = mk(12).reverse()
     expect(tokenIdsToPrune(shuffled).sort()).toEqual(["t0", "t1"])
+  })
+})
+
+describe("splitByChannel", () => {
+  const tokens = [
+    { token: "i1", platform: "ios" },
+    { token: "a1", platform: "android" },
+    { token: "w1", platform: "web" },
+    { token: "i2", platform: "ios" },
+  ]
+
+  it("sends iPhones to APNs and everything else to FCM when both are set up", () => {
+    expect(splitByChannel(tokens, { apns: true, fcm: true })).toEqual({
+      apns: ["i1", "i2"],
+      fcm: ["a1", "w1"],
+    })
+  })
+
+  it("skips a channel that isn't configured instead of misrouting it", () => {
+    expect(splitByChannel(tokens, { apns: false, fcm: true })).toEqual({
+      apns: [],
+      fcm: ["a1", "w1"],
+    })
+    expect(splitByChannel(tokens, { apns: true, fcm: false })).toEqual({
+      apns: ["i1", "i2"],
+      fcm: [],
+    })
   })
 })

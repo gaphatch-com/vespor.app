@@ -22,7 +22,7 @@ export default function WaitlistPage({ searchParams }: { searchParams: { joined?
   if (searchParams.joined) {
     return (
       <Section className="relative isolate overflow-hidden pt-12 sm:pt-20">
-        <Backdrop className="opacity-70" />
+        <Backdrop className="opacity-70" fade />
         <Container className="max-w-xl text-center">
           <Mascot pose="celebrating" size={120} className="mx-auto" />
           <h1 className="mt-4 text-4xl font-black tracking-tight text-m-ink sm:text-5xl">You&rsquo;re on the list.</h1>
@@ -36,7 +36,7 @@ export default function WaitlistPage({ searchParams }: { searchParams: { joined?
 
   return (
     <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" />
+      <Backdrop className="opacity-70" fade />
       <Container className="max-w-2xl text-center">
         <Mascot pose="waving" size={110} className="mx-auto" />
         <h1 className="mt-4 text-4xl font-black tracking-tight text-m-ink text-balance sm:text-5xl">
