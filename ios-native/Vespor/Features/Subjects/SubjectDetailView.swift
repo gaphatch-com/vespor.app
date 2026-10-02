@@ -166,8 +166,12 @@ struct SubjectDetailView: View {
           Card {
             VStack(spacing: 0) {
               ForEach(past) { record in
-                Button { marking = record } label: { SessionRow(record: record) }
-                  .buttonStyle(.plain)
+                if record.hasStarted() {
+                  Button { marking = record } label: { SessionRow(record: record) }
+                    .buttonStyle(.plain)
+                } else {
+                  SessionRow(record: record, upcoming: true)
+                }
                 if record.id != past.last?.id { Divider().overlay(VesporColor.line) }
               }
             }
@@ -187,9 +191,12 @@ struct SubjectDetailView: View {
 /// One held (or cancelled, or unmarked) class in the history.
 struct SessionRow: View {
   let record: SessionRecord
+  var upcoming = false
 
   var body: some View {
-    let status = record.statusLabel
+    let status = upcoming
+      ? (text: "Later today", systemImage: "clock", tone: Chip.Tone.neutral)
+      : record.statusLabel
     HStack(spacing: VesporSpace.md) {
       VStack(alignment: .leading, spacing: 2) {
         Text(Self.dayText(record.dayKey))
@@ -206,7 +213,7 @@ struct SessionRow: View {
     .frame(minHeight: 44)
     .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
-    .accessibilityHint("Opens marking options")
+    .accessibilityHint(upcoming ? "" : "Opens marking options")
   }
 
   /// "Mon 28 Sep" from a stored calendar day.

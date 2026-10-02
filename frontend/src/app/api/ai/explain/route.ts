@@ -11,6 +11,7 @@ import {
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
+  releaseAiUsage,
 } from "@/lib/ai/ai-rate-limit"
 import { streamPersona } from "@/lib/ai/stream-persona"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
@@ -85,10 +86,12 @@ export async function POST(req: Request) {
   try {
     raw = await req.json()
   } catch {
+    await releaseAiUsage(usage.id)
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
   const parsed = Body.safeParse(raw)
   if (!parsed.success || parsed.data.topic.length < 3) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "Tell me what to explain." },
       { status: 400 }
@@ -113,6 +116,7 @@ ${source}`,
       2048
     )
   } catch {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "AI generation failed. Please try again." },
       { status: 502 }
@@ -124,6 +128,7 @@ ${source}`,
 
   const data = result.data
   if (!data?.summary || !Array.isArray(data.sections)) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "Couldn't explain that. Try rephrasing." },
       { status: 502 }

@@ -16,12 +16,8 @@ struct MainTabView: View {
       SubjectsView()
       .tabItem { Label("Subjects", systemImage: "books.vertical") }
       .tag(AppTab.subjects)
-      ComingSoonView(
-        title: "Study",
-        heading: "Study smarter",
-        message: "Flashcards, quizzes, past papers and your study plan are coming soon."
-      )
-      .tabItem { Label("Study", systemImage: "sparkles") }
+      StudyView()
+        .tabItem { Label("Study", systemImage: "sparkles") }
       .tag(AppTab.study)
       MeView()
         .tabItem { Label("Me", systemImage: "person.crop.circle") }

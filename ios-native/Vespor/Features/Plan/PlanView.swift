@@ -313,6 +313,7 @@ struct PlanView: View {
 private struct DayStrip: View {
   let selected: String
   let onSelect: (String) -> Void
+  @ScaledMetric(relativeTo: .caption) private var chipWidth: CGFloat = 52
 
   var body: some View {
     let today = DayKey.today()
@@ -327,7 +328,8 @@ private struct DayStrip: View {
                 .vesporFont(.caption, weight: .bold)
               Text(String(Int(day.suffix(2)) ?? 0)).vesporFont(.heading)
             }
-            .frame(minWidth: 52, minHeight: 60)
+            .padding(.horizontal, VesporSpace.sm)
+            .frame(minWidth: chipWidth, minHeight: 60)
             .foregroundStyle(isSelected ? VesporColor.onMint : VesporColor.ink)
             .background(
               isSelected ? VesporColor.mint : VesporColor.surface,

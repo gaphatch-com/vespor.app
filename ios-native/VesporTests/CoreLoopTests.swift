@@ -269,3 +269,42 @@ final class WriteBodyTests: XCTestCase {
     XCTAssertFalse(ClassClock.hasStarted("garbage", now: now, calendar: cal))
   }
 }
+
+/// Today's later classes are not "Not marked": they haven't happened yet.
+final class SessionStartTests: XCTestCase {
+  private var ist: Calendar = {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+    return cal
+  }()
+
+  private func record(day: String, start: String?) -> SessionRecord {
+    SessionRecord(
+      id: "r", subjectId: "s", slotId: nil, status: nil, sessionStatus: .scheduled,
+      date: DayKey.stored(day)!, startTime: start, endTime: nil
+    )
+  }
+
+  /// 2 Oct 2026, 14:30 in India.
+  private var now: Date {
+    ist.date(from: DateComponents(year: 2026, month: 10, day: 2, hour: 14, minute: 30))!
+  }
+
+  func testPastDaysHaveStarted() {
+    XCTAssertTrue(record(day: "2026-10-01", start: "16:00").hasStarted(now: now, calendar: ist))
+  }
+
+  func testTodayStartsAtItsStartTime() {
+    XCTAssertTrue(record(day: "2026-10-02", start: "14:00").hasStarted(now: now, calendar: ist))
+    XCTAssertTrue(record(day: "2026-10-02", start: "14:30").hasStarted(now: now, calendar: ist))
+    XCTAssertFalse(record(day: "2026-10-02", start: "16:00").hasStarted(now: now, calendar: ist))
+  }
+
+  func testFutureDaysHaveNotStarted() {
+    XCTAssertFalse(record(day: "2026-10-03", start: "09:00").hasStarted(now: now, calendar: ist))
+  }
+
+  func testTodayWithoutATimeCountsAsStarted() {
+    XCTAssertTrue(record(day: "2026-10-02", start: nil).hasStarted(now: now, calendar: ist))
+  }
+}

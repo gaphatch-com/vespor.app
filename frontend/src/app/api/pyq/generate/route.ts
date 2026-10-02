@@ -12,6 +12,7 @@ import {
   checkGlobalAiBudget,
   logAiUsage,
   recordAiTokens,
+  releaseAiUsage,
 } from "@/lib/ai/ai-rate-limit"
 import { streamPersona } from "@/lib/ai/stream-persona"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
@@ -81,10 +82,12 @@ export async function POST(req: Request) {
   try {
     raw = await req.json()
   } catch {
+    await releaseAiUsage(usage.id)
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
   const parsed = Body.safeParse(raw)
   if (!parsed.success) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json({ error: "Invalid body" }, { status: 400 })
   }
   const body = parsed.data
@@ -95,6 +98,7 @@ export async function POST(req: Request) {
     select: { id: true, name: true },
   })
   if (!subject) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json({ error: "Subject not found" }, { status: 404 })
   }
 
@@ -120,6 +124,7 @@ export async function POST(req: Request) {
       `Write ${count} exam questions for "${subject.name}" in the style of its past papers.\n\nPast-paper style examples:\n${examples}\n\nSyllabus context (if provided):\n${body.syllabus ?? "(none)"}\n\nReturn JSON exactly: {"questions":[{"question":"...","topic":"optional topic"}]}`
     )
   } catch {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "AI generation failed. Please try again." },
       { status: 502 }
@@ -131,6 +136,7 @@ export async function POST(req: Request) {
     .filter((q) => q?.question?.trim())
     .slice(0, count)
   if (questions.length === 0) {
+    await releaseAiUsage(usage.id)
     return NextResponse.json(
       { error: "Couldn't build questions for that subject." },
       { status: 502 }
