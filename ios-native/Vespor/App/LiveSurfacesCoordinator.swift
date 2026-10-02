@@ -66,6 +66,7 @@ enum LiveSurfaces {
     let settings = await center.notificationSettings()
     guard settings.authorizationStatus == .notDetermined else { return }
     _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+    await PushToken.registerIfAuthorized()
   }
 
   /// Replace Vespor's pending reminders with a fresh plan.

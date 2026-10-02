@@ -4,6 +4,7 @@ import UserNotifications
 
 @main
 struct VesporApp: App {
+  @UIApplicationDelegateAdaptor(PushAppDelegate.self) private var pushDelegate
   @State private var model = AppModel.live()
   @Environment(\.scenePhase) private var scenePhase
 
@@ -48,7 +49,11 @@ struct VesporApp: App {
         .onOpenURL { url in
           if let link = DeepLink(url: url) { model.open(link) }
         }
-        .task { Self.notifications.open = { model.open($0) } }
+        .task {
+          Self.notifications.open = { model.open($0) }
+          PushAppDelegate.onToken = { token in Task { await model.registerPush(token: token) } }
+          await PushToken.registerIfAuthorized()
+        }
     }
   }
 }

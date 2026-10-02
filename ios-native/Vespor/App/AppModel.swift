@@ -122,6 +122,14 @@ extension OutboxSnapshot {
     if path.hasPrefix("api/tasks/") { return "Task update" }
     if path.hasPrefix("api/attendance") { return "Attendance mark" }
     if path.hasPrefix("api/notes") { return "Note" }
+    if path.hasPrefix("api/flashcards") { return path.hasSuffix("/review") ? "Flashcard review" : "Flashcard deck" }
+    if path.hasPrefix("api/class-slots") { return "Timetable change" }
+    if path.hasPrefix("api/schedule") { return "Study block" }
+    if path.hasPrefix("api/habits") { return "Habit" }
+    if path.hasPrefix("api/study-sessions") { return "Focus session" }
+    if path.hasPrefix("api/assessments") { return "Marks" }
+    if path.hasPrefix("api/subject-results") || path.hasPrefix("api/subjects") { return "Grade or credits" }
+    if path.hasPrefix("api/notification-prefs") { return "Notification setting" }
     return "Change"
   }
 }
