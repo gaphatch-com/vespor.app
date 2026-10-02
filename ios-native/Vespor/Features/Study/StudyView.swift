@@ -45,6 +45,8 @@ enum StudyRoute: Hashable {
 
 struct StudyView: View {
   @Environment(AppModel.self) private var app
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @ScaledMetric(relativeTo: .title2) private var iconBox: CGFloat = 44
   @State private var model = StudyModel()
   @State private var path: [StudyRoute] = []
 
@@ -109,10 +111,15 @@ struct StudyView: View {
     let count = model.due.value?.count ?? 0
     if count > 0 {
       Button { path.append(.review) } label: {
-        HStack(spacing: VesporSpace.md) {
+        // Side by side normally; stacked at accessibility sizes so the
+        // words get the full width.
+        let layout = dynamicTypeSize.isAccessibilitySize
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: VesporSpace.sm))
+          : AnyLayout(HStackLayout(spacing: VesporSpace.md))
+        layout {
           Image(systemName: "rectangle.on.rectangle.angled")
             .font(.title2)
-            .frame(width: 44, height: 44)
+            .frame(width: iconBox, height: iconBox)
             .background(VesporColor.onButter.opacity(0.1), in: Circle())
             .accessibilityHidden(true)
           VStack(alignment: .leading, spacing: 2) {
@@ -120,9 +127,12 @@ struct StudyView: View {
               .vesporFont(.body, weight: .bold)
             Text("A few minutes now keeps them from slipping.").vesporFont(.callout).opacity(0.8)
           }
-          Spacer(minLength: 0)
-          Image(systemName: "chevron.right").accessibilityHidden(true)
+          if !dynamicTypeSize.isAccessibilitySize {
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").accessibilityHidden(true)
+          }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(VesporColor.onButter)
         .padding(VesporSpace.lg)
         .background(VesporColor.butter, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
@@ -134,7 +144,12 @@ struct StudyView: View {
   private var tools: some View {
     VStack(alignment: .leading, spacing: VesporSpace.md) {
       SectionHeader(title: "Tools")
-      LazyVGrid(columns: [GridItem(.flexible(), spacing: VesporSpace.md), GridItem(.flexible(), spacing: VesporSpace.md)], spacing: VesporSpace.md) {
+      // Two across reads well until text is very large; then one per row so
+      // the names don't break mid-word.
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(), spacing: VesporSpace.md), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2),
+        spacing: VesporSpace.md
+      ) {
         ToolTile(title: "Explain", detail: "A concept, simply", systemImage: "lightbulb", tint: VesporColor.butter) { path.append(.explain) }
         ToolTile(title: "Flashcards", detail: "From your notes", systemImage: "rectangle.stack", tint: VesporColor.mint) { path.append(.makeCards) }
         ToolTile(title: "Quiz", detail: "Test yourself", systemImage: "checklist", tint: VesporColor.sky) { path.append(.makeQuiz) }
@@ -221,7 +236,7 @@ struct StudyView: View {
     Button { path.append(.library) } label: {
       HStack(spacing: VesporSpace.md) {
         Image(systemName: "books.vertical.fill").font(.title2).foregroundStyle(VesporColor.onMint)
-          .frame(width: 44, height: 44).background(VesporColor.mint, in: Circle()).accessibilityHidden(true)
+          .frame(width: iconBox, height: iconBox).background(VesporColor.mint, in: Circle()).accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
           Text("Community library").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
           Text("Notes and papers shared by students.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
@@ -243,6 +258,7 @@ private struct ToolTile: View {
   let systemImage: String
   let tint: Color
   let action: () -> Void
+  @ScaledMetric(relativeTo: .title3) private var box: CGFloat = 40
 
   var body: some View {
     Button(action: action) {
@@ -250,7 +266,7 @@ private struct ToolTile: View {
         Image(systemName: systemImage)
           .font(.title3)
           .foregroundStyle(VesporColor.ink)
-          .frame(width: 40, height: 40)
+          .frame(width: box, height: box)
           .background(tint.opacity(0.45), in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
           .accessibilityHidden(true)
         Text(title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
