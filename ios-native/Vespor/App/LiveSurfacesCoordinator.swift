@@ -111,7 +111,31 @@ enum LiveSurfaces {
 
 /// Shows reminders while the app is open and routes taps to their screen.
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
-  var open: ((DeepLink) -> Void)?
+  /// Set once the app's UI exists. A tap that arrives earlier (the app was
+  /// launched by it) waits in `pending` and is delivered when this is set.
+  @MainActor var open: ((DeepLink) -> Void)? {
+    didSet {
+      guard let open, let link = pending else { return }
+      pending = nil
+      open(link)
+    }
+  }
+
+  @MainActor private var pending: DeepLink?
+
+  @MainActor func deliver(_ link: DeepLink) {
+    if let open { open(link) } else { pending = link }
+  }
+
+  /// Local reminders and APNs pushes carry `link` (a vespor:// URL); a push
+  /// written for the web may carry only `url`, a site path.
+  static func link(from userInfo: [AnyHashable: Any]) -> DeepLink? {
+    if let raw = userInfo["link"] as? String, let url = URL(string: raw), let link = DeepLink(url: url) {
+      return link
+    }
+    guard let path = userInfo["url"] as? String else { return nil }
+    return DeepLink(webPath: path)
+  }
 
   func userNotificationCenter(
     _ center: UNUserNotificationCenter,
@@ -124,8 +148,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     _ center: UNUserNotificationCenter,
     didReceive response: UNNotificationResponse
   ) async {
-    guard let raw = response.notification.request.content.userInfo["link"] as? String,
-          let url = URL(string: raw), let link = DeepLink(url: url) else { return }
-    await MainActor.run { open?(link) }
+    guard let link = Self.link(from: response.notification.request.content.userInfo) else { return }
+    await MainActor.run { deliver(link) }
   }
 }

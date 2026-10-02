@@ -238,3 +238,34 @@ final class DeepLinkTests: XCTestCase {
     XCTAssertEqual(DeepLink.task("x").tab, .today)
   }
 }
+
+/// A notification tapped while the app was closed arrives before the app has
+/// wired its handler; the link must wait, not vanish.
+final class NotificationRouterTests: XCTestCase {
+  @MainActor
+  func testALinkTappedBeforeTheHandlerExistsIsDeliveredOnceItDoes() {
+    let router = NotificationRouter()
+    router.deliver(.subject("s1"))
+    var opened: [DeepLink] = []
+    router.open = { opened.append($0) }
+    XCTAssertEqual(opened, [.subject("s1")])
+    router.open = { opened.append($0) }
+    XCTAssertEqual(opened, [.subject("s1")], "delivered once, not again on rewiring")
+  }
+
+  @MainActor
+  func testALinkAfterTheHandlerExistsGoesStraightThrough() {
+    let router = NotificationRouter()
+    var opened: [DeepLink] = []
+    router.open = { opened.append($0) }
+    router.deliver(.plan)
+    XCTAssertEqual(opened, [.plan])
+  }
+
+  func testPayloadLinksAreReadFromLinkOrAWebURL() {
+    XCTAssertEqual(NotificationRouter.link(from: ["link": "vespor://task/t9"]), .task("t9"))
+    XCTAssertEqual(NotificationRouter.link(from: ["url": "/subjects/s2"]), .subject("s2"))
+    XCTAssertEqual(NotificationRouter.link(from: ["url": "/digest"]), .today)
+    XCTAssertNil(NotificationRouter.link(from: [:]))
+  }
+}
