@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { Check } from "lucide-react"
 import { IPhone, type ScreenName } from "@/features/marketing/components/iphone"
-import { Float, Reveal } from "@/features/marketing/components/motion"
+import { FeatureStack } from "@/features/marketing/components/feature-stack"
+import { Reveal } from "@/features/marketing/components/motion"
 import { MarksPreview, PlanPreview, StudyPreview } from "@/features/marketing/components/previews"
 import { WidgetImage } from "@/features/marketing/components/widget-image"
 import {
@@ -14,7 +15,6 @@ import {
   Section,
   SectionHeading,
 } from "@/features/marketing/components/ui"
-import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Features",
@@ -106,12 +106,12 @@ const BLOCKS: Block[] = [
 
 function BlockVisual({ visual }: { visual: Visual }) {
   if (visual.kind === "screen") {
-    return <IPhone screen={visual.screen} finish={visual.finish} className="w-[270px] sm:w-[300px]" />
+    return <IPhone screen={visual.screen} finish={visual.finish} className="w-[270px] sm:w-[300px] lg:w-[250px]" />
   }
   if (visual.kind === "preview") {
     return (
       <div className="flex flex-col items-center">
-        <IPhone label={visual.label} className="w-[270px] sm:w-[300px]">
+        <IPhone label={visual.label} className="w-[270px] sm:w-[300px] lg:w-[250px]">
           {visual.preview === "plan" ? <PlanPreview /> : visual.preview === "marks" ? <MarksPreview /> : <StudyPreview />}
         </IPhone>
         <Chip tone="neutral" className="mt-5">
@@ -122,7 +122,7 @@ function BlockVisual({ visual }: { visual: Visual }) {
   }
   return (
     <div className="flex items-center gap-6">
-      <IPhone screen="homescreen" className="w-[260px] sm:w-[280px]" />
+      <IPhone screen="homescreen" className="w-[260px] sm:w-[280px] lg:w-[240px]" />
       <div className="hidden flex-col gap-4 sm:flex">
         <WidgetImage name="next-small" className="w-36" />
         <WidgetImage name="due-small" className="w-36" />
@@ -148,55 +148,35 @@ export default function FeaturesPage() {
               lead="Five tabs: Today, Plan, Subjects, Study and Me. Here's what's inside."
             />
           </Reveal>
-          <Reveal delay={0.1}>
-            <nav aria-label="On this page" className="mt-10 flex flex-wrap justify-center gap-2">
-              {BLOCKS.map((b) => (
-                <a
-                  key={b.id}
-                  href={`#${b.id}`}
-                  className="rounded-full border border-m-line bg-white/80 px-4 py-2 text-sm font-bold text-m-ink shadow-sm backdrop-blur transition-transform hover:-translate-y-0.5 hover:border-m-mint"
-                >
-                  {b.eyebrow}
-                </a>
-              ))}
-            </nav>
-          </Reveal>
         </Container>
       </section>
 
-      {BLOCKS.map((b, i) => (
-        <Section key={b.id} id={b.id} className="scroll-mt-20">
-          <Container>
-            <div
-              className={cn(
-                "grid items-center gap-10 overflow-hidden rounded-[40px] bg-gradient-to-br to-white p-8 ring-1 ring-m-line sm:p-12 lg:grid-cols-2",
-                b.tint
-              )}
-            >
-              <Reveal className={cn(i % 2 === 1 && "lg:order-2")}>
-                <Eyebrow>{b.eyebrow}</Eyebrow>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-m-ink text-balance sm:text-4xl">{b.title}</h2>
-                <p className="mt-4 text-lg text-m-ink-muted">{b.body}</p>
-                <ul className="mt-6 space-y-3">
-                  {b.points.map((p) => (
-                    <li key={p} className="flex gap-3 text-m-ink">
-                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-m-mint text-m-on-mint">
-                        <Check className="h-4 w-4" aria-hidden />
-                      </span>
-                      <span className="font-semibold">{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-              <Reveal delay={0.1} className={cn("flex justify-center", i % 2 === 1 && "lg:order-1")}>
-                <Float distance={8} duration={6}>
-                  <BlockVisual visual={b.visual} />
-                </Float>
-              </Reveal>
-            </div>
-          </Container>
-        </Section>
-      ))}
+      <FeatureStack
+        items={BLOCKS.map((b, i) => ({
+          id: b.id,
+          tint: b.tint,
+          flip: i % 2 === 1,
+          copy: (
+            <>
+              <Eyebrow>{b.eyebrow}</Eyebrow>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-m-ink text-balance sm:text-4xl">{b.title}</h2>
+              <p className="mt-4 text-lg text-m-ink-muted">{b.body}</p>
+              <ul className="mt-6 space-y-3">
+                {b.points.map((p) => (
+                  <li key={p} className="flex gap-3 text-m-ink">
+                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-m-mint text-m-on-mint">
+                      <Check className="h-4 w-4" aria-hidden />
+                    </span>
+                    <span className="font-semibold">{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ),
+          visual: <BlockVisual visual={b.visual} />,
+        }))}
+      />
+      <div className="h-16" aria-hidden />
 
       <Section className="pt-0">
         <Container className="text-center">
