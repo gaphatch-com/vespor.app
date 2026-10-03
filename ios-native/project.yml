@@ -49,6 +49,11 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Vespor/Config/Info.plist
+        # LQVKGL52Q6 is a free Personal Team, which cannot sign the Push
+        # Notifications capability — so these entitlements carry the App Group
+        # only. Once enrolled in the paid Developer Program, point this at
+        # Vespor/Config/Vespor.push.entitlements (adds aps-environment) to get
+        # APNs on device.
         CODE_SIGN_ENTITLEMENTS: Vespor/Config/Vespor.entitlements
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
@@ -58,7 +63,7 @@ targets:
         # request comes back 401 "signed out".
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "Apple Development"
-        DEVELOPMENT_TEAM: "W5Y853TQYX"
+        DEVELOPMENT_TEAM: "LQVKGL52Q6"
     dependencies:
       - package: Clerk
         product: ClerkKit
@@ -89,7 +94,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "Apple Development"
-        DEVELOPMENT_TEAM: "W5Y853TQYX"
+        DEVELOPMENT_TEAM: "LQVKGL52Q6"
         APPLICATION_EXTENSION_API_ONLY: YES
 
   VesporTests:
@@ -104,7 +109,7 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Vespor.app/Vespor"
         BUNDLE_LOADER: "$(TEST_HOST)"
         CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: "W5Y853TQYX"
+        DEVELOPMENT_TEAM: "LQVKGL52Q6"
     dependencies:
       - target: Vespor
 
