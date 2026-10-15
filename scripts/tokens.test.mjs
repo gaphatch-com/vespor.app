@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { hexToRgb, renderSwift } from "./gen-tokens.mjs"
+import { hexToRgb, renderSwift, renderKotlin } from "./gen-tokens.mjs"
 import { contrast, checkPairs } from "./check-contrast.mjs"
 
 test("hexToRgb parses 6-digit hex with or without #", () => {
@@ -66,4 +66,13 @@ test("renderCss scopes the light values to .mint (the public site is light only)
   // shadcn variables are remapped inside the scope, as HSL channels.
   assert.match(css, /\.mint \{[^}]*--background: 0 0% 100%;/)
   assert.match(css, /\.mint \{[^}]*--primary: 157 61% 47%;/)
+})
+
+test("renderKotlin emits ARGB pairs for every color, radius and space token", () => {
+  const out = renderKotlin(tiny)
+  assert.match(out, /package com\.vespor\.android\.design/)
+  assert.match(out, /val mint = ColorPair\(light = 0xFF2FBF87, dark = 0xFF4FD9A3\)/)
+  assert.match(out, /val ink = ColorPair\(light = 0xFF000000, dark = 0xFFFFFFFF\)/)
+  assert.match(out, /const val card: Int = 16/)
+  assert.match(out, /const val md: Int = 12/)
 })

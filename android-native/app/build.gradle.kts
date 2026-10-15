@@ -86,4 +86,7 @@ dependencies {
   implementation(libs.clerk.android.ui)
 
   debugImplementation(libs.androidx.compose.ui.tooling)
+
+  testImplementation(libs.junit)
+  testImplementation(libs.kotlinx.coroutines.android)
 }
