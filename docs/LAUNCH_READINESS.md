@@ -156,18 +156,25 @@ a genuinely new account.
 
 ---
 
-## 7. Launch-day switch — one line
+## 7. Current launch controls (reconciled 2026-11-01)
 
-`frontend/src/middleware.ts` redirects every signed-in non-`ADMIN_EMAILS` user to
-`/launching-soon`. Until it changes, no student reaches the app no matter what
-else is ready.
+The student app is native-only. Do not restore `/dashboard` or a second root
+page when changing launch configuration.
 
-Flip it together with `NEXT_PUBLIC_WAITLIST_MODE=false`, which retargets all 12
-public pages' CTAs from `/waitlist` to `/sign-up` in one move (`getPrimaryCta()`
-is the single source — no page hardcodes either).
+- `LAUNCH_GATE=off` admits signed-in students; any other value keeps the gate
+  enabled. `ADMIN_EMAILS` and `BETA_EMAILS` admit only verified addresses while
+  it is enabled. The tested implementation is `lib/auth/launch-gate.ts` and
+  `launch-gate-clerk.ts`; API callers receive a structured 403 when gated.
+- `NEXT_PUBLIC_SITE_MODE=full` shows the full marketing site. The default is
+  the teaser site.
+- `NEXT_PUBLIC_LAUNCH_STAGE` and the configured iOS/Android store URLs control
+  public calls to action through `features/marketing/marketing.ts`.
+- No production launch date is currently announced in the public config.
 
-Order on the day: verify §1 works → flip `NEXT_PUBLIC_WAITLIST_MODE` → flip the
-middleware gate → redeploy → walk §6 once more as a brand-new account.
+These changes require a redeploy. Verify the native sign-in and API flow before
+changing production settings. The older PR #198 `LAUNCH_GATE=false` and web
+root redirect implementation is superseded by these controls.
+
 
 ---
 
