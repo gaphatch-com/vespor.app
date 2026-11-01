@@ -5,7 +5,6 @@ import { Container, Eyebrow, Section } from "./ui"
 import { Reveal, Stagger, StaggerItem } from "./motion"
 import { AttendanceArtwork, ScrollLayer } from "./story-motion"
 import { BunkDemo } from "./bunk-demo"
-import { TimetablePreview } from "./timetable-preview"
 import { WidgetImage } from "./widget-image"
 import { WaitlistForm } from "./waitlist-form"
 import { FAQ, FaqList } from "../faq"
@@ -93,43 +92,11 @@ export function SemesterSections() {
         </Container>
       </Section>
 
-      <Section>
-        <Container className="grid items-center gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12">
-          <Reveal>
-            <Chapter number="03">Your timetable</Chapter>
-            <h2 className="text-4xl leading-tight sm:text-5xl">
-              See the week.
-              <br />
-              Plan around it.
-            </h2>
-            <p className="mt-5 max-w-sm leading-relaxed text-m-ink-muted">
-              Keep your class times and rooms together. See the gaps between
-              lectures and plan your study time around your actual schedule.
-            </p>
-            <ul className="mt-7 space-y-3 text-sm">
-              {[
-                "Your weekly class timetable",
-                "Room details for every class",
-                "Study blocks in your free time",
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-3">
-                  <Check className="h-4 w-4 text-m-mint-deep" aria-hidden />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-          <Reveal delay={0.08} className="min-w-0">
-            <TimetablePreview />
-          </Reveal>
-        </Container>
-      </Section>
-
       <Section className="widget-chapter border-y border-m-line">
         <Container>
           <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-end">
             <div>
-              <Chapter number="04">Widgets and Live Activities</Chapter>
+              <Chapter number="03">Widgets and Live Activities</Chapter>
               <h2 className="text-4xl leading-tight sm:text-5xl">
                 Your day, before
                 <br />
@@ -223,7 +190,7 @@ export function SemesterSections() {
           <Reveal>
             <div className="grid gap-5 border-b border-m-line pb-10 md:grid-cols-2">
               <div>
-                <Chapter number="05">Room to grow</Chapter>
+                <Chapter number="04">Room to grow</Chapter>
                 <h2 className="text-4xl sm:text-5xl">
                   Free essentials.
                   <br />
@@ -315,7 +282,7 @@ export function SemesterSections() {
       <Section className="border-t border-m-line pt-12">
         <Container className="grid gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <Reveal>
-            <Chapter number="06">Good questions</Chapter>
+            <Chapter number="05">Good questions</Chapter>
             <h2 className="text-4xl sm:text-5xl">Questions about Vespor.</h2>
             <Link
               href="/faq"
