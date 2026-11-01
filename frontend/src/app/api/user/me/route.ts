@@ -16,6 +16,8 @@ import {
   STORAGE_BUCKET,
 } from "@/lib/account-deletion"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import { paymentsConfigured } from "@/lib/payments/availability"
+
 
 // Returns the current user's DB record (auto-created on first access if the
 // Clerk webhook hasn't synced yet), with student profile and subscription.
@@ -46,9 +48,20 @@ export async function GET() {
   }
 
   // BigInt (storageUsed) isn't JSON-serializable — coerce to number.
-  return NextResponse.json({ ...user, storageUsed: Number(user.storageUsed) }, {
-    headers: { "Cache-Control": "private, max-age=120, stale-while-revalidate=300" },
-  })
+  // `paymentsAvailable` lets client upgrade surfaces say "coming soon" instead
+  // of offering a checkout that doesn't exist yet (DEC-054).
+  return NextResponse.json(
+    {
+      ...user,
+      storageUsed: Number(user.storageUsed),
+      paymentsAvailable: paymentsConfigured(),
+    },
+    {
+      headers: {
+        "Cache-Control": "private, max-age=120, stale-while-revalidate=300",
+      },
+    }
+  )
 }
 
 const STREAM_MAP: Record<string, StudentStream> = {
@@ -77,7 +90,9 @@ export async function PATCH(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const Body = z.object({ stream: z.string().trim().max(30).optional() }).strict()
+  const Body = z
+    .object({ stream: z.string().trim().max(30).optional() })
+    .strict()
   let raw: unknown
   try {
     raw = await req.json()
