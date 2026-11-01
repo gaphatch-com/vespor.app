@@ -8,7 +8,12 @@ import { getPrimaryCta } from "@/features/marketing/marketing"
 // from the `.mint` scope; text on mint always uses on-mint (never white).
 
 export function Container({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)} {...props} />
+  return (
+    <div
+      className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)}
+      {...props}
+    />
+  )
 }
 
 export function Section({ className, ...props }: ComponentProps<"section">) {
@@ -18,7 +23,10 @@ export function Section({ className, ...props }: ComponentProps<"section">) {
 export function Eyebrow({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
-      className={cn("text-sm font-extrabold tracking-wide text-m-mint-deep", className)}
+      className={cn(
+        "text-sm font-extrabold tracking-wide text-m-mint-deep",
+        className
+      )}
       {...props}
     />
   )
@@ -30,23 +38,29 @@ export function SectionHeading({
   lead,
   align = "center",
   id,
+  as: Heading = "h2",
 }: {
   eyebrow?: string
   title: ReactNode
   lead?: ReactNode
   align?: "center" | "left"
   id?: string
+  as?: "h1" | "h2" | "h3"
 }) {
   return (
-    <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
+    <div
+      className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}
+    >
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2
+      <Heading
         id={id}
         className="mt-2 text-3xl font-black tracking-tight text-m-ink text-balance sm:text-4xl"
       >
         {title}
-      </h2>
-      {lead && <p className="mt-4 text-lg text-m-ink-muted text-pretty">{lead}</p>}
+      </Heading>
+      {lead && (
+        <p className="mt-4 text-lg text-m-ink-muted text-pretty">{lead}</p>
+      )}
     </div>
   )
 }
@@ -79,8 +93,7 @@ export function GlassCard({ className, ...props }: ComponentProps<"div">) {
 /** The flowing Mint gradient for accent text. Apply it to the element that
  *  holds the glyphs: background-clip:text can't reach into transformed
  *  (animated) children, so animated words take the class themselves. */
-export const GRADIENT_TEXT =
-  "bg-gradient-to-r from-[#13a06c] via-[#289a8a] via-60% to-[#2a95c4] bg-[length:200%_auto] bg-clip-text text-transparent animate-[gradient-pan_8s_ease-in-out_infinite] motion-reduce:animate-none"
+export const GRADIENT_TEXT = "text-m-mint-deep"
 
 /** Mint gradient text for one accent phrase per heading. */
 export function GradientText({ className, ...props }: ComponentProps<"span">) {
@@ -88,28 +101,36 @@ export function GradientText({ className, ...props }: ComponentProps<"span">) {
 }
 
 /** Soft drifting colour blobs behind a section. Decorative. */
-export function Backdrop({ className, fade = false }: { className?: string; fade?: boolean }) {
+export function Backdrop({
+  className,
+  fade = false,
+}: {
+  className?: string
+  fade?: boolean
+}) {
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}>
-      {/* Soft glows drawn as radial gradients, not blurred circles: a 90px
-          blur on a drifting shape forces a full repaint every frame, and
-          halved the page's frame rate. A gradient moves on the GPU for free. */}
-      <div className="absolute -left-[20%] -top-[35%] h-[90%] w-[75%] bg-[radial-gradient(closest-side,rgb(var(--m-mint)/0.32),transparent)] will-change-transform animate-[blob-drift_18s_ease-in-out_infinite] motion-reduce:animate-none" />
-      <div className="absolute -right-[20%] -top-[5%] h-[85%] w-[65%] bg-[radial-gradient(closest-side,rgb(var(--m-sky)/0.4),transparent)] will-change-transform animate-[blob-drift_22s_ease-in-out_infinite_reverse] motion-reduce:animate-none" />
-      <div className="absolute bottom-[-35%] left-[20%] h-[80%] w-[60%] bg-[radial-gradient(closest-side,rgb(var(--m-butter)/0.38),transparent)] will-change-transform animate-[blob-drift_26s_ease-in-out_infinite] motion-reduce:animate-none" />
-      {/* `fade`: blend into the page at the bottom, so a full-width section's
-          glow doesn't end in a hard line where the next section starts. A
-          static overlay, not a mask, so the drifting glows stay cheap. */}
-      {fade && <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-m-bg" />}
-    </div>
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-0 -z-10 border-b border-m-line/70 bg-m-bg",
+        fade && "border-b-0",
+        className
+      )}
+    />
   )
 }
 
 const pill =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-extrabold transition-transform active:scale-[0.97] motion-reduce:transform-none"
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-extrabold transition-transform active:scale-[0.97] motion-reduce:transform-none"
 
 /** The site's one call to action, from the launch-stage config. */
-export function PrimaryCta({ className, label }: { className?: string; label?: string }) {
+export function PrimaryCta({
+  className,
+  label,
+}: {
+  className?: string
+  label?: string
+}) {
   const cta = getPrimaryCta()
   const content = (
     <>
@@ -119,7 +140,7 @@ export function PrimaryCta({ className, label }: { className?: string; label?: s
   )
   const classes = cn(
     pill,
-    "bg-gradient-to-b from-[#45d39b] to-m-mint text-m-on-mint shadow-[0_10px_24px_-10px_rgb(var(--m-mint))] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgb(var(--m-mint))]",
+    "bg-m-mint text-m-on-mint hover:bg-m-mint-deep hover:opacity-90",
     className
   )
   if (cta.external) {
@@ -136,7 +157,10 @@ export function PrimaryCta({ className, label }: { className?: string; label?: s
   )
 }
 
-export function SecondaryLink({ className, ...props }: ComponentProps<typeof Link>) {
+export function SecondaryLink({
+  className,
+  ...props
+}: ComponentProps<typeof Link>) {
   return (
     <Link
       className={cn(
@@ -153,7 +177,9 @@ export function Chip({
   tone = "mint",
   className,
   ...props
-}: ComponentProps<"span"> & { tone?: "mint" | "butter" | "coral" | "neutral" }) {
+}: ComponentProps<"span"> & {
+  tone?: "mint" | "butter" | "coral" | "neutral"
+}) {
   const tones = {
     mint: "bg-m-mint/15 text-m-mint-deep",
     butter: "bg-m-butter text-m-on-butter",

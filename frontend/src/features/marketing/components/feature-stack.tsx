@@ -1,13 +1,19 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react"
 import {
   motion,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
-  type MotionValue,
 } from "framer-motion"
 import { cn } from "@/lib/utils"
 
@@ -19,135 +25,88 @@ export type StackItem = {
   flip?: boolean
 }
 
-function useWide() {
-  const [wide, setWide] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 820px)")
-    const update = () => setWide(mq.matches)
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-  return wide
-}
-
-/**
- * Feature cards that stack as you scroll: each one pins near the top, the
- * next slides up over it, and the ones behind shrink back and dim. The phone
- * in each card rises into place as its card arrives. On small screens, short
- * windows and with reduced motion, the cards are a plain list.
- */
-const SPRING = { stiffness: 140, damping: 30, mass: 0.35, restDelta: 0.0005 }
-
+/** CSS owns the sticky layout from first paint. Motion only reveals copy and
+ * moves the preview a few pixels; no competing transforms or fading text. */
 export function FeatureStack({ items }: { items: StackItem[] }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
-  const wide = useWide()
-  const stacked = wide && !reduce
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"],
-  })
-  // A spring between the wheel and the motion, so it glides, not ticks.
-  const smooth = useSpring(scrollYProgress, SPRING)
-
   return (
-    <div ref={ref} className="relative">
-      {items.map((item, i) => (
-        <StackCard
-          key={item.id}
-          item={item}
-          index={i}
-          total={items.length}
-          progress={smooth}
-          stacked={stacked}
-        />
+    <div className="feature-stack relative isolate">
+      {items.map((item, index) => (
+        <StackCard key={item.id} item={item} index={index} />
       ))}
     </div>
   )
 }
 
-function StackCard({
-  item,
-  index,
-  total,
-  progress,
-  stacked,
-}: {
-  item: StackItem
-  index: number
-  total: number
-  progress: MotionValue<number>
-  stacked: boolean
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  // Shrinks from the moment it pins until the stack ends; earlier cards end
-  // smaller, so the pile reads as depth.
-  const start = index / total
-  const endScale = 1 - (total - 1 - index) * 0.045
-  const scale = useTransform(progress, [start, 1], [1, endScale])
-  const dim = useTransform(
-    progress,
-    [start, Math.min(1, start + 1 / total)],
-    [0, index === total - 1 ? 0 : 0.12]
-  )
-
-  // The card's own arrival: the phone rises and settles.
-  const { scrollYProgress: arriveRaw } = useScroll({
+function StackCard({ item, index }: { item: StackItem; index: number }) {
+  const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start end", "start 30%"],
+    offset: ["start end", "end start"],
   })
-  const arrive = useSpring(arriveRaw, SPRING)
-  const phoneY = useTransform(arrive, [0, 1], [140, 0])
-  const phoneScale = useTransform(arrive, [0, 1], [0.9, 1])
-  const phoneRotate = useTransform(arrive, [0, 1], [item.flip ? -6 : 6, 0])
-  const copyY = useTransform(arrive, [0.1, 1], [48, 0])
-  const copyOpacity = useTransform(arrive, [0.1, 0.7], [0, 1])
+  const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 30 })
+  const phoneY = useTransform(progress, [0, 1], [12, -12])
+  const copyItems = Children.toArray(
+    isValidElement(item.copy) && item.copy.type === Fragment
+      ? (item.copy.props as { children: ReactNode }).children
+      : item.copy
+  )
 
   return (
     <section
-      id={item.id}
       ref={ref}
-      // Pinned just under the header, each a little lower than the last, so
-      // the edges of the cards behind show as a stack.
-      className={cn(
-        "scroll-mt-20 px-4 py-6 sm:px-6",
-        stacked && "sticky pb-[14vh] pt-0"
-      )}
-      style={stacked ? { top: `${88 + index * 14}px` } : undefined}
+      id={item.id}
+      className="feature-step scroll-mt-24 px-4 py-6 sm:px-6"
+      style={
+        {
+          "--feature-top": `${88 + index * 8}px`,
+          zIndex: index + 1,
+        } as CSSProperties
+      }
     >
-      <motion.div
-        style={stacked ? { scale } : undefined}
-        className={cn(
-          "relative mx-auto grid w-full max-w-6xl origin-top items-center will-change-transform gap-10 overflow-hidden rounded-[40px] bg-gradient-to-br to-white p-8 ring-1 ring-m-line sm:p-12 lg:grid-cols-2",
-          stacked && "shadow-[0_-24px_60px_-30px_rgba(18,38,30,0.35)]",
-          item.tint
-        )}
-      >
+      <div className="feature-card relative mx-auto grid w-full max-w-6xl items-center gap-8 overflow-hidden rounded-[20px] border border-m-line bg-m-surface p-6 sm:p-10 lg:grid-cols-2 lg:gap-12 lg:p-12">
         <motion.div
-          className={cn(item.flip && "lg:order-2")}
-          style={stacked ? { y: copyY, opacity: copyOpacity } : undefined}
+          className={cn("min-w-0", item.flip && "lg:order-2")}
+          initial={reduce ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          variants={{ visible: { transition: { staggerChildren: 0.07 } } }}
         >
-          {item.copy}
+          {copyItems.map((child, childIndex) => (
+            <motion.div
+              key={childIndex}
+              variants={{
+                hidden: { opacity: 0, y: 12 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+            >
+              {child}
+            </motion.div>
+          ))}
         </motion.div>
-        <motion.div
-          className={cn("flex justify-center", item.flip && "lg:order-1")}
-          style={
-            stacked
-              ? { y: phoneY, scale: phoneScale, rotate: phoneRotate }
-              : undefined
-          }
+        <div
+          className={cn(
+            "feature-visual min-w-0 rounded-xl bg-gradient-to-br to-m-surface px-4 py-8",
+            item.tint,
+            item.flip && "lg:order-1"
+          )}
         >
-          {item.visual}
-        </motion.div>
-        {stacked && (
           <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[40px] bg-m-ink"
-            style={{ opacity: dim }}
-          />
-        )}
-      </motion.div>
+            className="flex w-full min-w-0 justify-center"
+            style={reduce ? undefined : { y: phoneY }}
+            initial={reduce ? false : { opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.5 }}
+          >
+            {item.visual}
+          </motion.div>
+        </div>
+      </div>
     </section>
   )
 }

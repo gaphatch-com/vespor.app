@@ -136,3 +136,25 @@ Everything from MVP, **plus** (Sprint 4–5 scope):
 Full live tracking (day-to-day) is in `docs/project-space/` — `TASKS.md`, `WORKLOG.md`, `BUGS.md`.
 
 **Note (2026-07-10):** this document was written pre-MVP and is kept for history; the closing line here used to say "Clerk keys are the one thing blocking the most," which stopped being true Jul 3 and directly contradicted §1–§4 above (MVP shipped Jul 6, Clerk connected since Jul 3). Removed. Current state always lives in `docs/project-space/master-overview.md`.
+
+
+### 2026-11-01 ? Public website visual refresh
+
+Retained the marketing page structure and interactive demos. Added a web-scoped paper/graphite/forest theme, quieter Hanken typography and card corners, solid accents in place of pastel gradients, and a geometric V identity in public brand placements and the browser icon. Removed the Nunito font request and continuous decorative floating. Native app tokens remain unchanged. Validation results are recorded in the accompanying chat.
+
+
+### 2026-11-01 - Lower homepage redesign
+
+Preserved the hero and the Everything in one app introduction. Replaced the lower homepage card grid with six editorial product chapters: attendance, working bunk calculator, study/flashcards, widgets, pricing, and FAQ; added a full-width waitlist close and a homepage-scoped forest footer. The interactive phone demo stays paused. Existing prices, plan entitlements, forms, and sample flashcard behavior are retained.
+
+Art direction follow-up: layered paper attendance artwork with animated dial and meters, restrained scroll parallax, kinetic editorial type, a forest widget chapter, and an acid-paper study/invitation treatment. Reduced-motion alternatives included. Validation: lint, production build (isolated .next-verify output), and Prisma schema validation passed. Browser automation was intermittent; mobile visual QA remains unverified.
+
+Restored prior homepage coverage in the new design: catch-up and task screen crops, marks/CGPA visual, offline sync preview, class/deadline reminders, feature ribbon, all widget variants, and the static Today phone showcase. Interactive phone behavior stays paused.
+
+Homepage refinement: removed the duplicate phone showcase, repeated feature summaries, repeated reminders card, feature marquee and redundant interlude. Kept one dedicated widget section, one essentials row and the working calculators/flashcards. Added a large responsive VESPOR wordmark to the footer.
+
+Public page refinement: redesigned waitlist (including confirmation state), pricing, FAQ with topic navigation, and support with direct email/data help. Preserved plan entitlements, FAQ content and existing signup behavior. Added restrained scroll entrances, staggered copy and phone motion to feature cards, with reduced-motion support. Simplified repeated marketing copy. Footer now uses dim title-case Vespor in the logo font, with descender space so the p is fully visible.
+
+Validation for public-page refinements: npm run lint, isolated production build, and Prisma schema validation passed. Waitlist, confirmation, pricing, FAQ, support and features all returned HTTP 200 locally. Footer descender clipping corrected with visible overflow, 1.15 line height and bottom padding.
+
+Restored all eight distinct homepage widget assets in one responsive gallery, including small/medium class, attendance and deadline widgets, the day overview and lock-screen widgets. FAQ answers now use individual expandable cards across the homepage, FAQ and pricing pages.

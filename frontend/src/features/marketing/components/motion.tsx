@@ -19,7 +19,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 28,
+  y = 14,
 }: {
   children: ReactNode
   className?: string
@@ -30,10 +30,10 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
+      initial={reduce ? false : { y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-      transition={{ duration: 0.7, ease: EASE, delay }}
+      transition={{ duration: 0.45, ease: EASE, delay }}
     >
       {children}
     </motion.div>
@@ -41,7 +41,13 @@ export function Reveal({
 }
 
 /** Children pop in one after another with a little bounce. */
-export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
+export function Stagger({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
   const reduce = useReducedMotion()
   return (
     <motion.div
@@ -56,13 +62,24 @@ export function Stagger({ children, className }: { children: ReactNode; classNam
   )
 }
 
-export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
+export function StaggerItem({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
   return (
     <motion.div
       className={className}
       variants={{
         hidden: { opacity: 0, y: 30, scale: 0.96 },
-        shown: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 260, damping: 22 } },
+        shown: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { type: "spring", stiffness: 260, damping: 22 },
+        },
       }}
     >
       {children}
@@ -88,8 +105,13 @@ export function Float({
   return (
     <motion.div
       className={className}
-      animate={reduce ? undefined : { y: [0, -distance, 0] }}
-      transition={{ duration, ease: "easeInOut", repeat: Infinity, delay }}
+      animate={reduce ? { y: 0 } : { y: [0, -Math.min(distance, 3), 0] }}
+      transition={{
+        duration: Math.max(duration, 6),
+        ease: "easeInOut",
+        repeat: reduce ? 0 : Infinity,
+        delay,
+      }}
     >
       {children}
     </motion.div>
@@ -97,7 +119,13 @@ export function Float({
 }
 
 /** A card that tilts toward the pointer and lifts on hover. */
-export function TiltCard({ children, className }: { children: ReactNode; className?: string }) {
+export function TiltCard({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
   const reduce = useReducedMotion()
   const rx = useMotionValue(0)
   const ry = useMotionValue(0)
@@ -107,14 +135,18 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
   return (
     <motion.div
       className={cn("[transform-style:preserve-3d]", className)}
-      style={reduce ? undefined : { rotateX: sx, rotateY: sy, transformPerspective: 900 }}
-      whileHover={reduce ? undefined : { y: -6 }}
+      style={
+        reduce
+          ? undefined
+          : { rotateX: sx, rotateY: sy, transformPerspective: 900 }
+      }
+      whileHover={reduce ? undefined : { y: -2 }}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
       onPointerMove={(e) => {
         if (reduce || e.pointerType !== "mouse") return
         const r = e.currentTarget.getBoundingClientRect()
-        rx.set(((e.clientY - r.top) / r.height - 0.5) * -8)
-        ry.set(((e.clientX - r.left) / r.width - 0.5) * 8)
+        rx.set(((e.clientY - r.top) / r.height - 0.5) * -3)
+        ry.set(((e.clientX - r.left) / r.width - 0.5) * 3)
       }}
       onPointerLeave={() => {
         rx.set(0)
@@ -141,8 +173,14 @@ export function HeroStage({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
-  const p: MotionValue<number> = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  })
+  const p: MotionValue<number> = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+  })
   const leftX = useTransform(p, [0.3, 0.7], [0, -40])
   const rightX = useTransform(p, [0.3, 0.7], [0, 40])
   const leftR = useTransform(p, [0.3, 0.7], [-8, -12])
@@ -150,7 +188,10 @@ export function HeroStage({
   const centerY = useTransform(p, [0.3, 0.7], [0, -30])
 
   return (
-    <div ref={ref} className="relative mx-auto flex h-[560px] w-full max-w-[760px] items-end justify-center sm:h-[640px]">
+    <div
+      ref={ref}
+      className="relative mx-auto flex h-[560px] w-full max-w-[760px] items-end justify-center sm:h-[640px]"
+    >
       <motion.div
         className="absolute bottom-6 left-1/2 hidden -translate-x-[118%] sm:block"
         style={reduce ? { rotate: -8 } : { x: leftX, rotate: leftR }}
@@ -184,9 +225,20 @@ export function HeroStage({
 }
 
 /** An endless horizontal ribbon. Pauses on hover; static with reduced motion. */
-export function Marquee({ children, className }: { children: ReactNode; className?: string }) {
+export function Marquee({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <div className={cn("group relative flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]", className)}>
+    <div
+      className={cn(
+        "group relative flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]",
+        className
+      )}
+    >
       {[0, 1].map((i) => (
         <div
           key={i}

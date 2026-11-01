@@ -93,9 +93,9 @@ export const FAQ: FaqGroup[] = [
 
 export function FaqList({ items }: { items: FaqItem[] }) {
   return (
-    <div className="divide-y divide-m-line overflow-hidden rounded-3xl border border-m-line bg-m-surface">
+    <div className="faq-cards space-y-3">
       {items.map((item) => (
-        <details key={item.q} className="group">
+        <details key={item.q} className="group overflow-hidden rounded-xl border border-m-line bg-m-surface transition-colors open:border-m-mint/50">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-left text-base font-extrabold text-m-ink hover:bg-m-bg [&::-webkit-details-marker]:hidden">
             {item.q}
             <ChevronDown

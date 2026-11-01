@@ -19,13 +19,17 @@ const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 /** A thin mint bar along the top that fills as the page scrolls. */
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 30,
+    restDelta: 0.001,
+  })
   const reduce = useReducedMotion()
   if (reduce) return null
   return (
     <motion.div
       aria-hidden
-      className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-gradient-to-r from-[#45d39b] via-[#289a8a] to-[#2a95c4]"
+      className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-m-surface"
       style={{ scaleX }}
     />
   )
@@ -49,10 +53,17 @@ export function WordsReveal({
         <span key={`${word}-${i}`} className="inline-block whitespace-pre">
           <motion.span
             className={cn("inline-block", wordClassName)}
-            initial={reduce ? false : { opacity: 0, y: "0.45em", filter: "blur(10px)" }}
+            initial={
+              reduce ? false : { opacity: 0, y: "0.45em", filter: "blur(10px)" }
+            }
             // Drop the filter once settled: even blur(0px) keeps each word
             // on its own filtered layer for the life of the page.
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              filter: "blur(0px)",
+              transitionEnd: { filter: "none" },
+            }}
             transition={{ duration: 0.8, ease: EASE, delay: delay + i * 0.08 }}
           >
             {word}
@@ -65,7 +76,13 @@ export function WordsReveal({
 }
 
 /** A glow that follows the pointer across a section. */
-export function Spotlight({ children, className }: { children: ReactNode; className?: string }) {
+export function Spotlight({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   return (
@@ -93,7 +110,13 @@ export function Spotlight({ children, className }: { children: ReactNode; classN
 }
 
 /** A card with a highlight that tracks the pointer along its border. */
-export function SpotlightCard({ children, className }: { children: ReactNode; className?: string }) {
+export function SpotlightCard({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
   const ref = useRef<HTMLDivElement>(null)
   return (
     <div
@@ -126,7 +149,15 @@ export function SpotlightCard({ children, className }: { children: ReactNode; cl
 }
 
 /** Pulls its child gently toward the pointer. */
-export function Magnetic({ children, strength = 0.25, className }: { children: ReactNode; strength?: number; className?: string }) {
+export function Magnetic({
+  children,
+  strength = 0.25,
+  className,
+}: {
+  children: ReactNode
+  strength?: number
+  className?: string
+}) {
   const reduce = useReducedMotion()
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -153,7 +184,13 @@ export function Magnetic({ children, strength = 0.25, className }: { children: R
 }
 
 /** Twinkling sparkles scattered over a section. Decorative. */
-export function SparkleField({ count = 18, className }: { count?: number; className?: string }) {
+export function SparkleField({
+  count = 18,
+  className,
+}: {
+  count?: number
+  className?: string
+}) {
   // Fixed positions (no randomness), so server and client render the same.
   const dots = Array.from({ length: count }, (_, i) => ({
     left: `${(i * 37 + 11) % 100}%`,
@@ -164,7 +201,13 @@ export function SparkleField({ count = 18, className }: { count?: number; classN
     color: i % 3 === 0 ? "#FFD766" : i % 3 === 1 ? "#45D39B" : "#8FD3F4",
   }))
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}>
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-0 -z-10 overflow-hidden",
+        className
+      )}
+    >
       {dots.map((d, i) => (
         <span
           key={i}
@@ -188,10 +231,20 @@ export function SparkleField({ count = 18, className }: { count?: number; classN
 }
 
 /** A bar that fills to `value` (0-1) when it scrolls into view. */
-export function FillBar({ value, className, barClassName }: { value: number; className?: string; barClassName?: string }) {
+export function FillBar({
+  value,
+  className,
+  barClassName,
+}: {
+  value: number
+  className?: string
+  barClassName?: string
+}) {
   const reduce = useReducedMotion()
   return (
-    <div className={cn("h-2 overflow-hidden rounded-full bg-m-line", className)}>
+    <div
+      className={cn("h-2 overflow-hidden rounded-full bg-m-line", className)}
+    >
       <motion.div
         className={cn("h-full rounded-full", barClassName)}
         initial={reduce ? false : { width: 0 }}
@@ -205,13 +258,28 @@ export function FillBar({ value, className, barClassName }: { value: number; cla
 }
 
 /** Moves its child against the scroll for a gentle parallax. */
-export function Parallax({ children, distance = 80, className }: { children: ReactNode; distance?: number; className?: string }) {
+export function Parallax({
+  children,
+  distance = 80,
+  className,
+}: {
+  children: ReactNode
+  distance?: number
+  className?: string
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  })
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance])
   return (
-    <motion.div ref={ref} className={className} style={reduce ? undefined : { y }}>
+    <motion.div
+      ref={ref}
+      className={className}
+      style={reduce ? undefined : { y }}
+    >
       {children}
     </motion.div>
   )

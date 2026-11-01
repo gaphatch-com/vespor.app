@@ -4,9 +4,16 @@ import { ScrollProgress } from "@/features/marketing/components/effects"
 import { PauseOffscreen } from "@/features/marketing/components/pause-offscreen"
 
 /** Every public page: the Mint scope, header, footer and a skip link. */
-export default function MarketingLayout({ children }: { children: React.ReactNode }) {
+export default function MarketingLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
-    <div className="mint flex min-h-screen flex-col">
+    <div className="mint college-theme flex min-h-screen flex-col">
+      <noscript>
+        <style>{`.mint [style*="opacity:0"], .mint [style*="opacity: 0"] { opacity: 1 !important; transform: none !important; }`}</style>
+      </noscript>
       <ScrollProgress />
       <PauseOffscreen />
       <a
@@ -16,7 +23,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
       <SiteFooter />

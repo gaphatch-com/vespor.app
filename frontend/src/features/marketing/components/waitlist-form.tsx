@@ -17,8 +17,17 @@ const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
  * accounts on /launching-soon until they're let in. Without Clerk it falls
  * back to an email-only form posting to /api/waitlist.
  */
-export function WaitlistForm({ location }: { compact?: boolean; location: string }) {
-  return CLERK_CONFIGURED ? <ClerkWaitlistButton location={location} /> : <EmailForm location={location} />
+export function WaitlistForm({
+  location,
+}: {
+  compact?: boolean
+  location: string
+}) {
+  return CLERK_CONFIGURED ? (
+    <ClerkWaitlistButton location={location} />
+  ) : (
+    <EmailForm location={location} />
+  )
 }
 
 /** Where new and returning accounts land while the launch gate is on. */
@@ -41,14 +50,19 @@ function ClerkWaitlistButton({ location }: { location: string }) {
       className="group flex w-full items-center gap-3 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 text-left shadow-[0_12px_30px_-18px_rgba(18,38,30,0.45)] transition-colors hover:border-m-mint focus-visible:border-m-mint"
     >
       <Mail className="h-5 w-5 shrink-0 text-m-ink-muted" aria-hidden />
-      <span className="flex-1 truncate text-base text-m-ink-muted">Enter your email</span>
-      <span className="relative inline-flex min-h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
+      <span className="flex-1 truncate text-base text-m-ink-muted">
+        Enter your email
+      </span>
+      <span className="relative inline-flex min-h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[shine_3.2s_ease-in-out_infinite] motion-reduce:animate-none"
         />
         <span className="relative">Join the waitlist</span>
-        <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+        <ArrowRight
+          className="relative h-4 w-4 transition-transform group-hover:translate-x-1"
+          aria-hidden
+        />
       </span>
     </button>
   )
@@ -67,7 +81,8 @@ function EmailForm({ location }: { location: string }) {
     setState("sending")
     setError(null)
     try {
-      const source = new URLSearchParams(window.location.search).get("ref") || location
+      const source =
+        new URLSearchParams(window.location.search).get("ref") || location
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -75,7 +90,10 @@ function EmailForm({ location }: { location: string }) {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => null)
-        setError(data?.error || "That didn't go through. Check your email address and try again.")
+        setError(
+          data?.error ||
+            "That didn't go through. Check your email address and try again."
+        )
         setState("idle")
         return
       }
@@ -89,17 +107,24 @@ function EmailForm({ location }: { location: string }) {
 
   if (state === "done") {
     return (
-      <div role="status" className="flex flex-col items-center rounded-[28px] border border-m-line bg-m-surface p-8 text-center">
+      <div
+        role="status"
+        className="flex flex-col items-center rounded-[28px] border border-m-line bg-m-surface p-8 text-center"
+      >
         <Mascot pose="celebrating" size={96} />
-        <p className="mt-3 text-2xl font-black text-m-ink">You&rsquo;re on the list</p>
-        <p className="mt-2 max-w-sm text-m-ink-muted">We&rsquo;ll email you when Vespor opens for you.</p>
+        <p className="mt-3 text-2xl font-black text-m-ink">
+          You&rsquo;re on the list
+        </p>
+        <p className="mt-2 max-w-sm text-m-ink-muted">
+          We&rsquo;ll email you when Vespor opens for you.
+        </p>
       </div>
     )
   }
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="flex w-full items-center gap-2 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 focus-within:border-m-mint">
+      <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center focus-within:border-m-mint">
         <label htmlFor={`${location}-email`} className="sr-only">
           Email address
         </label>
@@ -111,22 +136,33 @@ function EmailForm({ location }: { location: string }) {
           placeholder="Enter your email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-base text-m-ink placeholder:text-m-ink-muted outline-none"
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-m-line bg-m-bg px-4 text-base text-m-ink placeholder:text-m-ink-muted focus:border-m-mint"
         />
         <button
           type="submit"
           disabled={state === "sending"}
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-b from-[#45d39b] to-m-mint px-5 text-sm font-extrabold text-m-on-mint active:scale-[0.97] disabled:opacity-70"
+            "inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-m-mint px-5 text-sm font-extrabold text-m-on-mint active:scale-[0.97] disabled:opacity-70"
           )}
         >
-          {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          {state === "sending" && (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          )}
           Join the waitlist
         </button>
       </div>
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+      <div
+        aria-hidden
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+      >
         <label htmlFor={`${location}-website`}>Website</label>
-        <input id={`${location}-website`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        <input
+          id={`${location}-website`}
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
       </div>
       {error && (
         <p role="alert" className="mt-2 text-sm font-bold text-m-coral">

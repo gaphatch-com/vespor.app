@@ -1,13 +1,20 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Mail } from "lucide-react"
-import { Backdrop, Card, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
+import {
+  Backdrop,
+  Card,
+  Container,
+  Section,
+  SectionHeading,
+} from "@/features/marketing/components/ui"
 import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
 import { ContactForm } from "./contact-form"
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Questions, feedback or a bug to report? Write to the Vespor team.",
+  description:
+    "Questions, feedback or a bug to report? Write to the Vespor team.",
   alternates: { canonical: "/contact" },
 }
 
@@ -17,6 +24,7 @@ export default function ContactPage() {
       <Backdrop className="opacity-70" fade />
       <Container className="max-w-5xl">
         <SectionHeading
+          as="h1"
           eyebrow="Contact"
           title="Say hello."
           lead="Questions, feedback, a feature you wish Vespor had, or a bug you found. We read everything."
@@ -34,14 +42,22 @@ export default function ContactPage() {
               </a>
             </Card>
             <Card>
-              <h2 className="text-lg font-black text-m-ink">Need help with the app?</h2>
+              <h2 className="text-lg font-black text-m-ink">
+                Need help with the app?
+              </h2>
               <p className="mt-1 text-m-ink-muted">
                 The{" "}
-                <Link href="/faq" className="font-bold text-m-mint-deep underline underline-offset-4">
+                <Link
+                  href="/faq"
+                  className="font-bold text-m-mint-deep underline underline-offset-4"
+                >
                   FAQ
                 </Link>{" "}
                 and{" "}
-                <Link href="/support" className="font-bold text-m-mint-deep underline underline-offset-4">
+                <Link
+                  href="/support"
+                  className="font-bold text-m-mint-deep underline underline-offset-4"
+                >
                   support page
                 </Link>{" "}
                 answer the common questions.
