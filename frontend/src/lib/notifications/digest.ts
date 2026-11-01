@@ -1,6 +1,10 @@
 import { prisma } from "@/lib/prisma"
 import type { DayOfWeek } from "@prisma/client"
-import { countSessions, marginSentence, summarize } from "@/lib/attendance/bunk-calculator"
+import {
+  countSessions,
+  marginSentence,
+  summarize,
+} from "@/lib/attendance/bunk-calculator"
 import {
   dateKey,
   frequencyLabel,
@@ -104,6 +108,49 @@ export function localDate(now: Date, timezone: string): string {
   }
 }
 
+/** Offset of `timezone` at `date`: wall-clock-as-UTC minus the real instant. */
+function tzOffsetMs(date: Date, timezone: string): number {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(date)
+    const n = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((p) => p.type === type)?.value)
+    const asUtc = Date.UTC(
+      n("year"),
+      n("month") - 1,
+      n("day"),
+      n("hour"),
+      n("minute"),
+      n("second")
+    )
+    return asUtc - date.getTime()
+  } catch {
+    return 0
+  }
+}
+
+/** Instant of local midnight for a YYYY-MM-DD civil date in `timezone`.
+ *  Used for DateTime comparisons (e.g. Assessment.scheduledAt). Do NOT use for
+ *  @db.Date columns — those stay on UTC midnight of the calendar day. */
+export function zonedMidnight(ymd: string, timezone: string): Date {
+  const [y, m, d] = ymd.split("-").map(Number)
+  let utc = Date.UTC(y, m - 1, d, 0, 0, 0)
+  // DST / offset can shift the guess; two passes is enough for all IANA zones.
+  for (let i = 0; i < 2; i++) {
+    const offset = tzOffsetMs(new Date(utc), timezone)
+    utc = Date.UTC(y, m - 1, d, 0, 0, 0) - offset
+  }
+  return new Date(utc)
+}
+
 export type DigestPrefs = {
   digestEnabled: boolean
   digestTime: string
@@ -189,15 +236,20 @@ export async function buildDigest(
   timezone = "Asia/Kolkata"
 ): Promise<Digest> {
   const today = localDate(now, timezone)
-  const todayStart = new Date(`${today}T00:00:00.000Z`)
+  // @db.Date columns (attendance) are stored as UTC midnight of the civil day.
+  const todayDateOnly = new Date(`${today}T00:00:00.000Z`)
+  // DateTime columns (assessments) need the real local-midnight Instant so an
+  // exam at 09:00 IST is not dropped because we compared against UTC midnight
+  // of the same YYYY-MM-DD (BUG-031).
+  const todayStart = zonedMidnight(today, timezone)
   const dayIndex = new Date(`${today}T12:00:00.000Z`).getUTCDay()
 
   // lib/habit-tracker.ts keys days off a Date's LOCAL parts (getFullYear /
   // getMonth / getDate), but "today" here is the *user's* local date, which is
   // rarely the server's. Constructing from the parts of `today` makes
   // dateKey() return `today` exactly, whatever timezone the runtime is in —
-  // passing `todayStart` instead would silently shift the day for any server
-  // west of UTC.
+  // passing `todayDateOnly` instead would silently shift the day for any
+  // server west of UTC.
   const [ty, tm, td] = today.split("-").map(Number)
   const habitToday = new Date(ty, tm - 1, td)
   const habitWeekStart = startOfWeek(habitToday)
@@ -274,7 +326,7 @@ export async function buildDigest(
         userId,
         status: null,
         sessionStatus: { not: "CANCELLED" },
-        date: { lte: todayStart },
+        date: { lte: todayDateOnly },
       },
     }),
     // Only this Mon–Sun week's logs are loaded: that is everything
