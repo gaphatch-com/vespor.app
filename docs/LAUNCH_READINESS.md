@@ -1,4 +1,4 @@
-# Launch readiness — Beta V1, 10 August 2026
+# Launch readiness — Beta V1, 15 October 2026
 
 Written 2026-08-01. Ordered by *when you must start it*, not by importance —
 two of these have external latency and cannot be done on the 9th.

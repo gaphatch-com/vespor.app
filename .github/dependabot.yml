@@ -6,6 +6,25 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Stack is pinned (CLAUDE.md "Tech stack (locked)"): Clerk v6 needs Next 14,
+    # shadcn v2 needs Tailwind 3 / React 18. Majors are deliberate upgrades.
+    ignore:
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-config-next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@clerk/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
     groups:
       # Batch minor/patch bumps into one PR to reduce noise
       minor-and-patch:
