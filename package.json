@@ -34,5 +34,11 @@
   },
   "devDependencies": {
     "prettier": "^3.9.10"
+  },
+  "overrides": {
+    "next": "14.2.35"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

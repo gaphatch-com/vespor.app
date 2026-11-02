@@ -54,9 +54,7 @@ async function main() {
     }
 
     if (!EXECUTE) {
-      console.log(
-        "\nDry run only. Re-run with --execute to delete these rows."
-      )
+      console.log("\nDry run only. Re-run with --execute to delete these rows.")
       return
     }
 
@@ -66,7 +64,15 @@ async function main() {
     }
 
     const result = await prisma.university.deleteMany({
-      where: { id: { in: candidates.map((u) => u.id) } },
+      where: {
+        id: { in: candidates.map((u) => u.id) },
+        // Re-check at deletion time: a candidate may have gained references
+        // after the preview query. Never detach those students or files.
+        studentProfiles: { none: {} },
+        communityFiles: { none: {} },
+        forumPosts: { none: {} },
+        studyGroups: { none: {} },
+      },
     })
     console.log(`Deleted ${result.count} row(s).`)
   } finally {
