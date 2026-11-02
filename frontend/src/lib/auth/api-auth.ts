@@ -6,6 +6,7 @@ import {
   devBypassRequested,
   type DevBypassConfig,
 } from "@/lib/auth/dev-bypass"
+import { relinkUserByVerifiedEmail } from "@/lib/auth/clerk-relink"
 
 // True when the keys needed for authed DB calls are present.
 export function serviceConfigured() {
@@ -95,8 +96,28 @@ export async function getOrCreateCurrentUser() {
   }
 
   const clerkUser = await currentUser()
-  const email = clerkUser?.emailAddresses?.[0]?.emailAddress
+  const primary =
+    clerkUser?.emailAddresses?.find(
+      (e) => e.id === clerkUser.primaryEmailAddressId
+    ) ?? clerkUser?.emailAddresses?.[0]
+  const email = primary?.emailAddress
   if (!email) return null
+
+  // A known email under an unknown clerkId = an existing student arriving from
+  // another Clerk instance (dev → production, DEC-054). Re-attach their row
+  // instead of trying to create a duplicate (User.email is unique).
+  if (primary?.verification?.status === "verified") {
+    const relinked = await relinkUserByVerifiedEmail(clerkId, email)
+    if (relinked) {
+      cacheSet(userCache, clerkId, {
+        id: relinked.id,
+        plan: relinked.plan,
+        email: relinked.email,
+        name: relinked.name,
+      })
+      return relinked
+    }
+  }
 
   const name =
     [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ") ||
@@ -106,7 +127,9 @@ export async function getOrCreateCurrentUser() {
   // concurrent first-hits (the dashboard fires several API calls at once on
   // first login) both find nothing and both insert, and the loser gets a
   // P2002 on clerk_id. Losing that race means the row exists, which is the
-  // outcome we wanted, so re-read it instead of failing the request.
+  // outcome we wanted, so re-read it instead of failing the request. A P2002
+  // on `email` instead (unverified address, or a relink refused above) leaves
+  // no row for this clerkId: treat as unauthenticated rather than a 500.
   let user
   try {
     user = await prisma.user.upsert({
@@ -125,7 +148,12 @@ export async function getOrCreateCurrentUser() {
       err.code === "P2002"
     ) {
       user = await prisma.user.findUnique({ where: { clerkId } })
-      if (!user) throw err
+      if (!user) {
+        console.warn(
+          `[api-auth] clerk ${clerkId}: email already owned by another user; not creating a duplicate`
+        )
+        return null
+      }
     } else {
       throw err
     }

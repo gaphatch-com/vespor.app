@@ -8,7 +8,7 @@ This project builds at **`/Users/nishhaamm/Desktop/projects/vespor`** (local SSD
 
 ## What Vespor is
 
-An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: August 10, 2026** (moved from Aug 1 on 2026-08-01 — founder call; `LAUNCH_DATE`/`LAUNCH_LABEL` in `frontend/src/features/marketing/marketing.ts` are the single source the public countdowns and prose both read).
+An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: October 15, 2026** (moved Aug 1 → Aug 10 → Oct 15; DEC-050, DEC-054 on 2026-09-30 — founder call; `LAUNCH_DATE`/`LAUNCH_LABEL` in `frontend/src/features/marketing/marketing.ts` are the single source the public countdowns and prose both read).
 
 - **Source of truth for scope:** `docs/Vespor_PRD_BetaV1.md` + `docs/Vespor_Sprint{1..5}_PRD.md`. If it's not in the PRD, it's not in Beta V1.
 - **How we build it (roadmap, agents, skills, service setup, risks, live task checklist):** `docs/BUILD_PLAN.md`. Keep this updated as days complete.
@@ -70,7 +70,7 @@ npm run db:seed      # seed the 6 system grade scales; db:seed:demo seeds a demo
                      #  and rows are created on first use. See DEC-037)
 ```
 
-There is **no automated test suite** in this repo (no Jest/Vitest/Playwright, no `*.test.ts` files) — CI (`.github/workflows/ci.yml`) instead runs `npm run lint`, `tsc --noEmit` for `frontend/` and `backend/`, `prisma validate`, `npm run build`, and a report-only `npm audit`. Treat those as the correctness bar for a change: lint + build + `prisma validate` clean.
+The frontend has a **Vitest unit test suite** (`npm run test -w frontend`) — CI (`.github/workflows/ci.yml`) instead runs `npm run lint`, `tsc --noEmit` for `frontend/` and `backend/`, `prisma validate`, `npm run build`, and a report-only `npm audit`. Treat those as the correctness bar for a change: lint + build + `prisma validate` clean.
 
 Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/integrations/supabase.ts` (browser client), `frontend/src/lib/integrations/supabase-server.ts` (admin factory, service-role key — never import client-side), `frontend/src/lib/auth/api-auth.ts` (auth + user cache, see below), `frontend/src/lib/auth/rate-limit.ts`, `frontend/src/middleware.ts`, `frontend/src/store/app-store.ts`, `frontend/src/components/layout/providers.tsx` (Clerk guarded + Query + Theme + Toaster), `frontend/src/types/index.ts`.
 

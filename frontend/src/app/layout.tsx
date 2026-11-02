@@ -4,7 +4,6 @@ import {
   Hanken_Grotesk,
   Instrument_Serif,
   JetBrains_Mono,
-  Nunito,
 } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/components/layout/providers"
@@ -43,15 +42,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 })
 
-// Mint: the public site's typeface (rounded, friendly). The fonts above stay
-// for the admin panel and sign-in.
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-nunito",
-  display: "swap",
-})
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://vespor.app"),
   title: {
@@ -66,6 +56,7 @@ export const metadata: Metadata = {
       ? "Attendance you can trust, a timetable that reminds you, marks and CGPA in one place, and an AI study buddy. The student app for college life, coming to iPhone and Android."
       : "Vespor is a new app for students, in development for iPhone and Android. Join the waitlist to be first in.",
   applicationName: "Vespor",
+  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
   // Icons come from the file conventions in this folder: favicon.ico (16,
   // 32, 48), icon.svg (the mascot, sharp at any size) and apple-icon.png (180).
   formatDetection: { telephone: false },
@@ -74,8 +65,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // Mint page background; ThemeColorMeta re-syncs it when the theme toggles.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3FBF6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1A15" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F6F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#F7F6F2" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -89,7 +80,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${bricolage.variable} ${hanken.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${nunito.variable} font-sans antialiased`}
+        className={`${bricolage.variable} ${hanken.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
       >
         <Providers>{children}</Providers>
       </body>

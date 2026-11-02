@@ -16,7 +16,7 @@ _Deeper detail lives in `docs/` — this file is the map. The living trackers (f
 - **On Jul 3 the "student streams" feature shipped end-to-end** (4 PRs merged): students pick Engineering / Medical / Other at onboarding, and the whole app (community library, AI tools) tailors itself to their stream. This is the core of the Engineering + Medical "modes" strategy.
 - **GitHub org migration complete (Jul 14):** org `gaphatch-com` created; repo transferred from `devcnisham/vespor` → `gaphatch-com/vespor.app`; 4 collaborators invited (pending); 6 long-lived branches + 3 GitHub Projects created for team workflow.
 - **What's actually left before Beta**: connect the money services (Stripe, Razorpay), Resend + Sentry/PostHog keys, reconnect the Vercel GitHub App, production Clerk instance, cross-browser/perf QA, lawyer-review the legal pages, record the demo video, and flip **both** launch switches (the `ADMIN_EMAILS` gate #158 *and* `NEXT_PUBLIC_WAITLIST_MODE` — RISK-18). The **Telegram + WhatsApp bots are no longer on this list** — they moved to v1.1 (DEC-041). Walk `VERSION_CHECKLIST.md` on production before calling it done. MVP itself already shipped (Jul 6, 10/10 E2E).
-- **Dates: MVP July 6, 2026 (shipped) · Beta V1 August 10, 2026** (postponed from Aug 1 on 2026-08-01, DEC-050).
+- **Dates: MVP July 6, 2026 (shipped) · Beta V1 October 15, 2026** (postponed from Aug 1 → Aug 10 → Oct 15; DEC-050, DEC-054).
 
 ---
 
@@ -203,7 +203,7 @@ npm run db:seed:demo # demo data
 4. ⬜ Demo video + one-pager · decide waitlist-vs-open sign-up (`NEXT_PUBLIC_WAITLIST_MODE`)
    → MVP can **ship now** on the dev Clerk instance at `vespor-in.vercel.app`.
 
-### Before Beta (August 10)
+### Before Beta (October 15)
 
 5. **Production Clerk instance** — Clerk prod instance, `pk_live`/`sk_live`, `CLERK_WEBHOOK_SECRET`. (The `vespor.ed.co` custom domain plan was dropped 2026-07-14 — `vespor.app` is the only production domain, no DNS work needed here.)
 6. **Stripe** keys + webhook → billing live · **Razorpay** approval + keys (start now — slow)

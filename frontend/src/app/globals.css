@@ -1,6 +1,6 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 /* Mint tokens for the public site, generated from design/tokens.json. */
-@import './mint.generated.css';
+@import "./mint.generated.css";
 
 /* tailwindcss-animate is a v3 plugin; v4 loads it with @plugin rather than
    through the (now deleted) JS config's plugins array.
@@ -1373,7 +1373,7 @@ input[type="range"].vespor-range::-moz-range-thumb {
   --color-m-coral: rgb(var(--m-coral));
   --color-m-coral-tint: rgb(var(--m-coral-tint));
   --color-m-sky: rgb(var(--m-sky));
-  --font-mint: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-mint: var(--font-sans-body), system-ui, sans-serif;
 }
 
 .mint {
@@ -1563,4 +1563,558 @@ html:has(.mint) body {
 [data-offscreen],
 [data-offscreen] * {
   animation-play-state: paused !important;
+}
+
+/* Public web identity: paper, graphite and forest. App/native tokens remain independent. */
+.mint.college-theme {
+  --m-bg: 247 246 242;
+  --m-surface: 255 255 252;
+  --m-ink: 30 35 33;
+  --m-ink-muted: 91 98 93;
+  --m-line: 221 224 216;
+  --m-mint: 35 73 57;
+  --m-on-mint: 255 255 252;
+  --m-mint-deep: 35 73 57;
+  --m-butter: 228 220 198;
+  --m-on-butter: 44 42 34;
+  --m-coral: 151 63 45;
+  --m-coral-tint: 244 233 227;
+  --m-sky: 211 220 221;
+  --background: 48 24% 96%;
+  --foreground: 156 8% 13%;
+  --card: 60 100% 99%;
+  --card-foreground: 156 8% 13%;
+  --primary: 155 35% 21%;
+  --primary-foreground: 60 100% 99%;
+  --muted-foreground: 137 4% 37%;
+  --border: 85 11% 86%;
+  --ring: 155 35% 21%;
+}
+
+.college-theme :is(h1, h2, h3) {
+  font-family: var(--font-sans-body), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.college-theme .font-black {
+  font-weight: 650;
+}
+.college-theme .font-extrabold {
+  font-weight: 600;
+}
+.college-theme :is(.rounded-3xl, .rounded-2xl) {
+  border-radius: 12px;
+}
+.college-theme [class*="rounded-[32px]"],
+.college-theme [class*="rounded-[28px]"],
+.college-theme [class*="rounded-[24px]"] {
+  border-radius: 14px;
+}
+.college-theme :is(button, input, summary, nav a) {
+  border-radius: 8px;
+}
+.college-theme header {
+  background: rgb(var(--m-bg));
+  border-color: rgb(var(--m-line));
+  box-shadow: none;
+}
+
+/* The wordmark has its own editorial voice; navigation stays plain and legible. */
+.college-theme .vespor-wordmark {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.college-theme header nav,
+.college-theme header a:not(:has(.vespor-wordmark)),
+.college-theme header summary {
+  font-family: var(--font-sans-body), "Segoe UI", Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .college-theme header .vespor-wordmark {
+    transition: letter-spacing 220ms ease;
+  }
+  .college-theme header a:hover .vespor-wordmark {
+    letter-spacing: 0;
+  }
+  .college-theme header a > span > svg {
+    transition: transform 250ms ease;
+  }
+  .college-theme header a:hover > span > svg {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  .college-theme :is(button, a)[class*="bg-m-mint"] {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+  .college-theme :is(button, a)[class*="bg-m-mint"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(var(--m-mint) / 0.16);
+  }
+  .college-theme :is(button, a)[class*="bg-m-mint"]:active {
+    transform: translateY(0);
+  }
+}
+
+/* Product chapters below the preserved homepage introduction. */
+.semester-story .semester-faq > div {
+  border-inline: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.semester-story .semester-faq summary {
+  padding-block: 22px;
+  padding-inline: 24px;
+}
+.semester-story .semester-faq details > p {
+  padding-inline: 24px;
+  max-width: 55ch;
+  line-height: 1.7;
+}
+.mint:has(.semester-story) footer {
+  --m-surface: 27 48 39;
+  --m-ink: 245 244 237;
+  --m-ink-muted: 184 198 187;
+  --m-mint: 214 226 213;
+  --m-mint-deep: 214 226 213;
+  --m-line: 63 82 70;
+  --m-bg: 27 48 39;
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .semester-story a svg {
+    transition: transform 200ms ease;
+  }
+  .semester-story a:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* Art-directed semester story: ink panels, paper objects and kinetic typography. */
+.semester-story {
+  --story-ink: 27 48 39;
+  --story-paper: 247 246 242;
+  --story-acid: 223 237 167;
+}
+.feature-opener {
+  border-radius: 22px;
+}
+.feature-manifesto {
+  --m-ink: 247 246 242;
+  --m-ink-muted: 184 198 187;
+  --m-mint-deep: 223 237 167;
+  --m-mint: 223 237 167;
+  --m-line: 76 94 81;
+  color: rgb(var(--m-ink));
+  background: rgb(var(--story-ink));
+}
+.feature-manifesto h2 {
+  font-size: clamp(2.5rem, 4.5vw, 4.2rem);
+  line-height: 1.04;
+}
+.feature-manifesto h2 span {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.attendance-artwork {
+  position: relative;
+  isolation: isolate;
+  min-height: 580px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 45px 85px;
+  overflow: hidden;
+  background: rgb(var(--m-line) / 0.5);
+}
+.artwork-orbit {
+  position: absolute;
+  z-index: -1;
+  width: 460px;
+  height: 460px;
+  border: 1px solid rgb(var(--m-mint) / 0.14);
+  border-radius: 50%;
+}
+.orbit-two {
+  width: 640px;
+  height: 640px;
+}
+.artwork-coordinate {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: rgb(var(--m-ink-muted));
+}
+.attendance-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding: 28px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 5px;
+  background: rgb(var(--m-surface));
+  box-shadow: 0 25px 60px -30px rgb(var(--story-ink) / 0.4);
+}
+.attendance-sheet::before {
+  content: "";
+  position: absolute;
+  inset: -7px 8px 7px -8px;
+  z-index: -1;
+  background: rgb(var(--m-surface));
+  border: 1px solid rgb(var(--m-line));
+  transform: rotate(-4deg);
+}
+.attendance-dial {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+}
+.attendance-dial strong {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 35px;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+}
+.attendance-dial strong span {
+  font-size: 15px;
+  margin-top: 12px;
+  letter-spacing: 0;
+}
+.attendance-note {
+  position: absolute;
+  bottom: 34px;
+  right: 18px;
+  width: 160px;
+  padding: 20px;
+  background: rgb(var(--story-acid));
+  color: rgb(var(--story-ink));
+  box-shadow: 0 12px 26px -18px rgb(var(--story-ink) / 0.55);
+}
+.attendance-note strong {
+  display: block;
+  font-size: 58px;
+  font-weight: 500;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.attendance-note > span:last-child {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.kinetic-statement {
+  overflow: hidden;
+  padding: 40px 0 100px;
+  text-align: center;
+}
+.kinetic-type {
+  white-space: nowrap;
+  font-size: clamp(2.5rem, 8.5vw, 8.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.065em;
+  font-weight: 500;
+}
+.kinetic-type em {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  color: rgb(var(--m-mint));
+}
+.study-artboard {
+  position: relative;
+  padding-block: 55px;
+  background: rgb(var(--story-acid) / 0.4);
+  border-radius: 4px;
+}
+.study-artboard::after {
+  content: "03 / STUDY";
+  position: absolute;
+  bottom: 15px;
+  right: 20px;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgb(var(--m-ink-muted));
+}
+.widget-chapter {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--m-butter) / 0.24);
+  color: rgb(var(--m-ink));
+}
+.widget-chapter::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(var(--m-line) / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--m-line) / 0.25) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.widget-chapter > div {
+  position: relative;
+}
+.widget-chapter img {
+  filter: drop-shadow(0 16px 22px rgb(var(--story-ink) / 0.12));
+}
+.final-invitation {
+  position: relative;
+  overflow: hidden;
+  padding-block: 70px;
+  background: rgb(var(--story-acid) / 0.55);
+  border: 0;
+  border-radius: 4px;
+}
+.final-invitation h2 {
+  font-size: clamp(3rem, 5.5vw, 5rem);
+  line-height: 0.98;
+}
+.semester-story #bunk-demo h2,
+.semester-story .semester-faq h2 {
+  letter-spacing: -0.05em;
+}
+@media (max-width: 640px) {
+  .attendance-artwork {
+    min-height: 530px;
+    padding: 50px 24px 90px;
+  }
+  .attendance-sheet {
+    padding: 24px;
+  }
+  .attendance-dial {
+    width: 110px;
+    height: 110px;
+  }
+  .attendance-note {
+    right: 12px;
+    bottom: 20px;
+    width: 140px;
+    padding: 16px;
+  }
+  .kinetic-statement {
+    padding-block: 15px 60px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kinetic-type {
+    white-space: normal;
+    padding-inline: 24px;
+  }
+}
+
+/* The footer closes with a full-width typographic brand signature. */
+.footer-wordmark {
+  padding-top: 20px;
+  padding-bottom: 0.2em;
+  overflow: visible;
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-size: clamp(4rem, 16.8vw, 14.2rem);
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  text-align: center;
+  color: rgb(var(--m-ink) / 0.16);
+  user-select: none;
+}
+.mint:has(.semester-story) .footer-wordmark {
+  color: rgb(var(--m-ink) / 0.16);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer-wordmark {
+    transition: color 400ms ease;
+  }
+  .footer-wordmark:hover {
+    color: rgb(var(--m-ink) / 0.22);
+  }
+}
+
+/* Waitlist: an editorial invitation paired with a quiet signup panel. */
+.waitlist-spread {
+  border-radius: 18px;
+}
+.waitlist-editorial {
+  min-height: 650px;
+  --m-ink: 247 246 242;
+  --m-ink-muted: 190 205 193;
+  --m-line: 76 94 81;
+  --m-mint: 223 237 167;
+  --m-bg: 27 48 39;
+  background: rgb(var(--m-bg));
+  color: rgb(var(--m-ink));
+}
+.waitlist-editorial h2 {
+  letter-spacing: -0.05em;
+}
+.waitlist-serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: rgb(var(--m-mint));
+}
+.waitlist-orbit {
+  position: absolute;
+  pointer-events: none;
+  bottom: -190px;
+  right: -200px;
+  height: 500px;
+  width: 500px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--m-line) / 0.6);
+  box-shadow:
+    0 0 0 55px rgb(var(--m-line) / 0.1),
+    0 0 0 110px rgb(var(--m-line) / 0.06);
+}
+.waitlist-signup form > div:first-child {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.waitlist-signup input[type="email"] {
+  min-height: 52px;
+}
+.waitlist-signup form button[type="submit"] {
+  min-height: 52px;
+}
+.waitlist-signup > div > button {
+  flex-wrap: wrap;
+  border-radius: 10px;
+  padding: 16px;
+  gap: 12px;
+  box-shadow: none;
+}
+.waitlist-signup > div > button > span:last-child {
+  width: 100%;
+  justify-content: center;
+  border-radius: 6px;
+}
+.waitlist-signup > div > button > span:last-child > span[aria-hidden] {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .waitlist-editorial {
+    min-height: 520px;
+  }
+}
+@media (max-width: 639px) {
+  .waitlist-editorial {
+    min-height: auto;
+  }
+  .waitlist-editorial h2 {
+    font-size: 3.25rem;
+  }
+  .waitlist-editorial > div:first-child > div > span {
+    max-width: 170px;
+    text-align: right;
+    line-height: 1.6;
+  }
+}
+
+/* Shared public pages use the same restrained type, borders and ink palette. */
+.public-detail-page {
+  color: rgb(var(--m-ink));
+}
+.public-page-heading h1 {
+  max-width: 18ch;
+  letter-spacing: -0.05em;
+}
+.public-ink-panel {
+  --m-bg: 27 48 39;
+  --m-surface: 27 48 39;
+  --m-ink: 247 246 242;
+  --m-ink-muted: 190 205 193;
+  --m-mint: 223 237 167;
+  --m-mint-deep: 223 237 167;
+  --m-on-mint: 27 48 39;
+  --m-line: 76 94 81;
+  background: rgb(var(--m-bg));
+  color: rgb(var(--m-ink));
+}
+.public-faq > div {
+  border-inline: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.public-faq summary {
+  padding-inline: 24px;
+  padding-block: 22px;
+  font-weight: 500;
+}
+.public-faq details > p {
+  padding-inline: 24px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.public-faq summary:hover {
+  background: transparent;
+  color: rgb(var(--m-mint-deep));
+}
+
+/* Calculator layout responds to its own column, not the browser width. */
+.bunk-demo {
+  container-type: inline-size;
+}
+.bunk-step {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 8px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+}
+.bunk-step:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+.bunk-step:enabled:hover {
+  border-color: rgb(var(--m-mint));
+}
+@container (min-width: 460px) {
+  .bunk-demo-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Feature sections keep their layout before and after hydration. Stack only
+   when a full preview fits under the header; otherwise use normal flow. */
+.feature-card {
+  box-shadow: 0 8px 28px -24px rgb(var(--m-ink) / 0.25);
+}
+.feature-stack {
+  padding-bottom: 32px;
+}
+@media (min-width: 1024px) and (min-height: 900px) and (prefers-reduced-motion: no-preference) {
+  .feature-step {
+    position: sticky;
+    top: var(--feature-top);
+    padding-top: 0;
+    padding-bottom: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-step {
+    position: relative;
+    top: auto;
+  }
 }

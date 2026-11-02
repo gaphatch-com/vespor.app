@@ -1,0 +1,3 @@
+# Keep generated token output identical on Windows and in CI.
+frontend/src/app/mint.generated.css text eol=lf
+ios-native/Vespor/DesignSystem/Tokens.generated.swift text eol=lf

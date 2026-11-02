@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Backdrop, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
+import { Container, Section } from "@/features/marketing/components/ui"
+import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
+import { Reveal } from "@/features/marketing/components/motion"
+import { ArrowUpRight } from "lucide-react"
 import { FAQ, FaqList } from "@/features/marketing/faq"
 
 export const metadata: Metadata = {
@@ -24,40 +27,82 @@ const jsonLd = {
 
 export default function FaqPage() {
   return (
-    <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" fade />
-      {/* Static, first-party content only: safe to inline as JSON-LD. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Container className="max-w-3xl">
-        <SectionHeading eyebrow="FAQ" title="Questions, answered" />
-        <nav aria-label="Topics" className="mt-8 flex flex-wrap justify-center gap-2">
-          {FAQ.map((g) => (
-            <a
-              key={g.id}
-              href={`#${g.id}`}
-              className="rounded-full border border-m-line bg-m-surface px-4 py-2 text-sm font-bold text-m-ink hover:border-m-mint"
-            >
-              {g.title}
-            </a>
-          ))}
-        </nav>
-        <div className="mt-12 space-y-12">
-          {FAQ.map((g) => (
-            <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} className="scroll-mt-20">
-              <h2 id={`${g.id}-title`} className="mb-4 text-2xl font-black text-m-ink">
-                {g.title}
-              </h2>
-              <FaqList items={g.items} />
-            </section>
-          ))}
+    <Section className="public-detail-page pt-12 sm:pt-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <Container>
+        <PublicPageHeading
+          label="FAQ"
+          title={
+            <>
+              Questions
+              <br />
+              and answers.
+            </>
+          }
+          description="How attendance works, what each plan includes, and what happens to your data."
+        />
+        <div className="mt-12 grid gap-12 lg:grid-cols-[0.6fr_1.4fr] lg:gap-20">
+          <aside>
+            <nav aria-label="FAQ topics" className="lg:sticky lg:top-24">
+              <p className="mb-4 text-xs uppercase tracking-wider text-m-ink-muted">
+                Browse topics
+              </p>
+              <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-0">
+                {FAQ.map((group) => (
+                  <a
+                    key={group.id}
+                    href={`#${group.id}`}
+                    className="border-b border-m-line px-1 py-3 text-sm text-m-ink-muted transition-colors hover:text-m-mint-deep"
+                  >
+                    {group.title}
+                  </a>
+                ))}
+              </div>
+              <div className="mt-8 hidden border-t border-m-line pt-6 lg:block">
+                <p className="text-sm text-m-ink-muted">Need a hand?</p>
+                <Link
+                  href="/support"
+                  className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-m-mint-deep"
+                >
+                  Contact support{" "}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </div>
+            </nav>
+          </aside>
+          <div className="space-y-12">
+            {FAQ.map((group) => (
+              <Reveal key={group.id}>
+                <section
+                  id={group.id}
+                  aria-labelledby={`${group.id}-title`}
+                  className="scroll-mt-24"
+                >
+                  <h2 id={`${group.id}-title`} className="mb-5 text-2xl">
+                    {group.title}
+                  </h2>
+                  <div className="public-faq">
+                    <FaqList items={group.items} />
+                  </div>
+                </section>
+              </Reveal>
+            ))}
+          </div>
         </div>
-        <p className="mt-12 text-center text-m-ink-muted">
-          Still stuck?{" "}
-          <Link href="/support" className="font-bold text-m-mint-deep underline underline-offset-4">
-            Get help
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-m-line pt-8">
+          <p className="text-sm text-m-ink-muted">
+            Can&rsquo;t find your answer?
+          </p>
+          <Link
+            href="/support"
+            className="inline-flex items-center gap-2 font-medium text-m-mint-deep"
+          >
+            Get in touch <ArrowUpRight className="h-4 w-4" aria-hidden />
           </Link>
-          .
-        </p>
+        </div>
       </Container>
     </Section>
   )

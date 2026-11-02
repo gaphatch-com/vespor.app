@@ -86,7 +86,11 @@ export type CountableSession = {
 const ATTENDED = ["PRESENT", "LATE", "EXCUSED"]
 
 /** Applies the counting rules above. Manual adjustments are added on top, which
- *  is how a subject carries attendance from before the student found Vespor. */
+ *  is how a subject carries attendance from before the student found Vespor.
+ *
+ *  Defense in depth (BUG-032): clamp attended ≤ total and both ≥ 0. The write
+ *  path already rejects impossible manual adjusts; this keeps a corrupt row
+ *  from rendering as >100% if a second writer ever lands. */
 export function countSessions(
   sessions: CountableSession[],
   adjust: { attended?: number; total?: number } = {}
@@ -94,12 +98,16 @@ export function countSessions(
   const counted = sessions.filter(
     (s) => s.sessionStatus !== "CANCELLED" && s.status !== null
   )
-  return {
-    attended:
+  const total = Math.max(0, counted.length + (adjust.total ?? 0))
+  const attended = Math.min(
+    total,
+    Math.max(
+      0,
       counted.filter((s) => ATTENDED.includes(s.status as string)).length +
-      (adjust.attended ?? 0),
-    total: counted.length + (adjust.total ?? 0),
-  }
+        (adjust.attended ?? 0)
+    )
+  )
+  return { attended, total }
 }
 
 // The caution band. Sitting exactly on the requirement is not safe — one more

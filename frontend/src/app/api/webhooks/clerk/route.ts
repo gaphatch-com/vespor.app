@@ -2,7 +2,9 @@ import { headers } from "next/headers"
 import { NextResponse } from "next/server"
 import { Webhook } from "svix"
 import type { WebhookEvent } from "@clerk/nextjs/server"
+import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { relinkUserByVerifiedEmail } from "@/lib/auth/clerk-relink"
 import { sendEmail, welcomeEmail } from "@/lib/notifications/email"
 import {
   checkRateLimit,
@@ -68,9 +70,10 @@ export async function POST(req: Request) {
           last_name,
           image_url,
         } = evt.data
-        const email =
-          email_addresses.find((e) => e.id === primary_email_address_id)
-            ?.email_address ?? email_addresses[0]?.email_address
+        const primary =
+          email_addresses.find((e) => e.id === primary_email_address_id) ??
+          email_addresses[0]
+        const email = primary?.email_address
         if (!email) {
           return NextResponse.json(
             { error: "No email on user" },
@@ -79,19 +82,51 @@ export async function POST(req: Request) {
         }
         const name = [first_name, last_name].filter(Boolean).join(" ") || null
 
-        await prisma.user.upsert({
+        // Existing student on a new Clerk instance (DEC-054): move their row
+        // to this clerkId first, so the upsert below updates it instead of
+        // colliding on the unique email.
+        const known = await prisma.user.findUnique({
           where: { clerkId: id },
-          update: { email, name, avatarUrl: image_url || null },
-          create: {
-            clerkId: id,
-            email,
-            name,
-            avatarUrl: image_url || null,
-            subscription: { create: { plan: "FREE", status: "ACTIVE" } },
-          },
+          select: { id: true },
         })
+        const relinked =
+          !known && primary?.verification?.status === "verified"
+            ? await relinkUserByVerifiedEmail(id, email)
+            : null
+
+        try {
+          await prisma.user.upsert({
+            where: { clerkId: id },
+            update: { email, name, avatarUrl: image_url || null },
+            create: {
+              clerkId: id,
+              email,
+              name,
+              avatarUrl: image_url || null,
+              subscription: { create: { plan: "FREE", status: "ACTIVE" } },
+            },
+          })
+        } catch (err) {
+          // Email owned by another row and the relink was refused (or the
+          // address is unverified). Retrying won't change that — acknowledge
+          // so svix stops redelivering, and leave a trail.
+          if (
+            err instanceof Prisma.PrismaClientKnownRequestError &&
+            err.code === "P2002"
+          ) {
+            console.warn(
+              `Clerk webhook: ${id} email collides with an existing user; skipped`
+            )
+            return NextResponse.json({
+              received: true,
+              skipped: "email-conflict",
+            })
+          }
+          throw err
+        }
         // Welcome email on first creation only (no-op until Resend is configured).
-        if (evt.type === "user.created") {
+        // Not for a relinked student — they aren't new, just on a new instance.
+        if (evt.type === "user.created" && !relinked) {
           const { subject, html } = welcomeEmail(name)
           await sendEmail({ to: email, subject, html })
         }

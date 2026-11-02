@@ -1,75 +1,123 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { HelpCircle, Mail, ShieldCheck } from "lucide-react"
-import { Mascot } from "@/components/brand/mascot"
-import { Backdrop, Card, Container, Section, SectionHeading } from "@/features/marketing/components/ui"
+import { ArrowUpRight, Mail, ShieldCheck, HelpCircle } from "lucide-react"
+import { Container, Section } from "@/features/marketing/components/ui"
+import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
+import { Reveal } from "@/features/marketing/components/motion"
 import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
   title: "Support",
-  description: "Get help with Vespor: email support, answers to common questions, and your privacy and data choices.",
+  description:
+    "Get help with Vespor: email support, answers to common questions, and your privacy and data choices.",
   alternates: { canonical: "/support" },
 }
 
 export default function SupportPage() {
   return (
-    <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" fade />
-      <Container className="max-w-4xl">
-        <div className="flex flex-col items-center">
-          <Mascot pose="thinking" size={96} />
-          <div className="mt-4">
-            <SectionHeading
-              eyebrow="Support"
-              title="We're here to help."
-              lead="Write to us about anything: a bug, a question about your attendance numbers, your account or your data."
-            />
-          </div>
-        </div>
-
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <Card>
-            <Mail className="h-7 w-7 text-m-mint-deep" aria-hidden />
-            <h2 className="mt-3 text-lg font-black text-m-ink">Email us</h2>
-            <p className="mt-1 text-m-ink-muted">A real person reads every message and replies as soon as we can.</p>
+    <Section className="public-detail-page pt-12 sm:pt-16">
+      <Container>
+        <PublicPageHeading
+          label="Support"
+          title={
+            <>
+              Talk to
+              <br />
+              the people building it.
+            </>
+          }
+          description="Questions about your account, attendance or data? Send us a message and we'll help."
+        />
+        <div className="mt-10 grid gap-7 lg:grid-cols-[1.2fr_0.8fr]">
+          <Reveal className="public-ink-panel flex flex-col justify-between rounded-xl border border-m-line p-7 sm:p-10">
+            <div>
+              <Mail className="mb-9 h-6 w-6 text-m-mint-deep" aria-hidden />
+              <h2 className="text-3xl sm:text-4xl">Email us directly.</h2>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-m-ink-muted">
+                A real person reads every message. We&rsquo;ll reply as soon as
+                we can.
+              </p>
+            </div>
             <a
               href={`mailto:${SUPPORT_EMAIL}?subject=Vespor%20support`}
-              className="mt-3 inline-block font-extrabold text-m-mint-deep underline underline-offset-4"
+              className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-m-line pt-6 text-xl sm:text-2xl"
             >
               {SUPPORT_EMAIL}
+              <ArrowUpRight className="h-6 w-6" aria-hidden />
             </a>
-          </Card>
-          <Card>
-            <HelpCircle className="h-7 w-7 text-m-mint-deep" aria-hidden />
-            <h2 className="mt-3 text-lg font-black text-m-ink">Common questions</h2>
-            <p className="mt-1 text-m-ink-muted">How attendance is counted, Free vs Pro, grading scales and more.</p>
-            <Link href="/faq" className="mt-3 inline-block font-extrabold text-m-mint-deep underline underline-offset-4">
-              Read the FAQ
-            </Link>
-          </Card>
-          <Card>
-            <ShieldCheck className="h-7 w-7 text-m-mint-deep" aria-hidden />
-            <h2 className="mt-3 text-lg font-black text-m-ink">Privacy and your data</h2>
-            <p className="mt-1 text-m-ink-muted">
-              Ask for a copy of your data or for your account to be deleted, by email.
+          </Reveal>
+          <Reveal
+            delay={0.06}
+            className="rounded-xl border border-m-line bg-m-surface p-7 sm:p-9"
+          >
+            <h2 className="text-2xl">
+              Help us understand
+              <br />
+              what happened.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-m-ink-muted">
+              If you&rsquo;re reporting a problem, include:
             </p>
-            <Link
-              href="/privacy"
-              className="mt-3 inline-block font-extrabold text-m-mint-deep underline underline-offset-4"
-            >
-              Privacy policy
-            </Link>
-          </Card>
+            <ol className="mt-6 divide-y divide-m-line">
+              {[
+                "The email address on your Vespor account",
+                "Your phone model and whether you use iPhone or Android",
+                "What you expected, and what happened instead",
+              ].map((item, index) => (
+                <li
+                  key={item}
+                  className="flex gap-4 py-4 text-sm leading-relaxed"
+                >
+                  <span className="font-mono text-xs text-m-ink-muted">
+                    0{index + 1}
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ol>
+          </Reveal>
         </div>
-
-        <Card className="mt-6">
-          <h2 className="text-lg font-black text-m-ink">When you write, it helps to include</h2>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-m-ink-muted">
-            <li>The email address on your Vespor account</li>
-            <li>Your phone model and whether you use iPhone or Android</li>
-            <li>What you expected to happen, and what happened instead</li>
-          </ul>
-        </Card>
+        <div className="mt-7 grid gap-7 md:grid-cols-2">
+          {[
+            {
+              href: "/faq",
+              icon: HelpCircle,
+              title: "Common questions",
+              body: "Attendance calculations, grading scales, plans and launch details.",
+              label: "Read the FAQ",
+            },
+            {
+              href: "/privacy",
+              icon: ShieldCheck,
+              title: "Your privacy and data",
+              body: "For a copy of your data or account deletion, email us. Read how we handle your information.",
+              label: "Privacy policy",
+            },
+          ].map((item) => (
+            <Reveal key={item.href}>
+              <Link
+                href={item.href}
+                className="group flex h-full flex-col border-y border-m-line p-6 sm:p-8"
+              >
+                <item.icon
+                  className="mb-5 h-5 w-5 text-m-mint-deep"
+                  aria-hidden
+                />
+                <h2 className="text-2xl">{item.title}</h2>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-m-ink-muted">
+                  {item.body}
+                </p>
+                <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-m-mint-deep">
+                  {item.label}
+                  <ArrowUpRight
+                    className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
       </Container>
     </Section>
   )

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Menu } from "lucide-react"
+import { MobileSiteNav } from "./mobile-site-nav"
 import { BrandMark } from "@/components/brand/mascot"
 import { Container, PrimaryCta } from "@/features/marketing/components/ui"
 import { SITE_MODE } from "@/features/marketing/marketing"
@@ -46,29 +46,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1">
           <SignInButton />
           <PrimaryCta className="hidden min-h-11 px-5 text-sm sm:inline-flex" />
-          <details className="group relative md:hidden">
-            <summary
-              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full text-m-ink hover:bg-m-line [&::-webkit-details-marker]:hidden"
-              aria-label="Menu"
-            >
-              <Menu className="h-5 w-5" aria-hidden />
-            </summary>
-            <nav
-              aria-label="Mobile"
-              className="absolute right-0 top-12 w-60 rounded-3xl border border-white/70 bg-white/90 p-2 shadow-xl"
-            >
-              {NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="block rounded-xl px-4 py-3 text-base font-bold text-m-ink hover:bg-m-line"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <PrimaryCta className="mt-2 w-full sm:hidden" />
-            </nav>
-          </details>
+          <MobileSiteNav links={NAV} />
         </div>
       </Container>
     </header>
