@@ -1,4 +1,3 @@
-import { Check } from "lucide-react"
 import { IPhone, type ScreenName } from "@/features/marketing/components/iphone"
 import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
 import { FeatureStack } from "@/features/marketing/components/feature-stack"
@@ -23,8 +22,6 @@ type Block = {
   id: string
   eyebrow: string
   title: string
-  body?: string
-  points?: string[]
   visual: Visual
   tint: string
 }
@@ -41,12 +38,6 @@ const BLOCKS: Block[] = [
     id: "attendance",
     eyebrow: "Attendance and bunk margin",
     title: "Know exactly how many you can miss.",
-    body: "Each subject gets one sentence: how many classes you can spare, or how many in a row to recover. Try a what-if before you skip.",
-    points: [
-      "Present, late and excused count; absences count against you",
-      "Unmarked and cancelled classes never count as absences",
-      "Your college's requirement, set per subject",
-    ],
     visual: { kind: "screen", screen: "subject", finish: "orange" },
     tint: "from-m-butter/30",
   },
@@ -54,12 +45,6 @@ const BLOCKS: Block[] = [
     id: "tasks",
     eyebrow: "Tasks",
     title: "Deadlines that sort themselves.",
-    body: "Overdue first, then what's due today, then the rest, each with its subject. Add, edit and tick off tasks, online or not.",
-    points: [
-      "Due dates, subjects and priority",
-      "Overdue work stands out in words and colour",
-      "Changes sync when you're back online",
-    ],
     visual: { kind: "screen", screen: "tasks", finish: "blue" },
     tint: "from-m-sky/25",
   },
@@ -67,12 +52,6 @@ const BLOCKS: Block[] = [
     id: "plan",
     eyebrow: "Plan",
     title: "A plan that fits around your classes.",
-    body: "Your weekly timetable, a worklist ranked by what's overdue and coming up, study blocks placed in your free time, a focus timer and habits.",
-    points: [
-      "Edit your weekly timetable",
-      "Fill a day's free gaps with study blocks",
-      "A focus timer that logs your study time",
-    ],
     visual: {
       kind: "preview",
       preview: "plan",
@@ -85,12 +64,6 @@ const BLOCKS: Block[] = [
     id: "marks",
     eyebrow: "Marks and CGPA",
     title: "Every mark, and the CGPA they add up to.",
-    body: "Log quizzes, assignments and mid-sems as they're returned. When results are published, add your grade and Vespor works out your CGPA on your college's scale.",
-    points: [
-      "Internal and external marks kept apart",
-      "A suggested grade from your running percentage",
-      "10-point, percentage, 4.0 GPA and more",
-    ],
     visual: {
       kind: "preview",
       preview: "marks",
@@ -103,12 +76,6 @@ const BLOCKS: Block[] = [
     id: "study",
     eyebrow: "Study",
     title: "AI that studies with your notes.",
-    body: "Make flashcards and quizzes from your notes, get a concept explained simply, and practise with past papers. On Pro, get a day-by-day plan for exam week.",
-    points: [
-      "Flashcards with spaced review",
-      "Quizzes and explanations from your own material",
-      "Exam study plan on Student Pro",
-    ],
     visual: {
       kind: "preview",
       preview: "study",
@@ -120,12 +87,6 @@ const BLOCKS: Block[] = [
     id: "native",
     eyebrow: "Built for your phone",
     title: "Widgets, reminders, and no signal needed.",
-    body: "Vespor is a native iPhone and Android app. Your next class sits on the home screen, reminders arrive before class and deadlines, and everything works offline.",
-    points: [
-      "Home-screen widgets for your next class and margin",
-      "Reminders before class, deadlines and a morning briefing",
-      "Offline marks and edits sync when you're back",
-    ],
     visual: { kind: "native" },
     tint: "from-m-line/40",
   },
@@ -206,26 +167,11 @@ export function HomeFeatures() {
           id: b.id,
           tint: b.tint,
           copy: (
-            <div className={b.id === "today" ? "text-center" : undefined}>
+            <div className="text-center">
               <Eyebrow>{b.eyebrow}</Eyebrow>
-              <h3 className="mt-2 text-3xl font-black tracking-tight text-m-ink text-balance sm:text-4xl">
+              <h3 className="mt-2 text-balance text-3xl font-black tracking-tight text-m-ink sm:text-4xl">
                 {b.title}
               </h3>
-              {b.body && (
-                <p className="mt-4 text-lg text-m-ink-muted">{b.body}</p>
-              )}
-              {b.points && (
-                <ul className="mt-6 space-y-3">
-                  {b.points.map((p) => (
-                    <li key={p} className="flex gap-3 text-m-ink">
-                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-m-mint/10 text-m-mint-deep">
-                        <Check className="h-4 w-4" aria-hidden />
-                      </span>
-                      <span className="font-semibold">{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
           ),
           visual: <BlockVisual visual={b.visual} priority={i === 0} />,
