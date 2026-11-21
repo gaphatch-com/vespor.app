@@ -5,7 +5,11 @@ import { IPhone } from "@/features/marketing/components/iphone"
 import { Float, HeroStage } from "@/features/marketing/components/motion"
 import { StackRibbon } from "@/features/marketing/components/stack-ribbon"
 import { TeaserHome } from "@/features/marketing/components/teaser-home"
-import { getPrimaryCta, SITE_MODE } from "@/features/marketing/marketing"
+import {
+  getPrimaryCta,
+  PRO_MONTHLY_PRICE_INR,
+  SITE_MODE,
+} from "@/features/marketing/marketing"
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -19,7 +23,7 @@ const jsonLd = {
     { "@type": "Offer", price: "0", priceCurrency: "INR", name: "Free" },
     {
       "@type": "Offer",
-      price: "99",
+      price: String(PRO_MONTHLY_PRICE_INR),
       priceCurrency: "INR",
       name: "Student Pro (monthly)",
     },

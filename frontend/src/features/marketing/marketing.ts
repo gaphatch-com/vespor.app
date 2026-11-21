@@ -55,7 +55,8 @@ export const LAUNCH_DATE: string | null = null
 
 export const SUPPORT_EMAIL = "hello@vespor.app"
 
-export const PRO_PRICE = "₹99"
+export const PRO_MONTHLY_PRICE_INR = 499
+export const PRO_PRICE = `₹${PRO_MONTHLY_PRICE_INR}`
 
 /**
  * How much of the product the public site shows.
