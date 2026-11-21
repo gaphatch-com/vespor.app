@@ -4,7 +4,6 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
 import { Menu } from "lucide-react"
-import { PrimaryCta } from "@/features/marketing/components/ui"
 
 export function MobileSiteNav({
   links,
@@ -68,7 +67,6 @@ export function MobileSiteNav({
             {link.label}
           </Link>
         ))}
-        <PrimaryCta className="mt-2 w-full sm:hidden" />
       </nav>
     </details>
   )

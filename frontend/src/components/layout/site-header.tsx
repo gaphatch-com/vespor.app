@@ -1,34 +1,28 @@
 import Link from "next/link"
 import { MobileSiteNav } from "./mobile-site-nav"
-import { BrandMark } from "@/components/brand/mascot"
+import { BrandMark, WingBrandMark } from "@/components/brand/mascot"
 import { Container, PrimaryCta } from "@/features/marketing/components/ui"
 import { SITE_MODE } from "@/features/marketing/marketing"
 import { SignInButton } from "@/components/layout/sign-in-button"
 
 const FULL_NAV = [
-  { href: "/features", label: "Features" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/support", label: "Support" },
+  { href: "/#features", label: "Features" },
+  { href: "/#pricing", label: "Pricing" },
 ]
 
 // Before launch: nothing that reveals the product.
-const TEASER_NAV = [
-  { href: "/waitlist", label: "Waitlist" },
-  { href: "/support", label: "Support" },
-  { href: "/contact", label: "Contact" },
-]
+const TEASER_NAV = [{ href: "/waitlist", label: "Waitlist" }]
 
 const NAV = SITE_MODE === "full" ? FULL_NAV : TEASER_NAV
 
-/** Public site header: solid surface, hairline border, one CTA. The mobile
+/** Public site header: solid surface and one CTA. The mobile
  *  menu is a native <details>, so it works before (or without) JavaScript. */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/85 shadow-[0_1px_0_rgba(18,38,30,0.06)]">
-      <Container className="flex h-16 items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 bg-white/85">
+      <Container className="flex h-16 items-center justify-between gap-2 sm:gap-4">
         <Link href="/" aria-label="Vespor home" className="rounded-full">
-          <BrandMark />
+          {SITE_MODE === "full" ? <WingBrandMark /> : <BrandMark />}
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -45,7 +39,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <SignInButton />
-          <PrimaryCta className="hidden min-h-11 px-5 text-sm sm:inline-flex" />
+          <PrimaryCta className="min-h-11 whitespace-nowrap px-3 text-xs sm:px-5 sm:text-sm" />
           <MobileSiteNav links={NAV} />
         </div>
       </Container>

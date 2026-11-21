@@ -190,22 +190,22 @@ export function HeroStage({
   return (
     <div
       ref={ref}
-      className="relative mx-auto flex h-[560px] w-full max-w-[760px] items-end justify-center sm:h-[640px]"
+      className="relative mx-auto flex h-[min(580px,118vw)] w-full max-w-[760px] items-end justify-center sm:h-[640px]"
     >
       <motion.div
-        className="absolute bottom-6 left-1/2 hidden -translate-x-[118%] sm:block"
+        className="absolute bottom-4 left-1/2 [translate:-90%] sm:bottom-6 sm:[translate:-118%]"
         style={reduce ? { rotate: -8 } : { x: leftX, rotate: leftR }}
-        initial={reduce ? false : { opacity: 0, x: 60 }}
-        animate={{ opacity: 1, x: 0 }}
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{ duration: 1, ease: EASE, delay: 0.35 }}
       >
         {left}
       </motion.div>
       <motion.div
-        className="absolute bottom-6 left-1/2 hidden translate-x-[18%] sm:block"
+        className="absolute bottom-4 left-1/2 [translate:-10%] sm:bottom-6 sm:[translate:18%]"
         style={reduce ? { rotate: 8 } : { x: rightX, rotate: rightR }}
-        initial={reduce ? false : { opacity: 0, x: -60 }}
-        animate={{ opacity: 1, x: 0 }}
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{ duration: 1, ease: EASE, delay: 0.35 }}
       >
         {right}
@@ -213,8 +213,8 @@ export function HeroStage({
       <motion.div
         className="relative z-10"
         style={reduce ? undefined : { y: centerY }}
-        initial={reduce ? false : { opacity: 0, y: 80 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{ duration: 1, ease: EASE, delay: 0.1 }}
       >
         {center}

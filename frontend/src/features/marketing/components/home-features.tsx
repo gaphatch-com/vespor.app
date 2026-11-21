@@ -1,30 +1,14 @@
-import type { Metadata } from "next"
 import { Check } from "lucide-react"
 import { IPhone, type ScreenName } from "@/features/marketing/components/iphone"
 import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
 import { FeatureStack } from "@/features/marketing/components/feature-stack"
-import { Reveal } from "@/features/marketing/components/motion"
 import {
   MarksPreview,
   PlanPreview,
   StudyPreview,
 } from "@/features/marketing/components/previews"
 import { WidgetImage } from "@/features/marketing/components/widget-image"
-import {
-  Chip,
-  Container,
-  Eyebrow,
-  GradientText,
-  PrimaryCta,
-  Section,
-} from "@/features/marketing/components/ui"
-
-export const metadata: Metadata = {
-  title: "Features",
-  description:
-    "Today, attendance with bunk margins, tasks, timetable and planner, marks and CGPA, AI study tools, widgets, reminders and offline use. Everything Vespor does.",
-  alternates: { canonical: "/features" },
-}
+import { Chip, Container, Eyebrow } from "@/features/marketing/components/ui"
 
 type Visual =
   | {
@@ -166,7 +150,7 @@ function BlockVisual({
         screen={visual.screen}
         finish={visual.finish}
         priority={priority}
-        className="w-full max-w-[270px] sm:max-w-[300px] lg:max-w-[250px]"
+        className="w-full max-w-[min(230px,62vw)] sm:max-w-[300px] lg:max-w-[min(250px,24svh)]"
       />
     )
   }
@@ -175,7 +159,7 @@ function BlockVisual({
       <div className="flex w-full min-w-0 flex-col items-center">
         <IPhone
           label={visual.label}
-          className="w-full max-w-[270px] sm:max-w-[300px] lg:max-w-[250px]"
+          className="w-full max-w-[min(230px,62vw)] sm:max-w-[300px] lg:max-w-[min(250px,24svh)]"
         >
           {visual.preview === "plan" ? (
             <PlanPreview />
@@ -193,7 +177,10 @@ function BlockVisual({
   }
   return (
     <div className="flex w-full min-w-0 items-center justify-center gap-4">
-      <IPhone screen="homescreen" className="w-full max-w-[240px] min-w-0" />
+      <IPhone
+        screen="homescreen"
+        className="w-full max-w-[240px] min-w-0 lg:max-w-[min(240px,24svh)]"
+      />
       <div className="hidden shrink-0 flex-col gap-4 xl:flex">
         <WidgetImage name="next-small" className="w-36" />
         <WidgetImage name="due-small" className="w-36" />
@@ -202,13 +189,13 @@ function BlockVisual({
   )
 }
 
-export default function FeaturesPage() {
+export function HomeFeatures() {
   return (
-    <>
-      <section className="pb-8 pt-12 sm:pt-16">
+    <section id="features" className="scroll-mt-24">
+      <div className="pt-10 sm:pt-16">
         <Container>
           <PublicPageHeading
-            label="Features"
+            as="h2"
             title={
               <>
                 Your semester,
@@ -216,22 +203,20 @@ export default function FeaturesPage() {
                 in detail.
               </>
             }
-            description="Attendance, classes, deadlines, marks and study tools. Here's what each part of Vespor does."
           />
         </Container>
-      </section>
+      </div>
 
       <FeatureStack
         items={BLOCKS.map((b, i) => ({
           id: b.id,
           tint: b.tint,
-          flip: i % 2 === 1,
           copy: (
             <>
               <Eyebrow>{b.eyebrow}</Eyebrow>
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-m-ink text-balance sm:text-4xl">
+              <h3 className="mt-2 text-3xl font-black tracking-tight text-m-ink text-balance sm:text-4xl">
                 {b.title}
-              </h2>
+              </h3>
               <p className="mt-4 text-lg text-m-ink-muted">{b.body}</p>
               <ul className="mt-6 space-y-3">
                 {b.points.map((p) => (
@@ -248,24 +233,6 @@ export default function FeaturesPage() {
           visual: <BlockVisual visual={b.visual} priority={i === 0} />,
         }))}
       />
-      <div className="h-16" aria-hidden />
-
-      <Section className="pt-0">
-        <Container className="text-center">
-          <Reveal>
-            <h2 className="text-3xl font-black text-m-ink sm:text-5xl">
-              Ready when <GradientText>your semester is.</GradientText>
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-m-ink-muted">
-              Vespor is invite-only while we test it with students. Get on the
-              list.
-            </p>
-            <div className="mt-8 flex justify-center">
-              <PrimaryCta className="min-h-14 px-8 text-lg" />
-            </div>
-          </Reveal>
-        </Container>
-      </Section>
-    </>
+    </section>
   )
 }

@@ -15,7 +15,9 @@ export function ContactForm() {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const subject = encodeURIComponent(`Vespor: message from ${name.trim() || "a student"}`)
+    const subject = encodeURIComponent(
+      `Vespor: message from ${name.trim() || "a student"}`
+    )
     const body = encodeURIComponent(`${message}\n\n— ${name.trim()}`)
     window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`
   }
@@ -35,7 +37,10 @@ export function ContactForm() {
         />
       </div>
       <div>
-        <label htmlFor="contact-message" className="text-sm font-bold text-m-ink">
+        <label
+          htmlFor="contact-message"
+          className="text-sm font-bold text-m-ink"
+        >
           Message
         </label>
         <textarea
@@ -49,11 +54,13 @@ export function ContactForm() {
       </div>
       <button
         type="submit"
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-m-mint px-6 font-extrabold text-m-on-mint active:scale-[0.97]"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-black px-6 font-extrabold text-white hover:bg-neutral-800 active:scale-[0.97]"
       >
         <Send className="h-4 w-4" aria-hidden /> Open in my email app
       </button>
-      <p className="text-sm text-m-ink-muted">This opens your email app. We don&rsquo;t store what you type here.</p>
+      <p className="text-sm text-m-ink-muted">
+        This opens your email app. We don&rsquo;t store what you type here.
+      </p>
     </form>
   )
 }

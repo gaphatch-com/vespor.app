@@ -60,7 +60,7 @@ export const PRO_PRICE = "₹99"
 /**
  * How much of the product the public site shows.
  *   teaser (default): what Vespor is, that it's in development, and the
- *     waitlist. No screens, no feature list; /features, /pricing and /faq
+ *     waitlist. No screens, no feature list; /features and /pricing
  *     redirect home.
  *   full: the whole product site. Set NEXT_PUBLIC_SITE_MODE=full to reveal.
  */
@@ -73,4 +73,4 @@ export function parseSiteMode(raw: string | undefined): SiteMode {
 export const SITE_MODE = parseSiteMode(process.env.NEXT_PUBLIC_SITE_MODE)
 
 /** Pages that exist only in the full site. */
-export const FULL_SITE_PATHS = ["/features", "/pricing", "/faq"]
+export const FULL_SITE_PATHS = ["/#features", "/#pricing"]

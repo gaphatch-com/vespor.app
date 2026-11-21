@@ -1,8 +1,8 @@
+import { Reveal } from "@/features/marketing/components/motion"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Container, Section } from "@/features/marketing/components/ui"
 import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
-import { Reveal } from "@/features/marketing/components/motion"
 import { ArrowUpRight } from "lucide-react"
 import { FAQ, FaqList } from "@/features/marketing/faq"
 
@@ -44,7 +44,7 @@ export default function FaqPage() {
           }
           description="How attendance works, what each plan includes, and what happens to your data."
         />
-        <div className="mt-12 grid gap-12 lg:grid-cols-[0.6fr_1.4fr] lg:gap-20">
+        <div className="mt-4 grid gap-10 lg:grid-cols-[0.6fr_1.4fr] lg:gap-20">
           <aside>
             <nav aria-label="FAQ topics" className="lg:sticky lg:top-24">
               <p className="mb-4 text-xs uppercase tracking-wider text-m-ink-muted">
@@ -75,7 +75,7 @@ export default function FaqPage() {
           </aside>
           <div className="space-y-12">
             {FAQ.map((group) => (
-              <Reveal key={group.id}>
+              <Reveal key={group.id} y={22}>
                 <section
                   id={group.id}
                   aria-labelledby={`${group.id}-title`}

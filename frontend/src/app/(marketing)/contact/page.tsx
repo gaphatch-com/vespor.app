@@ -1,13 +1,9 @@
+import { Reveal } from "@/features/marketing/components/motion"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Mail } from "lucide-react"
-import {
-  Backdrop,
-  Card,
-  Container,
-  Section,
-  SectionHeading,
-} from "@/features/marketing/components/ui"
+import { Card, Container, Section } from "@/features/marketing/components/ui"
+import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
 import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
 import { ContactForm } from "./contact-form"
 
@@ -20,16 +16,14 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <Section className="relative isolate overflow-hidden pt-12 sm:pt-16">
-      <Backdrop className="opacity-70" fade />
+    <Section className="public-detail-page pt-12 sm:pt-16">
       <Container className="max-w-5xl">
-        <SectionHeading
-          as="h1"
-          eyebrow="Contact"
+        <PublicPageHeading
+          label="Contact"
           title="Say hello."
-          lead="Questions, feedback, a feature you wish Vespor had, or a bug you found. We read everything."
+          description="Questions, feedback, a feature you wish Vespor had, or a bug you found. We read everything."
         />
-        <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+        <Reveal y={24} className="mt-2 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           <div className="space-y-4">
             <Card>
               <Mail className="h-7 w-7 text-m-mint-deep" aria-hidden />
@@ -64,10 +58,10 @@ export default function ContactPage() {
               </p>
             </Card>
           </div>
-          <Card className="p-8">
+          <Card className="p-5 sm:p-8">
             <ContactForm />
           </Card>
-        </div>
+        </Reveal>
       </Container>
     </Section>
   )

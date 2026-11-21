@@ -1,6 +1,5 @@
 import Link from "next/link"
 import type { ComponentProps, ReactNode } from "react"
-import { ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getPrimaryCta } from "@/features/marketing/marketing"
 
@@ -69,7 +68,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-[28px] border border-m-line/80 bg-m-surface p-6 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_12px_32px_-18px_rgba(18,38,30,0.18)] sm:p-7",
+        "rounded-xl border border-m-line bg-m-surface p-6 sm:p-7",
         className
       )}
       {...props}
@@ -132,15 +131,10 @@ export function PrimaryCta({
   label?: string
 }) {
   const cta = getPrimaryCta()
-  const content = (
-    <>
-      {label ?? cta.label}
-      <ArrowRight className="h-4 w-4" aria-hidden />
-    </>
-  )
+  const content = label ?? cta.label
   const classes = cn(
     pill,
-    "bg-m-mint text-m-on-mint hover:bg-m-mint-deep hover:opacity-90",
+    "bg-black text-white hover:bg-neutral-800",
     className
   )
   if (cta.external) {
@@ -165,7 +159,7 @@ export function SecondaryLink({
     <Link
       className={cn(
         pill,
-        "border border-m-line bg-white/90 text-m-ink shadow-sm hover:-translate-y-0.5 hover:border-m-mint",
+        "border border-m-ink/20 text-m-ink hover:bg-m-line/30",
         className
       )}
       {...props}

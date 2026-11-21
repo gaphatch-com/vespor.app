@@ -1,7 +1,12 @@
+import type { Viewport } from "next"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
-import { ScrollProgress } from "@/features/marketing/components/effects"
 import { PauseOffscreen } from "@/features/marketing/components/pause-offscreen"
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+}
 
 /** Every public page: the Mint scope, header, footer and a skip link. */
 export default function MarketingLayout({
@@ -14,7 +19,6 @@ export default function MarketingLayout({
       <noscript>
         <style>{`.mint [style*="opacity:0"], .mint [style*="opacity: 0"] { opacity: 1 !important; transform: none !important; }`}</style>
       </noscript>
-      <ScrollProgress />
       <PauseOffscreen />
       <a
         href="#main"

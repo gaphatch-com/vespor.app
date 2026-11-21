@@ -271,7 +271,7 @@ export function SemesterSections() {
             ))}
           </Stagger>
           <Link
-            href="/pricing"
+            href="/#pricing"
             className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-m-mint-deep"
           >
             Compare every feature <ArrowRight className="h-4 w-4" aria-hidden />
@@ -284,12 +284,6 @@ export function SemesterSections() {
           <Reveal>
             <Chapter number="05">Good questions</Chapter>
             <h2 className="text-4xl sm:text-5xl">Questions about Vespor.</h2>
-            <Link
-              href="/faq"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-m-mint-deep"
-            >
-              All questions <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
           </Reveal>
           <Reveal className="semester-faq">
             <FaqList

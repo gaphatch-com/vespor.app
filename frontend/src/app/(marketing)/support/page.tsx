@@ -1,9 +1,9 @@
+import { Reveal } from "@/features/marketing/components/motion"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight, Mail, ShieldCheck, HelpCircle } from "lucide-react"
 import { Container, Section } from "@/features/marketing/components/ui"
 import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
-import { Reveal } from "@/features/marketing/components/motion"
 import { SUPPORT_EMAIL } from "@/features/marketing/marketing"
 
 export const metadata: Metadata = {
@@ -28,8 +28,8 @@ export default function SupportPage() {
           }
           description="Questions about your account, attendance or data? Send us a message and we'll help."
         />
-        <div className="mt-10 grid gap-7 lg:grid-cols-[1.2fr_0.8fr]">
-          <Reveal className="public-ink-panel flex flex-col justify-between rounded-xl border border-m-line p-7 sm:p-10">
+        <Reveal y={24} className="mt-2 grid gap-7 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="public-ink-panel flex flex-col justify-between rounded-xl border border-m-line p-7 sm:p-10">
             <div>
               <Mail className="mb-9 h-6 w-6 text-m-mint-deep" aria-hidden />
               <h2 className="text-3xl sm:text-4xl">Email us directly.</h2>
@@ -45,11 +45,8 @@ export default function SupportPage() {
               {SUPPORT_EMAIL}
               <ArrowUpRight className="h-6 w-6" aria-hidden />
             </a>
-          </Reveal>
-          <Reveal
-            delay={0.06}
-            className="rounded-xl border border-m-line bg-m-surface p-7 sm:p-9"
-          >
+          </div>
+          <div className="rounded-xl border border-m-line bg-m-surface p-7 sm:p-9">
             <h2 className="text-2xl">
               Help us understand
               <br />
@@ -75,8 +72,8 @@ export default function SupportPage() {
                 </li>
               ))}
             </ol>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
         <div className="mt-7 grid gap-7 md:grid-cols-2">
           {[
             {
@@ -94,7 +91,7 @@ export default function SupportPage() {
               label: "Privacy policy",
             },
           ].map((item) => (
-            <Reveal key={item.href}>
+            <div key={item.href}>
               <Link
                 href={item.href}
                 className="group flex h-full flex-col border-y border-m-line p-6 sm:p-8"
@@ -115,7 +112,7 @@ export default function SupportPage() {
                   />
                 </span>
               </Link>
-            </Reveal>
+            </div>
           ))}
         </div>
       </Container>
