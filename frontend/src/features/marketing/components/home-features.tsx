@@ -23,8 +23,8 @@ type Block = {
   id: string
   eyebrow: string
   title: string
-  body: string
-  points: string[]
+  body?: string
+  points?: string[]
   visual: Visual
   tint: string
 }
@@ -34,12 +34,6 @@ const BLOCKS: Block[] = [
     id: "today",
     eyebrow: "Today",
     title: "Open the app, know your day.",
-    body: "Your classes in order with the next one highlighted, a catch-up card for anything you forgot to mark, the subjects that need attention, and what's due.",
-    points: [
-      "Next class highlighted, with the room",
-      "Present or absent in one tap once class starts",
-      "Catch up on unmarked classes from one list",
-    ],
     visual: { kind: "screen", screen: "today" },
     tint: "from-m-line/40",
   },
@@ -212,23 +206,27 @@ export function HomeFeatures() {
           id: b.id,
           tint: b.tint,
           copy: (
-            <>
+            <div className={b.id === "today" ? "text-center" : undefined}>
               <Eyebrow>{b.eyebrow}</Eyebrow>
               <h3 className="mt-2 text-3xl font-black tracking-tight text-m-ink text-balance sm:text-4xl">
                 {b.title}
               </h3>
-              <p className="mt-4 text-lg text-m-ink-muted">{b.body}</p>
-              <ul className="mt-6 space-y-3">
-                {b.points.map((p) => (
-                  <li key={p} className="flex gap-3 text-m-ink">
-                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-m-mint/10 text-m-mint-deep">
-                      <Check className="h-4 w-4" aria-hidden />
-                    </span>
-                    <span className="font-semibold">{p}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
+              {b.body && (
+                <p className="mt-4 text-lg text-m-ink-muted">{b.body}</p>
+              )}
+              {b.points && (
+                <ul className="mt-6 space-y-3">
+                  {b.points.map((p) => (
+                    <li key={p} className="flex gap-3 text-m-ink">
+                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-m-mint/10 text-m-mint-deep">
+                        <Check className="h-4 w-4" aria-hidden />
+                      </span>
+                      <span className="font-semibold">{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           ),
           visual: <BlockVisual visual={b.visual} priority={i === 0} />,
         }))}
