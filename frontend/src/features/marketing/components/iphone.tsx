@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
  *  simulator (1320×2868, light mode, demo account). */
 export const SCREENS = {
   today: {
-    src: "/app-screens/today.webp",
-    alt: "Vespor's Today screen: a greeting, one class to catch up on, today's classes with Present and Absent buttons, and the next class highlighted",
+    src: "/app-screens/today-iram.webp",
+    alt: "Vespor's Today screen: a greeting for Iram, one class to catch up on, today's classes with Present and Absent buttons, and the next class highlighted",
   },
   subjects: {
     src: "/app-screens/subjects.webp",

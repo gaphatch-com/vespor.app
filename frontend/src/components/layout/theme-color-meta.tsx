@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 
 // Mint page background per theme — design/tokens.json `bg`.
@@ -17,8 +18,11 @@ const THEME_COLORS = {
  */
 export function ThemeColorMeta() {
   const { resolvedTheme } = useTheme()
+  const pathname = usePathname()
 
   useEffect(() => {
+    if (document.querySelector(".college-theme")) return
+
     const color =
       resolvedTheme === "dark" ? THEME_COLORS.dark : THEME_COLORS.light
     let meta = document.querySelector<HTMLMetaElement>(
@@ -30,7 +34,7 @@ export function ThemeColorMeta() {
       document.head.appendChild(meta)
     }
     meta.setAttribute("content", color)
-  }, [resolvedTheme])
+  }, [pathname, resolvedTheme])
 
   return null
 }

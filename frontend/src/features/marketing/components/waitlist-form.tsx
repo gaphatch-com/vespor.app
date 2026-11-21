@@ -53,7 +53,7 @@ function ClerkWaitlistButton({ location }: { location: string }) {
       <span className="flex-1 truncate text-base text-m-ink-muted">
         Enter your email
       </span>
-      <span className="relative inline-flex min-h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-m-mint px-5 text-sm font-extrabold text-m-on-mint transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
+      <span className="relative inline-flex min-h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-black px-5 text-sm font-extrabold text-white transition-transform group-hover:-translate-y-0.5 group-active:scale-[0.97]">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[shine_3.2s_ease-in-out_infinite] motion-reduce:animate-none"
@@ -142,7 +142,7 @@ function EmailForm({ location }: { location: string }) {
           type="submit"
           disabled={state === "sending"}
           className={cn(
-            "inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-m-mint px-5 text-sm font-extrabold text-m-on-mint active:scale-[0.97] disabled:opacity-70"
+            "inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-black px-5 text-sm font-extrabold text-white active:scale-[0.97] disabled:opacity-70"
           )}
         >
           {state === "sending" && (

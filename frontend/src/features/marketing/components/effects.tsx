@@ -16,25 +16,6 @@ import { cn } from "@/lib/utils"
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
-/** A thin mint bar along the top that fills as the page scrolls. */
-export function ScrollProgress() {
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 30,
-    restDelta: 0.001,
-  })
-  const reduce = useReducedMotion()
-  if (reduce) return null
-  return (
-    <motion.div
-      aria-hidden
-      className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-m-surface"
-      style={{ scaleX }}
-    />
-  )
-}
-
 /** Words that rise and come into focus one after another. */
 export function WordsReveal({
   text,

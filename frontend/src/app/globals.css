@@ -1565,30 +1565,37 @@ html:has(.mint) body {
   animation-play-state: paused !important;
 }
 
-/* Public web identity: paper, graphite and forest. App/native tokens remain independent. */
+/* Neutral palette for the public marketing site. */
+html:has(.college-theme) {
+  --site-footer-bg: 20 20 20;
+}
+
+html:has(.college-theme),
+html:has(.college-theme) body {
+  background-color: rgb(var(--site-footer-bg));
+}
+
 .mint.college-theme {
-  --m-bg: 247 246 242;
-  --m-surface: 255 255 252;
-  --m-ink: 30 35 33;
-  --m-ink-muted: 91 98 93;
-  --m-line: 221 224 216;
-  --m-mint: 35 73 57;
-  --m-on-mint: 255 255 252;
-  --m-mint-deep: 35 73 57;
-  --m-butter: 228 220 198;
-  --m-on-butter: 44 42 34;
-  --m-coral: 151 63 45;
-  --m-coral-tint: 244 233 227;
-  --m-sky: 211 220 221;
-  --background: 48 24% 96%;
-  --foreground: 156 8% 13%;
-  --card: 60 100% 99%;
-  --card-foreground: 156 8% 13%;
-  --primary: 155 35% 21%;
-  --primary-foreground: 60 100% 99%;
-  --muted-foreground: 137 4% 37%;
-  --border: 85 11% 86%;
-  --ring: 155 35% 21%;
+  --m-bg: 255 255 255;
+  --m-surface: 248 248 248;
+  --m-ink: 20 20 20;
+  --m-ink-muted: 94 94 94;
+  --m-line: 227 227 227;
+  --m-mint: 28 28 28;
+  --m-on-mint: 255 255 255;
+  --m-mint-deep: 28 28 28;
+  --m-butter: 234 234 234;
+  --m-on-butter: 36 36 36;
+  --m-sky: 222 222 222;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 8%;
+  --card: 0 0% 97%;
+  --card-foreground: 0 0% 8%;
+  --primary: 0 0% 8%;
+  --primary-foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 37%;
+  --border: 0 0% 89%;
+  --ring: 0 0% 24%;
 }
 
 .college-theme :is(h1, h2, h3) {
@@ -1616,8 +1623,7 @@ html:has(.mint) body {
 }
 .college-theme header {
   background: rgb(var(--m-bg));
-  border-color: rgb(var(--m-line));
-  box-shadow: none;
+  padding-top: env(safe-area-inset-top);
 }
 
 /* The wordmark has its own editorial voice; navigation stays plain and legible. */
@@ -1922,129 +1928,54 @@ html:has(.mint) body {
 }
 
 /* The footer closes with a full-width typographic brand signature. */
-.footer-wordmark {
-  padding-top: 20px;
-  padding-bottom: 0.2em;
-  overflow: visible;
-  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
-  font-size: clamp(4rem, 16.8vw, 14.2rem);
-  line-height: 1.15;
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  text-align: center;
-  color: rgb(var(--m-ink) / 0.16);
-  user-select: none;
+.mint .site-footer {
+  --m-bg: var(--site-footer-bg);
+  --m-surface: var(--site-footer-bg);
+  padding-bottom: env(safe-area-inset-bottom);
+  --m-ink: 250 250 250;
+  --m-ink-muted: 171 171 171;
+  --m-mint: 250 250 250;
+  --m-line: 55 55 55;
 }
-.mint:has(.semester-story) .footer-wordmark {
-  color: rgb(var(--m-ink) / 0.16);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .footer-wordmark {
-    transition: color 400ms ease;
+
+@media (max-width: 1023px) {
+  .college-theme {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
-  .footer-wordmark:hover {
-    color: rgb(var(--m-ink) / 0.22);
+
+  .college-theme .site-footer {
+    margin-inline: calc(-1 * env(safe-area-inset-left)) calc(-1 * env(safe-area-inset-right));
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 }
 
-/* Waitlist: an editorial invitation paired with a quiet signup panel. */
-.waitlist-spread {
-  border-radius: 18px;
-}
-.waitlist-editorial {
-  min-height: 650px;
-  --m-ink: 247 246 242;
-  --m-ink-muted: 190 205 193;
-  --m-line: 76 94 81;
-  --m-mint: 223 237 167;
-  --m-bg: 27 48 39;
-  background: rgb(var(--m-bg));
-  color: rgb(var(--m-ink));
-}
-.waitlist-editorial h2 {
-  letter-spacing: -0.05em;
-}
-.waitlist-serif {
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
+.footer-wordmark {
+  height: 0.68em;
+  overflow: hidden;
+  padding-top: 0.12em;
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-size: clamp(4.5rem, 22vw, 22rem);
+  line-height: 0.95;
   font-weight: 400;
-  color: rgb(var(--m-mint));
-}
-.waitlist-orbit {
-  position: absolute;
-  pointer-events: none;
-  bottom: -190px;
-  right: -200px;
-  height: 500px;
-  width: 500px;
-  border-radius: 50%;
-  border: 1px solid rgb(var(--m-line) / 0.6);
-  box-shadow:
-    0 0 0 55px rgb(var(--m-line) / 0.1),
-    0 0 0 110px rgb(var(--m-line) / 0.06);
-}
-.waitlist-signup form > div:first-child {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-}
-.waitlist-signup input[type="email"] {
-  min-height: 52px;
-}
-.waitlist-signup form button[type="submit"] {
-  min-height: 52px;
-}
-.waitlist-signup > div > button {
-  flex-wrap: wrap;
-  border-radius: 10px;
-  padding: 16px;
-  gap: 12px;
-  box-shadow: none;
-}
-.waitlist-signup > div > button > span:last-child {
-  width: 100%;
-  justify-content: center;
-  border-radius: 6px;
-}
-.waitlist-signup > div > button > span:last-child > span[aria-hidden] {
-  display: none;
-}
-@media (max-width: 1023px) {
-  .waitlist-editorial {
-    min-height: 520px;
-  }
-}
-@media (max-width: 639px) {
-  .waitlist-editorial {
-    min-height: auto;
-  }
-  .waitlist-editorial h2 {
-    font-size: 3.25rem;
-  }
-  .waitlist-editorial > div:first-child > div > span {
-    max-width: 170px;
-    text-align: right;
-    line-height: 1.6;
-  }
+  letter-spacing: -0.035em;
+  text-align: center;
+  color: rgb(var(--m-ink) / 0.10);
+  user-select: none;
 }
 
 /* Shared public pages use the same restrained type, borders and ink palette. */
 .public-detail-page {
   color: rgb(var(--m-ink));
 }
-.public-page-heading h1 {
-  max-width: 18ch;
-  letter-spacing: -0.05em;
-}
 .public-ink-panel {
-  --m-bg: 27 48 39;
-  --m-surface: 27 48 39;
-  --m-ink: 247 246 242;
-  --m-ink-muted: 190 205 193;
-  --m-mint: 223 237 167;
-  --m-mint-deep: 223 237 167;
-  --m-on-mint: 27 48 39;
-  --m-line: 76 94 81;
+  --m-bg: var(--site-footer-bg);
+  --m-surface: var(--site-footer-bg);
+  --m-ink: 250 250 250;
+  --m-ink-muted: 171 171 171;
+  --m-mint: 221 221 221;
+  --m-mint-deep: 221 221 221;
+  --m-on-mint: var(--site-footer-bg);
+  --m-line: 55 55 55;
   background: rgb(var(--m-bg));
   color: rgb(var(--m-ink));
 }
@@ -2104,17 +2035,30 @@ html:has(.mint) body {
 .feature-stack {
   padding-bottom: 32px;
 }
-@media (min-width: 1024px) and (min-height: 900px) and (prefers-reduced-motion: no-preference) {
-  .feature-step {
+
+@media (min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .feature-stack-card {
     position: sticky;
-    top: var(--feature-top);
-    padding-top: 0;
-    padding-bottom: 64px;
+    top: var(--stack-top);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .feature-step {
-    position: relative;
-    top: auto;
+
+/* On a phone, let taller cards scroll fully into view before stacking. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .feature-stack-card {
+    position: sticky;
+    top: min(
+      calc(var(--stack-top) + env(safe-area-inset-top)),
+      calc(100svh - var(--stack-card-height, 100svh) - env(safe-area-inset-bottom) - 12px)
+    );
   }
+}
+
+html:has(.mobile-site-menu[open]) {
+  overflow: hidden;
+}
+
+.mobile-site-menu {
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }

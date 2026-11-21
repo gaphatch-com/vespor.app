@@ -86,15 +86,22 @@ const nextConfig = {
         { source: p, destination: "/", permanent: true },
         { source: `${p}/:path*`, destination: "/", permanent: true },
       ]),
+      // Help pages are temporarily hidden. Keep their source for when they return.
+      ...["/faq", "/support", "/contact"].map((source) => ({
+        source,
+        destination: "/",
+        permanent: false,
+      })),
       // Web sign-up retired: students sign up in the apps.
       { source: "/sign-up/:path*", destination: "/waitlist", permanent: false },
       { source: "/sign-up", destination: "/waitlist", permanent: false },
       // The web app moved to iPhone and Android (Phase 5). Old bookmarks land
       // on the invite page instead of a 404. Temporary, in case paths are reused.
-      // Before launch (teaser mode) the product pages stay hidden.
-      ...(process.env.NEXT_PUBLIC_SITE_MODE === "full"
-        ? []
-        : ["/features", "/pricing", "/faq"].map((p) => ({ source: p, destination: "/", permanent: false }))),
+      ...["features", "pricing"].map((section) => ({
+        source: `/${section}`,
+        destination: process.env.NEXT_PUBLIC_SITE_MODE === "full" ? `/#${section}` : "/",
+        permanent: false,
+      })),
       ...RETIRED_APP_ROUTES.flatMap((p) => [
         { source: `/${p}`, destination: "/launching-soon", permanent: false },
         { source: `/${p}/:path*`, destination: "/launching-soon", permanent: false },

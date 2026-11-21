@@ -40,3 +40,26 @@ export function BrandMark({ className }: { className?: string }) {
     </span>
   )
 }
+
+export function WingBrandMark() {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <svg
+        viewBox="0 0 48 32"
+        width={34}
+        height={24}
+        className="shrink-0 text-m-mint"
+        data-brand-mark="wing"
+        aria-hidden="true"
+      >
+        <path
+          fill="currentColor"
+          d="M2 24C13 8 30 12 47 1 39 16 24 14 2 24ZM0 31c10-10 24-8 36-15C29 29 15 25 0 31Z"
+        />
+      </svg>
+      <span className="vespor-wordmark text-[28px] text-m-ink">
+        Vespor
+      </span>
+    </span>
+  )
+}

@@ -16,8 +16,7 @@ export default function NotFound() {
         <nav aria-label="Helpful links" className="mt-8 flex flex-wrap justify-center gap-3">
           {[
             ["/", "Home"],
-            ["/features", "Features"],
-            ["/faq", "FAQ"],
+            ["/#features", "Features"],
           ].map(([href, label]) => (
             <Link
               key={href}
