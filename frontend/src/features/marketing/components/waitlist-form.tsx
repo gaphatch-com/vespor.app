@@ -5,7 +5,7 @@ import { useClerk } from "@clerk/nextjs"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
 import { track } from "@/features/marketing/track"
-import { mintModalAppearance } from "@/lib/integrations/clerk-appearance"
+import { publicAuthModalAppearance } from "@/lib/integrations/clerk-appearance"
 import { cn } from "@/lib/utils"
 
 const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
@@ -39,7 +39,7 @@ function ClerkWaitlistButton({ location }: { location: string }) {
   function openSignup() {
     track("waitlist_open", { location })
     clerk.openSignUp({
-      appearance: mintModalAppearance,
+      appearance: publicAuthModalAppearance,
       forceRedirectUrl: AFTER_AUTH_URL,
       signInForceRedirectUrl: AFTER_AUTH_URL,
     })

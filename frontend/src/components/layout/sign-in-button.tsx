@@ -1,7 +1,7 @@
 "use client"
 
 import { useClerk } from "@clerk/nextjs"
-import { mintModalAppearance } from "@/lib/integrations/clerk-appearance"
+import { publicAuthModalAppearance } from "@/lib/integrations/clerk-appearance"
 import { AFTER_AUTH_URL } from "@/features/marketing/components/waitlist-form"
 
 const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
@@ -19,7 +19,7 @@ function OpenSignIn() {
       type="button"
       onClick={() =>
         clerk.openSignIn({
-          appearance: mintModalAppearance,
+          appearance: publicAuthModalAppearance,
           forceRedirectUrl: AFTER_AUTH_URL,
           signUpForceRedirectUrl: AFTER_AUTH_URL,
         })
