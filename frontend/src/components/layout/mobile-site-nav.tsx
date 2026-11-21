@@ -78,17 +78,19 @@ export function MobileSiteNav({
               ))}
             </nav>
           )}
-          <div className={productLinks.length > 0 ? "pb-8" : "py-8"}>
-            <PrimaryCta className="rounded-full" />
+          <div className="mt-auto space-y-3 pt-6">
+            {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
+              <Link
+                href="/sign-in"
+                className="flex min-h-12 items-center justify-center rounded-full bg-m-line font-semibold"
+              >
+                Sign in
+              </Link>
+            )}
+            <div className="mobile-menu-cta">
+              <PrimaryCta className="w-full rounded-full" />
+            </div>
           </div>
-          {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
-            <Link
-              href="/sign-in"
-              className="mt-auto flex min-h-12 items-center justify-center rounded-full bg-m-line font-semibold"
-            >
-              Sign in
-            </Link>
-          )}
         </div>
       </dialog>
     </div>

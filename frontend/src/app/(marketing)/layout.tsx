@@ -27,9 +27,15 @@ export default function MarketingLayout({
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-        {children}
-      </main>
+      <div className="flex flex-1 flex-col bg-[rgb(var(--site-footer-bg))]">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex-1 rounded-b-[28px] bg-m-bg focus:outline-none sm:rounded-b-[40px]"
+        >
+          {children}
+        </main>
+      </div>
       <SiteFooter />
     </div>
   )

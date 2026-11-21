@@ -1,14 +1,9 @@
 "use client"
 
 import { useRef } from "react"
-import { usePathname } from "next/navigation"
 import { useInView } from "framer-motion"
 
 export function FooterWordmark() {
-  return usePathname() === "/" ? <AnimatedWordmark /> : null
-}
-
-function AnimatedWordmark() {
   const ref = useRef<HTMLDivElement>(null)
   const visible = useInView(ref, { amount: 0.2 })
 
