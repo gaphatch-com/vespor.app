@@ -83,35 +83,29 @@ export const clerkAppearance: Appearance = {
   },
 }
 
-/**
- * Clerk's sign-up and sign-in modals on the public site. It renders in a portal outside
- * the `.mint` scope, so colours are the Mint token values (design/tokens.json,
- * light) written out, and it restores the card chrome the global appearance
- * above flattens for the sign-in frame.
- */
-export const mintModalAppearance: Appearance = {
-  // Production runs Clerk's development instance for now; its orange
-  // "Development mode" badge must not show to visitors.
-  layout: { unsafe_disableDevelopmentModeWarnings: true },
+/** Public authentication is rendered in a portal outside the marketing theme. */
+export const publicAuthModalAppearance: Appearance = {
+  layout: {
+    unsafe_disableDevelopmentModeWarnings: true,
+    logoImageUrl: "/icons/vespor-wing.svg",
+    logoLinkUrl: "/",
+  },
   variables: {
-    colorPrimary: "#2FBF87",
-    colorTextOnPrimaryBackground: "#12261E",
+    colorPrimary: "#141414",
+    colorTextOnPrimaryBackground: "#FFFFFF",
     colorBackground: "#FFFFFF",
-    colorText: "#12261E",
-    colorTextSecondary: "#4F6B5E",
-    colorInputBackground: "#F3FBF6",
-    colorInputText: "#12261E",
+    colorText: "#141414",
+    colorTextSecondary: "#5E5E5E",
+    colorInputBackground: "#FFFFFF",
+    colorInputText: "#141414",
     colorDanger: "#B4341F",
-    borderRadius: "1rem",
-    fontFamily: "var(--font-nunito), ui-rounded, system-ui, sans-serif",
-    fontSize: "1rem",
+    borderRadius: "0.875rem",
+    fontFamily: "var(--font-sans-body), system-ui, sans-serif",
+    fontSize: "0.9375rem",
   },
   elements: {
-    // Centre the card in the viewport (Clerk pins modals near the top).
-    // "safe center": centred when the card fits, scrolls from the top when a
-    // tall card (sign-up on a phone) doesn't, instead of clipping its top.
     modalBackdrop: {
-      backgroundColor: "rgba(18, 38, 30, 0.45)",
+      backgroundColor: "rgba(20, 20, 20, 0.36)",
       backdropFilter: "blur(6px)",
       alignItems: "safe center",
       justifyContent: "center",
@@ -121,9 +115,9 @@ export const mintModalAppearance: Appearance = {
     modalContent: { margin: "auto 0" },
     cardBox: {
       backgroundColor: "#FFFFFF",
-      border: "1px solid #DCEFE4",
-      borderRadius: "28px",
-      boxShadow: "0 40px 80px -30px rgba(18, 38, 30, 0.55)",
+      border: "1px solid #E3E3E3",
+      borderRadius: "24px",
+      boxShadow: "0 24px 64px -24px rgba(20, 20, 20, 0.42)",
       width: "100%",
       maxWidth: "440px",
       overflow: "hidden",
@@ -133,49 +127,55 @@ export const mintModalAppearance: Appearance = {
       boxShadow: "none",
       border: "none",
       borderRadius: "0",
-      padding: "2rem 2rem 1.5rem",
+      padding: "1.5rem",
       margin: "0",
-      "@media (max-width: 480px)": { padding: "1.5rem 1.25rem 1.25rem" },
+      "@media (max-width: 480px)": { padding: "1.25rem 1rem" },
     },
+    logoImage: { width: "42px", height: "28px", objectFit: "contain" },
     header: { display: "flex" },
-    headerTitle: { fontSize: "1.6rem", fontWeight: 900, color: "#12261E" },
-    headerSubtitle: { color: "#4F6B5E", fontSize: "1rem" },
-    formFieldLabel: { color: "#12261E", fontWeight: 700 },
+    headerTitle: {
+      fontSize: "1.5rem",
+      fontWeight: 700,
+      letterSpacing: "-0.035em",
+    },
+    headerSubtitle: { color: "#5E5E5E", fontSize: "0.875rem" },
+    formFieldLabel: { fontWeight: 600 },
     formFieldInput: {
-      backgroundColor: "#F3FBF6",
-      border: "2px solid #DCEFE4",
+      backgroundColor: "#F8F8F8",
+      border: "1px solid #E3E3E3",
       borderRadius: "999px",
-      padding: "0.85rem 1.1rem",
+      minHeight: "44px",
+      paddingInline: "0.875rem",
       fontSize: "1rem",
       boxShadow: "none",
     },
     formButtonPrimary: {
-      background: "linear-gradient(180deg, #45D39B, #2FBF87)",
-      color: "#12261E",
+      background: "#141414",
+      color: "#FFFFFF",
       borderRadius: "999px",
-      padding: "0.85rem 1rem",
-      fontSize: "1rem",
-      fontWeight: 800,
+      minHeight: "44px",
+      fontWeight: 650,
       textTransform: "none",
-      boxShadow: "0 10px 24px -12px #2FBF87",
+      boxShadow: "none",
+      "&:hover": { background: "#303030" },
     },
     footer: {
-      background: "#F3FBF6",
+      background: "#F8F8F8",
       backgroundImage: "none",
-      borderTop: "1px solid #DCEFE4",
-      padding: "0.9rem 0",
+      borderTop: "1px solid #E3E3E3",
     },
     socialButtonsBlockButton: {
-      border: "2px solid #DCEFE4",
+      border: "1px solid #E3E3E3",
       borderRadius: "999px",
-      padding: "0.75rem 1rem",
+      minHeight: "44px",
       backgroundColor: "#FFFFFF",
+      "&:hover": { backgroundColor: "#F8F8F8" },
     },
-    socialButtonsBlockButtonText: { fontWeight: 800, color: "#12261E", fontSize: "1rem" },
-    dividerLine: { backgroundColor: "#DCEFE4" },
-    dividerText: { color: "#4F6B5E" },
-    footerActionText: { color: "#4F6B5E" },
-    footerActionLink: { color: "#0E7A54", fontWeight: 700 },
-    modalCloseButton: { color: "#4F6B5E" },
+    socialButtonsBlockButtonText: { fontWeight: 650, color: "#141414" },
+    dividerLine: { backgroundColor: "#E3E3E3" },
+    dividerText: { color: "#5E5E5E" },
+    footerActionText: { color: "#5E5E5E" },
+    footerActionLink: { color: "#141414", fontWeight: 650 },
+    modalCloseButton: { color: "#5E5E5E" },
   },
 }
