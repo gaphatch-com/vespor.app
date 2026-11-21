@@ -53,17 +53,14 @@ export function MobileSiteNav({
             <Link href="/" aria-label="Vespor home">
               {brand}
             </Link>
-            <div className="flex shrink-0 items-center gap-1">
-              <PrimaryCta className="min-h-11 rounded-full px-3 text-xs" />
-              <button
-                type="button"
-                aria-label="Close menu"
-                className="grid h-11 w-11 place-items-center"
-                onClick={() => dialog.current?.close()}
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="grid h-11 w-11 shrink-0 place-items-center"
+              onClick={() => dialog.current?.close()}
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
           {productLinks.length > 0 && (
             <nav aria-label="Mobile" className="py-8">
@@ -81,6 +78,9 @@ export function MobileSiteNav({
               ))}
             </nav>
           )}
+          <div className={productLinks.length > 0 ? "pb-8" : "py-8"}>
+            <PrimaryCta className="rounded-full" />
+          </div>
           {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
             <Link
               href="/sign-in"
