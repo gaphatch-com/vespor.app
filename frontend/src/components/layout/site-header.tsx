@@ -39,7 +39,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <SignInButton />
-          <PrimaryCta className="min-h-11 whitespace-nowrap px-3 text-xs sm:px-5 sm:text-sm" />
+          <PrimaryCta className="hidden min-h-11 whitespace-nowrap px-5 text-sm md:inline-flex" />
           <MobileSiteNav links={NAV} />
         </div>
       </Container>

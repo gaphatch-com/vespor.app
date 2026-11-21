@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
-import { Menu } from "lucide-react"
+import { PrimaryCta } from "@/features/marketing/components/ui"
 
 export function MobileSiteNav({
   links,
@@ -43,7 +43,10 @@ export function MobileSiteNav({
         className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg text-m-ink hover:bg-m-line [&::-webkit-details-marker]:hidden"
         aria-label="Menu"
       >
-        <Menu className="h-5 w-5" aria-hidden />
+        <span className="flex w-5 flex-col gap-1.5" aria-hidden="true">
+          <span className="h-0.5 rounded-full bg-current" />
+          <span className="h-0.5 rounded-full bg-current" />
+        </span>
       </summary>
       <nav
         aria-label="Mobile"
@@ -57,16 +60,19 @@ export function MobileSiteNav({
             ref.current.open = false
         }}
       >
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={pathname === link.href ? "page" : undefined}
-            className="block rounded-lg px-4 py-3 text-base font-medium text-m-ink hover:bg-m-line"
-          >
-            {link.label}
-          </Link>
-        ))}
+        {links
+          .filter(({ href }) => href !== "/waitlist")
+          .map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={pathname === link.href ? "page" : undefined}
+              className="block rounded-lg px-4 py-3 text-base font-medium text-m-ink hover:bg-m-line"
+            >
+              {link.label}
+            </Link>
+          ))}
+        <PrimaryCta className="mt-2 w-full" />
       </nav>
     </details>
   )
