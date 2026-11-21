@@ -2053,3 +2053,12 @@ html:has(.college-theme) body {
     );
   }
 }
+
+html:has(.mobile-site-menu[open]) {
+  overflow: hidden;
+}
+
+.mobile-site-menu {
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}

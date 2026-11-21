@@ -1,79 +1,96 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { useEffect, useRef } from "react"
+import { X } from "lucide-react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { PrimaryCta } from "@/features/marketing/components/ui"
 
 export function MobileSiteNav({
+  brand,
   links,
 }: {
+  brand: ReactNode
   links: { href: string; label: string }[]
 }) {
-  const ref = useRef<HTMLDetailsElement>(null)
-  const pathname = usePathname()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const productLinks = links.filter(({ href }) => href !== "/waitlist")
+
   useEffect(() => {
-    if (ref.current) ref.current.open = false
-  }, [pathname])
-  useEffect(() => {
-    function outside(event: PointerEvent) {
-      if (
-        ref.current?.open &&
-        event.target instanceof Node &&
-        !ref.current.contains(event.target)
-      )
-        ref.current.open = false
+    const desktop = window.matchMedia("(min-width: 768px)")
+    const closeOnDesktop = () => {
+      if (desktop.matches) dialog.current?.close()
     }
-    document.addEventListener("pointerdown", outside)
-    return () => document.removeEventListener("pointerdown", outside)
+    desktop.addEventListener("change", closeOnDesktop)
+    return () => desktop.removeEventListener("change", closeOnDesktop)
   }, [])
+
   return (
-    <details
-      ref={ref}
-      className="group relative md:hidden"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && ref.current?.open) {
-          ref.current.open = false
-          ref.current.querySelector("summary")?.focus()
-          event.stopPropagation()
-        }
-      }}
-    >
-      <summary
-        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg text-m-ink hover:bg-m-line [&::-webkit-details-marker]:hidden"
-        aria-label="Menu"
+    <div className="md:hidden">
+      <button
+        type="button"
+        className="flex h-11 w-11 items-center justify-center text-m-ink"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
       >
         <span className="flex w-5 flex-col gap-1.5" aria-hidden="true">
           <span className="h-0.5 rounded-full bg-current" />
           <span className="h-0.5 rounded-full bg-current" />
         </span>
-      </summary>
-      <nav
-        aria-label="Mobile"
-        className="absolute right-0 top-12 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-m-line bg-m-surface p-2 shadow-lg"
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Site menu"
+        className="mobile-site-menu fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-y-auto bg-m-bg text-m-ink"
         onClick={(event) => {
-          if (
-            event.target instanceof Element &&
-            event.target.closest("a") &&
-            ref.current
-          )
-            ref.current.open = false
+          if (event.target instanceof Element && event.target.closest("a")) {
+            dialog.current?.close()
+          }
         }}
       >
-        {links
-          .filter(({ href }) => href !== "/waitlist")
-          .map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? "page" : undefined}
-              className="block rounded-lg px-4 py-3 text-base font-medium text-m-ink hover:bg-m-line"
-            >
-              {link.label}
+        <div className="flex min-h-full flex-col">
+          <div className="flex min-h-16 items-center justify-between gap-2 border-b border-m-line">
+            <Link href="/" aria-label="Vespor home">
+              {brand}
             </Link>
-          ))}
-        <PrimaryCta className="mt-2 w-full" />
-      </nav>
-    </details>
+            <div className="flex shrink-0 items-center gap-1">
+              <PrimaryCta className="min-h-11 rounded-full px-3 text-xs" />
+              <button
+                type="button"
+                aria-label="Close menu"
+                className="grid h-11 w-11 place-items-center"
+                onClick={() => dialog.current?.close()}
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          {productLinks.length > 0 && (
+            <nav aria-label="Mobile" className="py-8">
+              <p className="mb-3 text-sm font-semibold text-m-ink-muted">
+                Product
+              </p>
+              {productLinks.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="flex min-h-12 items-center text-2xl font-semibold"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
+            <Link
+              href="/sign-in"
+              className="mt-auto flex min-h-12 items-center justify-center rounded-full bg-m-line font-semibold"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
+      </dialog>
+    </div>
   )
 }

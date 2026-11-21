@@ -15,14 +15,15 @@ const TEASER_NAV = [{ href: "/waitlist", label: "Waitlist" }]
 
 const NAV = SITE_MODE === "full" ? FULL_NAV : TEASER_NAV
 
-/** Public site header: solid surface and one CTA. The mobile
- *  menu is a native <details>, so it works before (or without) JavaScript. */
+/** Public site header with a full-screen menu on mobile. */
 export function SiteHeader() {
+  const brand = SITE_MODE === "full" ? <WingBrandMark /> : <BrandMark />
+
   return (
     <header className="sticky top-0 z-40 bg-white/85">
       <Container className="flex h-16 items-center justify-between gap-2 sm:gap-4">
         <Link href="/" aria-label="Vespor home" className="rounded-full">
-          {SITE_MODE === "full" ? <WingBrandMark /> : <BrandMark />}
+          {brand}
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -40,7 +41,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1">
           <SignInButton />
           <PrimaryCta className="hidden min-h-11 whitespace-nowrap px-5 text-sm md:inline-flex" />
-          <MobileSiteNav links={NAV} />
+          <MobileSiteNav brand={brand} links={NAV} />
         </div>
       </Container>
     </header>
