@@ -24,7 +24,7 @@ export function parseStage(raw: string | undefined): LaunchStage {
 }
 
 const WAITLIST_CTA: PrimaryCta = {
-  label: "Join the waitlist",
+  label: "Sign up",
   href: "/waitlist",
   external: false,
 }

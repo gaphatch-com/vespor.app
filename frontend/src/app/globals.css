@@ -1618,8 +1618,12 @@ html:has(.college-theme) body {
 .college-theme [class*="rounded-[24px]"] {
   border-radius: 14px;
 }
-.college-theme :is(button, input, summary, nav a) {
+.college-theme :is(summary, nav a) {
   border-radius: 8px;
+}
+
+.college-theme :is(button, input:not([type="checkbox"], [type="radio"])) {
+  border-radius: 9999px;
 }
 .college-theme header {
   background: rgb(var(--m-bg));
@@ -2105,4 +2109,33 @@ html:has(.mobile-site-menu[open]) {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+.waitlist-stage {
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 18%, #f8fbff, #e7eff9 70%);
+}
+
+.waitlist-stage::before,
+.waitlist-stage::after {
+  position: absolute;
+  z-index: -1;
+  top: 43%;
+  left: 50%;
+  width: max(150%, 680px);
+  height: clamp(90px, 14vw, 200px);
+  border-radius: 50%;
+  content: "";
+  transform: translateX(-50%) rotate(-7deg);
+}
+
+.waitlist-stage::before {
+  background: linear-gradient(175deg, #acbfd6, #dbe8f6 38%, #f8fbff 72%);
+  box-shadow: 0 20px 40px rgb(63 88 122 / 0.12);
+}
+
+.waitlist-stage::after {
+  top: 53%;
+  background: linear-gradient(175deg, #c4d5e9, #f3f8ff 59%, #e0ebf7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
 }

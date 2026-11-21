@@ -6,7 +6,7 @@ describe("launch stage CTA", () => {
     expect(parseStage(undefined)).toBe("waitlist")
     expect(parseStage("nonsense")).toBe("waitlist")
     expect(ctaFor("waitlist", {})).toEqual({
-      label: "Join the waitlist",
+      label: "Sign up",
       href: "/waitlist",
       external: false,
     })

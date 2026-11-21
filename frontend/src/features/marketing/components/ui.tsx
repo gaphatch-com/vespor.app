@@ -120,7 +120,7 @@ export function Backdrop({
 }
 
 const pill =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-extrabold transition-transform active:scale-[0.97] motion-reduce:transform-none"
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-extrabold transition-transform active:scale-[0.97] motion-reduce:transform-none"
 
 /** The site's one call to action, from the launch-stage config. */
 export function PrimaryCta({

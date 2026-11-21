@@ -36,17 +36,42 @@ export const AFTER_AUTH_URL = "/launching-soon?joined=1"
 /** Looks like an email field; a click opens Clerk's sign-up. */
 function ClerkWaitlistButton({ location }: { location: string }) {
   const clerk = useClerk()
+  function openSignup() {
+    track("waitlist_open", { location })
+    clerk.openSignUp({
+      appearance: mintModalAppearance,
+      forceRedirectUrl: AFTER_AUTH_URL,
+      signInForceRedirectUrl: AFTER_AUTH_URL,
+    })
+  }
+
+  if (location === "waitlist") {
+    return (
+      <div className="flex w-full gap-2">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={openSignup}
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-m-line bg-m-bg px-4 text-left text-base text-m-ink-muted"
+        >
+          Enter your email
+        </button>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={openSignup}
+          className="min-h-12 shrink-0 rounded-lg bg-black px-2.5 text-sm font-extrabold text-white sm:px-5"
+        >
+          Sign up
+        </button>
+      </div>
+    )
+  }
+
   return (
     <button
       type="button"
-      onClick={() => {
-        track("waitlist_open", { location })
-        clerk.openSignUp({
-          appearance: mintModalAppearance,
-          forceRedirectUrl: AFTER_AUTH_URL,
-          signInForceRedirectUrl: AFTER_AUTH_URL,
-        })
-      }}
+      onClick={openSignup}
       className="group flex w-full items-center gap-3 rounded-full border-2 border-m-line bg-white p-1.5 pl-5 text-left shadow-[0_12px_30px_-18px_rgba(18,38,30,0.45)] transition-colors hover:border-m-mint focus-visible:border-m-mint"
     >
       <Mail className="h-5 w-5 shrink-0 text-m-ink-muted" aria-hidden />
@@ -58,7 +83,7 @@ function ClerkWaitlistButton({ location }: { location: string }) {
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[shine_3.2s_ease-in-out_infinite] motion-reduce:animate-none"
         />
-        <span className="relative">Join the waitlist</span>
+        <span className="relative">Sign up</span>
         <ArrowRight
           className="relative h-4 w-4 transition-transform group-hover:translate-x-1"
           aria-hidden
@@ -124,7 +149,14 @@ function EmailForm({ location }: { location: string }) {
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center focus-within:border-m-mint">
+      <div
+        className={cn(
+          "flex w-full gap-2 focus-within:border-m-mint",
+          location === "waitlist"
+            ? "items-stretch"
+            : "flex-col items-stretch sm:flex-row sm:items-center sm:gap-3"
+        )}
+      >
         <label htmlFor={`${location}-email`} className="sr-only">
           Email address
         </label>
@@ -142,13 +174,14 @@ function EmailForm({ location }: { location: string }) {
           type="submit"
           disabled={state === "sending"}
           className={cn(
-            "inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-black px-5 text-sm font-extrabold text-white active:scale-[0.97] disabled:opacity-70"
+            "inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-black text-sm font-extrabold text-white active:scale-[0.97] disabled:opacity-70",
+            location === "waitlist" ? "px-2.5 sm:px-5" : "px-5"
           )}
         >
           {state === "sending" && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           )}
-          Join the waitlist
+          Sign up
         </button>
       </div>
       <div

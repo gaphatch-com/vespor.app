@@ -13,6 +13,7 @@ export function MobileSiteNav({
   links: { href: string; label: string }[]
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
   const productLinks = links.filter(({ href }) => href !== "/waitlist")
 
   useEffect(() => {
@@ -31,7 +32,10 @@ export function MobileSiteNav({
         className="flex h-11 w-11 items-center justify-center text-m-ink"
         aria-label="Open menu"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          dialog.current?.showModal()
+          closeButton.current?.focus({ preventScroll: true })
+        }}
       >
         <span className="flex w-5 flex-col gap-1.5" aria-hidden="true">
           <span className="h-0.5 rounded-full bg-current" />
@@ -55,6 +59,7 @@ export function MobileSiteNav({
             </Link>
             <button
               type="button"
+              ref={closeButton}
               aria-label="Close menu"
               className="grid h-11 w-11 shrink-0 place-items-center"
               onClick={() => dialog.current?.close()}
@@ -78,15 +83,7 @@ export function MobileSiteNav({
               ))}
             </nav>
           )}
-          <div className="mt-auto space-y-3 pt-6">
-            {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
-              <Link
-                href="/sign-in"
-                className="flex min-h-12 items-center justify-center rounded-full bg-m-line font-semibold"
-              >
-                Sign in
-              </Link>
-            )}
+          <div className="mt-auto pt-6">
             <div className="mobile-menu-cta">
               <PrimaryCta className="w-full rounded-full" />
             </div>
