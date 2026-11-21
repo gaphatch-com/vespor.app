@@ -24,7 +24,7 @@ export function FeatureStack({ items }: { items: StackItem[] }) {
       }
     })
 
-    for (const card of stack.current.children) observer.observe(card)
+    Array.from(stack.current.children).forEach((card) => observer.observe(card))
     return () => observer.disconnect()
   }, [])
 
