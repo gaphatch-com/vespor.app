@@ -46,7 +46,7 @@ export async function GET(req: Request) {
   try {
     const count = await prisma.waitlistEntry.count()
     return NextResponse.json(
-      { count: WAITLIST_BASE + count },
+      { count: WAITLIST_BASE + count, emailSignups: count },
       { headers: { "Cache-Control": "public, max-age=30, s-maxage=60" } }
     )
   } catch {

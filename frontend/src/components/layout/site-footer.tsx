@@ -14,7 +14,7 @@ const ALL_GROUPS = [
     links: [
       { href: "/#features", label: "Features" },
       { href: "/#pricing", label: "Pricing" },
-      { href: "/waitlist", label: "Waitlist" },
+      { href: "/waitlist", label: "Sign up" },
     ],
   },
 ]

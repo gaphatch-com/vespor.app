@@ -3,7 +3,6 @@ import { MobileSiteNav } from "./mobile-site-nav"
 import { BrandMark, WingBrandMark } from "@/components/brand/mascot"
 import { Container, PrimaryCta } from "@/features/marketing/components/ui"
 import { SITE_MODE } from "@/features/marketing/marketing"
-import { SignInButton } from "@/components/layout/sign-in-button"
 
 const FULL_NAV = [
   { href: "/#features", label: "Features" },
@@ -11,7 +10,7 @@ const FULL_NAV = [
 ]
 
 // Before launch: nothing that reveals the product.
-const TEASER_NAV = [{ href: "/waitlist", label: "Waitlist" }]
+const TEASER_NAV = [{ href: "/waitlist", label: "Sign up" }]
 
 const NAV = SITE_MODE === "full" ? FULL_NAV : TEASER_NAV
 
@@ -39,7 +38,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <SignInButton />
           <PrimaryCta className="hidden min-h-11 whitespace-nowrap px-5 text-sm md:inline-flex" />
           <MobileSiteNav brand={brand} links={NAV} />
         </div>
