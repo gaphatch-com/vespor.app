@@ -108,7 +108,7 @@ export async function POST(req: Request) {
       ?.match(/^Bearer ([^\s]+)$/)?.[1]
     if (!token || token.length > 8192) {
       return NextResponse.json(
-        { error: "Continue with Google or Apple to join the waitlist." },
+        { error: "Continue with Google to join the waitlist." },
         { status: 401 }
       )
     }
@@ -120,10 +120,10 @@ export async function POST(req: Request) {
       if (
         claims.aud !== project ||
         claims.iss !== `https://securetoken.google.com/${project}` ||
-        !["google.com", "apple.com"].includes(claims.firebase?.sign_in_provider)
+        claims.firebase?.sign_in_provider !== "google.com"
       ) {
         return NextResponse.json(
-          { error: "Continue with Google or Apple again." },
+          { error: "Continue with Google again." },
           { status: 401 }
         )
       }
@@ -161,7 +161,7 @@ export async function POST(req: Request) {
     } catch (error) {
       if (error instanceof SyntaxError) {
         return NextResponse.json(
-          { error: "Continue with Google or Apple again." },
+          { error: "Continue with Google again." },
           { status: 401 }
         )
       }
