@@ -8,6 +8,12 @@ import { fileURLToPath } from "node:url"
 // out of the deployed policy.
 const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
 
+const firebaseAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+const firebasePreviewOrigin =
+  /^[a-z0-9-]+\.firebaseapp\.com$/.test(firebaseAuthDomain ?? "")
+    ? ` https://${firebaseAuthDomain}`
+    : ""
+
 // Baseline security headers applied to every response.
 // Content-Security-Policy — defense-in-depth. This CSP is deliberately
 // practical (not lock-tight) so Clerk, Next.js inline scripts, and all
@@ -44,7 +50,7 @@ const securityHeaders = [
       // = PROD instance Frontend API (loads ClerkJS + all /v1 calls) — required once
       // pk_live is live or sign-in is CSP-blocked (blank widget). challenges.cloudflare.com
       // = Clerk's bot-protection (Turnstile) widget on sign-up.
-      "script-src 'self' 'unsafe-inline'" + devEval + " https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app",
+      "script-src 'self' 'unsafe-inline'" + devEval + " https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app" + (firebasePreviewOrigin ? " https://apis.google.com" : ""),
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       // ClerkJS spins up web workers from blob: URLs.
@@ -52,8 +58,12 @@ const securityHeaders = [
       // img.clerk.com serves Clerk's social-provider logos (Google, etc.) and
       // user avatars — without it those images are CSP-blocked and render broken.
       "img-src 'self' data: blob: https://*.clerk.accounts.dev https://clerk.vespor.app https://img.clerk.com https://*.supabase.co https://*.stripe.com https://*.razorpay.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://*.vercel.app",
-      "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:",
-      "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.stripe.com https://js.stripe.com https://*.razorpay.com",
+      "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:" +
+        (process.env.NODE_ENV === "development" ? " http://127.0.0.1:9099" : "") +
+        (firebasePreviewOrigin
+          ? " https://identitytoolkit.googleapis.com https://securetoken.googleapis.com" + firebasePreviewOrigin
+          : ""),
+      "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.stripe.com https://js.stripe.com https://*.razorpay.com" + firebasePreviewOrigin,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

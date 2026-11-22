@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import {
+  cloudConfig,
+  firebaseCloudPreviewConfigured,
+} from "@/lib/integrations/firebase-web-config"
 import { prisma } from "@/lib/prisma"
 import { sendEmail, waitlistEmail } from "@/lib/notifications/email"
 import {
@@ -33,7 +37,7 @@ const WaitlistBody = z
 // GET /api/waitlist — the live signup count, for the public social-proof
 // number on the waitlist page and landing hero. Read-only, briefly cached.
 export async function GET(req: Request) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!process.env.DATABASE_URL) {
     return NextResponse.json({ count: WAITLIST_BASE })
   }
   const limit = checkRateLimit(
@@ -57,7 +61,7 @@ export async function GET(req: Request) {
 // Public pre-launch waitlist signup. Idempotent on email (repeat signups
 // succeed without revealing whether the email already existed).
 export async function POST(req: Request) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!process.env.DATABASE_URL) {
     return NextResponse.json(
       { error: "Waitlist is not available yet. Please try again later." },
       { status: 503 }
@@ -98,6 +102,79 @@ export async function POST(req: Request) {
     )
   }
 
+  if (firebaseCloudPreviewConfigured) {
+    const token = req.headers
+      .get("authorization")
+      ?.match(/^Bearer ([^\s]+)$/)?.[1]
+    if (!token || token.length > 8192) {
+      return NextResponse.json(
+        { error: "Continue with Google or Apple to join the waitlist." },
+        { status: 401 }
+      )
+    }
+    try {
+      const project = cloudConfig.projectId
+      const claims = JSON.parse(
+        Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")
+      )
+      if (
+        claims.aud !== project ||
+        claims.iss !== `https://securetoken.google.com/${project}` ||
+        !["google.com", "apple.com"].includes(claims.firebase?.sign_in_provider)
+      ) {
+        return NextResponse.json(
+          { error: "Continue with Google or Apple again." },
+          { status: 401 }
+        )
+      }
+      const endpoint = new URL(
+        "https://identitytoolkit.googleapis.com/v1/accounts:lookup"
+      )
+      endpoint.searchParams.set("key", cloudConfig.apiKey ?? "")
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: token }),
+        signal: AbortSignal.timeout(8000),
+        cache: "no-store",
+      })
+      if (response.status >= 500) throw new Error("Firebase is unavailable")
+      const data = (await response.json()) as {
+        users?: {
+          email?: string
+          emailVerified?: boolean
+          disabled?: boolean
+        }[]
+      }
+      const account = data.users?.[0]
+      if (
+        !response.ok ||
+        !account?.emailVerified ||
+        account.disabled ||
+        account.email?.toLowerCase() !== email
+      ) {
+        return NextResponse.json(
+          { error: "Sign in again with the email you want to register." },
+          { status: 401 }
+        )
+      }
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return NextResponse.json(
+          { error: "Continue with Google or Apple again." },
+          { status: 401 }
+        )
+      }
+      return NextResponse.json(
+        {
+          error:
+            "Email verification is temporarily unavailable. Please try again.",
+        },
+        { status: 503 }
+      )
+    }
+  }
+
   const stream = body.stream ?? null
   const college = body.college || null
   const source = body.source || null
@@ -109,7 +186,10 @@ export async function POST(req: Request) {
     })
     await prisma.waitlistEntry.upsert({
       where: { email },
-      update: { stream: stream ?? undefined, college: college ?? undefined },
+      update: {
+        stream: stream ?? undefined,
+        college: college ?? undefined,
+      },
       create: { email, stream, college, source },
     })
     // Confirmation email only on first signup; no-ops until Resend is configured.
