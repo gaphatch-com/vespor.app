@@ -1,12 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import {
-  GoogleAuthProvider,
-  OAuthProvider,
-  signInWithPopup,
-  signOut,
-} from "firebase/auth"
+import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth"
 import { useClerk } from "@clerk/nextjs"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
@@ -77,19 +72,7 @@ function ClerkWaitlistButton({ location }: { location: string }) {
   )
 }
 
-function ProviderLogo({ provider }: { provider: "Google" | "Apple" }) {
-  if (provider === "Apple") {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-4 shrink-0"
-        fill="currentColor"
-      >
-        <path d="M17.05 12.54c-.03-2.16 1.77-3.21 1.85-3.26-1.01-1.48-2.59-1.68-3.15-1.7-1.34-.14-2.63.79-3.32.79-.68 0-1.73-.78-2.84-.76-1.46.02-2.81.85-3.55 2.16-1.52 2.63-.39 6.52 1.07 8.65.73 1.04 1.58 2.22 2.72 2.18 1.1-.04 1.51-.71 2.83-.71 1.32 0 1.69.71 2.85.69 1.18-.02 1.93-1.07 2.64-2.12.82-1.22 1.16-2.4 1.18-2.46-.02-.01-2.25-.86-2.28-3.46ZM14.9 6.18c.59-.72 1-1.71.89-2.7-.86.04-1.92.57-2.55 1.29-.55.64-1.04 1.65-.91 2.61.96.07 1.96-.49 2.57-1.2Z" />
-      </svg>
-    )
-  }
+function GoogleLogo() {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" className="size-4 shrink-0">
       <path
@@ -125,18 +108,13 @@ function EmailForm({ location }: { location: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle")
   const [error, setError] = useState<string | null>(null)
 
-  async function fillFromProvider(provider: "Google" | "Apple") {
+  async function verifyWithGoogle() {
     setProviderPending(true)
     setVerified(null)
     setError(null)
     try {
       const auth = getFirebasePreviewAuth("cloud", false, true)
-      const credential = await signInWithPopup(
-        auth,
-        provider === "Google"
-          ? new GoogleAuthProvider()
-          : new OAuthProvider("apple.com")
-      )
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider())
       const { email: providerEmail, emailVerified } = credential.user
       const token =
         providerEmail && emailVerified
@@ -144,7 +122,7 @@ function EmailForm({ location }: { location: string }) {
           : null
       await signOut(auth)
       if (!providerEmail || !token) {
-        setError("Use a Google or Apple account with a verified email address.")
+        setError("Use a Google account with a verified email address.")
         return
       }
       setEmail(providerEmail)
@@ -152,16 +130,14 @@ function EmailForm({ location }: { location: string }) {
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : null
       if (code === "auth/operation-not-allowed") {
-        setError(
-          `${provider} sign-in is unavailable. Try the other sign-in option.`
-        )
+        setError("Google sign-in is temporarily unavailable.")
       } else if (code === "auth/popup-blocked") {
         setError("Allow pop-ups for this site, then try again.")
       } else if (
         code !== "auth/popup-closed-by-user" &&
         code !== "auth/cancelled-popup-request"
       ) {
-        setError(`Could not continue with ${provider}. Please try again.`)
+        setError("Could not continue with Google. Please try again.")
       }
     } finally {
       setProviderPending(false)
@@ -172,7 +148,7 @@ function EmailForm({ location }: { location: string }) {
     e.preventDefault()
     if (state === "sending" || providerPending) return
     if (showProviders && !verified) {
-      setError("Continue with Google or Apple to join the waitlist.")
+      setError("Continue with Google to join the waitlist.")
       return
     }
     setState("sending")
@@ -235,25 +211,15 @@ function EmailForm({ location }: { location: string }) {
         </p>
       )}
       {showProviders && (
-        <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {(["Google", "Apple"] as const).map((provider) => (
-            <button
-              key={provider}
-              type="button"
-              disabled={providerPending || state === "sending"}
-              onClick={() => void fillFromProvider(provider)}
-              className={cn(
-                "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition-colors disabled:opacity-60",
-                provider === "Apple"
-                  ? "border-black bg-black text-white hover:bg-neutral-800"
-                  : "border-m-line bg-white text-neutral-950 hover:bg-neutral-100"
-              )}
-            >
-              <ProviderLogo provider={provider} />
-              Continue with {provider}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          disabled={providerPending || state === "sending"}
+          onClick={() => void verifyWithGoogle()}
+          className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-m-line bg-white px-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-100 disabled:opacity-60"
+        >
+          <GoogleLogo />
+          Continue with Google
+        </button>
       )}
       <div
         className={cn(
