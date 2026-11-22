@@ -28,14 +28,15 @@ export function GET(req: Request) {
   const challenge = url.searchParams.get("hub.challenge")
 
   const expected = process.env.WHATSAPP_VERIFY_TOKEN
-  const tokenOk =
-    typeof token === "string" &&
-    typeof expected === "string" &&
-    token.length === expected.length &&
-    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))
-
-  if (mode === "subscribe" && tokenOk) {
-    return new Response(challenge ?? "", { status: 200 })
+  if (mode === "subscribe" && token && expected) {
+    const givenBytes = Buffer.from(token)
+    const expectedBytes = Buffer.from(expected)
+    if (
+      givenBytes.length === expectedBytes.length &&
+      crypto.timingSafeEqual(givenBytes, expectedBytes)
+    ) {
+      return new Response(challenge ?? "", { status: 200 })
+    }
   }
   return new Response("Forbidden", { status: 403 })
 }

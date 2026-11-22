@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url"
+
 /** @type {import('next').NextConfig} */
 
 // Next's dev server (react-refresh/HMR) and ClerkJS's dev build both evaluate
@@ -69,11 +71,10 @@ const RETIRED_APP_ROUTES = [
 ]
 
 const nextConfig = {
+  outputFileTracingRoot: fileURLToPath(new URL("../", import.meta.url)),
   // A separate build folder for local preview builds, so they don't collide
   // with a `next dev` running in the same checkout. Unset (".next") on Vercel.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  // Enables instrumentation.ts (server-side Sentry init) on Next 14.
-  experimental: { instrumentationHook: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },

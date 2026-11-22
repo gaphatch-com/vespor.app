@@ -6,6 +6,7 @@ import {
 } from "@/components/legal/legal-layout"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/refund" },
   title: "Cancellation & Refund Policy",
   description:
     "How Student Pro cancellations, billing periods, and refunds work at Vespor.",
@@ -20,8 +21,9 @@ export default function RefundPage() {
     >
       <LegalSection n={1} title="Subscriptions">
         <p>
-          Vespor Student Pro is a recurring subscription billed monthly (₹99) or
-          annually (₹799). It renews automatically at the start of each billing
+          Vespor Student Pro is a recurring subscription billed monthly or
+          annually. Your price and billing interval are shown before you
+          subscribe. It renews automatically at the start of each billing
           period until you cancel. Payments are processed by Razorpay and Stripe.
         </p>
       </LegalSection>

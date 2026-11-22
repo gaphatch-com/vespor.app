@@ -224,7 +224,7 @@ export function HeroStage({
   )
 }
 
-/** An endless horizontal ribbon. Pauses on hover; static with reduced motion. */
+/** An endless horizontal ribbon. Static with reduced motion. */
 export function Marquee({
   children,
   className,
@@ -235,7 +235,7 @@ export function Marquee({
   return (
     <div
       className={cn(
-        "group relative flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]",
+        "relative flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]",
         className
       )}
     >
@@ -243,7 +243,7 @@ export function Marquee({
         <div
           key={i}
           aria-hidden={i === 1}
-          className="flex shrink-0 animate-[marquee_38s_linear_infinite] items-center gap-3 pr-3 group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+          className="flex shrink-0 animate-[marquee_38s_linear_infinite] items-center gap-3 pr-3 motion-reduce:animate-none"
         >
           {children}
         </div>

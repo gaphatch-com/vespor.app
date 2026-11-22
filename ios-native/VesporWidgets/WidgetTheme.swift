@@ -1,19 +1,18 @@
 import SwiftUI
 import WidgetKit
 
-// Shared look for every Vespor widget: Mint colours, rounded type, soft
-// gradient cards with drifting circles, and state colours that never stand
-// alone (each comes with an icon or words).
+// Static widget backgrounds keep text legible in the system's light and dark
+// modes. Each status also has an icon and label.
 
 enum WTheme {
-  static let mintTop = Color(hex: 0x5FE0AC)
-  static let mintBottom = Color(hex: 0x2FBF87)
+  static let mintTop = Color(hex: 0x63DDB0)
+  static let mintBottom = Color(hex: 0x36BF8A)
   static let butterTop = Color(hex: 0xFFE89A)
-  static let butterBottom = Color(hex: 0xFFD25C)
+  static let butterBottom = Color(hex: 0xFFDA79)
   static let skyTop = Color(hex: 0xE4F5FD)
-  static let paper = Color(hex: 0xF6FCF9)
-  static let ink = Color(hex: 0x12261E)
-  static let inkSoft = Color(hex: 0x12261E).opacity(0.68)
+  static let paper = Color(hex: 0xF6F7F6)
+  static let ink = Color(hex: 0x18201C)
+  static let inkSoft = Color(hex: 0x18201C).opacity(0.68)
 
   static func font(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
     .system(size: size, weight: weight, design: .rounded)
@@ -30,25 +29,16 @@ private extension Color {
   }
 }
 
-/// A gradient card background with two soft circles for depth.
+/// A restrained gradient with an accent strip along the leading edge.
 struct CardBackground: View {
   enum Style { case mint, butter, paper, sky }
   let style: Style
 
   var body: some View {
-    ZStack {
-      LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-      GeometryReader { geo in
-        Circle()
-          .fill(.white.opacity(style == .paper ? 0.9 : 0.28))
-          .frame(width: geo.size.width * 0.9)
-          .offset(x: geo.size.width * 0.45, y: -geo.size.height * 0.45)
-        Circle()
-          .fill(accent.opacity(0.18))
-          .frame(width: geo.size.width * 0.6)
-          .offset(x: -geo.size.width * 0.25, y: geo.size.height * 0.62)
+    LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+      .overlay(alignment: .leading) {
+        Rectangle().fill(accent).frame(width: 4)
       }
-    }
   }
 
   private var colors: [Color] {
@@ -62,8 +52,8 @@ struct CardBackground: View {
 
   private var accent: Color {
     switch style {
-    case .mint: return .white
-    case .butter: return .white
+    case .mint: return WTheme.ink.opacity(0.20)
+    case .butter: return WTheme.ink.opacity(0.20)
     case .paper: return VesporColor.mint
     case .sky: return VesporColor.sky
     }

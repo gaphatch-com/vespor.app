@@ -186,7 +186,9 @@ struct TodayView: View {
       .refreshable { await model.load(using: app) }
       .task { await model.load(using: app) }
       .toolbar(.hidden, for: .navigationBar)
-      .navigationDestination(for: TasksRoute.self) { _ in TasksView() }
+      .navigationDestination(for: TasksRoute.self) { _ in
+        TasksView().toolbar(.visible, for: .navigationBar)
+      }
       .sheet(isPresented: $showingCatchUp) {
         CatchUpSheet(model: model)
           .presentationDetents([.medium, .large])
@@ -195,18 +197,15 @@ struct TodayView: View {
   }
 
   private var header: some View {
-    VStack(alignment: .leading, spacing: VesporSpace.xs) {
-      HStack {
-        Text(AppClock.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-          .vesporFont(.callout)
-          .foregroundStyle(VesporColor.inkMuted)
-        Spacer()
-        SearchButton().foregroundStyle(VesporColor.mintDeep)
-      }
-      Text(greeting)
-        .vesporFont(.display)
+    HStack(alignment: .top, spacing: VesporSpace.md) {
+      WorkspaceHeading(
+        title: "Today",
+        subtitle: AppClock.now.formatted(.dateTime.weekday(.wide).day().month(.wide))
+      )
+      SearchButton()
         .foregroundStyle(VesporColor.ink)
-        .accessibilityAddTraits(.isHeader)
+        .background(VesporColor.surface, in: Circle())
+        .overlay(Circle().strokeBorder(VesporColor.line))
     }
     .padding(.top, VesporSpace.lg)
   }
@@ -227,27 +226,80 @@ struct TodayView: View {
         Task { await model.load(using: app) }
       }
     case let .loaded(today):
+      agendaCard(today)
       catchUpCard
-      if today.isEmpty {
-        Card {
-          EmptyState(
-            pose: .celebrating,
-            title: "Nothing on today",
-            message: "No classes and nothing due today. Your timetable and tasks show up here as they come."
-          )
-        }
-      } else {
-        loaded(today)
-      }
+      loaded(today)
       NavigationLink(value: TasksRoute.all) {
         Label("All tasks", systemImage: "checklist")
           .vesporFont(.body, weight: .bold)
           .foregroundStyle(VesporColor.ink)
           .frame(maxWidth: .infinity, minHeight: 48)
-          .overlay(Capsule().strokeBorder(VesporColor.line, lineWidth: 1.5))
+          .background(VesporColor.surface, in: Capsule())
+          .overlay(Capsule().strokeBorder(VesporColor.line))
       }
       .buttonStyle(PressScale())
+      if today.isEmpty {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: VesporSpace.sm) { quickLinks }
+          VStack(spacing: VesporSpace.sm) { quickLinks }
+        }
+      }
     }
+  }
+
+  @ViewBuilder private var quickLinks: some View {
+    PillButton(title: "Timetable", systemImage: "calendar", style: .outline, fullWidth: true) {
+      app.selectedTab = .plan
+    }
+    PillButton(title: "Study tools", systemImage: "sparkles", style: .outline, fullWidth: true) {
+      app.selectedTab = .study
+    }
+  }
+
+  private func agendaCard(_ today: WidgetToday) -> some View {
+    let now = AppClock.now
+    let next = today.date == ClassTime.dayKey(now, calendar: .current) ? today.classes.first { item in
+      model.session(for: item)?.sessionStatus != .cancelled &&
+        (ClassTime.date(day: today.date, hm: item.endTime, calendar: .current).map { $0 > now } ?? false)
+    } : nil
+    return Card(tint: VesporColor.mint, bordered: false) {
+      VStack(alignment: .leading, spacing: VesporSpace.md) {
+        Text(greeting)
+          .vesporFont(.callout, weight: .bold)
+        if let next {
+          VStack(alignment: .leading, spacing: VesporSpace.xs) {
+            Text(ClassClock.hasStarted(next.startTime, now: now) ? "In class now" : "Up next")
+              .vesporFont(.caption, weight: .bold)
+            Text(next.subject).vesporFont(.title, weight: .heavy)
+            Label(
+              [next.startTime, next.room].compactMap { $0 }.joined(separator: " · "),
+              systemImage: "clock"
+            )
+            .vesporFont(.callout)
+          }
+        } else {
+          Text(today.isEmpty ? "A clear day" : "Your day at a glance")
+            .vesporFont(.title, weight: .heavy)
+        }
+        Divider().overlay(VesporColor.onMint.opacity(0.18))
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: VesporSpace.xl) { agendaCounts(today) }
+          VStack(alignment: .leading, spacing: VesporSpace.sm) { agendaCounts(today) }
+        }
+      }
+      .foregroundStyle(VesporColor.onMint)
+      .padding(VesporSpace.xs)
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  @ViewBuilder private func agendaCounts(_ today: WidgetToday) -> some View {
+    let classes = today.classes.count
+    let tasks = today.tasks.filter { !model.completed.contains($0.id) }.count
+    Label("\(classes) \(classes == 1 ? "class" : "classes")", systemImage: "calendar")
+      .vesporFont(.callout, weight: .bold)
+    Label("\(tasks) \(tasks == 1 ? "task" : "tasks") due soon", systemImage: "checklist")
+      .vesporFont(.callout, weight: .bold)
   }
 
   @ViewBuilder private var catchUpCard: some View {

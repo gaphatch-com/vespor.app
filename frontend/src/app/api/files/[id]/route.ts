@@ -5,10 +5,11 @@ import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 const BUCKET = "scholr-files"
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // DELETE /api/files/[id] — remove from storage + DB (user-scoped).
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

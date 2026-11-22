@@ -3,10 +3,11 @@ import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // DELETE /api/study-groups/[id] — owner disbands the group (members + messages cascade).
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

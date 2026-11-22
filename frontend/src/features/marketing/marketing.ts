@@ -31,6 +31,9 @@ const WAITLIST_CTA: PrimaryCta = {
 
 export function ctaFor(stage: LaunchStage, stores: StoreLinks): PrimaryCta {
   if (stage === "waitlist") return WAITLIST_CTA
+  if (stage === "live" && stores.ios && stores.android) {
+    return { label: "Get the app", href: "/waitlist#download", external: false }
+  }
   const href = stores.ios || stores.android
   return href ? { label: "Get the app", href, external: true } : WAITLIST_CTA
 }
@@ -52,6 +55,11 @@ export function getPrimaryCta(): PrimaryCta {
  * anywhere; the site never renders a countdown.
  */
 export const LAUNCH_DATE: string | null = null
+
+export const WAITLIST_CONFIRMATION = {
+  title: "You’re on the list.",
+  description: "We’ll email you when your Vespor invite is ready.",
+}
 
 export const SUPPORT_EMAIL = "hello@vespor.app"
 

@@ -114,7 +114,7 @@ export async function POST(req: Request) {
     })
     // Confirmation email only on first signup; no-ops until Resend is configured.
     if (!existing) {
-      void sendEmail({ to: email, ...waitlistEmail() })
+      await sendEmail({ to: email, ...waitlistEmail() })
     }
     // Queue position = base offset + real count, matching the public counter.
     const token = WAITLIST_BASE + (await prisma.waitlistEntry.count())

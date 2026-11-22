@@ -14,6 +14,7 @@
     "db:diff": "dotenv -e .env.local -- prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code",
     "db:studio": "dotenv -e .env.local -- prisma studio",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
+    "db:seed:simulator": "tsx prisma/demo-seed.ts --simulator",
     "db:seed:demo": "dotenv -e .env.local -- tsx prisma/demo-seed.ts",
     "db:validate": "dotenv -e .env.local -- prisma validate",
     "_comment_danger": "The two scripts below point at .env.local, which is PRODUCTION. db:push bypasses the migration history and desyncs it; db:reset DROPS EVERY TABLE AND ALL USER DATA. Both are renamed so they cannot be run by muscle memory or tab-completion off `db:`.",

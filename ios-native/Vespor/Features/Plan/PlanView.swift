@@ -31,6 +31,10 @@ struct PlanView: View {
     NavigationStack {
       List {
         Section {
+          WorkspaceHeading(title: "Plan", subtitle: "Timetable, study blocks and habits")
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
           Picker("View", selection: $mode) {
             ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
           }
@@ -52,7 +56,7 @@ struct PlanView: View {
       .listStyle(.insetGrouped)
       .scrollContentBackground(.hidden)
       .background(VesporColor.bg)
-      .navigationTitle("Plan")
+      .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
           Button { showFocus = true } label: { Label("Focus", systemImage: "timer") }

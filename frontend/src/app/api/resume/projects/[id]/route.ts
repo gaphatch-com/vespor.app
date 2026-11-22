@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 function isSafeUrl(value: string) {
   try {
@@ -33,7 +33,8 @@ const ProjectBody = z
   .strict()
 
 // PATCH /api/resume/projects/[id]
-export async function PATCH(req: Request, { params }: Params) {
+export async function PATCH(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
@@ -89,7 +90,8 @@ export async function PATCH(req: Request, { params }: Params) {
 }
 
 // DELETE /api/resume/projects/[id]
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

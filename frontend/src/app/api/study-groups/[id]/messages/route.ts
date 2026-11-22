@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // Members-only, poll-based chat — no websockets. The client refetches this on
 // an interval (see use-study-groups.ts); simplest thing that works for a
@@ -19,7 +19,8 @@ async function requireMember(groupId: string, userId: string) {
 }
 
 // GET /api/study-groups/[id]/messages — last 100 messages, oldest first.
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
@@ -70,7 +71,8 @@ const MessageBody = z
   .strict()
 
 // POST /api/study-groups/[id]/messages — post a chat message.
-export async function POST(req: Request, { params }: Params) {
+export async function POST(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

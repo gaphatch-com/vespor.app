@@ -5,7 +5,7 @@ import type { WebhookEvent } from "@clerk/nextjs/server"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { relinkUserByVerifiedEmail } from "@/lib/auth/clerk-relink"
-import { sendEmail, welcomeEmail } from "@/lib/notifications/email"
+import { sendEmail, waitlistEmail, welcomeEmail } from "@/lib/notifications/email"
 import {
   checkRateLimit,
   getClientIp,
@@ -127,7 +127,8 @@ export async function POST(req: Request) {
         // Welcome email on first creation only (no-op until Resend is configured).
         // Not for a relinked student — they aren't new, just on a new instance.
         if (evt.type === "user.created" && !relinked) {
-          const { subject, html } = welcomeEmail(name)
+          const { subject, html } =
+            process.env.LAUNCH_GATE === "off" ? welcomeEmail(name) : waitlistEmail()
           await sendEmail({ to: email, subject, html })
         }
         break

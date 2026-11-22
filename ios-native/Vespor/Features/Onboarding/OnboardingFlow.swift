@@ -148,13 +148,15 @@ struct OnboardingFlow: View {
   private var welcome: some View {
     VStack(spacing: VesporSpace.xl) {
       Spacer(minLength: VesporSpace.xxl * 2)
-      Mascot(pose: .waving, size: 150)
+      Mascot(pose: .waving, size: 132)
+        .frame(maxWidth: .infinity, minHeight: 176)
+        .background(VesporColor.mint.opacity(0.16), in: RoundedRectangle(cornerRadius: VesporRadius.card))
       VStack(spacing: VesporSpace.sm) {
-        Text("Let's set up your semester")
+        Text("Set up your semester")
           .vesporFont(.display)
           .multilineTextAlignment(.center)
           .foregroundStyle(VesporColor.ink)
-        Text("A few quick questions and your timetable, attendance and marks are ready to go. It takes about two minutes.")
+        Text("Add your subjects and timetable so Vespor can organize your classes, attendance and marks.")
           .vesporFont(.body)
           .multilineTextAlignment(.center)
           .foregroundStyle(VesporColor.inkMuted)

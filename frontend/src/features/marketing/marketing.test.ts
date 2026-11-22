@@ -24,6 +24,19 @@ describe("launch stage CTA", () => {
     )
   })
 
+  it("lets visitors choose a store when both apps are live", () => {
+    expect(
+      ctaFor("live", {
+        ios: "https://apps.apple.com/x",
+        android: "https://play.google.com/x",
+      })
+    ).toEqual({
+      label: "Get the app",
+      href: "/waitlist#download",
+      external: false,
+    })
+  })
+
   it("falls back to the waitlist when no store link exists yet", () => {
     expect(ctaFor("live", {}).href).toBe("/waitlist")
   })

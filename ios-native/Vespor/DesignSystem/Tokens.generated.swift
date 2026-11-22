@@ -4,24 +4,24 @@
 import SwiftUI
 
 enum VesporColor {
-  static let bg = Color(light: 0xF3FBF6, dark: 0x0F1A15)
-  static let surface = Color(light: 0xFFFFFF, dark: 0x16251D)
-  static let ink = Color(light: 0x12261E, dark: 0xE8F5EE)
-  static let inkMuted = Color(light: 0x4F6B5E, dark: 0x9DB8A9)
-  static let line = Color(light: 0xDCEFE4, dark: 0x24382D)
-  static let mint = Color(light: 0x2FBF87, dark: 0x4FD9A3)
-  static let onMint = Color(light: 0x12261E, dark: 0x0F1A15)
-  static let mintDeep = Color(light: 0x0E7A54, dark: 0x4FD9A3)
-  static let butter = Color(light: 0xFFD766, dark: 0xFFD766)
-  static let onButter = Color(light: 0x12261E, dark: 0x12261E)
-  static let coral = Color(light: 0xB4341F, dark: 0xFF8A75)
-  static let coralTint = Color(light: 0xFDEAE6, dark: 0x3A1F1A)
+  static let bg = Color(light: 0xF6F7F6, dark: 0x111412)
+  static let surface = Color(light: 0xFFFFFF, dark: 0x1C211E)
+  static let ink = Color(light: 0x18201C, dark: 0xF0F4F1)
+  static let inkMuted = Color(light: 0x545F59, dark: 0xABB7B0)
+  static let line = Color(light: 0xDEE4E0, dark: 0x343D37)
+  static let mint = Color(light: 0x36BF8A, dark: 0x63DDB0)
+  static let onMint = Color(light: 0x18201C, dark: 0x111412)
+  static let mintDeep = Color(light: 0x08704C, dark: 0x63DDB0)
+  static let butter = Color(light: 0xFFDA79, dark: 0xFFDA79)
+  static let onButter = Color(light: 0x18201C, dark: 0x18201C)
+  static let coral = Color(light: 0xAA3429, dark: 0xFF9B8C)
+  static let coralTint = Color(light: 0xFCEBE7, dark: 0x3A2522)
   static let sky = Color(light: 0x8FD3F4, dark: 0x8FD3F4)
 }
 
 enum VesporRadius {
   static let control: CGFloat = 12
-  static let card: CGFloat = 16
+  static let card: CGFloat = 22
   static let pill: CGFloat = 999
 }
 

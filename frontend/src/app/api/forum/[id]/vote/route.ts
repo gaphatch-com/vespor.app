@@ -5,7 +5,7 @@ import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 import { computeScore } from "@/lib/ranking"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // .strict() rejects any field not listed here.
 const VoteBody = z
@@ -24,7 +24,8 @@ const VoteBody = z
 //
 // Voting the same direction twice withdraws the vote (a toggle), matching what
 // every ranked feed does and giving the UI a way to undo a misclick.
-export async function POST(req: Request, { params }: Params) {
+export async function POST(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
