@@ -18,6 +18,7 @@ import { devBypassRequested } from "@/lib/auth/dev-bypass"
 // component anyone adds there would have leaked user data with no review signal.
 // Deny-by-default removes the whole class of mistake.
 const isPublicRoute = createRouteMatcher([
+  ...(process.env.NODE_ENV === "development" ? ["/firebase-preview"] : []),
   "/",
   "/sign-in(.*)",
   "/waitlist(.*)",
@@ -42,6 +43,7 @@ const isPublicRoute = createRouteMatcher([
 // Paths that signed-in users can access while LAUNCH_GATE is on.
 // Everything else is gated (see launchGate below).
 const isLaunchWhitelist = createRouteMatcher([
+  ...(process.env.NODE_ENV === "development" ? ["/firebase-preview"] : []),
   "/",
   "/sign-in(.*)",
   "/waitlist(.*)",

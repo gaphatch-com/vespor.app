@@ -97,11 +97,11 @@ cp frontend/.env.example frontend/.env.local   # then fill in keys
 cp database/.env.example database/.env.local
 
 # 3. Run the dev server (frontend)
-npm run dev          # → http://localhost:3000
+npm run dev          # → http://localhost:3100
 npm run dev:api      # (optional) backend → http://localhost:4000
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3100](http://localhost:3100).
 
 > Clients and providers are written to no-op or guard until their keys exist, so the app
 > builds and runs before every service is connected.
@@ -110,7 +110,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Command               | Description                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------- |
-| `npm run dev`         | Start the dev server on `localhost:3000`                                            |
+| `npm run dev`         | Start the dev server on `localhost:3100`                                            |
 | `npm run build`       | Production build (also type-checks)                                                 |
 | `npm run start`       | Serve the production build                                                          |
 | `npm run lint`        | ESLint (`next/core-web-vitals` + prettier)                                          |

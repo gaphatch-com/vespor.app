@@ -1,30 +1,36 @@
 "use client"
 
 import { useState } from "react"
+import {
+  GoogleAuthProvider,
+  OAuthProvider,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth"
 import { useClerk } from "@clerk/nextjs"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
 import { WAITLIST_CONFIRMATION } from "@/features/marketing/marketing"
 import { track } from "@/features/marketing/track"
 import { publicAuthModalAppearance } from "@/lib/integrations/clerk-appearance"
+import {
+  firebaseCloudPreviewConfigured,
+  getFirebasePreviewAuth,
+} from "@/lib/integrations/firebase-auth-preview"
 import { cn } from "@/lib/utils"
 
 const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
-/**
- * The waitlist call to action. With Clerk configured it opens Clerk's sign-up
- * (Google, Apple when enabled in the Clerk dashboard, or email). Joining the
- * waitlist is creating an account: the launch gate (middleware) keeps new
- * accounts on /launching-soon until they're let in. Without Clerk it falls
- * back to an email-only form posting to /api/waitlist.
- */
+/** Dedicated waitlist registrations use the form. Other calls to action can open Clerk. */
 export function WaitlistForm({
   location,
 }: {
   compact?: boolean
   location: string
 }) {
-  return CLERK_CONFIGURED ? (
+  return CLERK_CONFIGURED &&
+    location !== "waitlist" &&
+    !firebaseCloudPreviewConfigured ? (
     <ClerkWaitlistButton location={location} />
   ) : (
     <EmailForm location={location} />
@@ -44,29 +50,6 @@ function ClerkWaitlistButton({ location }: { location: string }) {
       forceRedirectUrl: AFTER_AUTH_URL,
       signInForceRedirectUrl: AFTER_AUTH_URL,
     })
-  }
-
-  if (location === "waitlist") {
-    return (
-      <div className="flex w-full gap-2">
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={openSignup}
-          className="min-h-12 min-w-0 flex-1 rounded-lg border border-m-line bg-m-bg px-4 text-left text-base text-m-ink-muted"
-        >
-          Enter your email
-        </button>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={openSignup}
-          className="min-h-12 shrink-0 rounded-lg bg-black px-2.5 text-sm font-extrabold text-white sm:px-5"
-        >
-          Sign up
-        </button>
-      </div>
-    )
   }
 
   return (
@@ -94,16 +77,104 @@ function ClerkWaitlistButton({ location }: { location: string }) {
   )
 }
 
-/** Email only, to POST /api/waitlist (strict schema). */
+function ProviderLogo({ provider }: { provider: "Google" | "Apple" }) {
+  if (provider === "Apple") {
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="size-4 shrink-0"
+        fill="currentColor"
+      >
+        <path d="M17.05 12.54c-.03-2.16 1.77-3.21 1.85-3.26-1.01-1.48-2.59-1.68-3.15-1.7-1.34-.14-2.63.79-3.32.79-.68 0-1.73-.78-2.84-.76-1.46.02-2.81.85-3.55 2.16-1.52 2.63-.39 6.52 1.07 8.65.73 1.04 1.58 2.22 2.72 2.18 1.1-.04 1.51-.71 2.83-.71 1.32 0 1.69.71 2.85.69 1.18-.02 1.93-1.07 2.64-2.12.82-1.22 1.16-2.4 1.18-2.46-.02-.01-2.25-.86-2.28-3.46ZM14.9 6.18c.59-.72 1-1.71.89-2.7-.86.04-1.92.57-2.55 1.29-.55.64-1.04 1.65-.91 2.61.96.07 1.96-.49 2.57-1.2Z" />
+      </svg>
+    )
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="size-4 shrink-0">
+      <path
+        fill="#4285F4"
+        d="M43.61 24.46c0-1.36-.12-2.65-.34-3.92H24v7.43h11a9.4 9.4 0 0 1-4.08 6.17v5.15h6.61c3.86-3.55 6.08-8.78 6.08-14.83Z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 44c5.5 0 10.12-1.82 13.5-4.91l-6.61-5.15c-1.82 1.22-4.15 1.95-6.89 1.95-5.31 0-9.81-3.58-11.42-8.4H5.76v5.28A20 20 0 0 0 24 44Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M12.58 27.49A12 12 0 0 1 12 24c0-1.22.21-2.39.58-3.49v-5.28H5.76a20 20 0 0 0 0 17.54l6.82-5.28Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M24 12.11c2.99 0 5.67 1.03 7.78 3.05l5.83-5.83A19.14 19.14 0 0 0 24 4 20 20 0 0 0 5.76 15.23l6.82 5.28c1.61-4.82 6.11-8.4 11.42-8.4Z"
+      />
+    </svg>
+  )
+}
+
+/** Collects waitlist registration details and verifies email when Firebase is configured. */
 function EmailForm({ location }: { location: string }) {
   const [email, setEmail] = useState("")
+  const [providerPending, setProviderPending] = useState(false)
+  const showProviders = firebaseCloudPreviewConfigured
+  const [verified, setVerified] = useState<{
+    email: string
+    token: string
+  } | null>(null)
   const [website, setWebsite] = useState("") // honeypot: people never fill it
   const [state, setState] = useState<"idle" | "sending" | "done">("idle")
   const [error, setError] = useState<string | null>(null)
 
+  async function fillFromProvider(provider: "Google" | "Apple") {
+    setProviderPending(true)
+    setVerified(null)
+    setError(null)
+    try {
+      const auth = getFirebasePreviewAuth("cloud", false, true)
+      const credential = await signInWithPopup(
+        auth,
+        provider === "Google"
+          ? new GoogleAuthProvider()
+          : new OAuthProvider("apple.com")
+      )
+      const { email: providerEmail, emailVerified } = credential.user
+      const token =
+        providerEmail && emailVerified
+          ? await credential.user.getIdToken()
+          : null
+      await signOut(auth)
+      if (!providerEmail || !token) {
+        setError("Use a Google or Apple account with a verified email address.")
+        return
+      }
+      setEmail(providerEmail)
+      setVerified({ email: providerEmail, token })
+    } catch (error) {
+      const code = error instanceof Error && "code" in error ? error.code : null
+      if (code === "auth/operation-not-allowed") {
+        setError(
+          `${provider} sign-in is unavailable. Try the other sign-in option.`
+        )
+      } else if (code === "auth/popup-blocked") {
+        setError("Allow pop-ups for this site, then try again.")
+      } else if (
+        code !== "auth/popup-closed-by-user" &&
+        code !== "auth/cancelled-popup-request"
+      ) {
+        setError(`Could not continue with ${provider}. Please try again.`)
+      }
+    } finally {
+      setProviderPending(false)
+    }
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (state === "sending") return
+    if (state === "sending" || providerPending) return
+    if (showProviders && !verified) {
+      setError("Continue with Google or Apple to join the waitlist.")
+      return
+    }
     setState("sending")
     setError(null)
     try {
@@ -111,10 +182,18 @@ function EmailForm({ location }: { location: string }) {
         new URLSearchParams(window.location.search).get("ref") || location
       const res = await fetch("/api/waitlist", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source, website }),
+        headers: {
+          "Content-Type": "application/json",
+          ...(verified ? { Authorization: `Bearer ${verified.token}` } : {}),
+        },
+        body: JSON.stringify({
+          email: verified?.email ?? email.trim(),
+          source,
+          website,
+        }),
       })
       if (!res.ok) {
+        if (res.status === 401) setVerified(null)
         const data = await res.json().catch(() => null)
         setError(
           data?.error ||
@@ -150,6 +229,32 @@ function EmailForm({ location }: { location: string }) {
 
   return (
     <form onSubmit={onSubmit}>
+      {showProviders && verified && (
+        <p className="mb-3 text-sm text-m-ink-muted">
+          Verified as {verified.email}
+        </p>
+      )}
+      {showProviders && (
+        <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {(["Google", "Apple"] as const).map((provider) => (
+            <button
+              key={provider}
+              type="button"
+              disabled={providerPending || state === "sending"}
+              onClick={() => void fillFromProvider(provider)}
+              className={cn(
+                "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition-colors disabled:opacity-60",
+                provider === "Apple"
+                  ? "border-black bg-black text-white hover:bg-neutral-800"
+                  : "border-m-line bg-white text-neutral-950 hover:bg-neutral-100"
+              )}
+            >
+              <ProviderLogo provider={provider} />
+              Continue with {provider}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         className={cn(
           "flex w-full gap-2 focus-within:border-m-mint",
@@ -164,7 +269,8 @@ function EmailForm({ location }: { location: string }) {
         <input
           id={`${location}-email`}
           type="email"
-          required
+          required={!showProviders}
+          readOnly={Boolean(verified)}
           autoComplete="email"
           placeholder="Enter your email"
           value={email}
@@ -173,7 +279,7 @@ function EmailForm({ location }: { location: string }) {
         />
         <button
           type="submit"
-          disabled={state === "sending"}
+          disabled={state === "sending" || providerPending}
           className={cn(
             "inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-black text-sm font-extrabold text-white active:scale-[0.97] disabled:opacity-70",
             location === "waitlist" ? "px-2.5 sm:px-5" : "px-5"

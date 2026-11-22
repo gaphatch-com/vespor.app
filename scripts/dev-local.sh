@@ -54,10 +54,8 @@ export DEV_AUTH_EMAIL="${DEV_AUTH_EMAIL:-dev@vespor.local}"
 export DEV_AUTH_PLAN="${DEV_AUTH_PLAN:-FREE}"
 export SUPABASE_SERVICE_ROLE_KEY=""
 
-# A dedicated port (not 3000) so this never collides with another dev server on
-# the machine, and the iOS Debug build (API_BASE_URL in ios-native/project.yml)
-# always reaches THIS server. `-p` makes Next fail if the port is busy instead of
-# silently moving to another one.
+# Use the same default port as the web preview and iOS Debug build. An explicit
+# port makes Next fail if it is busy instead of silently picking another one.
 PORT="${PORT:-3100}"
 
 echo

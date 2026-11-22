@@ -1,8 +1,28 @@
+import { headers } from "next/headers"
+import { FirebasePreview } from "@/app/firebase-preview/preview"
+import { firebaseCloudPreviewConfigured } from "@/lib/integrations/firebase-auth-preview"
 import { SignIn } from "@clerk/nextjs"
 import { AdmitCard, TicketNote } from "@/components/auth/admit-card"
 import { ClerkGate } from "@/components/auth/clerk-gate"
 
-export default function SignInPage() {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ provider?: string | string[] }>
+}) {
+  if (
+    process.env.NODE_ENV === "development" &&
+    firebaseCloudPreviewConfigured
+  ) {
+    const host = (await headers()).get("host")?.split(":")[0]
+    if (
+      (host === "localhost" || host === "127.0.0.1") &&
+      (await searchParams).provider !== "clerk"
+    ) {
+      return <FirebasePreview signInPage />
+    }
+  }
+
   const configured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
   return (
