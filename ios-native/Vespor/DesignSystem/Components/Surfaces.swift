@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A Mint card: surface fill, 16 pt corners, and a 1 pt `line` border. The
-/// border is never dropped — mint surfaces rely on it for edges (spec §9).
+/// A shared surface for grouped content, with an optional outline.
 struct Card<Content: View>: View {
   var tint: Color = VesporColor.surface
   var bordered = true
@@ -16,6 +15,25 @@ struct Card<Content: View>: View {
         RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous)
           .strokeBorder(bordered ? VesporColor.line : .clear, lineWidth: 1)
       )
+  }
+}
+
+struct WorkspaceHeading: View {
+  let title: String
+  let subtitle: String
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: VesporSpace.xs) {
+      Text(title)
+        .vesporFont(.display)
+        .foregroundStyle(VesporColor.ink)
+        .accessibilityAddTraits(.isHeader)
+      Text(subtitle)
+        .vesporFont(.callout)
+        .foregroundStyle(VesporColor.inkMuted)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.bottom, VesporSpace.xs)
   }
 }
 

@@ -54,7 +54,8 @@ struct StudyView: View {
     NavigationStack(path: $path) {
       ScrollView {
         VStack(alignment: .leading, spacing: VesporSpace.xxl) {
-          header
+          WorkspaceHeading(title: "Study", subtitle: "Review notes, practice and prepare")
+          usageSummary
           if !app.isOnline {
             Banner(tone: .warning, message: "You're offline. Your decks and papers are here; making new ones needs a connection.")
           }
@@ -68,7 +69,7 @@ struct StudyView: View {
         .padding(.vertical, VesporSpace.lg)
       }
       .background(VesporColor.bg)
-      .navigationTitle("Study")
+      .toolbar(path.isEmpty ? .hidden : .visible, for: .navigationBar)
       .refreshable { await model.load(using: app) }
       .task { await model.load(using: app) }
       .navigationDestination(for: StudyRoute.self) { route in
@@ -90,17 +91,17 @@ struct StudyView: View {
 
   // MARK: Sections
 
-  private var header: some View {
-    HStack(spacing: VesporSpace.md) {
-      Mascot(pose: .thinking, size: 52)
-      VStack(alignment: .leading, spacing: 2) {
-        Text("Revise from your own notes").vesporFont(.heading).foregroundStyle(VesporColor.ink)
-        if let usage = model.usage.value {
-          Label(usage.summary, systemImage: usage.pro ? "sparkles" : "bolt.fill")
-            .vesporFont(.callout)
-            .foregroundStyle(usage.remaining == 0 ? VesporColor.coral : VesporColor.inkMuted)
+  @ViewBuilder private var usageSummary: some View {
+    if let usage = model.usage.value {
+      Card {
+        VStack(alignment: .leading, spacing: VesporSpace.xs) {
+          Label(usage.summary, systemImage: usage.pro ? "sparkles" : "bolt")
+            .vesporFont(.callout, weight: .bold)
+            .foregroundStyle(usage.remaining == 0 ? VesporColor.coral : VesporColor.ink)
           if !usage.aiReady {
-            Text("AI isn't switched on for this server yet.").vesporFont(.caption).foregroundStyle(VesporColor.inkMuted)
+            Text("AI generation is currently unavailable.")
+              .vesporFont(.caption)
+              .foregroundStyle(VesporColor.inkMuted)
           }
         }
       }
@@ -143,7 +144,7 @@ struct StudyView: View {
 
   private var tools: some View {
     VStack(alignment: .leading, spacing: VesporSpace.md) {
-      SectionHeader(title: "Tools")
+      SectionHeader(title: "Study tools")
       // Two across reads well until text is very large; then one per row so
       // the names don't break mid-word.
       LazyVGrid(

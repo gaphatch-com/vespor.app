@@ -19,6 +19,14 @@ Debug builds talk to `http://localhost:3100` and skip Clerk (`DEV_SKIP_AUTH=YES`
 in `project.yml`). Release builds use `https://vespor.app` and real sign-in; the
 bypass is compiled out.
 
+### Load a sample semester
+
+With the local development server running, set `DATABASE_URL` and `DIRECT_URL`
+to its loopback `vespor_dev` database and run
+`npm run db:seed:simulator -w @vespor/database` from the repo root.
+This refreshes the simulator user's demo records. Restart Vespor to refresh
+the cached screens.
+
 ## Tests
 
 ```bash

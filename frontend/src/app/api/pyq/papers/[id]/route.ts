@@ -3,10 +3,11 @@ import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // GET /api/pyq/papers/[id] — one paper with its extracted questions (owner only).
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
@@ -57,7 +58,8 @@ export async function GET(_req: Request, { params }: Params) {
 }
 
 // DELETE /api/pyq/papers/[id] — remove a paper (questions cascade).
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

@@ -6,6 +6,7 @@ import {
 } from "@/components/legal/legal-layout"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description:
     "How Vespor collects, uses, and protects your data — plainly explained.",

@@ -36,7 +36,18 @@
     "prettier": "^3.9.10"
   },
   "overrides": {
-    "next": "14.2.35"
+    "next": {
+      ".": "15.5.29",
+      "postcss": "^8.5.23"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.5",
+      "deepmerge-ts": "^8.0.0"
+    },
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
   },
   "engines": {
     "node": ">=22"

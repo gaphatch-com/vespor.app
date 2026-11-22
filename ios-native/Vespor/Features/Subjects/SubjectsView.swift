@@ -10,7 +10,8 @@ struct SubjectsView: View {
   var body: some View {
     NavigationStack(path: $path) {
       ScrollView {
-        VStack(alignment: .leading, spacing: VesporSpace.md) {
+        VStack(alignment: .leading, spacing: VesporSpace.lg) {
+          WorkspaceHeading(title: "Subjects", subtitle: "Attendance, marks and CGPA")
           if model.summary.isStale, model.summary.value != nil {
             Banner(tone: .warning, message: "You're offline. Showing your last update.")
           }
@@ -20,7 +21,7 @@ struct SubjectsView: View {
         .padding(.vertical, VesporSpace.lg)
       }
       .background(VesporColor.bg)
-      .navigationTitle("Subjects")
+      .navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .primaryAction) { SearchButton() } }
       .refreshable {
         async let m: Void = marks.load(using: app)
@@ -55,7 +56,10 @@ struct SubjectsView: View {
           MarksSummaryCard(overview: marks.overview.value)
         }
         .buttonStyle(PressScale())
-        ForEach(subjects) { subject in
+        SectionHeader(title: "Attendance", trailing: "\(subjects.count) subjects")
+        ForEach(subjects.filter { $0.state == .critical }
+          + subjects.filter { $0.state == .caution }
+          + subjects.filter { $0.state != .critical && $0.state != .caution }) { subject in
           NavigationLink(value: subject.id) {
             SubjectCard(subject: subject)
           }

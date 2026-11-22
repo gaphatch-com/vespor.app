@@ -22,6 +22,7 @@ describe("isCronAuthorized", () => {
   it("with no secret: open in development, closed in production", () => {
     expect(isCronAuthorized(null, { NODE_ENV: "development" })).toBe(true)
     expect(isCronAuthorized(null, { NODE_ENV: "production" })).toBe(false)
+    expect(isCronAuthorized(null, {})).toBe(false)
     expect(isCronAuthorized("Bearer x", { NODE_ENV: "production" })).toBe(false)
   })
 })

@@ -1,22 +1,26 @@
 import Link from "next/link"
 import { Mascot } from "@/components/brand/mascot"
-import { SiteFooter } from "@/components/layout/site-footer"
-import { SiteHeader } from "@/components/layout/site-header"
+import { SITE_MODE } from "@/features/marketing/marketing"
+import MarketingLayout from "./(marketing)/layout"
 
 export default function NotFound() {
   return (
-    <div className="mint flex min-h-screen flex-col">
-      <SiteHeader />
-      <main id="main" className="flex flex-1 flex-col items-center justify-center px-4 py-20 text-center">
+    <MarketingLayout>
+      <section className="flex flex-col items-center px-4 py-20 text-center">
         <Mascot pose="thinking" size={120} />
-        <h1 className="mt-6 text-4xl font-black text-m-ink">This page wandered off.</h1>
+        <h1 className="mt-6 text-4xl font-black text-m-ink">
+          This page wandered off.
+        </h1>
         <p className="mt-3 max-w-md text-lg text-m-ink-muted">
-          The link may be old: Vespor&rsquo;s web app has moved to iPhone and Android.
+          This link may be outdated.
         </p>
-        <nav aria-label="Helpful links" className="mt-8 flex flex-wrap justify-center gap-3">
+        <nav
+          aria-label="Helpful links"
+          className="mt-8 flex flex-wrap justify-center gap-3"
+        >
           {[
             ["/", "Home"],
-            ["/#features", "Features"],
+            ...(SITE_MODE === "full" ? [["/#features", "Features"]] : []),
           ].map(([href, label]) => (
             <Link
               key={href}
@@ -27,8 +31,7 @@ export default function NotFound() {
             </Link>
           ))}
         </nav>
-      </main>
-      <SiteFooter />
-    </div>
+      </section>
+    </MarketingLayout>
   )
 }

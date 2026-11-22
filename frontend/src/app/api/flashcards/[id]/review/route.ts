@@ -5,7 +5,7 @@ import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 import { scheduleSm2 } from "@/features/ai/srs"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // .strict() rejects any field not listed here.
 // grade is SM-2 quality of recall, 0 (blackout) to 5 (perfect).
@@ -16,7 +16,8 @@ const ReviewBody = z
   .strict()
 
 // POST /api/flashcards/[id]/review — grade a card and reschedule it via SM-2.
-export async function POST(req: Request, { params }: Params) {
+export async function POST(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

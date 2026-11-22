@@ -32,10 +32,10 @@ const isPublicRoute = createRouteMatcher([
   "/privacy(.*)",
   "/terms(.*)",
   "/refund(.*)",
-  "/api/webhooks(.*)",
-  "/api/waitlist(.*)",
-  "/api/universities(.*)",
-  "/api/cron(.*)",
+  "/api/webhooks/(.*)",
+  "/api/waitlist",
+  "/api/universities",
+  "/api/cron/(.*)",
   "/monitoring(.*)",
 ])
 
@@ -56,13 +56,13 @@ const isLaunchWhitelist = createRouteMatcher([
   "/privacy(.*)",
   "/terms(.*)",
   "/refund(.*)",
-  "/api/webhooks(.*)",
-  "/api/waitlist(.*)",
-  "/api/universities(.*)",
+  "/api/webhooks/(.*)",
+  "/api/waitlist",
+  "/api/universities",
 ])
 
-// Clerk middleware only runs once keys are configured, so the app builds and runs
-// before auth is wired in. Without keys, middleware is a pass-through.
+// Local previews can run without Clerk. Production still requires authentication
+// on protected routes even if the Clerk configuration is missing.
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
 // Local-development sign-in bypass (`npm run dev:local`): skip Clerk entirely.
@@ -111,8 +111,14 @@ export default devBypass
         return NextResponse.redirect(signIn)
       }
     })
-  : function middleware() {
-      return NextResponse.next()
+  : function middleware(req: Parameters<typeof isPublicRoute>[0]) {
+      if (process.env.NODE_ENV === "development" || isPublicRoute(req)) {
+        return NextResponse.next()
+      }
+      return NextResponse.json(
+        { error: "Authentication service unavailable" },
+        { status: 503 }
+      )
     }
 
 export const config = {

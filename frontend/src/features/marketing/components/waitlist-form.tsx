@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useClerk } from "@clerk/nextjs"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
 import { Mascot } from "@/components/brand/mascot"
+import { WAITLIST_CONFIRMATION } from "@/features/marketing/marketing"
 import { track } from "@/features/marketing/track"
 import { publicAuthModalAppearance } from "@/lib/integrations/clerk-appearance"
 import { cn } from "@/lib/utils"
@@ -138,10 +139,10 @@ function EmailForm({ location }: { location: string }) {
       >
         <Mascot pose="celebrating" size={96} />
         <p className="mt-3 text-2xl font-black text-m-ink">
-          You&rsquo;re on the list
+          {WAITLIST_CONFIRMATION.title}
         </p>
         <p className="mt-2 max-w-sm text-m-ink-muted">
-          We&rsquo;ll email you when Vespor opens for you.
+          {WAITLIST_CONFIRMATION.description}
         </p>
       </div>
     )

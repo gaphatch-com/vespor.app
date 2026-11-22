@@ -6,6 +6,7 @@ import {
 } from "@/components/legal/legal-layout"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service",
   description: "The terms that govern your use of Vespor.",
 }
@@ -81,8 +82,9 @@ export default function TermsPage() {
 
       <LegalSection n={7} title="Subscriptions and billing">
         <p>
-          Vespor offers a free plan and a paid Student Pro plan (₹99/month or
-          ₹799/year). Paid plans renew automatically until cancelled. You can
+          Vespor offers a free plan and a paid Student Pro plan. Your price and
+          billing interval are shown before you subscribe. Paid plans renew
+          automatically until cancelled. You can
           cancel anytime and keep Pro until the end of the current period.
           Fees are non-refundable except where required by law. Prices may
           change with notice.

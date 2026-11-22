@@ -5,10 +5,11 @@ import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import type { Prisma } from "@prisma/client"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // GET /api/notes/[id] — full note (content included).
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
@@ -50,7 +51,8 @@ const NoteBody = z
 const MAX_CONTENT_BYTES = 1_000_000 // 1 MB of rich-text JSON is generous
 
 // PUT /api/notes/[id] — update (used by autosave).
-export async function PUT(req: Request, { params }: Params) {
+export async function PUT(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
@@ -115,7 +117,8 @@ export async function PUT(req: Request, { params }: Params) {
 }
 
 // DELETE /api/notes/[id]
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

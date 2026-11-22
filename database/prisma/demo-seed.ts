@@ -18,10 +18,26 @@ import {
   DayOfWeek,
 } from "@prisma/client"
 
+// Simulator fixtures only mutate the dedicated loopback development database.
+const simulator = process.argv.includes("--simulator")
+if (simulator) {
+  for (const key of ["DATABASE_URL", "DIRECT_URL"]) {
+    const url = new URL(process.env[key] ?? "")
+    if (
+      !["postgresql:", "postgres:"].includes(url.protocol) ||
+      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+      url.pathname !== "/vespor_dev" ||
+      url.search
+    ) {
+      throw new Error(`${key} must point to the local vespor_dev database`)
+    }
+  }
+}
+
 const prisma = new PrismaClient()
 
-const EMAIL = process.env.DEMO_EMAIL || "demo@vespor.app"
-const CLERK_ID = process.env.DEMO_CLERK_ID || "demo_user"
+const EMAIL = simulator ? "dev@vespor.local" : process.env.DEMO_EMAIL || "demo@vespor.app"
+const CLERK_ID = simulator ? "dev_bypass_user" : process.env.DEMO_CLERK_ID || "demo_user"
 
 // Must match the API's HEATMAP_DAYS (frontend/src/app/api/study-sessions/route.ts)
 // so the seeded activity fills the whole grid rather than part of it.
@@ -125,12 +141,12 @@ async function main() {
   // straight off the user (not derived), so it has to be set here or the
   // "Day streak" stat shows 0 next to a full heatmap.
   const user = await prisma.user.upsert({
-    where: { email: EMAIL },
-    update: { plan: "PRO", streak: 12 },
+    where: simulator ? { clerkId: CLERK_ID } : { email: EMAIL },
+    update: { plan: "PRO", streak: 12, ...(simulator && { name: "Iram" }) },
     create: {
       clerkId: CLERK_ID,
       email: EMAIL,
-      name: "Demo Student",
+      name: simulator ? "Iram" : "Demo Student",
       plan: "PRO",
       streak: 12,
     },
@@ -181,8 +197,44 @@ async function main() {
     prisma.subject.deleteMany({ where: { userId: user.id } }),
   ])
 
+  const demoNow = new Date()
+  const demoTimezone = "Asia/Kolkata"
+  const demoWeekday = new Intl.DateTimeFormat("en-GB", { timeZone: demoTimezone, weekday: "short" })
+    .format(demoNow).toUpperCase() as DayOfWeek
+  const demoDate = new Date(`${new Intl.DateTimeFormat("sv-SE", { timeZone: demoTimezone }).format(demoNow)}T00:00:00Z`)
+  const scale = simulator ? await prisma.gradeScale.findUnique({ where: { key: "10-point" } }) : null
+  const semester = simulator ? await prisma.semester.upsert({
+    where: { id: "vespor-local-demo-semester" },
+    update: { startDate: daysAgo(60), endDate: daysAgo(-45) },
+    create: {
+      id: "vespor-local-demo-semester", userId: user.id, name: "Semester 5",
+      number: 5, startDate: daysAgo(60), endDate: daysAgo(-45),
+    },
+  }) : null
+  if (simulator) {
+    await prisma.$transaction([
+      prisma.scheduleBlock.deleteMany({ where: { userId: user.id } }),
+      prisma.habit.deleteMany({ where: { userId: user.id } }),
+      prisma.pyqPaper.deleteMany({ where: { userId: user.id } }),
+      prisma.studentProfile.update({
+        where: { userId: user.id },
+        data: { timezone: demoTimezone, gradeScaleId: scale?.id },
+      }),
+    ])
+    for (const [index, title] of ["Review flashcards", "Read lecture notes", "Plan tomorrow"].entries()) {
+      await prisma.habit.create({
+        data: {
+          userId: user.id, title,
+          logs: { create: Array.from({ length: 4 - index }, (_, day) => ({
+            userId: user.id, date: new Date(demoDate.getTime() - day * 86_400_000),
+          })) },
+        },
+      })
+    }
+  }
+
   // 3. Subjects + their content
-  for (const s of SUBJECTS) {
+  for (const [index, s] of SUBJECTS.entries()) {
     const subject = await prisma.subject.create({
       data: {
         userId: user.id,
@@ -191,6 +243,7 @@ async function main() {
         color: s.color,
         creditHours: 4,
         masteryScore: s.mastery,
+        semesterId: semester?.id,
       },
     })
 
@@ -225,7 +278,7 @@ async function main() {
           userId: user.id,
           subjectId: subject.id,
           title: `${s.name} assignment`,
-          dueAt: daysAgo(-3),
+          dueAt: simulator && index < 3 ? middayDaysAgo(index === 0 ? 1 : 0) : daysAgo(-3),
           priority: "HIGH" as const,
         },
         {
@@ -243,7 +296,7 @@ async function main() {
       data: { userId: user.id, subjectId: subject.id, minThreshold: 75 },
     })
     const records = Array.from({ length: 30 }).map((_, i) => {
-      const r = Math.random()
+      const r = simulator ? (i * 7 % 30) / [34, 31, 39, 26, 36][index] : Math.random()
       const status: AttendanceStatus =
         r < 0.78 ? "PRESENT" : r < 0.88 ? "LATE" : "ABSENT"
       return {
@@ -299,6 +352,51 @@ async function main() {
         room: slot.room,
       })),
     })
+
+    if (simulator && semester) {
+      await prisma.assessment.createMany({
+        data: [
+          { userId: user.id, subjectId: subject.id, type: "QUIZ", title: "Quiz 1", maxMarks: 20, marksObtained: 14 + index },
+          { userId: user.id, subjectId: subject.id, type: "MIDTERM", title: "Midterm exam", maxMarks: 50, scheduledAt: middayDaysAgo(-8 - index), syllabus: s.modules.slice(0, 2).join(", ") },
+        ],
+      })
+      if (index < 3) {
+        await prisma.subjectResult.create({
+          data: {
+            userId: user.id, subjectId: subject.id, semesterId: semester.id,
+            scaleId: scale?.id, gradeLetter: index === 1 ? "B+" : "A",
+            gradeValue: index === 1 ? 8 : 9, creditsSnapshot: 4, isFinal: true,
+          },
+        })
+        if (!s.slots.some(slot => slot.day === demoWeekday)) {
+          const slotTimes = [["11:00", "12:00"], ["17:00", "18:00"], ["19:00", "20:00"]][index]
+          await prisma.classSlot.create({
+            data: {
+              userId: user.id, subjectId: subject.id, day: demoWeekday,
+              startTime: slotTimes[0], endTime: slotTimes[1], room: `LH-${index + 1}`,
+              effectiveFrom: demoDate, effectiveTo: demoDate,
+            },
+          })
+        }
+        await prisma.scheduleBlock.create({
+          data: {
+            userId: user.id, subjectId: subject.id, date: demoDate, label: `Review ${s.modules[0]}`,
+            startTime: `${16 + index}:15`, endTime: `${16 + index}:45`, source: "MANUAL",
+          },
+        })
+      }
+      await prisma.pyqPaper.create({
+        data: {
+          userId: user.id, subjectId: subject.id, title: `${s.name} practice midterm`,
+          year: new Date().getFullYear() - 1, examType: "MIDTERM",
+          questions: {
+            create: s.modules.slice(0, 2).map(topic => ({
+              topic, question: `Explain the main ideas behind ${topic.toLowerCase()} and illustrate them with a worked example.`,
+            })),
+          },
+        },
+      })
+    }
 
     // 2 flashcard decks each (10 total) with cards.
     // SRS state: /api/flashcards/review counts `dueDate: null` as due, so
@@ -385,7 +483,7 @@ async function main() {
   })
 
   // 5. Community files (5)
-  await prisma.communityFile.createMany({
+  if (!simulator) await prisma.communityFile.createMany({
     data: SUBJECTS.map((s, i) => ({
       uploaderId: user.id,
       title: `${s.name} full notes`,
@@ -402,7 +500,7 @@ async function main() {
   console.log(`✅ Demo account seeded: ${EMAIL}`)
   console.log(
     `   ${SUBJECTS.length} subjects · ${SUBJECTS.length * 4} modules · ${SUBJECTS.length * 12} lessons · ` +
-      `${SUBJECTS.length * 2} formulas · ${SUBJECTS.length * 2} class slots`
+      `${SUBJECTS.length * 2} formulas · ${await prisma.classSlot.count({ where: { userId: user.id } })} class slots`
   )
   console.log(
     `   ${sessions.length} study sessions (${totalMinutes} min over ${HEATMAP_DAYS} days) · ` +

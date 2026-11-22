@@ -3,11 +3,12 @@ import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // DELETE /api/friends/[id] — decline a pending request, cancel one you sent,
 // or unfriend an accepted one. Either party on the row may do this.
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

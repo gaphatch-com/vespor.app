@@ -34,9 +34,10 @@ final class MeModel {
 }
 
 struct MeView: View {
-  @Environment(Clerk.self) private var clerk
+  @Environment(Clerk.self) private var clerk: Clerk?
   @Environment(AppModel.self) private var app
   @Environment(\.openURL) private var openURL
+  @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
   @State private var model = MeModel()
   @State private var showPro = false
   @State private var deleting = false
@@ -45,8 +46,13 @@ struct MeView: View {
   var body: some View {
     NavigationStack {
       List {
+        WorkspaceHeading(title: "Me", subtitle: "Profile and preferences")
+          .listRowBackground(Color.clear)
+          .listRowInsets(EdgeInsets())
+          .listRowSeparator(.hidden)
         profileSection
         planSection
+        appearanceSection
         notificationsSection
         syncSection
         aboutSection
@@ -62,7 +68,7 @@ struct MeView: View {
       .listStyle(.insetGrouped)
       .scrollContentBackground(.hidden)
       .background(VesporColor.bg)
-      .navigationTitle("Me")
+      .navigationBarTitleDisplayMode(.inline)
       .task {
         await model.load(using: app)
         await app.refreshSync()
@@ -136,6 +142,17 @@ struct MeView: View {
         }
         .padding(.vertical, VesporSpace.xs)
         .accessibilityElement(children: .combine)
+      }
+      .listRowBackground(VesporColor.surface)
+    }
+  }
+
+  private var appearanceSection: some View {
+    Section("Display") {
+      Picker("Appearance", selection: $appearance) {
+        ForEach(AppAppearance.allCases, id: \.self) { option in
+          Text(option.label).tag(option)
+        }
       }
       .listRowBackground(VesporColor.surface)
     }
@@ -279,7 +296,7 @@ struct MeView: View {
 
   @ViewBuilder private var accountSection: some View {
     Section {
-      if Config.clerkConfigured && !Config.devSkipAuth {
+      if let clerk {
         Button("Sign out") {
           Task {
             await app.unregisterPush()
@@ -299,14 +316,14 @@ struct MeView: View {
   private var displayName: String {
     if let name = model.me.value?.name, !name.isEmpty { return name }
     if Config.devSkipAuth { return "Dev User" }
-    let name = [clerk.user?.firstName, clerk.user?.lastName].compactMap { $0 }.joined(separator: " ")
+    let name = [clerk?.user?.firstName, clerk?.user?.lastName].compactMap { $0 }.joined(separator: " ")
     return name.isEmpty ? "Your account" : name
   }
 }
 
 /// Account deletion: what goes, a typed confirmation, then DELETE /api/user/me.
 struct DeleteAccountView: View {
-  @Environment(Clerk.self) private var clerk
+  @Environment(Clerk.self) private var clerk: Clerk?
   @Environment(AppModel.self) private var app
   @Environment(\.dismiss) private var dismiss
   @State private var typed = ""
@@ -389,7 +406,7 @@ struct DeleteAccountView: View {
   }
 
   private func finish() async {
-    try? await clerk.auth.signOut()
+    try? await clerk?.auth.signOut()
     await app.accountChanged(to: nil)
     dismiss()
   }

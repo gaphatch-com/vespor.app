@@ -28,7 +28,8 @@ export async function sendEmail(opts: {
     return
   }
   try {
-    await getResend().emails.send({ from: FROM, ...opts })
+    const { error } = await getResend().emails.send({ from: FROM, ...opts })
+    if (error) console.error("Email send rejected:", error.name)
   } catch (err) {
     console.error("Email send failed:", err)
   }
@@ -71,7 +72,7 @@ export function welcomeEmail(name?: string | null) {
       // double-escape into visible &amp;.
       `Welcome${name ? `, ${escapeHtml(name)}` : ""}!`,
       `<p>Your academic second brain is ready. Add your subjects, save your notes and files, track attendance with the bunk calculator, and study with AI.</p>
-       <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://vespor.app"}/dashboard" style="color:#C4501F">Open your dashboard →</a></p>`
+       <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://vespor.app"}/" style="color:#C4501F">Visit Vespor</a></p>`
     ),
   }
 }
@@ -81,8 +82,7 @@ export function waitlistEmail() {
     subject: "You're on the Vespor waitlist 🎓",
     html: shell(
       "You're on the list!",
-      `<p>Thanks for signing up — Vespor is your academic second brain: subjects, notes, attendance with a bunk calculator, AI study tools, and a Telegram bot.</p>
-       <p>We're launching soon for Indian college students. You'll be among the first to get access.</p>`,
+      `<p>Thanks for signing up for Vespor. We’ll email you when your invite is ready.</p>`,
       "You're receiving this because you joined the Vespor waitlist."
     ),
   }

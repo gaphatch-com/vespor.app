@@ -9,7 +9,7 @@ export function isCronAuthorized(
   const secret = env.CRON_SECRET
   // With no secret set, allow it in dev only. Production without a secret must
   // stay closed rather than fall open.
-  if (!secret) return env.NODE_ENV !== "production"
+  if (!secret) return env.NODE_ENV === "development"
 
   const expected = Buffer.from(`Bearer ${secret}`)
   const given = Buffer.from(authHeader ?? "")

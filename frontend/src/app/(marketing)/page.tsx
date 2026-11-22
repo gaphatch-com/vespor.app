@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { HomeFeatures } from "@/features/marketing/components/home-features"
 import { HomePricing } from "@/features/marketing/components/home-pricing"
 import Link from "next/link"
@@ -10,6 +11,8 @@ import {
   PRO_MONTHLY_PRICE_INR,
   SITE_MODE,
 } from "@/features/marketing/marketing"
+
+export const metadata: Metadata = { alternates: { canonical: "/" } }
 
 const jsonLd = {
   "@context": "https://schema.org",

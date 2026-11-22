@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string; date: string } }
+type Params = { params: Promise<{ id: string; date: string }> }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -12,7 +12,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 // `date` is a path segment (YYYY-MM-DD, the caller's local calendar day) so
 // neither side needs to parse a body or guess a timezone.
 
-async function authorize(req: Request, params: Params["params"]) {
+async function authorize(req: Request, params: Awaited<Params["params"]>) {
   if (!serviceConfigured()) {
     return {
       error: NextResponse.json(
@@ -51,7 +51,8 @@ async function authorize(req: Request, params: Params["params"]) {
 
 // POST /api/habits/[id]/log/[date] — mark done. Idempotent: upsert rather
 // than create, so double-marking the same day never 409s.
-export async function POST(req: Request, { params }: Params) {
+export async function POST(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   const auth = await authorize(req, params)
   if ("error" in auth) return auth.error
   const { userId } = auth
@@ -67,7 +68,8 @@ export async function POST(req: Request, { params }: Params) {
 
 // DELETE /api/habits/[id]/log/[date] — unmark. Idempotent: no error if the
 // day was never marked done.
-export async function DELETE(req: Request, { params }: Params) {
+export async function DELETE(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   const auth = await authorize(req, params)
   if ("error" in auth) return auth.error
   const { userId } = auth

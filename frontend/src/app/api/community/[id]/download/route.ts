@@ -5,11 +5,12 @@ import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 const BUCKET = "scholr-files"
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // GET /api/community/[id]/download — signed URL for a shared file (any signed-in
 // user). Increments the download counter.
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

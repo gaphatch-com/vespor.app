@@ -8,7 +8,7 @@ import {
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // .strict() rejects any field not listed here. Both fields are optional so a
 // caller can cancel a class without asserting attendance, or vice versa.
@@ -26,7 +26,8 @@ const PatchBody = z
 // PATCH /api/attendance/[id] — mark, re-mark, un-mark or cancel one session.
 // This is what the catch-up strip calls: it already knows the session's id,
 // so it does not need to re-derive subject + date the way POST does.
-export async function PATCH(req: Request, { params }: Params) {
+export async function PATCH(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
@@ -85,7 +86,8 @@ export async function PATCH(req: Request, { params }: Params) {
 }
 
 // DELETE /api/attendance/[id] — remove a record the current user owns.
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },

@@ -8,7 +8,7 @@ import {
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
 
-type Params = { params: { subjectId: string } }
+type Params = { params: Promise<{ subjectId: string }> }
 
 // The published final grade for a subject — the ONLY input to GPA.
 //
@@ -30,7 +30,8 @@ const PutBody = z
   })
   .strict()
 
-export async function PUT(req: Request, { params }: Params) {
+export async function PUT(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams
   if (!serviceConfigured()) {
     return NextResponse.json(
       { error: "Service not configured" },
