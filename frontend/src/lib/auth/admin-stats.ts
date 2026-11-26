@@ -45,7 +45,10 @@ function tally(keys: (string | null)[]) {
   )
 }
 
-export async function loadWaitlistStats(latestCount = 50) {
+export async function loadWaitlistStats(
+  latestCount = 50,
+  filters?: { email: string; since?: Date }
+) {
   const now = Date.now()
   const dayAgo = new Date(now - 24 * 60 * 60 * 1000)
   const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000)
@@ -81,7 +84,13 @@ export async function loadWaitlistStats(latestCount = 50) {
       }[],
       () =>
         prisma.waitlistEntry.findMany({
-          orderBy: { createdAt: "desc" },
+          where: filters && {
+            email: filters.email
+              ? { contains: filters.email, mode: "insensitive" }
+              : undefined,
+            createdAt: filters.since ? { gte: filters.since } : undefined,
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           take: latestCount,
         })
     ),
