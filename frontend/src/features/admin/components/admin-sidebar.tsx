@@ -6,7 +6,7 @@ import { ExternalLink } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { LogoMark } from "@/components/brand/logo"
 import { adminNavItems } from "@/lib/auth/admin-nav"
-import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { useAppStore } from "@/store/app-store"
 
 // Admin nav — same quiet pattern as the main app's SidebarNav: a grouped
@@ -33,14 +33,14 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
               active
-                ? "register-tab bg-primary/8 font-medium text-foreground"
+                ? "bg-m-ink font-medium text-m-bg"
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
             )}
           >
             <Icon
               className={cn(
                 "h-4 w-4 shrink-0",
-                active ? "text-primary" : "text-muted-foreground/80"
+                active ? "text-current" : "text-muted-foreground/80"
               )}
             />
             {label}
@@ -53,7 +53,10 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function AdminSidebarBrand() {
   return (
-    <Link href="/admin" className="flex flex-col gap-2 border-b border-border px-4 py-4">
+    <Link
+      href="/admin"
+      className="flex flex-col gap-2 border-b border-border px-4 py-4"
+    >
       <div className="flex items-center gap-2.5">
         <LogoMark size={28} aria-hidden />
         <span className="font-display text-sm font-semibold tracking-tight text-foreground">
@@ -89,7 +92,7 @@ export function AdminSidebar() {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-surface md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-m-surface md:flex">
         <AdminSidebarBrand />
         <div className="mt-2 flex-1 overflow-y-auto pb-6">
           <AdminNavLinks />
@@ -97,16 +100,12 @@ export function AdminSidebar() {
         <AdminSidebarFooter />
       </aside>
 
-      {/* Mobile sheet. `v2-landing` is repeated here on purpose: the admin
-          panel's dark lock lives on a wrapper div, but Radix portals this
-          content to document.body, outside that element — so without the class
-          the drawer renders in the app's light/dark theme while the panel
-          behind it stays dark. */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetContent
           side="left"
-          className="v2-landing flex w-64 flex-col bg-surface p-0 text-foreground"
+          className="mint college-theme flex w-64 flex-col bg-m-surface p-0 text-m-ink"
         >
+          <SheetTitle className="sr-only">Admin navigation</SheetTitle>
           <AdminSidebarBrand />
           <div className="mt-2 flex-1 overflow-y-auto pb-6">
             <AdminNavLinks onNavigate={() => setSidebarOpen(false)} />
