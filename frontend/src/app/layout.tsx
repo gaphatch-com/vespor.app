@@ -54,9 +54,9 @@ export const metadata: Metadata = {
       ? "Attendance you can trust, a timetable that reminds you, marks and CGPA in one place, and an AI study buddy. The student app for college life, coming to iPhone and Android."
       : "Vespor is a new app for students, in development for iPhone and Android. Join the waitlist to be first in.",
   applicationName: "Vespor",
-  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
+  icons: { icon: "/icon.svg?v=wing-2", shortcut: "/icon.svg?v=wing-2" },
   // Icons come from the file conventions in this folder: favicon.ico (16,
-  // 32, 48), icon.svg (the mascot, sharp at any size) and apple-icon.png (180).
+  // 32, 48), icon.svg (the wing mark, sharp at any size) and apple-icon.png (180).
   formatDetection: { telephone: false },
 }
 

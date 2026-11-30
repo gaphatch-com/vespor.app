@@ -3,7 +3,11 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import type { Prisma } from "@prisma/client"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -92,6 +96,16 @@ export async function PUT(req: Request, { params: routeParams }: Params) {
     return NextResponse.json({ error: "Note is too large" }, { status: 413 })
   }
 
+  if (body.subjectId) {
+    const owned = await prisma.subject.findFirst({
+      where: { id: body.subjectId, userId },
+      select: { id: true },
+    })
+    if (!owned) {
+      return NextResponse.json({ error: "Subject not found" }, { status: 404 })
+    }
+  }
+
   // Atomic ownership check + update via compound where clause.
   const { count } = await prisma.note.updateMany({
     where: { id: params.id, userId },
@@ -110,8 +124,8 @@ export async function PUT(req: Request, { params: routeParams }: Params) {
   if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-  const note = await prisma.note.findUnique({
-    where: { id: params.id },
+  const note = await prisma.note.findFirst({
+    where: { id: params.id, userId },
   })
   return NextResponse.json(note)
 }

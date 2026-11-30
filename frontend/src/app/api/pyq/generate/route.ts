@@ -77,6 +77,12 @@ export async function POST(req: Request) {
   }
 
   const usage = await logAiUsage(user.id, "pyq-generate", 0)
+  if (!usage) {
+    return NextResponse.json(
+      { error: "Daily AI limit reached.", upgradeRequired: true },
+      { status: 429 }
+    )
+  }
 
   let raw: unknown
   try {

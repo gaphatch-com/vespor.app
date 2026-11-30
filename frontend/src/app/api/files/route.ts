@@ -2,7 +2,11 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 const BUCKET = "scholr-files"
 const LIMIT_BYTES = { FREE: 1_073_741_824, PRO: 10_737_418_240 } // 1 GB / 10 GB
@@ -106,38 +110,55 @@ export async function POST(req: Request) {
     }
   }
 
-  const byteLimit = LIMIT_BYTES[user.plan]
-  const used = await usedBytes(user.id)
-  if (used + file.size > byteLimit) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 200)
+  const path = `${user.id}/${crypto.randomUUID()}-${safeName}`
+  // Reserve bytes before uploading. Serializing on the user row makes concurrent
+  // requests count each other's reservations instead of all passing the quota.
+  const record = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${user.id} FOR UPDATE`
+    const current = await tx.user.findUnique({
+      where: { id: user.id },
+      select: { plan: true },
+    })
+    if (!current) return null
+    const agg = await tx.storageFile.aggregate({
+      where: { userId: user.id },
+      _sum: { size: true },
+    })
+    if (Number(agg._sum.size ?? 0) + file.size > LIMIT_BYTES[current.plan])
+      return null
+    return tx.storageFile.create({
+      data: {
+        userId: user.id,
+        subjectId,
+        name: file.name.slice(0, 255),
+        bucketPath: path,
+        size: BigInt(file.size),
+        mimeType: file.type ? file.type.slice(0, 100) : null,
+      },
+    })
+  })
+  if (!record) {
     return NextResponse.json(
       { error: "Storage limit reached. Upgrade to Pro for more space." },
       { status: 413 }
     )
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 200)
-  const path = `${user.id}/${Date.now()}-${safeName}`
-  const buffer = Buffer.from(await file.arrayBuffer())
-
-  const supabase = createServerSupabaseClient()
-  const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, {
-    contentType: file.type || "application/octet-stream",
-    upsert: false,
-  })
-  if (error) {
+  try {
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const supabase = createServerSupabaseClient()
+    const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, {
+      contentType: file.type || "application/octet-stream",
+      upsert: false,
+    })
+    if (error) throw new Error("Storage upload failed")
+  } catch {
+    await prisma.storageFile.deleteMany({
+      where: { id: record.id, userId: user.id },
+    })
     return NextResponse.json({ error: "Upload failed" }, { status: 500 })
   }
-
-  const record = await prisma.storageFile.create({
-    data: {
-      userId: user.id,
-      subjectId,
-      name: file.name.slice(0, 255),
-      bucketPath: path,
-      size: BigInt(file.size),
-      mimeType: file.type ? file.type.slice(0, 100) : null,
-    },
-  })
 
   return NextResponse.json(
     { ...record, size: Number(record.size) },

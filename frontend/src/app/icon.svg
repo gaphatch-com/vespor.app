@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <style>:root { --brand: hsl(155 35% 21%); --paper: hsl(48 24% 96%); }</style>
-  <rect width="120" height="120" rx="22" fill="var(--paper)"/>
-  <path d="M14 20 49 32 60 86 39 65zM106 20 71 32 60 86 81 65z" fill="var(--brand)"/>
-  <path d="m25 29 19 7 10 35-11-11zm70 0-19 7-10 35 11-11z" fill="var(--paper)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#18201C"/><path transform="translate(8 15)" fill="#36BF8A" d="M2 24C13 8 30 12 47 1 39 16 24 14 2 24ZM0 31c10-10 24-8 36-15C29 29 15 25 0 31Z"/></svg>

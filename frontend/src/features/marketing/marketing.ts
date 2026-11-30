@@ -1,3 +1,4 @@
+import { webBetaEnabled } from "@/lib/auth/web-beta"
 /**
  * Public-site configuration — the one place the call to action is decided.
  *
@@ -47,6 +48,8 @@ export const STORE_LINKS: StoreLinks = {
 
 /** The CTA every public surface renders. No page hardcodes its own. */
 export function getPrimaryCta(): PrimaryCta {
+  if (webBetaEnabled())
+    return { label: "Sign up", href: "/sign-up", external: false }
   return ctaFor(LAUNCH_STAGE, STORE_LINKS)
 }
 

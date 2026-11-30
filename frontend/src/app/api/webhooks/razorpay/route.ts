@@ -2,6 +2,7 @@ import crypto from "crypto"
 import { NextResponse } from "next/server"
 import { Prisma, type SubscriptionStatus } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { getRazorpay } from "@/lib/payments/razorpay"
 import {
   checkRateLimit,
   getClientIp,
@@ -100,17 +101,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true })
   }
 
-  // Per-delivery event id used for replay/idempotency dedup (BUG-018).
-  // Header lookup is case-insensitive, same as x-razorpay-signature above.
-  // Fail CLOSED if it's missing: the HMAC above signs the body only, not
-  // headers, so an attacker replaying a captured body+signature can strip
-  // this header without invalidating the signature. Razorpay always sends it
-  // per its docs, so rejecting its absence costs nothing on genuine traffic
-  // while closing that bypass.
-  const eventId = req.headers.get("x-razorpay-event-id")
-  if (!eventId) {
-    return NextResponse.json({ error: "Missing event id" }, { status: 400 })
-  }
+  // Headers are not covered by Razorpay's body HMAC. Key replay protection to
+  // the verified payload itself: changing/omitting x-razorpay-event-id must not
+  // turn a captured active event into a new entitlement grant.
+  const eventId = `body:${crypto.createHash("sha256").update(body).digest("hex")}`
 
   try {
     const existing = await prisma.subscription.findFirst({
@@ -122,27 +116,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true })
     }
 
-    const { status, pro } = mapStatus(entity.status ?? "")
+    // Reconcile against the provider's current subscription, not the captured
+    // event's historical status. This also covers delayed/out-of-order events
+    // and first replays after switching from the old header-based dedup keys.
+    const current = await getRazorpay().subscriptions.fetch(entity.id)
+    const { status, pro } = mapStatus(current.status ?? "")
     const plan = pro ? "PRO" : "FREE"
-    const currentPeriodEnd = entity.current_end
-      ? new Date(entity.current_end * 1000)
+    const currentPeriodEnd = current.current_end
+      ? new Date(current.current_end * 1000)
       : null
 
-    // Replay protection (BUG-018). Razorpay signatures carry no timestamp, so a
-    // captured valid payload+signature could be replayed to re-grant Pro after a
-    // cancel/downgrade. We dedup on Razorpay's per-delivery event id, persisted
-    // with a unique (provider, event_id) constraint — cross-instance, since an
-    // in-memory cache can't dedup money-bearing events across serverless
-    // instances. Keying on the event id (not the billing period_end, which is
-    // identical across every event in a period) means a captured `active` event
-    // is blocked on replay while a *different* legitimate cancel/downgrade event
-    // is never blocked.
-    //
-    // The marker insert and the subscription/user mutation run in ONE
-    // transaction: the insert is the first statement, so a replay hits the
-    // unique constraint (P2002) and aborts the tx before any Pro is granted; and
-    // if the marker inserts but a downstream write fails, the whole tx rolls
-    // back so the event isn't lost to a partial failure and can be reprocessed.
+    // Persist the signed-body fingerprint and entitlement changes together.
+    // The unique key aborts a replay before any subscription mutation runs.
     try {
       await prisma.$transaction(async (tx) => {
         await tx.processedWebhookEvent.create({

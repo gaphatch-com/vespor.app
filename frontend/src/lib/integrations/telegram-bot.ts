@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { aiConfigured, generateJson } from "@/lib/ai/client"
+import { answerBotQuestion } from "@/lib/ai/bot-answer"
 import { calculateBunk, countSessions } from "@/lib/attendance/bunk-calculator"
 
 // Telegram command router. Given a sender chat id + message text, returns the
@@ -102,18 +102,7 @@ export async function handleIncoming(
   if (lower.startsWith("ask ")) {
     const question = body.slice(4).trim()
     if (!question) return "Ask me something: ask <your question>"
-    if (!aiConfigured())
-      return "AI isn't available right now — try again later."
-    try {
-      const { data } = await generateJson<{ answer: string }>(
-        'You are Vespor, a concise study helper. Answer in under 120 words. Reply as JSON: {"answer": "..."}.',
-        question,
-        512
-      )
-      return data.answer?.slice(0, 3000) || "I couldn't come up with an answer."
-    } catch {
-      return "Something went wrong asking the AI. Try again."
-    }
+    return answerBotQuestion(userId, question)
   }
 
   // --- bunk <subject> ---

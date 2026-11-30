@@ -165,6 +165,12 @@ export async function POST(req: Request) {
   // Reserve the daily-cap row only now — validated requests count, garbage
   // uploads (missing file, wrong mime, oversized) must not burn quota.
   const usage = await logAiUsage(user.id, "pyq", 0)
+  if (!usage) {
+    return NextResponse.json(
+      { error: "Daily AI limit reached.", upgradeRequired: true },
+      { status: 429 }
+    )
+  }
 
   // Extract text per file: images go through Groq LLaVA; PDFs get a simple
   // text layer pass first (native PDF text extraction needs a dependency —
