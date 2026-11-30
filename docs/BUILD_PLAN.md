@@ -1,4 +1,6 @@
 # Vespor — Build Plan & Execution Roadmap
+
+> **Current status (2026-11-30):** See [PROJECT_STATUS.md](PROJECT_STATUS.md). This historical plan does not describe current release readiness. The local project has been reconciled with main; student web screens remain retired and native/backend expansion is paused.
 **Companion to the PRDs · How we actually ship: MVP by July 6, 2026 · Beta V1 by August 1, 2026**
 
 > The PRDs (`Vespor_PRD_BetaV1.md`, `Vespor_Sprint1-5_PRD.md`) define **what** to build.

@@ -1,5 +1,7 @@
 # Vespor — Execution Plan (MVP first, then Beta V1)
 
+> **Current status (2026-11-30):** See [PROJECT_STATUS.md](PROJECT_STATUS.md). This historical plan does not describe current release readiness. The local project has been reconciled with main; student web screens remain retired and native/backend expansion is paused.
+
 > Working plan for shipping in two milestones. **MVP → July 6, 2026**, then **Beta V1 → August 1, 2026.**
 > Source of scope: [`vespor_roadmaps.md`](./vespor_roadmaps.md) (Tab 1 = MVP, Tab 2 = Beta).
 > Detailed specs: [`Vespor_PRD_BetaV1.md`](./Vespor_PRD_BetaV1.md) + Sprint PRDs. Keys: [`KEYS_NEEDED.md`](./KEYS_NEEDED.md).

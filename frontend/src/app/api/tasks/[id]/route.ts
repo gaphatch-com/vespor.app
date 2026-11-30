@@ -2,16 +2,23 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 type Params = { params: Promise<{ id: string }> }
 
 // .strict() rejects any field not listed here.
 const TaskBody = z
   .object({
-    title: z.string().trim().max(300).optional(),
+    title: z.string().trim().min(1).max(300).optional(),
     details: z.string().trim().max(5000).nullable().optional(),
-    dueAt: z.string().trim().max(50).nullable().optional(),
+    dueAt: z
+      .union([z.string().trim().datetime({ offset: true }), z.literal("")])
+      .nullable()
+      .optional(),
     priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
     subjectId: z.string().trim().max(100).nullable().optional(),
     completed: z.boolean().optional(),
@@ -51,6 +58,16 @@ export async function PUT(req: Request, { params: routeParams }: Params) {
   }
   const body = parsed.data
 
+  if (body.subjectId) {
+    const owned = await prisma.subject.findFirst({
+      where: { id: body.subjectId, userId },
+      select: { id: true },
+    })
+    if (!owned) {
+      return NextResponse.json({ error: "Subject not found" }, { status: 404 })
+    }
+  }
+
   // Atomic ownership check + update via compound where clause.
   const { count } = await prisma.task.updateMany({
     where: { id: params.id, userId },
@@ -73,8 +90,8 @@ export async function PUT(req: Request, { params: routeParams }: Params) {
   if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-  const task = await prisma.task.findUnique({
-    where: { id: params.id },
+  const task = await prisma.task.findFirst({
+    where: { id: params.id, userId },
   })
   return NextResponse.json(task)
 }
