@@ -1,6 +1,56 @@
 # Vespor project status
 
-Updated 2026-11-30. This is the current status summary; older sprint checklists are historical.
+Updated 2026-12-02. This is the current status summary; older sprint checklists are historical.
+
+## External service setup — December 2
+
+Founder authorized production Clerk setup using the free plan and the existing
+server-side beta gate, plus Google prerequisites and both GA4 and PostHog.
+
+- Created the default Clerk production instance for `vespor.app`:
+  `ins_3MuMs5DDQbs6syxXDITboyX8swW`. Cloning development was blocked by the paid
+  Allowlist feature; development configuration was left intact.
+- Created production webhook `ep_3MuN2SYC5m91DejCf1f0e9uRKIq` targeting
+  `https://vespor.app/api/webhooks/clerk`, subscribed only to `user.created`,
+  `user.updated`, and `user.deleted`. Signing secret is not yet installed in
+  Vercel; delivery has not been tested. No live Clerk key swap or deploy occurred.
+- Clerk domain remains unverified. Required CNAMEs: `clerk` →
+  `frontend-api.clerk.services`; `accounts` → `accounts.clerk.services`;
+  `clkmail` → `mail.og4fnwow22t5.clerk.services`; `clk._domainkey` →
+  `dkim1.og4fnwow22t5.clerk.services`; `clk2._domainkey` →
+  `dkim2.og4fnwow22t5.clerk.services`. Clerk also displays `_dmarc` TXT
+  `v=DMARC1; p=none;`; inspect any existing DMARC policy before changing it.
+- Google Cloud project `vespor-600b6` already has production OAuth audience and
+  Vespor branding/home/privacy/terms URLs. Existing auto-created client belongs
+  to Firebase. Created a separate web client named `Vespor Clerk Production`,
+  redirect `https://clerk.vespor.app/v1/oauth_callback`, after explicit approval.
+  Stored its client ID/secret in the Clerk production Google connection; saved
+  the configuration and verified the connection reports Enabled. End-to-end
+  sign-in remains pending DNS and the coordinated production key cutover.
+- GA4 property `565442240` exists with measurement ID `G-1LHYSKBBH4` and reports
+  no website data received. Declined optional Google email subscriptions at the
+  founder's request. No tracking code or deployment added.
+- PostHog account is accessible; active project `774541` is named `Default
+  project` and displays no events. Production PostHog variables remain absent.
+- Search Console opens its property setup screen; domain verification pending.
+- Vercel production already has Resend credentials/sender, cron secret,
+  Firebase web config, Supabase, Clerk development keys, DeepSeek, and Groq.
+  Configuration presence does not establish delivery or end-to-end health.
+- Before live auth cutover, coordinate native release configuration: iOS
+  `project.yml` and Android `gradle.properties` still embed the development
+  publishable key. Native feature work remains paused.
+- Confirmed Namecheap is the DNS provider. Its browser session requires login;
+  no DNS changes have been made.
+- Created and read back the [Vespor Jira backlog](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234/backlog)
+  through the Atlassian integration: four epics (`VAS-1`–`VAS-4`) and nineteen
+  child tasks (`VAS-5`–`VAS-23`), all To Do with descriptions, acceptance
+  criteria, priorities and current/deferred labels. Epics cover production auth,
+  analytics/observability, website/production readiness, and deferred/native
+  integrations. No sprint was started or completion claimed for unverified work.
+
+Next: sign into Namecheap, finish Clerk DNS,
+install the production keys and webhook secret together, verify beta gating and
+user sync, and then validate native authentication and analytics delivery.
 
 ## Current objective
 

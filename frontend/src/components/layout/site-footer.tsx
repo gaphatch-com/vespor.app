@@ -4,6 +4,7 @@ import { FooterWordmark } from "./footer-wordmark"
 import { Container } from "@/features/marketing/components/ui"
 import {
   FULL_SITE_PATHS,
+  getPrimaryCta,
   SITE_MODE,
   SUPPORT_EMAIL,
 } from "@/features/marketing/marketing"
@@ -14,7 +15,7 @@ const ALL_GROUPS = [
     links: [
       { href: "/#features", label: "Features" },
       { href: "/#pricing", label: "Pricing" },
-      { href: "/waitlist", label: "Sign up" },
+      { href: getPrimaryCta().href, label: "Sign up" },
     ],
   },
 ]

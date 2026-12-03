@@ -10,7 +10,9 @@ export const FREE_DAILY_LIMIT = 3
 // observed blended rates). Enforced by summing the tokens column of every
 // ai_usage_logs row — which only works because routes now backfill the real
 // token count via recordAiTokens() after each call (see logAiUsage below).
-export const AI_TOKEN_BUDGET = Number(process.env.AI_TOKEN_BUDGET ?? 100_000_000)
+export const AI_TOKEN_BUDGET = Number(
+  process.env.AI_TOKEN_BUDGET ?? 100_000_000
+)
 
 export async function checkGlobalAiBudget() {
   if (!Number.isFinite(AI_TOKEN_BUDGET) || AI_TOKEN_BUDGET <= 0) {
@@ -38,15 +40,38 @@ export async function checkAiLimit(userId: string, plan: Plan) {
   }
 }
 
-// Reserves a usage row (returns it so the caller can backfill real tokens once
-// the model call completes). Called with tokens=0 up front, ahead of the slow
-// AI call, so the per-user daily COUNT can't be raced (TOCTOU).
+// Serialize the quota check and reservation on the student's database row.
+// A count before a separate insert can be raced across serverless instances.
+// Re-read the plan here so a stale auth cache cannot extend revoked Pro access.
+// Null means exhausted/missing account; callers must stop before contacting AI.
 export async function logAiUsage(
   userId: string,
   feature: string,
   tokens: number
 ) {
-  return prisma.aiUsageLog.create({ data: { userId, feature, tokens } })
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE`
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { plan: true },
+    })
+    if (!user) return null
+    if (user.plan !== "PRO") {
+      const start = new Date()
+      start.setHours(0, 0, 0, 0)
+      const used = await tx.aiUsageLog.count({
+        where: {
+          userId,
+          ...(feature === "chat" ? { feature: "chat" } : {}),
+          createdAt: { gte: start },
+        },
+      })
+      const limit =
+        feature === "chat" ? FREE_CHAT_DAILY_LIMIT : FREE_DAILY_LIMIT
+      if (used >= limit) return null
+    }
+    return tx.aiUsageLog.create({ data: { userId, feature, tokens } })
+  })
 }
 
 // Gives a reserved row back when the request fails (bad input, upstream error,

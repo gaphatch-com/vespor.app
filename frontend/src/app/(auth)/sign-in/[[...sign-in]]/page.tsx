@@ -1,4 +1,8 @@
+import { WorkspaceAuth } from "@/components/auth/workspace-auth"
+import { webBetaEnabled } from "@/lib/auth/web-beta"
 import { headers } from "next/headers"
+import { auth } from "@clerk/nextjs/server"
+import { redirect } from "next/navigation"
 import { FirebasePreview } from "@/app/firebase-preview/preview"
 import { firebaseCloudPreviewConfigured } from "@/lib/integrations/firebase-auth-preview"
 import { SignIn } from "@clerk/nextjs"
@@ -10,6 +14,12 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<{ provider?: string | string[] }>
 }) {
+  if (webBetaEnabled()) {
+    if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (await auth()).userId)
+      redirect("/workspace")
+    return <WorkspaceAuth mode="sign-in" />
+  }
+
   if (
     process.env.NODE_ENV === "development" &&
     firebaseCloudPreviewConfigured

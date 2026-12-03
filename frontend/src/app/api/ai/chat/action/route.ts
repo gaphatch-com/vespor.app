@@ -179,6 +179,12 @@ export async function POST(req: Request) {
 
   // Log immediately (before the AI call) to prevent TOCTOU race conditions.
   const usage = await logAiUsage(user.id, "chat", 0)
+  if (!usage) {
+    return NextResponse.json(
+      { error: "Daily AI limit reached.", upgradeRequired: true },
+      { status: 429 }
+    )
+  }
 
   const userPrompt = body.context
     ? `Recent conversation context:\n${body.context}\n\nLatest message:\n${body.message}`

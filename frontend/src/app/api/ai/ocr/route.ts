@@ -151,6 +151,12 @@ export async function POST(req: Request) {
   // Reserve the daily-cap row only now — validated requests count, garbage
   // uploads (missing image, wrong mime, oversized) must not burn quota.
   const usage = await logAiUsage(user.id, "ocr", 0)
+  if (!usage) {
+    return NextResponse.json(
+      { error: "Daily AI limit reached.", upgradeRequired: true },
+      { status: 429 }
+    )
+  }
 
   let ocrResult
   try {

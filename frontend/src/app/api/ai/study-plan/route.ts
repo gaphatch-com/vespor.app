@@ -199,6 +199,12 @@ export async function POST(req: Request) {
   // Reserve the usage row before the (slow) model call so the daily count
   // cannot be raced, then backfill real tokens afterwards.
   const usage = await logAiUsage(user.id, "study-plan", 0)
+  if (!usage) {
+    return NextResponse.json(
+      { error: "Daily AI limit reached.", upgradeRequired: true },
+      { status: 429 }
+    )
+  }
 
   let result
   try {

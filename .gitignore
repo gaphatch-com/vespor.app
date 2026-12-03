@@ -72,3 +72,6 @@ codeql.db/
 
 # Local landing-page development cache
 .next-local/
+
+# Independent web-beta local server
+.next-web-beta/

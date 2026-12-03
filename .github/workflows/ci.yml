@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Lint, type-check, validate & build
@@ -101,7 +104,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
 
   audit:
-    name: Dependency audit (report-only)
+    name: Dependency audit (high+)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -112,9 +115,4 @@ jobs:
       - run: npm ci
       - name: npm audit (high+)
         run: npm audit --audit-level=high
-        # Report-only: surfaces vulnerabilities without blocking PRs. Some current
-        # highs are transitive in Next 14's bundled tooling and only fix on Next 16
-        # (a major upgrade) — tracked in docs/DEVOPS.md, not a merge blocker.
-        # Step-level so the check itself reports green (job-level only kept the
-        # workflow green while the check still showed as failed).
-        continue-on-error: true
+        # Keep known high/critical vulnerabilities from silently returning.
