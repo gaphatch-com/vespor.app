@@ -1,5 +1,16 @@
 # Vespor — Handoff
 
+**Session end 2026-12-03 (LATEST). Earlier in the session `main` = `c0dd33d` and the live deployment was dpl_D1nkiMAej2WjkbszLEuz1k4HXnj2 https://vespor-iohdu5204-nishams-projects-12e66ec9.vercel.app (`/` 200); the one inspected earlier today was built from `89d7f8c`, which contains PR #239.**
+
+- ✅ PR #239 merged and deployed: friend request and note share by email answer uniformly; study group join no longer swallows errors.
+- ⚠️ **454 tracked files vanished from the main checkout** around 12:30-12:37 IST (`frontend/`, `database/`, `design/`, `mobile-native/`). Cause unknown. Restored from `HEAD`, `codeql_db/frontend/src.zip` (Dec 2) and `59b4078`; merged via PR #237. Course view styles were not recoverable and were rewritten (#241). `frontend/.env.local` and the root `.vercel/` were still missing.
+- ✅ **Later the same day:** #242, #241 and #243 merged and deployed from `origin/main` (`a44b77d`). Live after that deploy: `dpl_2FzaZNJTpYJFDavM8ixjdhSzja54  ● Ready`.
+- 🟡 **Not fixed:** friends list and note share list still reveal whether an email has an account (needs migration). Lighthouse home page 75 / 100 / 79 / 100, one run; biggest cost is the dev Clerk handshake redirect.
+- 🤝 A parallel (Codex) session was committing, merging and deploying the same day, with uncommitted edits in the main checkout. Keep one session per working tree.
+- ▶️ **Next:** read `summarizechat.md`, check `git status`, then restore `frontend/.env.local` and run `vercel link`.
+
+---
+
 **Session end 2026-08-18 — codebase reorganization shipped. `main` = `1f9b60b` == production (`vespor-8j0orhxwe`, the restructured build; verified `/` 200). The whole frontend now lives in `features/*` folders; `CODEBASE_MAP.md` is the entry point — read it before touching code. iPad + real-device iOS testing wired.**
 
 - ✅ **PR #190 (`2cf1bbe`) — features/ layering (DEC-053).** 25 feature folders own their components/hooks/lib; `lib/` = 8 domain subfolders + 9 cross-cutting files; `components/`/`hooks/` = shared-only; `app/` untouched. Zero logic changes — 1,729-line pairwise diff proof, task reviewers per phase, final whole-branch review READY TO MERGE. Docs: `docs/README.md` index, `CODEBASE_MAP.md`, 6 archived. **Deployed `vespor-8j0orhxwe`.**

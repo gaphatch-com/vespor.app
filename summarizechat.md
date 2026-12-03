@@ -1,3 +1,15 @@
+# Session writeup — 2026-12-03
+
+**What this session was:** check a pasted codebase review against the code, fix what the audit found, then recover from a working-tree loss.
+
+- **Review check:** several figures were wrong (124 route files, 82 models, 29 enums). A partial IDOR pass (scripted scan plus selective reading) found no cross-user data leak, but found account enumeration and open study group joining.
+- **Shipped:** PR #239.
+- **File loss:** see `HANDOFF.md`. The first recovery missed three stylesheets and CI caught it; they and the icons came from `59b4078`. Run a build, not only type check and tests, after any restore.
+- **Follow-ups:** #241, #242, #243 merged and deployed.
+- **Left alone:** invite codes (no client screen found for study groups), rest of enumeration, performance changes, `backend/` move, Redis.
+
+---
+
 # Session writeup — 2026-08-18
 
 **What this session was:** the codebase reorganization. Features now own their code, `lib/` holds only cross-cutting logic, docs answer one question each — and every step was a move plus an import rewrite, never a logic edit. Plus: iPad and real-device iOS testing wired.

@@ -1196,6 +1196,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 170 | 2026-08-18 · Tuesday · (this session) | Merged via PR #190 | ✅ Yes — per-phase task reviewers + final whole-branch review (zero logic change: 1,729-line pairwise diff + tsc clean) | 399 files: frontend/src/features/* (25 feature folders), frontend/src/lib/ (8 domain subfolders + 9 cross-cutting root files), frontend/src/components/ (shared-only), frontend/src/hooks/ (3 cross-cutting), docs/README.md + docs/CODEBASE_MAP.md (new), docs/archive/ (6 docs) | `2cf1bbe` — refactor: codebase organization — features/ layering + docs system (#190). Deployed `vespor-8j0orhxwe` → vespor.app. DEC-053 |
 | 171 | 2026-08-18 · Tuesday · 11:21 | Direct push to `main` (no PR) | — none (project config — device family; native, no web surface) | ios-native/project.yml (1 file) | `54b3470` — fix(ios): enable iPad — TARGETED_DEVICE_FAMILY 1,2 + regenerated project |
 | 172 | 2026-08-19 · Wednesday · 09:51 | Direct push to `main` (no PR) | — none (project config — signing; native, no web surface) | ios-native/project.yml (1 file) | `1f9b60b` — chore(ios): automatic signing with personal team for real-device installs. Caveat: one-time Xcode GUI account sign-in needed before CLI builds fetch profiles |
+| 173 | 2026-12-03 · Thursday | PRs #239, #241–#243 (merged) | Security fix, recovery, tests | friends/request, notes share, study group join, workspace styles, e2e | Account enumeration fix deployed; working-tree loss recovered; follow-up PRs merged and deployed |
 
 ---
 

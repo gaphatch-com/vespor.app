@@ -2,6 +2,10 @@
 
 A dated journal of work sessions — what was done, decided, found, and what's next. The narrative behind the changelog. Newest first.
 
+## 2026-12-03 — Review audit, account enumeration fix, working-tree recovery
+
+PR #239 merged and deployed. 454 tracked files vanished from the main checkout (cause unknown); restored and merged via #237. #241, #242, #243 merged and deployed. Details in `summarizechat.md`.
+
 ## 2026-08-19 — iOS device signing; real-device prep
 
 **Automatic signing with a personal team (`1f9b60b`).** `ios-native/project.yml` gained `CODE_SIGN_STYLE: Automatic` + the personal Apple team id `W5Y853TQYX` (nishhaamm@icloud.com), so `xcodebuild` can install the app to a physical iPhone instead of simulators only. One caveat surfaced: Xcode's account store must be signed in once through the GUI before CLI builds can fetch signing profiles — no profiles fetched yet, so real-device installs wait on that one-time manual step.
