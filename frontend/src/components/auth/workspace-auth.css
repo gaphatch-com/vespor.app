@@ -1,0 +1,161 @@
+.dw-auth {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgb(var(--m-bg));
+  color: rgb(var(--m-ink));
+  font-family: var(--font-sans-body);
+}
+.dw-auth-brand-panel {
+  align-self: stretch;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgb(var(--m-ink));
+  color: rgb(var(--m-bg));
+}
+.dw-auth-intro > p {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.5vw, 56px);
+  line-height: 1.15;
+  max-width: 340px;
+  margin: 0 0 40px;
+}
+.dw-auth-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 28px;
+  padding: 48px 32px;
+}
+.dw-auth-brand {
+  font-family: var(--font-serif);
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: inherit;
+  text-decoration: none;
+}
+.dw-auth .cl-rootBox {
+  width: 400px;
+  max-width: 100%;
+}
+.dw-auth .cl-cardBox {
+  width: 100%;
+  max-width: 100%;
+  box-shadow: none;
+}
+.dw-auth-legal {
+  display: flex;
+  gap: 20px;
+  font-size: 12px;
+  color: rgb(var(--m-ink-muted));
+}
+.dw-auth-legal a:hover {
+  text-decoration: underline;
+}
+.dw-auth-unavailable {
+  max-width: 400px;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.7;
+}
+.dw-auth-unavailable a {
+  display: inline-block;
+  margin-top: 16px;
+  color: rgb(var(--m-mint-deep));
+}
+@media (max-width: 700px) {
+  .dw-auth {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .dw-auth-brand-panel {
+    padding: 24px;
+  }
+  .dw-auth-intro > p {
+    display: none;
+  }
+  .dw-auth-form {
+    padding: 32px 20px;
+  }
+  .dw-auth .cl-card {
+    padding-inline: 24px;
+  }
+}
+
+.dw-auth-brand .vespor-wordmark {
+  color: inherit;
+}
+.dw-auth-form .cl-formButtonPrimary {
+  background: rgb(var(--m-mint-deep));
+  color: rgb(var(--m-surface));
+}
+.dw-auth-form .cl-formButtonPrimary:hover {
+  background: rgb(var(--m-ink));
+}
+
+.dw-auth-brand-panel {
+  overflow: hidden;
+}
+.dw-auth-intro {
+  margin: auto 0;
+  padding: 45px 0;
+}
+.dw-auth-intro > p em {
+  color: rgb(var(--m-mint));
+  font-weight: 400;
+}
+
+.dw-auth-art {
+  width: min(100%, 480px);
+  margin: 12px auto 0;
+}
+.dw-auth-art svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.dw-art-halo {
+  stroke: rgb(var(--m-mint) / 0.15);
+  stroke-width: 1;
+}
+.dw-art-trail {
+  stroke: rgb(var(--m-bg) / 0.25);
+  stroke-width: 1;
+  stroke-dasharray: 4 7;
+}
+.dw-art-wing {
+  fill: rgb(var(--m-mint));
+}
+.dw-art-sun {
+  fill: rgb(var(--m-butter));
+}
+.dw-art-star {
+  stroke: rgb(var(--m-butter));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dw-art-sky {
+  fill: rgb(var(--m-sky));
+}
+@media (max-width: 700px) {
+  .dw-auth-intro {
+    display: none;
+  }
+}
+@media (max-height: 760px) and (min-width: 701px) {
+  .dw-auth-intro {
+    padding: 25px 0;
+  }
+  .dw-auth-intro > p {
+    font-size: 38px;
+    margin-bottom: 10px;
+  }
+  .dw-auth-art {
+    max-width: 350px;
+  }
+}

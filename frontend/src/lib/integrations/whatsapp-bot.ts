@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { aiConfigured, generateJson } from "@/lib/ai/client"
+import { answerBotQuestion } from "@/lib/ai/bot-answer"
 import { calculateBunk, countSessions } from "@/lib/attendance/bunk-calculator"
 
 // WhatsApp command router (Pro-only channel). Given a sender phone + message
@@ -49,6 +49,12 @@ export async function handleIncoming(
   }
 
   const userId = account.userId
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { plan: true },
+  })
+  if (user?.plan !== "PRO")
+    return "WhatsApp is available on Student Pro. Open Vespor to check your plan."
   const lower = body.toLowerCase()
 
   if (lower === "help" || lower === "hi" || lower === "hello" || lower === "") {
@@ -80,18 +86,7 @@ export async function handleIncoming(
   if (lower.startsWith("ask ")) {
     const question = body.slice(4).trim()
     if (!question) return "Ask me something: *ask <your question>*"
-    if (!aiConfigured())
-      return "AI isn't available right now — try again later."
-    try {
-      const { data } = await generateJson<{ answer: string }>(
-        'You are Vespor, a concise study helper. Answer in under 120 words. Reply as JSON: {"answer": "..."}.',
-        question,
-        512
-      )
-      return data.answer?.slice(0, 3000) || "I couldn't come up with an answer."
-    } catch {
-      return "Something went wrong asking the AI. Try again."
-    }
+    return answerBotQuestion(userId, question)
   }
 
   // --- bunk <subject> ---

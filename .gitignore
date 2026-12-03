@@ -69,3 +69,9 @@ codeql.db/
 .env*
 !.env.example
 !**/.env.example
+
+# Local landing-page development cache
+.next-local/
+
+# Independent web-beta local server
+.next-web-beta/

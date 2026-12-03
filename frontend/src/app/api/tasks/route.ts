@@ -3,7 +3,11 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { withIdempotency } from "@/lib/idempotency"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 // GET /api/tasks — the current user's tasks (open first, then by due date).
 export async function GET() {
@@ -30,7 +34,9 @@ export async function GET() {
     orderBy: [{ completed: "asc" }, { dueAt: "asc" }, { createdAt: "desc" }],
   })
   return NextResponse.json(tasks, {
-    headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
+    headers: {
+      "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+    },
   })
 }
 
@@ -39,7 +45,10 @@ const TaskBody = z
   .object({
     title: z.string().trim().min(1).max(300),
     details: z.string().trim().max(5000).nullable().optional(),
-    dueAt: z.string().trim().max(50).nullable().optional(),
+    dueAt: z
+      .union([z.string().trim().datetime({ offset: true }), z.literal("")])
+      .nullable()
+      .optional(),
     priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
     subjectId: z.string().trim().max(100).nullable().optional(),
   })

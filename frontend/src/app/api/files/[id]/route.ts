@@ -2,7 +2,11 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 const BUCKET = "scholr-files"
 type Params = { params: Promise<{ id: string }> }
@@ -37,7 +41,15 @@ export async function DELETE(_req: Request, { params: routeParams }: Params) {
   }
 
   const supabase = createServerSupabaseClient()
-  await supabase.storage.from(BUCKET).remove([file.bucketPath])
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .remove([file.bucketPath])
+  if (error) {
+    return NextResponse.json(
+      { error: "Storage deletion failed" },
+      { status: 502 }
+    )
+  }
 
   // Atomic ownership check + delete via compound where clause.
   const { count } = await prisma.storageFile.deleteMany({

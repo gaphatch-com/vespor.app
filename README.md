@@ -73,6 +73,10 @@ college is **typed, not picked from a list** — Vespor is for students at any c
 > (dev instance), DeepSeek. Still to land: Stripe, Razorpay, WhatsApp, Resend, Sentry,
 > PostHog.
 
+## Current project status
+
+See [PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the current scope, checks, and remaining work. Older sprint checklists are historical.
+
 ## Getting started
 
 > 👥 **Vespor is built by two full-stack developers** — **Nisham** (founder) and **Affan** — working together across the whole codebase. No swim lanes, no per-area owners: either of them touches any part of it. Between them they also cover the QA, design and ops work older docs hand to other people.
@@ -97,11 +101,11 @@ cp frontend/.env.example frontend/.env.local   # then fill in keys
 cp database/.env.example database/.env.local
 
 # 3. Run the dev server (frontend)
-npm run dev          # → http://localhost:3100
+npm run dev          # → http://localhost:3000
 npm run dev:api      # (optional) backend → http://localhost:4000
 ```
 
-Open [http://localhost:3100](http://localhost:3100).
+Open [http://localhost:3000](http://localhost:3000).
 
 > Clients and providers are written to no-op or guard until their keys exist, so the app
 > builds and runs before every service is connected.
@@ -110,7 +114,7 @@ Open [http://localhost:3100](http://localhost:3100).
 
 | Command               | Description                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------- |
-| `npm run dev`         | Start the dev server on `localhost:3100`                                            |
+| `npm run dev`         | Start the dev server on `localhost:3000`                                            |
 | `npm run build`       | Production build (also type-checks)                                                 |
 | `npm run start`       | Serve the production build                                                          |
 | `npm run lint`        | ESLint (`next/core-web-vitals` + prettier)                                          |

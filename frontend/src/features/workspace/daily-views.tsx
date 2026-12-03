@@ -1,0 +1,368 @@
+"use client"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import {
+  Check,
+  Clock3,
+  Flame,
+  Leaf,
+  Pause,
+  Play,
+  RotateCcw,
+  Wallet,
+} from "lucide-react"
+import { SignOutButton } from "@clerk/nextjs"
+import { clock, dayKey, focusRemaining, type Entity } from "./model"
+import { TimeTracker } from "./time-tracker"
+import type { Workspace } from "./use-workspace"
+import { AddButton, Empty, Panel, PageTitle } from "./components"
+export function FocusCard({
+  w,
+  expanded = false,
+  compact = false,
+}: {
+  w: Workspace
+  expanded?: boolean
+  compact?: boolean
+}) {
+  const [duration, setDuration] = useState(25)
+  const [remaining, setRemaining] = useState(25 * 60)
+  const [endsAt, setEndsAt] = useState<number | null>(null)
+  const [completed, setCompleted] = useState(false)
+  const elapsed = useRef(0)
+  useEffect(() => {
+    if (!endsAt) return
+    function tick() {
+      const value = focusRemaining(endsAt!, Date.now())
+      setRemaining(value)
+      if (value === 0) {
+        setEndsAt(null)
+        setCompleted(true)
+        elapsed.current = duration
+      }
+    }
+    tick()
+    const interval = setInterval(tick, 500)
+    return () => clearInterval(interval)
+  }, [endsAt, duration])
+  function reset() {
+    setEndsAt(null)
+    setRemaining(duration * 60)
+    setCompleted(false)
+    elapsed.current = 0
+  }
+  if (compact)
+    return (
+      <TimeTracker
+        remaining={remaining}
+        running={endsAt !== null}
+        completed={completed}
+        busy={w.busy}
+        duration={duration}
+        onToggle={() => {
+          if (endsAt) {
+            setRemaining(focusRemaining(endsAt, Date.now()))
+            setEndsAt(null)
+          } else setEndsAt(Date.now() + remaining * 1000)
+        }}
+        onReset={reset}
+        onSave={() => {
+          void w.logFocus(duration).then((saved) => {
+            if (saved) reset()
+          })
+        }}
+      />
+    )
+  return (
+    <section className={`dw-focus-card ${expanded ? "expanded" : ""}`}>
+      <header>
+        <span>
+          <Flame size={17} /> FOCUS TIMER
+        </span>
+        <span className="dw-focus-dot" />
+      </header>
+      <h2>{expanded ? "Time to focus." : "Start a study session."}</h2>
+      <p>
+        {completed
+          ? "You made time for yourself. Save this session below."
+          : "Settle into one task, one session at a time."}
+      </p>
+      <div
+        className="dw-timer"
+        role="timer"
+        aria-label={`${clock(remaining)} remaining`}
+      >
+        {clock(remaining)}
+      </div>
+      {expanded && (
+        <div className="dw-duration">
+          {[15, 25, 45].map((n) => (
+            <button
+              key={n}
+              className={duration === n ? "selected" : ""}
+              disabled={endsAt !== null}
+              onClick={() => {
+                setDuration(n)
+                setRemaining(n * 60)
+                setCompleted(false)
+              }}
+            >
+              {n} min
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="dw-focus-controls">
+        <button
+          className="dw-focus-start"
+          disabled={completed}
+          onClick={() => {
+            if (endsAt) {
+              setRemaining(focusRemaining(endsAt, Date.now()))
+              setEndsAt(null)
+            } else setEndsAt(Date.now() + remaining * 1000)
+          }}
+        >
+          {endsAt ? <Pause size={16} /> : <Play size={16} />}{" "}
+          {endsAt ? "Pause session" : "Start focusing"}
+        </button>
+        <button
+          className="dw-focus-reset"
+          aria-label="Reset focus timer"
+          onClick={reset}
+        >
+          <RotateCcw size={17} />
+        </button>
+      </div>
+      {completed && (
+        <button
+          className="dw-focus-save"
+          disabled={w.busy}
+          onClick={async () => {
+            if (await w.logFocus(duration)) reset()
+          }}
+        >
+          Save {duration}-minute session
+        </button>
+      )}
+      <footer>
+        <span className="dw-focus-line" />
+        Small sessions add up.
+      </footer>
+    </section>
+  )
+}
+export function HabitList({ w }: { w: Workspace }) {
+  return (
+    <div className="dw-habits">
+      {w.data.habits.length ? (
+        w.data.habits.map((h) => {
+          const done = h.logDates.includes(dayKey())
+          return (
+            <button
+              key={h.id}
+              aria-pressed={done}
+              disabled={w.busy}
+              onClick={() => void w.habit(h.id, done)}
+            >
+              <span className={`dw-checkbox ${done ? "checked" : ""}`}>
+                {done && <Check size={12} />}
+              </span>
+              <span>{h.title}</span>
+              <span className="dw-habit-count">{h.logDates.length} days</span>
+            </button>
+          )
+        })
+      ) : (
+        <Empty>Make space for a small daily habit.</Empty>
+      )}
+    </div>
+  )
+}
+export function LifeView({
+  w,
+  add,
+}: {
+  w: Workspace
+  add: (e: Entity) => void
+}) {
+  const expenses = w.data.expenses.filter(
+    (e) => e.date.slice(0, 7) === dayKey().slice(0, 7)
+  )
+  const total = expenses.reduce((sum, e) => sum + e.amount, 0)
+  return (
+    <>
+      <PageTitle
+        eyebrow="College is more than coursework"
+        title="Life Track"
+        description="Small habits. Everyday expenses. More space for you."
+        action={<AddButton onClick={() => add("habits")}>Add habit</AddButton>}
+      />
+      <div className="dw-life-grid">
+        <Panel title="Daily rituals" aside={<Leaf size={18} />}>
+          <HabitList w={w} />
+        </Panel>
+        <section className="dw-expense-summary">
+          <Wallet size={25} />
+          <span className="dw-eyebrow">SPENT THIS MONTH</span>
+          <strong>
+            ₹{total.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+          </strong>
+          <p>
+            Across {expenses.length} entries. A little awareness goes a long
+            way.
+          </p>
+          <button
+            className="dw-button secondary"
+            onClick={() => add("expenses")}
+          >
+            Log an expense
+          </button>
+        </section>
+      </div>
+      <Panel
+        title="Your expense journal"
+        aside={
+          <button className="dw-link" onClick={() => add("expenses")}>
+            Add entry +
+          </button>
+        }
+      >
+        {w.data.expenses.length ? (
+          w.data.expenses.map((e) => (
+            <div className="dw-expense-row" key={e.id}>
+              <span className="dw-class-icon">
+                <Wallet size={17} />
+              </span>
+              <div>
+                <strong>{e.note || e.category.toLowerCase()}</strong>
+                <small>
+                  {e.category.toLowerCase()} ·{" "}
+                  {new Date(e.date).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </small>
+              </div>
+              <strong className="dw-push">
+                ₹{e.amount.toLocaleString("en-IN")}
+              </strong>
+            </div>
+          ))
+        ) : (
+          <Empty>Your expenses will appear here when you log one.</Empty>
+        )}
+      </Panel>
+    </>
+  )
+}
+export function FocusView({ w }: { w: Workspace }) {
+  const total = w.data.sessions.reduce((n, s) => n + s.minutes, 0)
+  return (
+    <>
+      <PageTitle
+        eyebrow="A little time, well spent"
+        title="Focus"
+        description="Settle into one task. Take a break. Come back a little clearer."
+      />
+      <div className="dw-focus-layout">
+        <FocusCard w={w} expanded />
+        <div>
+          <Panel title="Time invested" aside={<Clock3 size={18} />}>
+            <div className="dw-focus-total">
+              <strong>
+                {Math.floor(total / 60)}
+                <small>h</small> {total % 60}
+                <small>m</small>
+              </strong>
+              <p>Recorded study time</p>
+            </div>
+          </Panel>
+          <Panel title="Recent sessions">
+            {w.data.sessions
+              .filter((s) => s.minutes > 0)
+              .slice(0, 5)
+              .map((s, i) => (
+                <div className="dw-session-row" key={`${s.date}-${i}`}>
+                  <span>
+                    <i className="dw-dot" />
+                    Focused study
+                  </span>
+                  <small>
+                    {new Date(s.date).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </small>
+                  <strong>{s.minutes} min</strong>
+                </div>
+              ))}
+          </Panel>
+        </div>
+      </div>
+      <p className="dw-footnote">
+        Keep this page open during a focus session. Background tabs use the
+        clock to catch up; closing or navigating away resets an unrecorded
+        session.
+      </p>
+    </>
+  )
+}
+export function SettingsView({
+  w,
+  appearance,
+}: {
+  w: Workspace
+  appearance?: ReactNode
+}) {
+  return (
+    <>
+      <PageTitle
+        eyebrow="Make room for your kind of day"
+        title="Settings"
+        description="A clear view of your data and this desktop build."
+      />
+      {appearance && <Panel title="Appearance">{appearance}</Panel>}
+      <Panel title="Data & account">
+        <div className="dw-settings-row">
+          <div>
+            <h3>
+              {w.preview ? "Device-only design preview" : "Connected account"}
+            </h3>
+            <p>
+              {w.preview
+                ? "Sample academic data is stored separately in this browser. It is not synced to a student account."
+                : "Workspace changes use the existing authenticated APIs. Failed saves are reported rather than shown as successful."}
+            </p>
+          </div>
+        </div>
+        <div className="dw-settings-row">
+          <div>
+            <h3>Your data stays yours</h3>
+            <p>
+              {w.preview
+                ? "Preview file bytes last for the current tab only. Other preview records can persist in browser storage."
+                : "Private file access is checked by the server. Registration, trial entitlements and full beta release acceptance remain separate work."}
+            </p>
+          </div>
+        </div>
+        <div className="dw-settings-row">
+          <div>
+            <h3>Trial &amp; academic rules</h3>
+            <p>
+              No new plan limits or trial benefits are claimed by this
+              interface. Confirm your institution&apos;s grading and attendance
+              policies.
+            </p>
+          </div>
+        </div>
+        {!w.preview && (
+          <div className="dw-settings-row">
+            <SignOutButton redirectUrl="/sign-in">
+              <button className="dw-button secondary">Sign out</button>
+            </SignOutButton>
+          </div>
+        )}
+      </Panel>
+    </>
+  )
+}

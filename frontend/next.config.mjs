@@ -9,10 +9,11 @@ import { fileURLToPath } from "node:url"
 const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
 
 const firebaseAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-const firebasePreviewOrigin =
-  /^[a-z0-9-]+\.firebaseapp\.com$/.test(firebaseAuthDomain ?? "")
-    ? ` https://${firebaseAuthDomain}`
-    : ""
+const firebasePreviewOrigin = /^[a-z0-9-]+\.firebaseapp\.com$/.test(
+  firebaseAuthDomain ?? ""
+)
+  ? ` https://${firebaseAuthDomain}`
+  : ""
 
 // Baseline security headers applied to every response.
 // Content-Security-Policy — defense-in-depth. This CSP is deliberately
@@ -50,7 +51,10 @@ const securityHeaders = [
       // = PROD instance Frontend API (loads ClerkJS + all /v1 calls) — required once
       // pk_live is live or sign-in is CSP-blocked (blank widget). challenges.cloudflare.com
       // = Clerk's bot-protection (Turnstile) widget on sign-up.
-      "script-src 'self' 'unsafe-inline'" + devEval + " https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app" + (firebasePreviewOrigin ? " https://apis.google.com" : ""),
+      "script-src 'self' 'unsafe-inline'" +
+        devEval +
+        " https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.supabase.co https://*.stripe.com https://js.stripe.com https://*.razorpay.com https://api.razorpay.com https://api.groq.com https://fonts.googleapis.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://api.resend.com https://*.vercel.app" +
+        (firebasePreviewOrigin ? " https://apis.google.com" : ""),
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       // ClerkJS spins up web workers from blob: URLs.
@@ -59,11 +63,15 @@ const securityHeaders = [
       // user avatars — without it those images are CSP-blocked and render broken.
       "img-src 'self' data: blob: https://*.clerk.accounts.dev https://clerk.vespor.app https://img.clerk.com https://*.supabase.co https://*.stripe.com https://*.razorpay.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://*.fbcdn.net https://*.vercel.app",
       "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://*.supabase.co https://*.stripe.com https://api.razorpay.com https://api.groq.com https://*.posthog.com https://*.sentry.io https://graph.facebook.com https://api.resend.com https://*.vercel.app ws: wss:" +
-        (process.env.NODE_ENV === "development" ? " http://127.0.0.1:9099" : "") +
+        (process.env.NODE_ENV === "development"
+          ? " http://127.0.0.1:9099"
+          : "") +
         (firebasePreviewOrigin
-          ? " https://identitytoolkit.googleapis.com https://securetoken.googleapis.com" + firebasePreviewOrigin
+          ? " https://identitytoolkit.googleapis.com https://securetoken.googleapis.com" +
+            firebasePreviewOrigin
           : ""),
-      "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.stripe.com https://js.stripe.com https://*.razorpay.com" + firebasePreviewOrigin,
+      "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://clerk.vespor.app https://challenges.cloudflare.com https://*.stripe.com https://js.stripe.com https://*.razorpay.com" +
+        firebasePreviewOrigin,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -73,11 +81,35 @@ const securityHeaders = [
 
 // Routes of the retired web dashboard and onboarding.
 const RETIRED_APP_ROUTES = [
-  "dashboard", "ai", "attendance", "community", "digest", "expenses", "files",
-  "focus", "forum", "friends", "library", "life", "marks", "notes",
-  "placements", "planner", "resume", "review", "schedule", "settings",
-  "shared-notes", "skills", "study", "subjects", "tasks", "timetable",
-  "toolbox", "onboarding",
+  ...(process.env.NODE_ENV === "development" ? [] : ["workspace"]),
+  "dashboard",
+  "ai",
+  "attendance",
+  "community",
+  "digest",
+  "expenses",
+  "files",
+  "focus",
+  "forum",
+  "friends",
+  "library",
+  "life",
+  "marks",
+  "notes",
+  "placements",
+  "planner",
+  "resume",
+  "review",
+  "schedule",
+  "settings",
+  "shared-notes",
+  "skills",
+  "study",
+  "subjects",
+  "tasks",
+  "timetable",
+  "toolbox",
+  "onboarding",
 ]
 
 const nextConfig = {
@@ -104,18 +136,32 @@ const nextConfig = {
         permanent: false,
       })),
       // Web sign-up retired: students sign up in the apps.
-      { source: "/sign-up/:path*", destination: "/waitlist", permanent: false },
-      { source: "/sign-up", destination: "/waitlist", permanent: false },
+      ...(process.env.NODE_ENV === "development" &&
+      process.env.NEXT_PUBLIC_WEB_BETA === "true"
+        ? []
+        : [
+            {
+              source: "/sign-up/:path*",
+              destination: "/waitlist",
+              permanent: false,
+            },
+            { source: "/sign-up", destination: "/waitlist", permanent: false },
+          ]),
       // The web app moved to iPhone and Android (Phase 5). Old bookmarks land
       // on the invite page instead of a 404. Temporary, in case paths are reused.
       ...["features", "pricing"].map((section) => ({
         source: `/${section}`,
-        destination: process.env.NEXT_PUBLIC_SITE_MODE === "full" ? `/#${section}` : "/",
+        destination:
+          process.env.NEXT_PUBLIC_SITE_MODE === "full" ? `/#${section}` : "/",
         permanent: false,
       })),
       ...RETIRED_APP_ROUTES.flatMap((p) => [
         { source: `/${p}`, destination: "/launching-soon", permanent: false },
-        { source: `/${p}/:path*`, destination: "/launching-soon", permanent: false },
+        {
+          source: `/${p}/:path*`,
+          destination: "/launching-soon",
+          permanent: false,
+        },
       ]),
     ]
   },

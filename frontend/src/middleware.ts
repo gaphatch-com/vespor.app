@@ -1,3 +1,4 @@
+import { webBetaEnabled } from "@/lib/auth/web-beta"
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
 import { launchGate } from "@/lib/auth/launch-gate-clerk"
@@ -18,6 +19,7 @@ import { devBypassRequested } from "@/lib/auth/dev-bypass"
 // component anyone adds there would have leaked user data with no review signal.
 // Deny-by-default removes the whole class of mistake.
 const isPublicRoute = createRouteMatcher([
+  ...(webBetaEnabled() ? ["/sign-up(.*)", "/workspace/preview"] : []),
   ...(process.env.NODE_ENV === "development" ? ["/firebase-preview"] : []),
   "/",
   "/sign-in(.*)",
@@ -43,6 +45,7 @@ const isPublicRoute = createRouteMatcher([
 // Paths that signed-in users can access while LAUNCH_GATE is on.
 // Everything else is gated (see launchGate below).
 const isLaunchWhitelist = createRouteMatcher([
+  ...(webBetaEnabled() ? ["/workspace/preview"] : []),
   ...(process.env.NODE_ENV === "development" ? ["/firebase-preview"] : []),
   "/",
   "/sign-in(.*)",
@@ -79,49 +82,52 @@ function passthrough() {
 export default devBypass
   ? passthrough
   : hasClerk
-  ? clerkMiddleware(async (auth, req) => {
-      const { userId } = await auth()
+    ? clerkMiddleware(async (auth, req) => {
+        const { userId } = await auth()
 
-      // Launch gating (LAUNCH_GATE, default on): only admins and BETA_EMAILS
-      // pass until LAUNCH_GATE=off. API callers get a machine-readable 403 the
-      // native apps can map to a "not open yet" screen; pages redirect.
-      if (userId && !isLaunchWhitelist(req)) {
-        const allowed = await launchGate.isAllowed(userId)
-        if (!allowed) {
-          if (req.nextUrl.pathname.startsWith("/api/")) {
-            return NextResponse.json({ error: "launch_gate" }, { status: 403 })
+        // Launch gating (LAUNCH_GATE, default on): only admins and BETA_EMAILS
+        // pass until LAUNCH_GATE=off. API callers get a machine-readable 403 the
+        // native apps can map to a "not open yet" screen; pages redirect.
+        if (userId && !isLaunchWhitelist(req)) {
+          const allowed = await launchGate.isAllowed(userId)
+          if (!allowed) {
+            if (req.nextUrl.pathname.startsWith("/api/")) {
+              return NextResponse.json(
+                { error: "launch_gate" },
+                { status: 403 }
+              )
+            }
+            return NextResponse.redirect(new URL("/launching-soon", req.url))
           }
-          return NextResponse.redirect(new URL("/launching-soon", req.url))
         }
-      }
 
-      // Deny by default: anything not on the public list needs a session.
-      //
-      // Pages redirect to sign-in with a return path; API routes get a bare
-      // 401. `auth.protect()` alone answers 404 for both, which is right for an
-      // API and wrong for a student who clicked a link to /marks while signed
-      // out — they should land on sign-in and come back, not on a dead end.
-      if (!isPublicRoute(req) && !userId) {
-        if (req.nextUrl.pathname.startsWith("/api/")) {
-          return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+        // Deny by default: anything not on the public list needs a session.
+        //
+        // Pages redirect to sign-in with a return path; API routes get a bare
+        // 401. `auth.protect()` alone answers 404 for both, which is right for an
+        // API and wrong for a student who clicked a link to /marks while signed
+        // out — they should land on sign-in and come back, not on a dead end.
+        if (!isPublicRoute(req) && !userId) {
+          if (req.nextUrl.pathname.startsWith("/api/")) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+          }
+          const signIn = new URL("/sign-in", req.url)
+          signIn.searchParams.set(
+            "redirect_url",
+            req.nextUrl.pathname + req.nextUrl.search
+          )
+          return NextResponse.redirect(signIn)
         }
-        const signIn = new URL("/sign-in", req.url)
-        signIn.searchParams.set(
-          "redirect_url",
-          req.nextUrl.pathname + req.nextUrl.search
+      })
+    : function middleware(req: Parameters<typeof isPublicRoute>[0]) {
+        if (process.env.NODE_ENV === "development" || isPublicRoute(req)) {
+          return NextResponse.next()
+        }
+        return NextResponse.json(
+          { error: "Authentication service unavailable" },
+          { status: 503 }
         )
-        return NextResponse.redirect(signIn)
       }
-    })
-  : function middleware(req: Parameters<typeof isPublicRoute>[0]) {
-      if (process.env.NODE_ENV === "development" || isPublicRoute(req)) {
-        return NextResponse.next()
-      }
-      return NextResponse.json(
-        { error: "Authentication service unavailable" },
-        { status: 503 }
-      )
-    }
 
 export const config = {
   matcher: [

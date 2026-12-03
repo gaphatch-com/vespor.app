@@ -2,7 +2,11 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -54,7 +58,15 @@ export async function PATCH(req: Request, { params: routeParams }: Params) {
   }
   const body = parsed.data
 
-  if (body.startTime && body.endTime && body.startTime >= body.endTime) {
+  const existing = await prisma.scheduleBlock.findFirst({
+    where: { id: params.id, userId },
+    select: { startTime: true, endTime: true },
+  })
+  if (!existing)
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (
+    (body.startTime ?? existing.startTime) >= (body.endTime ?? existing.endTime)
+  ) {
     return NextResponse.json(
       { error: "End time must be after start time" },
       { status: 400 }
@@ -74,7 +86,9 @@ export async function PATCH(req: Request, { params: routeParams }: Params) {
   if (count === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-  const row = await prisma.scheduleBlock.findUnique({ where: { id: params.id } })
+  const row = await prisma.scheduleBlock.findFirst({
+    where: { id: params.id, userId },
+  })
   return NextResponse.json(row)
 }
 

@@ -19,8 +19,8 @@ describe("isCronAuthorized", () => {
   it("requires the Bearer prefix", () => {
     expect(isCronAuthorized("s3cret", { CRON_SECRET: "s3cret" })).toBe(false)
   })
-  it("with no secret: open in development, closed in production", () => {
-    expect(isCronAuthorized(null, { NODE_ENV: "development" })).toBe(true)
+  it("fails closed without a secret in every environment", () => {
+    expect(isCronAuthorized(null, { NODE_ENV: "development" })).toBe(false)
     expect(isCronAuthorized(null, { NODE_ENV: "production" })).toBe(false)
     expect(isCronAuthorized(null, {})).toBe(false)
     expect(isCronAuthorized("Bearer x", { NODE_ENV: "production" })).toBe(false)

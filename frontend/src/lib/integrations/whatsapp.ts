@@ -16,7 +16,7 @@ export function whatsappConfigured() {
 // Send a plain text message. No-op (logs) when unconfigured so callers are safe.
 export async function sendWhatsAppMessage(to: string, text: string) {
   if (!whatsappConfigured()) {
-    console.warn("WhatsApp not configured — skipping send to", to)
+    console.warn("WhatsApp not configured — skipping send", { to: to.slice(0, 20) })
     return
   }
   const res = await fetch(

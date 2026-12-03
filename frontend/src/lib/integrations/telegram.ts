@@ -17,7 +17,7 @@ export function telegramConfigured() {
 // Send a plain text message. No-op (logs) when unconfigured so callers are safe.
 export async function sendTelegramMessage(chatId: string, text: string) {
   if (!telegramConfigured()) {
-    console.warn("Telegram not configured — skipping send to", chatId)
+    console.warn("Telegram not configured — skipping send", { chatId: chatId.slice(0, 20) })
     return
   }
   const res = await fetch(

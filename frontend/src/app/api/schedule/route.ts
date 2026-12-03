@@ -115,6 +115,23 @@ async function createBlock(req: Request, userId: string) {
     return NextResponse.json({ error: "Invalid date" }, { status: 400 })
   }
 
+  if (body.subjectId) {
+    const owned = await prisma.subject.findFirst({
+      where: { id: body.subjectId, userId },
+      select: { id: true },
+    })
+    if (!owned)
+      return NextResponse.json({ error: "Subject not found" }, { status: 404 })
+  }
+  if (body.taskId) {
+    const owned = await prisma.task.findFirst({
+      where: { id: body.taskId, userId },
+      select: { id: true },
+    })
+    if (!owned)
+      return NextResponse.json({ error: "Task not found" }, { status: 404 })
+  }
+
   const block = await prisma.scheduleBlock.create({
     data: {
       userId,
