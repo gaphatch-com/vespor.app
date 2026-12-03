@@ -1,56 +1,18 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { isUniqueViolation } from "@/lib/prisma-errors"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
 type Params = { params: Promise<{ id: string }> }
 
 // POST /api/study-groups/[id]/join
-export async function POST(_req: Request, { params: routeParams }: Params) {
-  const params = await routeParams
-  if (!serviceConfigured()) {
-    return NextResponse.json(
-      { error: "Service not configured" },
-      { status: 503 }
-    )
-  }
-  const user = await getOrCreateCurrentUser()
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
-
-  const limit = checkRateLimit(
-    `${user.id}:study-groups:write`,
-    RATE_LIMITS.write.limit,
-    RATE_LIMITS.write.windowMs
+// Closed: any signed-in user with a group ID could join and read its chat. No
+// client screen uses this yet; reopen it together with invites or approval.
+export async function POST() {
+  return NextResponse.json(
+    { error: "Joining study groups is not open yet" },
+    { status: 403 }
   )
-  if (!limit.allowed) return rateLimitResponse(limit)
-
-  const group = await prisma.studyGroup.findUnique({
-    where: { id: params.id },
-    select: { id: true },
-  })
-  if (!group) {
-    return NextResponse.json({ error: "Group not found" }, { status: 404 })
-  }
-
-  try {
-    await prisma.$transaction([
-      prisma.groupMember.create({
-        data: { groupId: params.id, userId: user.id, role: "MEMBER" },
-      }),
-      prisma.studyGroup.update({
-        where: { id: params.id },
-        data: { memberCount: { increment: 1 } },
-      }),
-    ])
-  } catch (err) {
-    // Unique constraint on [groupId, userId] — already a member, treat as success.
-    if (!isUniqueViolation(err)) throw err
-  }
-
-  return NextResponse.json({ ok: true })
 }
 
 // DELETE /api/study-groups/[id]/join — leave a group. Owners must delete the
