@@ -104,7 +104,7 @@ export function IPhone({
                 alt={s.alt}
                 fill
                 priority={priority}
-                sizes="(min-width: 1024px) 320px, 70vw"
+                sizes="(min-width: 640px) 310px, 52vw"
                 className="object-cover object-top"
               />
             ) : (
