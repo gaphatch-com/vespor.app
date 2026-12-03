@@ -11,6 +11,12 @@ Sprint 1 is active December 3–17 (IST). The [Vespor board](https://gaphatch.at
 - The public website footer uses the launch-stage CTA label so store links display “Get the app” when configured. The change is local. Lint, the production build, Prisma validation, and five marketing tests passed.
 - The [lifecycle backlog](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234/backlog) now has 11 epics and 52 tasks. The new epics cover foundation and onboarding (VAS-28), student workspace (VAS-35), AI study tools (VAS-29), community (VAS-33), launch and post-launch operations (VAS-36), and deferred Phase 2/3 work (VAS-31). Existing implementation stays subject to verification before tasks are closed.
 
+## VAS-64 upload release fix — December 3
+
+[VAS-64](https://gaphatch.atlassian.net/browse/VAS-64) keeps quota reservations private until object storage confirms an upload. File lists, search, download, and deletion use the published record. An interrupted upload remains reserved for at least 15 minutes. On the owner's next upload, expired reservations are cleaned in batches, and quota is released once storage confirms cleanup.
+
+The focused regression tests cover interrupted storage calls, cleanup failures, quota accounting, and a concurrent delete before publishing. This change requires no database migration.
+
 ## Beta V1 release
 
 The Jira [Beta V1 release](https://gaphatch.atlassian.net/projects/VAS/versions/10039) is unreleased and has no release date. Its Fix Version tracks Sprint 1 and Sprint 2 work, plus backlog tasks for app foundation, student workflows, AI study tools, community, production readiness, beta rollout, and immediate production smoke tests. Deferred integrations and native release work, Phase 2/3 planning, and ongoing post-launch operations stay in the lifecycle backlog.

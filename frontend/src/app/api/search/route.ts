@@ -1,3 +1,4 @@
+import { visibleStorageFile } from "@/lib/files/upload-reservation"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
@@ -76,7 +77,7 @@ export async function GET(req: Request) {
       select: { id: true, title: true, subject: { select: { name: true } } },
     }),
     prisma.storageFile.findMany({
-      where: { userId, name: like },
+      where: { userId, name: like, ...visibleStorageFile },
       take: PER_KIND,
       orderBy: { createdAt: "desc" },
       select: { id: true, name: true },
