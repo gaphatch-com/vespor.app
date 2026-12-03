@@ -1,8 +1,13 @@
+import { visibleStorageFile } from "@/lib/files/upload-reservation"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import { createServerSupabaseClient } from "@/lib/integrations/supabase-server"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 const BUCKET = "scholr-files"
 type Params = { params: Promise<{ id: string }> }
@@ -29,7 +34,7 @@ export async function GET(_req: Request, { params: routeParams }: Params) {
   if (!limit.allowed) return rateLimitResponse(limit)
 
   const file = await prisma.storageFile.findFirst({
-    where: { id: params.id, userId },
+    where: { id: params.id, userId, ...visibleStorageFile },
     select: { bucketPath: true },
   })
   if (!file) {

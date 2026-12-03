@@ -1,3 +1,4 @@
+import { visibleStorageFile } from "@/lib/files/upload-reservation"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
@@ -33,7 +34,7 @@ export async function DELETE(_req: Request, { params: routeParams }: Params) {
   if (!limit.allowed) return rateLimitResponse(limit)
 
   const file = await prisma.storageFile.findFirst({
-    where: { id: params.id, userId },
+    where: { id: params.id, userId, ...visibleStorageFile },
     select: { id: true, bucketPath: true },
   })
   if (!file) {

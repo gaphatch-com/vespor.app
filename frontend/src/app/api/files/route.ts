@@ -1,3 +1,7 @@
+import {
+  PENDING_UPLOAD_PREFIX,
+  visibleStorageFile,
+} from "@/lib/files/upload-reservation"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
@@ -14,9 +18,15 @@ const LIMIT_BYTES = { FREE: 1_073_741_824, PRO: 10_737_418_240 } // 1 GB / 10 GB
 // stops one oversized request from tying up memory/bandwidth.
 const MAX_FILE_BYTES = 200 * 1024 * 1024 // 200 MB
 
+export const maxDuration = 60
+
+// Allow far longer than the request lifetime for an interrupted storage
+// operation to settle before deleting its object and releasing its quota.
+const RESERVATION_LIFETIME_MS = 15 * 60 * 1000
+
 async function usedBytes(userId: string) {
   const agg = await prisma.storageFile.aggregate({
-    where: { userId },
+    where: { userId, ...visibleStorageFile },
     _sum: { size: true },
   })
   return Number(agg._sum.size ?? 0)
@@ -43,7 +53,7 @@ export async function GET() {
   if (!limit.allowed) return rateLimitResponse(limit)
 
   const files = await prisma.storageFile.findMany({
-    where: { userId: user.id },
+    where: { userId: user.id, ...visibleStorageFile },
     orderBy: { createdAt: "desc" },
   })
   const used = await usedBytes(user.id)
@@ -112,6 +122,35 @@ export async function POST(req: Request) {
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 200)
   const path = `${user.id}/${crypto.randomUUID()}-${safeName}`
+  const pendingPath = PENDING_UPLOAD_PREFIX + path
+  const bucket = createServerSupabaseClient().storage.from(BUCKET)
+  const expired = await prisma.storageFile.findMany({
+    where: {
+      userId: user.id,
+      bucketPath: { startsWith: PENDING_UPLOAD_PREFIX },
+      createdAt: { lt: new Date(Date.now() - RESERVATION_LIFETIME_MS) },
+    },
+    take: 20,
+    orderBy: { createdAt: "asc" },
+    select: { id: true, bucketPath: true },
+  })
+  if (expired.length) {
+    const { error } = await bucket.remove(
+      expired.map(({ bucketPath }) =>
+        bucketPath.slice(PENDING_UPLOAD_PREFIX.length)
+      )
+    )
+    if (!error) {
+      await prisma.storageFile.deleteMany({
+        where: {
+          userId: user.id,
+          id: { in: expired.map(({ id }) => id) },
+          bucketPath: { startsWith: PENDING_UPLOAD_PREFIX },
+        },
+      })
+    }
+  }
+
   // Reserve bytes before uploading. Serializing on the user row makes concurrent
   // requests count each other's reservations instead of all passing the quota.
   const record = await prisma.$transaction(async (tx) => {
@@ -132,7 +171,7 @@ export async function POST(req: Request) {
         userId: user.id,
         subjectId,
         name: file.name.slice(0, 255),
-        bucketPath: path,
+        bucketPath: pendingPath,
         size: BigInt(file.size),
         mimeType: file.type ? file.type.slice(0, 100) : null,
       },
@@ -147,21 +186,24 @@ export async function POST(req: Request) {
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer())
-    const supabase = createServerSupabaseClient()
-    const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, {
+    const { error } = await bucket.upload(path, buffer, {
       contentType: file.type || "application/octet-stream",
       upsert: false,
     })
     if (error) throw new Error("Storage upload failed")
-  } catch {
-    await prisma.storageFile.deleteMany({
-      where: { id: record.id, userId: user.id },
+
+    const stored = await prisma.storageFile.update({
+      where: { id: record.id, userId: user.id, bucketPath: pendingPath },
+      data: { bucketPath: path },
     })
+    return NextResponse.json(
+      { ...stored, size: Number(stored.size) },
+      { status: 201 }
+    )
+  } catch {
+    // Keep the reservation until reconciliation. A failing or interrupted
+    // request can still have written the object, and a finalization error
+    // can mean the database committed but the response was lost.
     return NextResponse.json({ error: "Upload failed" }, { status: 500 })
   }
-
-  return NextResponse.json(
-    { ...record, size: Number(record.size) },
-    { status: 201 }
-  )
 }
