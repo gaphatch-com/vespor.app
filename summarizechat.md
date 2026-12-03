@@ -5,7 +5,7 @@
 - **Review check:** several figures were wrong (124 route files, 82 models, 29 enums). A partial IDOR pass (scripted scan plus selective reading) found no cross-user data leak, but found account enumeration and open study group joining.
 - **Shipped:** PR #239.
 - **File loss:** see `HANDOFF.md`. The first recovery missed three stylesheets and CI caught it; they and the icons came from `59b4078`. Run a build, not only type check and tests, after any restore.
-- **Follow-ups:** #241, #242, #243 open.
+- **Follow-ups:** #241, #242, #243 merged and deployed.
 - **Left alone:** invite codes (no client screen found for study groups), rest of enumeration, performance changes, `backend/` move, Redis.
 
 ---

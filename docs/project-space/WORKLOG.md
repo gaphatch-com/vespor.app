@@ -4,7 +4,7 @@ A dated journal of work sessions — what was done, decided, found, and what's n
 
 ## 2026-12-03 — Review audit, account enumeration fix, working-tree recovery
 
-PR #239 merged and deployed. 454 tracked files vanished from the main checkout (cause unknown); restored and merged via #237. Open: #241, #242, #243. Details in `summarizechat.md`.
+PR #239 merged and deployed. 454 tracked files vanished from the main checkout (cause unknown); restored and merged via #237. #241, #242, #243 merged and deployed. Details in `summarizechat.md`.
 
 ## 2026-08-19 — iOS device signing; real-device prep
 

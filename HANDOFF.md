@@ -1,13 +1,13 @@
 # Vespor — Handoff
 
-**Session end 2026-12-03 (LATEST). `main` = `c0dd33d`. Live deployment at wrap-up: dpl_D1nkiMAej2WjkbszLEuz1k4HXnj2 https://vespor-iohdu5204-nishams-projects-12e66ec9.vercel.app (`/` 200); the one inspected earlier today was built from `89d7f8c`, which contains PR #239.**
+**Session end 2026-12-03 (LATEST). Earlier in the session `main` = `c0dd33d` and the live deployment was dpl_D1nkiMAej2WjkbszLEuz1k4HXnj2 https://vespor-iohdu5204-nishams-projects-12e66ec9.vercel.app (`/` 200); the one inspected earlier today was built from `89d7f8c`, which contains PR #239.**
 
 - ✅ PR #239 merged and deployed: friend request and note share by email answer uniformly; study group join no longer swallows errors.
 - ⚠️ **454 tracked files vanished from the main checkout** around 12:30-12:37 IST (`frontend/`, `database/`, `design/`, `mobile-native/`). Cause unknown. Restored from `HEAD`, `codeql_db/frontend/src.zip` (Dec 2) and `59b4078`; merged via PR #237. Course view styles were not recoverable and were rewritten (#241). `frontend/.env.local` and the root `.vercel/` were still missing.
-- ⏳ **Open, unmerged:** #242 close study group joining (CI passed; merge first), #243 Playwright smoke tests (CI passed), #241 course styles (no CI since retarget).
+- ✅ **Later the same day:** #242, #241 and #243 merged and deployed from `origin/main` (`a44b77d`). Live after that deploy: `dpl_2FzaZNJTpYJFDavM8ixjdhSzja54  ● Ready`.
 - 🟡 **Not fixed:** friends list and note share list still reveal whether an email has an account (needs migration). Lighthouse home page 75 / 100 / 79 / 100, one run; biggest cost is the dev Clerk handshake redirect.
 - 🤝 A parallel (Codex) session was committing, merging and deploying the same day, with uncommitted edits in the main checkout. Keep one session per working tree.
-- ▶️ **Next:** read `summarizechat.md`, check `git status`, then merge #242, #243, #241 and deploy.
+- ▶️ **Next:** read `summarizechat.md`, check `git status`, then restore `frontend/.env.local` and run `vercel link`.
 
 ---
 
