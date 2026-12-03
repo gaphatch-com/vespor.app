@@ -1197,6 +1197,7 @@ One section per calendar day, newest first — the main organizing structure. Ea
 | 171 | 2026-08-18 · Tuesday · 11:21 | Direct push to `main` (no PR) | — none (project config — device family; native, no web surface) | ios-native/project.yml (1 file) | `54b3470` — fix(ios): enable iPad — TARGETED_DEVICE_FAMILY 1,2 + regenerated project |
 | 172 | 2026-08-19 · Wednesday · 09:51 | Direct push to `main` (no PR) | — none (project config — signing; native, no web surface) | ios-native/project.yml (1 file) | `1f9b60b` — chore(ios): automatic signing with personal team for real-device installs. Caveat: one-time Xcode GUI account sign-in needed before CLI builds fetch profiles |
 | 173 | 2026-12-03 · Thursday | PRs #239, #241–#243 (merged) | Security fix, recovery, tests | friends/request, notes share, study group join, workspace styles, e2e | Account enumeration fix deployed; working-tree loss recovered; follow-up PRs merged and deployed |
+| 174 | 2026-12-03 · Thursday | PR #245 (merged) | Performance | marketing phone mockup | Home page screenshots requested at displayed width; deployed |
 
 ---
 
