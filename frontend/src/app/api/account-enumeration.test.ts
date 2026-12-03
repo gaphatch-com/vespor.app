@@ -26,8 +26,6 @@ vi.mock("@/lib/prisma", () => ({
     },
     note: { findFirst: async () => ({ id: "note-a" }) },
     noteShare: { create: mocks.createShare },
-    studyGroup: { findUnique: async () => ({ id: "group-a" }), update: vi.fn() },
-    groupMember: { create: vi.fn() },
     $transaction: mocks.transaction,
   },
 }))
@@ -103,15 +101,8 @@ describe("note sharing by email does not reveal whether it has an account", () =
 })
 
 describe("joining a study group", () => {
-  const join = () => joinGroup(request({}), params())
-
-  it("treats an existing membership as success", async () => {
-    mocks.transaction.mockRejectedValue(duplicate)
-    expect((await join()).status).toBe(200)
-  })
-
-  it("does not report success when the write fails", async () => {
-    mocks.transaction.mockRejectedValue(new Error("db down"))
-    await expect(join()).rejects.toThrow("db down")
+  it("is closed and writes nothing", async () => {
+    expect((await joinGroup()).status).toBe(403)
+    expect(mocks.transaction).not.toHaveBeenCalled()
   })
 })
