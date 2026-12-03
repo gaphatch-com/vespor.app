@@ -5,6 +5,7 @@
 - ✅ PR #239 merged and deployed: friend request and note share by email answer uniformly; study group join no longer swallows errors.
 - ⚠️ **454 tracked files vanished from the main checkout** around 12:30-12:37 IST (`frontend/`, `database/`, `design/`, `mobile-native/`). Cause unknown. Restored from `HEAD`, `codeql_db/frontend/src.zip` (Dec 2) and `59b4078`; merged via PR #237. Course view styles were not recoverable and were rewritten (#241). `frontend/.env.local` and the root `.vercel/` were still missing.
 - ✅ **Later the same day:** #242, #241 and #243 merged and deployed from `origin/main` (`a44b77d`). Live after that deploy: `dpl_2FzaZNJTpYJFDavM8ixjdhSzja54  ● Ready`.
+- ✅ **PR #245 merged and deployed** (`dpl_9rLM1FMGf2eXFuHc1mRExR2QeFRS`, latest): smaller phone screenshots on the home page, 1,045 to 982 KiB. Lighthouse performance 75 / 83 / 82 over three runs, LCP 4.1-4.5 s. Phone course view checked in local preview down to the subject list.
 - 🟡 **Not fixed:** friends list and note share list still reveal whether an email has an account (needs migration). Lighthouse home page 75 / 100 / 79 / 100, one run; biggest cost is the dev Clerk handshake redirect.
 - 🤝 A parallel (Codex) session was committing, merging and deploying the same day, with uncommitted edits in the main checkout. Keep one session per working tree.
 - ▶️ **Next:** read `summarizechat.md`, check `git status`, then restore `frontend/.env.local` and run `vercel link`.
