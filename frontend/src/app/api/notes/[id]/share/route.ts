@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
+import { isUniqueViolation } from "@/lib/prisma-errors"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
@@ -126,23 +127,18 @@ export async function POST(req: Request, { params: routeParams }: Params) {
       where: { email },
       select: { id: true },
     })
-    // Same membership oracle as friend requests — a distinguishable 404 lets a
-    // signed-in student probe arbitrary addresses for Vespor accounts. Uniform
-    // 202 whether or not the address is one of ours.
-    if (!recipient) {
-      return NextResponse.json({ ok: true }, { status: 202 })
+    // One answer for unknown address, new share and repeat share. Any
+    // difference lets a signed-in student probe addresses for Vespor accounts.
+    if (recipient) {
+      try {
+        await prisma.noteShare.create({
+          data: { noteId: params.id, recipientId: recipient.id },
+        })
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err
+      }
     }
-    try {
-      const share = await prisma.noteShare.create({
-        data: { noteId: params.id, recipientId: recipient.id },
-      })
-      return NextResponse.json(share, { status: 201 })
-    } catch {
-      return NextResponse.json(
-        { error: "Already shared with that classmate" },
-        { status: 409 }
-      )
-    }
+    return NextResponse.json({ ok: true }, { status: 202 })
   }
 
   // groupId path — the owner must be a member of the group they're sharing into.

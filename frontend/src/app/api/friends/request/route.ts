@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
+import { isUniqueViolation } from "@/lib/prisma-errors"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
@@ -69,34 +70,29 @@ export async function POST(req: Request) {
   // The cost is that a typo'd address looks successful. The UI wording carries
   // that ("if they have a Vespor account, they'll see it") rather than claiming
   // delivery we cannot confirm.
-  if (!target) {
-    return NextResponse.json({ ok: true }, { status: 202 })
-  }
+  const sent = () => NextResponse.json({ ok: true }, { status: 202 })
+  if (!target) return sent()
 
   // Did they already request us? Accept it rather than creating a duplicate.
   const reverse = await prisma.friendship.findUnique({
     where: { requesterId_addresseeId: { requesterId: target.id, addresseeId: user.id } },
   })
   if (reverse) {
-    if (reverse.status === "ACCEPTED") {
-      return NextResponse.json({ error: "Already friends" }, { status: 409 })
+    if (reverse.status !== "ACCEPTED") {
+      await prisma.friendship.update({
+        where: { id: reverse.id },
+        data: { status: "ACCEPTED" },
+      })
     }
-    const accepted = await prisma.friendship.update({
-      where: { id: reverse.id },
-      data: { status: "ACCEPTED" },
-    })
-    return NextResponse.json(accepted)
+    return sent()
   }
 
   try {
-    const friendship = await prisma.friendship.create({
+    await prisma.friendship.create({
       data: { requesterId: user.id, addresseeId: target.id },
     })
-    return NextResponse.json(friendship, { status: 201 })
-  } catch {
-    return NextResponse.json(
-      { error: "Already sent or already friends" },
-      { status: 409 }
-    )
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err
   }
+  return sent()
 }
