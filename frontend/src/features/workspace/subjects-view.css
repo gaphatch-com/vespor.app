@@ -1,0 +1,294 @@
+/* Course view. Rewritten after the original styles were lost; uses the
+   workspace tokens from workspace.css. */
+.dw-course-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.dw-course-summary > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid var(--dw-rule);
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+  color: var(--dw-muted);
+  font-size: 13px;
+}
+.dw-course-summary strong {
+  color: rgb(var(--m-ink));
+}
+.dw-courses-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.dw-course-directory,
+.dw-course-hero {
+  border: 1px solid var(--dw-rule);
+  border-radius: 16px;
+  background: rgb(var(--m-surface));
+}
+.dw-course-directory {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+}
+.dw-course-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--dw-rule);
+  border-radius: 10px;
+  color: var(--dw-muted);
+}
+.dw-course-search:focus-within {
+  outline: 2px solid var(--dw-accent);
+  outline-offset: 1px;
+}
+.dw-course-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+.dw-course-directory > button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+}
+.dw-course-directory > button:hover,
+.dw-course-directory > button.selected {
+  background: rgb(var(--m-bg));
+}
+.dw-course-directory > button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.dw-course-directory strong,
+.dw-course-directory small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dw-course-directory small {
+  color: var(--dw-muted);
+  font-size: 12px;
+}
+.dw-course-monogram,
+.dw-course-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: rgb(var(--m-mint) / 0.35);
+}
+.dw-course-monogram {
+  width: 36px;
+  height: 36px;
+  font: 600 12px var(--font-mono);
+  text-transform: uppercase;
+}
+.dw-course-monogram.course-tone-1 {
+  background: rgb(var(--m-butter) / 0.45);
+}
+.dw-course-monogram.course-tone-2 {
+  background: rgb(var(--m-sky) / 0.4);
+}
+.dw-course-details {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.dw-course-hero {
+  padding: 22px;
+}
+.dw-course-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dw-course-icon {
+  width: 52px;
+  height: 52px;
+}
+.dw-course-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.dw-course-heading p {
+  color: var(--dw-muted);
+  font: 11px var(--font-mono);
+  letter-spacing: 0.6px;
+}
+.dw-course-heading h2 {
+  font: 600 24px/1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.dw-course-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  color: var(--dw-muted);
+  font-size: 13px;
+}
+.dw-course-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--dw-rule);
+}
+.dw-course-stats small,
+.dw-course-stats span {
+  display: block;
+  color: var(--dw-muted);
+  font-size: 12px;
+}
+.dw-course-stats strong {
+  display: block;
+  font: 600 26px/1.3 var(--font-display);
+}
+.dw-course-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--dw-rule);
+}
+.dw-course-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--dw-muted);
+}
+.dw-course-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--dw-accent);
+  color: rgb(var(--m-ink));
+  font-weight: 600;
+}
+.dw-course-tabs button span {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgb(var(--m-line) / 0.6);
+  font-size: 11px;
+}
+.dw-course-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.dw-course-attendance {
+  display: grid;
+  gap: 12px;
+}
+.dw-course-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: var(--dw-muted);
+  font-size: 13px;
+}
+.dw-course-counts strong {
+  color: rgb(var(--m-ink));
+}
+.dw-course-schedule,
+.dw-course-note,
+.dw-course-info > div,
+.dw-course-assessments > div {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--dw-rule);
+}
+.dw-course-schedule,
+.dw-course-info > div,
+.dw-course-assessments > div {
+  justify-content: space-between;
+}
+.dw-course-schedule > span {
+  text-align: right;
+}
+.dw-course-schedule small,
+.dw-course-note small,
+.dw-course-assessments small {
+  display: block;
+  color: var(--dw-muted);
+  font-size: 12px;
+}
+.dw-course-note strong,
+.dw-course-assessments strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.dw-course-info {
+  margin: 0;
+}
+.dw-course-info dt {
+  color: var(--dw-muted);
+}
+.dw-course-info dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.dw-course-assessments {
+  margin-top: 18px;
+}
+.dw-course-assessments h3 {
+  font: 600 15px var(--font-display);
+}
+.dw-course-disclaimer {
+  margin-top: 14px;
+  color: var(--dw-muted);
+  font-size: 12px;
+}
+@media (max-width: 950px) {
+  .dw-courses-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .dw-course-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dw-course-heading {
+    flex-wrap: wrap;
+  }
+}
+/* Panel supplies padding to its header only. */
+.dw-course-attendance,
+.dw-course-assessments,
+.dw-course-disclaimer {
+  padding-inline: 24px;
+}
+.dw-course-schedule,
+.dw-course-note,
+.dw-course-info {
+  margin-inline: 24px;
+}
+.dw-course-info > div {
+  margin: 0;
+}
+.dw-course-overview .dw-panel,
+#course-tab-panel .dw-panel {
+  padding-bottom: 14px;
+}
