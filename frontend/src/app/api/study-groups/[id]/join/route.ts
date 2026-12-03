@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { isUniqueViolation } from "@/lib/prisma-errors"
 import { getOrCreateCurrentUser, serviceConfigured } from "@/lib/auth/api-auth"
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
 
@@ -44,8 +45,9 @@ export async function POST(_req: Request, { params: routeParams }: Params) {
         data: { memberCount: { increment: 1 } },
       }),
     ])
-  } catch {
+  } catch (err) {
     // Unique constraint on [groupId, userId] — already a member, treat as success.
+    if (!isUniqueViolation(err)) throw err
   }
 
   return NextResponse.json({ ok: true })
