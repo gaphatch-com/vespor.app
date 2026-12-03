@@ -21,6 +21,7 @@ import {
 } from "./components"
 import { DAYS, type Entity, type Page } from "./model"
 import type { Workspace } from "./use-workspace"
+import "./subjects-view.css"
 
 export function SubjectsView({
   w,
