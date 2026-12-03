@@ -3,10 +3,23 @@ import {
   clock,
   dayKey,
   focusRemaining,
+  marksBySlot,
   readPreview,
   sampleData,
   weekday,
 } from "./model"
+
+it("restores each saved slot mark and leaves unanswered slots empty", () => {
+  expect(
+    marksBySlot([
+      { slotId: "lecture", status: "PRESENT", sessionStatus: "HELD" },
+      { slotId: "lab", status: "ABSENT", sessionStatus: "HELD" },
+      { slotId: "cancelled", status: null, sessionStatus: "CANCELLED" },
+      { slotId: "unanswered", status: null, sessionStatus: "SCHEDULED" },
+      { slotId: null, status: "LATE", sessionStatus: "HELD" },
+    ])
+  ).toEqual({ lecture: "PRESENT", lab: "ABSENT", cancelled: "CANCELLED" })
+})
 
 describe("workspace local state and clock", () => {
   it("uses the local calendar day and ISO weekday", () => {

@@ -1,3 +1,19 @@
+import type { AttendanceRecord } from "@prisma/client"
+
+export type SlotAttendance = Pick<
+  AttendanceRecord,
+  "slotId" | "status" | "sessionStatus"
+>
+
+export function marksBySlot(records: SlotAttendance[]): Record<string, string> {
+  const marks: Record<string, string> = {}
+  for (const { slotId, status, sessionStatus } of records) {
+    const mark = sessionStatus === "CANCELLED" ? sessionStatus : status
+    if (slotId && mark) marks[slotId] = mark
+  }
+  return marks
+}
+
 export type Page =
   | "Today"
   | "Plan"

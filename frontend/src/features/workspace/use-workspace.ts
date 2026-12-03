@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import {
   dayKey,
   emptyData,
+  marksBySlot,
   readPreview,
   sampleData,
   STORAGE_KEY,
@@ -10,6 +11,7 @@ import {
   type Data,
   type Entity,
   type Slot,
+  type SlotAttendance,
 } from "./model"
 const paths = {
   subjects: "subjects",
@@ -93,9 +95,12 @@ export function useWorkspace(preview: boolean) {
       "marks",
       "attendance/summary",
     ]
-    const results = await Promise.allSettled(
-      endpoints.map((p) => api<unknown>(p))
-    )
+    const [results, [savedMarks]] = await Promise.all([
+      Promise.allSettled(endpoints.map((path) => api<unknown>(path))),
+      Promise.allSettled([
+        api<{ records: SlotAttendance[] }>(`attendance/day?date=${dayKey()}`),
+      ]),
+    ])
     setData((old) => {
       const next = { ...old }
       const fields: (keyof Data)[] = [
@@ -136,11 +141,15 @@ export function useWorkspace(preview: boolean) {
       }
       return next
     })
-    const failed = results.filter((r) => r.status === "rejected")
-    if (failed.length)
+    if (savedMarks.status === "fulfilled") {
+      setMarks(marksBySlot(savedMarks.value.records))
+    }
+    const failed = [...results, savedMarks].filter((r) => r.status === "rejected")
+    if (failed.length) {
       setError(
         `${failed.length} workspace sections couldn't load. Check your connection or sign-in, then retry.`
       )
+    }
     setReady(true)
   }, [preview])
   useEffect(() => {

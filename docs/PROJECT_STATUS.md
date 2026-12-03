@@ -1,6 +1,19 @@
 # Vespor project status
 
-Updated 2026-12-02. This is the current status summary; older sprint checklists are historical.
+Updated 2026-12-03. This is the current status summary; older sprint checklists are historical.
+
+## Sprint 1 and lifecycle backlog — December 3
+
+Sprint 1 is active December 3–17 (IST). The [Vespor board](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234) contains the website iteration (VAS-24), stabilization PR (VAS-25), Clerk DNS (VAS-5), production cutover (VAS-6), webhook verification (VAS-7), and restoring workspace attendance marks (VAS-63).
+
+- [PR #237](https://github.com/gaphatch-com/vespor.app/pull/237) initially failed the build because three imported stylesheets were missing. Commit `826f720` restores the missing files. [Replacement CI](https://github.com/gaphatch-com/vespor.app/actions/runs/47057754647) passed. [VAS-63](https://gaphatch.atlassian.net/browse/VAS-63) fixes attendance reload using saved session records from the existing account-scoped day endpoint. The workspace restores present, absent, and cancelled marks by slot. The production build redirects both workspace routes to the launch page and keeps registration on the waitlist. Reopening student web routes requires the acceptance work in [VAS-59](https://gaphatch.atlassian.net/browse/VAS-59).
+- Public DNS returned Namecheap nameservers and no CNAME answers for the five required Clerk records. Registrar access is needed before DNS writes and the coordinated Vercel cutover.
+- The public website footer uses the launch-stage CTA label so store links display “Get the app” when configured. The change is local. Lint, the production build, Prisma validation, and five marketing tests passed.
+- The [lifecycle backlog](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234/backlog) now has 11 epics and 52 tasks. The new epics cover foundation and onboarding (VAS-28), student workspace (VAS-35), AI study tools (VAS-29), community (VAS-33), launch and post-launch operations (VAS-36), and deferred Phase 2/3 work (VAS-31). Existing implementation stays subject to verification before tasks are closed.
+
+## Beta V1 release
+
+The Jira [Beta V1 release](https://gaphatch.atlassian.net/projects/VAS/versions/10039) is unreleased and has no release date. Its Fix Version tracks Sprint 1 and Sprint 2 work, plus backlog tasks for app foundation, student workflows, AI study tools, community, production readiness, beta rollout, and immediate production smoke tests. Deferred integrations and native release work, Phase 2/3 planning, and ongoing post-launch operations stay in the lifecycle backlog.
 
 ## External service setup — December 2
 

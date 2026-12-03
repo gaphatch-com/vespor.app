@@ -1,6 +1,6 @@
 # Vespor — Build Plan & Execution Roadmap
 
-> **Current status (2026-11-30):** See [PROJECT_STATUS.md](PROJECT_STATUS.md). This historical plan does not describe current release readiness. The local project has been reconciled with main; student web screens remain retired and native/backend expansion is paused.
+> **Current delivery (2026-12-03)** — [Project status](PROJECT_STATUS.md) · [Active Jira board](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234) · [Lifecycle backlog](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234/backlog) · [Beta V1 release](https://gaphatch.atlassian.net/projects/VAS/versions/10039). The dated milestones below are historical.
 **Companion to the PRDs · How we actually ship: MVP by July 6, 2026 · Beta V1 by August 1, 2026**
 
 > The PRDs (`Vespor_PRD_BetaV1.md`, `Vespor_Sprint1-5_PRD.md`) define **what** to build.
@@ -348,7 +348,7 @@ Restored all eight distinct homepage widget assets in one responsive gallery, in
 
 Added `/workspace` with Today, Plan, Subjects, Tasks, Notes, private Files, manual Marks, Focus, Life Track and Settings views. The UI uses the current mint tokens and bundled fonts. Existing APIs are reused; no services, migrations or production deployment were changed. A labelled browser-only preview is available when Clerk is deliberately disabled locally; account data requires authenticated API calls.
 
-A separate localhost:3001 server enables `NEXT_PUBLIC_WEB_BETA=true` only in development: landing CTA → Clerk sign-up/sign-in → `/workspace`. Registration remains retired in production. The auth layout keeps two sides, the existing Vespor wing wordmark, brand colors, an abstract wing illustration and uncluttered forms. Browser/app icons now share the wing mark, generated from design tokens by `scripts/gen-web-icons.mjs`.
+Production redirects the workspace and preview routes to the launch page. A separate localhost:3001 server enables `NEXT_PUBLIC_WEB_BETA=true` only in development: landing CTA → Clerk sign-up/sign-in → `/workspace`. Registration remains retired in production. The auth layout keeps two sides, the existing Vespor wing wordmark, brand colors, an abstract wing illustration and uncluttered forms. Browser/app icons now share the wing mark, generated from design tokens by `scripts/gen-web-icons.mjs`.
 
 Validation: 216 tests passed; lint, production compilation/type checking, and Prisma schema validation passed. Browser checks confirmed landing → registration, sign-in switching, preview loading, task creation/completion, and Life Track navigation. Actual account creation/login and persisted account writes have not been exercised. Mobile CSS is implemented but device verification remains pending (the browser viewport override did not change the reported layout width). This is a local implementation, not launch readiness or capacity evidence. Preview file bytes last only for the open tab; the focus timer resets when leaving its view; published-grade entry is not a full assessment-component editor. Final API integration and restore/load testing remain pending.
 
