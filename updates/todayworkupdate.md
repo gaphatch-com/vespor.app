@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-12-02 — Wednesday
+## 2026-12-04 — Friday
 
 | Time | Category | What (Added/Changed/Fixed/Removed) | Where | Why | Ref |
 |---|---|---|---|---|---|
