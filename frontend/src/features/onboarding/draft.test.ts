@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
+  DRAFT_KEY,
+  draftKey,
   emptyDraft,
   needsOnboarding,
   readDraft,
@@ -165,5 +167,13 @@ describe("needsOnboarding", () => {
     expect(needsOnboarding({ ...base, preview: true })).toBe(false)
     expect(needsOnboarding({ ...base, subjectsLoaded: false })).toBe(false)
     expect(needsOnboarding({ ...base, count: 2 })).toBe(false)
+  })
+})
+
+describe("draftKey", () => {
+  it("gives each account its own key", () => {
+    expect(draftKey("u1")).not.toBe(draftKey("u2"))
+    expect(draftKey("u1")).not.toBe(DRAFT_KEY)
+    expect(draftKey("u1")).toBe(`${DRAFT_KEY}.u1`)
   })
 })

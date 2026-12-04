@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation"
 import { api } from "@/features/workspace/use-workspace"
 import {
   DRAFT_KEY,
+  draftKey,
   emptyDraft,
   readDraft,
   stepsFor,
@@ -26,10 +27,12 @@ import { TimetableStep } from "./timetable-step"
 import { ReviewStep } from "./review-step"
 import "../onboarding.css"
 
-function store(draft: Draft | null) {
+// Without a key (the account is unknown) the draft is never written.
+function store(key: string | null, draft: Draft | null) {
+  if (!key) return
   try {
-    if (draft) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
-    else localStorage.removeItem(DRAFT_KEY)
+    if (draft) localStorage.setItem(key, JSON.stringify(draft))
+    else localStorage.removeItem(key)
   } catch {
     // Storage is optional: the draft stays in memory.
   }
@@ -44,6 +47,7 @@ export function OnboardingFlow() {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState("")
   const sending = useRef(false)
+  const storageKey = useRef<string | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const shown = useRef<StepId | null>(null)
 
@@ -60,26 +64,45 @@ export function OnboardingFlow() {
 
   useEffect(() => {
     let live = true
+    storageKey.current = null
     try {
-      const saved = readDraft(localStorage.getItem(DRAFT_KEY))
-      if (saved) setDraft(saved)
+      // Drafts saved before they were keyed by account belong to nobody.
+      localStorage.removeItem(DRAFT_KEY)
     } catch {
-      // Storage is unavailable: start empty.
+      // Storage is unavailable: nothing to remove.
+    }
+    const restore = (userId: string) => {
+      storageKey.current = draftKey(userId)
+      try {
+        const saved = readDraft(localStorage.getItem(storageKey.current))
+        if (saved) setDraft(saved)
+      } catch {
+        // Storage is unavailable: start empty.
+      }
+    }
+    // Without the account id the draft stays in memory.
+    const account = api<{ id?: string }>("user/me").then(
+      (user) => user?.id,
+      () => undefined
+    )
+    const open = async (failed?: string) => {
+      const userId = await account
+      if (!live) return
+      if (userId) restore(userId)
+      if (failed) setFailure(failed)
+      setReady(true)
     }
     // A student who is already set up must not run this again: the API would
     // overwrite their profile. If the check fails, setup stays usable.
-    api<unknown[]>("subjects")
-      .then((subjects) => {
+    api<unknown[]>("subjects").then(
+      (subjects) => {
         if (!live) return
         if (Array.isArray(subjects) && subjects.length)
           router.replace("/workspace")
-        else setReady(true)
-      })
-      .catch((error: Error) => {
-        if (!live) return
-        setFailure(error.message)
-        setReady(true)
-      })
+        else void open()
+      },
+      (error: Error) => void open(error.message)
+    )
     return () => {
       live = false
     }
@@ -88,7 +111,7 @@ export function OnboardingFlow() {
   const set = (next: Partial<Draft>) => {
     setDraft((old) => {
       const merged = { ...old, ...next }
-      store(merged)
+      store(storageKey.current, merged)
       return merged
     })
     setErrors({})
@@ -115,7 +138,7 @@ export function OnboardingFlow() {
     setFailure("")
     try {
       await api("onboarding/complete", "POST", toPayload(draft))
-      store(null)
+      store(storageKey.current, null)
       router.replace("/workspace")
     } catch (error) {
       setFailure((error as Error).message)

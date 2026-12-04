@@ -1,4 +1,5 @@
 export const DRAFT_KEY = "vespor.onboarding.draft"
+export const draftKey = (userId: string) => `${DRAFT_KEY}.${userId}`
 export const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const
 export const STREAMS = [
   ["ENGINEERING", "Engineering"],
