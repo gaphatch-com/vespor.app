@@ -2,6 +2,10 @@
 
 Updated 2026-12-03. This is the current status summary; older sprint checklists are historical.
 
+## Web onboarding rebuild — December 4
+
+Web onboarding is rebuilt at `/onboarding` on branch `feat/web-onboarding` (not pushed, not deployed; the route stays retired in production). `npm run build` passed. Walked in a browser against a local database with the dev sign-in bypass: full setup saved two subjects and two classes bounded to the term dates; quick setup saved one subject with no term or classes; skipping the term removed the timetable step; invalid year, end date, credits and class time blocked Continue; the draft survived a reload; reloading onboarding with subjects present went to `/workspace`; no horizontal scroll at 320px on the screens checked. Not verified in a browser: the `/workspace` to `/onboarding` redirect (the local server had no Clerk key, so the workspace ran as a preview), double-tap protection, and a signed-in production-like session.
+
 ## Sprint 2 verification and release readiness — December 4
 
 Sprint 1 closed on December 4 with all seven issues Done. Sprint 2 is active December 4–18 (IST), using the same two-week duration, on the [Vespor board](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234). [VAS-8](https://gaphatch.atlassian.net/browse/VAS-8) is In Progress and is the first high-priority work item by board rank.
