@@ -1,5 +1,9 @@
 # Vespor — Handoff
 
+**Update 2026-12-04 (LATEST).** Live deployment checked: `dpl_AZKsyCh8euTb5SwmZCUUgnb6itfR`, built from `2af0a0b` (#245), `READY`. `main` is ahead: #246 (docs) and #247 (homepage polish, DOMPurify update) are merged and **not in that deployment**. Main checkout is still on `codex/stabilize-live-site`, behind `main`, with uncommitted edits; `frontend/.env.local` and `.vercel/project.json` are missing. The block below is the 2026-12-03 record.
+
+---
+
 **Session end 2026-12-03 (LATEST). Earlier in the session `main` = `c0dd33d` and the live deployment was dpl_D1nkiMAej2WjkbszLEuz1k4HXnj2 https://vespor-iohdu5204-nishams-projects-12e66ec9.vercel.app (`/` 200); the one inspected earlier today was built from `89d7f8c`, which contains PR #239.**
 
 - ✅ PR #239 merged and deployed: friend request and note share by email answer uniformly; study group join no longer swallows errors.
