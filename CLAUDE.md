@@ -8,9 +8,9 @@ This project builds at **`/Users/nishhaamm/Desktop/projects/vespor`** (local SSD
 
 ## What Vespor is
 
-An "academic second brain" web app for college students (India-first): subjects, notes, files, tasks, attendance + **bunk calculator**, AI study tools (flashcards/quiz/explainer), a community library, and a **WhatsApp bot**. Free + Student Pro (₹99/mo) tiers. Being built over 5 sprints. **MVP release: July 6, 2026 · Beta V1 release: October 15, 2026** (moved Aug 1 → Aug 10 → Oct 15; DEC-050, DEC-054 on 2026-09-30 — founder call; `LAUNCH_DATE`/`LAUNCH_LABEL` in `frontend/src/features/marketing/marketing.ts` are the single source the public countdowns and prose both read).
+An "academic second brain" web app for college students (India-first): subjects, notes, tasks, a timetable and attendance + **bunk calculator**; the codebase also holds files, AI study tools, a community library and bots. **Web app beta: 1 January 2027 · mobile app: 31 January 2027** (set 2026-12-04; the date is fixed, scope is cut first). The web beta has no file upload, AI study tools, payments, community/study groups, bots, marks/GPA import, voice, OCR, PYQ, daily digest or native apps; cut features are hidden, not deleted. The public site shows no launch date (`LAUNCH_DATE` in `frontend/src/features/marketing/marketing.ts` is `null`).
 
-- **Source of truth for scope:** `docs/Vespor_PRD_BetaV1.md` + `docs/Vespor_Sprint{1..5}_PRD.md`. If it's not in the PRD, it's not in Beta V1.
+- **Source of truth for scope:** `docs/Vespor_PRD_WebBeta.md` + `docs/Vespor_TRD_WebBeta.md` for the current release; they narrow `docs/Vespor_PRD_BetaV1.md` and the sprint PRDs. If it's not in scope there, it's not in the web beta.
 - **How we build it (roadmap, agents, skills, service setup, risks, live task checklist):** `docs/BUILD_PLAN.md`. Keep this updated as days complete.
 - **Lifecycle docs (problem → build → launch → after):** `docs/lifecycle/` (index at `docs/lifecycle/README.md`) — narrative "why/what/how/after" layer across 5 phases. Scope authority remains the PRD; keep the as-built/status docs in sync as work lands.
 
@@ -21,7 +21,7 @@ Next.js 15 (App Router, TS, React 19, `src-dir`, `@/*`) · Supabase (Postgres + 
 ## Repo structure (npm workspaces monorepo)
 
 ```
-frontend/         Next.js app — the actual product. src/app (18 pages + 124 API route files as of 2026-12-04),
+frontend/         Next.js app — the actual product. src/app (19 pages + 124 API route files as of 2026-12-04),
                   src/features/* (feature folders: components/ + hooks/ per domain),
                   src/components, src/hooks, src/lib, src/store, src/types, src/middleware.ts
 backend/          Express scaffold — routes are meant to migrate here from frontend/src/app/api
@@ -98,9 +98,9 @@ Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/integrations/
 
 **Admin auth is a Clerk email allowlist, not a separate password system.** `lib/auth/admin-auth.ts` checks the signed-in Clerk user's _verified_ email against `ADMIN_EMAILS` (comma-separated env var) — no admin password, no separate session.
 
-**Pre-launch waitlist gating** is one env flag: `NEXT_PUBLIC_WAITLIST_MODE !== "false"` (checked in `app/page.tsx` and `app/landing/page.tsx`) swaps every sign-up CTA to `/waitlist`. Flip the var to restore direct sign-up at launch.
+**Pre-launch gating:** middleware applies the launch gate (`LAUNCH_GATE`, on unless `off`; only `ADMIN_EMAILS` and `BETA_EMAILS` pass), and `next.config.mjs` redirects `/sign-up` to `/waitlist` and `/onboarding` to `/launching-soon` outside development. `lib/beta-scope.ts` returns 403 `not_in_beta` for AI and upload routes unless `NEXT_PUBLIC_FILES_AND_AI=true`.
 
-**App Router route groups:** `(auth)` (sign-in/up, public), `(dashboard)` (everything behind auth — dashboard/subjects/notes/files/tasks/attendance/community/settings/ai), `(onboarding)` (the post-signup wizard), `admin/(panel)` (allowlist-gated). `app/landing/page.tsx` is a second, duplicate copy of the root `page.tsx` marketing content, served live at `/landing`.
+**App Router layout:** `(auth)` (sign-in/up), `(marketing)` (public pages), `admin/(panel)` (allowlist-gated), `onboarding` and `workspace` (signed-in web app).
 
 ## Conventions
 
@@ -122,7 +122,7 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 ## Status
 
-> **Note (2026-12-04):** the old `(dashboard)` web app was retired (`d999e15`, 2026-10-01); the signed-in web surface is now `app/workspace` + `features/workspace`. Older sections below that describe `(dashboard)` pages are history. Study group joining returns 403 until invites exist (#242). Browser smoke tests: `npm run test:e2e -w frontend`.
+> **Note (2026-12-04):** the old `(dashboard)` web app was retired (`d999e15`, 2026-10-01); the signed-in web surface is now `app/workspace` + `features/workspace`. Web onboarding (#252) and hiding file upload and AI (#250) are merged; current state is in `docs/PROJECT_STATUS.md`. Older sections below are history. Study group joining returns 403 until invites exist (#242). Browser smoke tests: `npm run test:e2e -w frontend`.
 
 > **Session note (2026-07-28):** diffed this codebase against `vespor-v1` and closed the gaps the port had left, on branch **`feat/onboarding-setup-and-v1-parity`**. **Onboarding now provisions the account** — 5 → 9 steps (grading scale + attendance rule, term, subjects, timetable), with `/api/onboarding/complete` creating the Semester + Subjects + ClassSlots in one transaction, guarded so a re-run can't duplicate. **Colleges are typed, not picked**: the 65 seeded universities are gone from `seed.ts`, rows are created on first use (case-insensitive match), and `universityName` — previously accepted and silently discarded — is finally read. Also: manual attendance carry-over is writable at last, and classes + assessments are back on the planner and dashboard. **Walked it in a real browser** (Playwright + Chromium, scratch Postgres on :5433): 9 steps, 0 errors, 7 attendance sessions auto-materialised. That run found two defects reading never would have: `getOrCreateCurrentUser()` 500'd on first login (Prisma `upsert` is SELECT-then-INSERT, so concurrent first-hits raced to P2002), and `marginSentence()` told every student they had no attendance requirement. ⚠️ **Deliberately not done:** the 65 university rows are still in **production** (deleting them blanks `universityId` on existing profiles + community files — founder call). ⚠️ **`middleware.ts` redirects every signed-in non-`ADMIN_EMAILS` user to `/launching-soon`**, so onboarding is unreachable in prod until launch day. ⚠️ Sign-up itself is still unverified by machine — Clerk's Turnstile can't be cleared headlessly, so the walkthrough entered via a Backend-API sign-in ticket. Decisions DEC-037/038; bugs BUG-034…040.
 
