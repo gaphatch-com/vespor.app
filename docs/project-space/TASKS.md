@@ -3,7 +3,23 @@
 What's done, what's in progress, what's left — grouped by milestone. Detailed feature history is in [`FEATURES.md`](./FEATURES.md); this is the actionable board.
 
 **Status:** ⬜ To do · 🔄 Doing · 👀 Review · ✅ Done · ⛔ Blocked
-_Last updated: 2026-09-30._
+_Last updated: 2026-12-04._
+
+## 🔄 Web beta — 1 January 2027 (mobile app 31 January)
+
+Scope: [`../Vespor_PRD_WebBeta.md`](../Vespor_PRD_WebBeta.md). Tickets live on the Jira VAS board. Sections below are history.
+
+- ✅ File upload and AI tools hidden for the beta (#250)
+- ✅ Web onboarding merged (#252)
+- ⬜ Browser-check onboarding, then open `/onboarding` in production
+- ⬜ Validate and open student pages (VAS-59)
+- 🔄 Account relink and uninvited denial on production (VAS-8)
+- ⬜ Decide how the cohort signs up (VAS-62); open `/sign-up` for them
+- ⬜ Account deletion control in the web workspace
+- ⬜ Update privacy and terms for the beta scope; add a feedback route beyond email
+- ⬜ Verify analytics and error monitoring
+- ⬜ Set the `CRON_SECRET` GitHub secret
+- ⬜ Security pass before launch
 
 ## 🔄 Beta V1 restart — launch Oct 15, 2026 (DEC-054, started 2026-09-30)
 

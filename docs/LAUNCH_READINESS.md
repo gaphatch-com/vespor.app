@@ -1,4 +1,23 @@
-# Launch readiness — Beta V1, 15 October 2026
+# Launch readiness
+
+## Web beta, 1 January 2027
+
+Current target. Scope: [PRD](./Vespor_PRD_WebBeta.md). Open items on 4 December 2026:
+
+| Blocker | Detail |
+| --- | --- |
+| Web sign-up | `/sign-up` redirects to `/waitlist` in production |
+| Onboarding | PR #252 merged, not deployed; `/onboarding` still closed in production |
+| Student pages | `/workspace` flows to validate (VAS-59) |
+| Account relink and uninvited denial | Not verified on production (VAS-8) |
+| Account deletion | No delete control found in the web workspace |
+| Legal pages | Still mention AI and uploads; not lawyer reviewed |
+| Monitoring | PostHog and Sentry not verified live |
+| Scheduled jobs | Workflow fails: `CRON_SECRET` GitHub secret is empty |
+
+## Historical: Beta V1 plan for 15 October 2026
+
+Kept for reference. Dates, scope and some states below are out of date.
 
 Written 2026-08-01. Ordered by *when you must start it*, not by importance —
 two of these have external latency and cannot be done on the 9th.
