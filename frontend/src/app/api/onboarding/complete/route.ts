@@ -216,11 +216,13 @@ export async function POST(req: Request) {
 
   await prisma.studentProfile.upsert({
     where: { userId: user.id },
+    // A blank answer is not a request to erase: onboarding can run again for a
+    // student who already has a profile, so only what was filled in is written.
     update: {
-      universityId,
-      branch: body.branch ?? null,
-      year: body.year ?? null,
-      batch: body.batch ?? null,
+      ...(universityId ? { universityId } : {}),
+      ...(body.branch ? { branch: body.branch } : {}),
+      ...(body.year ? { year: body.year } : {}),
+      ...(body.batch ? { batch: body.batch } : {}),
       // Only overwrite stream when the client sent one — older clients omit it.
       ...(stream ? { stream } : {}),
       // undefined leaves the stored value alone; explicit null means the
@@ -255,19 +257,28 @@ export async function POST(req: Request) {
 
   if (alreadySetUp === 0 && subjects.length > 0) {
     await prisma.$transaction(async (tx) => {
-      const semester =
-        body.term && termDates
-          ? await tx.semester.create({
-              data: {
-                userId: user.id,
-                name: body.term.name,
-                number: body.term.number,
-                labelType: body.term.labelType,
-                startDate: termDates.startDate,
-                endDate: termDates.endDate,
-              },
-            })
-          : null
+      let semester: { id: string } | null = null
+      if (body.term && termDates) {
+        // An earlier run may have left this term behind with no subjects.
+        const existing = await tx.semester.findFirst({
+          where: {
+            userId: user.id,
+            number: body.term.number,
+            isArchived: false,
+          },
+          select: { id: true },
+        })
+        const data = {
+          name: body.term.name,
+          number: body.term.number,
+          labelType: body.term.labelType,
+          startDate: termDates.startDate,
+          endDate: termDates.endDate,
+        }
+        semester = existing
+          ? await tx.semester.update({ where: { id: existing.id }, data })
+          : await tx.semester.create({ data: { userId: user.id, ...data } })
+      }
 
       const createdIds: string[] = []
       for (const subject of subjects) {

@@ -10,6 +10,11 @@ describe("workspace access", () => {
     expect(sources).not.toContain("/workspace/:path*")
   })
 
+  it("keeps /onboarding retired outside development", async () => {
+    const sources = (await nextConfig.redirects!()).map((r) => r.source)
+    expect(sources).toContain("/onboarding")
+  })
+
   it("still retires the old dashboard routes", async () => {
     const sources = (await nextConfig.redirects!()).map((r) => r.source)
     expect(sources).toContain("/dashboard")

@@ -83,6 +83,7 @@ const securityHeaders = [
 // them: middleware sends signed-out visitors to sign-in and applies the launch
 // gate (ADMIN_EMAILS / BETA_EMAILS) to everyone else.
 const RETIRED_APP_ROUTES = [
+  ...(process.env.NODE_ENV === "development" ? [] : ["onboarding"]),
   "dashboard",
   "ai",
   "attendance",
@@ -110,7 +111,6 @@ const RETIRED_APP_ROUTES = [
   "tasks",
   "timetable",
   "toolbox",
-  "onboarding",
 ]
 
 const nextConfig = {

@@ -1,6 +1,8 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { needsOnboarding } from "@/features/onboarding/draft"
 import { WingBrandMark } from "@/components/brand/mascot"
 import { useUser } from "@clerk/nextjs"
 import {
@@ -131,6 +133,19 @@ function WorkspaceScreen({
   name: string
 }) {
   const w = useWorkspace(preview)
+  const router = useRouter()
+  // /onboarding is still retired outside development (next.config.mjs), so
+  // invited users in production must stay in the workspace.
+  const sendToOnboarding =
+    process.env.NODE_ENV === "development" &&
+    needsOnboarding({
+      preview,
+      subjectsLoaded: w.subjectsLoaded,
+      count: w.data.subjects.length,
+    })
+  useEffect(() => {
+    if (sendToOnboarding) router.replace("/onboarding")
+  }, [sendToOnboarding, router])
   const background = useWorkspaceBackground()
   const [page, setPage] = useState<Page>("Today")
   const [add, setAdd] = useState<Entity | null>(null)

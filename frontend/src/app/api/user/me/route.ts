@@ -41,7 +41,12 @@ export async function GET() {
 
   const user = await prisma.user.findUnique({
     where: { id: base.id },
-    include: { studentProfile: true, subscription: true },
+    include: {
+      studentProfile: {
+        include: { university: { select: { name: true } } },
+      },
+      subscription: true,
+    },
   })
   if (!user) {
     return NextResponse.json({ error: "User not found" }, { status: 404 })
