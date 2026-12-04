@@ -21,11 +21,15 @@ const publicPages = new Set([
   "/waitlist",
 ])
 
-type AnalyticsWindow = Window & { dataLayer?: unknown[] }
+type AnalyticsWindow = Window & {
+  dataLayer?: unknown[]
+  [disableFlag: `ga-disable-${string}`]: boolean | undefined
+}
 
 export function GoogleAnalytics() {
   const pathname = usePathname()
   const [loadTag, setLoadTag] = useState(false)
+  const [tagReady, setTagReady] = useState(false)
   const configured = useRef(false)
   const previousPath = useRef<string | null>(null)
 
@@ -56,6 +60,7 @@ export function GoogleAnalytics() {
       : ""
     if (!configured.current) {
       configured.current = true
+      browser[`ga-disable-${measurementId}`] = true
       // The loader consumes this queue as soon as it executes.
       gtag("js", new Date())
       gtag("set", { send_page_view: false, page_location, page_referrer })
@@ -67,6 +72,13 @@ export function GoogleAnalytics() {
         page_referrer,
       })
     }
+    if (!tagReady) {
+      setLoadTag(true)
+      return
+    }
+
+    // The destination can emit a bootstrap view while the loader initializes.
+    browser[`ga-disable-${measurementId}`] = false
     gtag("set", { page_location, page_referrer })
     gtag("event", "page_view", {
       page_location,
@@ -74,8 +86,7 @@ export function GoogleAnalytics() {
       send_to: measurementId,
     })
     previousPath.current = pathname
-    setLoadTag(true)
-  }, [pathname])
+  }, [pathname, tagReady])
 
   if (!loadTag) return null
 
@@ -84,6 +95,7 @@ export function GoogleAnalytics() {
       src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
       strategy="afterInteractive"
       referrerPolicy="origin"
+      onReady={() => setTagReady(true)}
     />
   )
 }
