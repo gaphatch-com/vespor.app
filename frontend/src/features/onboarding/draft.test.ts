@@ -1,0 +1,146 @@
+import { describe, expect, it } from "vitest"
+import {
+  emptyDraft,
+  readDraft,
+  removeSubject,
+  stepsFor,
+  toPayload,
+  validateStep,
+  type Draft,
+} from "./draft"
+
+const filled = (): Draft => ({
+  ...emptyDraft(),
+  college: "  IIT Bombay ",
+  stream: "ENGINEERING",
+  year: "2",
+  attendance: 75,
+  term: { number: "3", startDate: "2026-12-01", endDate: "2027-04-30" },
+  subjects: [
+    { id: "a", name: "Data Structures", code: "CS301", credits: "4" },
+    { id: "b", name: " Maths ", code: "", credits: "" },
+  ],
+  slots: [
+    {
+      id: "x",
+      subjectId: "b",
+      day: "MON",
+      startTime: "09:00",
+      endTime: "10:00",
+      room: "",
+    },
+  ],
+})
+
+describe("stepsFor", () => {
+  it("shows the timetable only on full setup with a term", () => {
+    expect(stepsFor(filled())).toEqual([
+      "about",
+      "term",
+      "subjects",
+      "timetable",
+      "review",
+    ])
+    expect(stepsFor({ ...filled(), skipTerm: true })).toEqual([
+      "about",
+      "term",
+      "subjects",
+      "review",
+    ])
+    expect(stepsFor({ ...filled(), path: "quick" })).toEqual([
+      "about",
+      "subjects",
+      "review",
+    ])
+  })
+})
+
+describe("validateStep", () => {
+  it("accepts a filled draft", () => {
+    for (const step of stepsFor(filled()))
+      expect(validateStep(filled(), step)).toEqual({})
+  })
+  it("rejects bad year, term dates, subjects and class times", () => {
+    expect(validateStep({ ...filled(), year: "11" }, "about")).toHaveProperty(
+      "year"
+    )
+    const term = {
+      number: "21",
+      startDate: "2027-01-02",
+      endDate: "2027-01-02",
+    }
+    const errors = validateStep({ ...filled(), term }, "term")
+    expect(errors).toHaveProperty("number")
+    expect(errors).toHaveProperty("endDate")
+    expect(
+      validateStep({ ...filled(), subjects: [] }, "subjects")
+    ).toHaveProperty("subjects")
+    const d = filled()
+    d.slots[0].endTime = "09:00"
+    expect(validateStep(d, "timetable")).toHaveProperty("x")
+  })
+})
+
+describe("toPayload", () => {
+  it("trims, omits empty fields and indexes classes", () => {
+    expect(toPayload(filled())).toEqual({
+      universityName: "IIT Bombay",
+      stream: "ENGINEERING",
+      year: 2,
+      minAttendancePct: 75,
+      term: {
+        name: "Semester 3",
+        number: 3,
+        labelType: "semester",
+        startDate: "2026-12-01",
+        endDate: "2027-04-30",
+      },
+      subjects: [
+        { name: "Data Structures", code: "CS301", creditHours: 4 },
+        { name: "Maths" },
+      ],
+      slots: [
+        { subjectIndex: 1, day: "MON", startTime: "09:00", endTime: "10:00" },
+      ],
+    })
+  })
+  it("sends null for no attendance rule", () => {
+    expect(toPayload({ ...filled(), attendance: null }).minAttendancePct).toBe(
+      null
+    )
+  })
+  it("leaves out term, rule and classes when skipped or quick", () => {
+    for (const d of [
+      { ...filled(), skipTerm: true },
+      { ...filled(), path: "quick" as const },
+    ]) {
+      const payload = toPayload(d)
+      expect(payload).not.toHaveProperty("term")
+      expect(payload).not.toHaveProperty("minAttendancePct")
+      expect(payload).not.toHaveProperty("slots")
+    }
+    expect(toPayload({ ...filled(), skipTimetable: true })).not.toHaveProperty(
+      "slots"
+    )
+  })
+})
+
+describe("removeSubject", () => {
+  it("removes the subject and its classes", () => {
+    const next = removeSubject(filled(), "b")
+    expect(next.subjects.map((s) => s.id)).toEqual(["a"])
+    expect(next.slots).toEqual([])
+  })
+})
+
+describe("readDraft", () => {
+  it("round-trips and rejects unreadable values", () => {
+    expect(readDraft(JSON.stringify(filled()))).toEqual(filled())
+    expect(readDraft(null)).toBeNull()
+    expect(readDraft("broken")).toBeNull()
+    expect(readDraft(JSON.stringify({ version: 2 }))).toBeNull()
+    expect(
+      readDraft(JSON.stringify({ ...filled(), subjects: null }))
+    ).toBeNull()
+  })
+})
