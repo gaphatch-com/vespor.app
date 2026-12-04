@@ -71,8 +71,10 @@ export default function PrivacyPage() {
           We use a small set of trusted processors to run Vespor: Clerk
           (authentication), Supabase (database and file storage), DeepSeek (AI
           generation), Stripe and Razorpay (payments), Resend (email), and
-          PostHog and Sentry (product analytics and error monitoring). Each
-          processes data only to provide their service to us.
+          Google Analytics, PostHog, and Sentry (website analytics, product
+          analytics, and error monitoring). Each processes data only to provide
+          their service to us. Google Analytics measures visits to public
+          Vespor pages.
         </p>
         <p>
           When you use an AI feature, the specific content you generate from is
