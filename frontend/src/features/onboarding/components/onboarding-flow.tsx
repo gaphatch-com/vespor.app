@@ -12,12 +12,14 @@ import {
   DRAFT_KEY,
   draftKey,
   emptyDraft,
+  prefill,
   readDraft,
   stepsFor,
   toPayload,
   validateStep,
   type Draft,
   type Errors,
+  type SavedProfile,
   type StepId,
 } from "../draft"
 import { AboutStep } from "./about-step"
@@ -71,24 +73,29 @@ export function OnboardingFlow() {
     } catch {
       // Storage is unavailable: nothing to remove.
     }
-    const restore = (userId: string) => {
+    // A draft in progress wins over the saved profile.
+    const restore = (userId: string, profile?: SavedProfile | null) => {
       storageKey.current = draftKey(userId)
+      let saved: Draft | null = null
       try {
-        const saved = readDraft(localStorage.getItem(storageKey.current))
-        if (saved) setDraft(saved)
+        saved = readDraft(localStorage.getItem(storageKey.current))
       } catch {
-        // Storage is unavailable: start empty.
+        // Storage is unavailable: start from the profile.
       }
+      setDraft(saved ?? prefill(emptyDraft(), profile))
     }
     // Without the account id the draft stays in memory.
-    const account = api<{ id?: string }>("user/me").then(
-      (user) => user?.id,
+    const account = api<{
+      id?: string
+      studentProfile?: SavedProfile | null
+    }>("user/me").then(
+      (user) => user,
       () => undefined
     )
     const open = async (failed?: string) => {
-      const userId = await account
+      const user = await account
       if (!live) return
-      if (userId) restore(userId)
+      if (user?.id) restore(user.id, user.studentProfile)
       if (failed) setFailure(failed)
       setReady(true)
     }

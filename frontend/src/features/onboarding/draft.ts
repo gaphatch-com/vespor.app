@@ -196,6 +196,33 @@ export function readDraft(raw: string | null): Draft | null {
   }
 }
 
+export type SavedProfile = {
+  university?: { name: string } | null
+  stream?: string | null
+  year?: number | null
+  branch?: string | null
+  batch?: string | null
+  minAttendancePct?: number | null
+}
+
+// A student who has a profile but no subjects sees onboarding again: start from
+// what they already told us.
+export function prefill(d: Draft, saved: SavedProfile | null | undefined) {
+  if (!saved) return d
+  return {
+    ...d,
+    college: saved.university?.name ?? d.college,
+    stream: STREAMS.find(([value]) => value === saved.stream)?.[0] ?? d.stream,
+    year: saved.year ? String(saved.year) : d.year,
+    branch: saved.branch ?? d.branch,
+    batch: saved.batch ?? d.batch,
+    attendance:
+      saved.minAttendancePct === undefined
+        ? d.attendance
+        : saved.minAttendancePct,
+  }
+}
+
 export function needsOnboarding(state: {
   preview: boolean
   subjectsLoaded: boolean

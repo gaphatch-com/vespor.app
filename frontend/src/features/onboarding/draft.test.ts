@@ -4,6 +4,7 @@ import {
   draftKey,
   emptyDraft,
   needsOnboarding,
+  prefill,
   readDraft,
   removeSubject,
   stepsFor,
@@ -195,5 +196,39 @@ describe("draftKey", () => {
     expect(draftKey("u1")).not.toBe(draftKey("u2"))
     expect(draftKey("u1")).not.toBe(DRAFT_KEY)
     expect(draftKey("u1")).toBe(`${DRAFT_KEY}.u1`)
+  })
+})
+
+describe("prefill", () => {
+  it("fills the draft from a saved profile", () => {
+    const d = prefill(emptyDraft(), {
+      university: { name: "IIT Bombay" },
+      stream: "MEDICAL",
+      year: 2,
+      branch: "CSE",
+      batch: "2025-29",
+      minAttendancePct: 80,
+    })
+    expect(d).toMatchObject({
+      college: "IIT Bombay",
+      stream: "MEDICAL",
+      year: "2",
+      branch: "CSE",
+      batch: "2025-29",
+      attendance: 80,
+    })
+  })
+
+  it("keeps defaults for what was never saved", () => {
+    expect(prefill(emptyDraft(), null)).toEqual(emptyDraft())
+    expect(prefill(emptyDraft(), { stream: "COMMERCE", year: null })).toEqual(
+      emptyDraft()
+    )
+  })
+
+  it("keeps a saved choice of no attendance rule", () => {
+    expect(prefill(emptyDraft(), { minAttendancePct: null }).attendance).toBe(
+      null
+    )
   })
 })
