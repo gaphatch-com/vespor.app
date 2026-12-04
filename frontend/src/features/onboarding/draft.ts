@@ -173,3 +173,11 @@ export function readDraft(raw: string | null): Draft | null {
     return null
   }
 }
+
+export function needsOnboarding(state: {
+  preview: boolean
+  subjectsLoaded: boolean
+  count: number
+}) {
+  return !state.preview && state.subjectsLoaded && state.count === 0
+}

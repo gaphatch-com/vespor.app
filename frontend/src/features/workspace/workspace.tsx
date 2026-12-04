@@ -1,6 +1,8 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { needsOnboarding } from "@/features/onboarding/draft"
 import { WingBrandMark } from "@/components/brand/mascot"
 import { useUser } from "@clerk/nextjs"
 import {
@@ -130,6 +132,15 @@ function WorkspaceScreen({
   name: string
 }) {
   const w = useWorkspace(preview)
+  const router = useRouter()
+  const sendToOnboarding = needsOnboarding({
+    preview,
+    subjectsLoaded: w.subjectsLoaded,
+    count: w.data.subjects.length,
+  })
+  useEffect(() => {
+    if (sendToOnboarding) router.replace("/onboarding")
+  }, [sendToOnboarding, router])
   const background = useWorkspaceBackground()
   const [page, setPage] = useState<Page>("Today")
   const [add, setAdd] = useState<Entity | null>(null)

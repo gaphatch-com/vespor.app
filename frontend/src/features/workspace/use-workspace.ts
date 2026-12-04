@@ -60,6 +60,7 @@ export async function api<T>(
 export function useWorkspace(preview: boolean) {
   const [data, setData] = useState<Data>(emptyData)
   const [ready, setReady] = useState(false)
+  const [subjectsLoaded, setSubjectsLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [saved, setSaved] = useState("")
@@ -150,6 +151,9 @@ export function useWorkspace(preview: boolean) {
         `${failed.length} workspace sections couldn't load. Check your connection or sign-in, then retry.`
       )
     }
+    setSubjectsLoaded(
+      results[0].status === "fulfilled" && Array.isArray(results[0].value)
+    )
     setReady(true)
   }, [preview])
   useEffect(() => {
@@ -379,6 +383,7 @@ export function useWorkspace(preview: boolean) {
   return {
     data,
     ready,
+    subjectsLoaded,
     busy,
     error,
     saved,

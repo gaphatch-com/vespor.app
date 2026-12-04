@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   emptyDraft,
+  needsOnboarding,
   readDraft,
   removeSubject,
   stepsFor,
@@ -154,5 +155,15 @@ describe("readDraft", () => {
     expect(
       readDraft(JSON.stringify({ ...filled(), subjects: null }))
     ).toBeNull()
+  })
+})
+
+describe("needsOnboarding", () => {
+  it("redirects only a loaded, empty, real account", () => {
+    const base = { preview: false, subjectsLoaded: true, count: 0 }
+    expect(needsOnboarding(base)).toBe(true)
+    expect(needsOnboarding({ ...base, preview: true })).toBe(false)
+    expect(needsOnboarding({ ...base, subjectsLoaded: false })).toBe(false)
+    expect(needsOnboarding({ ...base, count: 2 })).toBe(false)
   })
 })
