@@ -25,21 +25,21 @@ type AnalyticsWindow = Window & { dataLayer?: unknown[] }
 
 export function GoogleAnalytics() {
   const pathname = usePathname()
-  const [productionHost, setProductionHost] = useState(false)
-  const [loaded, setLoaded] = useState(false)
+  const [loadTag, setLoadTag] = useState(false)
   const configured = useRef(false)
   const previousPath = useRef<string | null>(null)
 
   useEffect(() => {
-    setProductionHost(window.location.origin === productionOrigin)
-  }, [])
-
-  useEffect(() => {
-    if (!enabled || !productionHost || !pathname || !publicPages.has(pathname)) {
+    if (
+      !enabled ||
+      window.location.origin !== productionOrigin ||
+      !pathname ||
+      !publicPages.has(pathname)
+    ) {
       previousPath.current = null
       return
     }
-    if (!loaded || previousPath.current === pathname) return
+    if (previousPath.current === pathname) return
 
     const browser = window as AnalyticsWindow
     browser.dataLayer ??= []
@@ -56,7 +56,9 @@ export function GoogleAnalytics() {
       : ""
     if (!configured.current) {
       configured.current = true
+      // The loader consumes this queue as soon as it executes.
       gtag("js", new Date())
+      gtag("set", { send_page_view: false, page_location, page_referrer })
       gtag("config", measurementId, {
         send_page_view: false,
         allow_google_signals: false,
@@ -72,16 +74,16 @@ export function GoogleAnalytics() {
       send_to: measurementId,
     })
     previousPath.current = pathname
-  }, [loaded, pathname, productionHost])
+    setLoadTag(true)
+  }, [pathname])
 
-  if (!enabled || !productionHost || !pathname || !publicPages.has(pathname)) return null
+  if (!loadTag) return null
 
   return (
     <Script
       src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
       strategy="afterInteractive"
       referrerPolicy="origin"
-      onReady={() => setLoaded(true)}
     />
   )
 }
