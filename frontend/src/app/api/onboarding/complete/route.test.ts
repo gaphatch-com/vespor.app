@@ -97,3 +97,27 @@ describe("re-running onboarding", () => {
     expect(m.subjectCreate.mock.calls[0][0].data.semesterId).toBe("new-term")
   })
 })
+
+describe("request limits", () => {
+  const subjects = (count: number) =>
+    Array.from({ length: count }, () => ({ name: "Maths" }))
+  const slots = (count: number) =>
+    Array.from({ length: count }, () => ({
+      subjectIndex: 0,
+      day: "MON",
+      startTime: "09:00",
+      endTime: "10:00",
+    }))
+
+  it("accepts 30 subjects and 80 classes", async () => {
+    const res = await send({ subjects: subjects(30), slots: slots(80) })
+    expect(res.status).toBe(200)
+  })
+
+  it("refuses 31 subjects or 81 classes", async () => {
+    expect((await send({ subjects: subjects(31) })).status).toBe(400)
+    const res = await send({ subjects: subjects(1), slots: slots(81) })
+    expect(res.status).toBe(400)
+    expect(m.upsert).not.toHaveBeenCalled()
+  })
+})

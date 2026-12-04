@@ -14,6 +14,7 @@ import {
   emptyDraft,
   prefill,
   readDraft,
+  stepAfter,
   stepsFor,
   toPayload,
   validateStep,
@@ -48,6 +49,7 @@ export function OnboardingFlow() {
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState("")
+  const [editing, setEditing] = useState(false)
   const sending = useRef(false)
   const storageKey = useRef<string | null>(null)
   const form = useRef<HTMLFormElement>(null)
@@ -125,9 +127,14 @@ export function OnboardingFlow() {
   }
 
   const goAfter = (next: Draft, from: StepId) => {
-    const all = stepsFor(next)
     setErrors({})
-    setStep(all[all.indexOf(from) + 1])
+    setStep(stepAfter(next, from, editing))
+    setEditing(false)
+  }
+
+  const edit = (id: StepId) => {
+    setEditing(true)
+    setStep(id)
   }
 
   const finish = async () => {
@@ -135,8 +142,8 @@ export function OnboardingFlow() {
     for (const id of stepsFor(draft)) {
       const found = validateStep(draft, id)
       if (Object.keys(found).length) {
+        edit(id)
         setErrors(found)
-        setStep(id)
         return
       }
     }
@@ -198,6 +205,8 @@ export function OnboardingFlow() {
   const position = step ? steps.indexOf(step) : -1
   const back = () => {
     setErrors({})
+    setEditing(false)
+    if (editing) return setStep("review")
     setStep(position > 0 ? steps[position - 1] : null)
   }
   const props = { draft, set, errors }
@@ -249,7 +258,7 @@ export function OnboardingFlow() {
         {step === "subjects" && <SubjectsStep {...props} />}
         {step === "timetable" && <TimetableStep {...props} />}
         {step === "review" && (
-          <ReviewStep draft={draft} edit={setStep} busy={busy} />
+          <ReviewStep draft={draft} edit={edit} busy={busy} />
         )}
         <div className="ob-end">
           {failure && <em role="alert">{failure}</em>}

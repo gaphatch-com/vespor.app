@@ -109,6 +109,13 @@ export function validateStep(d: Draft, step: StepId): Errors {
   return errors
 }
 
+// A step opened from Review goes straight back there.
+export function stepAfter(d: Draft, from: StepId, fromReview: boolean): StepId {
+  if (fromReview) return "review"
+  const all = stepsFor(d)
+  return all[all.indexOf(from) + 1]
+}
+
 export function removeSubject(d: Draft, id: string): Draft {
   return {
     ...d,

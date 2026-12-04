@@ -4,6 +4,7 @@ import {
   draftKey,
   emptyDraft,
   needsOnboarding,
+  stepAfter,
   prefill,
   readDraft,
   removeSubject,
@@ -230,5 +231,77 @@ describe("prefill", () => {
     expect(prefill(emptyDraft(), { minAttendancePct: null }).attendance).toBe(
       null
     )
+  })
+})
+
+describe("stepAfter", () => {
+  it("moves on to the next step", () => {
+    expect(stepAfter(filled(), "about", false)).toBe("term")
+  })
+
+  it("returns to review after an edit", () => {
+    expect(stepAfter(filled(), "about", true)).toBe("review")
+    expect(stepAfter(filled(), "subjects", true)).toBe("review")
+  })
+})
+
+describe("limits", () => {
+  const subjects = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: `s${i}`,
+      name: "Maths",
+      code: "",
+      credits: "",
+    }))
+  const slots = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      ...filled().slots[0],
+      id: `c${i}`,
+    }))
+
+  it("allows 30 subjects and refuses 31", () => {
+    const at = { ...filled(), subjects: subjects(30) }
+    expect(validateStep(at, "subjects").subjects).toBeUndefined()
+    const over = { ...filled(), subjects: subjects(31) }
+    expect(validateStep(over, "subjects").subjects).toBe("30 subjects at most.")
+  })
+
+  it("allows 80 classes and refuses 81", () => {
+    const at = { ...filled(), slots: slots(80) }
+    expect(validateStep(at, "timetable").slots).toBeUndefined()
+    const over = { ...filled(), slots: slots(81) }
+    expect(validateStep(over, "timetable").slots).toBe("80 classes at most.")
+  })
+
+  it.each([
+    ["0", false],
+    ["1", true],
+    ["10", true],
+    ["11", false],
+  ])("year %s is valid: %s", (year, valid) => {
+    const errors = validateStep({ ...filled(), year }, "about")
+    expect(!errors.year).toBe(valid)
+  })
+
+  it.each([
+    ["0", false],
+    ["1", true],
+    ["20", true],
+    ["21", false],
+  ])("semester %s is valid: %s", (number, valid) => {
+    const term = { ...filled().term, number }
+    const errors = validateStep({ ...filled(), term }, "term")
+    expect(!errors.number).toBe(valid)
+  })
+
+  it.each([
+    ["0", true],
+    ["30", true],
+    ["31", false],
+    ["2.5", false],
+  ])("credits %s are valid: %s", (credits, valid) => {
+    const d = filled()
+    d.subjects[0].credits = credits
+    expect(!validateStep(d, "subjects")["a.credits"]).toBe(valid)
   })
 })
