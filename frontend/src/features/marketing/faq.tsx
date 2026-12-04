@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react"
 import { PRO_PRICE } from "@/features/marketing/marketing"
+import { filesAndAiEnabled } from "@/lib/beta-scope"
 
 export type FaqItem = { q: string; a: string }
 export type FaqGroup = { id: string; title: string; items: FaqItem[] }
@@ -49,11 +50,13 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: "What's free?",
-        a: "Attendance with bunk margins, your timetable and planner, tasks, marks and CGPA, reminders, widgets and offline use. Free covers up to 5 subjects, 1 GB of files and 3 AI generations a day.",
+        a: `Attendance with bunk margins, your timetable and planner, tasks, marks and CGPA, reminders, widgets and offline use. Free covers up to 5 subjects${filesAndAiEnabled() ? ", 1 GB of files and 3 AI generations a day" : ""}.`,
       },
       {
         q: "What does Pro add?",
-        a: `Pro is ${PRO_PRICE} a month. It adds the AI exam study plan, unlimited subjects, 10 GB of files, unlimited AI generations and uploads to your college's community library.`,
+        a: filesAndAiEnabled()
+          ? `Pro is ${PRO_PRICE} a month. It adds the AI exam study plan, unlimited subjects, 10 GB of files, unlimited AI generations and uploads to your college's community library.`
+          : `Pro is ${PRO_PRICE} a month. It adds unlimited subjects.`,
       },
       {
         q: "Can I buy Pro now?",
@@ -95,7 +98,10 @@ export function FaqList({ items }: { items: FaqItem[] }) {
   return (
     <div className="faq-cards space-y-3">
       {items.map((item) => (
-        <details key={item.q} className="group overflow-hidden rounded-xl border border-m-line bg-m-surface transition-colors open:border-m-mint/50">
+        <details
+          key={item.q}
+          className="group overflow-hidden rounded-xl border border-m-line bg-m-surface transition-colors open:border-m-mint/50"
+        >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-left text-base font-extrabold text-m-ink hover:bg-m-bg [&::-webkit-details-marker]:hidden">
             {item.q}
             <ChevronDown

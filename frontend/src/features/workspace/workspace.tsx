@@ -50,6 +50,7 @@ import { WidgetStrip } from "./widget-strip"
 import { WorkspaceSkeleton } from "./workspace-skeleton"
 import { StudyCalendar } from "./study-calendar"
 import "./workspace.css"
+import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
   {
     label: "YOUR DAY",
@@ -217,22 +218,24 @@ function WorkspaceScreen({
           {groups.map((group) => (
             <div className="dw-nav-group" key={group.label}>
               <span className="dw-eyebrow">{group.label}</span>
-              {group.items.map(({ name: label, icon: Icon }) => (
-                <button
-                  key={label}
-                  aria-label={label}
-                  onClick={() => navigate(label)}
-                  className={page === label ? "active" : ""}
-                  aria-current={page === label ? "page" : undefined}
-                >
-                  <Icon size={18} />
-                  <span>{label}</span>
-                  {label === "Tasks" && openTasks > 0 && (
-                    <small>{openTasks}</small>
-                  )}
-                  {label === page && <span className="dw-active-dot" />}
-                </button>
-              ))}
+              {group.items
+                .filter(({ name }) => name !== "Files" || filesAndAiEnabled())
+                .map(({ name: label, icon: Icon }) => (
+                  <button
+                    key={label}
+                    aria-label={label}
+                    onClick={() => navigate(label)}
+                    className={page === label ? "active" : ""}
+                    aria-current={page === label ? "page" : undefined}
+                  >
+                    <Icon size={18} />
+                    <span>{label}</span>
+                    {label === "Tasks" && openTasks > 0 && (
+                      <small>{openTasks}</small>
+                    )}
+                    {label === page && <span className="dw-active-dot" />}
+                  </button>
+                ))}
             </div>
           ))}
         </nav>
@@ -328,7 +331,7 @@ function WorkspaceScreen({
                   onDirtyChange={setNoteDirty}
                 />
               )}
-              {page === "Files" && <FilesView w={w} />}
+              {page === "Files" && filesAndAiEnabled() && <FilesView w={w} />}
               {page === "Marks" && <MarksView w={w} />}
               {page === "Focus" && <FocusView w={w} />}
               {page === "Life Track" && <LifeView w={w} add={setAdd} />}
