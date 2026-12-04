@@ -360,6 +360,18 @@
   border-color: var(--dw-rule);
   color: rgb(var(--m-ink)) !important;
 }
+.dw-button.danger {
+  background: rgb(var(--m-coral-tint));
+  border-color: rgb(var(--m-coral));
+  color: rgb(var(--m-ink)) !important;
+}
+.dw-settings-row .dw-button.danger {
+  margin-top: 14px;
+}
+.dw-button.danger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .dw-button.small {
   min-height: 34px;
   padding: 6px 12px;

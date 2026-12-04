@@ -11,6 +11,7 @@ import {
   Wallet,
 } from "lucide-react"
 import { SignOutButton } from "@clerk/nextjs"
+import { DeleteAccountRow } from "./delete-account-row"
 import { clock, dayKey, focusRemaining, type Entity } from "./model"
 import { TimeTracker } from "./time-tracker"
 import type { Workspace } from "./use-workspace"
@@ -362,6 +363,7 @@ export function SettingsView({
             </SignOutButton>
           </div>
         )}
+        {!w.preview && <DeleteAccountRow />}
       </Panel>
     </>
   )
