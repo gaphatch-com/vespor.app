@@ -1,6 +1,21 @@
 # Vespor project status
 
-Updated 2026-12-03. This is the current status summary; older sprint checklists are historical.
+Updated 2026-12-04. This is the current status summary; older sprint checklists are historical.
+
+## Web beta, 1 January 2027
+
+Scope: [PRD](./Vespor_PRD_WebBeta.md) and [TRD](./Vespor_TRD_WebBeta.md). Mobile app follows on 31 January 2027. PR #250 hid file upload and AI tools from the web beta; it is merged, and no deployment of it is recorded here.
+
+| Blocker | Detail |
+| --- | --- |
+| Web sign-up | `/sign-up` redirects to `/waitlist` in production |
+| Onboarding | PR #252 merged, not deployed; `/onboarding` still closed in production |
+| Student pages | `/workspace` flows to validate (VAS-59) |
+| Account relink and uninvited denial | Not verified on production (VAS-8) |
+| Account deletion | No delete control found in the web workspace |
+| Legal pages | Still mention AI and uploads; not lawyer reviewed |
+| Monitoring | PostHog and Sentry not verified live |
+| Scheduled jobs | Workflow fails: `CRON_SECRET` GitHub secret is empty |
 
 ## Web onboarding rebuild — December 4
 

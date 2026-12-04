@@ -4,7 +4,23 @@ What could hurt the launch, how likely, how bad, and what we're doing about it. 
 
 **Likelihood / Impact:** 🟢 Low · 🟡 Med · 🔴 High
 **Status:** 🔵 Watching · 🟠 Mitigating · ✅ Closed
-_Last updated: 2026-08-02._
+_Last updated: 2026-12-04._
+
+## Web beta, 1 January 2027
+
+| Risk | Impact | Response | Status |
+| --- | --- | --- | --- |
+| Fixed date with one builder | 🔴 | Cut scope before moving the date; review weekly | 🔵 Watching |
+| Student pages and onboarding closed or unvalidated in production | 🔴 | #252 merged; validate and open early (VAS-59) | 🟠 Mitigating |
+| Web sign-up still redirects to the waitlist | 🔴 | Decide how the cohort signs up; test with a non-admin account | 🔵 Watching |
+| Launch gate and sign-up switches changed separately | 🔴 | Change together, then redeploy | 🔵 Watching |
+| Cross-account data access | 🔴 | Per-route review and test | 🔵 Watching |
+| Account relink unverified | 🟡 | Complete VAS-8 | 🟠 Mitigating |
+| No monitoring verified | 🟡 | Complete analytics and observability tickets | 🔵 Watching |
+| Legal pages not lawyer reviewed | 🟡 | Review before opening | 🔵 Watching |
+| No branch protection | 🟡 | Merge only after CI and review | 🔵 Watching |
+
+The entries below predate this scope; check dates before relying on them.
 
 ---
 

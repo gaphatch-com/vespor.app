@@ -4,14 +4,14 @@
 
 ### Your academic second brain.
 
-Subjects, notes, files, tasks, attendance with a **bunk calculator**, AI study tools,
-a community library, and a WhatsApp bot — built for college students, India-first.
+Subjects, notes, tasks, a timetable and attendance with a **bunk calculator** —
+built for college students, India-first.
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20pgvector-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: Proprietary](https://img.shields.io/badge/license-Proprietary-red.svg)](./LICENSE)
 
 </div>
@@ -27,14 +27,19 @@ student juggles — subjects, notes, files, deadlines, attendance — into one p
 layers AI study tools and a community library on top. A WhatsApp bot meets students
 where they already are.
 
-**MVP is live:** https://vespor.app. The product ships as **Beta V1** across five
-sprints, targeting an **August 1, 2026** launch.
+**Live:** https://vespor.app. Next release: the **web app beta on 1 January 2027**,
+then the mobile app on **31 January 2027**. Beta scope is set by the
+[web beta PRD](./docs/Vespor_PRD_WebBeta.md) and [TRD](./docs/Vespor_TRD_WebBeta.md).
+File upload, AI study tools, payments, community, bots and marks import are not
+in the web beta; their code stays in the repository, hidden or closed.
 
 > 💡 **Scope & roadmap.** Product requirements live in [`docs/`](./docs); the day-by-day
 > build plan, service setup, and risk log live in [`docs/BUILD_PLAN.md`](./docs/BUILD_PLAN.md).
 > Live status: [`docs/project-space/`](./docs/project-space/README.md).
 
-## Features
+## Features in the codebase
+
+Not all of these are in the web beta.
 
 | Area                  | What it does                                                                                                                                    |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,25 +58,24 @@ Onboarding sets the account up rather than just profiling it: it asks for your g
 scale, attendance rule, current term, subjects and timetable, and creates them. Your
 college is **typed, not picked from a list** — Vespor is for students at any college.
 
-**Tiers:** Free · **Student Pro** (₹99/mo).
+**Tiers:** Free · **Student Pro** (₹499/mo in code; payments are not in the beta).
 
 ## Tech stack
 
-- **Framework** — Next.js 14 (App Router, TypeScript, `src/`, `@/*` paths)
+- **Framework** — Next.js 15 (App Router, React 19, TypeScript, `src/`, `@/*` paths)
 - **Data** — Supabase (Postgres + pgvector + Storage) via Prisma, on Prisma Migrate
-- **Auth** — Clerk v6 (pinned — v7 needs Next 15)
-- **AI** — **DeepSeek**, OpenAI-compatible chat API. Live model is `deepseek-v4-flash` (set via `DEEPSEEK_MODEL`; `deepseek-chat` is only the in-code fallback). One swappable client in `frontend/src/lib/anthropic.ts` — the filename is historical
+- **Auth** — Clerk v6
+- **AI** — **DeepSeek**, OpenAI-compatible chat API. Live model is `deepseek-v4-flash` (set via `DEEPSEEK_MODEL`; `deepseek-chat` is only the in-code fallback). One swappable client in `frontend/src/lib/ai/client.ts`
 - **Payments** — Stripe + Razorpay
 - **Messaging** — WhatsApp Cloud API · Telegram · Resend (email)
-- **UI** — shadcn/ui (new-york) + Tailwind CSS 3.4 · semantic design tokens · Bricolage Grotesque + Hanken Grotesk + Instrument Serif
+- **UI** — shadcn/ui (new-york) + Tailwind CSS 4 · semantic design tokens · Bricolage Grotesque + Hanken Grotesk + Instrument Serif
 - **State / data** — Zustand · TanStack Query
 - **Editor / UX** — TipTap · sonner (toasts)
 - **Ops** — Vercel · PostHog (analytics) · Sentry (errors)
 
 > Every optional service is **guarded** — the app builds and runs before its keys exist
-> and returns a clean 503 once called without them. Connected today: Supabase, Clerk
-> (dev instance), DeepSeek. Still to land: Stripe, Razorpay, WhatsApp, Resend, Sentry,
-> PostHog.
+> and returns a clean error once called without them. For which services are connected,
+> see [PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Current project status
 
@@ -125,16 +129,17 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run db:diff`     | Drift check: does the live DB match `schema.prisma`?                                |
 | `npm run db:seed`     | Seed the system grade scales                                                        |
 
-> There is **no automated test suite** in this repo. CI runs `lint`, `tsc --noEmit` for
-> `frontend/` and `backend/`, `prisma validate`, a production `build`, a schema-drift
-> gate, and a report-only `npm audit`. Treat those as the correctness bar for a change.
+> Unit tests: `npm run test -w frontend` (Vitest). Browser smoke tests:
+> `npm run test:e2e -w frontend` (Playwright). CI also runs lint, type checks,
+> schema validation, a migration drift gate, a production build, a secret scan and
+> a dependency audit.
 
 ## Project structure
 
 ```
 frontend/       Next.js app — src/app (routes + api), src/components, hooks, lib, store, types
 backend/        Express API server (scaffold; routes migrate here over time)
-database/       Prisma — prisma/schema.prisma (59 models) + migrations + seed + rls.sql + storage.sql
+database/       Prisma — prisma/schema.prisma (82 models) + migrations + seed + rls.sql + storage.sql
 ai/             Shared AI logic (@vespor/ai)
 mobile-native/  Native SwiftUI iOS app
 android-native/ Native Kotlin/Compose Android app
