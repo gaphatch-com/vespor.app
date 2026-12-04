@@ -1,0 +1,226 @@
+"use client"
+import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
+import { api } from "@/features/workspace/use-workspace"
+import {
+  DRAFT_KEY,
+  emptyDraft,
+  readDraft,
+  stepsFor,
+  toPayload,
+  validateStep,
+  type Draft,
+  type Errors,
+  type StepId,
+} from "../draft"
+import { AboutStep } from "./about-step"
+import { TermStep } from "./term-step"
+import { SubjectsStep } from "./subjects-step"
+import { TimetableStep } from "./timetable-step"
+import { ReviewStep } from "./review-step"
+import "../onboarding.css"
+
+function store(draft: Draft | null) {
+  try {
+    if (draft) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+    else localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // Storage is optional: the draft stays in memory.
+  }
+}
+
+export function OnboardingFlow() {
+  const router = useRouter()
+  const [draft, setDraft] = useState<Draft>(emptyDraft)
+  const [step, setStep] = useState<StepId | null>(null)
+  const [errors, setErrors] = useState<Errors>({})
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState("")
+  const sending = useRef(false)
+
+  useEffect(() => {
+    let live = true
+    try {
+      const saved = readDraft(localStorage.getItem(DRAFT_KEY))
+      if (saved) setDraft(saved)
+    } catch {
+      // Storage is unavailable: start empty.
+    }
+    // A student who is already set up must not run this again: the API would
+    // overwrite their profile. If the check fails, setup stays usable.
+    api<unknown[]>("subjects")
+      .then((subjects) => {
+        if (!live) return
+        if (Array.isArray(subjects) && subjects.length)
+          router.replace("/workspace")
+        else setReady(true)
+      })
+      .catch((error: Error) => {
+        if (!live) return
+        setFailure(error.message)
+        setReady(true)
+      })
+    return () => {
+      live = false
+    }
+  }, [router])
+
+  const set = (next: Partial<Draft>) => {
+    setDraft((old) => {
+      const merged = { ...old, ...next }
+      store(merged)
+      return merged
+    })
+    setErrors({})
+  }
+
+  const goAfter = (next: Draft, from: StepId) => {
+    const all = stepsFor(next)
+    setErrors({})
+    setStep(all[all.indexOf(from) + 1])
+  }
+
+  const finish = async () => {
+    if (sending.current) return
+    for (const id of stepsFor(draft)) {
+      const found = validateStep(draft, id)
+      if (Object.keys(found).length) {
+        setErrors(found)
+        setStep(id)
+        return
+      }
+    }
+    sending.current = true
+    setBusy(true)
+    setFailure("")
+    try {
+      await api("onboarding/complete", "POST", toPayload(draft))
+      store(null)
+      router.replace("/workspace")
+    } catch (error) {
+      setFailure((error as Error).message)
+      sending.current = false
+      setBusy(false)
+    }
+  }
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (step === null) return setStep("about")
+    if (step === "review") return void finish()
+    const next = {
+      ...draft,
+      ...(step === "term" ? { skipTerm: false } : {}),
+      ...(step === "timetable" ? { skipTimetable: false } : {}),
+    }
+    const found = validateStep(next, step)
+    if (Object.keys(found).length) return setErrors(found)
+    set(next)
+    goAfter(next, step)
+  }
+
+  const skip = () => {
+    if (step !== "term" && step !== "timetable") return
+    const next = {
+      ...draft,
+      ...(step === "term" ? { skipTerm: true } : { skipTimetable: true }),
+    }
+    set(next)
+    goAfter(next, step)
+  }
+
+  if (!ready)
+    return (
+      <main className="mint ob">
+        <p role="status">Loading...</p>
+      </main>
+    )
+
+  const steps = stepsFor(draft)
+  const numbered = steps.filter((id) => id !== "review")
+  const position = step ? steps.indexOf(step) : -1
+  const back = () => {
+    setErrors({})
+    setStep(position > 0 ? steps[position - 1] : null)
+  }
+  const props = { draft, set, errors }
+
+  return (
+    <main className="mint ob">
+      <form className="ob-screen" onSubmit={submit} noValidate>
+        {step && step !== "review" && (
+          <>
+            <div className="ob-bar" aria-hidden="true">
+              {numbered.map((id, i) => (
+                <i key={id} data-done={i <= position || undefined} />
+              ))}
+            </div>
+            <p className="ob-count">
+              Step {position + 1} of {numbered.length}
+            </p>
+          </>
+        )}
+        {step === null && (
+          <>
+            <h1>Set up your workspace</h1>
+            <p>Takes a few minutes. You can change things later.</p>
+            {(
+              [
+                [
+                  "full",
+                  "Full setup",
+                  "Profile, term, attendance, subjects, timetable",
+                ],
+                ["quick", "Quick setup", "Profile and subjects only"],
+              ] as const
+            ).map(([path, title, text]) => (
+              <button
+                key={path}
+                type="button"
+                className="ob-card ob-choice"
+                aria-pressed={draft.path === path}
+                onClick={() => set({ path })}
+              >
+                <b>{title}</b>
+                <span>{text}</span>
+              </button>
+            ))}
+          </>
+        )}
+        {step === "about" && <AboutStep {...props} />}
+        {step === "term" && <TermStep {...props} />}
+        {step === "subjects" && <SubjectsStep {...props} />}
+        {step === "timetable" && <TimetableStep {...props} />}
+        {step === "review" && <ReviewStep draft={draft} edit={setStep} />}
+        <div className="ob-end">
+          {failure && <em role="alert">{failure}</em>}
+          <button className="ob-button" disabled={busy}>
+            {step === null
+              ? "Start"
+              : step === "review"
+                ? busy
+                  ? "Saving..."
+                  : "Finish setup"
+                : "Continue"}
+          </button>
+          {(step === "term" || step === "timetable") && (
+            <button type="button" className="ob-link" onClick={skip}>
+              Skip for now
+            </button>
+          )}
+          {step && (
+            <button
+              type="button"
+              className="ob-link"
+              disabled={busy}
+              onClick={back}
+            >
+              Back
+            </button>
+          )}
+        </div>
+      </form>
+    </main>
+  )
+}

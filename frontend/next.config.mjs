@@ -81,7 +81,9 @@ const securityHeaders = [
 
 // Routes of the retired web dashboard and onboarding.
 const RETIRED_APP_ROUTES = [
-  ...(process.env.NODE_ENV === "development" ? [] : ["workspace"]),
+  ...(process.env.NODE_ENV === "development"
+    ? []
+    : ["workspace", "onboarding"]),
   "dashboard",
   "ai",
   "attendance",
@@ -109,7 +111,6 @@ const RETIRED_APP_ROUTES = [
   "tasks",
   "timetable",
   "toolbox",
-  "onboarding",
 ]
 
 const nextConfig = {
