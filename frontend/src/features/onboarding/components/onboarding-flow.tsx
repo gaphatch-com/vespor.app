@@ -1,5 +1,11 @@
 "use client"
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react"
 import { useRouter } from "next/navigation"
 import { api } from "@/features/workspace/use-workspace"
 import {
@@ -38,6 +44,19 @@ export function OnboardingFlow() {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState("")
   const sending = useRef(false)
+  const form = useRef<HTMLFormElement>(null)
+  const shown = useRef<StepId | null>(null)
+
+  useEffect(() => {
+    if (shown.current === step) return
+    shown.current = step
+    setFailure("")
+    window.scrollTo(0, 0)
+    const heading = form.current?.querySelector("h1")
+    if (!heading) return
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  }, [step])
 
   useEffect(() => {
     let live = true
@@ -120,7 +139,14 @@ export function OnboardingFlow() {
     goAfter(next, step)
   }
 
-  const skip = () => {
+  // The second click of a double click lands on the next screen's button.
+  const repeated = (event: MouseEvent) => {
+    if (event.detail > 1) event.preventDefault()
+    return event.detail > 1
+  }
+
+  const skip = (event: MouseEvent) => {
+    if (repeated(event)) return
     if (step !== "term" && step !== "timetable") return
     const next = {
       ...draft,
@@ -148,7 +174,7 @@ export function OnboardingFlow() {
 
   return (
     <main className="mint ob">
-      <form className="ob-screen" onSubmit={submit} noValidate>
+      <form ref={form} className="ob-screen" onSubmit={submit} noValidate>
         {step && step !== "review" && (
           <>
             <div className="ob-bar" aria-hidden="true">
@@ -192,10 +218,12 @@ export function OnboardingFlow() {
         {step === "term" && <TermStep {...props} />}
         {step === "subjects" && <SubjectsStep {...props} />}
         {step === "timetable" && <TimetableStep {...props} />}
-        {step === "review" && <ReviewStep draft={draft} edit={setStep} />}
+        {step === "review" && (
+          <ReviewStep draft={draft} edit={setStep} busy={busy} />
+        )}
         <div className="ob-end">
           {failure && <em role="alert">{failure}</em>}
-          <button className="ob-button" disabled={busy}>
+          <button className="ob-button" disabled={busy} onClick={repeated}>
             {step === null
               ? "Start"
               : step === "review"

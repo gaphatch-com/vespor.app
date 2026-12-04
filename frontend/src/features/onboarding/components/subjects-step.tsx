@@ -32,6 +32,7 @@ export function SubjectsStep({ draft, set, errors }: StepProps) {
               label="Credits"
               inputMode="numeric"
               value={s.credits}
+              error={errors[`${s.id}.credits`]}
               onChange={(e) => edit(s.id, { credits: e.target.value })}
             />
           </div>

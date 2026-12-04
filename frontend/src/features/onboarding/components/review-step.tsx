@@ -30,9 +30,11 @@ const TITLES = {
 export function ReviewStep({
   draft,
   edit,
+  busy,
 }: {
   draft: Draft
   edit: (step: StepId) => void
+  busy: boolean
 }) {
   return (
     <>
@@ -45,6 +47,7 @@ export function ReviewStep({
               <button
                 type="button"
                 className="ob-link"
+                disabled={busy}
                 onClick={() => edit(step)}
               >
                 Edit<span className="ob-sr"> {TITLES[step]}</span>

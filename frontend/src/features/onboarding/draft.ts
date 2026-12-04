@@ -90,7 +90,8 @@ export function validateStep(d: Draft, step: StepId): Errors {
     for (const s of d.subjects) {
       if (!s.name.trim()) errors[s.id] = "Enter the subject name."
       else if (s.credits.trim() && !wholeBetween(s.credits, 0, 30))
-        errors[s.id] = "Credits must be a whole number from 0 to 30."
+        errors[`${s.id}.credits`] =
+          "Credits must be a whole number from 0 to 30."
     }
   }
   if (step === "timetable" && hasTerm(d) && !d.skipTimetable) {

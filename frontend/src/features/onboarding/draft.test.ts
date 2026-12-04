@@ -32,6 +32,18 @@ const filled = (): Draft => ({
   ],
 })
 
+describe("subject errors", () => {
+  it("keys a credits error apart from the name error", () => {
+    const d = filled()
+    d.subjects[0].credits = "99"
+    const errors = validateStep(d, "subjects")
+    expect(errors["a.credits"]).toBe(
+      "Credits must be a whole number from 0 to 30."
+    )
+    expect(errors.a).toBeUndefined()
+  })
+})
+
 describe("stepsFor", () => {
   it("shows the timetable only on full setup with a term", () => {
     expect(stepsFor(filled())).toEqual([
