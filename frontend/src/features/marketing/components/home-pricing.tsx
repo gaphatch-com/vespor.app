@@ -7,6 +7,7 @@ import {
 } from "@/features/marketing/components/ui"
 import { PublicPageHeading } from "@/features/marketing/components/public-page-heading"
 import { PRO_PRICE } from "@/features/marketing/marketing"
+import { filesAndAiEnabled } from "@/lib/beta-scope"
 
 export function HomePricing() {
   return (
@@ -22,8 +23,12 @@ export function HomePricing() {
                   price: "\u20b90",
                   items: [
                     "Attendance, timetable, tasks and CGPA",
-                    "Up to 5 subjects and 1 GB storage",
-                    "3 AI generations each day",
+                    ...(filesAndAiEnabled()
+                      ? [
+                          "Up to 5 subjects and 1 GB storage",
+                          "3 AI generations each day",
+                        ]
+                      : ["Up to 5 subjects"]),
                   ],
                   pro: false,
                 },
@@ -32,8 +37,12 @@ export function HomePricing() {
                   price: PRO_PRICE,
                   items: [
                     "Everything in Free",
-                    "Unlimited subjects and AI generations",
-                    "10 GB storage and an exam study plan",
+                    ...(filesAndAiEnabled()
+                      ? [
+                          "Unlimited subjects and AI generations",
+                          "10 GB storage and an exam study plan",
+                        ]
+                      : ["Unlimited subjects"]),
                   ],
                   pro: true,
                 },

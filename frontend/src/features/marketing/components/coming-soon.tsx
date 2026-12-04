@@ -45,7 +45,7 @@ export function DecodeText({ text, className }: { text: string; className?: stri
 const PEEKS = [
   { front: "Peek #1", hint: "You'll always know if you can skip a class.", tint: "from-[#e3f7ec] to-[#c8f0dc]" },
   { front: "Peek #2", hint: "Your week, sorted before it starts.", tint: "from-[#fff6d6] to-[#ffe7a3]" },
-  { front: "Peek #3", hint: "Notes that quiz you back.", tint: "from-[#e6f6fd] to-[#cdeefb]" },
+  { front: "Peek #3", hint: "Every deadline, sorted for you.", tint: "from-[#e6f6fd] to-[#cdeefb]" },
 ]
 
 /** Locked cards that flip to one cryptic hint each. */
