@@ -2,18 +2,52 @@
 
 Updated 2026-12-03. This is the current status summary; older sprint checklists are historical.
 
+## Sprint 2 verification and release readiness — December 4
+
+Sprint 1 closed on December 4 with all seven issues Done. Sprint 2 is active December 4–18 (IST), using the same two-week duration, on the [Vespor board](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234). [VAS-8](https://gaphatch.atlassian.net/browse/VAS-8) is In Progress and is the first high-priority work item by board rank.
+
+Production sign-in returned HTTP 200, signup redirected to the waitlist, and signed-out file and attendance APIs returned HTTP 401. All 20 focused launch-gate and account-relink tests passed. The approved Google-backed Clerk account opened the production dashboard. Clerk sign-out cleared access to the account API. Production email sign-in passed after code entry. The protected account endpoint returned the expected account and a Clerk ID. A read-only check confirmed exactly one app row for the verified QA email, linked to the current production Clerk ID and retaining subject records. Signed-in beta denial and a controlled before-and-after legacy relink remain open. The documented demo fixture has one production database row with five subjects and no matching production Clerk identity. Mailbox access was confirmed and the baseline captured the app user ID and all five subject IDs. Clerk still showed the email verification form after the signup attempt, and the demo production identity was absent. Beta denial and relinking verification are pending completed signup.
+
+Rechecked December 4 at about 14:57 IST: the 20 gate and relink tests passed. Signed out on `vespor.app`, `/sign-up` redirected to `/waitlist`, `/dashboard`, `/subjects` and `/attendance` redirected to `/launching-soon`, the user, files and attendance APIs returned 401, and a bad Clerk webhook signature returned 400. The founder decided to use only their own account, so no demo user was created in Clerk Production. Signed-in beta denial (403 `launch_gate`) and the controlled before-and-after legacy relink remain unverified on production.
+
+## Marketing homepage release QA — December 4
+
+The founder approved both previews for [VAS-24](https://gaphatch.atlassian.net/browse/VAS-24). [PR #247](https://github.com/gaphatch-com/vespor.app/pull/247) merged at `01466b1` after all checks passed, including the dependency audit after updating transitive DOMPurify to 3.5.1. VAS-24 is done.
+
+[VAS-21](https://gaphatch.atlassian.net/browse/VAS-21) is Done. Vercel promoted the merged build at `01466b1` to `vespor.app` and `app.vespor.app`. The rollback target is `dpl_AZKsyCh8euTb5SwmZCUUgnb6itfR`. [Vercel deployment](https://vercel.com/nishams-projects-12e66ec9/vespor/CdCYfDSreYG1eA3TfX2y69rfvoPP).
+
+Live Chromium checks passed at 1440, 390, and 320 px for homepage layout, pricing, canonical metadata, and signup routing. Keyboard skip navigation passed on desktop and mobile, and the public privacy and terms pages returned HTTP 200. A Google-verified live waitlist submission showed the confirmation and one matching registration in the admin view after reload.
+
+Production Lighthouse performance was 97 on desktop and 98 median on mobile (78, 98, 99) against the target of 85. The two isolated mobile reruns had a 1.4 s Largest Contentful Paint. Accessibility scored 100 on both desktop and mobile.
+
 ## Sprint 1 and lifecycle backlog — December 3
 
-Sprint 1 is active December 3–17 (IST). The [Vespor board](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234) contains the website iteration (VAS-24), stabilization PR (VAS-25), Clerk DNS (VAS-5), production cutover (VAS-6), webhook verification (VAS-7), and restoring workspace attendance marks (VAS-63).
+Sprint 1 was originally scheduled for December 3–17 (IST). The [Vespor board](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234) contains the website iteration (VAS-24), stabilization PR (VAS-25), Clerk DNS (VAS-5), production cutover (VAS-6), webhook verification (VAS-7), and restoring workspace attendance marks (VAS-63).
 
-- [PR #237](https://github.com/gaphatch-com/vespor.app/pull/237) initially failed the build because three imported stylesheets were missing. Commit `826f720` restores the missing files. [Replacement CI](https://github.com/gaphatch-com/vespor.app/actions/runs/47057754647) passed. [VAS-63](https://gaphatch.atlassian.net/browse/VAS-63) fixes attendance reload using saved session records from the existing account-scoped day endpoint. The workspace restores present, absent, and cancelled marks by slot. The production build redirects both workspace routes to the launch page and keeps registration on the waitlist. Reopening student web routes requires the acceptance work in [VAS-59](https://gaphatch.atlassian.net/browse/VAS-59).
+- [PR #237](https://github.com/gaphatch-com/vespor.app/pull/237) initially failed the build because three imported stylesheets were missing. Commit `826f720` restores the missing files. [Replacement CI](https://github.com/gaphatch-com/vespor.app/actions/runs/47057754647) passed. [VAS-63](https://gaphatch.atlassian.net/browse/VAS-63) fixes attendance reload using saved session records from the existing account-scoped day endpoint. The workspace restores present, absent, and cancelled marks by slot. The production build redirects both workspace routes to the launch page and keeps registration on the waitlist. Reopening student web routes requires the acceptance work in [VAS-59](https://gaphatch.atlassian.net/browse/VAS-59). The final [GitHub CI run](https://github.com/gaphatch-com/vespor.app/actions/runs/47059315240) passed, and PR #237 merged into main at `9118727`. Production rollout is tracked separately.
 - Public DNS returned Namecheap nameservers and no CNAME answers for the five required Clerk records. Registrar access is needed before DNS writes and the coordinated Vercel cutover.
 - The public website footer uses the launch-stage CTA label so store links display “Get the app” when configured. The change is local. Lint, the production build, Prisma validation, and five marketing tests passed.
-- The [lifecycle backlog](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234/backlog) now has 11 epics and 52 tasks. The new epics cover foundation and onboarding (VAS-28), student workspace (VAS-35), AI study tools (VAS-29), community (VAS-33), launch and post-launch operations (VAS-36), and deferred Phase 2/3 work (VAS-31). Existing implementation stays subject to verification before tasks are closed.
+- The [lifecycle backlog](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234/backlog) now has 11 epics and 53 tasks. The new epics cover foundation and onboarding (VAS-28), student workspace (VAS-35), AI study tools (VAS-29), community (VAS-33), launch and post-launch operations (VAS-36), and deferred Phase 2/3 work (VAS-31). Existing implementation stays subject to verification before tasks are closed.
+
+## Production deployment — December 3
+
+[VAS-64](https://gaphatch.atlassian.net/browse/VAS-64) shipped in [PR #240](https://github.com/gaphatch-com/vespor.app/pull/240), merged at `c0dd33d`. Vercel promoted [deployment dpl_D1nkiMAej2WjkbszLEuz1k4HXnj2](https://vercel.com/nishams-projects-12e66ec9/vespor/D1nkiMAej2WjkbszLEuz1k4HXnj2) to both `vespor.app` and `app.vespor.app`. The build includes PR #237. The previous deployment, `dpl_7BA3eQFNQr8TjgCU8DZpH4DVvB8U`, is the rollback target.
+
+Upload reservations stay private until the object is stored. On the owner's next upload after 15 minutes, stale reservations are cleaned up and quota is released after storage confirms cleanup. Seven focused tests exercised interruption, failed cleanup, quota, and a concurrent delete. All 228 frontend tests, lint, build, Prisma validation, API contract, and PR CI passed.
+
+Live checks confirmed homepage and waitlist returned 200, workspace and signup redirects remained in place, and signed-out file and attendance endpoints returned 401. The upload race tests ran outside production.
+
+Public DNS still has none of the five Clerk CNAMEs. Namecheap access is needed before production key cutover or webhook verification. Vercel Production does not have `CLERK_WEBHOOK_SECRET`.
 
 ## Beta V1 release
 
 The Jira [Beta V1 release](https://gaphatch.atlassian.net/projects/VAS/versions/10039) is unreleased and has no release date. Its Fix Version tracks Sprint 1 and Sprint 2 work, plus backlog tasks for app foundation, student workflows, AI study tools, community, production readiness, beta rollout, and immediate production smoke tests. Deferred integrations and native release work, Phase 2/3 planning, and ongoing post-launch operations stay in the lifecycle backlog.
+
+## Clerk production DNS — December 3
+
+[VAS-5](https://gaphatch.atlassian.net/browse/VAS-5) is done. Saved all five production Clerk CNAMEs in Namecheap. Clerk verified both authentication CNAMEs and all three email CNAMEs. Added Clerk's monitoring-only `_dmarc` TXT record (`v=DMARC1; p=none;`) after confirming no existing DMARC policy. Public resolvers now serve it. Verified TLS on `clerk.vespor.app` and `accounts.vespor.app`, including the account portal sign-in screen in a browser.
+
+[VAS-6](https://gaphatch.atlassian.net/browse/VAS-6) and [VAS-7](https://gaphatch.atlassian.net/browse/VAS-7) are done. Vercel Production uses its dedicated Clerk keys and webhook signing secret on deployment `dpl_AZKsyCh8euTb5SwmZCUUgnb6itfR` from `2af0a0b`. Preview retains its development keys. On December 4, verified the completed Google portal sign-in via the authenticated Vespor user API. Clerk's signed Production `user.created` delivery `01M8Y3086YM4G83HQJZP2QEGM2` carried the same Clerk user ID and returned HTTP 200 with `received: true`. The invalid-signature check returned HTTP 400. On December 4, revoked the original never-used `Vercel Production` key after Clerk email verification and confirmed the active `Vercel Production Runtime` key remains listed.
 
 ## External service setup — December 2
 
