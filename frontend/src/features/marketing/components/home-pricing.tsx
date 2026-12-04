@@ -15,7 +15,7 @@ export function HomePricing() {
         <Container>
           <PublicPageHeading as="h2" title="Pricing" />
           <div className="mx-auto max-w-4xl">
-            <div className="grid grid-cols-2 gap-2 rounded-[30px] border border-m-line bg-m-surface p-2 sm:p-3">
+            <div className="grid gap-2 rounded-[30px] border border-m-line bg-m-surface p-2 min-[360px]:grid-cols-2 sm:p-3">
               {[
                 {
                   name: "Free",

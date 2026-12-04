@@ -8,6 +8,13 @@
 
 ---
 
+## Marketing homepage verification — December 4
+
+[VAS-24](https://gaphatch.atlassian.net/browse/VAS-24) finishes the current homepage by stacking the pricing cards below 360 px and using the launch-stage CTA label and destination in the footer. The existing layout and copy were used for the desktop and mobile review.
+
+The full-site production build passed Chromium checks at 1440, 390, and 320 px for overflow, hero images, feature and pricing links, mobile menu focus and Escape, and navigation to the waitlist. Lint, build, Prisma validation, and 227 frontend tests passed. Founder review is pending before the VAS-21 release QA handoff.
+
+
 ## 0. Current State & Timeline Reality
 
 _Last updated: Jul 6, 2026 — **MVP shipped and live**; the Clerk-keys blocker described below is resolved (Clerk connected since Jul 3). Kept for history; see `docs/project-space/master-overview.md` for current state._

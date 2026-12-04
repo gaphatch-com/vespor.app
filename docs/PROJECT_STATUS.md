@@ -2,6 +2,13 @@
 
 Updated 2026-12-03. This is the current status summary; older sprint checklists are historical.
 
+## Marketing homepage verification — December 4
+
+[VAS-24](https://gaphatch.atlassian.net/browse/VAS-24) finishes the current homepage by stacking the pricing cards below 360 px and using the launch-stage CTA label and destination in the footer. The existing layout and copy were used for the desktop and mobile review.
+
+The full-site production build passed Chromium checks at 1440, 390, and 320 px for overflow, hero images, feature and pricing links, mobile menu focus and Escape, and navigation to the waitlist. Lint, build, Prisma validation, and 227 frontend tests passed. Founder review is pending before the VAS-21 release QA handoff.
+
+
 ## Sprint 1 and lifecycle backlog — December 3
 
 Sprint 1 is active December 3–17 (IST). The [Vespor board](https://gaphatch.atlassian.net/jira/software/projects/VAS/boards/234) contains the website iteration (VAS-24), stabilization PR (VAS-25), Clerk DNS (VAS-5), production cutover (VAS-6), webhook verification (VAS-7), and restoring workspace attendance marks (VAS-63).
