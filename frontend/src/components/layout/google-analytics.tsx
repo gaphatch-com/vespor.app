@@ -21,10 +21,7 @@ const publicPages = new Set([
   "/waitlist",
 ])
 
-type AnalyticsWindow = Window & {
-  dataLayer?: unknown[]
-  [disableFlag: `ga-disable-${string}`]: boolean | undefined
-}
+type AnalyticsWindow = Window & { dataLayer?: unknown[] }
 
 export function GoogleAnalytics() {
   const pathname = usePathname()
@@ -60,7 +57,7 @@ export function GoogleAnalytics() {
       : ""
     if (!configured.current) {
       configured.current = true
-      browser[`ga-disable-${measurementId}`] = true
+      Object.assign(browser, { [`ga-disable-${measurementId}`]: true })
       // The loader consumes this queue as soon as it executes.
       gtag("js", new Date())
       gtag("set", { send_page_view: false, page_location, page_referrer })
@@ -78,7 +75,7 @@ export function GoogleAnalytics() {
     }
 
     // The destination can emit a bootstrap view while the loader initializes.
-    browser[`ga-disable-${measurementId}`] = false
+    Object.assign(browser, { [`ga-disable-${measurementId}`]: false })
     gtag("set", { page_location, page_referrer })
     gtag("event", "page_view", {
       page_location,
