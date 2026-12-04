@@ -11,6 +11,7 @@ import {
   PRO_MONTHLY_PRICE_INR,
   SITE_MODE,
 } from "@/features/marketing/marketing"
+import { filesAndAiEnabled } from "@/lib/beta-scope"
 
 export const metadata: Metadata = { alternates: { canonical: "/" } }
 
@@ -20,8 +21,9 @@ const jsonLd = {
   name: "Vespor",
   applicationCategory: "EducationApplication",
   operatingSystem: "iOS, Android",
-  description:
-    "Attendance with bunk margins, timetable, marks and CGPA, and AI study tools for college students.",
+  description: filesAndAiEnabled()
+    ? "Attendance with bunk margins, timetable, marks and CGPA, and AI study tools for college students."
+    : "Attendance with bunk margins, timetable, tasks, marks and CGPA for college students.",
   offers: [
     { "@type": "Offer", price: "0", priceCurrency: "INR", name: "Free" },
     {

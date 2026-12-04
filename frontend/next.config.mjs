@@ -79,11 +79,11 @@ const securityHeaders = [
   },
 ]
 
-// Routes of the retired web dashboard and onboarding.
+// Routes of the retired web dashboard and onboarding. /workspace is not one of
+// them: middleware sends signed-out visitors to sign-in and applies the launch
+// gate (ADMIN_EMAILS / BETA_EMAILS) to everyone else.
 const RETIRED_APP_ROUTES = [
-  ...(process.env.NODE_ENV === "development"
-    ? []
-    : ["workspace", "onboarding"]),
+  ...(process.env.NODE_ENV === "development" ? [] : ["onboarding"]),
   "dashboard",
   "ai",
   "attendance",

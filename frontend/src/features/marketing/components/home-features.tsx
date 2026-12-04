@@ -8,6 +8,7 @@ import {
 } from "@/features/marketing/components/previews"
 import { WidgetImage } from "@/features/marketing/components/widget-image"
 import { Chip, Container, Eyebrow } from "@/features/marketing/components/ui"
+import { filesAndAiEnabled } from "@/lib/beta-scope"
 
 type Visual =
   | {
@@ -92,6 +93,10 @@ const BLOCKS: Block[] = [
   },
 ]
 
+const VISIBLE_BLOCKS = BLOCKS.filter(
+  (b) => b.id !== "study" || filesAndAiEnabled()
+)
+
 function BlockVisual({
   visual,
   priority = false,
@@ -163,7 +168,7 @@ export function HomeFeatures() {
       </div>
 
       <FeatureStack
-        items={BLOCKS.map((b, i) => ({
+        items={VISIBLE_BLOCKS.map((b, i) => ({
           id: b.id,
           tint: b.tint,
           copy: (

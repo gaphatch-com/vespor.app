@@ -15,6 +15,10 @@ Mode picker, grade scale, AI, file upload, payments, opening sign-up, and openin
 `/onboarding` or `/workspace` in production (VAS-59). No schema change and no API
 change.
 
+Update, same day: main now serves `/workspace` to invited users in production
+(PR 251). `/onboarding` stays retired there, so the workspace redirects to it in
+development only.
+
 ## Flow
 
 Route: `/onboarding`. A start screen offers two paths.

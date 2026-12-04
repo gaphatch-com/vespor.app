@@ -1,6 +1,11 @@
 import { webBetaEnabled } from "@/lib/auth/web-beta"
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
-import { NextResponse } from "next/server"
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server"
+import { blockedInBeta } from "@/lib/beta-scope"
 import { launchGate } from "@/lib/auth/launch-gate-clerk"
 import { devBypassRequested } from "@/lib/auth/dev-bypass"
 
@@ -79,7 +84,7 @@ function passthrough() {
   return NextResponse.next()
 }
 
-export default devBypass
+const authMiddleware = devBypass
   ? passthrough
   : hasClerk
     ? clerkMiddleware(async (auth, req) => {
@@ -128,6 +133,14 @@ export default devBypass
           { status: 503 }
         )
       }
+
+// Features cut from the web beta are refused before auth, in every mode.
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  if (blockedInBeta(req.nextUrl.pathname, req.method)) {
+    return NextResponse.json({ error: "not_in_beta" }, { status: 403 })
+  }
+  return authMiddleware(req, event)
+}
 
 export const config = {
   matcher: [
