@@ -157,6 +157,27 @@ export function toPayload(d: Draft) {
   }
 }
 
+const hasStrings = (value: unknown, keys: string[]) =>
+  typeof value === "object" &&
+  value !== null &&
+  keys.every(
+    (key) => typeof (value as Record<string, unknown>)[key] === "string"
+  )
+
+function validContents(d: Draft) {
+  return (
+    (d.path === "full" || d.path === "quick") &&
+    (d.stream === "" || STREAMS.some(([value]) => value === d.stream)) &&
+    hasStrings(d.term, ["number", "startDate", "endDate"]) &&
+    d.subjects.every((s) => hasStrings(s, ["id", "name", "code", "credits"])) &&
+    d.slots.every(
+      (s) =>
+        hasStrings(s, ["id", "subjectId", "startTime", "endTime", "room"]) &&
+        DAYS.includes(s.day)
+    )
+  )
+}
+
 export function readDraft(raw: string | null): Draft | null {
   if (!raw) return null
   try {
@@ -169,7 +190,7 @@ export function readDraft(raw: string | null): Draft | null {
       if (Array.isArray(base[key])) return Array.isArray(value[key])
       return value[key] !== null && typeof value[key] === typeof base[key]
     })
-    return shaped ? (value as Draft) : null
+    return shaped && validContents(value) ? (value as Draft) : null
   } catch {
     return null
   }

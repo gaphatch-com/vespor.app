@@ -149,6 +149,26 @@ describe("removeSubject", () => {
 })
 
 describe("readDraft", () => {
+  const { subjects, slots, term } = filled()
+  it.each([
+    { subjects: [null] },
+    { subjects: [{}] },
+    { subjects: [{ ...subjects[0], credits: 4 }] },
+    { slots: [null] },
+    { slots: [{}] },
+    { slots: [{ ...slots[0], room: null }] },
+    { slots: [{ ...slots[0], day: "XYZ" }] },
+    { term: {} },
+    { term: { ...term, number: 3 } },
+    { path: "x" },
+    { stream: "x" },
+  ])("rejects a malformed draft: %j", (bad) => {
+    expect(readDraft(JSON.stringify({ ...filled(), ...bad }))).toBeNull()
+  })
+  it("accepts a quick draft with no stream", () => {
+    const d: Draft = { ...filled(), path: "quick", stream: "" }
+    expect(readDraft(JSON.stringify(d))).toEqual(d)
+  })
   it("round-trips and rejects unreadable values", () => {
     expect(readDraft(JSON.stringify(filled()))).toEqual(filled())
     expect(readDraft(null)).toBeNull()
