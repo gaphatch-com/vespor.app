@@ -15,7 +15,7 @@ const ALL_GROUPS = [
     links: [
       { href: "/#features", label: "Features" },
       { href: "/#pricing", label: "Pricing" },
-      { href: getPrimaryCta().href, label: "Sign up" },
+      getPrimaryCta(),
     ],
   },
 ]
