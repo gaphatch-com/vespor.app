@@ -1,9 +1,9 @@
 import { headers } from "next/headers"
 import { NextResponse } from "next/server"
-import { Webhook } from "svix"
 import type { WebhookEvent } from "@clerk/nextjs/server"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { verifyClerkWebhook } from "@/lib/auth/clerk-webhook"
 import { relinkUserByVerifiedEmail } from "@/lib/auth/clerk-relink"
 import { sendEmail, waitlistEmail, welcomeEmail } from "@/lib/notifications/email"
 import {
@@ -48,11 +48,11 @@ export async function POST(req: Request) {
 
   let evt: WebhookEvent
   try {
-    evt = new Webhook(secret).verify(body, {
+    evt = verifyClerkWebhook(secret, body, {
       "svix-id": svixId,
       "svix-timestamp": svixTimestamp,
       "svix-signature": svixSignature,
-    }) as WebhookEvent
+    })
   } catch (err) {
     console.error("Clerk webhook verification failed:", err)
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 })
