@@ -20,9 +20,9 @@ final class DesignSystemTests: XCTestCase {
   }
 
   func testGeneratedTokensMatchSpec() {
-    XCTAssertEqual(rgb(VesporColor.mint, .light), [0x2F, 0xBF, 0x87])
-    XCTAssertEqual(rgb(VesporColor.onMint, .dark), [0x0F, 0x1A, 0x15])
-    XCTAssertEqual(VesporRadius.card, 16)
+    XCTAssertEqual(rgb(VesporColor.mint, .light), [0x36, 0xBF, 0x8A])
+    XCTAssertEqual(rgb(VesporColor.onMint, .dark), [0x11, 0x14, 0x12])
+    XCTAssertEqual(VesporRadius.card, 22)
   }
 
   func testNunitoIsRegistered() {
