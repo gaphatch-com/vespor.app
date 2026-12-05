@@ -14,6 +14,7 @@ import { SignOutButton } from "@clerk/nextjs"
 import { DeleteAccountRow } from "./delete-account-row"
 import { clock, dayKey, focusRemaining, type Entity } from "./model"
 import { TimeTracker } from "./time-tracker"
+import { StudyCalendar } from "./study-calendar"
 import type { Workspace } from "./use-workspace"
 import { AddButton, Empty, Panel, PageTitle } from "./components"
 export function FocusCard({
@@ -268,6 +269,7 @@ export function FocusView({ w }: { w: Workspace }) {
       <div className="dw-focus-layout">
         <FocusCard w={w} expanded />
         <div>
+          <StudyCalendar w={w} />
           <Panel title="Time invested" aside={<Clock3 size={18} />}>
             <div className="dw-focus-total">
               <strong>

@@ -43,3 +43,19 @@ API, schema and data changes. Dark theme.
 ## Checks
 
 Browser at desktop and mobile widths, every workspace page, unit tests, lint, build.
+
+## Second pass: card dashboard (approved from a mockup, 2026-12-05)
+
+Replaces the "Layout" and widget stat row above.
+
+- Main: next class hero, four progress tiles (attendance, tasks done, focus today,
+  habits), today's classes (only when there are any, so each can be marked), your
+  subjects (weakest attendance first), up next beside focus this week.
+- Rail: today's progress ring, quick actions, upcoming (next seven days), timer,
+  daily habits, feedback link.
+- Today's progress is the share of today's classes marked, habits logged and due or
+  overdue tasks completed.
+- The widget chooser and the study heatmap are removed. The study calendar moves to
+  the Focus page.
+- Header drops the page pill and Add button. The sidebar starts labelled at 1200px
+  and wider.
