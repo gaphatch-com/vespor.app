@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
-import { Bell, Cloud, X } from "lucide-react"
+import { Bell, X } from "lucide-react"
 import type { Task } from "./model"
 
 export function HeaderStatus({
@@ -10,13 +10,7 @@ export function HeaderStatus({
   tasks: Task[]
   onTasks: () => void
 }) {
-  const [now, setNow] = useState<Date | null>(null)
   const [open, setOpen] = useState(false)
-  useEffect(() => {
-    setNow(new Date())
-    const interval = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(interval)
-  }, [])
   useEffect(() => {
     if (!open) return
     const escape = (e: KeyboardEvent) => {
@@ -69,32 +63,6 @@ export function HeaderStatus({
             </button>
           </section>
         )}
-      </div>
-      <time className="dw-live-time" suppressHydrationWarning>
-        {now
-          ? now
-              .toLocaleTimeString("en-IN", {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
-              })
-              .toUpperCase()
-          : "—"}
-      </time>
-      <div className="dw-header-weather">
-        <span>
-          {now
-            ? now.toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                weekday: "long",
-              })
-            : "—"}
-        </span>
-        <div>
-          <Cloud size={21} />
-          <span>Weather unavailable</span>
-        </div>
       </div>
     </div>
   )

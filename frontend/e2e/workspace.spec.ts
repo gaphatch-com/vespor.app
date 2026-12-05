@@ -17,10 +17,6 @@ const openSubjects = (page: Page) =>
     .first()
     .click()
 
-test("preview says it uses sample data", async ({ page }) => {
-  await expect(page.getByText("Explore with sample data")).toBeVisible()
-})
-
 test("subject details switch between tabs", async ({ page }) => {
   await openSubjects(page)
   await expect(

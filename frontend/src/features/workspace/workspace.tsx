@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarDays,
-  Check,
   ChevronRight,
   CircleHelp,
   Folder,
@@ -19,13 +18,12 @@ import {
   Leaf,
   ListTodo,
   NotebookPen,
-  Plus,
   Settings,
   Timer,
 } from "lucide-react"
-import { useWorkspace, type Workspace } from "./use-workspace"
-import { dayKey, subjectName, weekday, type Entity, type Page } from "./model"
-import { AddDialog, Empty, Go, Panel, TaskRow } from "./components"
+import { useWorkspace } from "./use-workspace"
+import type { Entity, Page } from "./model"
+import { AddDialog } from "./components"
 import {
   FilesView,
   MarksView,
@@ -34,23 +32,11 @@ import {
   TasksView,
 } from "./academic-views"
 import { NotesView } from "./notes-view"
-import {
-  FocusCard,
-  FocusView,
-  HabitList,
-  LifeView,
-  SettingsView,
-} from "./daily-views"
-import {
-  BackgroundSettings,
-  useWorkspaceBackground,
-} from "./workspace-background"
+import { FocusView, LifeView, SettingsView } from "./daily-views"
 import { WorkspaceSearch } from "./workspace-search"
 import { WorkspaceHeader } from "./workspace-header"
-import { StudyHeatmap } from "./study-heatmap"
-import { WidgetStrip } from "./widget-strip"
 import { WorkspaceSkeleton } from "./workspace-skeleton"
-import { StudyCalendar } from "./study-calendar"
+import { TodayView } from "./today-view"
 import "./workspace.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
@@ -146,7 +132,6 @@ function WorkspaceScreen({
   useEffect(() => {
     if (sendToOnboarding) router.replace("/onboarding")
   }, [sendToOnboarding, router])
-  const background = useWorkspaceBackground()
   const [page, setPage] = useState<Page>("Today")
   const [add, setAdd] = useState<Entity | null>(null)
   const [search, setSearch] = useState("")
@@ -187,15 +172,6 @@ function WorkspaceScreen({
     <div
       className={`mint dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
     >
-      <div
-        className="dw-background-image"
-        style={
-          background.image
-            ? { backgroundImage: `url("${background.image}")` }
-            : undefined
-        }
-        aria-hidden="true"
-      />
       <a className="dw-skip" href="#workspace-main">
         Skip to workspace
       </a>
@@ -295,17 +271,6 @@ function WorkspaceScreen({
               {w.busy ? "Saving…" : w.saved}
             </div>
           )}
-          {preview && (
-            <div className="dw-preview-note">
-              Explore with sample data. Preview records stay in this browser and
-              are not synced to an account.
-              {process.env.NEXT_PUBLIC_WEB_BETA === "true" && (
-                <Link href="/sign-in">
-                  Sign in instead <ArrowUpRight size={13} />
-                </Link>
-              )}
-            </div>
-          )}
           {w.error && (
             <div className="dw-inline-error" role="alert">
               <span>{w.error}</span>
@@ -324,7 +289,7 @@ function WorkspaceScreen({
           ) : (
             <>
               {page === "Today" && (
-                <Today w={w} navigate={navigate} add={setAdd} />
+                <TodayView w={w} navigate={navigate} add={setAdd} />
               )}
               {page === "Plan" && <PlanView w={w} add={setAdd} />}
               {page === "Subjects" && (
@@ -350,12 +315,7 @@ function WorkspaceScreen({
               {page === "Marks" && <MarksView w={w} />}
               {page === "Focus" && <FocusView w={w} />}
               {page === "Life Track" && <LifeView w={w} add={setAdd} />}
-              {page === "Settings" && (
-                <SettingsView
-                  w={w}
-                  appearance={<BackgroundSettings background={background} />}
-                />
-              )}
+              {page === "Settings" && <SettingsView w={w} />}
             </>
           )}
         </main>
@@ -381,193 +341,5 @@ function WorkspaceScreen({
       )}
       {add && <AddDialog kind={add} w={w} onClose={() => setAdd(null)} />}
     </div>
-  )
-}
-function Today({
-  w,
-  navigate,
-  add,
-}: {
-  w: Workspace
-  navigate: (p: Page) => void
-  add: (e: Entity) => void
-}) {
-  const slots = w.data.slots
-    .filter((s) => s.day === weekday())
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
-  const tasks = w.data.tasks.filter((t) => !t.completed)
-  const weeks = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date()
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + i)
-    return d
-  })
-  return (
-    <>
-      <section className="dw-welcome-band">
-        <h1 className="dw-dashboard-title">Today at a glance</h1>
-        <WidgetStrip data={w.data} />
-      </section>
-      <div className="dw-dashboard">
-        <div className="dw-dashboard-main">
-          <Panel
-            className="dw-agenda-panel"
-            title="Your agenda"
-            aside={<Go onClick={() => navigate("Plan")}>View week</Go>}
-          >
-            <div className="dw-week-strip">
-              {weeks.map((d) => (
-                <button
-                  key={dayKey(d)}
-                  className={dayKey(d) === dayKey() ? "today" : ""}
-                  onClick={() => navigate("Plan")}
-                >
-                  <span>
-                    {d.toLocaleDateString("en-IN", { weekday: "short" })}
-                  </span>
-                  <strong>{d.getDate()}</strong>
-                  <i />
-                </button>
-              ))}
-            </div>
-            <div className="dw-timeline">
-              {slots.length ? (
-                slots.map((s, i) => (
-                  <div key={s.id} className="dw-timeline-item">
-                    <time>
-                      {s.startTime}
-                      <small>{s.endTime}</small>
-                    </time>
-                    <div className={`dw-class-block tone-${i % 4}`}>
-                      <header>
-                        <span>CLASS · {s.room || "Room not added"}</span>
-                        <BookOpen size={16} />
-                      </header>
-                      <h3>{subjectName(w.data, s.subjectId)}</h3>
-                      <footer>
-                        {w.marks[s.id] ? (
-                          <span className="dw-marked">
-                            <Check size={13} />
-                            {w.marks[s.id].toLowerCase()}
-                          </span>
-                        ) : (
-                          <span>
-                            {s.endTime < new Date().toTimeString().slice(0, 5)
-                              ? "How did it go?"
-                              : "Your attendance, your call"}
-                          </span>
-                        )}
-                        <div>
-                          {["PRESENT", "ABSENT", "CANCELLED"].map((status) => (
-                            <button
-                              className={
-                                w.marks[s.id] === status ? "selected" : ""
-                              }
-                              disabled={w.busy}
-                              key={status}
-                              aria-label={`Mark ${subjectName(w.data, s.subjectId)} ${status.toLowerCase()}`}
-                              onClick={() => void w.mark(s, status)}
-                            >
-                              {status[0] + status.slice(1).toLowerCase()}
-                            </button>
-                          ))}
-                        </div>
-                      </footer>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <Empty>No classes today. A little breathing room.</Empty>
-              )}
-            </div>
-          </Panel>
-          <Panel
-            className="dw-home-subjects"
-            title="Your subjects"
-            aside={<Go onClick={() => navigate("Subjects")}>All subjects</Go>}
-          >
-            {w.data.subjects.length ? (
-              <div className="dw-subject-shortcuts">
-                {w.data.subjects.map((subject) => (
-                  <button key={subject.id} onClick={() => navigate("Subjects")}>
-                    <span className="dw-subject-shortcut-icon">
-                      <BookOpen size={18} />
-                    </span>
-                    <span>
-                      <strong>{subject.name}</strong>
-                      <small>
-                        {subject.code || "Subject"} ·{" "}
-                        {subject.creditHours ?? "—"} credits
-                      </small>
-                    </span>
-                    <ChevronRight size={16} />
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <Empty>
-                No subjects yet.{" "}
-                <button className="dw-link" onClick={() => add("subjects")}>
-                  Add your first subject
-                </button>
-              </Empty>
-            )}
-          </Panel>
-          <Panel
-            className="dw-tasks-panel"
-            title="Up next"
-            aside={<Go onClick={() => navigate("Tasks")}>All tasks</Go>}
-          >
-            {tasks.length ? (
-              tasks
-                .slice(0, 4)
-                .map((t) => <TaskRow key={t.id} task={t} w={w} />)
-            ) : (
-              <Empty>You&apos;re all caught up. Enjoy a little space.</Empty>
-            )}
-            <button className="dw-add-task" onClick={() => add("tasks")}>
-              <Plus size={16} />
-              Add a task
-            </button>
-          </Panel>
-          <Panel
-            className="dw-activity-panel"
-            title="Study activity"
-            aside={<span className="dw-muted">Last 28 days</span>}
-          >
-            <StudyHeatmap sessions={w.data.sessions} />
-          </Panel>
-        </div>
-        <aside className="dw-dashboard-rail">
-          <StudyCalendar w={w} />
-          <FocusCard w={w} compact />
-          <Panel
-            className="dw-habits-panel"
-            title="Daily habits"
-            aside={<Leaf size={17} />}
-          >
-            <HabitList w={w} />
-            <button className="dw-add-task" onClick={() => add("habits")}>
-              <Plus size={15} />
-              Add a habit
-            </button>
-          </Panel>
-          <div className="dw-life-prompt">
-            <span className="dw-eyebrow">LIFE TRACK</span>
-            <h3>Keep life in balance.</h3>
-            <p>Check your habits and keep track of everyday expenses.</p>
-            <button onClick={() => navigate("Life Track")}>
-              Open Life Track <ArrowRight size={16} />
-            </button>
-          </div>
-          <Link href="mailto:hello@vespor.app" className="dw-feedback">
-            Something on your mind?
-            <br />
-            <strong>
-              Help shape Vespor <ArrowUpRight size={13} />
-            </strong>
-          </Link>
-        </aside>
-      </div>
-    </>
   )
 }

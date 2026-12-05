@@ -1,0 +1,136 @@
+/* Today dashboard: stat row, then a main column and a side rail. */
+.td-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.td-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.td-stats dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+.td-stats dl > div,
+.td-stats > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 14px;
+  background: rgb(var(--m-surface));
+}
+.td-stats svg {
+  color: rgb(var(--m-mint-deep));
+}
+.td-stats dt {
+  order: 2;
+  font-size: 13px;
+  color: rgb(var(--m-ink-muted));
+}
+.td-stats dd {
+  order: 1;
+  margin: 0;
+  font-family: var(--font-display-heading), sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+.td-stats > button {
+  margin-left: auto;
+  font-size: 13px;
+}
+.td-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 18px;
+}
+.td-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.td-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+.td-pair .dw-subject-shortcuts {
+  grid-template-columns: minmax(0, 1fr);
+}
+.td-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: rgb(var(--m-butter));
+  color: rgb(var(--m-on-butter));
+}
+.td-next p {
+  font-size: 13px;
+}
+.td-next h2 {
+  margin: 4px 0;
+  font-family: var(--font-display-heading), sans-serif;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.td-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dw-app .td-marks button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid rgb(var(--m-ink) / 0.25);
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  font-size: 12px;
+}
+.dw-app .td-marks button.selected {
+  border-color: rgb(var(--m-ink));
+  background: rgb(var(--m-ink));
+  color: rgb(var(--m-surface));
+}
+.td-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  font-size: 13px;
+  color: rgb(var(--m-mint-deep));
+}
+@media (max-width: 1100px) {
+  .td-grid,
+  .td-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The main column is wide enough to keep the due pill on the task line. */
+.dw-workspace-v3 .td-grid .dw-task-row {
+  flex-wrap: nowrap;
+}
+.dw-workspace-v3 .td-grid .dw-task-copy {
+  flex-basis: auto;
+}
+.dw-workspace-v3 .td-grid .dw-task-row .dw-pill {
+  margin-left: 0;
+}
