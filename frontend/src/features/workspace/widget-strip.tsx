@@ -7,18 +7,17 @@ import {
   BookOpen,
   Leaf,
   Wallet,
+  Pencil,
 } from "lucide-react"
 import { Modal } from "./components"
-import { MetricCard } from "./metric-card"
-import { AddWorkspaceControl } from "./add-workspace-control"
 import { dayKey, weekday, type Data } from "./model"
 const choices = [
-  { id: "classes", label: "Classes today", icon: CalendarDays, tone: "mint" },
-  { id: "tasks", label: "Open tasks", icon: ListTodo, tone: "butter" },
-  { id: "focus", label: "Minutes focused today", icon: Timer, tone: "sky" },
-  { id: "subjects", label: "Subjects", icon: BookOpen, tone: "mint" },
-  { id: "habits", label: "Habits completed today", icon: Leaf, tone: "butter" },
-  { id: "expenses", label: "Spent this month (₹)", icon: Wallet, tone: "sky" },
+  { id: "classes", label: "Classes today", icon: CalendarDays },
+  { id: "tasks", label: "Open tasks", icon: ListTodo },
+  { id: "focus", label: "Minutes focused today", icon: Timer },
+  { id: "subjects", label: "Subjects", icon: BookOpen },
+  { id: "habits", label: "Habits completed today", icon: Leaf },
+  { id: "expenses", label: "Spent this month (₹)", icon: Wallet },
 ] as const
 const KEY = "vespor.workspace.widgets.v1"
 export function WidgetStrip({ data }: { data: Data }) {
@@ -71,21 +70,23 @@ export function WidgetStrip({ data }: { data: Data }) {
   }
   return (
     <>
-      <div className="dw-overview dw-widget-strip">
-        {selected.map((id) => {
-          const choice = choices.find((c) => c.id === id)!
-          const Icon = choice.icon
-          return (
-            <MetricCard
-              key={id}
-              value={values[id]}
-              label={choice.label}
-              tone={choice.tone}
-              icon={<Icon size={20} />}
-            />
-          )
-        })}
-        <AddWorkspaceControl onAdd={() => setOpen(true)} />
+      <div className="td-stats">
+        <dl>
+          {selected.map((id) => {
+            const choice = choices.find((c) => c.id === id)!
+            return (
+              <div key={id}>
+                <choice.icon size={17} aria-hidden="true" />
+                <dt>{choice.label}</dt>
+                <dd>{values[id]}</dd>
+              </div>
+            )
+          })}
+        </dl>
+        <button onClick={() => setOpen(true)} aria-label="Edit widgets">
+          <Pencil size={15} />
+          Edit
+        </button>
       </div>
       {open && (
         <Modal title="Your widgets" onClose={() => setOpen(false)}>

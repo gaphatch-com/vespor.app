@@ -4,6 +4,7 @@ import {
   dayKey,
   focusRemaining,
   marksBySlot,
+  nextClass,
   readPreview,
   sampleData,
   weekday,
@@ -67,5 +68,42 @@ describe("sample semester consistency", () => {
         (session) => session.date === dayKey() && session.minutes > 0
       )
     ).toBe(true)
+  })
+})
+
+describe("next class", () => {
+  const slot = (id: string, day: string, startTime: string) => ({
+    id,
+    subjectId: "s",
+    day,
+    startTime,
+    endTime: startTime.replace(":00", ":50"),
+  })
+  const slots = [
+    slot("mon-late", "MON", "14:00"),
+    slot("mon-early", "MON", "09:00"),
+    slot("wed", "WED", "11:00"),
+  ]
+  // 30 Nov 2026 is a Monday.
+  const at = (day: number, hour: number) => new Date(2026, 10, day, hour, 0)
+
+  it("picks the earliest class today that has not ended", () => {
+    expect(nextClass(slots, at(30, 8))).toMatchObject({
+      slot: { id: "mon-early" },
+      daysAhead: 0,
+    })
+    expect(nextClass(slots, at(30, 10))?.slot.id).toBe("mon-late")
+  })
+  it("looks ahead once today is over", () => {
+    expect(nextClass(slots, at(30, 20))).toMatchObject({
+      slot: { id: "wed" },
+      daysAhead: 2,
+    })
+  })
+  it("wraps to the same weekday next week", () => {
+    expect(nextClass([slots[1]], at(30, 20))?.daysAhead).toBe(7)
+  })
+  it("returns null without a timetable", () => {
+    expect(nextClass([], at(30, 8))).toBeNull()
   })
 })

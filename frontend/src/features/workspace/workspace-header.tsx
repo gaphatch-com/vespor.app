@@ -27,6 +27,13 @@ export function WorkspaceHeader({
     <header className="dw-topbar">
       <div className="dw-header-greeting">
         <strong>{name ? `Hi ${name}` : "Welcome"}</strong>
+        <small suppressHydrationWarning>
+          {new Date().toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "short",
+          })}
+        </small>
       </div>
       <button
         className="dw-mobile-menu dw-icon"

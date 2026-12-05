@@ -439,3 +439,18 @@ export function dueLabel(due?: string | null) {
       ? "Tomorrow"
       : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })
 }
+
+export function nextClass(slots: Slot[], now = new Date()) {
+  const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+  for (let daysAhead = 0; daysAhead <= 7; daysAhead++) {
+    const date = new Date(now)
+    date.setDate(date.getDate() + daysAhead)
+    const [slot] = slots
+      .filter(
+        (s) => s.day === weekday(date) && (daysAhead > 0 || s.endTime > time)
+      )
+      .sort((a, b) => a.startTime.localeCompare(b.startTime))
+    if (slot) return { slot, date, daysAhead }
+  }
+  return null
+}
