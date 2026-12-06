@@ -1464,3 +1464,51 @@
     padding-top: 26px;
   }
 }
+
+/* The subject pill scrolls away with the page instead of sticking. */
+@media (min-width: 1101px) {
+  .dw-app .sv.sx > .sx-pill {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* The course card is cut around the search pill, which sits inside the notch. */
+@media (min-width: 1101px) {
+  .dw-app .sv.sx .dw-course-hero {
+    --notch-w: 292px;
+    --notch-h: 40px;
+    --notch-r: 24px;
+    -webkit-mask-image: linear-gradient(#000, #000),
+      linear-gradient(#000, #000),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--notch-r) - 0.5px),
+        #000 var(--notch-r)
+      );
+    -webkit-mask-size:
+      calc(100% - var(--notch-w)) 100%,
+      100% calc(100% - var(--notch-h)),
+      var(--notch-r) var(--notch-r);
+    -webkit-mask-position:
+      0 0,
+      0 100%,
+      calc(100% - var(--notch-w)) calc(var(--notch-h) - var(--notch-r));
+    -webkit-mask-repeat: no-repeat;
+    mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--notch-r) - 0.5px),
+        #000 var(--notch-r)
+      );
+    mask-size:
+      calc(100% - var(--notch-w)) 100%,
+      100% calc(100% - var(--notch-h)),
+      var(--notch-r) var(--notch-r);
+    mask-position:
+      0 0,
+      0 100%,
+      calc(100% - var(--notch-w)) calc(var(--notch-h) - var(--notch-r));
+    mask-repeat: no-repeat;
+  }
+}
