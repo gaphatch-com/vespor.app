@@ -1203,19 +1203,3 @@
     align-self: end;
   }
 }
-
-/* The course tile has no backing card: heading and numbers sit on the page. */
-.dw-app .sx .dw-course-hero.sv-t0,
-.dw-app .sx .dw-course-hero.sv-t1,
-.dw-app .sx .dw-course-hero.sv-t2,
-.dw-app .sx .dw-course-hero.sv-t3 {
-  background: transparent;
-  border-radius: 0;
-  min-height: 0;
-}
-.dw-app .sx .dw-course-hero .dw-course-heading {
-  padding: 8px 4px 4px;
-}
-.dw-app .sx .dw-course-hero .dw-course-stats {
-  padding: 10px 4px 12px;
-}
