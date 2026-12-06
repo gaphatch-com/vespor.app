@@ -135,6 +135,7 @@ export function SettingsMenu({
                 <small>{preview ? "Local preview" : "Student account"}</small>
               </span>
             </button>
+            <ThemeSwitch />
             <button
               onClick={() => {
                 setAnchor(null)
@@ -144,7 +145,6 @@ export function SettingsMenu({
               <SlidersHorizontal size={16} />
               Settings
             </button>
-            <ThemeSwitch />
             <Link
               href="mailto:hello@vespor.app"
               onClick={() => setAnchor(null)}
