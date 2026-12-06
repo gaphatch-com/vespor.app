@@ -228,13 +228,15 @@ function WorkspaceScreen({
         </div>
       </aside>
       <div className="dw-body">
-        <WorkspaceHeader
-          name={name}
-          showGreeting={page === "Today"}
-          tasks={w.data.tasks}
-          onSearch={() => setSearchOpen(true)}
-          onTasks={() => navigate("Tasks")}
-        />
+        {!inSubjectsGroup(page) && (
+          <WorkspaceHeader
+            name={name}
+            showGreeting={page === "Today"}
+            tasks={w.data.tasks}
+            onSearch={() => setSearchOpen(true)}
+            onTasks={() => navigate("Tasks")}
+          />
+        )}
         <main id="workspace-main" className="dw-main" ref={contentRef}>
           {(w.busy || w.saved) && (
             <div className="dw-save-status" role="status">

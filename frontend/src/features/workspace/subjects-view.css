@@ -1175,3 +1175,14 @@
     background: transparent;
   }
 }
+
+/* With no top bar, the pill sits at the very top of the page. */
+@media (min-width: 1101px) {
+  .dw-app .dw-main:has(> .sv.sx, > .sv.sx-shell) {
+    padding-top: 8px;
+  }
+  .dw-app .sx > .sx-pill {
+    top: 0;
+    margin-top: 0;
+  }
+}
