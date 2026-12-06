@@ -6,6 +6,7 @@ import { useTheme } from "next-themes"
 import { SignOutButton } from "@clerk/nextjs"
 import {
   ArrowUpRight,
+  ChevronRight,
   ChevronUp,
   CircleHelp,
   LogOut,
@@ -14,6 +15,19 @@ import {
   SlidersHorizontal,
   Sun,
 } from "lucide-react"
+
+const HELP_LINKS = [
+  [
+    { label: "Get help", href: "/support" },
+    { label: "FAQ", href: "/faq" },
+    { label: "Contact us", href: "mailto:hello@vespor.app", external: true },
+  ],
+  [
+    { label: "Privacy", href: "/privacy" },
+    { label: "Terms", href: "/terms" },
+    { label: "Refunds", href: "/refund" },
+  ],
+] as { label: string; href: string; external?: boolean }[][]
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },
@@ -62,9 +76,13 @@ export function SettingsMenu({
     width: number
   } | null>(null)
   const open = anchor !== null
+  const [help, setHelp] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const popup = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) setHelp(false)
+  }, [open])
   useEffect(() => {
     if (!open) return
     function key(e: KeyboardEvent) {
@@ -141,14 +159,41 @@ export function SettingsMenu({
               <SlidersHorizontal size={16} />
               Settings
             </button>
-            <Link
-              href="mailto:hello@vespor.app"
-              onClick={() => setAnchor(null)}
-            >
-              <CircleHelp size={16} />
-              Help &amp; feedback
-              <ArrowUpRight className="dw-popup-end" size={15} />
-            </Link>
+            <div className="dw-popup-help">
+              <button
+                aria-haspopup="menu"
+                aria-expanded={help}
+                onClick={() => setHelp(!help)}
+              >
+                <CircleHelp size={16} />
+                Help
+                <ChevronRight className="dw-popup-end" size={15} />
+              </button>
+              {help && (
+                <div className="dw-popup-sub" role="menu" aria-label="Help">
+                  {HELP_LINKS.map((group, i) => (
+                    <div key={i} className="dw-popup-group">
+                      {i > 0 && <hr className="dw-popup-sep" />}
+                      {group.map(({ label, href, external }) => (
+                        <Link
+                          key={label}
+                          href={href}
+                          role="menuitem"
+                          target={external ? "_blank" : undefined}
+                          rel={external ? "noopener noreferrer" : undefined}
+                          onClick={() => setAnchor(null)}
+                        >
+                          {label}
+                          {external && (
+                            <ArrowUpRight className="dw-popup-end" size={15} />
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
             <hr className="dw-popup-sep" />
             {preview ? (
               // The local preview has no session to end; leave for sign-in.
