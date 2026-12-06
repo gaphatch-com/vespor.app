@@ -6,11 +6,11 @@ import { useTheme } from "next-themes"
 import { SignOutButton } from "@clerk/nextjs"
 import {
   ArrowUpRight,
+  ChevronUp,
   CircleHelp,
   LogOut,
   Monitor,
   Moon,
-  Settings,
   SlidersHorizontal,
   Sun,
 } from "lucide-react"
@@ -54,11 +54,13 @@ export function SettingsMenu({
   active: boolean
   onSettings: () => void
 }) {
-  // Where the popup opens: beside the trigger, in viewport coordinates, so a
+  // Where the popup opens: above the trigger, in viewport coordinates, so a
   // scrolling sidebar on short screens cannot clip it.
-  const [anchor, setAnchor] = useState<{ left: number; bottom: number } | null>(
-    null
-  )
+  const [anchor, setAnchor] = useState<{
+    left: number
+    bottom: number
+    width: number
+  } | null>(null)
   const open = anchor !== null
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -87,31 +89,29 @@ export function SettingsMenu({
       <button
         ref={trigger}
         className={`dw-settings-trigger ${active ? "active" : ""}`}
-        aria-label="Settings"
+        aria-label={`${name || "Account"} menu`}
         aria-expanded={open}
         aria-controls="workspace-settings-popup"
         onClick={() => {
           if (open) return setAnchor(null)
           const box = trigger.current!.getBoundingClientRect()
-          // Beside the trigger on desktop, above it in the narrow drawer.
-          setAnchor(
-            window.matchMedia("(max-width: 760px)").matches
-              ? {
-                  left: Math.max(
-                    8,
-                    Math.min(box.left, window.innerWidth - 220 - 8)
-                  ),
-                  bottom: window.innerHeight - box.top + 8,
-                }
-              : {
-                  left: box.right + 14,
-                  bottom: window.innerHeight - box.bottom,
-                }
-          )
+          // Above the trigger, kept inside the viewport.
+          setAnchor({
+            left: Math.max(8, Math.min(box.left, window.innerWidth - 220 - 8)),
+            bottom: window.innerHeight - box.top + 8,
+            width: Math.max(box.width, 220),
+          })
         }}
       >
-        <Settings size={18} />
-        <span>Settings</span>
+        <span className="dw-avatar" aria-hidden="true">
+          {(name || "?").charAt(0).toUpperCase()}
+        </span>
+        <span>{name || "Account"}</span>
+        <ChevronUp
+          className="dw-trigger-chevron"
+          size={15}
+          aria-hidden="true"
+        />
       </button>
       {anchor &&
         createPortal(
@@ -123,6 +123,7 @@ export function SettingsMenu({
               {
                 "--popup-left": `${anchor.left}px`,
                 "--popup-bottom": `${anchor.bottom}px`,
+                "--popup-width": `${anchor.width}px`,
               } as CSSProperties
             }
           >
