@@ -87,26 +87,6 @@ export function SubjectsView({
       />
       <div className="sv">
         <aside className="sv-rail" aria-label="Subjects">
-          <section className="sv-summary">
-            <small>Overall attendance</small>
-            <strong>
-              {overall === null ? "—" : `${Math.round(overall)}%`}
-            </strong>
-            <span className="td-bar" aria-hidden="true">
-              <i style={{ width: `${Math.min(100, overall ?? 0)}%` }} />
-            </span>
-            <ul>
-              <li>
-                <b>{subjects.length}</b> subjects
-              </li>
-              <li>
-                <b>{credits}</b> credits
-              </li>
-              <li>
-                <b>{openCoursework}</b> open tasks
-              </li>
-            </ul>
-          </section>
           <div className="sv-list" role="group" aria-label="Subject list">
             {subjects.map((s, i) => {
               const [{ summary }] = attendanceBySubject([s])
@@ -144,6 +124,31 @@ export function SubjectsView({
           {!subjects.length && (
             <Empty>Add your first subject to start your semester.</Empty>
           )}
+          <section className="sv-summary">
+            <small>Overall attendance</small>
+            <strong>
+              {overall === null ? "—" : `${Math.round(overall)}%`}
+            </strong>
+            <span className="td-bar" aria-hidden="true">
+              <i style={{ width: `${Math.min(100, overall ?? 0)}%` }} />
+            </span>
+            <span className="sv-fan" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <ul>
+              <li>
+                <b>{subjects.length}</b> subjects
+              </li>
+              <li>
+                <b>{credits}</b> credits
+              </li>
+              <li>
+                <b>{openCoursework}</b> open tasks
+              </li>
+            </ul>
+          </section>
         </aside>
         <div ref={details} className="sv-main">
           {subject ? (

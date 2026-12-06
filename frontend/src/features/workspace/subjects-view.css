@@ -416,3 +416,132 @@
 .sv-main {
   scroll-margin-top: 12px;
 }
+
+/* Bento arrangement: big course tile on the left, a column of cards on the
+   right, the overall summary with fanned cards at the foot of that column. */
+.sv {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+}
+.sv-rail {
+  order: 2;
+  position: sticky;
+  top: 0;
+  gap: 10px;
+}
+.sv-main {
+  order: 1;
+}
+.dw-app .sv-row {
+  border-radius: 22px;
+}
+.dw-course-hero.sv-t0,
+.dw-course-hero.sv-t1,
+.dw-course-hero.sv-t2,
+.dw-course-hero.sv-t3 {
+  border: 0;
+  border-radius: 32px;
+  background: rgb(var(--sv-tone) / var(--sv-wash));
+}
+.dw-course-hero .dw-course-heading {
+  padding: 30px 32px 8px;
+  background: transparent;
+}
+.dw-course-hero .dw-course-heading h2 {
+  font-size: 40px;
+  letter-spacing: -0.02em;
+}
+.dw-course-hero .dw-course-stats {
+  gap: 12px;
+  padding: 18px 32px 32px;
+}
+.dw-course-hero .sv-stat {
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: rgb(var(--m-surface) / 0.72);
+}
+.dw-course-hero .sv-ring {
+  width: 116px;
+  height: 116px;
+}
+.sv-summary {
+  position: relative;
+  min-height: 210px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: rgb(var(--m-surface));
+}
+.sv-summary > * {
+  position: relative;
+  z-index: 1;
+}
+.sv-fan {
+  position: absolute;
+  inset: auto 0 0 auto;
+  z-index: 0;
+  width: 150px;
+  height: 130px;
+}
+.sv-fan i {
+  position: absolute;
+  right: -30px;
+  bottom: -50px;
+  width: 110px;
+  height: 140px;
+  border-radius: 22px;
+  transform-origin: bottom right;
+  background: rgb(var(--m-mint) / 0.35);
+}
+.sv-fan i:nth-child(1) {
+  transform: rotate(-34deg);
+  background: rgb(var(--m-sky) / 0.35);
+}
+.sv-fan i:nth-child(2) {
+  transform: rotate(-17deg);
+  background: rgb(var(--m-butter) / 0.45);
+}
+.sv-fan i:nth-child(3) {
+  background: rgb(var(--m-mint) / 0.5);
+}
+@media (max-width: 1100px) {
+  .sv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sv-rail {
+    order: 0;
+    position: static;
+  }
+  .sv-main {
+    order: 1;
+  }
+}
+@media (max-width: 760px) {
+  .dw-course-hero .dw-course-heading {
+    padding: 22px 20px 4px;
+  }
+  .dw-course-hero .dw-course-heading h2 {
+    font-size: 30px;
+  }
+  .dw-course-hero .dw-course-stats {
+    padding: 14px 20px 22px;
+  }
+  .sv-summary {
+    min-height: 0;
+  }
+}
+
+.dw-course-heading h2 {
+  overflow-wrap: break-word;
+}
+.dw-course-tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+@media (max-width: 760px) {
+  .dw-course-hero .dw-course-icon {
+    display: none;
+  }
+  .dw-course-hero .dw-course-heading h2 {
+    font-size: 28px;
+  }
+}
