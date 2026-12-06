@@ -1,4 +1,5 @@
 "use client"
+import { Fragment } from "react"
 import {
   BookOpen,
   CalendarDays,
@@ -8,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import type { Page } from "./model"
-import { overallAttendance } from "./dashboard"
+import { attendanceBySubject, overallAttendance } from "./dashboard"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
@@ -51,8 +52,12 @@ export function SubjectTabs({
   w,
   navigate,
   stacked = false,
+  selectedId,
+  onPick,
 }: {
   stacked?: boolean
+  selectedId?: string
+  onPick?: (id: string) => void
   page: Page
   w: Workspace
   navigate: (p: Page) => unknown
@@ -90,32 +95,65 @@ export function SubjectTabs({
           const info = summary[label]
           const active = lit.includes(page)
           return (
-            <button
-              key={label}
-              role="tab"
-              aria-selected={active}
-              className={`td-tone-${info.tone} ${active ? "active" : ""}`}
-              onClick={() => {
-                navigate(target)
-                if (label === "Attendance")
-                  window.setTimeout(
-                    () =>
-                      document.querySelector(".sv-ring")?.scrollIntoView({
-                        block: "center",
-                        behavior: "smooth",
-                      }),
-                    120
-                  )
-              }}
-            >
-              <span className="dw-subtab-icon">
-                <Icon size={17} aria-hidden="true" />
-              </span>
-              <span className="dw-subtab-name">{label}</span>
-              <span className="dw-subtab-sum">
-                {info.value && <b>{info.value}</b>} {info.note}
-              </span>
-            </button>
+            <Fragment key={label}>
+              <button
+                role="tab"
+                aria-selected={active}
+                className={`td-tone-${info.tone} ${active ? "active" : ""}`}
+                onClick={() => {
+                  navigate(target)
+                  if (label === "Attendance")
+                    window.setTimeout(
+                      () =>
+                        document.querySelector(".sv-ring")?.scrollIntoView({
+                          block: "center",
+                          behavior: "smooth",
+                        }),
+                      120
+                    )
+                }}
+              >
+                <span className="dw-subtab-icon">
+                  <Icon size={17} aria-hidden="true" />
+                </span>
+                <span className="dw-subtab-name">{label}</span>
+                <span className="dw-subtab-sum">
+                  {info.value && <b>{info.value}</b>} {info.note}
+                </span>
+              </button>
+              {label === "Subjects" && active && stacked && (
+                <div
+                  className="dw-subtab-list td-tone-mint"
+                  role="group"
+                  aria-label="Subject list"
+                >
+                  {subjects
+                    .map((subject) => ({
+                      subject,
+                      summary: attendanceBySubject([subject])[0].summary,
+                    }))
+                    .map(({ subject, summary }) => (
+                      <button
+                        key={subject.id}
+                        aria-pressed={selectedId === subject.id}
+                        className={
+                          summary.state === "critical" ? "is-critical" : ""
+                        }
+                        onClick={() => {
+                          onPick?.(subject.id)
+                        }}
+                      >
+                        <span>{subject.name}</span>
+                        <b>
+                          {summary.percentage === null
+                            ? "—"
+                            : `${Math.round(summary.percentage)}%`}
+                        </b>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </Fragment>
           )
         }
       )}

@@ -692,8 +692,14 @@
       linear-gradient(rgb(var(--m-coral-tint)), rgb(var(--m-coral-tint))),
       rgb(var(--m-surface));
   }
-  .dw-app .dw-subtabs.stacked > button + button {
+  .dw-app .dw-subtabs.stacked > * + * {
     margin-top: -34px;
+  }
+  .dw-subtabs.stacked > .dw-subtab-list {
+    position: relative;
+    z-index: 1;
+    margin-top: -44px;
+    padding: 40px 12px 46px;
   }
   .dw-app .dw-subtabs.stacked > button:nth-child(2) {
     z-index: 2;
@@ -713,32 +719,44 @@
   .sv-rail .dw-subtabs.stacked {
     margin-bottom: 10px;
   }
-  .sv-stage {
-    position: relative;
-  }
-  .sv-stage .dw-course-hero {
-    padding-bottom: 256px;
-  }
-  .sv-stage .sv-chips {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 62%;
-    max-height: 244px;
-    overflow: auto;
-    box-shadow: 0 0 0 12px rgb(var(--m-bg));
-  }
-  .sv-stage .sv-chips {
-    padding: 14px 16px 16px;
-  }
-  .sv-stage .sv-chips h3 {
-    margin-bottom: 8px;
-  }
-  .sv-stage .sv-chips > div {
-    gap: 6px;
-  }
-  .dw-app .sv-stage .sv-chip {
-    padding: 5px 12px;
-    font-size: 12px;
+}
+
+/* The Subjects card opens into the list of subjects. */
+.dw-subtab-list {
+  display: grid;
+  gap: 2px;
+  border-radius: 22px;
+  box-shadow: 0 -8px 20px rgb(0 0 0 / 0.22);
+}
+.dw-app .dw-subtab-list > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font-size: 13px;
+  text-align: left;
+}
+.dw-app .dw-subtab-list > button:hover {
+  background: rgb(var(--m-surface) / 0.5);
+}
+.dw-app .dw-subtab-list > button[aria-pressed="true"] {
+  background: rgb(var(--m-mint) / 0.28);
+  font-weight: 600;
+}
+.dw-subtab-list > button b {
+  font: 700 13px var(--font-display);
+}
+.dw-subtab-list > button.is-critical b {
+  color: rgb(var(--m-coral));
+}
+@media (max-width: 1100px) {
+  .dw-subtab-list {
+    display: none;
   }
 }

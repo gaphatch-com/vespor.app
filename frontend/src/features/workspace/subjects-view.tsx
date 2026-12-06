@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { BookOpen, CalendarDays, FileText, Pencil } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
-import { attendanceBySubject } from "./dashboard"
 import { RailSummary, SubjectTabs } from "./subject-tabs"
 import {
   AddButton,
@@ -85,6 +84,11 @@ export function SubjectsView({
             w={w}
             navigate={(p) => onNavigate?.(p)}
             stacked
+            selectedId={subject?.id}
+            onPick={(id) => {
+              setSelected(id)
+              setTab("Overview")
+            }}
           />
           {!subjects.length && (
             <Empty>Add your first subject to start your semester.</Empty>
@@ -94,119 +98,93 @@ export function SubjectsView({
         <div ref={details} className="sv-main">
           {subject ? (
             <div className="dw-course-details">
-              <div className="sv-stage">
-                <section
-                  className={`dw-course-hero sv-t${
-                    Math.max(
-                      0,
-                      subjects.findIndex((s) => s.id === subject.id)
-                    ) % 4
-                  }`}
-                >
-                  <div className="dw-course-heading">
-                    <span className="dw-course-icon">
-                      <BookOpen size={26} />
+              <section
+                className={`dw-course-hero sv-t${
+                  Math.max(
+                    0,
+                    subjects.findIndex((s) => s.id === subject.id)
+                  ) % 4
+                }`}
+              >
+                <div className="dw-course-heading">
+                  <span className="dw-course-icon">
+                    <BookOpen size={26} />
+                  </span>
+                  <div>
+                    <p>{subject.code || "COURSE"}</p>
+                    <h2>{subject.name}</h2>
+                    <div className="dw-course-meta">
+                      <span>{subject.creditHours ?? "Not set"} credits</span>
+                      <span>{slots.length} classes / week</span>
+                      <span>{pending.length} open tasks</span>
+                    </div>
+                  </div>
+                  <button
+                    className="dw-button secondary small"
+                    onClick={() => setEditing(true)}
+                  >
+                    <Pencil size={14} />
+                    Edit
+                  </button>
+                </div>
+                <div className="dw-course-stats">
+                  <div className="sv-stat sv-stat-ring">
+                    <span
+                      className={`sv-ring ${bunk?.mustAttend ? "is-critical" : ""}`}
+                      style={
+                        {
+                          "--p": Math.min(100, percentage ?? 0),
+                        } as CSSProperties
+                      }
+                      role="img"
+                      aria-label={
+                        percentage === null
+                          ? "No attendance recorded"
+                          : `${percentage}% attendance`
+                      }
+                    >
+                      <b>
+                        {percentage === null
+                          ? "—"
+                          : `${Math.round(percentage)}%`}
+                      </b>
                     </span>
                     <div>
-                      <p>{subject.code || "COURSE"}</p>
-                      <h2>{subject.name}</h2>
-                      <div className="dw-course-meta">
-                        <span>{subject.creditHours ?? "Not set"} credits</span>
-                        <span>{slots.length} classes / week</span>
-                        <span>{pending.length} open tasks</span>
-                      </div>
-                    </div>
-                    <button
-                      className="dw-button secondary small"
-                      onClick={() => setEditing(true)}
-                    >
-                      <Pencil size={14} />
-                      Edit
-                    </button>
-                  </div>
-                  <div className="dw-course-stats">
-                    <div className="sv-stat sv-stat-ring">
-                      <span
-                        className={`sv-ring ${bunk?.mustAttend ? "is-critical" : ""}`}
-                        style={
-                          {
-                            "--p": Math.min(100, percentage ?? 0),
-                          } as CSSProperties
-                        }
-                        role="img"
-                        aria-label={
-                          percentage === null
-                            ? "No attendance recorded"
-                            : `${percentage}% attendance`
-                        }
-                      >
-                        <b>
-                          {percentage === null
-                            ? "—"
-                            : `${Math.round(percentage)}%`}
-                        </b>
-                      </span>
-                      <div>
-                        <small>Attendance</small>
-                        <span>
-                          {total
-                            ? `${attended} of ${total} classes`
-                            : "No attendance recorded"}
-                        </span>
-                        <span>
-                          {!total
-                            ? "Mark classes from Today"
-                            : bunk?.mustAttend
-                              ? `Attend next ${bunk.mustAttend} to reach ${requirement}%`
-                              : bunk
-                                ? `${bunk.canBunk} classes to spare`
-                                : "No minimum set"}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="sv-stat">
-                      <small>Published grade</small>
-                      <strong>{grade?.gradeLetter || "—"}</strong>
+                      <small>Attendance</small>
                       <span>
-                        {grade?.gradeValue != null
-                          ? `${grade.gradeValue} grade points`
-                          : "Not recorded yet"}
+                        {total
+                          ? `${attended} of ${total} classes`
+                          : "No attendance recorded"}
                       </span>
-                    </div>
-                    <div className="sv-stat">
-                      <small>Course notes</small>
-                      <strong>{notes.length}</strong>
                       <span>
-                        {tasks.filter((t) => t.completed).length} tasks
-                        completed
+                        {!total
+                          ? "Mark classes from Today"
+                          : bunk?.mustAttend
+                            ? `Attend next ${bunk.mustAttend} to reach ${requirement}%`
+                            : bunk
+                              ? `${bunk.canBunk} classes to spare`
+                              : "No minimum set"}
                       </span>
                     </div>
                   </div>
-                </section>
-                <section className="sv-chips" aria-label="Switch subject">
-                  <h3>Your subjects</h3>
-                  <div role="group" aria-label="Subject list">
-                    {subjects.map((s, i) => {
-                      const [{ summary }] = attendanceBySubject([s])
-                      const pct = summary.percentage
-                      return (
-                        <button
-                          key={s.id}
-                          onClick={() => {
-                            setSelected(s.id)
-                            setTab("Overview")
-                          }}
-                          className={`sv-chip sv-t${i % 4} ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
-                          aria-pressed={subject?.id === s.id}
-                        >
-                          <span>{s.name}</span>
-                          <b>{pct === null ? "—" : `${Math.round(pct)}%`}</b>
-                        </button>
-                      )
-                    })}
+                  <div className="sv-stat">
+                    <small>Published grade</small>
+                    <strong>{grade?.gradeLetter || "—"}</strong>
+                    <span>
+                      {grade?.gradeValue != null
+                        ? `${grade.gradeValue} grade points`
+                        : "Not recorded yet"}
+                    </span>
                   </div>
-                </section>
-              </div>
+                  <div className="sv-stat">
+                    <small>Course notes</small>
+                    <strong>{notes.length}</strong>
+                    <span>
+                      {tasks.filter((t) => t.completed).length} tasks completed
+                    </span>
+                  </div>
+                </div>
+              </section>
               <div
                 className="dw-course-tabs"
                 role="tablist"
