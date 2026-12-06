@@ -1361,3 +1361,34 @@
     right: 32px;
   }
 }
+
+/* Whole-page scrolling: the page area scrolls as one (no inner scroll box that
+   clips content), with the pill and dock sticking to its top and bottom. */
+@media (min-width: 1101px) {
+  .dw-app .dw-main:has(> .sv.sx, > .sv.sx-shell) {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-bottom: 0;
+  }
+  .dw-app .dw-main > .sv.sx,
+  .dw-app .dw-main > .sv.sx-shell {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .dw-app .sx > .sx-pill {
+    top: 8px;
+    margin-top: 0;
+  }
+  .dw-app .sx-dock:not(.sx-global) {
+    bottom: 16px;
+    margin-bottom: 0;
+  }
+  .dw-app .sv.sx > .sx-dock,
+  .dw-app .sv.sx-shell > .sx-dock {
+    padding-bottom: 0;
+  }
+}
