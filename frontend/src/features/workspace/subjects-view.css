@@ -1057,3 +1057,19 @@
       0 0 0 1px rgb(var(--m-line));
   }
 }
+
+/* One scroller only: the page frame stops scrolling and the card fills it. */
+@media (min-width: 1101px) {
+  .dw-app .dw-main:has(> .sv.sx, > .sv.sx-shell) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dw-app .dw-main > .sv.sx,
+  .dw-app .dw-main > .sv.sx-shell {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    width: 100%;
+  }
+}
