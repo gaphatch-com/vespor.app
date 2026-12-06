@@ -825,7 +825,8 @@
   gap: 4px;
   border: 0;
   border-radius: 999px;
-  padding: 6px 12px;
+  justify-content: center;
+  padding: 10px 14px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;

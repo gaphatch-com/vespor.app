@@ -147,10 +147,17 @@ function WorkspaceScreen({
   const [navExpanded, setNavExpanded] = useState(false)
   const [noteDirty, setNoteDirty] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  // Wide screens start with the sidebar labelled.
+  // The sidebar reopens as you left it; first visit, wide screens start open.
   useEffect(() => {
-    if (window.innerWidth >= 1200) setNavExpanded(true)
+    const saved = localStorage.getItem("vespor-nav")
+    if (saved) setNavExpanded(saved === "open")
+    else if (window.innerWidth >= 1200) setNavExpanded(true)
   }, [])
+  function toggleNav() {
+    const next = !navExpanded
+    setNavExpanded(next)
+    localStorage.setItem("vespor-nav", next ? "open" : "closed")
+  }
   const contentRef = useRef<HTMLElement>(null)
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -194,7 +201,7 @@ function WorkspaceScreen({
         <button
           type="button"
           className="dw-brand"
-          onClick={() => setNavExpanded(!navExpanded)}
+          onClick={toggleNav}
           aria-label={navExpanded ? "Close sidebar" : "Open sidebar"}
           aria-expanded={navExpanded}
           aria-controls="workspace-navigation"

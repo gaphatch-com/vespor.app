@@ -135,21 +135,21 @@ export function SubjectsView({
             <section className="sx-tasks" aria-label="Subject tasks">
               <header>
                 <h3>Tasks</h3>
-                <button
-                  type="button"
-                  className="sx-tasks-add"
-                  aria-label="Add task"
-                  onClick={() => add("tasks")}
-                >
-                  <Plus size={15} aria-hidden="true" />
-                  Add
-                </button>
               </header>
               {tasks.length ? (
                 tasks.map((t) => <TaskRow key={t.id} task={t} w={w} />)
               ) : (
                 <p className="sx-tasks-empty">No tasks yet.</p>
               )}
+              <button
+                type="button"
+                className="sx-tasks-add"
+                aria-label="Add task"
+                onClick={() => add("tasks")}
+              >
+                <Plus size={15} aria-hidden="true" />
+                Add
+              </button>
             </section>
           </div>
         )}
