@@ -188,38 +188,60 @@
   }
 }
 
-/* Section strip inside Subjects: wraps, never scrolls sideways. */
+/* Section cards inside Subjects: a row of summary cards that wraps. */
 .dw-subtabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
 }
-.dw-subtabs > button {
-  display: inline-flex;
+.dw-app .dw-subtabs > button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" "sum sum";
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid rgb(var(--m-line));
-  border-radius: 999px;
+  gap: 10px 10px;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  text-align: left;
+  color: rgb(var(--m-ink));
+}
+.dw-app .dw-subtabs > button:hover {
+  border-color: rgb(var(--m-line));
+}
+.dw-app .dw-subtabs > button.active {
+  border-color: rgb(var(--m-mint-deep));
+}
+.dw-subtab-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   background: rgb(var(--m-surface));
+}
+.dw-subtab-name {
+  grid-area: name;
+  font: 600 15px var(--font-display);
+}
+.dw-subtab-sum {
+  grid-area: sum;
   color: rgb(var(--m-ink-muted));
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
 }
-.dw-subtabs > button.active {
-  border-color: transparent;
-  background: rgb(var(--m-mint));
-  color: rgb(var(--m-on-mint));
-  font-weight: 600;
+.dw-subtab-sum b {
+  margin-right: 2px;
+  color: rgb(var(--m-ink));
+  font: 700 22px/1 var(--font-display);
 }
-.dw-subtabs small {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: rgb(var(--m-ink));
-  color: rgb(var(--m-surface));
-  font-size: 11px;
-  text-align: center;
+@media (max-width: 760px) {
+  .dw-subtabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dw-subtabs > button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }

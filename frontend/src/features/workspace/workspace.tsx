@@ -259,11 +259,7 @@ function WorkspaceScreen({
           ) : (
             <>
               {inSubjectsGroup(page) && (
-                <SubjectTabs
-                  page={page}
-                  openTasks={openTasks}
-                  navigate={navigate}
-                />
+                <SubjectTabs page={page} w={w} navigate={navigate} />
               )}
               {page === "Today" && (
                 <TodayView w={w} navigate={navigate} add={setAdd} />
