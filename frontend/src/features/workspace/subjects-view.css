@@ -651,3 +651,90 @@
 .sv-shell .sv-main .pg-grid {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* Reference layout, desktop: the section cards overlap like a fanned deck and
+   the subject switcher is tucked into the hero's lower right corner, cut out
+   of it by a gap the colour of the page. */
+@media (min-width: 1101px) {
+  .dw-subtabs.stacked {
+    gap: 0;
+  }
+  .dw-app .dw-subtabs.stacked > button {
+    position: relative;
+    align-items: start;
+    min-height: 104px;
+    padding-top: 16px;
+    box-shadow: 0 -8px 20px rgb(0 0 0 / 0.22);
+  }
+  /* The tones are translucent; laid over a solid surface so overlaps stay
+     clean. */
+  .dw-app .dw-subtabs.stacked > .td-tone-mint {
+    background:
+      linear-gradient(rgb(var(--m-mint) / 0.15), rgb(var(--m-mint) / 0.15)),
+      rgb(var(--m-surface));
+  }
+  .dw-app .dw-subtabs.stacked > .td-tone-butter {
+    background:
+      linear-gradient(rgb(var(--m-butter) / 0.32), rgb(var(--m-butter) / 0.32)),
+      rgb(var(--m-surface));
+  }
+  .dw-app .dw-subtabs.stacked > .td-tone-sky {
+    background:
+      linear-gradient(rgb(var(--m-sky) / 0.25), rgb(var(--m-sky) / 0.25)),
+      rgb(var(--m-surface));
+  }
+  .dw-app .dw-subtabs.stacked > .td-tone-coral {
+    background:
+      linear-gradient(rgb(var(--m-coral-tint)), rgb(var(--m-coral-tint))),
+      rgb(var(--m-surface));
+  }
+  .dw-app .dw-subtabs.stacked > button + button {
+    margin-top: -34px;
+  }
+  .dw-app .dw-subtabs.stacked > button:nth-child(2) {
+    z-index: 2;
+  }
+  .dw-app .dw-subtabs.stacked > button:nth-child(3) {
+    z-index: 3;
+  }
+  .dw-app .dw-subtabs.stacked > button:nth-child(4) {
+    z-index: 4;
+  }
+  .dw-app .dw-subtabs.stacked > button:nth-child(5) {
+    z-index: 5;
+  }
+  .dw-app .dw-subtabs.stacked > button:nth-child(6) {
+    z-index: 6;
+  }
+  .sv-rail .dw-subtabs.stacked {
+    margin-bottom: 10px;
+  }
+  .sv-stage {
+    position: relative;
+  }
+  .sv-stage .dw-course-hero {
+    padding-bottom: 256px;
+  }
+  .sv-stage .sv-chips {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 62%;
+    max-height: 244px;
+    overflow: auto;
+    box-shadow: 0 0 0 12px rgb(var(--m-bg));
+  }
+  .sv-stage .sv-chips {
+    padding: 14px 16px 16px;
+  }
+  .sv-stage .sv-chips h3 {
+    margin-bottom: 8px;
+  }
+  .sv-stage .sv-chips > div {
+    gap: 6px;
+  }
+  .dw-app .sv-stage .sv-chip {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+}
