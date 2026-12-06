@@ -1473,42 +1473,74 @@
   }
 }
 
-/* The course card is cut around the search pill, which sits inside the notch. */
+/* The course card is cut around the search pill, which sits inside the notch;
+   every corner of the cut is curved. */
 @media (min-width: 1101px) {
   .dw-app .sv.sx .dw-course-hero {
-    --notch-w: 292px;
-    --notch-h: 40px;
-    --notch-r: 24px;
-    -webkit-mask-image: linear-gradient(#000, #000),
-      linear-gradient(#000, #000),
-      radial-gradient(
-        circle at 100% 0,
-        transparent calc(var(--notch-r) - 0.5px),
-        #000 var(--notch-r)
-      );
+    --nw: 292px;
+    --nh: 40px;
+    --nr: 22px;
+    --x0: calc(100% - var(--nw));
+    --solid: linear-gradient(#000, #000);
+    --keep-in: radial-gradient(
+      circle at 0 100%,
+      #000 calc(var(--nr) - 0.5px),
+      transparent var(--nr)
+    );
+    --keep-out: radial-gradient(
+      circle at 100% 0,
+      transparent calc(var(--nr) - 0.5px),
+      #000 var(--nr)
+    );
+    --keep-top: radial-gradient(
+      circle at 0 100%,
+      #000 calc(var(--nr) - 0.5px),
+      transparent var(--nr)
+    );
+    -webkit-mask-image: var(--solid), var(--keep-top), var(--solid),
+      var(--keep-out), var(--solid), var(--keep-in), var(--solid);
     -webkit-mask-size:
-      calc(100% - var(--notch-w)) 100%,
-      100% calc(100% - var(--notch-h)),
-      var(--notch-r) var(--notch-r);
+      calc(var(--x0) - var(--nr)) 100%,
+      var(--nr) var(--nr),
+      var(--nr) calc(var(--nh) - var(--nr)),
+      var(--nr) var(--nr),
+      calc(100% - var(--nr)) calc(100% - var(--nh)),
+      var(--nr) var(--nr),
+      var(--nr) calc(100% - var(--nh) - var(--nr));
     -webkit-mask-position:
       0 0,
+      calc(var(--x0) - var(--nr)) 0,
+      calc(var(--x0) - var(--nr)) var(--nr),
+      var(--x0) calc(var(--nh) - var(--nr)),
       0 100%,
-      calc(100% - var(--notch-w)) calc(var(--notch-h) - var(--notch-r));
+      calc(100% - var(--nr)) var(--nh),
+      100% 100%;
     -webkit-mask-repeat: no-repeat;
-    mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000),
-      radial-gradient(
-        circle at 100% 0,
-        transparent calc(var(--notch-r) - 0.5px),
-        #000 var(--notch-r)
-      );
+    mask-image: var(--solid), var(--keep-top), var(--solid), var(--keep-out),
+      var(--solid), var(--keep-in), var(--solid);
     mask-size:
-      calc(100% - var(--notch-w)) 100%,
-      100% calc(100% - var(--notch-h)),
-      var(--notch-r) var(--notch-r);
+      calc(var(--x0) - var(--nr)) 100%,
+      var(--nr) var(--nr),
+      var(--nr) calc(var(--nh) - var(--nr)),
+      var(--nr) var(--nr),
+      calc(100% - var(--nr)) calc(100% - var(--nh)),
+      var(--nr) var(--nr),
+      var(--nr) calc(100% - var(--nh) - var(--nr));
     mask-position:
       0 0,
+      calc(var(--x0) - var(--nr)) 0,
+      calc(var(--x0) - var(--nr)) var(--nr),
+      var(--x0) calc(var(--nh) - var(--nr)),
       0 100%,
-      calc(100% - var(--notch-w)) calc(var(--notch-h) - var(--notch-r));
+      calc(100% - var(--nr)) var(--nh),
+      100% 100%;
     mask-repeat: no-repeat;
+  }
+}
+
+/* Section dock rides lower, closer to the foot of the page. */
+@media (min-width: 1101px) {
+  .dw-app .sx-dock:not(.sx-global) {
+    bottom: 2px;
   }
 }
