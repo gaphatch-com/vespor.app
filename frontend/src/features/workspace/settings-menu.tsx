@@ -149,16 +149,20 @@ export function SettingsMenu({
               Help &amp; feedback
               <ArrowUpRight className="dw-popup-end" size={15} />
             </Link>
-            {!preview && (
-              <>
-                <hr className="dw-popup-sep" />
-                <SignOutButton redirectUrl="/sign-in">
-                  <button>
-                    <LogOut size={16} />
-                    Log out
-                  </button>
-                </SignOutButton>
-              </>
+            <hr className="dw-popup-sep" />
+            {preview ? (
+              // The local preview has no session to end; leave for sign-in.
+              <Link href="/sign-in" onClick={() => setAnchor(null)}>
+                <LogOut size={16} />
+                Log out
+              </Link>
+            ) : (
+              <SignOutButton redirectUrl="/sign-in">
+                <button>
+                  <LogOut size={16} />
+                  Log out
+                </button>
+              </SignOutButton>
             )}
           </div>,
           root.current!.closest(".dw-app")!
