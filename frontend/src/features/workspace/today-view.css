@@ -1,53 +1,10 @@
-/* Today dashboard: stat row, then a main column and a side rail. */
+/* Today dashboard: a main column of cards and a side rail. */
 .td-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-.td-stats {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.td-stats dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0;
-}
-.td-stats dl > div,
-.td-stats > button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 46px;
-  padding: 8px 16px;
-  border: 1px solid rgb(var(--m-line));
-  border-radius: 14px;
-  background: rgb(var(--m-surface));
-}
-.td-stats svg {
-  color: rgb(var(--m-mint-deep));
-}
-.td-stats dt {
-  order: 2;
-  font-size: 13px;
-  color: rgb(var(--m-ink-muted));
-}
-.td-stats dd {
-  order: 1;
-  margin: 0;
-  font-family: var(--font-display-heading), sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-}
-.td-stats > button {
-  margin-left: auto;
-  font-size: 13px;
 }
 .td-grid {
   display: grid;
@@ -67,28 +24,303 @@
   align-items: start;
   gap: 18px;
 }
-.td-pair .dw-subject-shortcuts {
-  grid-template-columns: minmax(0, 1fr);
-}
 .td-next {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px;
-  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  padding: 26px 28px;
+  border-radius: 24px;
   background: rgb(var(--m-butter));
   color: rgb(var(--m-on-butter));
+}
+.td-next::after {
+  content: "";
+  position: absolute;
+  right: -50px;
+  top: -70px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: rgb(var(--m-surface) / 0.35);
+  pointer-events: none;
 }
 .td-next p {
   font-size: 13px;
 }
 .td-next h2 {
-  margin: 4px 0;
+  margin: 6px 0 4px;
   font-family: var(--font-display-heading), sans-serif;
-  font-size: 24px;
-  line-height: 1.25;
+  font-size: 32px;
+  line-height: 1.2;
+}
+.td-hero-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.dw-app .td-hero-actions > button {
+  min-height: 38px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  font-size: 13px;
+  font-weight: 600;
+}
+.dw-app .td-hero-actions > button.primary {
+  background: rgb(var(--m-ink));
+  color: rgb(var(--m-surface));
+}
+.td-tone-mint {
+  background: rgb(var(--m-mint) / 0.15);
+}
+.td-tone-butter {
+  background: rgb(var(--m-butter) / 0.32);
+}
+.td-tone-sky {
+  background: rgb(var(--m-sky) / 0.25);
+}
+.td-tone-coral {
+  background: rgb(var(--m-coral-tint));
+}
+.dw-app .td-tiles,
+.dw-app .td-week,
+.dw-app .td-timeline {
+  list-style: none;
+  margin: 0;
+}
+.dw-app .td-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+}
+.td-tiles li {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 18px;
+  font-size: 12px;
+  color: rgb(var(--m-ink-muted));
+}
+.td-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-mint-deep));
+}
+.td-tiles strong {
+  font-family: var(--font-display-heading), sans-serif;
+  font-size: 26px;
+  color: rgb(var(--m-ink));
+}
+.td-bar {
+  display: block;
+  height: 6px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgb(var(--m-surface));
+}
+.td-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: rgb(var(--m-mint-deep));
+}
+.td-subjects {
+  padding: 20px;
+  border-radius: 24px;
+  background: rgb(var(--m-ink));
+  color: rgb(var(--m-surface));
+}
+.td-subjects header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.td-subjects h2 {
+  font-size: 16px;
+}
+.dw-app .td-subjects header button.dw-link {
+  /* .dw-link sets its colour with !important. */
+  color: rgb(var(--m-mint)) !important;
+}
+.td-subjects > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.dw-app .td-subjects > div > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 15px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  text-align: left;
+  font-size: 12px;
+}
+.td-subjects button strong {
+  font-size: 14px;
+}
+.td-subjects button small {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgb(var(--m-mint) / 0.15);
+  color: rgb(var(--m-mint-deep));
+}
+.td-subjects button b {
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--font-display-heading), sans-serif;
+  font-size: 26px;
+}
+.td-subjects .td-bar {
+  width: 100%;
+  margin-top: 0;
+  background: rgb(var(--m-line));
+}
+.td-subjects .is-critical small {
+  background: rgb(var(--m-coral-tint));
+  color: rgb(var(--m-coral));
+}
+.td-subjects .is-critical .td-bar i {
+  background: rgb(var(--m-coral));
+}
+.dw-app .td-subjects-empty {
+  border: 0;
+  background: transparent;
+  color: rgb(var(--m-surface));
+}
+.dw-app .td-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  height: 180px;
+  padding: 0 20px 20px;
+}
+.td-week li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  font-size: 11px;
+  color: rgb(var(--m-ink-muted));
+}
+.td-week i {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  background: rgb(var(--m-line));
+}
+.td-week li.today i {
+  background: rgb(var(--m-mint));
+}
+.td-progress {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgb(var(--m-mint) / 0.15);
+}
+.td-progress h2 {
+  grid-column: 1 / -1;
+  font-size: 16px;
+}
+.td-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+}
+.td-ring::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: rgb(var(--m-surface));
+}
+.td-ring strong {
+  position: relative;
+  font-size: 20px;
+}
+.td-progress p {
+  font-size: 12px;
+  color: rgb(var(--m-ink-muted));
+}
+.td-progress p strong {
+  display: block;
+  font-size: 14px;
+  color: rgb(var(--m-ink));
+}
+.td-heading {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+.td-quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.dw-app .td-quick button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  min-height: 52px;
+  padding: 12px;
+  border: 0;
+  border-radius: 15px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dw-app .td-timeline {
+  padding: 0 20px 8px;
+}
+.td-timeline li {
+  display: grid;
+  grid-template-columns: 10px 72px minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 14px;
+  font-size: 12px;
+}
+.td-timeline li::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: rgb(var(--m-mint));
+}
+.td-timeline li.task::before {
+  background: rgb(var(--m-coral));
+}
+.td-timeline time {
+  color: rgb(var(--m-ink-muted));
+}
+.td-empty {
+  padding: 0 20px 20px;
+  font-size: 13px;
+  color: rgb(var(--m-ink-muted));
 }
 .td-marks {
   display: flex;
@@ -124,6 +356,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 760px) {
+  .dw-app .td-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .td-subjects > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* The main column is wide enough to keep the due pill on the task line. */
 .dw-workspace-v3 .td-grid .dw-task-row {
   flex-wrap: nowrap;
@@ -133,4 +373,32 @@
 }
 .dw-workspace-v3 .td-grid .dw-task-row .dw-pill {
   margin-left: 0;
+}
+.td-next > * {
+  position: relative;
+  z-index: 1;
+}
+/* Dark theme: ink turns pale, so blocks drawn in ink need their own colours. */
+.dark .td-subjects {
+  border: 1px solid rgb(var(--m-line));
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+}
+.dark .dw-app .td-subjects > div > button {
+  background: rgb(var(--m-bg));
+}
+.dark .dw-app .td-subjects-empty {
+  color: rgb(var(--m-ink));
+}
+.dark .td-next::after {
+  background: rgb(255 255 255 / 0.3);
+}
+.dark .dw-app .td-hero-actions > button {
+  background: rgb(255 255 255 / 0.65);
+  color: rgb(var(--m-on-butter));
+}
+.dark .dw-app .td-hero-actions > button.primary,
+.dark .dw-app .td-next .td-marks button.selected {
+  background: rgb(var(--m-on-butter));
+  color: #fff;
 }

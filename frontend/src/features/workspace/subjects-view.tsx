@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   BookOpen,
   CalendarDays,
@@ -8,9 +8,10 @@ import {
   GraduationCap,
   ListTodo,
   Pencil,
-  Search,
 } from "lucide-react"
-import { calculateBunk } from "@/lib/attendance/bunk-calculator"
+import { calculateBunk, marginSentence } from "@/lib/attendance/bunk-calculator"
+import { attendanceBySubject, overallAttendance } from "./dashboard"
+import { Tiles } from "./tiles"
 import {
   AddButton,
   Empty,
@@ -22,6 +23,7 @@ import {
 import { DAYS, type Entity, type Page } from "./model"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
+import "./pages.css"
 
 export function SubjectsView({
   w,
@@ -35,15 +37,22 @@ export function SubjectsView({
   onNavigate?: (p: Page) => void
 }) {
   const [selected, setSelected] = useState("")
-  const [query, setQuery] = useState("")
   const [tab, setTab] = useState("Overview")
   const [editing, setEditing] = useState(false)
-  const matches = w.data.subjects.filter((s) =>
-    `${s.name} ${s.code ?? ""}`
-      .toLowerCase()
-      .includes((query || search).toLowerCase())
-  )
-  const subject = matches.find((s) => s.id === selected) ?? matches[0]
+  const details = useRef<HTMLDivElement>(null)
+  const overall = overallAttendance(w.data.subjects)
+  const subjects = w.data.subjects
+  // A result picked in the header search opens that subject.
+  const found = search
+    ? subjects.find((s) =>
+        `${s.name} ${s.code ?? ""}`.toLowerCase().includes(search.toLowerCase())
+      )
+    : undefined
+  const subject =
+    subjects.find((s) => s.id === selected) ?? found ?? subjects[0]
+  useEffect(() => {
+    if (search) setSelected("")
+  }, [search])
   const credits = w.data.subjects.reduce(
     (sum, s) => sum + (s.creditHours ?? 0),
     0
@@ -82,361 +91,365 @@ export function SubjectsView({
           <AddButton onClick={() => add("subjects")}>Add subject</AddButton>
         }
       />
-      <div className="dw-course-summary">
-        <span>
-          <BookOpen size={17} />
-          <strong>{w.data.subjects.length}</strong> subjects
-        </span>
-        <span>
-          <GraduationCap size={18} />
-          <strong>{credits}</strong> credits
-        </span>
-        <span>
-          <ListTodo size={17} />
-          <strong>
-            {w.data.tasks.filter((t) => t.subjectId && !t.completed).length}
-          </strong>{" "}
-          open coursework tasks
-        </span>
-      </div>
-      <div className="dw-courses-layout">
-        <aside className="dw-course-directory" aria-label="Subject list">
-          <label className="dw-course-search">
-            <Search size={16} />
-            <input
-              aria-label="Filter subjects"
-              placeholder="Find a subject…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          {matches.map((s, i) => (
-            <button
-              key={s.id}
-              onClick={() => {
-                setSelected(s.id)
-                setTab("Overview")
-              }}
-              className={subject?.id === s.id ? "selected" : ""}
-              aria-pressed={subject?.id === s.id}
-            >
-              <span className={`dw-course-monogram course-tone-${i % 3}`}>
-                {s.code?.slice(0, 2) || s.name.slice(0, 2)}
-              </span>
-              <span>
+      <div className="pg-stack">
+        <Tiles
+          items={[
+            {
+              label: "Overall attendance",
+              value: overall === null ? "—" : `${Math.round(overall)}%`,
+              icon: Check,
+              tone: "mint",
+              fill: overall ?? 0,
+            },
+            {
+              label: `Subjects · ${credits} credits`,
+              value: `${w.data.subjects.length}`,
+              icon: GraduationCap,
+              tone: "butter",
+            },
+            {
+              label: "Open coursework tasks",
+              value: `${w.data.tasks.filter((t) => t.subjectId && !t.completed).length}`,
+              icon: ListTodo,
+              tone: "sky",
+            },
+          ]}
+        />
+        <div className="pg-cards" role="group" aria-label="Subject list">
+          {subjects.map((s) => {
+            const [{ summary }] = attendanceBySubject([s])
+            return (
+              <button
+                key={s.id}
+                onClick={() => {
+                  setSelected(s.id)
+                  setTab("Overview")
+                  details.current?.scrollIntoView({ block: "nearest" })
+                }}
+                className={`pg-subject ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
+                aria-pressed={subject?.id === s.id}
+              >
                 <strong>{s.name}</strong>
                 <small>
                   {s.code || "No course code"} · {s.creditHours ?? "—"} credits
                 </small>
-              </span>
-              {subject?.id === s.id && <Check size={14} />}
-            </button>
-          ))}
-          {!matches.length && (
-            <Empty>
-              {w.data.subjects.length
-                ? "No matching subjects."
-                : "Add your first subject to start your semester."}
-            </Empty>
-          )}
-        </aside>
-        {subject ? (
-          <div className="dw-course-details">
-            <section className="dw-course-hero">
-              <div className="dw-course-heading">
-                <span className="dw-course-icon">
-                  <BookOpen size={26} />
+                <b>
+                  {summary.percentage === null
+                    ? "—"
+                    : `${Math.round(summary.percentage)}%`}
+                </b>
+                <span className="td-bar" aria-hidden="true">
+                  <i style={{ width: `${summary.percentage ?? 0}%` }} />
                 </span>
-                <div>
-                  <p>{subject.code || "COURSE"}</p>
-                  <h2>{subject.name}</h2>
-                </div>
-                <button
-                  className="dw-button secondary small"
-                  onClick={() => setEditing(true)}
-                >
-                  <Pencil size={14} />
-                  Edit
-                </button>
-              </div>
-              <div className="dw-course-meta">
-                <span>{subject.creditHours ?? "Not set"} credits</span>
-                <span>{slots.length} classes / week</span>
-                <span>{pending.length} open tasks</span>
-              </div>
-              <div className="dw-course-stats">
-                <div>
-                  <small>Attendance</small>
-                  <strong>
-                    {percentage === null ? "—" : `${percentage}%`}
-                  </strong>
-                  <span>
-                    {total
-                      ? `${attended} of ${total} classes attended`
-                      : "No attendance recorded"}
+                <span>{marginSentence(summary)}</span>
+              </button>
+            )
+          })}
+        </div>
+        {!subjects.length && (
+          <Empty>Add your first subject to start your semester.</Empty>
+        )}
+        <div ref={details}>
+          {subject ? (
+            <div className="dw-course-details">
+              <section className="dw-course-hero">
+                <div className="dw-course-heading">
+                  <span className="dw-course-icon">
+                    <BookOpen size={26} />
                   </span>
-                </div>
-                <div>
-                  <small>Published grade</small>
-                  <strong>{grade?.gradeLetter || "—"}</strong>
-                  <span>
-                    {grade?.gradeValue != null
-                      ? `${grade.gradeValue} grade points`
-                      : "Not recorded yet"}
-                  </span>
-                </div>
-                <div>
-                  <small>Course notes</small>
-                  <strong>{notes.length}</strong>
-                  <span>
-                    {tasks.filter((t) => t.completed).length} tasks completed
-                  </span>
-                </div>
-              </div>
-            </section>
-            <div
-              className="dw-course-tabs"
-              role="tablist"
-              aria-label="Subject details"
-            >
-              {["Overview", "Tasks", "Notes", "Grades"].map((t) => (
-                <button
-                  key={t}
-                  role="tab"
-                  id={`course-tab-${t}`}
-                  aria-controls="course-tab-panel"
-                  aria-selected={tab === t}
-                  onClick={() => setTab(t)}
-                >
-                  {t}
-                  {t === "Tasks" && <span>{tasks.length}</span>}
-                  {t === "Notes" && <span>{notes.length}</span>}
-                </button>
-              ))}
-            </div>
-            <div
-              id="course-tab-panel"
-              role="tabpanel"
-              aria-labelledby={`course-tab-${tab}`}
-            >
-              {tab === "Overview" && (
-                <div className="dw-course-overview">
-                  <Panel title="Attendance & margin">
-                    <div className="dw-course-attendance">
-                      <div className="dw-attendance-label">
-                        <span>
-                          {requirement === null
-                            ? "No minimum set"
-                            : `${requirement}% requirement${subject.threshold === undefined && subject.minAttendancePct == null ? " · reference" : ""}`}
-                        </span>
-                        <strong>
-                          {percentage === null
-                            ? "Not recorded"
-                            : `${percentage}%`}
-                        </strong>
-                      </div>
-                      <div className="dw-progress">
-                        <span
-                          style={{
-                            width: `${Math.min(100, percentage ?? 0)}%`,
-                          }}
-                        />
-                      </div>
-                      <div className="dw-course-counts">
-                        <span>
-                          <strong>{attended}</strong> attended
-                        </span>
-                        <span>
-                          <strong>{Math.max(0, total - attended)}</strong>{" "}
-                          absent
-                        </span>
-                        <span>
-                          <strong>{total}</strong> counted
-                        </span>
-                      </div>
-                      <p>
-                        {!total
-                          ? "Mark attendance from Today to see your margin."
-                          : bunk?.mustAttend
-                            ? `Attend ${bunk.mustAttend} consecutive classes to reach the requirement.`
-                            : bunk
-                              ? `${bunk.canBunk} more classes can be missed while staying at the requirement.`
-                              : "Attendance is tracked without a minimum requirement."}
-                      </p>
-                    </div>
-                  </Panel>
-                  <Panel
-                    title="Weekly timetable"
-                    aside={<CalendarDays size={17} />}
+                  <div>
+                    <p>{subject.code || "COURSE"}</p>
+                    <h2>{subject.name}</h2>
+                  </div>
+                  <button
+                    className="dw-button secondary small"
+                    onClick={() => setEditing(true)}
                   >
-                    {slots.length ? (
-                      slots.map((slot) => (
-                        <div className="dw-course-schedule" key={slot.id}>
-                          <strong>
-                            {slot.day.slice(0, 1) +
-                              slot.day.slice(1).toLowerCase()}
-                          </strong>
+                    <Pencil size={14} />
+                    Edit
+                  </button>
+                </div>
+                <div className="dw-course-meta">
+                  <span>{subject.creditHours ?? "Not set"} credits</span>
+                  <span>{slots.length} classes / week</span>
+                  <span>{pending.length} open tasks</span>
+                </div>
+                <div className="dw-course-stats">
+                  <div>
+                    <small>Attendance</small>
+                    <strong>
+                      {percentage === null ? "—" : `${percentage}%`}
+                    </strong>
+                    <span>
+                      {total
+                        ? `${attended} of ${total} classes attended`
+                        : "No attendance recorded"}
+                    </span>
+                  </div>
+                  <div>
+                    <small>Published grade</small>
+                    <strong>{grade?.gradeLetter || "—"}</strong>
+                    <span>
+                      {grade?.gradeValue != null
+                        ? `${grade.gradeValue} grade points`
+                        : "Not recorded yet"}
+                    </span>
+                  </div>
+                  <div>
+                    <small>Course notes</small>
+                    <strong>{notes.length}</strong>
+                    <span>
+                      {tasks.filter((t) => t.completed).length} tasks completed
+                    </span>
+                  </div>
+                </div>
+              </section>
+              <div
+                className="dw-course-tabs"
+                role="tablist"
+                aria-label="Subject details"
+              >
+                {["Overview", "Tasks", "Notes", "Grades"].map((t) => (
+                  <button
+                    key={t}
+                    role="tab"
+                    id={`course-tab-${t}`}
+                    aria-controls="course-tab-panel"
+                    aria-selected={tab === t}
+                    onClick={() => setTab(t)}
+                  >
+                    {t}
+                    {t === "Tasks" && <span>{tasks.length}</span>}
+                    {t === "Notes" && <span>{notes.length}</span>}
+                  </button>
+                ))}
+              </div>
+              <div
+                id="course-tab-panel"
+                role="tabpanel"
+                aria-labelledby={`course-tab-${tab}`}
+              >
+                {tab === "Overview" && (
+                  <div className="dw-course-overview">
+                    <Panel title="Attendance & margin">
+                      <div className="dw-course-attendance">
+                        <div className="dw-attendance-label">
                           <span>
-                            {slot.startTime} – {slot.endTime}
-                            <small>{slot.room || "Room not set"}</small>
+                            {requirement === null
+                              ? "No minimum set"
+                              : `${requirement}% requirement${subject.threshold === undefined && subject.minAttendancePct == null ? " · reference" : ""}`}
                           </span>
+                          <strong>
+                            {percentage === null
+                              ? "Not recorded"
+                              : `${percentage}%`}
+                          </strong>
+                        </div>
+                        <div className="dw-progress">
+                          <span
+                            style={{
+                              width: `${Math.min(100, percentage ?? 0)}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="dw-course-counts">
+                          <span>
+                            <strong>{attended}</strong> attended
+                          </span>
+                          <span>
+                            <strong>{Math.max(0, total - attended)}</strong>{" "}
+                            absent
+                          </span>
+                          <span>
+                            <strong>{total}</strong> counted
+                          </span>
+                        </div>
+                        <p>
+                          {!total
+                            ? "Mark attendance from Today to see your margin."
+                            : bunk?.mustAttend
+                              ? `Attend ${bunk.mustAttend} consecutive classes to reach the requirement.`
+                              : bunk
+                                ? `${bunk.canBunk} more classes can be missed while staying at the requirement.`
+                                : "Attendance is tracked without a minimum requirement."}
+                        </p>
+                      </div>
+                    </Panel>
+                    <Panel
+                      title="Weekly timetable"
+                      aside={<CalendarDays size={17} />}
+                    >
+                      {slots.length ? (
+                        slots.map((slot) => (
+                          <div className="dw-course-schedule" key={slot.id}>
+                            <strong>
+                              {slot.day.slice(0, 1) +
+                                slot.day.slice(1).toLowerCase()}
+                            </strong>
+                            <span>
+                              {slot.startTime} – {slot.endTime}
+                              <small>{slot.room || "Room not set"}</small>
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <Empty>No timetable entries for this subject.</Empty>
+                      )}
+                    </Panel>
+                    <Panel title="Course information">
+                      <dl className="dw-course-info">
+                        <div>
+                          <dt>Course code</dt>
+                          <dd>{subject.code || "Not set"}</dd>
+                        </div>
+                        <div>
+                          <dt>Credits</dt>
+                          <dd>{subject.creditHours ?? "Not set"}</dd>
+                        </div>
+                        <div>
+                          <dt>Internal maximum</dt>
+                          <dd>{subject.internalMaxMarks ?? "Not set"}</dd>
+                        </div>
+                        <div>
+                          <dt>External maximum</dt>
+                          <dd>{subject.externalMaxMarks ?? "Not set"}</dd>
+                        </div>
+                        <div>
+                          <dt>Added</dt>
+                          <dd>
+                            {subject.createdAt
+                              ? new Date(subject.createdAt).toLocaleDateString(
+                                  "en-IN"
+                                )
+                              : "Not available"}
+                          </dd>
+                        </div>
+                      </dl>
+                    </Panel>
+                  </div>
+                )}
+                {tab === "Tasks" && (
+                  <Panel
+                    title="Coursework"
+                    aside={
+                      <AddButton onClick={() => add("tasks")}>
+                        Add task
+                      </AddButton>
+                    }
+                  >
+                    {tasks.length ? (
+                      tasks.map((t) => <TaskRow key={t.id} task={t} w={w} />)
+                    ) : (
+                      <Empty>No tasks for this subject yet.</Empty>
+                    )}
+                  </Panel>
+                )}
+                {tab === "Notes" && (
+                  <Panel
+                    title="Subject notes"
+                    aside={
+                      onNavigate && (
+                        <button
+                          className="dw-link"
+                          onClick={() => onNavigate("Notes")}
+                        >
+                          Open notebook
+                        </button>
+                      )
+                    }
+                  >
+                    {notes.length ? (
+                      notes.map((n) => (
+                        <div className="dw-course-note" key={n.id}>
+                          <FileText size={19} />
+                          <div>
+                            <strong>{n.title}</strong>
+                            <small>
+                              {n.updatedAt
+                                ? `Updated ${new Date(n.updatedAt).toLocaleDateString("en-IN")}`
+                                : "No update date"}
+                            </small>
+                          </div>
                         </div>
                       ))
                     ) : (
-                      <Empty>No timetable entries for this subject.</Empty>
+                      <Empty>No notes linked to this subject.</Empty>
                     )}
                   </Panel>
-                  <Panel title="Course information">
+                )}
+                {tab === "Grades" && (
+                  <Panel
+                    title="Published result"
+                    aside={
+                      onNavigate && (
+                        <button
+                          className="dw-link"
+                          onClick={() => onNavigate("Marks")}
+                        >
+                          Manage marks
+                        </button>
+                      )
+                    }
+                  >
                     <dl className="dw-course-info">
                       <div>
-                        <dt>Course code</dt>
-                        <dd>{subject.code || "Not set"}</dd>
+                        <dt>Grade</dt>
+                        <dd>{grade?.gradeLetter || "Not recorded"}</dd>
                       </div>
                       <div>
-                        <dt>Credits</dt>
-                        <dd>{subject.creditHours ?? "Not set"}</dd>
+                        <dt>Grade points</dt>
+                        <dd>{grade?.gradeValue ?? "Not recorded"}</dd>
                       </div>
                       <div>
-                        <dt>Internal maximum</dt>
-                        <dd>{subject.internalMaxMarks ?? "Not set"}</dd>
+                        <dt>Graded credits</dt>
+                        <dd>{grade?.creditsSnapshot ?? "Not recorded"}</dd>
                       </div>
                       <div>
-                        <dt>External maximum</dt>
-                        <dd>{subject.externalMaxMarks ?? "Not set"}</dd>
-                      </div>
-                      <div>
-                        <dt>Added</dt>
+                        <dt>Counts toward GPA</dt>
                         <dd>
-                          {subject.createdAt
-                            ? new Date(subject.createdAt).toLocaleDateString(
-                                "en-IN"
-                              )
-                            : "Not available"}
+                          {grade
+                            ? grade.countsTowardGpa
+                              ? "Yes"
+                              : "No"
+                            : "Not recorded"}
                         </dd>
                       </div>
                     </dl>
+                    <div className="dw-course-assessments">
+                      <h3>Assessments</h3>
+                      {assessments.length ? (
+                        assessments.map((a) => (
+                          <div key={a.id}>
+                            <span>
+                              <strong>{a.title}</strong>
+                              <small>
+                                {a.category.replaceAll("_", " ").toLowerCase()}{" "}
+                                · {a.type.replaceAll("_", " ").toLowerCase()}
+                              </small>
+                            </span>
+                            <b>
+                              {a.marksObtained ?? "—"} / {a.maxMarks}
+                            </b>
+                          </div>
+                        ))
+                      ) : (
+                        <p>No assessment marks recorded for this subject.</p>
+                      )}
+                    </div>
+                    <p className="dw-course-disclaimer">
+                      Only published results are shown. Manage marks to record
+                      or update a grade.
+                    </p>
                   </Panel>
-                </div>
-              )}
-              {tab === "Tasks" && (
-                <Panel
-                  title="Coursework"
-                  aside={
-                    <AddButton onClick={() => add("tasks")}>Add task</AddButton>
-                  }
-                >
-                  {tasks.length ? (
-                    tasks.map((t) => <TaskRow key={t.id} task={t} w={w} />)
-                  ) : (
-                    <Empty>No tasks for this subject yet.</Empty>
-                  )}
-                </Panel>
-              )}
-              {tab === "Notes" && (
-                <Panel
-                  title="Subject notes"
-                  aside={
-                    onNavigate && (
-                      <button
-                        className="dw-link"
-                        onClick={() => onNavigate("Notes")}
-                      >
-                        Open notebook
-                      </button>
-                    )
-                  }
-                >
-                  {notes.length ? (
-                    notes.map((n) => (
-                      <div className="dw-course-note" key={n.id}>
-                        <FileText size={19} />
-                        <div>
-                          <strong>{n.title}</strong>
-                          <small>
-                            {n.updatedAt
-                              ? `Updated ${new Date(n.updatedAt).toLocaleDateString("en-IN")}`
-                              : "No update date"}
-                          </small>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <Empty>No notes linked to this subject.</Empty>
-                  )}
-                </Panel>
-              )}
-              {tab === "Grades" && (
-                <Panel
-                  title="Published result"
-                  aside={
-                    onNavigate && (
-                      <button
-                        className="dw-link"
-                        onClick={() => onNavigate("Marks")}
-                      >
-                        Manage marks
-                      </button>
-                    )
-                  }
-                >
-                  <dl className="dw-course-info">
-                    <div>
-                      <dt>Grade</dt>
-                      <dd>{grade?.gradeLetter || "Not recorded"}</dd>
-                    </div>
-                    <div>
-                      <dt>Grade points</dt>
-                      <dd>{grade?.gradeValue ?? "Not recorded"}</dd>
-                    </div>
-                    <div>
-                      <dt>Graded credits</dt>
-                      <dd>{grade?.creditsSnapshot ?? "Not recorded"}</dd>
-                    </div>
-                    <div>
-                      <dt>Counts toward GPA</dt>
-                      <dd>
-                        {grade
-                          ? grade.countsTowardGpa
-                            ? "Yes"
-                            : "No"
-                          : "Not recorded"}
-                      </dd>
-                    </div>
-                  </dl>
-                  <div className="dw-course-assessments">
-                    <h3>Assessments</h3>
-                    {assessments.length ? (
-                      assessments.map((a) => (
-                        <div key={a.id}>
-                          <span>
-                            <strong>{a.title}</strong>
-                            <small>
-                              {a.category.replaceAll("_", " ").toLowerCase()} ·{" "}
-                              {a.type.replaceAll("_", " ").toLowerCase()}
-                            </small>
-                          </span>
-                          <b>
-                            {a.marksObtained ?? "—"} / {a.maxMarks}
-                          </b>
-                        </div>
-                      ))
-                    ) : (
-                      <p>No assessment marks recorded for this subject.</p>
-                    )}
-                  </div>
-                  <p className="dw-course-disclaimer">
-                    Only published results are shown. Manage marks to record or
-                    update a grade.
-                  </p>
-                </Panel>
-              )}
+                )}
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="dw-course-details">
-            <Empty>Select a subject or add one to see its details.</Empty>
-          </div>
-        )}
+          ) : (
+            <div className="dw-course-details">
+              <Empty>Select a subject or add one to see its details.</Empty>
+            </div>
+          )}
+        </div>
       </div>
       {editing && subject && (
         <Modal title="Edit subject" onClose={() => setEditing(false)}>

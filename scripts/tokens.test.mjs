@@ -57,11 +57,13 @@ test("renderSwift is deterministic and emits every color, radius and space", () 
   assert.match(a, /GENERATED/)
 })
 
-test("renderCss scopes the light values to .mint (the public site is light only)", async () => {
+test("renderCss keeps .mint light and darkens only .mint-auto surfaces", async () => {
   const { renderCss } = await import("./gen-tokens.mjs")
   const css = renderCss(tiny)
   assert.match(css, /\.mint \{[^}]*--m-ink: 0 0 0;/)
-  assert.doesNotMatch(css, /\.dark/)
+  // Plain .mint (the public site) never darkens; surfaces opt in.
+  assert.doesNotMatch(css, /\.dark \.mint[^-]/)
+  assert.match(css, /\.dark \.mint-auto,[^{]*\{[^}]*--m-ink: 255 255 255;/)
   assert.match(css, /color-scheme: light;/)
   // shadcn variables are remapped inside the scope, as HSL channels.
   assert.match(css, /\.mint \{[^}]*--background: 0 0% 100%;/)

@@ -1,39 +1,40 @@
-import { LayoutDashboard, Menu, Plus, Search, X } from "lucide-react"
+import { Menu, Search, X } from "lucide-react"
 import { HeaderStatus } from "./header-status"
-import type { Page, Task } from "./model"
+import type { Task } from "./model"
 
 export function WorkspaceHeader({
   name,
-  page,
   menu,
   tasks,
   onMenu,
-  onHome,
-  onAdd,
   onSearch,
   onTasks,
 }: {
   name: string
-  page: Page
   menu: boolean
   tasks: Task[]
   onMenu: () => void
-  onHome: () => void
-  onAdd: () => void
   onSearch: () => void
   onTasks: () => void
 }) {
+  const now = new Date()
+  const hour = now.getHours()
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
   return (
     <header className="dw-topbar">
       <div className="dw-header-greeting">
-        <strong>{name ? `Hi ${name}` : "Welcome"}</strong>
         <small suppressHydrationWarning>
-          {new Date().toLocaleDateString("en-IN", {
+          {now.toLocaleDateString("en-IN", {
             weekday: "long",
             day: "numeric",
             month: "short",
           })}
         </small>
+        <strong suppressHydrationWarning>
+          {greeting}
+          {name && `, ${name}`}
+        </strong>
       </div>
       <button
         className="dw-mobile-menu dw-icon"
@@ -42,16 +43,6 @@ export function WorkspaceHeader({
       >
         {menu ? <X size={20} /> : <Menu size={20} />}
       </button>
-      <div className="dw-header-page-pill">
-        <button onClick={onHome}>
-          <LayoutDashboard size={17} />
-          {page === "Today" ? "Home" : page}
-        </button>
-        <button onClick={onAdd}>
-          <Plus size={16} />
-          Add tasks
-        </button>
-      </div>
       <button
         className="dw-search"
         aria-label="Search workspace"

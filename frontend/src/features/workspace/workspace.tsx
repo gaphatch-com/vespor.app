@@ -7,18 +7,14 @@ import { WingBrandMark } from "@/components/brand/mascot"
 import { useUser } from "@clerk/nextjs"
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   CalendarDays,
-  ChevronRight,
-  CircleHelp,
   Folder,
   GraduationCap,
   LayoutDashboard,
   Leaf,
   ListTodo,
   NotebookPen,
-  Settings,
   Timer,
 } from "lucide-react"
 import { useWorkspace } from "./use-workspace"
@@ -37,6 +33,7 @@ import { WorkspaceSearch } from "./workspace-search"
 import { WorkspaceHeader } from "./workspace-header"
 import { WorkspaceSkeleton } from "./workspace-skeleton"
 import { TodayView } from "./today-view"
+import { SettingsMenu } from "./settings-menu"
 import "./workspace.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
@@ -95,7 +92,7 @@ function AccountWorkspace() {
   if (!isLoaded) return <WorkspaceSkeleton standalone />
   if (!isSignedIn)
     return (
-      <div className="mint dw-login-required">
+      <div className="mint mint-auto dw-login-required">
         <h1>Your day starts here.</h1>
         <p>Sign in to open your student workspace.</p>
         <Link className="dw-button" href="/sign-in">
@@ -139,6 +136,10 @@ function WorkspaceScreen({
   const [navExpanded, setNavExpanded] = useState(false)
   const [noteDirty, setNoteDirty] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  // Wide screens start with the sidebar labelled.
+  useEffect(() => {
+    if (window.innerWidth >= 1200) setNavExpanded(true)
+  }, [])
   const contentRef = useRef<HTMLElement>(null)
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -170,7 +171,7 @@ function WorkspaceScreen({
   const openTasks = w.data.tasks.filter((t) => !t.completed).length
   return (
     <div
-      className={`mint dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
+      className={`mint mint-auto dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
     >
       <a className="dw-skip" href="#workspace-main">
         Skip to workspace
@@ -231,37 +232,20 @@ function WorkspaceScreen({
           ))}
         </nav>
         <div className="dw-sidebar-bottom">
-          <button
-            className={page === "Settings" ? "active" : ""}
-            onClick={() => navigate("Settings")}
-          >
-            <Settings size={18} />
-            Settings
-          </button>
-          <Link href="mailto:hello@vespor.app">
-            <CircleHelp size={18} />
-            Help &amp; feedback
-            <ArrowUpRight size={13} />
-          </Link>
-          <button className="dw-profile" onClick={() => navigate("Settings")}>
-            <span className="dw-avatar">{name.charAt(0)}</span>
-            <span>
-              <strong>{name}</strong>
-              <small>{preview ? "Local preview" : "Student account"}</small>
-            </span>
-            <ChevronRight size={15} />
-          </button>
+          <SettingsMenu
+            name={name}
+            preview={preview}
+            active={page === "Settings"}
+            onSettings={() => navigate("Settings")}
+          />
         </div>
       </aside>
       <div className="dw-body">
         <WorkspaceHeader
           name={name}
-          page={page}
           menu={menu}
           tasks={w.data.tasks}
           onMenu={() => setMenu(!menu)}
-          onHome={() => navigate("Today")}
-          onAdd={() => setAdd("tasks")}
           onSearch={() => setSearchOpen(true)}
           onTasks={() => navigate("Tasks")}
         />
@@ -291,7 +275,9 @@ function WorkspaceScreen({
               {page === "Today" && (
                 <TodayView w={w} navigate={navigate} add={setAdd} />
               )}
-              {page === "Plan" && <PlanView w={w} add={setAdd} />}
+              {page === "Plan" && (
+                <PlanView w={w} add={setAdd} navigate={navigate} />
+              )}
               {page === "Subjects" && (
                 <SubjectsView
                   w={w}

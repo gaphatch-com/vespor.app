@@ -7,7 +7,7 @@ export function WorkspaceSkeleton({
 }) {
   return (
     <div
-      className={`mint dw-workspace-skeleton ${standalone ? "dw-sk-standalone" : ""}`}
+      className={`mint mint-auto dw-workspace-skeleton ${standalone ? "dw-sk-standalone" : ""}`}
       role="status"
       aria-label="Loading workspace data"
       aria-busy="true"
@@ -15,16 +15,16 @@ export function WorkspaceSkeleton({
       <span className="dw-sr-only">
         Loading your classes, tasks and study activity
       </span>
-      <div className="dw-sk-stats" aria-hidden="true">
-        {[0, 1, 2].map((n) => (
-          <i key={n} />
-        ))}
-      </div>
       <div className="dw-sk-content" aria-hidden="true">
         <div className="dw-sk-column">
           <div className="dw-sk-next">
             <i />
             <i />
+          </div>
+          <div className="dw-sk-tiles">
+            {[0, 1, 2, 3].map((n) => (
+              <i key={n} />
+            ))}
           </div>
           {[0, 1].map((card) => (
             <div className="dw-sk-list" key={card}>
@@ -40,18 +40,12 @@ export function WorkspaceSkeleton({
           ))}
         </div>
         <div className="dw-sk-column">
-          <div className="dw-sk-timer">
-            <i />
-            <i />
-          </div>
-          <div className="dw-sk-calendar">
-            <i />
-            <div>
-              {Array.from({ length: 35 }, (_, n) => (
-                <b key={n} />
-              ))}
+          {["progress", "upcoming", "timer"].map((card) => (
+            <div className="dw-sk-timer" key={card}>
+              <i />
+              <i />
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>

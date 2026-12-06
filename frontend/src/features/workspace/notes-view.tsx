@@ -6,6 +6,8 @@ import { Bold, Italic, List, Save, Trash2 } from "lucide-react"
 import { api, type Workspace } from "./use-workspace"
 import { subjectName, type Entity, type Note } from "./model"
 import { AddButton, Empty, PageTitle } from "./components"
+import "./today-view.css"
+import "./pages.css"
 export function NotesView({
   w,
   add,
@@ -26,12 +28,18 @@ export function NotesView({
     )
     if (match) setId(match.id)
   }, [search, w.data.notes])
-  const note =
-    (search
-      ? w.data.notes.find((n) =>
-          n.title.toLowerCase().includes(search.toLowerCase())
-        )
-      : w.data.notes.find((n) => n.id === id)) ?? w.data.notes[0]
+  const [topic, setTopic] = useState("All")
+  const topics = [
+    ...new Set(w.data.notes.map((n) => subjectName(w.data, n.subjectId))),
+  ]
+  const shown = w.data.notes.filter(
+    (n) =>
+      n.title.toLowerCase().includes(search.toLowerCase()) &&
+      (topic === "All" || subjectName(w.data, n.subjectId) === topic)
+  )
+  const note = shown.find((n) => n.id === id) ?? shown[0]
+  const leave = () =>
+    !dirty || window.confirm("Leave without saving your note?")
   return (
     <>
       <PageTitle
@@ -40,31 +48,44 @@ export function NotesView({
         description="Keep your ideas and course notes in one place."
         action={<AddButton onClick={() => add("notes")}>New note</AddButton>}
       />
-      <div className="dw-notebook">
-        <aside>
-          <span className="dw-eyebrow">YOUR NOTES</span>
-          {w.data.notes
-            .filter((n) => n.title.toLowerCase().includes(search.toLowerCase()))
-            .map((n) => (
+      <div className="pg-stack">
+        {topics.length > 1 && (
+          <div className="pg-chips" role="group" aria-label="Filter by subject">
+            {["All", ...topics].map((t) => (
               <button
-                key={n.id}
-                className={n.id === note?.id ? "selected" : ""}
+                key={t}
+                aria-pressed={topic === t}
                 onClick={() => {
-                  if (
-                    n.id !== note?.id &&
-                    dirty &&
-                    !window.confirm("Leave without saving your note?")
-                  )
-                    return
-                  setId(n.id)
+                  if (!leave()) return
+                  setTopic(t)
+                  setId("")
                 }}
               >
-                <strong>{n.title}</strong>
-                <span>{subjectName(w.data, n.subjectId)}</span>
+                {t}
               </button>
             ))}
-          {!w.data.notes.length && <Empty>Your first idea goes here.</Empty>}
-        </aside>
+          </div>
+        )}
+        <div className="pg-cards" role="group" aria-label="Your notes">
+          {shown.map((n, i) => (
+            <button
+              key={n.id}
+              className={`pg-note ${TONES[i % 4]} ${n.id === note?.id ? "selected" : ""}`}
+              aria-pressed={n.id === note?.id}
+              onClick={() => {
+                if (n.id !== note?.id && !leave()) return
+                setId(n.id)
+              }}
+            >
+              <strong>{n.title}</strong>
+              <span>{preview(n)}</span>
+              <small>{subjectName(w.data, n.subjectId)}</small>
+            </button>
+          ))}
+          <button className="pg-note pg-new" onClick={() => add("notes")}>
+            + New note
+          </button>
+        </div>
         {note ? (
           <NoteEditor
             key={note.id}
@@ -79,6 +100,19 @@ export function NotesView({
       </div>
     </>
   )
+}
+const TONES = ["td-tone-mint", "td-tone-butter", "td-tone-sky", "td-tone-coral"]
+// The opening words of a note. Signed-in lists may not carry content.
+function preview(note: Note) {
+  const words: string[] = []
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== "object") return
+    const { text, content } = node as { text?: unknown; content?: unknown }
+    if (typeof text === "string") words.push(text)
+    if (Array.isArray(content)) content.forEach(walk)
+  }
+  walk(note.content)
+  return words.join(" ").slice(0, 90)
 }
 function NoteEditor({
   note,
@@ -142,7 +176,7 @@ function NoteEditor({
     }
   }, [dirty, onDirtyChange, onLocalDirtyChange])
   useEffect(() => {
-    editor?.setEditable(!loading && !error)
+    editor?.setEditable(!loading && !error, false)
   }, [editor, loading, error])
   if (!editor) return <Empty>Opening your notebook…</Empty>
   return (

@@ -1,16 +1,25 @@
 "use client"
 import { useRef, useState } from "react"
 import {
+  AlertCircle,
   ArrowDownToLine,
   BookOpen,
+  CalendarDays,
   Check,
   ChevronRight,
+  Clock3,
   FileText,
+  GraduationCap,
   Trash2,
   Upload,
 } from "lucide-react"
-import { DAYS, subjectName, weekday, type Entity } from "./model"
+import { DAYS, subjectName, weekday, type Entity, type Page } from "./model"
+import { taskCounts } from "./dashboard"
+import { NextClassCard } from "./next-class-card"
+import { Tiles } from "./tiles"
+import "./pages.css"
 import type { Workspace } from "./use-workspace"
+const TONES = ["td-tone-mint", "td-tone-butter", "td-tone-sky"]
 import {
   AddButton,
   Empty,
@@ -22,14 +31,12 @@ import {
 export function PlanView({
   w,
   add,
+  navigate,
 }: {
   w: Workspace
   add: (e: Entity) => void
+  navigate: (p: Page) => void
 }) {
-  const [day, setDay] = useState(weekday())
-  const slots = w.data.slots
-    .filter((s) => s.day === day)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
   return (
     <>
       <PageTitle
@@ -38,60 +45,45 @@ export function PlanView({
         description="Your classes, with room for everything in between."
         action={<AddButton onClick={() => add("slots")}>Add class</AddButton>}
       />
-      <div className="dw-day-tabs">
-        {DAYS.map((d) => (
-          <button
-            className={d === day ? "active" : ""}
-            key={d}
-            onClick={() => setDay(d)}
-          >
-            {d.slice(0, 1) + d.slice(1).toLowerCase()}
-            <span>
-              {w.data.slots.filter((s) => s.day === d).length} classes
-            </span>
-          </button>
-        ))}
-      </div>
-      <Panel
-        title={`${day[0] + day.slice(1).toLowerCase()} · Timetable`}
-        aside={<span className="dw-muted">{slots.length} scheduled</span>}
-      >
-        {slots.length ? (
-          slots.map((s) => (
-            <div key={s.id} className="dw-plan-row">
-              <time>
-                {s.startTime}
-                <small>{s.endTime}</small>
-              </time>
-              <div className="dw-class-icon">
-                <BookOpen size={20} />
-              </div>
-              <div>
-                <h3>{subjectName(w.data, s.subjectId)}</h3>
-                <p>{s.room || "No room added"}</p>
-              </div>
-              <button
-                className="dw-icon dw-push"
-                aria-label={`Delete ${subjectName(w.data, s.subjectId)} class`}
-                disabled={w.busy}
-                onClick={() => void w.remove("slots", s.id)}
+      <div className="pg-stack">
+        <NextClassCard w={w} navigate={navigate} add={add} onPlan />
+        <div className="pg-week">
+          {DAYS.map((day) => {
+            const slots = w.data.slots
+              .filter((s) => s.day === day)
+              .sort((a, b) => a.startTime.localeCompare(b.startTime))
+            const label = day[0] + day.slice(1).toLowerCase()
+            return (
+              <section
+                key={day}
+                className={`pg-day ${day === weekday() ? "today" : ""}`}
               >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))
-        ) : (
-          <Empty>
-            No classes on this day. Leave some space, or add a class.
-          </Empty>
-        )}
-      </Panel>
-      <div className="dw-note-strip">
-        <span>YOUR PLAN, YOUR PACE</span>
-        <p>
-          Your timetable is a starting point. Use Tasks for deadlines and Focus
-          for uninterrupted study time.
-        </p>
+                <h2>
+                  {label}
+                  {day === weekday() && <small>Today</small>}
+                </h2>
+                {slots.map((s, i) => (
+                  <div key={s.id} className={`pg-class ${TONES[i % 3]}`}>
+                    <time>
+                      {s.startTime}–{s.endTime}
+                    </time>
+                    <strong>{subjectName(w.data, s.subjectId)}</strong>
+                    <span>{s.room || "No room added"}</span>
+                    <button
+                      className="dw-icon"
+                      aria-label={`Delete ${subjectName(w.data, s.subjectId)} class on ${label} at ${s.startTime}`}
+                      disabled={w.busy}
+                      onClick={() => void w.remove("slots", s.id)}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+                {!slots.length && <p>Free day</p>}
+              </section>
+            )
+          })}
+        </div>
       </div>
     </>
   )
@@ -112,6 +104,13 @@ export function TasksView({
       t.title.toLowerCase().includes(search.toLowerCase()) &&
       (filter === "All" || t.completed === (filter === "Done"))
   )
+  const counts = taskCounts(w.data.tasks)
+  const open = new Map<string, number>()
+  for (const t of w.data.tasks.filter((t) => !t.completed)) {
+    const name = subjectName(w.data, t.subjectId)
+    open.set(name, (open.get(name) ?? 0) + 1)
+  }
+  const bySubject = [...open].sort((a, b) => b[1] - a[1])
   return (
     <>
       <PageTitle
@@ -120,51 +119,100 @@ export function TasksView({
         description="Small steps for assignments, deadlines and everything else."
         action={<AddButton onClick={() => add("tasks")}>Add task</AddButton>}
       />
-      <div className="dw-filter-row">
-        {["Open", "Done", "All"].map((f) => (
-          <button
-            className={filter === f ? "active" : ""}
-            key={f}
-            onClick={() => setFilter(f)}
-          >
-            {f}
-            <span>
-              {
-                w.data.tasks.filter(
-                  (t) => f === "All" || t.completed === (f === "Done")
-                ).length
-              }
-            </span>
-          </button>
-        ))}
-      </div>
-      <Panel
-        title={
-          filter === "Done" ? "A little progress adds up" : "Your worklist"
-        }
-      >
-        {tasks.length ? (
-          tasks.map((t) => (
-            <div className="dw-task-with-delete" key={t.id}>
-              <TaskRow w={w} task={t} />
-              <button
-                className="dw-icon"
-                aria-label={`Delete ${t.title}`}
-                disabled={w.busy}
-                onClick={() => void w.remove("tasks", t.id)}
-              >
-                <Trash2 size={15} />
-              </button>
+      <div className="pg-stack">
+        <Tiles
+          items={[
+            {
+              label: "Overdue",
+              value: `${counts.overdue}`,
+              icon: AlertCircle,
+              tone: "coral",
+            },
+            {
+              label: "Due later today",
+              value: `${counts.dueToday}`,
+              icon: Clock3,
+              tone: "butter",
+            },
+            {
+              label: "Next 7 days",
+              value: `${counts.nextWeek}`,
+              icon: CalendarDays,
+              tone: "sky",
+            },
+            {
+              label: "Done",
+              value: `${counts.done} / ${counts.total}`,
+              icon: Check,
+              tone: "mint",
+              fill: counts.total ? (counts.done / counts.total) * 100 : 0,
+            },
+          ]}
+        />
+        <div className="pg-grid">
+          <div>
+            <div className="dw-filter-row">
+              {["Open", "Done", "All"].map((f) => (
+                <button
+                  className={filter === f ? "active" : ""}
+                  key={f}
+                  onClick={() => setFilter(f)}
+                >
+                  {f}
+                  <span>
+                    {
+                      w.data.tasks.filter(
+                        (t) => f === "All" || t.completed === (f === "Done")
+                      ).length
+                    }
+                  </span>
+                </button>
+              ))}
             </div>
-          ))
-        ) : (
-          <Empty>
-            {search
-              ? "No tasks match your search."
-              : "A clear list. Add something when you're ready."}
-          </Empty>
-        )}
-      </Panel>
+            <Panel
+              title={
+                filter === "Done"
+                  ? "A little progress adds up"
+                  : "Your worklist"
+              }
+            >
+              {tasks.length ? (
+                tasks.map((t) => (
+                  <div className="dw-task-with-delete" key={t.id}>
+                    <TaskRow w={w} task={t} />
+                    <button
+                      className="dw-icon"
+                      aria-label={`Delete ${t.title}`}
+                      disabled={w.busy}
+                      onClick={() => void w.remove("tasks", t.id)}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <Empty>
+                  {search
+                    ? "No tasks match your search."
+                    : "A clear list. Add something when you're ready."}
+                </Empty>
+              )}
+            </Panel>
+          </div>
+          <Panel title="Open by subject">
+            {bySubject.length ? (
+              bySubject.map(([name, count]) => (
+                <div className="pg-row" key={name}>
+                  <span>{name}</span>
+                  <span className="dw-pill">{count}</span>
+                </div>
+              ))
+            ) : (
+              <p className="td-empty">Nothing open.</p>
+            )}
+          </Panel>
+        </div>
+      </div>
     </>
   )
 }
@@ -256,6 +304,12 @@ export function MarksView({ w }: { w: Workspace }) {
         0
       ) / credits
     : null
+  const graded = grades.filter((g) => g.result)
+  const ungraded = grades.find((g) => !g.result)
+  const allCredits = grades.reduce(
+    (n, g) => n + (g.subject.creditHours ?? 0),
+    0
+  )
   return (
     <>
       <PageTitle
@@ -263,44 +317,75 @@ export function MarksView({ w }: { w: Workspace }) {
         title="Marks & grades"
         description="Record published final grades. Unpublished results stay ungraded."
       />
-      <div className="dw-grade-summary">
-        <div>
-          <span className="dw-eyebrow">CUMULATIVE GRADE POINT</span>
-          <strong>{gpa?.toFixed(2) ?? "—"}</strong>
+      <div className="pg-grid">
+        <div className="pg-stack">
+          <section className="td-next" aria-label="Cumulative grade point">
+            <p>Cumulative grade point</p>
+            <h2>{gpa?.toFixed(2) ?? "—"}</h2>
+            <p>
+              Across {credits} graded credits. Ungraded subjects are not treated
+              as zero.
+            </p>
+            {ungraded && (
+              <div className="td-hero-actions">
+                <button
+                  className="primary"
+                  onClick={() => setSelected(ungraded.subject.id)}
+                >
+                  Add grade for {ungraded.subject.name}
+                </button>
+              </div>
+            )}
+          </section>
+          <Panel title="Subject results">
+            {grades.length ? (
+              grades.map((g) => (
+                <div className="dw-grade-row" key={g.subject.id}>
+                  <div className="dw-class-icon">
+                    <BookOpen size={19} />
+                  </div>
+                  <div>
+                    <strong>{g.subject.name}</strong>
+                    <small>{g.subject.creditHours ?? 0} credits</small>
+                  </div>
+                  <span className="dw-grade-letter">
+                    {g.result?.gradeLetter ?? "—"}
+                  </span>
+                  <button
+                    className="dw-link"
+                    onClick={() => setSelected(g.subject.id)}
+                  >
+                    {g.result ? "Edit grade" : "Add grade"}
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              ))
+            ) : (
+              <Empty>Add subjects before recording your grades.</Empty>
+            )}
+          </Panel>
         </div>
-        <p>
-          Across {credits} graded credits.
-          <br />
-          Your ungraded subjects are not treated as zero.
-        </p>
+        <div className="pg-stack pg-side-tiles">
+          <Tiles
+            items={[
+              {
+                label: "Subjects graded",
+                value: `${graded.length} / ${grades.length}`,
+                icon: GraduationCap,
+                tone: "mint",
+                fill: grades.length ? (graded.length / grades.length) * 100 : 0,
+              },
+              {
+                label: "Credits graded",
+                value: `${credits} / ${allCredits}`,
+                icon: BookOpen,
+                tone: "butter",
+                fill: allCredits ? (credits / allCredits) * 100 : 0,
+              },
+            ]}
+          />
+        </div>
       </div>
-      <Panel title="Subject results">
-        {grades.length ? (
-          grades.map((g) => (
-            <div className="dw-grade-row" key={g.subject.id}>
-              <div className="dw-class-icon">
-                <BookOpen size={19} />
-              </div>
-              <div>
-                <strong>{g.subject.name}</strong>
-                <small>{g.subject.creditHours ?? 0} credits</small>
-              </div>
-              <span className="dw-grade-letter">
-                {g.result?.gradeLetter ?? "—"}
-              </span>
-              <button
-                className="dw-link"
-                onClick={() => setSelected(g.subject.id)}
-              >
-                {g.result ? "Edit grade" : "Add grade"}
-                <ChevronRight size={14} />
-              </button>
-            </div>
-          ))
-        ) : (
-          <Empty>Add subjects before recording your grades.</Empty>
-        )}
-      </Panel>
       {selected && (
         <Modal title="Record a published grade" onClose={() => setSelected("")}>
           <form

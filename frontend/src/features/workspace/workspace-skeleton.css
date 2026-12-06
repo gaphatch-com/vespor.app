@@ -8,17 +8,6 @@
   background: rgb(var(--m-line) / 0.7);
   animation: dw-skeleton-pulse 1.5s ease-in-out infinite;
 }
-.dw-sk-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.dw-sk-stats i {
-  width: 160px;
-  height: 46px;
-  border-radius: 14px;
-}
 .dw-sk-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -46,15 +35,17 @@
   height: 28px;
   margin-top: 16px;
 }
-.dw-sk-calendar > div {
+.dw-sk-column > .dw-sk-tiles {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-  margin-top: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  background: transparent;
 }
-.dw-sk-calendar b {
-  border-radius: 50%;
-  aspect-ratio: 1;
+.dw-sk-column > .dw-sk-tiles > i {
+  width: 100%;
+  height: 120px;
+  border-radius: 18px;
 }
 .dw-sk-list > div {
   display: grid;

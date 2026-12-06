@@ -1,0 +1,213 @@
+/* Card layouts shared by the workspace pages. */
+.pg-stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.pg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: start;
+}
+.pg-grid > * {
+  min-width: 0;
+}
+.dw-app .pg-side-tiles .td-tiles {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pg-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.pg-day {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 180px;
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: rgb(var(--m-surface));
+}
+.pg-day.today {
+  border-color: rgb(var(--m-mint));
+}
+.pg-day h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+}
+.pg-day h2 small,
+.pg-day > p {
+  font-size: 11px;
+  color: rgb(var(--m-ink-muted));
+}
+.pg-class {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 12px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.pg-class strong {
+  font-size: 12px;
+}
+.pg-class button {
+  justify-self: end;
+}
+.pg-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid rgb(var(--m-line));
+  font-size: 13px;
+}
+.pg-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+.dw-app .pg-subject,
+.dw-app .pg-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  text-align: left;
+  font-size: 12px;
+  color: rgb(var(--m-ink));
+}
+.dw-app .pg-subject {
+  background: rgb(var(--m-surface));
+}
+.dw-app .pg-subject.selected,
+.dw-app .pg-note.selected {
+  border-color: rgb(var(--m-mint-deep));
+}
+.pg-subject strong,
+.pg-note strong {
+  font-size: 14px;
+}
+.pg-subject small {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgb(var(--m-mint) / 0.15);
+  color: rgb(var(--m-mint-deep));
+}
+.pg-subject b {
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--font-display-heading), sans-serif;
+  font-size: 26px;
+}
+.pg-subject .td-bar {
+  width: 100%;
+  margin-top: 0;
+  background: rgb(var(--m-line));
+}
+.pg-subject.is-critical small {
+  background: rgb(var(--m-coral-tint));
+  color: rgb(var(--m-coral));
+}
+.pg-subject.is-critical .td-bar i {
+  background: rgb(var(--m-coral));
+}
+.dw-app .pg-note {
+  min-height: 130px;
+}
+.pg-note span {
+  color: rgb(var(--m-ink-muted));
+  overflow-wrap: anywhere;
+}
+.pg-note small {
+  margin-top: auto;
+}
+.dw-app .pg-note.pg-new {
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed rgb(var(--m-line));
+  background: rgb(var(--m-surface));
+}
+.pg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dw-app .pg-chips button {
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  font-size: 12px;
+}
+.dw-app .pg-chips button[aria-pressed="true"] {
+  background: rgb(var(--m-mint));
+  color: rgb(var(--m-on-mint));
+  font-weight: 600;
+}
+.pg-spend {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 10px;
+  padding: 12px 20px;
+  font-size: 13px;
+}
+.pg-spend .td-bar {
+  grid-column: 1 / -1;
+  background: rgb(var(--m-line));
+}
+/* The Focus page timer is a dark card: swap ink and surface inside it. */
+.dw-app .pg-timer .dw-focus-card {
+  --m-ink: 255 255 255;
+  --m-surface: 24 32 28;
+  --m-ink-muted: 187 199 192;
+  --m-line: 62 74 67;
+  --m-mint-deep: 99 221 176;
+  --dw-rule: rgb(var(--m-line));
+  --dw-muted: rgb(var(--m-ink-muted));
+  --dw-accent: rgb(var(--m-mint-deep));
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+}
+.dark .dw-app .pg-timer .dw-focus-card {
+  --m-surface: 28 33 30;
+}
+@media (max-width: 1100px) {
+  .pg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-week {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .pg-day {
+    min-height: 0;
+  }
+}
+@media (max-width: 760px) {
+  .pg-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The calendar names a grid area from an older layout. */
+.dw-app .pg-stack > .dw-study-calendar {
+  grid-area: auto;
+}
+@media (max-width: 760px) {
+  .dw-app .td-tiles li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
