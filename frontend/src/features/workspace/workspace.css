@@ -3135,3 +3135,17 @@
     width: auto;
   }
 }
+
+/* Bento header: search and the bell sit in a pill that is exactly as wide as
+   the card column below, so they line up with it on every page. */
+@media (min-width: 1101px) {
+  .dw-workspace-v3 .dw-topbar {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dw-workspace-v3 .dw-topbar .dw-search {
+    flex: none;
+    width: 288px;
+    margin-left: auto;
+  }
+}
