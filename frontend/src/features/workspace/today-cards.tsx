@@ -171,6 +171,11 @@ export function ProgressCard({ w }: { w: Workspace }) {
         </strong>
         Classes marked, habits and tasks due.
       </p>
+      <span className="td-fan" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
     </section>
   )
 }
