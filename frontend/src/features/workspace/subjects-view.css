@@ -1186,3 +1186,20 @@
     margin-top: 0;
   }
 }
+
+/* The dock rides the bottom edge of the page even when the content is short. */
+@media (min-width: 1101px) {
+  .dw-app .sv.sx {
+    grid-template-rows: auto auto auto 1fr auto;
+  }
+  .dw-app .sv.sx-shell {
+    grid-template-rows: minmax(0, auto) 1fr auto;
+  }
+  .dw-app .sv.sx-shell > .sv-main {
+    grid-row: 1;
+  }
+  .dw-app .sv.sx-shell > .sx-dock {
+    grid-row: 3;
+    align-self: end;
+  }
+}
