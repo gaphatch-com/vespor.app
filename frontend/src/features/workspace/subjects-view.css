@@ -1073,3 +1073,95 @@
     width: 100%;
   }
 }
+
+/* Match the reference frame: no cards inside the course tile, and the subject
+   pill and section dock are notches cut into the top and bottom of the card. */
+.dw-app .dw-course-hero .sv-stat {
+  padding: 6px 4px;
+  border-radius: 0;
+  background: transparent;
+}
+.dw-app .dw-course-hero .dw-course-stats {
+  gap: 0;
+}
+.dw-app .dw-course-hero .dw-course-stats > .sv-stat + .sv-stat {
+  padding-left: 28px;
+  border-left: 1px solid rgb(var(--m-ink) / 0.14);
+}
+@media (min-width: 1101px) {
+  .dw-app .sx > .sx-pill {
+    justify-self: center;
+    width: max-content;
+    padding: 8px 18px 14px;
+    background: rgb(var(--m-bg));
+    border-radius: 0 0 28px 28px;
+    box-shadow: none;
+    clip-path: none;
+  }
+  .sx > .sx-pill::after {
+    inset: 8px 18px 14px;
+  }
+  .dw-app .sx-dock {
+    justify-self: center;
+    width: max-content;
+    padding: 14px 18px 8px;
+    background: rgb(var(--m-bg));
+    border-radius: 28px 28px 0 0;
+    box-shadow: none;
+    clip-path: none;
+  }
+  .dw-app .sx-dock .dw-subtabs.stacked {
+    box-shadow: none;
+    background: rgb(var(--m-surface));
+  }
+}
+
+/* Notches: plain surface tabs hanging from the card's top and bottom edges. */
+@media (min-width: 1101px) {
+  .sx > .sx-pill::after {
+    content: none;
+  }
+  .dw-app .sx > .sx-pill {
+    padding: 6px 14px 10px;
+    background: rgb(var(--m-surface));
+    isolation: auto;
+  }
+  .dw-app .sx-dock {
+    padding: 10px 14px 6px;
+    background: rgb(var(--m-surface));
+    isolation: auto;
+  }
+  .dw-app .sx-dock .dw-subtabs.stacked {
+    background: transparent;
+    padding: 0;
+  }
+}
+
+/* No header or footer bars: the subject pill and section dock are just
+   floating capsules over the card. */
+@media (min-width: 1101px) {
+  .dw-app .sx > .sx-pill {
+    top: 12px;
+    margin-top: 12px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(var(--m-surface));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  }
+  .dw-app .sx-dock {
+    bottom: 12px;
+    margin-top: 0;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(var(--m-surface));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  }
+  .dw-app .sx-dock .dw-subtabs.stacked {
+    padding: 0;
+    background: transparent;
+  }
+  .dw-app .sv.sx,
+  .dw-app .sv.sx-shell {
+    padding-bottom: 12px;
+  }
+}
