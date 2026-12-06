@@ -32,7 +32,7 @@ import { WorkspaceSkeleton } from "./workspace-skeleton"
 import { TodayView } from "./today-view"
 import { SettingsMenu } from "./settings-menu"
 import { MobileNav } from "./mobile-nav"
-import { SubjectShell, SubjectTabs, inSubjectsGroup } from "./subject-tabs"
+import { SubjectShell, inSubjectsGroup } from "./subject-tabs"
 import "./workspace.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
@@ -99,6 +99,19 @@ function AccountWorkspace() {
     />
   )
 }
+const PAGES: Page[] = [
+  "Today",
+  "Plan",
+  "Subjects",
+  "Tasks",
+  "Notes",
+  "Files",
+  "Marks",
+  "Focus",
+  "Life Track",
+  "Settings",
+]
+
 function WorkspaceScreen({
   preview,
   name,
@@ -123,6 +136,11 @@ function WorkspaceScreen({
     if (sendToOnboarding) router.replace("/onboarding")
   }, [sendToOnboarding, router])
   const [page, setPage] = useState<Page>("Today")
+  // A refresh reopens the page you were on.
+  useEffect(() => {
+    const saved = localStorage.getItem("vespor-page") as Page | null
+    if (saved && PAGES.includes(saved)) setPage(saved)
+  }, [])
   const [add, setAdd] = useState<Entity | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [search, setSearch] = useState("")
@@ -155,6 +173,7 @@ function WorkspaceScreen({
     )
       return false
     setPage(p)
+    localStorage.setItem("vespor-page", p)
     setSearch("")
     contentRef.current?.scrollTo({ top: 0 })
     window.scrollTo({ top: 0 })
@@ -277,7 +296,7 @@ function WorkspaceScreen({
               {inSubjectsGroup(page) && page !== "Subjects" && (
                 <SubjectShell page={page} w={w} navigate={navigate}>
                   {page === "Plan" && (
-                    <PlanView w={w} add={setAdd} navigate={navigate} />
+                    <PlanView w={w} add={setAdd} />
                   )}
                   {page === "Tasks" && (
                     <TasksView w={w} add={setAdd} search={search} />
@@ -309,11 +328,6 @@ function WorkspaceScreen({
             </>
           )}
         </main>
-        {(page === "Today" || page === "Focus" || page === "Life Track") && (
-          <nav className="sx-dock sx-global" aria-label="Study sections">
-            <SubjectTabs page={page} w={w} navigate={navigate} stacked />
-          </nav>
-        )}
       </div>
       <MobileNav
         page={page}

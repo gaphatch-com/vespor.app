@@ -16,7 +16,6 @@ import {
 } from "lucide-react"
 import { DAYS, subjectName, weekday, type Entity, type Page } from "./model"
 import { taskCounts } from "./dashboard"
-import { NextClassCard } from "./next-class-card"
 import { Tiles } from "./tiles"
 import "./pages.css"
 import type { Workspace } from "./use-workspace"
@@ -34,11 +33,9 @@ type PlanViewMode = (typeof PLAN_VIEWS)[number]
 export function PlanView({
   w,
   add,
-  navigate,
 }: {
   w: Workspace
   add: (e: Entity) => void
-  navigate: (p: Page) => void
 }) {
   // The class being dragged and the day it is hovering over.
   const [view, setView] = useState<PlanViewMode>("Week")
@@ -61,7 +58,6 @@ export function PlanView({
         action={<AddButton onClick={() => add("slots")}>Add class</AddButton>}
       />
       <div className="pg-stack">
-        <NextClassCard w={w} navigate={navigate} add={add} onPlan />
         <div className="pg-views">
           <div role="tablist" aria-label="Timetable view">
             {PLAN_VIEWS.map((v) => (
