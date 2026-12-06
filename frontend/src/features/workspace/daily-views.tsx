@@ -213,69 +213,69 @@ export function LifeView({
         description="Small habits. Everyday expenses. More space for you."
         action={<AddButton onClick={() => add("habits")}>Add habit</AddButton>}
       />
-      <div className="pg-stack">
-        <Tiles
-          items={[
-            {
-              label: "Habits today",
-              value: `${habitsDone} / ${w.data.habits.length}`,
-              icon: Leaf,
-              tone: "mint",
-              fill: w.data.habits.length
-                ? (habitsDone / w.data.habits.length) * 100
-                : 0,
-            },
-            {
-              label: "Spent this month",
-              value: rupees(spend.total),
-              icon: Wallet,
-              tone: "butter",
-            },
-            {
-              label: "Expenses this month",
-              value: `${spend.count}`,
-              icon: ReceiptText,
-              tone: "sky",
-            },
-          ]}
-        />
-        <div className="pg-grid">
-          <div className="pg-stack">
-            <Panel title="Daily rituals" aside={<Leaf size={18} />}>
-              <HabitList w={w} />
-            </Panel>
-            <Panel
-              title="Your expense journal"
-              aside={
-                <button className="dw-link" onClick={() => add("expenses")}>
-                  Log an expense +
-                </button>
-              }
-            >
-              {w.data.expenses.length ? (
-                w.data.expenses.map((e) => (
-                  <div className="dw-expense-row" key={e.id}>
-                    <span className="dw-class-icon">
-                      <Wallet size={17} />
-                    </span>
-                    <div>
-                      <strong>{e.note || categoryName(e.category)}</strong>
-                      <small>
-                        {categoryName(e.category)} ·{" "}
-                        {new Date(e.date).toLocaleDateString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                        })}
-                      </small>
-                    </div>
-                    <strong className="dw-push">{rupees(e.amount)}</strong>
+      <div className="pg-grid pg-bento">
+        <div className="pg-stack">
+          <Tiles
+            items={[
+              {
+                label: "Habits today",
+                value: `${habitsDone} / ${w.data.habits.length}`,
+                icon: Leaf,
+                tone: "mint",
+                fill: w.data.habits.length
+                  ? (habitsDone / w.data.habits.length) * 100
+                  : 0,
+              },
+              {
+                label: "Spent this month",
+                value: rupees(spend.total),
+                icon: Wallet,
+                tone: "butter",
+              },
+              {
+                label: "Expenses this month",
+                value: `${spend.count}`,
+                icon: ReceiptText,
+                tone: "sky",
+              },
+            ]}
+          />
+          <Panel title="Daily rituals" aside={<Leaf size={18} />}>
+            <HabitList w={w} />
+          </Panel>
+          <Panel
+            title="Your expense journal"
+            aside={
+              <button className="dw-link" onClick={() => add("expenses")}>
+                Log an expense +
+              </button>
+            }
+          >
+            {w.data.expenses.length ? (
+              w.data.expenses.map((e) => (
+                <div className="dw-expense-row" key={e.id}>
+                  <span className="dw-class-icon">
+                    <Wallet size={17} />
+                  </span>
+                  <div>
+                    <strong>{e.note || categoryName(e.category)}</strong>
+                    <small>
+                      {categoryName(e.category)} ·{" "}
+                      {new Date(e.date).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </small>
                   </div>
-                ))
-              ) : (
-                <Empty>Your expenses will appear here when you log one.</Empty>
-              )}
-            </Panel>
-          </div>
+                  <strong className="dw-push">{rupees(e.amount)}</strong>
+                </div>
+              ))
+            ) : (
+              <Empty>Your expenses will appear here when you log one.</Empty>
+            )}
+          </Panel>
+        </div>
+        <div className="pg-stack pg-rail">
           <Panel title="Spending this month">
             {spend.categories.length ? (
               spend.categories.map((c) => (
