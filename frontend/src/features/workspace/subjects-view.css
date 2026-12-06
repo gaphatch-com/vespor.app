@@ -1275,3 +1275,24 @@
     padding-bottom: 16px;
   }
 }
+
+/* Subjects pages: the dock sits at the very foot of the page, below the
+   content, with no extra band or padding under it. */
+@media (min-width: 1101px) {
+  .dw-app .dw-main:has(> .sv.sx, > .sv.sx-shell) {
+    padding-bottom: 12px;
+  }
+  .dw-app .sx-dock:not(.sx-global) {
+    bottom: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .dw-app .sx-dock:not(.sx-global) .dw-subtabs.stacked {
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(var(--m-surface));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  }
+}
