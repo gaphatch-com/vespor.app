@@ -1165,3 +1165,13 @@
     padding-bottom: 12px;
   }
 }
+
+/* No backing card: the page sits straight on the workspace background. */
+@media (min-width: 1101px) {
+  .dw-app .sv.sx,
+  .dw-app .sv.sx-shell {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}
