@@ -791,15 +791,28 @@
   min-width: 0;
 }
 .sx-tasks {
-  background: var(--m-surface);
-  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sx-tasks header {
+  padding: 0 4px;
+}
+.dw-app.dw-workspace-v3 .sx-tasks .dw-task-row {
+  background: rgb(var(--m-surface));
+  border: 0;
+  border-radius: 20px;
   padding: 14px 16px;
+}
+.sx-tasks-empty {
+  background: rgb(var(--m-surface));
+  border-radius: 20px;
+  padding: 16px;
 }
 .sx-tasks header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
 }
 .sx-tasks h3 {
   font-size: 15px;
@@ -817,8 +830,8 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  background: var(--m-mint);
-  color: var(--m-ink);
+  background: rgb(var(--m-mint));
+  color: rgb(var(--m-ink));
 }
 .sx-tasks-empty {
   margin: 8px 0 4px;
