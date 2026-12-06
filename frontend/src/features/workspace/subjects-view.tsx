@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { BookOpen, CalendarDays, FileText, Pencil } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { attendanceBySubject, overallAttendance } from "./dashboard"
+import { SubjectTabs } from "./subject-tabs"
 import {
   AddButton,
   Empty,
@@ -87,40 +88,12 @@ export function SubjectsView({
       />
       <div className="sv">
         <aside className="sv-rail" aria-label="Subjects">
-          <div className="sv-list" role="group" aria-label="Subject list">
-            {subjects.map((s, i) => {
-              const [{ summary }] = attendanceBySubject([s])
-              const pct = summary.percentage
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => {
-                    setSelected(s.id)
-                    setTab("Overview")
-                    details.current?.scrollIntoView({
-                      block: window.innerWidth <= 1100 ? "start" : "nearest",
-                    })
-                  }}
-                  className={`sv-row sv-t${i % 4} ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
-                  aria-pressed={subject?.id === s.id}
-                >
-                  <span className="sv-badge" aria-hidden="true">
-                    {s.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="sv-row-text">
-                    <strong>{s.name}</strong>
-                    <small>
-                      {s.code || "No code"} · {s.creditHours ?? "—"} cr
-                    </small>
-                  </span>
-                  <b>{pct === null ? "—" : `${Math.round(pct)}%`}</b>
-                  <span className="td-bar" aria-hidden="true">
-                    <i style={{ width: `${pct ?? 0}%` }} />
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          <SubjectTabs
+            page="Subjects"
+            w={w}
+            navigate={(p) => onNavigate?.(p)}
+            stacked
+          />
           {!subjects.length && (
             <Empty>Add your first subject to start your semester.</Empty>
           )}
@@ -238,6 +211,29 @@ export function SubjectsView({
                       {tasks.filter((t) => t.completed).length} tasks completed
                     </span>
                   </div>
+                </div>
+              </section>
+              <section className="sv-chips" aria-label="Switch subject">
+                <h3>Your subjects</h3>
+                <div role="group" aria-label="Subject list">
+                  {subjects.map((s, i) => {
+                    const [{ summary }] = attendanceBySubject([s])
+                    const pct = summary.percentage
+                    return (
+                      <button
+                        key={s.id}
+                        onClick={() => {
+                          setSelected(s.id)
+                          setTab("Overview")
+                        }}
+                        className={`sv-chip sv-t${i % 4} ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
+                        aria-pressed={subject?.id === s.id}
+                      >
+                        <span>{s.name}</span>
+                        <b>{pct === null ? "—" : `${Math.round(pct)}%`}</b>
+                      </button>
+                    )
+                  })}
                 </div>
               </section>
               <div

@@ -545,3 +545,82 @@
     font-size: 28px;
   }
 }
+
+/* Right column: section cards stacked like a deck. */
+.dw-subtabs.stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.dw-app .dw-subtabs.stacked > button {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon name sum";
+  padding: 12px 16px;
+  border-radius: 22px;
+}
+.dw-subtabs.stacked .dw-subtab-sum {
+  text-align: right;
+}
+.dw-subtabs.stacked .dw-subtab-sum b {
+  display: block;
+  margin: 0;
+  font-size: 20px;
+}
+/* Subject switcher tile under the course header. */
+.sv-chips {
+  padding: 18px 20px 20px;
+  border-radius: 28px;
+  background: rgb(var(--m-surface));
+}
+.sv-chips h3 {
+  margin-bottom: 12px;
+  font: 600 15px var(--font-display);
+}
+.sv-chips > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dw-app .sv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 1.5px solid rgb(var(--m-line));
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+}
+.dw-app .sv-chip b {
+  font: 700 13px var(--font-display);
+}
+.dw-app .sv-chip.selected {
+  border-color: transparent;
+  background: rgb(var(--sv-tone) / var(--sv-wash));
+}
+.sv-chip.is-critical b {
+  color: rgb(var(--m-coral));
+}
+
+@media (max-width: 1100px) {
+  .dw-subtabs.stacked {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dw-app .dw-subtabs.stacked > button {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "icon name" "sum sum";
+    padding: 14px 16px;
+  }
+  .dw-subtabs.stacked > button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .dw-subtabs.stacked .dw-subtab-sum {
+    text-align: left;
+  }
+  .dw-subtabs.stacked .dw-subtab-sum b {
+    display: inline;
+    font-size: 22px;
+  }
+}

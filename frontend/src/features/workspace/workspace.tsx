@@ -258,7 +258,7 @@ function WorkspaceScreen({
             <WorkspaceSkeleton />
           ) : (
             <>
-              {inSubjectsGroup(page) && (
+              {inSubjectsGroup(page) && page !== "Subjects" && (
                 <SubjectTabs page={page} w={w} navigate={navigate} />
               )}
               {page === "Today" && (

@@ -34,10 +34,12 @@ export function SubjectTabs({
   page,
   w,
   navigate,
+  stacked = false,
 }: {
+  stacked?: boolean
   page: Page
   w: Workspace
-  navigate: (p: Page) => boolean
+  navigate: (p: Page) => unknown
 }) {
   const { subjects, tasks, notes, slots, grades } = w.data
   const open = tasks.filter((t) => !t.completed).length
@@ -63,7 +65,11 @@ export function SubjectTabs({
     Files: { tone: "sky", value: "", note: "your files" },
   }
   return (
-    <div className="dw-subtabs" role="tablist" aria-label="Study sections">
+    <div
+      className={`dw-subtabs ${stacked ? "stacked" : ""}`}
+      role="tablist"
+      aria-label="Study sections"
+    >
       {SECTIONS.filter((s) => s.name !== "Files" || filesAndAiEnabled()).map(
         ({ name, icon: Icon }) => {
           const info = summary[name]
