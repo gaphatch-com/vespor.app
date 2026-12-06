@@ -624,3 +624,30 @@
     font-size: 22px;
   }
 }
+
+/* Pages inside the shell: bento tiles instead of outlined panels. */
+.sv-shell .sv-main .dw-panel {
+  border: 0;
+  border-radius: 28px;
+}
+.sv-shell .sv-main .td-tiles > li {
+  border-radius: 24px;
+}
+.sv-shell .sv-main .td-next {
+  border-radius: 32px;
+}
+.sv-shell .sv-main .pg-day {
+  border-radius: 24px;
+}
+@media (max-width: 760px) {
+  .sv-shell .sv-summary {
+    display: none;
+  }
+}
+.sv-shell .sv-main .pg-week {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.sv-shell .sv-main .pg-grid {
+  grid-template-columns: minmax(0, 1fr);
+}

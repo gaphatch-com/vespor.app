@@ -32,7 +32,7 @@ import { WorkspaceSkeleton } from "./workspace-skeleton"
 import { TodayView } from "./today-view"
 import { SettingsMenu } from "./settings-menu"
 import { MobileNav } from "./mobile-nav"
-import { SubjectTabs, inSubjectsGroup } from "./subject-tabs"
+import { SubjectShell, inSubjectsGroup } from "./subject-tabs"
 import "./workspace.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
@@ -258,14 +258,30 @@ function WorkspaceScreen({
             <WorkspaceSkeleton />
           ) : (
             <>
-              {inSubjectsGroup(page) && page !== "Subjects" && (
-                <SubjectTabs page={page} w={w} navigate={navigate} />
-              )}
               {page === "Today" && (
                 <TodayView w={w} navigate={navigate} add={setAdd} />
               )}
-              {page === "Plan" && (
-                <PlanView w={w} add={setAdd} navigate={navigate} />
+              {inSubjectsGroup(page) && page !== "Subjects" && (
+                <SubjectShell page={page} w={w} navigate={navigate}>
+                  {page === "Plan" && (
+                    <PlanView w={w} add={setAdd} navigate={navigate} />
+                  )}
+                  {page === "Tasks" && (
+                    <TasksView w={w} add={setAdd} search={search} />
+                  )}
+                  {page === "Notes" && (
+                    <NotesView
+                      w={w}
+                      add={setAdd}
+                      search={search}
+                      onDirtyChange={setNoteDirty}
+                    />
+                  )}
+                  {page === "Files" && filesAndAiEnabled() && (
+                    <FilesView w={w} />
+                  )}
+                  {page === "Marks" && <MarksView w={w} />}
+                </SubjectShell>
               )}
               {page === "Subjects" && (
                 <SubjectsView
@@ -275,19 +291,6 @@ function WorkspaceScreen({
                   onNavigate={navigate}
                 />
               )}
-              {page === "Tasks" && (
-                <TasksView w={w} add={setAdd} search={search} />
-              )}
-              {page === "Notes" && (
-                <NotesView
-                  w={w}
-                  add={setAdd}
-                  search={search}
-                  onDirtyChange={setNoteDirty}
-                />
-              )}
-              {page === "Files" && filesAndAiEnabled() && <FilesView w={w} />}
-              {page === "Marks" && <MarksView w={w} />}
               {page === "Focus" && <FocusView w={w} />}
               {page === "Life Track" && <LifeView w={w} add={setAdd} />}
             </>

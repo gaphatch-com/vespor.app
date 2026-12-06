@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { BookOpen, CalendarDays, FileText, Pencil } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
-import { attendanceBySubject, overallAttendance } from "./dashboard"
-import { SubjectTabs } from "./subject-tabs"
+import { attendanceBySubject } from "./dashboard"
+import { RailSummary, SubjectTabs } from "./subject-tabs"
 import {
   AddButton,
   Empty,
@@ -32,7 +32,6 @@ export function SubjectsView({
   const [tab, setTab] = useState("Overview")
   const [editing, setEditing] = useState(false)
   const details = useRef<HTMLDivElement>(null)
-  const overall = overallAttendance(w.data.subjects)
   const subjects = w.data.subjects
   // A result picked in the header search opens that subject.
   const found = search
@@ -45,10 +44,6 @@ export function SubjectsView({
   useEffect(() => {
     if (search) setSelected("")
   }, [search])
-  const credits = w.data.subjects.reduce(
-    (sum, s) => sum + (s.creditHours ?? 0),
-    0
-  )
   const tasks = w.data.tasks.filter((t) => t.subjectId === subject?.id)
   const notes = w.data.notes.filter((n) => n.subjectId === subject?.id)
   const slots = w.data.slots
@@ -73,9 +68,6 @@ export function SubjectsView({
       ? calculateBunk(attended, total, requirement)
       : null
   const pending = tasks.filter((t) => !t.completed)
-  const openCoursework = w.data.tasks.filter(
-    (t) => t.subjectId && !t.completed
-  ).length
   return (
     <>
       <PageTitle
@@ -97,31 +89,7 @@ export function SubjectsView({
           {!subjects.length && (
             <Empty>Add your first subject to start your semester.</Empty>
           )}
-          <section className="sv-summary">
-            <small>Overall attendance</small>
-            <strong>
-              {overall === null ? "—" : `${Math.round(overall)}%`}
-            </strong>
-            <span className="td-bar" aria-hidden="true">
-              <i style={{ width: `${Math.min(100, overall ?? 0)}%` }} />
-            </span>
-            <span className="sv-fan" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <ul>
-              <li>
-                <b>{subjects.length}</b> subjects
-              </li>
-              <li>
-                <b>{credits}</b> credits
-              </li>
-              <li>
-                <b>{openCoursework}</b> open tasks
-              </li>
-            </ul>
-          </section>
+          <RailSummary w={w} />
         </aside>
         <div ref={details} className="sv-main">
           {subject ? (
