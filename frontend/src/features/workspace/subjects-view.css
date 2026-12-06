@@ -1203,3 +1203,25 @@
     align-self: end;
   }
 }
+
+/* The section dock rides the footer of the other main pages too. */
+.sx-global {
+  display: none;
+}
+@media (min-width: 1101px) {
+  .dw-app .sx-global {
+    display: flex;
+    position: fixed;
+    bottom: 14px;
+    left: calc(50% + 50px);
+    transform: translateX(-50%);
+    z-index: 30;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(var(--m-surface));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  }
+  .dw-app .dw-main {
+    padding-bottom: 90px;
+  }
+}

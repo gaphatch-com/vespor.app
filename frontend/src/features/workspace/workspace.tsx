@@ -32,7 +32,7 @@ import { WorkspaceSkeleton } from "./workspace-skeleton"
 import { TodayView } from "./today-view"
 import { SettingsMenu } from "./settings-menu"
 import { MobileNav } from "./mobile-nav"
-import { SubjectShell, inSubjectsGroup } from "./subject-tabs"
+import { SubjectShell, SubjectTabs, inSubjectsGroup } from "./subject-tabs"
 import "./workspace.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
@@ -298,6 +298,11 @@ function WorkspaceScreen({
             </>
           )}
         </main>
+        {(page === "Today" || page === "Focus" || page === "Life Track") && (
+          <nav className="sx-dock sx-global" aria-label="Study sections">
+            <SubjectTabs page={page} w={w} navigate={navigate} stacked />
+          </nav>
+        )}
       </div>
       <MobileNav
         page={page}
