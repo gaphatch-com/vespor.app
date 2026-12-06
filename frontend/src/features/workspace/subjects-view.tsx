@@ -1,17 +1,8 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
-import {
-  BookOpen,
-  CalendarDays,
-  Check,
-  FileText,
-  GraduationCap,
-  ListTodo,
-  Pencil,
-} from "lucide-react"
-import { calculateBunk, marginSentence } from "@/lib/attendance/bunk-calculator"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { BookOpen, CalendarDays, FileText, Pencil } from "lucide-react"
+import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { attendanceBySubject, overallAttendance } from "./dashboard"
-import { Tiles } from "./tiles"
 import {
   AddButton,
   Empty,
@@ -81,6 +72,9 @@ export function SubjectsView({
       ? calculateBunk(attended, total, requirement)
       : null
   const pending = tasks.filter((t) => !t.completed)
+  const openCoursework = w.data.tasks.filter(
+    (t) => t.subjectId && !t.completed
+  ).length
   return (
     <>
       <PageTitle
@@ -91,68 +85,77 @@ export function SubjectsView({
           <AddButton onClick={() => add("subjects")}>Add subject</AddButton>
         }
       />
-      <div className="pg-stack">
-        <Tiles
-          items={[
-            {
-              label: "Overall attendance",
-              value: overall === null ? "—" : `${Math.round(overall)}%`,
-              icon: Check,
-              tone: "mint",
-              fill: overall ?? 0,
-            },
-            {
-              label: `Subjects · ${credits} credits`,
-              value: `${w.data.subjects.length}`,
-              icon: GraduationCap,
-              tone: "butter",
-            },
-            {
-              label: "Open coursework tasks",
-              value: `${w.data.tasks.filter((t) => t.subjectId && !t.completed).length}`,
-              icon: ListTodo,
-              tone: "sky",
-            },
-          ]}
-        />
-        <div className="pg-cards" role="group" aria-label="Subject list">
-          {subjects.map((s) => {
-            const [{ summary }] = attendanceBySubject([s])
-            return (
-              <button
-                key={s.id}
-                onClick={() => {
-                  setSelected(s.id)
-                  setTab("Overview")
-                  details.current?.scrollIntoView({ block: "nearest" })
-                }}
-                className={`pg-subject ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
-                aria-pressed={subject?.id === s.id}
-              >
-                <strong>{s.name}</strong>
-                <small>
-                  {s.code || "No course code"} · {s.creditHours ?? "—"} credits
-                </small>
-                <b>
-                  {summary.percentage === null
-                    ? "—"
-                    : `${Math.round(summary.percentage)}%`}
-                </b>
-                <span className="td-bar" aria-hidden="true">
-                  <i style={{ width: `${summary.percentage ?? 0}%` }} />
-                </span>
-                <span>{marginSentence(summary)}</span>
-              </button>
-            )
-          })}
-        </div>
-        {!subjects.length && (
-          <Empty>Add your first subject to start your semester.</Empty>
-        )}
-        <div ref={details}>
+      <div className="sv">
+        <aside className="sv-rail" aria-label="Subjects">
+          <section className="sv-summary">
+            <small>Overall attendance</small>
+            <strong>
+              {overall === null ? "—" : `${Math.round(overall)}%`}
+            </strong>
+            <span className="td-bar" aria-hidden="true">
+              <i style={{ width: `${Math.min(100, overall ?? 0)}%` }} />
+            </span>
+            <ul>
+              <li>
+                <b>{subjects.length}</b> subjects
+              </li>
+              <li>
+                <b>{credits}</b> credits
+              </li>
+              <li>
+                <b>{openCoursework}</b> open tasks
+              </li>
+            </ul>
+          </section>
+          <div className="sv-list" role="group" aria-label="Subject list">
+            {subjects.map((s, i) => {
+              const [{ summary }] = attendanceBySubject([s])
+              const pct = summary.percentage
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => {
+                    setSelected(s.id)
+                    setTab("Overview")
+                    details.current?.scrollIntoView({
+                      block: window.innerWidth <= 1100 ? "start" : "nearest",
+                    })
+                  }}
+                  className={`sv-row sv-t${i % 4} ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
+                  aria-pressed={subject?.id === s.id}
+                >
+                  <span className="sv-badge" aria-hidden="true">
+                    {s.name.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="sv-row-text">
+                    <strong>{s.name}</strong>
+                    <small>
+                      {s.code || "No code"} · {s.creditHours ?? "—"} cr
+                    </small>
+                  </span>
+                  <b>{pct === null ? "—" : `${Math.round(pct)}%`}</b>
+                  <span className="td-bar" aria-hidden="true">
+                    <i style={{ width: `${pct ?? 0}%` }} />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          {!subjects.length && (
+            <Empty>Add your first subject to start your semester.</Empty>
+          )}
+        </aside>
+        <div ref={details} className="sv-main">
           {subject ? (
             <div className="dw-course-details">
-              <section className="dw-course-hero">
+              <section
+                className={`dw-course-hero sv-t${
+                  Math.max(
+                    0,
+                    subjects.findIndex((s) => s.id === subject.id)
+                  ) % 4
+                }`}
+              >
                 <div className="dw-course-heading">
                   <span className="dw-course-icon">
                     <BookOpen size={26} />
@@ -160,6 +163,11 @@ export function SubjectsView({
                   <div>
                     <p>{subject.code || "COURSE"}</p>
                     <h2>{subject.name}</h2>
+                    <div className="dw-course-meta">
+                      <span>{subject.creditHours ?? "Not set"} credits</span>
+                      <span>{slots.length} classes / week</span>
+                      <span>{pending.length} open tasks</span>
+                    </div>
                   </div>
                   <button
                     className="dw-button secondary small"
@@ -169,24 +177,47 @@ export function SubjectsView({
                     Edit
                   </button>
                 </div>
-                <div className="dw-course-meta">
-                  <span>{subject.creditHours ?? "Not set"} credits</span>
-                  <span>{slots.length} classes / week</span>
-                  <span>{pending.length} open tasks</span>
-                </div>
                 <div className="dw-course-stats">
-                  <div>
-                    <small>Attendance</small>
-                    <strong>
-                      {percentage === null ? "—" : `${percentage}%`}
-                    </strong>
-                    <span>
-                      {total
-                        ? `${attended} of ${total} classes attended`
-                        : "No attendance recorded"}
+                  <div className="sv-stat sv-stat-ring">
+                    <span
+                      className={`sv-ring ${bunk?.mustAttend ? "is-critical" : ""}`}
+                      style={
+                        {
+                          "--p": Math.min(100, percentage ?? 0),
+                        } as CSSProperties
+                      }
+                      role="img"
+                      aria-label={
+                        percentage === null
+                          ? "No attendance recorded"
+                          : `${percentage}% attendance`
+                      }
+                    >
+                      <b>
+                        {percentage === null
+                          ? "—"
+                          : `${Math.round(percentage)}%`}
+                      </b>
                     </span>
+                    <div>
+                      <small>Attendance</small>
+                      <span>
+                        {total
+                          ? `${attended} of ${total} classes`
+                          : "No attendance recorded"}
+                      </span>
+                      <span>
+                        {!total
+                          ? "Mark classes from Today"
+                          : bunk?.mustAttend
+                            ? `Attend next ${bunk.mustAttend} to reach ${requirement}%`
+                            : bunk
+                              ? `${bunk.canBunk} classes to spare`
+                              : "No minimum set"}
+                      </span>
+                    </div>
                   </div>
-                  <div>
+                  <div className="sv-stat">
                     <small>Published grade</small>
                     <strong>{grade?.gradeLetter || "—"}</strong>
                     <span>
@@ -195,7 +226,7 @@ export function SubjectsView({
                         : "Not recorded yet"}
                     </span>
                   </div>
-                  <div>
+                  <div className="sv-stat">
                     <small>Course notes</small>
                     <strong>{notes.length}</strong>
                     <span>
