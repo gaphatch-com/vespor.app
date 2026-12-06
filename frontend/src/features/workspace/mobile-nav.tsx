@@ -35,10 +35,12 @@ export function MobileNav({
   page,
   openTasks,
   navigate,
+  onSettings,
 }: {
   page: Page
   openTasks: number
   navigate: (p: Page) => boolean
+  onSettings: () => void
 }) {
   const [more, setMore] = useState(false)
   useEffect(() => {
@@ -49,7 +51,10 @@ export function MobileNav({
   }, [more])
   const inMore = MORE.some((m) => m.name === page)
   function go(p: Page) {
-    if (navigate(p)) setMore(false)
+    if (p === "Settings") {
+      setMore(false)
+      onSettings()
+    } else if (navigate(p)) setMore(false)
   }
   return (
     <>

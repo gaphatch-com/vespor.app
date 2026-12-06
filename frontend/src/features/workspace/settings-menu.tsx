@@ -7,7 +7,6 @@ import { SignOutButton } from "@clerk/nextjs"
 import {
   ArrowUpRight,
   ChevronRight,
-  ChevronUp,
   CircleHelp,
   LogOut,
   Monitor,
@@ -125,11 +124,6 @@ export function SettingsMenu({
           {(name || "?").charAt(0).toUpperCase()}
         </span>
         <span>{name || "Account"}</span>
-        <ChevronUp
-          className="dw-trigger-chevron"
-          size={15}
-          aria-hidden="true"
-        />
       </button>
       {anchor &&
         createPortal(

@@ -28,7 +28,8 @@ import {
   TasksView,
 } from "./academic-views"
 import { NotesView } from "./notes-view"
-import { FocusView, LifeView, SettingsView } from "./daily-views"
+import { FocusView, LifeView } from "./daily-views"
+import { SettingsDialog } from "./settings-dialog"
 import { WorkspaceSearch } from "./workspace-search"
 import { WorkspaceHeader } from "./workspace-header"
 import { WorkspaceSkeleton } from "./workspace-skeleton"
@@ -135,6 +136,7 @@ function WorkspaceScreen({
   }, [sendToOnboarding, router])
   const [page, setPage] = useState<Page>("Today")
   const [add, setAdd] = useState<Entity | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [navExpanded, setNavExpanded] = useState(false)
   const [noteDirty, setNoteDirty] = useState(false)
@@ -230,8 +232,8 @@ function WorkspaceScreen({
             name={name}
             email={email}
             preview={preview}
-            active={page === "Settings"}
-            onSettings={() => navigate("Settings")}
+            active={settingsOpen}
+            onSettings={() => setSettingsOpen(true)}
           />
         </div>
       </aside>
@@ -295,12 +297,24 @@ function WorkspaceScreen({
               {page === "Marks" && <MarksView w={w} />}
               {page === "Focus" && <FocusView w={w} />}
               {page === "Life Track" && <LifeView w={w} add={setAdd} />}
-              {page === "Settings" && <SettingsView w={w} />}
             </>
           )}
         </main>
       </div>
-      <MobileNav page={page} openTasks={openTasks} navigate={navigate} />
+      <MobileNav
+        page={page}
+        openTasks={openTasks}
+        navigate={navigate}
+        onSettings={() => setSettingsOpen(true)}
+      />
+      {settingsOpen && (
+        <SettingsDialog
+          name={name}
+          email={email}
+          preview={preview}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
       {searchOpen && (
         <WorkspaceSearch
           data={w.data}

@@ -2953,8 +2953,7 @@
   background: transparent;
   color: rgb(var(--m-ink-muted));
 }
-.dw-workspace-v3 .dw-settings-trigger > span:not(.dw-avatar),
-.dw-workspace-v3 .dw-settings-trigger > .dw-trigger-chevron {
+.dw-workspace-v3 .dw-settings-trigger > span:not(.dw-avatar) {
   display: none;
 }
 .dw-workspace-v3 .dw-settings-trigger > .dw-avatar {
@@ -2991,10 +2990,6 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.dw-workspace-v3.dw-nav-expanded .dw-settings-trigger > .dw-trigger-chevron {
-  display: block;
-  flex-shrink: 0;
 }
 .dw-settings-popup {
   position: fixed;
