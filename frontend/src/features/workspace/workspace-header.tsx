@@ -4,11 +4,13 @@ import type { Task } from "./model"
 
 export function WorkspaceHeader({
   name,
+  showGreeting,
   tasks,
   onSearch,
   onTasks,
 }: {
   name: string
+  showGreeting: boolean
   tasks: Task[]
   onSearch: () => void
   onTasks: () => void
@@ -19,19 +21,23 @@ export function WorkspaceHeader({
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
   return (
     <header className="dw-topbar">
-      <div className="dw-header-greeting">
-        <small suppressHydrationWarning>
-          {now.toLocaleDateString("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "short",
-          })}
-        </small>
-        <strong suppressHydrationWarning>
-          {greeting}
-          {name && `, ${name}`}
-        </strong>
-      </div>
+      {showGreeting ? (
+        <div className="dw-header-greeting">
+          <small suppressHydrationWarning>
+            {now.toLocaleDateString("en-IN", {
+              weekday: "long",
+              day: "numeric",
+              month: "short",
+            })}
+          </small>
+          <strong suppressHydrationWarning>
+            {greeting}
+            {name && `, ${name}`}
+          </strong>
+        </div>
+      ) : (
+        <div className="dw-header-greeting" />
+      )}
       <button
         className="dw-search"
         aria-label="Search workspace"

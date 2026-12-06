@@ -77,7 +77,7 @@ export function DailyWorkspace({
       <AccountWorkspace />
     )
   ) : (
-    <WorkspaceScreen preview name="Student" />
+    <WorkspaceScreen preview name="Nisham" />
   )
 }
 function PersonalizedPreview() {
@@ -234,6 +234,7 @@ function WorkspaceScreen({
       <div className="dw-body">
         <WorkspaceHeader
           name={name}
+          showGreeting={page === "Today"}
           tasks={w.data.tasks}
           onSearch={() => setSearchOpen(true)}
           onTasks={() => navigate("Tasks")}
