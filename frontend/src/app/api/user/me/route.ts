@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
-import { z } from "zod"
-import type { StudentStream } from "@prisma/client"
+import { blankToNull, ProfilePatch, validTimezone } from "@/lib/user-profile"
 import { prisma } from "@/lib/prisma"
 import {
   getOrCreateCurrentUser,
@@ -15,9 +14,12 @@ import {
   removeUserObjects,
   STORAGE_BUCKET,
 } from "@/lib/account-deletion"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 import { paymentsConfigured } from "@/lib/payments/availability"
-
 
 // Returns the current user's DB record (auto-created on first access if the
 // Clerk webhook hasn't synced yet), with student profile and subscription.
@@ -69,15 +71,9 @@ export async function GET() {
   )
 }
 
-const STREAM_MAP: Record<string, StudentStream> = {
-  ENGINEERING: "ENGINEERING",
-  MEDICAL: "MEDICAL",
-  COMMERCE: "COMMERCE",
-  OTHER: "OTHER",
-}
-
-// Update profile fields the user can change post-onboarding (currently just
-// stream — the backfill path for users who onboarded before streams existed).
+// Update the profile fields a student can change after onboarding: name, the
+// college and course details, and the attendance rule and timezone. The body
+// is validated by ProfilePatch (.strict()), so nothing else is writable here.
 export async function PATCH(req: Request) {
   if (!serviceConfigured()) {
     return NextResponse.json({ error: "Auth not configured" }, { status: 503 })
@@ -95,32 +91,93 @@ export async function PATCH(req: Request) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
-  const Body = z
-    .object({ stream: z.string().trim().max(30).optional() })
-    .strict()
   let raw: unknown
   try {
     raw = await req.json()
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   }
-  const parsed = Body.safeParse(raw)
+  const parsed = ProfilePatch.safeParse(raw)
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   }
-  const body = parsed.data
+  const { name, universityName, timezone, ...rest } = parsed.data
 
-  const stream = body.stream ? STREAM_MAP[body.stream] : undefined
-  if (body.stream && !stream) {
-    return NextResponse.json({ error: "Invalid stream" }, { status: 400 })
+  if (timezone && !validTimezone(timezone)) {
+    return NextResponse.json({ error: "Unknown timezone" }, { status: 400 })
   }
 
-  const profile = await prisma.studentProfile.upsert({
-    where: { userId: user.id },
-    update: { ...(stream ? { stream } : {}) },
-    create: { userId: user.id, stream: stream ?? null },
+  // Colleges are typed, not picked: match case-insensitively, create on first
+  // use (same rule as onboarding). An empty string clears the college.
+  let universityId: string | null | undefined
+  if (universityName !== undefined) {
+    const typed = blankToNull(universityName)
+    if (!typed) universityId = null
+    else {
+      const match = await prisma.university.findFirst({
+        where: { name: { equals: typed, mode: "insensitive" } },
+        select: { id: true },
+      })
+      universityId = match
+        ? match.id
+        : (
+            await prisma.university.create({
+              data: { name: typed },
+              select: { id: true },
+            })
+          ).id
+    }
+  }
+
+  const fields = {
+    ...(rest.stream ? { stream: rest.stream } : {}),
+    ...(rest.branch !== undefined ? { branch: blankToNull(rest.branch) } : {}),
+    ...(rest.year !== undefined ? { year: rest.year } : {}),
+    ...(rest.batch !== undefined ? { batch: blankToNull(rest.batch) } : {}),
+    ...(rest.rollNumber !== undefined
+      ? { rollNumber: blankToNull(rest.rollNumber) }
+      : {}),
+    ...(rest.minAttendancePct !== undefined
+      ? { minAttendancePct: rest.minAttendancePct }
+      : {}),
+    ...(timezone ? { timezone } : {}),
+    ...(universityId !== undefined ? { universityId } : {}),
+  }
+
+  const [, profile] = await prisma.$transaction([
+    prisma.user.update({
+      where: { id: user.id },
+      data: name ? { name } : {},
+      select: { id: true },
+    }),
+    prisma.studentProfile.upsert({
+      where: { userId: user.id },
+      update: fields,
+      create: { userId: user.id, ...fields },
+      include: { university: { select: { name: true } } },
+    }),
+  ])
+  const clerkId = (
+    await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { clerkId: true },
+    })
+  )?.clerkId
+  if (clerkId) invalidateUserCache(clerkId)
+  return NextResponse.json({
+    ok: true,
+    name: name ?? user.name,
+    profile: {
+      stream: profile.stream,
+      universityName: profile.university?.name ?? null,
+      branch: profile.branch,
+      year: profile.year,
+      batch: profile.batch,
+      rollNumber: profile.rollNumber,
+      timezone: profile.timezone,
+      minAttendancePct: profile.minAttendancePct,
+    },
   })
-  return NextResponse.json({ ok: true, stream: profile.stream })
 }
 
 // DELETE /api/user/me — permanently delete the account and everything in it.
@@ -175,8 +232,8 @@ export async function DELETE(req: Request) {
   })
   const activeSubscription = Boolean(
     sub &&
-      sub.plan === "PRO" &&
-      ["ACTIVE", "TRIALING", "PAST_DUE"].includes(sub.status)
+    sub.plan === "PRO" &&
+    ["ACTIVE", "TRIALING", "PAST_DUE"].includes(sub.status)
   )
 
   // The local dev bypass runs without a storage key on purpose (it must never
@@ -219,7 +276,10 @@ export async function DELETE(req: Request) {
       await client.users.deleteUser(clerkId)
     } catch (err) {
       console.error("[account-delete] Clerk delete failed:", err)
-      return NextResponse.json({ error: "identity_delete_failed" }, { status: 500 })
+      return NextResponse.json(
+        { error: "identity_delete_failed" },
+        { status: 500 }
+      )
     }
   }
 

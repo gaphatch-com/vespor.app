@@ -1,7 +1,7 @@
 "use client"
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { SignOutButton } from "@clerk/nextjs"
+import { useEffect, useRef, useState } from "react"
 import {
+  Bell,
   Database,
   GraduationCap,
   Palette,
@@ -10,47 +10,26 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react"
-import { DeleteAccountRow } from "./delete-account-row"
+import { AccountTab, NotificationsTab, Row } from "./profile-tabs"
 import { ThemeSwitch } from "./settings-menu"
 import "./settings-dialog.css"
 
-type Tab = "Account" | "Appearance" | "Data" | "Academic"
+type Tab = "Account" | "Notifications" | "Appearance" | "Data" | "Academic"
 const TABS: { name: Tab; icon: LucideIcon }[] = [
   { name: "Account", icon: User },
+  { name: "Notifications", icon: Bell },
   { name: "Appearance", icon: Palette },
   { name: "Data", icon: Database },
   { name: "Academic", icon: GraduationCap },
 ]
 
-function Row({
-  title,
-  children,
-  end,
-}: {
-  title: string
-  children?: ReactNode
-  end?: ReactNode
-}) {
-  return (
-    <div className="sd-row">
-      <div>
-        <h3>{title}</h3>
-        {children && <p>{children}</p>}
-      </div>
-      {end}
-    </div>
-  )
-}
-
 /** Settings as one large dialog: a tab list on the left, the tab on the right. */
 export function SettingsDialog({
   name,
-  email,
   preview,
   onClose,
 }: {
   name: string
-  email?: string
   preview: boolean
   onClose: () => void
 }) {
@@ -113,42 +92,13 @@ export function SettingsDialog({
           </nav>
         </aside>
         <section className="sd-main">
-          {tab === "Account" && (
-            <>
-              <h3 className="sd-title">Profile</h3>
-              <Row
-                title="Name"
-                end={<span className="sd-value">{name || "Student"}</span>}
-              />
-              <Row
-                title="Email"
-                end={
-                  <span className="sd-value">
-                    {preview ? "Local preview" : email || "—"}
-                  </span>
-                }
-              />
-              {!preview && (
-                <>
-                  <h3 className="sd-title">Session</h3>
-                  <Row
-                    title="Log out"
-                    end={
-                      <SignOutButton redirectUrl="/sign-in">
-                        <button className="sd-button">Log out</button>
-                      </SignOutButton>
-                    }
-                  />
-                  <DeleteAccountRow />
-                </>
-              )}
-            </>
-          )}
+          {tab === "Account" && <AccountTab name={name} preview={preview} />}
+          {tab === "Notifications" && <NotificationsTab preview={preview} />}
           {tab === "Appearance" && (
             <>
               <h3 className="sd-title">Appearance</h3>
-              <Row title="Theme" end={<ThemeSwitch />}>
-                Light, dark, or follow your device.
+              <Row title="Theme" hint="Light, dark, or follow your device.">
+                <ThemeSwitch />
               </Row>
             </>
           )}
@@ -159,26 +109,29 @@ export function SettingsDialog({
                 title={
                   preview ? "Device-only design preview" : "Connected account"
                 }
-              >
-                {preview
-                  ? "Sample academic data is stored separately in this browser. It is not synced to a student account."
-                  : "Workspace changes use the existing authenticated APIs. Failed saves are reported rather than shown as successful."}
-              </Row>
-              <Row title="Your data stays yours">
-                {preview
-                  ? "Preview file bytes last for the current tab only. Other preview records can persist in browser storage."
-                  : "Private file access is checked by the server. Registration, trial entitlements and full beta release acceptance remain separate work."}
-              </Row>
+                hint={
+                  preview
+                    ? "Sample academic data is stored separately in this browser. It is not synced to a student account."
+                    : "Workspace changes use the existing authenticated APIs. Failed saves are reported rather than shown as successful."
+                }
+              />
+              <Row
+                title="Your data stays yours"
+                hint={
+                  preview
+                    ? "Preview file bytes last for the current tab only. Other preview records can persist in browser storage."
+                    : "Private file access is checked by the server. Registration, trial entitlements and full beta release acceptance remain separate work."
+                }
+              />
             </>
           )}
           {tab === "Academic" && (
             <>
               <h3 className="sd-title">Academic</h3>
-              <Row title="Trial &amp; academic rules">
-                No new plan limits or trial benefits are claimed by this
-                interface. Confirm your institution&apos;s grading and
-                attendance policies.
-              </Row>
+              <Row
+                title="Trial & academic rules"
+                hint="No new plan limits or trial benefits are claimed by this interface. Confirm your institution's grading and attendance policies."
+              />
             </>
           )}
         </section>

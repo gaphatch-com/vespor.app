@@ -310,7 +310,6 @@ function WorkspaceScreen({
       {settingsOpen && (
         <SettingsDialog
           name={name}
-          email={email}
           preview={preview}
           onClose={() => setSettingsOpen(false)}
         />
