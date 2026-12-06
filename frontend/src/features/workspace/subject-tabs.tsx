@@ -121,7 +121,7 @@ export function SubjectTabs({
                   {info.value && <b>{info.value}</b>} {info.note}
                 </span>
               </button>
-              {label === "Subjects" && active && stacked && (
+              {label === "Subjects" && active && stacked && onPick && (
                 <div
                   className="dw-subtab-list td-tone-mint"
                   role="group"

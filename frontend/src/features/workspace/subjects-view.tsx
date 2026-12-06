@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { BookOpen, CalendarDays, FileText, Pencil } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
-import { RailSummary, SubjectTabs } from "./subject-tabs"
+import { attendanceBySubject } from "./dashboard"
+import { SubjectTabs } from "./subject-tabs"
 import {
   AddButton,
   Empty,
@@ -77,24 +78,36 @@ export function SubjectsView({
           <AddButton onClick={() => add("subjects")}>Add subject</AddButton>
         }
       />
-      <div className="sv">
-        <aside className="sv-rail" aria-label="Subjects">
-          <SubjectTabs
-            page="Subjects"
-            w={w}
-            navigate={(p) => onNavigate?.(p)}
-            stacked
-            selectedId={subject?.id}
-            onPick={(id) => {
-              setSelected(id)
-              setTab("Overview")
-            }}
-          />
+      <div className="sv sx">
+        <div className="sx-list" role="group" aria-label="Subject list">
+          {subjects.map((s, i) => {
+            const [{ summary }] = attendanceBySubject([s])
+            const pct = summary.percentage
+            return (
+              <button
+                key={s.id}
+                className={`sx-tile sv-t${i % 4} ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
+                aria-pressed={subject?.id === s.id}
+                onClick={() => {
+                  setSelected(s.id)
+                  setTab("Overview")
+                }}
+              >
+                <span className="sx-tile-icon">
+                  <BookOpen size={15} aria-hidden="true" />
+                </span>
+                <b>{pct === null ? "—" : `${Math.round(pct)}%`}</b>
+                <span className="sx-tile-name">{s.name}</span>
+                <span className="td-bar" aria-hidden="true">
+                  <i style={{ width: `${pct ?? 0}%` }} />
+                </span>
+              </button>
+            )
+          })}
           {!subjects.length && (
             <Empty>Add your first subject to start your semester.</Empty>
           )}
-          <RailSummary w={w} />
-        </aside>
+        </div>
         <div ref={details} className="sv-main">
           {subject ? (
             <div className="dw-course-details">
@@ -431,6 +444,14 @@ export function SubjectsView({
             </div>
           )}
         </div>
+        <nav className="sx-dock" aria-label="Study sections">
+          <SubjectTabs
+            page="Subjects"
+            w={w}
+            navigate={(p) => onNavigate?.(p)}
+            stacked
+          />
+        </nav>
       </div>
       {editing && subject && (
         <Modal title="Edit subject" onClose={() => setEditing(false)}>

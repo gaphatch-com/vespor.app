@@ -760,3 +760,126 @@
     display: none;
   }
 }
+
+/* Subjects page, wide layout: a big course tile across the top, the subject
+   tiles beside the course cards, and the section pills docked at the foot. */
+.sv.sx {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "hero" "list" "tabs" "panel" "dock";
+  gap: 12px;
+}
+.sx .sv-main,
+.sx .dw-course-details {
+  display: contents;
+}
+.sx .dw-course-hero {
+  grid-area: hero;
+  min-height: 250px;
+}
+.sx .dw-course-tabs {
+  grid-area: tabs;
+}
+.sx #course-tab-panel {
+  grid-area: panel;
+  min-width: 0;
+}
+.sx-list {
+  grid-area: list;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+.sx-dock {
+  grid-area: dock;
+}
+.dw-app .sx-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon pct" "name name" "bar bar";
+  align-items: center;
+  gap: 8px 10px;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  text-align: left;
+}
+.sx-tile-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(var(--m-bg));
+}
+.sx-tile b {
+  grid-area: pct;
+  justify-self: end;
+  font: 700 16px var(--font-display);
+}
+.sx-tile.is-critical b {
+  color: rgb(var(--m-coral));
+}
+.sx-tile-name {
+  grid-area: name;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sx-tile .td-bar {
+  grid-area: bar;
+  margin: 0;
+}
+.dw-app .sx-tile.selected {
+  border-color: rgb(var(--sv-tone));
+  background: rgb(var(--sv-tone) / var(--sv-wash));
+}
+.sx .dw-course-overview {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.sx .dw-course-overview > .dw-panel {
+  border-radius: 28px;
+}
+@media (min-width: 1101px) {
+  .sv.sx {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas: "hero hero" "list tabs" "list panel" "dock dock";
+  }
+  .sx-list {
+    grid-row: 2 / span 2;
+  }
+  .sx-dock {
+    justify-self: center;
+  }
+  .dw-app .sx-dock .dw-subtabs.stacked {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(var(--m-surface));
+  }
+  .dw-app .sx-dock .dw-subtabs.stacked > * + * {
+    margin-top: 0;
+  }
+  .dw-app .sx-dock .dw-subtabs.stacked > button {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 16px 6px 8px;
+    border-radius: 999px;
+    box-shadow: none;
+    background: transparent;
+  }
+  .dw-app .sx-dock .dw-subtabs.stacked > button.active {
+    background: rgb(var(--m-mint-deep));
+    color: rgb(var(--m-surface));
+  }
+  .sx-dock .dw-subtab-sum {
+    display: none;
+  }
+}
