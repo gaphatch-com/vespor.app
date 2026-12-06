@@ -1324,3 +1324,20 @@
     margin-bottom: 16px;
   }
 }
+
+/* Soft shadows small enough to stay inside the scroll box (no flat cut-off),
+   and the search pill on the same line as the subject pill. */
+@media (min-width: 1101px) {
+  .dw-app .sx-dock:not(.sx-global) .dw-subtabs.stacked {
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
+  }
+  .dw-app .sx > .sx-pill {
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  }
+  .dw-app.dw-workspace-v3 .sx-corner {
+    top: 38px;
+    right: 24px;
+    padding: 6px;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  }
+}
