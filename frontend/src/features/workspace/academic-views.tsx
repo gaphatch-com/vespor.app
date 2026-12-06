@@ -14,7 +14,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react"
-import { DAYS, subjectName, weekday, type Entity, type Page } from "./model"
+import { DAYS, subjectName, weekday, type Entity } from "./model"
 import { taskCounts } from "./dashboard"
 import { Tiles } from "./tiles"
 import "./pages.css"
