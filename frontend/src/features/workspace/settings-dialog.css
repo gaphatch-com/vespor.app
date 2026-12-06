@@ -282,3 +282,14 @@
     flex: none;
   }
 }
+.sd .dw-theme-switch {
+  flex: none;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+  width: auto;
+  max-width: none;
+  padding: 4px;
+}
+.sd .dw-theme-switch > button {
+  height: 36px;
+}
