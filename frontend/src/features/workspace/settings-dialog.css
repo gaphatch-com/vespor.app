@@ -170,13 +170,19 @@
     display: none;
   }
   .sd-side nav {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
-    overflow-x: auto;
+    overflow: visible;
+  }
+  .sd-side nav button svg {
+    flex: none;
   }
   .sd-side nav button {
-    flex: none;
+    min-width: 0;
     height: 38px;
+    justify-content: center;
+    padding: 0 8px;
   }
   .sd-main {
     padding: 4px 16px 24px;

@@ -8,13 +8,9 @@ import { useUser } from "@clerk/nextjs"
 import {
   ArrowRight,
   BookOpen,
-  CalendarDays,
-  Folder,
   GraduationCap,
   LayoutDashboard,
   Leaf,
-  ListTodo,
-  NotebookPen,
   Timer,
 } from "lucide-react"
 import { useWorkspace } from "./use-workspace"
@@ -36,25 +32,17 @@ import { WorkspaceSkeleton } from "./workspace-skeleton"
 import { TodayView } from "./today-view"
 import { SettingsMenu } from "./settings-menu"
 import { MobileNav } from "./mobile-nav"
+import { SubjectTabs, inSubjectsGroup } from "./subject-tabs"
 import "./workspace.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
   {
     label: "YOUR DAY",
-    items: [
-      { name: "Today", icon: LayoutDashboard },
-      { name: "Plan", icon: CalendarDays },
-      { name: "Tasks", icon: ListTodo },
-    ],
+    items: [{ name: "Today", icon: LayoutDashboard }],
   },
   {
     label: "YOUR SEMESTER",
-    items: [
-      { name: "Subjects", icon: BookOpen },
-      { name: "Notes", icon: NotebookPen },
-      { name: "Files", icon: Folder },
-      { name: "Marks", icon: GraduationCap },
-    ],
+    items: [{ name: "Subjects", icon: BookOpen }],
   },
   {
     label: "MAKE ROOM FOR YOU",
@@ -169,9 +157,13 @@ function WorkspaceScreen({
     setPage(p)
     setSearch("")
     contentRef.current?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
     return true
   }
   const openTasks = w.data.tasks.filter((t) => !t.completed).length
+  // Subjects stays lit for every page filed under it.
+  const isActive = (label: string) =>
+    label === "Subjects" ? inSubjectsGroup(page) : label === page
   return (
     <div
       className={`mint mint-auto dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
@@ -206,24 +198,22 @@ function WorkspaceScreen({
           {groups.map((group) => (
             <div className="dw-nav-group" key={group.label}>
               <span className="dw-eyebrow">{group.label}</span>
-              {group.items
-                .filter(({ name }) => name !== "Files" || filesAndAiEnabled())
-                .map(({ name: label, icon: Icon }) => (
-                  <button
-                    key={label}
-                    aria-label={label}
-                    onClick={() => navigate(label)}
-                    className={page === label ? "active" : ""}
-                    aria-current={page === label ? "page" : undefined}
-                  >
-                    <Icon size={18} />
-                    <span>{label}</span>
-                    {label === "Tasks" && openTasks > 0 && (
-                      <small>{openTasks}</small>
-                    )}
-                    {label === page && <span className="dw-active-dot" />}
-                  </button>
-                ))}
+              {group.items.map(({ name: label, icon: Icon }) => (
+                <button
+                  key={label}
+                  aria-label={label}
+                  onClick={() => navigate(label)}
+                  className={isActive(label) ? "active" : ""}
+                  aria-current={isActive(label) ? "page" : undefined}
+                >
+                  <Icon size={18} />
+                  <span>{label}</span>
+                  {label === "Subjects" && openTasks > 0 && (
+                    <small>{openTasks}</small>
+                  )}
+                  {isActive(label) && <span className="dw-active-dot" />}
+                </button>
+              ))}
             </div>
           ))}
         </nav>
@@ -268,6 +258,13 @@ function WorkspaceScreen({
             <WorkspaceSkeleton />
           ) : (
             <>
+              {inSubjectsGroup(page) && (
+                <SubjectTabs
+                  page={page}
+                  openTasks={openTasks}
+                  navigate={navigate}
+                />
+              )}
               {page === "Today" && (
                 <TodayView w={w} navigate={navigate} add={setAdd} />
               )}
@@ -306,6 +303,8 @@ function WorkspaceScreen({
         openTasks={openTasks}
         navigate={navigate}
         onSettings={() => setSettingsOpen(true)}
+        name={name}
+        preview={preview}
       />
       {settingsOpen && (
         <SettingsDialog

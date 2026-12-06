@@ -15,7 +15,7 @@ import {
   Sun,
 } from "lucide-react"
 
-const HELP_LINKS = [
+export const HELP_LINKS = [
   [
     { label: "Get help", href: "/support" },
     { label: "FAQ", href: "/faq" },

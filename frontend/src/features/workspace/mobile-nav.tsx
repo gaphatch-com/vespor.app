@@ -1,33 +1,30 @@
 "use client"
 import { useEffect, useState } from "react"
+import Link from "next/link"
+import { SignOutButton } from "@clerk/nextjs"
 import {
+  ArrowUpRight,
   BookOpen,
-  CalendarDays,
+  ChevronRight,
+  CircleHelp,
   Ellipsis,
-  GraduationCap,
   LayoutDashboard,
   Leaf,
-  ListTodo,
-  NotebookPen,
+  LogOut,
   SlidersHorizontal,
   Timer,
   type LucideIcon,
 } from "lucide-react"
 import type { Page } from "./model"
+import { HELP_LINKS, ThemeSwitch } from "./settings-menu"
+import { inSubjectsGroup } from "./subject-tabs"
 import "./mobile-nav.css"
 
 const TABS: { name: Page; icon: LucideIcon }[] = [
   { name: "Today", icon: LayoutDashboard },
-  { name: "Plan", icon: CalendarDays },
-  { name: "Tasks", icon: ListTodo },
-  { name: "Notes", icon: NotebookPen },
-]
-const MORE: { name: Page; icon: LucideIcon }[] = [
   { name: "Subjects", icon: BookOpen },
-  { name: "Marks", icon: GraduationCap },
   { name: "Focus", icon: Timer },
   { name: "Life Track", icon: Leaf },
-  { name: "Settings", icon: SlidersHorizontal },
 ]
 
 /** Phone navigation: a bottom tab bar, with the rest of the pages under More. */
@@ -36,20 +33,29 @@ export function MobileNav({
   openTasks,
   navigate,
   onSettings,
+  name,
+  preview,
 }: {
   page: Page
   openTasks: number
   navigate: (p: Page) => boolean
   onSettings: () => void
+  name: string
+  preview: boolean
 }) {
   const [more, setMore] = useState(false)
+  const [help, setHelp] = useState(false)
   useEffect(() => {
     if (!more) return
     const key = (e: KeyboardEvent) => e.key === "Escape" && setMore(false)
     window.addEventListener("keydown", key)
     return () => window.removeEventListener("keydown", key)
   }, [more])
-  const inMore = MORE.some((m) => m.name === page)
+  useEffect(() => {
+    if (!more) setHelp(false)
+  }, [more])
+  const isOn = (p: Page) =>
+    p === "Subjects" ? inSubjectsGroup(page) : p === page
   function go(p: Page) {
     if (p === "Settings") {
       setMore(false)
@@ -66,18 +72,66 @@ export function MobileNav({
             onClick={() => setMore(false)}
           />
           <div className="dw-more-sheet" id="workspace-more" role="menu">
-            {MORE.map(({ name, icon: Icon }) => (
-              <button
-                key={name}
+            <span className="dw-sheet-handle" aria-hidden="true" />
+            <div className="dw-sheet-head">
+              {preview ? `${name} · Local preview` : name || "Account"}
+            </div>
+            <hr className="dw-sheet-sep" />
+            <ThemeSwitch />
+            <button role="menuitem" onClick={() => go("Settings")}>
+              <SlidersHorizontal size={20} aria-hidden="true" />
+              Settings
+            </button>
+            <button
+              role="menuitem"
+              aria-expanded={help}
+              onClick={() => setHelp(!help)}
+            >
+              <CircleHelp size={20} aria-hidden="true" />
+              Help
+              <ChevronRight
+                className={`dw-sheet-end ${help ? "open" : ""}`}
+                size={18}
+                aria-hidden="true"
+              />
+            </button>
+            {help && (
+              <div className="dw-sheet-sub">
+                {HELP_LINKS.flat().map(({ label, href, external }) => (
+                  <Link
+                    key={label}
+                    href={href}
+                    role="menuitem"
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    onClick={() => setMore(false)}
+                  >
+                    {label}
+                    {external && (
+                      <ArrowUpRight className="dw-sheet-end" size={16} />
+                    )}
+                  </Link>
+                ))}
+              </div>
+            )}
+            <hr className="dw-sheet-sep" />
+            {preview ? (
+              <Link
+                href="/sign-in"
                 role="menuitem"
-                className={page === name ? "active" : ""}
-                aria-current={page === name ? "page" : undefined}
-                onClick={() => go(name)}
+                onClick={() => setMore(false)}
               >
-                <Icon size={20} aria-hidden="true" />
-                {name}
-              </button>
-            ))}
+                <LogOut size={20} aria-hidden="true" />
+                Log out
+              </Link>
+            ) : (
+              <SignOutButton redirectUrl="/sign-in">
+                <button role="menuitem">
+                  <LogOut size={20} aria-hidden="true" />
+                  Log out
+                </button>
+              </SignOutButton>
+            )}
           </div>
         </>
       )}
@@ -85,19 +139,22 @@ export function MobileNav({
         {TABS.map(({ name, icon: Icon }) => (
           <button
             key={name}
-            className={page === name && !more ? "active" : ""}
-            aria-current={page === name ? "page" : undefined}
+            className={isOn(name) && !more ? "active" : ""}
+            aria-current={isOn(name) ? "page" : undefined}
             onClick={() => go(name)}
           >
             <span className="dw-tab-icon">
               <Icon size={21} aria-hidden="true" />
-              {name === "Tasks" && openTasks > 0 && <small>{openTasks}</small>}
+
+              {name === "Subjects" && openTasks > 0 && (
+                <small>{openTasks}</small>
+              )}
             </span>
             {name}
           </button>
         ))}
         <button
-          className={more || inMore ? "active" : ""}
+          className={more ? "active" : ""}
           aria-expanded={more}
           aria-controls="workspace-more"
           onClick={() => setMore(!more)}
