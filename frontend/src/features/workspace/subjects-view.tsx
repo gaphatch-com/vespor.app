@@ -3,13 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { BookOpen, CalendarDays, FileText, Pencil, Plus } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { SubjectTabs } from "./subject-tabs"
-import {
-  AddButton,
-  Empty,
-  Modal,
-  Panel,
-  TaskRow,
-} from "./components"
+import { AddButton, Empty, Modal, Panel, TaskRow } from "./components"
 import { DAYS, type Entity, type Page } from "./model"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
@@ -119,23 +113,44 @@ export function SubjectsView({
           </button>
         </nav>
         {subject && (
-          <div className="sx-list">
-            <div className="sx-tile">
-              <small>Credits</small>
-              <b>{subject.creditHours ?? "—"}</b>
+          <div className="sx-side">
+            <div className="sx-list">
+              <div className="sx-tile">
+                <small>Credits</small>
+                <b>{subject.creditHours ?? "—"}</b>
+              </div>
+              <div className="sx-tile">
+                <small>Classes a week</small>
+                <b>{slots.length}</b>
+              </div>
+              <div className="sx-tile">
+                <small>Open tasks</small>
+                <b>{pending.length}</b>
+              </div>
+              <div className="sx-tile">
+                <small>Requirement</small>
+                <b>{requirement === null ? "—" : `${requirement}%`}</b>
+              </div>
             </div>
-            <div className="sx-tile">
-              <small>Classes a week</small>
-              <b>{slots.length}</b>
-            </div>
-            <div className="sx-tile">
-              <small>Open tasks</small>
-              <b>{pending.length}</b>
-            </div>
-            <div className="sx-tile">
-              <small>Requirement</small>
-              <b>{requirement === null ? "—" : `${requirement}%`}</b>
-            </div>
+            <section className="sx-tasks" aria-label="Subject tasks">
+              <header>
+                <h3>Tasks</h3>
+                <button
+                  type="button"
+                  className="sx-tasks-add"
+                  aria-label="Add task"
+                  onClick={() => add("tasks")}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Add
+                </button>
+              </header>
+              {tasks.length ? (
+                tasks.map((t) => <TaskRow key={t.id} task={t} w={w} />)
+              ) : (
+                <p className="sx-tasks-empty">No tasks yet.</p>
+              )}
+            </section>
           </div>
         )}
         <div ref={details} className="sv-main">
