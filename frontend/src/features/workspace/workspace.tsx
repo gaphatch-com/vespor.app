@@ -228,17 +228,7 @@ function WorkspaceScreen({
         </div>
       </aside>
       <div className="dw-body">
-        {inSubjectsGroup(page) ? (
-          <div className="sx-corner">
-            <WorkspaceHeader
-              name={name}
-              showGreeting={false}
-              tasks={w.data.tasks}
-              onSearch={() => setSearchOpen(true)}
-              onTasks={() => navigate("Tasks")}
-            />
-          </div>
-        ) : (
+        {inSubjectsGroup(page) ? null : (
           <WorkspaceHeader
             name={name}
             showGreeting={page === "Today"}
@@ -248,6 +238,17 @@ function WorkspaceScreen({
           />
         )}
         <main id="workspace-main" className="dw-main" ref={contentRef}>
+          {inSubjectsGroup(page) && (
+            <div className="sx-corner">
+              <WorkspaceHeader
+                name={name}
+                showGreeting={false}
+                tasks={w.data.tasks}
+                onSearch={() => setSearchOpen(true)}
+                onTasks={() => navigate("Tasks")}
+              />
+            </div>
+          )}
           {(w.busy || w.saved) && (
             <div className="dw-save-status" role="status">
               {w.busy ? "Saving…" : w.saved}
