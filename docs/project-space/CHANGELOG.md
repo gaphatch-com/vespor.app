@@ -9,7 +9,7 @@ _Last updated: 2026-12-05._
 
 ## 2026-12-05 — Server error reporting, sign-in CSP fix, dependency updates
 
-- `fix(webhooks)`: **Clerk webhook works with svix 2.** svix 2 `verify()` only checks the signature and returns nothing, so the event is now parsed from the verified body. This fixes the frontend type-check that failed on `main` at `1cb9a41`; without it every verified webhook would have failed. Not deployed.
+- `fix(webhooks)`: **Clerk webhook works with svix 2 (PR #259, `1518092`).** svix 2 `verify()` only checks the signature and returns nothing, so the event is now parsed from the verified body. This fixes the frontend type-check that failed on `main` at `1cb9a41`; without it every verified webhook would have failed. Not deployed.
 - `feat(monitoring)`: **Server errors now reported to Sentry (PR #257, `c049aa5`).** API route and server rendering errors are captured, not only browser errors. Cookies, headers, request bodies and local variables are not collected. No-op without `NEXT_PUBLIC_SENTRY_DSN`.
 - `fix(csp)`: **Clerk abuse and fraud protection hosts allowed (PR #258, `19db590`).** Sign-in pages no longer block `*.protect.clerk.com`. Deployed to vespor.app (`vespor-ltrz39d3j`) and checked on `/sign-in`; an actual sign-in was not tested.
 - `build(deps)`: **22 minor and patch updates (PR #238, `f070ca7`).**
