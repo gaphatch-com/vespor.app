@@ -3,13 +3,12 @@ import { Fragment } from "react"
 import {
   BookOpen,
   CalendarDays,
-  CircleCheck,
   Folder,
   GraduationCap,
   type LucideIcon,
 } from "lucide-react"
 import type { Page } from "./model"
-import { attendanceBySubject, overallAttendance } from "./dashboard"
+import { attendanceBySubject } from "./dashboard"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
@@ -32,9 +31,6 @@ const SECTIONS: Section[] = [
     icon: GraduationCap,
     on: ["Tasks", "Notes", "Marks"],
   },
-  // Attendance lives in each subject's overview: open Subjects and bring the
-  // attendance ring into view.
-  { label: "Attendance", page: "Subjects", icon: CircleCheck, on: [] },
   { label: "Files", page: "Files", icon: Folder, on: ["Files"] },
 ]
 
@@ -64,7 +60,6 @@ export function SubjectTabs({
 }) {
   const { subjects, slots, tasks } = w.data
   const open = tasks.filter((t) => !t.completed).length
-  const overall = overallAttendance(subjects)
   const summary: Record<string, { tone: Tone; value: string; note: string }> = {
     Subjects: {
       tone: "mint",
@@ -77,11 +72,6 @@ export function SubjectTabs({
       note: "classes a week",
     },
     Study: { tone: "butter", value: `${open}`, note: "open tasks" },
-    Attendance: {
-      tone: "coral",
-      value: overall === null ? "—" : `${Math.round(overall)}%`,
-      note: "overall",
-    },
     Files: { tone: "sky", value: "", note: "your files" },
   }
   return (
@@ -102,15 +92,6 @@ export function SubjectTabs({
                 className={`td-tone-${info.tone} ${active ? "active" : ""}`}
                 onClick={() => {
                   navigate(target)
-                  if (label === "Attendance")
-                    window.setTimeout(
-                      () =>
-                        document.querySelector(".sv-ring")?.scrollIntoView({
-                          block: "center",
-                          behavior: "smooth",
-                        }),
-                      120
-                    )
                 }}
               >
                 <span className="dw-subtab-icon">

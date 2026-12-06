@@ -940,7 +940,7 @@
 @media (min-width: 1101px) {
   .sx-dock {
     position: sticky;
-    bottom: 18px;
+    bottom: 6px;
     z-index: 20;
     align-self: end;
     justify-self: center;
@@ -979,4 +979,9 @@
   .sx-dock {
     margin-top: 12px;
   }
+}
+
+.dw-app .sx-add {
+  display: grid;
+  place-items: center;
 }

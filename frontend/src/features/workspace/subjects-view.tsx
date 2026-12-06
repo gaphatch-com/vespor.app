@@ -1,13 +1,12 @@
 "use client"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { BookOpen, CalendarDays, FileText, Pencil } from "lucide-react"
+import { BookOpen, CalendarDays, FileText, Pencil, Plus } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { SubjectTabs } from "./subject-tabs"
 import {
   AddButton,
   Empty,
   Modal,
-  PageTitle,
   Panel,
   TaskRow,
 } from "./components"
@@ -90,14 +89,6 @@ export function SubjectsView({
   const labels = dotLabels(subjects.map((s) => s.name))
   return (
     <>
-      <PageTitle
-        eyebrow="Your semester"
-        title="Subjects"
-        description="Every course, with the details that matter."
-        action={
-          <AddButton onClick={() => add("subjects")}>Add subject</AddButton>
-        }
-      />
       <div className="sv sx">
         <nav className="sx-pill" aria-label="Subject list">
           {subjects.map((s, i) => (
@@ -118,6 +109,14 @@ export function SubjectsView({
           {!subjects.length && (
             <Empty>Add your first subject to start your semester.</Empty>
           )}
+          <button
+            className="sx-dot sx-add"
+            aria-label="Add subject"
+            title="Add subject"
+            onClick={() => add("subjects")}
+          >
+            <Plus size={16} aria-hidden="true" />
+          </button>
         </nav>
         {subject && (
           <div className="sx-list">
