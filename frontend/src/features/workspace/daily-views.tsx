@@ -306,7 +306,7 @@ export function FocusView({ w }: { w: Workspace }) {
         title="Focus"
         description="Settle into one task. Take a break. Come back a little clearer."
       />
-      <div className="pg-grid">
+      <div className="pg-grid pg-bento">
         <div className="pg-stack">
           <div className="pg-timer">
             <FocusCard w={w} expanded />
@@ -335,7 +335,7 @@ export function FocusView({ w }: { w: Workspace }) {
           />
           <FocusWeek w={w} />
         </div>
-        <div className="pg-stack">
+        <div className="pg-stack pg-rail">
           <StudyCalendar w={w} />
           <Panel title="Recent sessions">
             {w.data.sessions
