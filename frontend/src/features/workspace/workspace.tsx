@@ -127,17 +127,6 @@ function WorkspaceScreen({
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [navExpanded, setNavExpanded] = useState(false)
-  // The whole sidebar can be tucked away on desktop; remembered per device.
-  const [navHidden, setNavHidden] = useState(false)
-  useEffect(() => {
-    setNavHidden(localStorage.getItem("vespor-nav-hidden") === "1")
-  }, [])
-  function toggleNav() {
-    setNavHidden((hidden) => {
-      localStorage.setItem("vespor-nav-hidden", hidden ? "0" : "1")
-      return !hidden
-    })
-  }
   const [noteDirty, setNoteDirty] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   // Wide screens start with the sidebar labelled.
@@ -177,7 +166,7 @@ function WorkspaceScreen({
     label === "Subjects" ? inSubjectsGroup(page) : label === page
   return (
     <div
-      className={`mint mint-auto dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""} ${navHidden ? "dw-nav-hidden" : ""}`}
+      className={`mint mint-auto dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
     >
       <a className="dw-skip" href="#workspace-main">
         Skip to workspace
@@ -242,8 +231,6 @@ function WorkspaceScreen({
         <WorkspaceHeader
           name={name}
           showGreeting={page === "Today"}
-          navHidden={navHidden}
-          onToggleNav={toggleNav}
           tasks={w.data.tasks}
           onSearch={() => setSearchOpen(true)}
           onTasks={() => navigate("Tasks")}
