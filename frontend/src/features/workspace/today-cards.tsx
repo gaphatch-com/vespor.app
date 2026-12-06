@@ -8,6 +8,7 @@ import {
 } from "lucide-react"
 import { marginSentence } from "@/lib/attendance/bunk-calculator"
 import { Go, Panel } from "./components"
+import { Tiles, type Tile } from "./tiles"
 import {
   attendanceBySubject,
   overallAttendance,
@@ -27,7 +28,7 @@ export function StatTiles({ w }: { w: Workspace }) {
   const completed = tasks.filter((t) => t.completed).length
   const habitsDone = habits.filter((h) => h.logDates.includes(dayKey())).length
   const focus = weekFocus(sessions).find((d) => d.key === dayKey())!.minutes
-  const tiles = [
+  const tiles: Tile[] = [
     {
       label: "Attendance",
       value: attendance === null ? "—" : `${Math.round(attendance)}%`,
@@ -58,22 +59,7 @@ export function StatTiles({ w }: { w: Workspace }) {
       tone: "coral",
     },
   ]
-  return (
-    <ul className="td-tiles">
-      {tiles.map((tile) => (
-        <li key={tile.label} className={`td-tone-${tile.tone}`}>
-          <span className="td-tile-icon">
-            <tile.icon size={18} aria-hidden="true" />
-          </span>
-          <strong>{tile.value}</strong>
-          <span>{tile.label}</span>
-          <span className="td-bar" aria-hidden="true">
-            <i style={{ width: `${tile.fill}%` }} />
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
+  return <Tiles items={tiles} />
 }
 
 export function SubjectCards({

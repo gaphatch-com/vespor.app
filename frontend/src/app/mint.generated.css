@@ -36,3 +36,40 @@
   --input: 140 10% 88%;
   --ring: 159 87% 24%;
 }
+
+.dark .mint-auto,
+.dark body:has(.mint-auto) {
+  color-scheme: dark;
+  --m-bg: 17 20 18;
+  --m-surface: 28 33 30;
+  --m-ink: 240 244 241;
+  --m-ink-muted: 171 183 176;
+  --m-line: 52 61 55;
+  --m-mint: 99 221 176;
+  --m-on-mint: 17 20 18;
+  --m-mint-deep: 99 221 176;
+  --m-butter: 255 218 121;
+  --m-on-butter: 24 32 28;
+  --m-coral: 255 155 140;
+  --m-coral-tint: 58 37 34;
+  --m-sky: 143 211 244;
+  --background: 140 8% 7%;
+  --foreground: 135 15% 95%;
+  --card: 144 8% 12%;
+  --card-foreground: 135 15% 95%;
+  --popover: 144 8% 12%;
+  --popover-foreground: 135 15% 95%;
+  --primary: 158 64% 63%;
+  --primary-foreground: 140 8% 7%;
+  --secondary: 140 8% 22%;
+  --secondary-foreground: 135 15% 95%;
+  --muted: 140 8% 22%;
+  --muted-foreground: 145 8% 69%;
+  --accent: 140 8% 22%;
+  --accent-foreground: 135 15% 95%;
+  --destructive: 8 100% 77%;
+  --destructive-foreground: 144 8% 12%;
+  --border: 140 8% 22%;
+  --input: 140 8% 22%;
+  --ring: 158 64% 63%;
+}

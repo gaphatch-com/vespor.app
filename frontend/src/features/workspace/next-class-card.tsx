@@ -8,10 +8,12 @@ export function NextClassCard({
   w,
   navigate,
   add,
+  onPlan = false,
 }: {
   w: Workspace
   navigate: (p: Page) => void
   add: (e: Entity) => void
+  onPlan?: boolean
 }) {
   const next = nextClass(w.data.slots)
   if (!next)
@@ -53,10 +55,17 @@ export function NextClassCard({
           <AttendanceActions slot={slot} w={w} />
         ) : (
           <>
-            <button className="primary" onClick={() => navigate("Plan")}>
-              View week
+            {!onPlan && (
+              <button className="primary" onClick={() => navigate("Plan")}>
+                View week
+              </button>
+            )}
+            <button
+              className={onPlan ? "primary" : ""}
+              onClick={() => navigate("Subjects")}
+            >
+              All subjects
             </button>
-            <button onClick={() => navigate("Subjects")}>All subjects</button>
           </>
         )}
       </div>

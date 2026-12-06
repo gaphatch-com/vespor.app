@@ -1,112 +1,16 @@
 /* Course view. Rewritten after the original styles were lost; uses the
    workspace tokens from workspace.css. */
-.dw-course-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.dw-course-summary > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  border: 1px solid var(--dw-rule);
-  border-radius: 999px;
-  background: rgb(var(--m-surface));
-  color: var(--dw-muted);
-  font-size: 13px;
-}
-.dw-course-summary strong {
-  color: rgb(var(--m-ink));
-}
-.dw-courses-layout {
-  display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-.dw-course-directory,
 .dw-course-hero {
   border: 1px solid var(--dw-rule);
   border-radius: 16px;
   background: rgb(var(--m-surface));
 }
-.dw-course-directory {
-  display: grid;
-  gap: 4px;
-  padding: 10px;
-}
-.dw-course-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  padding: 9px 11px;
-  border: 1px solid var(--dw-rule);
-  border-radius: 10px;
-  color: var(--dw-muted);
-}
-.dw-course-search:focus-within {
-  outline: 2px solid var(--dw-accent);
-  outline-offset: 1px;
-}
-.dw-course-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-}
-.dw-course-directory > button {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  padding: 9px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  text-align: left;
-}
-.dw-course-directory > button:hover,
-.dw-course-directory > button.selected {
-  background: rgb(var(--m-bg));
-}
-.dw-course-directory > button > span:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-}
-.dw-course-directory strong,
-.dw-course-directory small {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dw-course-directory small {
-  color: var(--dw-muted);
-  font-size: 12px;
-}
-.dw-course-monogram,
 .dw-course-icon {
   display: grid;
   flex: none;
   place-items: center;
   border-radius: 10px;
   background: rgb(var(--m-mint) / 0.35);
-}
-.dw-course-monogram {
-  width: 36px;
-  height: 36px;
-  font: 600 12px var(--font-mono);
-  text-transform: uppercase;
-}
-.dw-course-monogram.course-tone-1 {
-  background: rgb(var(--m-butter) / 0.45);
-}
-.dw-course-monogram.course-tone-2 {
-  background: rgb(var(--m-sky) / 0.4);
 }
 .dw-course-details {
   display: grid;
@@ -260,11 +164,6 @@
   margin-top: 14px;
   color: var(--dw-muted);
   font-size: 12px;
-}
-@media (max-width: 950px) {
-  .dw-courses-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (max-width: 560px) {
   .dw-course-stats {

@@ -28,11 +28,15 @@ test("subject details switch between tabs", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("subject filter narrows the list", async ({ page }) => {
+test("the header search opens a subject", async ({ page }) => {
   await openSubjects(page)
-  await page.getByLabel("Filter subjects").fill("Networks")
-  const list = page.getByLabel("Subject list")
-  await expect(list.getByRole("button")).toHaveCount(1)
+  await expect(page.getByLabel("Filter subjects")).toHaveCount(0)
+  await page.getByRole("button", { name: "Search workspace" }).click()
+  await page.getByLabel("Search tasks, subjects and notes").fill("Networks")
+  await page
+    .getByLabel("Search results")
+    .getByRole("button", { name: /Computer Networks.*Subject/ })
+    .click()
   await expect(
     page.getByRole("heading", { name: "Computer Networks" })
   ).toBeVisible()

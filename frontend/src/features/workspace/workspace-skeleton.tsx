@@ -7,7 +7,7 @@ export function WorkspaceSkeleton({
 }) {
   return (
     <div
-      className={`mint dw-workspace-skeleton ${standalone ? "dw-sk-standalone" : ""}`}
+      className={`mint mint-auto dw-workspace-skeleton ${standalone ? "dw-sk-standalone" : ""}`}
       role="status"
       aria-label="Loading workspace data"
       aria-busy="true"

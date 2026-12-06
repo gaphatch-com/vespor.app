@@ -6,6 +6,8 @@ import {
   todayProgress,
   upcoming,
   weekFocus,
+  monthSpend,
+  taskCounts,
 } from "./dashboard"
 
 // 30 Nov 2026 is a Monday.
@@ -108,5 +110,60 @@ describe("upcoming", () => {
       "next",
       "past",
     ])
+  })
+})
+
+describe("taskCounts", () => {
+  const now = new Date(2026, 11, 5, 12, 0)
+  const task = (id: string, dueAt: string | null, completed = false) => ({
+    id,
+    title: id,
+    priority: "LOW" as const,
+    dueAt,
+    completed,
+  })
+  it("splits open tasks by deadline without counting any twice", () => {
+    expect(
+      taskCounts(
+        [
+          task("late", "2026-12-05T09:00:00"),
+          task("today", "2026-12-05T18:00:00"),
+          task("soon", "2026-12-12T18:00:00"),
+          task("far", "2026-12-13T18:00:00"),
+          task("none", null),
+          task("done", "2026-12-01T09:00:00", true),
+        ],
+        now
+      )
+    ).toEqual({ overdue: 1, dueToday: 1, nextWeek: 1, done: 1, total: 6 })
+  })
+})
+
+describe("monthSpend", () => {
+  const spend = (amount: number, category: string, date: string) => ({
+    id: `${category}-${date}`,
+    amount,
+    category,
+    date,
+  })
+  it("totals this month by category, largest first", () => {
+    const result = monthSpend(
+      [
+        spend(60, "FOOD", "2026-12-01"),
+        spend(40, "FOOD", "2026-12-02"),
+        spend(300, "BOOKS_SUPPLIES", "2026-12-03"),
+        spend(999, "FOOD", "2026-11-30"),
+      ],
+      new Date(2026, 11, 5)
+    )
+    expect(result.total).toBe(400)
+    expect(result.count).toBe(3)
+    expect(result.categories).toEqual([
+      { category: "BOOKS_SUPPLIES", amount: 300, percent: 75 },
+      { category: "FOOD", amount: 100, percent: 25 },
+    ])
+  })
+  it("is empty without expenses", () => {
+    expect(monthSpend([])).toEqual({ total: 0, count: 0, categories: [] })
   })
 })

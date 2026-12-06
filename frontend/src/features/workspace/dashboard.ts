@@ -6,6 +6,8 @@ import {
   type Data,
   type Session,
   type Subject,
+  type Expense,
+  type Task,
 } from "./model"
 
 function addDays(date: Date, days: number) {
@@ -111,4 +113,42 @@ export function upcoming(data: Data, now = new Date(), limit = 4) {
     .filter((item) => item.at >= now && item.at <= end)
     .sort((a, b) => a.at.getTime() - b.at.getTime())
     .slice(0, limit)
+}
+
+// Open tasks by deadline. Each task lands in at most one deadline bucket.
+export function taskCounts(tasks: Task[], now = new Date()) {
+  const today = dayKey(now)
+  const last = new Date(now)
+  last.setDate(last.getDate() + 7)
+  const open = tasks.filter((t) => !t.completed && t.dueAt)
+  const due = open.map((t) => new Date(t.dueAt!))
+  return {
+    overdue: due.filter((d) => d < now).length,
+    dueToday: due.filter((d) => d >= now && dayKey(d) === today).length,
+    nextWeek: due.filter(
+      (d) => d >= now && dayKey(d) > today && dayKey(d) <= dayKey(last)
+    ).length,
+    done: tasks.filter((t) => t.completed).length,
+    total: tasks.length,
+  }
+}
+
+export function monthSpend(expenses: Expense[], now = new Date()) {
+  const month = dayKey(now).slice(0, 7)
+  const current = expenses.filter((e) => e.date.slice(0, 7) === month)
+  const total = current.reduce((sum, e) => sum + e.amount, 0)
+  const byCategory = new Map<string, number>()
+  for (const e of current)
+    byCategory.set(e.category, (byCategory.get(e.category) ?? 0) + e.amount)
+  return {
+    total,
+    count: current.length,
+    categories: [...byCategory]
+      .map(([category, amount]) => ({
+        category,
+        amount,
+        percent: total ? Math.round((amount / total) * 100) : 0,
+      }))
+      .sort((a, b) => b.amount - a.amount),
+  }
 }

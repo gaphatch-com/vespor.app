@@ -92,7 +92,7 @@ function AccountWorkspace() {
   if (!isLoaded) return <WorkspaceSkeleton standalone />
   if (!isSignedIn)
     return (
-      <div className="mint dw-login-required">
+      <div className="mint mint-auto dw-login-required">
         <h1>Your day starts here.</h1>
         <p>Sign in to open your student workspace.</p>
         <Link className="dw-button" href="/sign-in">
@@ -171,7 +171,7 @@ function WorkspaceScreen({
   const openTasks = w.data.tasks.filter((t) => !t.completed).length
   return (
     <div
-      className={`mint dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
+      className={`mint mint-auto dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
     >
       <a className="dw-skip" href="#workspace-main">
         Skip to workspace
@@ -275,7 +275,9 @@ function WorkspaceScreen({
               {page === "Today" && (
                 <TodayView w={w} navigate={navigate} add={setAdd} />
               )}
-              {page === "Plan" && <PlanView w={w} add={setAdd} />}
+              {page === "Plan" && (
+                <PlanView w={w} add={setAdd} navigate={navigate} />
+              )}
               {page === "Subjects" && (
                 <SubjectsView
                   w={w}

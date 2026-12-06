@@ -2,7 +2,21 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
-import { CircleHelp, Settings, SlidersHorizontal } from "lucide-react"
+import { useTheme } from "next-themes"
+import {
+  CircleHelp,
+  Monitor,
+  Moon,
+  Settings,
+  SlidersHorizontal,
+  Sun,
+} from "lucide-react"
+
+const THEMES = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+]
 
 export function SettingsMenu({
   name,
@@ -21,6 +35,7 @@ export function SettingsMenu({
     null
   )
   const open = anchor !== null
+  const { theme, setTheme } = useTheme()
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const popup = useRef<HTMLDivElement>(null)
@@ -104,6 +119,18 @@ export function SettingsMenu({
               <SlidersHorizontal size={16} />
               Settings
             </button>
+            <div className="dw-theme-switch" role="group" aria-label="Theme">
+              {THEMES.map((t) => (
+                <button
+                  key={t.value}
+                  aria-pressed={theme === t.value}
+                  onClick={() => setTheme(t.value)}
+                >
+                  <t.icon size={15} aria-hidden="true" />
+                  {t.label}
+                </button>
+              ))}
+            </div>
             <Link
               href="mailto:hello@vespor.app"
               onClick={() => setAnchor(null)}

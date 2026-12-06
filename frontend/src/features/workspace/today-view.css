@@ -378,3 +378,27 @@
   position: relative;
   z-index: 1;
 }
+/* Dark theme: ink turns pale, so blocks drawn in ink need their own colours. */
+.dark .td-subjects {
+  border: 1px solid rgb(var(--m-line));
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+}
+.dark .dw-app .td-subjects > div > button {
+  background: rgb(var(--m-bg));
+}
+.dark .dw-app .td-subjects-empty {
+  color: rgb(var(--m-ink));
+}
+.dark .td-next::after {
+  background: rgb(255 255 255 / 0.3);
+}
+.dark .dw-app .td-hero-actions > button {
+  background: rgb(255 255 255 / 0.65);
+  color: rgb(var(--m-on-butter));
+}
+.dark .dw-app .td-hero-actions > button.primary,
+.dark .dw-app .td-next .td-marks button.selected {
+  background: rgb(var(--m-on-butter));
+  color: #fff;
+}

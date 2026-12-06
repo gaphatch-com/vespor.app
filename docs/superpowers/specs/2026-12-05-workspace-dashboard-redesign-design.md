@@ -44,6 +44,12 @@ API, schema and data changes. Dark theme.
 
 Browser at desktop and mobile widths, every workspace page, unit tests, lint, build.
 
+## Theme setting
+
+Added 2026-12-05: Light, Dark and System in the Settings popup, for the workspace
+only. Light is the default. This replaces "light theme only" below and above for the
+workspace; the public site stays light.
+
 ## Second pass: card dashboard (approved from a mockup, 2026-12-05)
 
 Replaces the "Layout" and widget stat row above.
@@ -59,3 +65,13 @@ Replaces the "Layout" and widget stat row above.
   the Focus page.
 - Header drops the page pill and Add button. The sidebar starts labelled at 1200px
   and wider.
+
+## Third pass: the other pages (approved from a mockup, 2026-12-05)
+
+- Plan: next class hero and the whole week as seven day columns.
+- Tasks: deadline tiles, worklist, open tasks by subject.
+- Subjects: tiles and a card per subject; the selected subject's detail sits below.
+- Notes: subject chips and note cards above the editor.
+- Marks: grade point hero and graded progress beside the results.
+- Focus: dark timer, tiles, week bars, study calendar and recent sessions.
+- Life Track: tiles, habits, expense journal and this month's spending by category.

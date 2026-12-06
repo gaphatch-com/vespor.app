@@ -389,14 +389,12 @@
 .dw-timeline-item:last-child {
   padding-bottom: 0;
 }
-.dw-timeline-item time,
-.dw-plan-row time {
+.dw-timeline-item time {
   font: 12px var(--font-mono);
   padding-top: 14px;
   white-space: nowrap;
 }
-.dw-timeline-item time small,
-.dw-plan-row time small {
+.dw-timeline-item time small {
   display: block;
   font: 11px var(--font-mono);
   color: var(--dw-muted);
@@ -674,52 +672,12 @@
   color: var(--dw-muted);
   font-size: 11px;
 }
-.dw-day-tabs {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-  padding: 8px;
-  margin-bottom: 24px;
-  background: rgb(var(--m-surface));
-  border: 1px solid var(--dw-rule);
-  border-radius: 12px;
-}
-.dw-day-tabs button {
-  padding: 14px 12px;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.dw-day-tabs button span {
-  display: block;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--dw-muted);
-  margin-top: 5px;
-}
-.dw-day-tabs button.active {
-  background: rgb(var(--m-mint) / 0.12);
-  border-color: rgb(var(--m-mint) / 0.4);
-}
-.dw-plan-row,
 .dw-grade-row {
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 22px 24px;
   border-top: 1px solid var(--dw-rule);
-}
-.dw-plan-row h3 {
-  font-size: 15px;
-  font-weight: 600;
-}
-.dw-plan-row p {
-  font-size: 12px;
-  color: var(--dw-muted);
-  margin-top: 5px;
 }
 .dw-class-icon,
 .dw-subject-symbol {
@@ -734,23 +692,6 @@
 }
 .dw-push {
   margin-left: auto !important;
-}
-.dw-note-strip {
-  display: flex;
-  gap: 24px;
-  padding: 24px 4px;
-  font-size: 12px;
-  color: var(--dw-muted);
-}
-.dw-note-strip span {
-  flex-shrink: 0;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  padding-top: 3px;
-}
-.dw-note-strip p {
-  max-width: 550px;
-  line-height: 1.7;
 }
 .dw-subject-grid {
   display: grid;
@@ -1020,59 +961,6 @@
   font: 600 23px var(--font-display);
   color: var(--dw-accent);
 }
-.dw-grade-summary {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  background: rgb(var(--m-surface));
-  padding: 28px;
-  margin-bottom: 24px;
-  border: 1px solid var(--dw-rule);
-  border-radius: 12px;
-}
-.dw-grade-summary > div > strong {
-  display: block;
-  font: 600 48px var(--font-display);
-  letter-spacing: -2px;
-  margin-top: 8px;
-}
-.dw-grade-summary p {
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--dw-muted);
-}
-.dw-life-grid,
-.dw-focus-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
-  align-items: start;
-}
-.dw-expense-summary {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 15px;
-  padding: 28px;
-  border: 1px solid var(--dw-rule);
-  border-radius: 12px;
-  background: rgb(var(--m-surface));
-}
-.dw-expense-summary strong {
-  font: 600 38px var(--font-display);
-  letter-spacing: -1px;
-}
-.dw-expense-summary p {
-  color: var(--dw-muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.dw-focus-layout > div {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
 .dw-focus-card.expanded {
   padding: 32px;
 }
@@ -1098,21 +986,6 @@
   background: rgb(var(--m-mint) / 0.12);
   border-color: rgb(var(--m-mint));
   color: var(--dw-accent);
-}
-.dw-focus-total {
-  padding: 0 24px 26px;
-}
-.dw-focus-total strong {
-  font: 600 40px var(--font-display);
-  letter-spacing: -1px;
-}
-.dw-focus-total small {
-  font-size: 18px;
-}
-.dw-focus-total p {
-  font-size: 12px;
-  color: var(--dw-muted);
-  margin-top: 6px;
 }
 .dw-session-row {
   display: flex;
@@ -1141,47 +1014,6 @@
   line-height: 1.8;
   margin-top: 8px;
   max-width: 680px;
-}
-.dw-notebook {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  border: 1px solid var(--dw-rule);
-  border-radius: 12px;
-  background: rgb(var(--m-surface));
-  min-height: 600px;
-  overflow: hidden;
-}
-.dw-notebook > aside {
-  padding: 22px 12px;
-  border-right: 1px solid var(--dw-rule);
-}
-.dw-notebook > aside > .dw-eyebrow {
-  display: block;
-  margin: 0 12px 18px;
-}
-.dw-notebook > aside button {
-  display: block;
-  width: 100%;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  text-align: left;
-  padding: 15px 12px;
-  margin-bottom: 5px;
-}
-.dw-notebook > aside button.selected {
-  background: rgb(var(--m-mint) / 0.1);
-}
-.dw-notebook > aside button strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-}
-.dw-notebook > aside button span {
-  display: block;
-  color: var(--dw-muted);
-  font-size: 12px;
-  margin-top: 6px;
 }
 .dw-note-editor {
   padding: 28px 36px;
@@ -1309,9 +1141,6 @@
     padding-inline: 24px;
     gap: 16px;
   }
-  .dw-notebook {
-    grid-template-columns: 195px minmax(0, 1fr);
-  }
 }
 @media (max-width: 1050px) {
   .dw-app {
@@ -1331,9 +1160,6 @@
   }
   .dw-note-editor {
     padding: 24px;
-  }
-  .dw-focus-layout {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 760px) {
@@ -1467,66 +1293,18 @@
   .dw-add-task {
     padding: 16px 18px;
   }
-  .dw-subject-grid,
-  .dw-life-grid {
+  .dw-subject-grid {
     grid-template-columns: 1fr;
   }
-  .dw-day-tabs {
-    padding: 4px;
-    gap: 3px;
-  }
-  .dw-day-tabs button {
-    padding: 11px 2px;
-    text-align: center;
-    font-size: 12px;
-  }
-  .dw-day-tabs button span {
-    font-size: 9px;
-  }
-  .dw-plan-row,
   .dw-grade-row {
     padding: 20px 18px;
     gap: 12px;
   }
-  .dw-plan-row .dw-class-icon,
   .dw-grade-row .dw-class-icon {
     display: none;
   }
-  .dw-plan-row h3 {
-    font-size: 14px;
-  }
   .dw-grade-letter {
     margin-right: 0;
-  }
-  .dw-note-strip {
-    flex-direction: column;
-    gap: 8px;
-  }
-  .dw-grade-summary {
-    gap: 20px;
-    padding: 22px;
-  }
-  .dw-grade-summary > div > strong {
-    font-size: 38px;
-  }
-  .dw-notebook {
-    grid-template-columns: 1fr;
-  }
-  .dw-notebook > aside {
-    display: flex;
-    gap: 7px;
-    overflow: auto;
-    max-width: calc(100vw - 34px);
-    border-right: 0;
-    border-bottom: 1px solid var(--dw-rule);
-    padding: 12px;
-  }
-  .dw-notebook > aside > .dw-eyebrow {
-    display: none;
-  }
-  .dw-notebook > aside button {
-    width: 175px;
-    flex-shrink: 0;
   }
   .dw-note-editor {
     padding: 22px;
@@ -1855,21 +1633,6 @@
   border: 0;
   border-radius: 28px;
 }
-.dw-workspace-v3 .dw-notebook {
-  border: 0;
-  border-radius: 28px;
-}
-.dw-workspace-v3 .dw-notebook > aside {
-  padding-top: 28px;
-}
-.dw-workspace-v3 .dw-day-tabs {
-  border: 0;
-  border-radius: 24px;
-  padding: 10px;
-}
-.dw-workspace-v3 .dw-day-tabs button {
-  border-radius: 18px;
-}
 .dw-workspace-v3 .dw-page-title {
   padding-top: 26px;
 }
@@ -1891,17 +1654,6 @@
 }
 .dw-workspace-v3 .dw-filter-row button.active span {
   color: inherit;
-}
-.dw-workspace-v3
-  :is(.dw-upload-area, .dw-grade-summary, .dw-expense-summary, .dw-focus-card) {
-  border-radius: 28px;
-  border: 0;
-}
-.dw-workspace-v3 .dw-grade-summary {
-  background: rgb(var(--m-mint) / 0.16);
-}
-.dw-workspace-v3 .dw-expense-summary {
-  background: rgb(var(--m-butter) / 0.25);
 }
 .dw-workspace-v3 .dw-page-footer {
   padding-inline: 8px;
@@ -1938,9 +1690,6 @@
   .dw-workspace-v3 .dw-sidebar {
     overflow-y: auto;
     overflow-x: hidden;
-  }
-  .dw-workspace-v3 .dw-focus-layout {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 760px) {
@@ -2010,9 +1759,6 @@
   }
   .dw-workspace-v3 .dw-panel {
     border-radius: 26px;
-  }
-  .dw-workspace-v3 .dw-notebook {
-    border-radius: 24px;
   }
   .dw-workspace-v3 .dw-note-editor {
     padding: 22px;
@@ -2415,9 +2161,6 @@
   font-size: 20px;
   line-height: 1.4;
 }
-.dw-workspace-v3 .dw-notebook {
-  min-height: 560px;
-}
 .dw-workspace-v3 .dw-note-editor {
   padding: 28px 32px;
 }
@@ -2426,11 +2169,6 @@
 }
 .dw-workspace-v3 .dw-page-title h1 {
   font-size: 30px;
-}
-.dw-workspace-v3
-  :is(.dw-plan-row, .dw-grade-row, .dw-file-row, .dw-expense-row) {
-  padding: 20px 24px;
-  gap: 16px;
 }
 @media (min-width: 1700px) {
   .dw-workspace-v3 .dw-main {
@@ -2874,18 +2612,6 @@
   background: rgb(var(--m-bg) / 0.72);
   border: 1px solid rgb(var(--m-surface) / 0.7);
 }
-.dw-workspace-v3
-  :is(
-    .dw-panel,
-    .dw-study-calendar,
-    .dw-subject-card,
-    .dw-notebook,
-    .dw-day-tabs,
-    .dw-filter-row
-  ) {
-  background: rgb(var(--m-surface) / 0.78);
-  border: 1px solid rgb(var(--m-surface) / 0.8);
-}
 .dw-workspace-v3 .dw-sidebar {
   background: rgb(var(--m-ink) / 0.94);
 }
@@ -2923,18 +2649,6 @@
 /* Let the wallpaper show through while keeping readable content surfaces. */
 .dw-workspace-v3 .dw-body {
   background: rgb(var(--m-bg) / 0.48);
-}
-.dw-workspace-v3
-  :is(
-    .dw-panel,
-    .dw-study-calendar,
-    .dw-subject-card,
-    .dw-notebook,
-    .dw-day-tabs,
-    .dw-filter-row
-  ) {
-  background: rgb(var(--m-surface) / 0.65);
-  border-color: rgb(var(--m-surface) / 0.65);
 }
 @media (max-width: 760px) {
   .dw-workspace-v3 .dw-body {
@@ -3167,18 +2881,6 @@
   border: 0;
   border-radius: 0;
 }
-.dw-workspace-v3
-  :is(
-    .dw-panel,
-    .dw-study-calendar,
-    .dw-subject-card,
-    .dw-notebook,
-    .dw-day-tabs,
-    .dw-filter-row
-  ) {
-  background: rgb(var(--m-surface));
-  border: 1px solid rgb(var(--m-line));
-}
 .dw-workspace-v3 .dw-sidebar {
   background: rgb(var(--m-surface));
   border: 1px solid rgb(var(--m-line));
@@ -3337,4 +3039,38 @@
 .dw-popup-profile small {
   font-size: 11px;
   color: rgb(var(--m-ink-muted));
+}
+.dw-settings-popup > .dw-theme-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  margin: 4px 0;
+  border-radius: 12px;
+  background: rgb(var(--m-bg));
+}
+.dw-workspace-v3 .dw-theme-switch > button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 7px 2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+  font-size: 11px;
+}
+.dw-workspace-v3 .dw-theme-switch > button[aria-pressed="true"] {
+  background: rgb(var(--m-mint));
+  color: rgb(var(--m-on-mint));
+  font-weight: 600;
+}
+.dark body:has(.mint-auto) {
+  background: rgb(var(--m-bg));
+}
+/* Dark theme: keep the time tracker a dark card with pale text. */
+.dark .dw-app .dw-time-tracker {
+  --m-ink: 28 33 30;
+  --m-surface: 240 244 241;
+  border: 1px solid rgb(240 244 241 / 0.16);
 }

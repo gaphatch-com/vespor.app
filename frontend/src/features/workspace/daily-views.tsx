@@ -9,12 +9,19 @@ import {
   Play,
   RotateCcw,
   Wallet,
+  CalendarDays,
+  ReceiptText,
+  Timer,
 } from "lucide-react"
 import { SignOutButton } from "@clerk/nextjs"
 import { DeleteAccountRow } from "./delete-account-row"
 import { clock, dayKey, focusRemaining, type Entity } from "./model"
 import { TimeTracker } from "./time-tracker"
 import { StudyCalendar } from "./study-calendar"
+import { monthSpend, weekFocus } from "./dashboard"
+import { FocusWeek } from "./today-cards"
+import { Tiles } from "./tiles"
+import "./pages.css"
 import type { Workspace } from "./use-workspace"
 import { AddButton, Empty, Panel, PageTitle } from "./components"
 export function FocusCard({
@@ -153,6 +160,12 @@ export function FocusCard({
     </section>
   )
 }
+const rupees = (n: number) =>
+  `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+const categoryName = (c: string) =>
+  c === "BOOKS_SUPPLIES"
+    ? "Stationery"
+    : c[0] + c.slice(1).toLowerCase().replaceAll("_", " ")
 export function HabitList({ w }: { w: Workspace }) {
   return (
     <div className="dw-habits">
@@ -187,10 +200,10 @@ export function LifeView({
   w: Workspace
   add: (e: Entity) => void
 }) {
-  const expenses = w.data.expenses.filter(
-    (e) => e.date.slice(0, 7) === dayKey().slice(0, 7)
-  )
-  const total = expenses.reduce((sum, e) => sum + e.amount, 0)
+  const spend = monthSpend(w.data.expenses)
+  const habitsDone = w.data.habits.filter((h) =>
+    h.logDates.includes(dayKey())
+  ).length
   return (
     <>
       <PageTitle
@@ -199,66 +212,92 @@ export function LifeView({
         description="Small habits. Everyday expenses. More space for you."
         action={<AddButton onClick={() => add("habits")}>Add habit</AddButton>}
       />
-      <div className="dw-life-grid">
-        <Panel title="Daily rituals" aside={<Leaf size={18} />}>
-          <HabitList w={w} />
-        </Panel>
-        <section className="dw-expense-summary">
-          <Wallet size={25} />
-          <span className="dw-eyebrow">SPENT THIS MONTH</span>
-          <strong>
-            ₹{total.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
-          </strong>
-          <p>
-            Across {expenses.length} entries. A little awareness goes a long
-            way.
-          </p>
-          <button
-            className="dw-button secondary"
-            onClick={() => add("expenses")}
-          >
-            Log an expense
-          </button>
-        </section>
+      <div className="pg-stack">
+        <Tiles
+          items={[
+            {
+              label: "Habits today",
+              value: `${habitsDone} / ${w.data.habits.length}`,
+              icon: Leaf,
+              tone: "mint",
+              fill: w.data.habits.length
+                ? (habitsDone / w.data.habits.length) * 100
+                : 0,
+            },
+            {
+              label: "Spent this month",
+              value: rupees(spend.total),
+              icon: Wallet,
+              tone: "butter",
+            },
+            {
+              label: "Expenses this month",
+              value: `${spend.count}`,
+              icon: ReceiptText,
+              tone: "sky",
+            },
+          ]}
+        />
+        <div className="pg-grid">
+          <div className="pg-stack">
+            <Panel title="Daily rituals" aside={<Leaf size={18} />}>
+              <HabitList w={w} />
+            </Panel>
+            <Panel
+              title="Your expense journal"
+              aside={
+                <button className="dw-link" onClick={() => add("expenses")}>
+                  Log an expense +
+                </button>
+              }
+            >
+              {w.data.expenses.length ? (
+                w.data.expenses.map((e) => (
+                  <div className="dw-expense-row" key={e.id}>
+                    <span className="dw-class-icon">
+                      <Wallet size={17} />
+                    </span>
+                    <div>
+                      <strong>{e.note || categoryName(e.category)}</strong>
+                      <small>
+                        {categoryName(e.category)} ·{" "}
+                        {new Date(e.date).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </small>
+                    </div>
+                    <strong className="dw-push">{rupees(e.amount)}</strong>
+                  </div>
+                ))
+              ) : (
+                <Empty>Your expenses will appear here when you log one.</Empty>
+              )}
+            </Panel>
+          </div>
+          <Panel title="Spending this month">
+            {spend.categories.length ? (
+              spend.categories.map((c) => (
+                <div className="pg-spend" key={c.category}>
+                  <span>{categoryName(c.category)}</span>
+                  <strong>{rupees(c.amount)}</strong>
+                  <span className="td-bar" aria-hidden="true">
+                    <i style={{ width: `${c.percent}%` }} />
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="td-empty">Nothing logged this month.</p>
+            )}
+          </Panel>
+        </div>
       </div>
-      <Panel
-        title="Your expense journal"
-        aside={
-          <button className="dw-link" onClick={() => add("expenses")}>
-            Add entry +
-          </button>
-        }
-      >
-        {w.data.expenses.length ? (
-          w.data.expenses.map((e) => (
-            <div className="dw-expense-row" key={e.id}>
-              <span className="dw-class-icon">
-                <Wallet size={17} />
-              </span>
-              <div>
-                <strong>{e.note || e.category.toLowerCase()}</strong>
-                <small>
-                  {e.category.toLowerCase()} ·{" "}
-                  {new Date(e.date).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                  })}
-                </small>
-              </div>
-              <strong className="dw-push">
-                ₹{e.amount.toLocaleString("en-IN")}
-              </strong>
-            </div>
-          ))
-        ) : (
-          <Empty>Your expenses will appear here when you log one.</Empty>
-        )}
-      </Panel>
     </>
   )
 }
 export function FocusView({ w }: { w: Workspace }) {
   const total = w.data.sessions.reduce((n, s) => n + s.minutes, 0)
+  const week = weekFocus(w.data.sessions)
   return (
     <>
       <PageTitle
@@ -266,20 +305,37 @@ export function FocusView({ w }: { w: Workspace }) {
         title="Focus"
         description="Settle into one task. Take a break. Come back a little clearer."
       />
-      <div className="dw-focus-layout">
-        <FocusCard w={w} expanded />
-        <div>
+      <div className="pg-grid">
+        <div className="pg-stack">
+          <div className="pg-timer">
+            <FocusCard w={w} expanded />
+          </div>
+          <Tiles
+            items={[
+              {
+                label: "Minutes today",
+                value: `${week.find((d) => d.key === dayKey())!.minutes} m`,
+                icon: Timer,
+                tone: "sky",
+              },
+              {
+                label: "Days studied this week",
+                value: `${week.filter((d) => d.minutes > 0).length} / 7`,
+                icon: CalendarDays,
+                tone: "butter",
+              },
+              {
+                label: "All recorded time",
+                value: `${Math.floor(total / 60)}h ${total % 60}m`,
+                icon: Clock3,
+                tone: "mint",
+              },
+            ]}
+          />
+          <FocusWeek w={w} />
+        </div>
+        <div className="pg-stack">
           <StudyCalendar w={w} />
-          <Panel title="Time invested" aside={<Clock3 size={18} />}>
-            <div className="dw-focus-total">
-              <strong>
-                {Math.floor(total / 60)}
-                <small>h</small> {total % 60}
-                <small>m</small>
-              </strong>
-              <p>Recorded study time</p>
-            </div>
-          </Panel>
           <Panel title="Recent sessions">
             {w.data.sessions
               .filter((s) => s.minutes > 0)

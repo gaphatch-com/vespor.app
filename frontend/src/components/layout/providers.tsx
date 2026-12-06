@@ -12,9 +12,11 @@ import { ThemeColorMeta } from "@/components/layout/theme-color-meta"
 import { QueryIdentityReset } from "@/components/layout/query-identity-reset"
 
 export function Providers({ children }: { children: ReactNode }) {
-  // The public site is light only; the admin panel keeps its theme toggle.
+  // The public site is light only; the workspace and admin panel follow the
+  // theme setting.
   const pathname = usePathname()
-  const forcedTheme = pathname?.startsWith("/admin") ? undefined : "light"
+  const themed = ["/workspace", "/admin"].some((p) => pathname?.startsWith(p))
+  const forcedTheme = themed ? undefined : "light"
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -35,9 +37,9 @@ export function Providers({ children }: { children: ReactNode }) {
       {clerked && <QueryIdentityReset />}
       <ThemeProvider
         attribute="class"
-        defaultTheme="dark"
+        defaultTheme="light"
         forcedTheme={forcedTheme}
-        enableSystem={false}
+        enableSystem
         disableTransitionOnChange
       >
         <ThemeColorMeta />
@@ -59,5 +61,7 @@ export function Providers({ children }: { children: ReactNode }) {
     return tree(false)
   }
 
-  return <ClerkProvider appearance={clerkAppearance}>{tree(true)}</ClerkProvider>
+  return (
+    <ClerkProvider appearance={clerkAppearance}>{tree(true)}</ClerkProvider>
+  )
 }
