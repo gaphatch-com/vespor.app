@@ -96,7 +96,7 @@ export function HomePricing() {
               ))}
             </div>
             <div className="mt-6 text-center">
-              <PrimaryCta className="rounded-full" />
+              <PrimaryCta className="rounded-full" label="Get started" />
             </div>
           </div>
         </Container>
