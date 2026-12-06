@@ -124,10 +124,11 @@ export function SettingsMenu({
                 <button
                   key={t.value}
                   aria-pressed={theme === t.value}
+                  aria-label={t.label}
+                  title={t.label}
                   onClick={() => setTheme(t.value)}
                 >
-                  <t.icon size={15} aria-hidden="true" />
-                  {t.label}
+                  <t.icon size={16} aria-hidden="true" />
                 </button>
               ))}
             </div>

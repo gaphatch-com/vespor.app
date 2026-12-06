@@ -3051,14 +3051,12 @@
 }
 .dw-workspace-v3 .dw-theme-switch > button {
   display: grid;
-  justify-items: center;
-  gap: 3px;
-  padding: 7px 2px;
+  place-items: center;
+  padding: 8px 2px;
   border: 0;
   border-radius: 9px;
   background: transparent;
   color: rgb(var(--m-ink-muted));
-  font-size: 11px;
 }
 .dw-workspace-v3 .dw-theme-switch > button[aria-pressed="true"] {
   background: rgb(var(--m-mint));
