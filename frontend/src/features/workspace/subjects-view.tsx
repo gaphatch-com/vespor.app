@@ -1,6 +1,14 @@
 "use client"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { BookOpen, CalendarDays, FileText, Pencil, Plus } from "lucide-react"
+import {
+  BookOpen,
+  CalendarDays,
+  FileText,
+  Info,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+} from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { SubjectTabs } from "./subject-tabs"
 import { AddButton, Empty, Modal, Panel, TaskRow } from "./components"
@@ -45,6 +53,26 @@ export function SubjectsView({
   const [selected, setSelected] = useState("")
   const [tab, setTab] = useState("Overview")
   const [editing, setEditing] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [showDetails, setShowDetails] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (e: Event) => {
+      if (
+        e instanceof KeyboardEvent
+          ? e.key === "Escape"
+          : !menuRef.current?.contains(e.target as Node)
+      )
+        setMenuOpen(false)
+    }
+    document.addEventListener("mousedown", close)
+    document.addEventListener("keydown", close)
+    return () => {
+      document.removeEventListener("mousedown", close)
+      document.removeEventListener("keydown", close)
+    }
+  }, [menuOpen])
   const details = useRef<HTMLDivElement>(null)
   const subjects = w.data.subjects
   // A result picked in the header search opens that subject.
@@ -189,13 +217,44 @@ export function SubjectsView({
                       <span>{pending.length} open tasks</span>
                     </div>
                   </div>
-                  <button
-                    className="dw-button secondary small"
-                    onClick={() => setEditing(true)}
-                  >
-                    <Pencil size={14} />
-                    Edit
-                  </button>
+                  <div className="sx-menu" ref={menuRef}>
+                    <button
+                      type="button"
+                      className="sx-menu-btn"
+                      aria-label="Subject options"
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      onClick={() => setMenuOpen((o) => !o)}
+                    >
+                      <MoreHorizontal size={18} aria-hidden="true" />
+                    </button>
+                    {menuOpen && (
+                      <div className="sx-menu-pop" role="menu">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false)
+                            setEditing(true)
+                          }}
+                        >
+                          <Pencil size={15} aria-hidden="true" />
+                          Edit subject
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false)
+                            setShowDetails(true)
+                          }}
+                        >
+                          <Info size={15} aria-hidden="true" />
+                          Details
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className="dw-course-stats">
                   <div className="sv-stat sv-stat-ring">
@@ -347,36 +406,6 @@ export function SubjectsView({
                         <Empty>No timetable entries for this subject.</Empty>
                       )}
                     </Panel>
-                    <Panel title="Course information">
-                      <dl className="dw-course-info">
-                        <div>
-                          <dt>Course code</dt>
-                          <dd>{subject.code || "Not set"}</dd>
-                        </div>
-                        <div>
-                          <dt>Credits</dt>
-                          <dd>{subject.creditHours ?? "Not set"}</dd>
-                        </div>
-                        <div>
-                          <dt>Internal maximum</dt>
-                          <dd>{subject.internalMaxMarks ?? "Not set"}</dd>
-                        </div>
-                        <div>
-                          <dt>External maximum</dt>
-                          <dd>{subject.externalMaxMarks ?? "Not set"}</dd>
-                        </div>
-                        <div>
-                          <dt>Added</dt>
-                          <dd>
-                            {subject.createdAt
-                              ? new Date(subject.createdAt).toLocaleDateString(
-                                  "en-IN"
-                                )
-                              : "Not available"}
-                          </dd>
-                        </div>
-                      </dl>
-                    </Panel>
                   </div>
                 )}
                 {tab === "Tasks" && (
@@ -510,6 +539,36 @@ export function SubjectsView({
           />
         </nav>
       </div>
+      {showDetails && subject && (
+        <Modal title="Course details" onClose={() => setShowDetails(false)}>
+          <dl className="dw-course-info">
+            <div>
+              <dt>Course code</dt>
+              <dd>{subject.code || "Not set"}</dd>
+            </div>
+            <div>
+              <dt>Credits</dt>
+              <dd>{subject.creditHours ?? "Not set"}</dd>
+            </div>
+            <div>
+              <dt>Internal maximum</dt>
+              <dd>{subject.internalMaxMarks ?? "Not set"}</dd>
+            </div>
+            <div>
+              <dt>External maximum</dt>
+              <dd>{subject.externalMaxMarks ?? "Not set"}</dd>
+            </div>
+            <div>
+              <dt>Added</dt>
+              <dd>
+                {subject.createdAt
+                  ? new Date(subject.createdAt).toLocaleDateString("en-IN")
+                  : "Not available"}
+              </dd>
+            </div>
+          </dl>
+        </Modal>
+      )}
       {editing && subject && (
         <Modal title="Edit subject" onClose={() => setEditing(false)}>
           <form

@@ -1571,3 +1571,58 @@
     padding-top: 0;
   }
 }
+
+/* Subject options: three dots with Edit and Details. */
+.sx-menu {
+  position: relative;
+  margin-left: auto;
+  align-self: flex-start;
+}
+.sx-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  cursor: pointer;
+}
+.sx-menu-btn:hover,
+.sx-menu-btn[aria-expanded="true"] {
+  background: rgb(var(--m-surface) / 0.7);
+}
+.sx-menu-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 180px;
+  padding: 6px;
+  border-radius: 20px;
+  background: rgb(var(--m-surface));
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+}
+.sx-menu-pop button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.sx-menu-pop button:hover {
+  background: rgb(var(--m-line) / 0.4);
+}
+
+.dw-course-heading > .sx-menu {
+  flex: 0 0 auto;
+}
