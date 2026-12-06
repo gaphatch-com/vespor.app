@@ -34,6 +34,7 @@ import { WorkspaceHeader } from "./workspace-header"
 import { WorkspaceSkeleton } from "./workspace-skeleton"
 import { TodayView } from "./today-view"
 import { SettingsMenu } from "./settings-menu"
+import { MobileNav } from "./mobile-nav"
 import "./workspace.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
@@ -132,7 +133,6 @@ function WorkspaceScreen({
   const [page, setPage] = useState<Page>("Today")
   const [add, setAdd] = useState<Entity | null>(null)
   const [search, setSearch] = useState("")
-  const [menu, setMenu] = useState(false)
   const [navExpanded, setNavExpanded] = useState(false)
   const [noteDirty, setNoteDirty] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -149,7 +149,6 @@ function WorkspaceScreen({
       }
       if (e.key === "Escape") {
         setSearch("")
-        setMenu(false)
       }
     }
     window.addEventListener("keydown", key)
@@ -164,7 +163,6 @@ function WorkspaceScreen({
       return false
     setPage(p)
     setSearch("")
-    setMenu(false)
     contentRef.current?.scrollTo({ top: 0 })
     return true
   }
@@ -176,14 +174,7 @@ function WorkspaceScreen({
       <a className="dw-skip" href="#workspace-main">
         Skip to workspace
       </a>
-      {menu && (
-        <button
-          className="dw-nav-backdrop"
-          aria-label="Close navigation"
-          onClick={() => setMenu(false)}
-        />
-      )}
-      <aside className={`dw-sidebar ${menu ? "is-open" : ""}`}>
+      <aside className="dw-sidebar">
         <button
           type="button"
           className="dw-brand"
@@ -243,9 +234,7 @@ function WorkspaceScreen({
       <div className="dw-body">
         <WorkspaceHeader
           name={name}
-          menu={menu}
           tasks={w.data.tasks}
-          onMenu={() => setMenu(!menu)}
           onSearch={() => setSearchOpen(true)}
           onTasks={() => navigate("Tasks")}
         />
@@ -306,6 +295,7 @@ function WorkspaceScreen({
           )}
         </main>
       </div>
+      <MobileNav page={page} openTasks={openTasks} navigate={navigate} />
       {searchOpen && (
         <WorkspaceSearch
           data={w.data}

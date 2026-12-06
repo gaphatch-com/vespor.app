@@ -18,6 +18,26 @@ const THEMES = [
   { value: "system", label: "System", icon: Monitor },
 ]
 
+/** Light / Dark / System, icons only; the names stay as labels. */
+export function ThemeSwitch() {
+  const { theme, setTheme } = useTheme()
+  return (
+    <div className="dw-theme-switch" role="group" aria-label="Theme">
+      {THEMES.map((t) => (
+        <button
+          key={t.value}
+          aria-pressed={theme === t.value}
+          aria-label={t.label}
+          title={t.label}
+          onClick={() => setTheme(t.value)}
+        >
+          <t.icon size={16} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function SettingsMenu({
   name,
   preview,
@@ -35,7 +55,6 @@ export function SettingsMenu({
     null
   )
   const open = anchor !== null
-  const { theme, setTheme } = useTheme()
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const popup = useRef<HTMLDivElement>(null)
@@ -72,7 +91,13 @@ export function SettingsMenu({
           // Beside the trigger on desktop, above it in the narrow drawer.
           setAnchor(
             window.matchMedia("(max-width: 760px)").matches
-              ? { left: box.left, bottom: window.innerHeight - box.top + 8 }
+              ? {
+                  left: Math.max(
+                    8,
+                    Math.min(box.left, window.innerWidth - 220 - 8)
+                  ),
+                  bottom: window.innerHeight - box.top + 8,
+                }
               : {
                   left: box.right + 14,
                   bottom: window.innerHeight - box.bottom,
@@ -119,19 +144,7 @@ export function SettingsMenu({
               <SlidersHorizontal size={16} />
               Settings
             </button>
-            <div className="dw-theme-switch" role="group" aria-label="Theme">
-              {THEMES.map((t) => (
-                <button
-                  key={t.value}
-                  aria-pressed={theme === t.value}
-                  aria-label={t.label}
-                  title={t.label}
-                  onClick={() => setTheme(t.value)}
-                >
-                  <t.icon size={16} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
+            <ThemeSwitch />
             <Link
               href="mailto:hello@vespor.app"
               onClick={() => setAnchor(null)}

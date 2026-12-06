@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Check,
   Clock3,
@@ -21,6 +21,7 @@ import { StudyCalendar } from "./study-calendar"
 import { monthSpend, weekFocus } from "./dashboard"
 import { FocusWeek } from "./today-cards"
 import { Tiles } from "./tiles"
+import { ThemeSwitch } from "./settings-menu"
 import "./pages.css"
 import type { Workspace } from "./use-workspace"
 import { AddButton, Empty, Panel, PageTitle } from "./components"
@@ -366,13 +367,7 @@ export function FocusView({ w }: { w: Workspace }) {
     </>
   )
 }
-export function SettingsView({
-  w,
-  appearance,
-}: {
-  w: Workspace
-  appearance?: ReactNode
-}) {
+export function SettingsView({ w }: { w: Workspace }) {
   return (
     <>
       <PageTitle
@@ -380,7 +375,9 @@ export function SettingsView({
         title="Settings"
         description="A clear view of your data and this desktop build."
       />
-      {appearance && <Panel title="Appearance">{appearance}</Panel>}
+      <Panel title="Appearance">
+        <ThemeSwitch />
+      </Panel>
       <Panel title="Data & account">
         <div className="dw-settings-row">
           <div>

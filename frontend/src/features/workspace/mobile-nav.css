@@ -1,0 +1,127 @@
+/* Phone navigation: bottom tab bar + "More" sheet. Hidden above 760px. */
+.dw-tabbar,
+.dw-more-sheet,
+.dw-more-backdrop {
+  display: none;
+}
+@media (max-width: 760px) {
+  .dw-workspace-v3 .dw-sidebar,
+  .dw-workspace-v3 .dw-mobile-menu {
+    display: none;
+  }
+  .dw-workspace-v3 .dw-main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .dw-tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgb(var(--m-line));
+    background: rgb(var(--m-surface));
+  }
+  .dw-tabbar > button {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 6px 2px 4px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: rgb(var(--m-ink-muted));
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .dw-tab-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+  }
+  .dw-tabbar > button.active {
+    color: rgb(var(--m-ink));
+    font-weight: 600;
+  }
+  .dw-tabbar > button.active .dw-tab-icon {
+    background: rgb(var(--m-mint));
+    color: rgb(var(--m-on-mint));
+  }
+  .dw-tab-icon > small {
+    position: absolute;
+    top: -3px;
+    right: 6px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: rgb(var(--m-ink));
+    color: rgb(var(--m-surface));
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+  }
+  .dw-more-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 38;
+    display: block;
+    border: 0;
+    background: rgb(var(--m-ink) / 0.25);
+  }
+  .dw-more-sheet {
+    position: fixed;
+    inset: auto 10px calc(78px + env(safe-area-inset-bottom)) 10px;
+    z-index: 39;
+    display: grid;
+    gap: 2px;
+    padding: 8px;
+    border: 1px solid rgb(var(--m-line));
+    border-radius: 20px;
+    background: rgb(var(--m-surface));
+    box-shadow: 0 12px 32px rgb(var(--m-ink) / 0.16);
+  }
+  .dw-more-sheet > button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: rgb(var(--m-ink));
+    font-size: 15px;
+    text-align: left;
+  }
+  .dw-more-sheet > button.active {
+    background: rgb(var(--m-mint));
+    color: rgb(var(--m-on-mint));
+    font-weight: 600;
+  }
+
+  /* Tighter rhythm on a phone: smaller title block, even 12px gaps. */
+  .dw-workspace-v3 .dw-main {
+    padding-top: 4px;
+  }
+  .dw-workspace-v3 .dw-page-title {
+    padding: 12px 0 4px;
+    gap: 10px;
+  }
+  .dw-workspace-v3 .dw-page-title h1 {
+    font-size: 26px;
+    line-height: 1.1;
+  }
+  .dw-workspace-v3 .dw-page-title p {
+    font-size: 14px;
+  }
+  .dw-workspace-v3 .pg-stack,
+  .dw-workspace-v3 .td-main,
+  .dw-workspace-v3 .td-rail {
+    gap: 12px;
+  }
+}

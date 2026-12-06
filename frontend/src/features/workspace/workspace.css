@@ -3040,14 +3040,17 @@
   font-size: 11px;
   color: rgb(var(--m-ink-muted));
 }
-.dw-settings-popup > .dw-theme-switch {
+.dw-theme-switch {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
+  max-width: 260px;
   padding: 4px;
-  margin: 4px 0;
   border-radius: 12px;
   background: rgb(var(--m-bg));
+}
+.dw-settings-popup > .dw-theme-switch {
+  margin: 4px 0;
 }
 .dw-workspace-v3 .dw-theme-switch > button {
   display: grid;
