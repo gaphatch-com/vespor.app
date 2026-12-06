@@ -1,26 +1,45 @@
 "use client"
-import { BookOpen, CalendarDays, Folder, type LucideIcon } from "lucide-react"
+import {
+  BookOpen,
+  CalendarDays,
+  CircleCheck,
+  Folder,
+  GraduationCap,
+  type LucideIcon,
+} from "lucide-react"
 import type { Page } from "./model"
 import { overallAttendance } from "./dashboard"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 
-/** Tasks, notes and marks live inside each subject's own tabs; the cards
- *  here only cover the sections that stand beside the subject list. */
-const SECTIONS: { name: Page; icon: LucideIcon }[] = [
-  { name: "Subjects", icon: BookOpen },
-  { name: "Plan", icon: CalendarDays },
-  { name: "Files", icon: Folder },
+/** The cards beside the subject list. Tasks, notes and marks live inside each
+ *  subject's own tabs; Study is the whole-semester view of the same work. */
+type Section = {
+  label: string
+  page: Page
+  icon: LucideIcon
+  /** Pages that keep this card lit. */
+  on: Page[]
+}
+const SECTIONS: Section[] = [
+  { label: "Subjects", page: "Subjects", icon: BookOpen, on: ["Subjects"] },
+  { label: "Timetable", page: "Plan", icon: CalendarDays, on: ["Plan"] },
+  {
+    label: "Study",
+    page: "Tasks",
+    icon: GraduationCap,
+    on: ["Tasks", "Notes", "Marks"],
+  },
+  // Attendance lives in each subject's overview: open Subjects and bring the
+  // attendance ring into view.
+  { label: "Attendance", page: "Subjects", icon: CircleCheck, on: [] },
+  { label: "Files", page: "Files", icon: Folder, on: ["Files"] },
 ]
-
-/** Whole-semester views, still reachable from Today and search; the
- *  Subjects card stays lit while one of them is open. */
-const SEMESTER_VIEWS: Page[] = ["Tasks", "Notes", "Marks"]
 
 /** Pages that live under the Subjects entry in the navigation. */
 export function inSubjectsGroup(page: Page) {
-  return SECTIONS.some((s) => s.name === page) || SEMESTER_VIEWS.includes(page)
+  return SECTIONS.some((s) => s.on.includes(page))
 }
 
 type Tone = "mint" | "butter" | "sky" | "coral"
@@ -38,17 +57,25 @@ export function SubjectTabs({
   w: Workspace
   navigate: (p: Page) => unknown
 }) {
-  const { subjects, slots } = w.data
+  const { subjects, slots, tasks } = w.data
+  const open = tasks.filter((t) => !t.completed).length
+  const overall = overallAttendance(subjects)
   const summary: Record<string, { tone: Tone; value: string; note: string }> = {
     Subjects: {
       tone: "mint",
       value: `${subjects.length}`,
       note: subjects.length === 1 ? "subject" : "subjects",
     },
-    Plan: {
+    Timetable: {
       tone: "sky",
       value: `${slots.length}`,
       note: "classes a week",
+    },
+    Study: { tone: "butter", value: `${open}`, note: "open tasks" },
+    Attendance: {
+      tone: "coral",
+      value: overall === null ? "—" : `${Math.round(overall)}%`,
+      note: "overall",
     },
     Files: { tone: "sky", value: "", note: "your files" },
   }
@@ -58,24 +85,33 @@ export function SubjectTabs({
       role="tablist"
       aria-label="Study sections"
     >
-      {SECTIONS.filter((s) => s.name !== "Files" || filesAndAiEnabled()).map(
-        ({ name, icon: Icon }) => {
-          const info = summary[name]
-          const on =
-            page === name ||
-            (name === "Subjects" && SEMESTER_VIEWS.includes(page))
+      {SECTIONS.filter((s) => s.label !== "Files" || filesAndAiEnabled()).map(
+        ({ label, page: target, icon: Icon, on: lit }) => {
+          const info = summary[label]
+          const active = lit.includes(page)
           return (
             <button
-              key={name}
+              key={label}
               role="tab"
-              aria-selected={on}
-              className={`td-tone-${info.tone} ${on ? "active" : ""}`}
-              onClick={() => navigate(name)}
+              aria-selected={active}
+              className={`td-tone-${info.tone} ${active ? "active" : ""}`}
+              onClick={() => {
+                navigate(target)
+                if (label === "Attendance")
+                  window.setTimeout(
+                    () =>
+                      document.querySelector(".sv-ring")?.scrollIntoView({
+                        block: "center",
+                        behavior: "smooth",
+                      }),
+                    120
+                  )
+              }}
             >
               <span className="dw-subtab-icon">
                 <Icon size={17} aria-hidden="true" />
               </span>
-              <span className="dw-subtab-name">{name}</span>
+              <span className="dw-subtab-name">{label}</span>
               <span className="dw-subtab-sum">
                 {info.value && <b>{info.value}</b>} {info.note}
               </span>
