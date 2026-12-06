@@ -228,7 +228,17 @@ function WorkspaceScreen({
         </div>
       </aside>
       <div className="dw-body">
-        {!inSubjectsGroup(page) && (
+        {inSubjectsGroup(page) ? (
+          <div className="sx-corner">
+            <WorkspaceHeader
+              name={name}
+              showGreeting={false}
+              tasks={w.data.tasks}
+              onSearch={() => setSearchOpen(true)}
+              onTasks={() => navigate("Tasks")}
+            />
+          </div>
+        ) : (
           <WorkspaceHeader
             name={name}
             showGreeting={page === "Today"}

@@ -1193,7 +1193,7 @@
     grid-template-rows: auto auto auto 1fr auto;
   }
   .dw-app .sv.sx-shell {
-    grid-template-rows: minmax(0, auto) 1fr auto;
+    grid-template-rows: auto 1fr auto;
   }
   .dw-app .sv.sx-shell > .sv-main {
     grid-row: 1;
@@ -1223,5 +1223,55 @@
   }
   .dw-app .dw-main {
     padding-bottom: 90px;
+  }
+}
+
+/* Search and notifications sit in a small pill in the top-right corner of the
+   Subjects pages, in place of the full top bar. */
+@media (min-width: 1101px) {
+  .dw-app .sx-corner {
+    position: fixed;
+    top: 16px;
+    right: 28px;
+    z-index: 40;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(var(--m-surface));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  }
+  .dw-app .sx-corner .dw-topbar {
+    height: auto;
+    padding: 0;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+  }
+  .dw-app .sx-corner .dw-header-greeting {
+    display: none;
+  }
+  .dw-app .sx-corner .dw-search {
+    width: 230px;
+    margin: 0;
+    box-shadow: none;
+  }
+}
+@media (max-width: 1100px) {
+  .sx-corner {
+    display: none;
+  }
+}
+
+/* Room for the corner pill above the page title and for the dock below the
+   last row, so neither covers content. */
+@media (min-width: 1101px) {
+  .dw-app .dw-main:has(> .sv.sx-shell) {
+    padding-top: 68px;
+  }
+  .dw-app .sv.sx-shell > .sv-main {
+    padding-bottom: 28px;
+  }
+  .dw-app .sv.sx > .sv-main,
+  .dw-app .sv.sx > #course-tab-panel {
+    padding-bottom: 16px;
   }
 }
