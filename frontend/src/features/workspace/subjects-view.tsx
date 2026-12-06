@@ -34,11 +34,13 @@ export function SubjectsView({
   add,
   search,
   onNavigate,
+  corner,
 }: {
   w: Workspace
   add: (e: Entity) => void
   search: string
   onNavigate?: (p: Page) => void
+  corner?: React.ReactNode
 }) {
   const [selected, setSelected] = useState("")
   const [tab, setTab] = useState("Overview")
@@ -84,6 +86,12 @@ export function SubjectsView({
   return (
     <>
       <div className="sv sx">
+        {corner && (
+          <div className="sx-notch">
+            <div className="sx-notch-pill">{corner}</div>
+            <span className="sx-notch-ear" aria-hidden="true" />
+          </div>
+        )}
         <nav className="sx-pill" aria-label="Subject list">
           {subjects.map((s, i) => (
             <button

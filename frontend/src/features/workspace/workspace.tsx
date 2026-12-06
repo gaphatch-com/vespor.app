@@ -264,7 +264,7 @@ function WorkspaceScreen({
           />
         )}
         <main id="workspace-main" className="dw-main" ref={contentRef}>
-          {inSubjectsGroup(page) && (
+          {inSubjectsGroup(page) && page !== "Subjects" && (
             <div className="sx-corner">
               <WorkspaceHeader
                 name={name}
@@ -302,9 +302,7 @@ function WorkspaceScreen({
               )}
               {inSubjectsGroup(page) && page !== "Subjects" && (
                 <SubjectShell page={page} w={w} navigate={navigate}>
-                  {page === "Plan" && (
-                    <PlanView w={w} add={setAdd} />
-                  )}
+                  {page === "Plan" && <PlanView w={w} add={setAdd} />}
                   {page === "Tasks" && (
                     <TasksView w={w} add={setAdd} search={search} />
                   )}
@@ -328,6 +326,15 @@ function WorkspaceScreen({
                   add={setAdd}
                   search={search}
                   onNavigate={navigate}
+                  corner={
+                    <WorkspaceHeader
+                      name={name}
+                      showGreeting={false}
+                      tasks={w.data.tasks}
+                      onSearch={() => setSearchOpen(true)}
+                      onTasks={() => navigate("Tasks")}
+                    />
+                  }
                 />
               )}
               {page === "Focus" && <FocusView w={w} />}

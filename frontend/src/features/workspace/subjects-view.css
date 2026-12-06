@@ -1473,68 +1473,88 @@
   }
 }
 
-/* The course card is cut around the search pill, which sits inside the notch;
-   every corner of the cut is curved. */
+/* The search pill sits in a real notch of the course card: a page-coloured
+   block with a rounded inner corner, plus two small ears that round the
+   card's own corners where the notch meets its edges. */
 @media (min-width: 1101px) {
-  .dw-app .sv.sx .dw-course-hero {
-    --nw: 292px;
-    --nh: 40px;
-    --nr: 22px;
-    --x0: calc(100% - var(--nw));
-    --solid: linear-gradient(#000, #000);
-    --keep-in: radial-gradient(
+  .dw-app .sv.sx {
+    position: relative;
+    --notch-r: 24px;
+    --notch-top: 26px;
+  }
+  .dw-app .sx-notch {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 30;
+    padding: 0 0 10px 10px;
+  }
+  .dw-app .sx-notch::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--notch-top);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-bottom-left-radius: var(--notch-r);
+    background: rgb(var(--m-bg));
+  }
+  .dw-app .sx-notch::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--notch-top);
+    left: calc(var(--notch-r) * -1);
+    width: var(--notch-r);
+    height: var(--notch-r);
+    background: radial-gradient(
       circle at 0 100%,
-      #000 calc(var(--nr) - 0.5px),
-      transparent var(--nr)
+      transparent calc(var(--notch-r) - 0.5px),
+      rgb(var(--m-bg)) var(--notch-r)
     );
-    --keep-out: radial-gradient(
-      circle at 100% 0,
-      transparent calc(var(--nr) - 0.5px),
-      #000 var(--nr)
-    );
-    --keep-top: radial-gradient(
+  }
+  .dw-app .sx-notch-ear {
+    position: absolute;
+    z-index: -1;
+    top: 100%;
+    right: 0;
+    width: var(--notch-r);
+    height: var(--notch-r);
+    background: radial-gradient(
       circle at 0 100%,
-      #000 calc(var(--nr) - 0.5px),
-      transparent var(--nr)
+      transparent calc(var(--notch-r) - 0.5px),
+      rgb(var(--m-bg)) var(--notch-r)
     );
-    -webkit-mask-image: var(--solid), var(--keep-top), var(--solid),
-      var(--keep-out), var(--solid), var(--keep-in), var(--solid);
-    -webkit-mask-size:
-      calc(var(--x0) - var(--nr)) 100%,
-      var(--nr) var(--nr),
-      var(--nr) calc(var(--nh) - var(--nr)),
-      var(--nr) var(--nr),
-      calc(100% - var(--nr)) calc(100% - var(--nh)),
-      var(--nr) var(--nr),
-      var(--nr) calc(100% - var(--nh) - var(--nr));
-    -webkit-mask-position:
-      0 0,
-      calc(var(--x0) - var(--nr)) 0,
-      calc(var(--x0) - var(--nr)) var(--nr),
-      var(--x0) calc(var(--nh) - var(--nr)),
-      0 100%,
-      calc(100% - var(--nr)) var(--nh),
-      100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-image: var(--solid), var(--keep-top), var(--solid), var(--keep-out),
-      var(--solid), var(--keep-in), var(--solid);
-    mask-size:
-      calc(var(--x0) - var(--nr)) 100%,
-      var(--nr) var(--nr),
-      var(--nr) calc(var(--nh) - var(--nr)),
-      var(--nr) var(--nr),
-      calc(100% - var(--nr)) calc(100% - var(--nh)),
-      var(--nr) var(--nr),
-      var(--nr) calc(100% - var(--nh) - var(--nr));
-    mask-position:
-      0 0,
-      calc(var(--x0) - var(--nr)) 0,
-      calc(var(--x0) - var(--nr)) var(--nr),
-      var(--x0) calc(var(--nh) - var(--nr)),
-      0 100%,
-      calc(100% - var(--nr)) var(--nh),
-      100% 100%;
-    mask-repeat: no-repeat;
+  }
+  .dw-app .sx-notch-pill {
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(var(--m-surface));
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  }
+  .dw-app .sx-notch-pill .dw-topbar {
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+  }
+  .dw-app .sx-notch-pill .dw-header-greeting {
+    display: none;
+  }
+  .dw-app .sx-notch-pill .dw-search {
+    width: 210px;
+    height: 36px;
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+@media (max-width: 1100px) {
+  .sx-notch {
+    display: none;
   }
 }
 
@@ -1542,5 +1562,12 @@
 @media (min-width: 1101px) {
   .dw-app .sx-dock:not(.sx-global) {
     bottom: 2px;
+  }
+}
+
+/* Subjects page starts right at the top of the frame. */
+@media (min-width: 1101px) {
+  .dw-app .dw-main:has(> .sv.sx) {
+    padding-top: 0;
   }
 }
