@@ -2985,7 +2985,8 @@
   background: rgb(var(--m-surface));
   box-shadow: 0 12px 32px rgb(var(--m-ink) / 0.14);
 }
-.dw-workspace-v3 .dw-settings-popup > :is(button, a) {
+.dw-workspace-v3 .dw-settings-popup > :is(button, a),
+.dw-workspace-v3 .dw-settings-popup > span > button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2998,7 +2999,8 @@
   font-size: 13px;
   text-align: left;
 }
-.dw-workspace-v3 .dw-settings-popup > :is(button, a):hover {
+.dw-workspace-v3 .dw-settings-popup > :is(button, a):hover,
+.dw-workspace-v3 .dw-settings-popup > span > button:hover {
   background: rgb(var(--m-mint) / 0.16);
 }
 .dw-workspace-v3.dw-nav-expanded .dw-brand .vespor-wordmark {
@@ -3019,26 +3021,27 @@
 .dw-settings-popup {
   width: 220px;
 }
-.dw-workspace-v3 .dw-settings-popup > .dw-popup-profile {
-  padding: 8px 10px 12px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid rgb(var(--m-line));
-  border-radius: 10px 10px 0 0;
-  text-align: left;
-}
-.dw-popup-profile > span:last-child {
-  min-width: 0;
-}
-.dw-popup-profile strong,
-.dw-popup-profile small {
-  display: block;
+.dw-popup-head {
+  padding: 8px 12px 10px;
   overflow: hidden;
+  color: rgb(var(--m-ink-muted));
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dw-popup-profile small {
-  font-size: 11px;
+.dw-popup-sep {
+  height: 1px;
+  margin: 4px 6px;
+  border: 0;
+  background: rgb(var(--m-line));
+}
+.dw-popup-end {
+  margin-left: auto;
   color: rgb(var(--m-ink-muted));
+}
+.dw-workspace-v3 .dw-settings-popup > :is(button, a),
+.dw-workspace-v3 .dw-settings-popup > span > button {
+  font-size: 14px;
 }
 .dw-theme-switch {
   display: grid;

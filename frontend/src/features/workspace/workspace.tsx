@@ -106,15 +106,18 @@ function AccountWorkspace() {
       key={user.id}
       preview={false}
       name={user.firstName || user.fullName || ""}
+      email={user.primaryEmailAddress?.emailAddress}
     />
   )
 }
 function WorkspaceScreen({
   preview,
   name,
+  email,
 }: {
   preview: boolean
   name: string
+  email?: string
 }) {
   const w = useWorkspace(preview)
   const router = useRouter()
@@ -225,6 +228,7 @@ function WorkspaceScreen({
         <div className="dw-sidebar-bottom">
           <SettingsMenu
             name={name}
+            email={email}
             preview={preview}
             active={page === "Settings"}
             onSettings={() => navigate("Settings")}

@@ -3,8 +3,11 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
 import { useTheme } from "next-themes"
+import { SignOutButton } from "@clerk/nextjs"
 import {
+  ArrowUpRight,
   CircleHelp,
+  LogOut,
   Monitor,
   Moon,
   Settings,
@@ -40,11 +43,13 @@ export function ThemeSwitch() {
 
 export function SettingsMenu({
   name,
+  email,
   preview,
   active,
   onSettings,
 }: {
   name: string
+  email?: string
   preview: boolean
   active: boolean
   onSettings: () => void
@@ -121,22 +126,12 @@ export function SettingsMenu({
               } as CSSProperties
             }
           >
-            <button
-              autoFocus
-              className="dw-popup-profile"
-              onClick={() => {
-                setAnchor(null)
-                onSettings()
-              }}
-            >
-              <span className="dw-avatar">{name.charAt(0)}</span>
-              <span>
-                <strong>{name}</strong>
-                <small>{preview ? "Local preview" : "Student account"}</small>
-              </span>
-            </button>
+            <div className="dw-popup-head">
+              {preview ? `${name} · Local preview` : email || name}
+            </div>
             <ThemeSwitch />
             <button
+              autoFocus
               onClick={() => {
                 setAnchor(null)
                 onSettings()
@@ -151,7 +146,19 @@ export function SettingsMenu({
             >
               <CircleHelp size={16} />
               Help &amp; feedback
+              <ArrowUpRight className="dw-popup-end" size={15} />
             </Link>
+            {!preview && (
+              <>
+                <hr className="dw-popup-sep" />
+                <SignOutButton redirectUrl="/sign-in">
+                  <button>
+                    <LogOut size={16} />
+                    Log out
+                  </button>
+                </SignOutButton>
+              </>
+            )}
           </div>,
           root.current!.closest(".dw-app")!
         )}
