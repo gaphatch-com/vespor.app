@@ -1315,3 +1315,12 @@
     background: transparent;
   }
 }
+
+/* Keep the whole dock capsule, shadow included, inside the page's scroll box
+   instead of being cut flat along its bottom edge. */
+@media (min-width: 1101px) {
+  .dw-app .sx-dock:not(.sx-global) {
+    bottom: 16px;
+    margin-bottom: 16px;
+  }
+}
