@@ -1456,3 +1456,11 @@
     padding-bottom: 0;
   }
 }
+
+/* The subject pill straddles the top edge of the course card. */
+@media (min-width: 1101px) {
+  .dw-app .sv.sx .dw-course-hero {
+    margin-top: -38px;
+    padding-top: 26px;
+  }
+}
