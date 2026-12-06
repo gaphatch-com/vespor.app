@@ -1,31 +1,26 @@
 "use client"
-import {
-  BookOpen,
-  CalendarDays,
-  Folder,
-  GraduationCap,
-  ListTodo,
-  NotebookPen,
-  type LucideIcon,
-} from "lucide-react"
+import { BookOpen, CalendarDays, Folder, type LucideIcon } from "lucide-react"
 import type { Page } from "./model"
 import { overallAttendance } from "./dashboard"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 
+/** Tasks, notes and marks live inside each subject's own tabs; the cards
+ *  here only cover the sections that stand beside the subject list. */
 const SECTIONS: { name: Page; icon: LucideIcon }[] = [
   { name: "Subjects", icon: BookOpen },
   { name: "Plan", icon: CalendarDays },
-  { name: "Tasks", icon: ListTodo },
-  { name: "Notes", icon: NotebookPen },
   { name: "Files", icon: Folder },
-  { name: "Marks", icon: GraduationCap },
 ]
+
+/** Whole-semester views, still reachable from Today and search; the
+ *  Subjects card stays lit while one of them is open. */
+const SEMESTER_VIEWS: Page[] = ["Tasks", "Notes", "Marks"]
 
 /** Pages that live under the Subjects entry in the navigation. */
 export function inSubjectsGroup(page: Page) {
-  return SECTIONS.some((s) => s.name === page)
+  return SECTIONS.some((s) => s.name === page) || SEMESTER_VIEWS.includes(page)
 }
 
 type Tone = "mint" | "butter" | "sky" | "coral"
@@ -43,9 +38,7 @@ export function SubjectTabs({
   w: Workspace
   navigate: (p: Page) => unknown
 }) {
-  const { subjects, tasks, notes, slots, grades } = w.data
-  const open = tasks.filter((t) => !t.completed).length
-  const graded = grades.filter((g) => g.result).length
+  const { subjects, slots } = w.data
   const summary: Record<string, { tone: Tone; value: string; note: string }> = {
     Subjects: {
       tone: "mint",
@@ -57,13 +50,6 @@ export function SubjectTabs({
       value: `${slots.length}`,
       note: "classes a week",
     },
-    Tasks: { tone: "butter", value: `${open}`, note: "open tasks" },
-    Notes: {
-      tone: "coral",
-      value: `${notes.length}`,
-      note: notes.length === 1 ? "note" : "notes",
-    },
-    Marks: { tone: "mint", value: `${graded}`, note: "graded" },
     Files: { tone: "sky", value: "", note: "your files" },
   }
   return (
@@ -75,12 +61,15 @@ export function SubjectTabs({
       {SECTIONS.filter((s) => s.name !== "Files" || filesAndAiEnabled()).map(
         ({ name, icon: Icon }) => {
           const info = summary[name]
+          const on =
+            page === name ||
+            (name === "Subjects" && SEMESTER_VIEWS.includes(page))
           return (
             <button
               key={name}
               role="tab"
-              aria-selected={page === name}
-              className={`td-tone-${info.tone} ${page === name ? "active" : ""}`}
+              aria-selected={on}
+              className={`td-tone-${info.tone} ${on ? "active" : ""}`}
               onClick={() => navigate(name)}
             >
               <span className="dw-subtab-icon">
