@@ -929,3 +929,54 @@
   justify-self: auto;
   font: 700 28px var(--font-display);
 }
+
+/* Pages filed under Subjects: the page itself, section pills docked below. */
+.sv.sx-shell {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* The section pills float above the page and stay in view while it scrolls. */
+@media (min-width: 1101px) {
+  .sx-dock {
+    position: sticky;
+    bottom: 18px;
+    z-index: 20;
+    align-self: end;
+    justify-self: center;
+    margin-top: 8px;
+    border-radius: 999px;
+    box-shadow:
+      0 14px 36px rgb(0 0 0 / 0.42),
+      0 0 0 1px rgb(var(--m-line));
+  }
+}
+
+/* No named areas in the shell: the main column and the dock stack. */
+.sx-shell > .sv-main {
+  grid-area: auto;
+  grid-column: 1;
+  min-width: 0;
+}
+.sx-shell > .sx-dock {
+  grid-area: auto;
+  grid-column: 1;
+  order: 2;
+}
+
+/* Dock spacing: the icon shows on the active pill, and the page leaves room
+   so the floating pill never covers its last card. */
+@media (min-width: 1101px) {
+  .sx-dock .dw-subtab-icon {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+  }
+  .sv.sx,
+  .sv.sx-shell {
+    padding-bottom: 12px;
+  }
+  .sx-dock {
+    margin-top: 12px;
+  }
+}

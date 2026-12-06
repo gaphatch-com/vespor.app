@@ -161,41 +161,8 @@ export function SubjectTabs({
   )
 }
 
-/** Overall attendance with fanned cards: the foot of the right-hand column. */
-export function RailSummary({ w }: { w: Workspace }) {
-  const { subjects, tasks } = w.data
-  const overall = overallAttendance(subjects)
-  const credits = subjects.reduce((n, s) => n + (s.creditHours ?? 0), 0)
-  const open = tasks.filter((t) => t.subjectId && !t.completed).length
-  return (
-    <section className="sv-summary">
-      <small>Overall attendance</small>
-      <strong>{overall === null ? "—" : `${Math.round(overall)}%`}</strong>
-      <span className="td-bar" aria-hidden="true">
-        <i style={{ width: `${Math.min(100, overall ?? 0)}%` }} />
-      </span>
-      <span className="sv-fan" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      <ul>
-        <li>
-          <b>{subjects.length}</b> subjects
-        </li>
-        <li>
-          <b>{credits}</b> credits
-        </li>
-        <li>
-          <b>{open}</b> open tasks
-        </li>
-      </ul>
-    </section>
-  )
-}
-
-/** Bento frame for the pages filed under Subjects: the page on the left,
- *  section cards and the summary stacked on the right. */
+/** Frame for the pages filed under Subjects: the page itself, with the
+ *  section pills docked beneath it. */
 export function SubjectShell({
   page,
   w,
@@ -208,12 +175,11 @@ export function SubjectShell({
   children: React.ReactNode
 }) {
   return (
-    <div className="sv sv-shell">
-      <aside className="sv-rail" aria-label="Study sections">
-        <SubjectTabs page={page} w={w} navigate={navigate} stacked />
-        <RailSummary w={w} />
-      </aside>
+    <div className="sv sv-shell sx-shell">
       <div className="sv-main">{children}</div>
+      <nav className="sx-dock" aria-label="Study sections">
+        <SubjectTabs page={page} w={w} navigate={navigate} stacked />
+      </nav>
     </div>
   )
 }
