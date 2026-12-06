@@ -1296,3 +1296,22 @@
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
   }
 }
+
+/* Corner pill: just tall enough for its controls. */
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 .sx-corner {
+    top: 10px;
+    right: 24px;
+    padding: 4px 6px;
+  }
+  .dw-app.dw-workspace-v3 .sx-corner .dw-topbar {
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+  }
+  .dw-app.dw-workspace-v3 .sx-corner .dw-search {
+    width: 210px;
+    height: 36px;
+    background: transparent;
+  }
+}
