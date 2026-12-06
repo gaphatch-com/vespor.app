@@ -648,6 +648,10 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
 }
+.sv-shell .sv-main .pg-week.pg-view-day,
+.sv-shell .sv-main .pg-week.pg-view-schedule {
+  grid-template-columns: minmax(0, 1fr);
+}
 .sv-shell .sv-main .pg-grid {
   grid-template-columns: minmax(0, 1fr);
 }

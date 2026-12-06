@@ -268,3 +268,89 @@
     padding: 24px;
   }
 }
+
+/* Timetable drag and drop. */
+.pg-class[draggable="true"] {
+  cursor: grab;
+}
+.pg-class.dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+.pg-class:focus-visible {
+  outline: 2px solid rgb(var(--m-mint-deep));
+  outline-offset: 2px;
+}
+.pg-day.drop {
+  outline: 2px dashed rgb(var(--m-mint-deep));
+  outline-offset: -4px;
+}
+
+/* Timetable view switcher: Day, Week, 7 days, Schedule. */
+.pg-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pg-views [role="tablist"] {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+}
+.dw-app .pg-views [role="tab"] {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+  font-size: 13px;
+  font-weight: 600;
+}
+.dw-app .pg-views [role="tab"][aria-selected="true"] {
+  background: rgb(var(--m-mint-deep));
+  color: rgb(var(--m-surface));
+}
+.pg-day-nav {
+  display: inline-flex;
+  gap: 6px;
+}
+.dw-app .pg-day-nav button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--m-surface));
+}
+.dw-app .pg-day-nav button:disabled {
+  opacity: 0.4;
+}
+.dw-app .pg-week.pg-view-day,
+.dw-app .pg-week.pg-view-schedule {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pg-view-schedule .pg-day {
+  min-height: 0;
+}
+.pg-view-schedule .pg-class {
+  grid-template-columns: 110px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+}
+.pg-view-schedule .pg-class button {
+  justify-self: auto;
+}
+@media (max-width: 760px) {
+  .pg-view-schedule .pg-class {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pg-view-schedule .pg-class time {
+    grid-column: 1 / -1;
+  }
+}

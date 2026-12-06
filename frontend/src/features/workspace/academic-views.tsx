@@ -6,6 +6,7 @@ import {
   BookOpen,
   CalendarDays,
   Check,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   FileText,
@@ -28,6 +29,8 @@ import {
   Panel,
   TaskRow,
 } from "./components"
+const PLAN_VIEWS = ["Day", "Week", "7 days", "Schedule"] as const
+type PlanViewMode = (typeof PLAN_VIEWS)[number]
 export function PlanView({
   w,
   add,
@@ -37,6 +40,18 @@ export function PlanView({
   add: (e: Entity) => void
   navigate: (p: Page) => void
 }) {
+  // The class being dragged and the day it is hovering over.
+  const [view, setView] = useState<PlanViewMode>("Week")
+  const [focusDay, setFocusDay] = useState(weekday())
+  const [dragging, setDragging] = useState<string | null>(null)
+  const [over, setOver] = useState<string | null>(null)
+  function moveTo(id: string, day: string) {
+    const slot = w.data.slots.find((s) => s.id === id)
+    if (slot && slot.day !== day && !w.busy) void w.update("slots", id, { day })
+  }
+  const today = DAYS.indexOf(weekday())
+  const fromToday = [...DAYS.slice(today), ...DAYS.slice(0, today)]
+  const shown = view === "Day" ? [focusDay] : view === "Week" ? DAYS : fromToday
   return (
     <>
       <PageTitle
@@ -47,8 +62,42 @@ export function PlanView({
       />
       <div className="pg-stack">
         <NextClassCard w={w} navigate={navigate} add={add} onPlan />
-        <div className="pg-week">
-          {DAYS.map((day) => {
+        <div className="pg-views">
+          <div role="tablist" aria-label="Timetable view">
+            {PLAN_VIEWS.map((v) => (
+              <button
+                key={v}
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => setView(v)}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+          {view === "Day" && (
+            <div className="pg-day-nav">
+              <button
+                aria-label="Previous day"
+                disabled={DAYS.indexOf(focusDay) === 0}
+                onClick={() => setFocusDay(DAYS[DAYS.indexOf(focusDay) - 1])}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                aria-label="Next day"
+                disabled={DAYS.indexOf(focusDay) === DAYS.length - 1}
+                onClick={() => setFocusDay(DAYS[DAYS.indexOf(focusDay) + 1])}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+        <div
+          className={`pg-week ${view === "Day" ? "pg-view-day" : ""} ${view === "Schedule" ? "pg-view-schedule" : ""}`}
+        >
+          {shown.map((day) => {
             const slots = w.data.slots
               .filter((s) => s.day === day)
               .sort((a, b) => a.startTime.localeCompare(b.startTime))
@@ -56,14 +105,57 @@ export function PlanView({
             return (
               <section
                 key={day}
-                className={`pg-day ${day === weekday() ? "today" : ""}`}
+                className={`pg-day ${day === weekday() ? "today" : ""} ${over === day ? "drop" : ""}`}
+                onDragOver={(e) => {
+                  if (!dragging) return
+                  e.preventDefault()
+                  setOver(day)
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node))
+                    setOver(null)
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  if (dragging) moveTo(dragging, day)
+                  setDragging(null)
+                  setOver(null)
+                }}
               >
                 <h2>
                   {label}
                   {day === weekday() && <small>Today</small>}
                 </h2>
                 {slots.map((s, i) => (
-                  <div key={s.id} className={`pg-class ${TONES[i % 3]}`}>
+                  <div
+                    key={s.id}
+                    className={`pg-class ${TONES[i % 3]} ${dragging === s.id ? "dragging" : ""}`}
+                    draggable={!w.busy}
+                    tabIndex={0}
+                    aria-label={`${subjectName(w.data, s.subjectId)}, ${label} ${s.startTime}. Drag to another day, or press Alt with the left or right arrow.`}
+                    onDragStart={(e) => {
+                      e.dataTransfer.effectAllowed = "move"
+                      e.dataTransfer.setData("text/plain", s.id)
+                      setDragging(s.id)
+                    }}
+                    onDragEnd={() => {
+                      setDragging(null)
+                      setOver(null)
+                    }}
+                    onKeyDown={(e) => {
+                      if (!e.altKey) return
+                      const step =
+                        e.key === "ArrowRight"
+                          ? 1
+                          : e.key === "ArrowLeft"
+                            ? -1
+                            : 0
+                      const next = DAYS[DAYS.indexOf(day) + step]
+                      if (!step || !next) return
+                      e.preventDefault()
+                      moveTo(s.id, next)
+                    }}
+                  >
                     <time>
                       {s.startTime}–{s.endTime}
                     </time>
