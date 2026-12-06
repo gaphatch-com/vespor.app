@@ -137,7 +137,11 @@ export function SubjectsView({
                 <h3>Tasks</h3>
               </header>
               {tasks.length ? (
-                tasks.map((t) => <TaskRow key={t.id} task={t} w={w} />)
+                <div className="sx-tasks-list">
+                  {tasks.map((t) => (
+                    <TaskRow key={t.id} task={t} w={w} />
+                  ))}
+                </div>
               ) : (
                 <p className="sx-tasks-empty">No tasks yet.</p>
               )}

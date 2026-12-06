@@ -804,6 +804,15 @@
   border-radius: 20px;
   padding: 14px 16px;
 }
+.sx-tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
 .sx-tasks-empty {
   background: rgb(var(--m-surface));
   border-radius: 20px;
