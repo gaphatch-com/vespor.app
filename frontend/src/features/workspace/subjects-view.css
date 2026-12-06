@@ -765,7 +765,7 @@
    tiles beside the course cards, and the section pills docked at the foot. */
 .sv.sx {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "hero" "list" "tabs" "panel" "dock";
+  grid-template-areas: "pill" "hero" "list" "tabs" "panel" "dock";
   gap: 12px;
 }
 .sx .sv-main,
@@ -846,10 +846,7 @@
 @media (min-width: 1101px) {
   .sv.sx {
     grid-template-columns: 300px minmax(0, 1fr);
-    grid-template-areas: "hero hero" "list tabs" "list panel" "dock dock";
-  }
-  .sx-list {
-    grid-row: 2 / span 2;
+    grid-template-areas: "pill pill" "hero hero" "list tabs" "list panel" "dock dock";
   }
   .sx-dock {
     justify-self: center;
@@ -882,4 +879,53 @@
   .sx-dock .dw-subtab-sum {
     display: none;
   }
+}
+
+/* Subject switcher: a pill of round buttons centred above the course tile. */
+.sx-pill {
+  grid-area: pill;
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+}
+.dw-app .sx-dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: rgb(var(--m-bg));
+  color: rgb(var(--m-ink-muted));
+  font: 700 12px var(--font-display);
+}
+.dw-app .sx-dot:hover {
+  color: rgb(var(--m-ink));
+}
+.dw-app .sx-dot.selected {
+  background: rgb(var(--m-mint-deep));
+  color: rgb(var(--m-surface));
+}
+/* Small facts about the chosen subject, two by two. */
+.dw-app .sx-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 96px;
+  border: 0;
+}
+.sx-tile small {
+  font-size: 12px;
+  color: rgb(var(--m-ink-muted));
+}
+.sx-tile b {
+  justify-self: auto;
+  font: 700 28px var(--font-display);
 }

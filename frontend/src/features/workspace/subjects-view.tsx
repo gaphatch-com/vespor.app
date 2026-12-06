@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { BookOpen, CalendarDays, FileText, Pencil } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
-import { attendanceBySubject } from "./dashboard"
 import { SubjectTabs } from "./subject-tabs"
 import {
   AddButton,
@@ -16,6 +15,26 @@ import { DAYS, type Entity, type Page } from "./model"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
 import "./pages.css"
+
+/** Two initials per subject for the switcher; clashes get a number. */
+function dotLabels(names: string[]) {
+  const base = names.map((name) =>
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase()
+  )
+  const seen = new Map<string, number>()
+  return base.map((label) => {
+    if (base.filter((b) => b === label).length < 2) return label
+    const n = (seen.get(label) ?? 0) + 1
+    seen.set(label, n)
+    return `${label}${n}`
+  })
+}
 
 export function SubjectsView({
   w,
@@ -68,6 +87,7 @@ export function SubjectsView({
       ? calculateBunk(attended, total, requirement)
       : null
   const pending = tasks.filter((t) => !t.completed)
+  const labels = dotLabels(subjects.map((s) => s.name))
   return (
     <>
       <PageTitle
@@ -79,35 +99,46 @@ export function SubjectsView({
         }
       />
       <div className="sv sx">
-        <div className="sx-list" role="group" aria-label="Subject list">
-          {subjects.map((s, i) => {
-            const [{ summary }] = attendanceBySubject([s])
-            const pct = summary.percentage
-            return (
-              <button
-                key={s.id}
-                className={`sx-tile sv-t${i % 4} ${subject?.id === s.id ? "selected" : ""} ${summary.state === "critical" ? "is-critical" : ""}`}
-                aria-pressed={subject?.id === s.id}
-                onClick={() => {
-                  setSelected(s.id)
-                  setTab("Overview")
-                }}
-              >
-                <span className="sx-tile-icon">
-                  <BookOpen size={15} aria-hidden="true" />
-                </span>
-                <b>{pct === null ? "—" : `${Math.round(pct)}%`}</b>
-                <span className="sx-tile-name">{s.name}</span>
-                <span className="td-bar" aria-hidden="true">
-                  <i style={{ width: `${pct ?? 0}%` }} />
-                </span>
-              </button>
-            )
-          })}
+        <nav className="sx-pill" aria-label="Subject list">
+          {subjects.map((s, i) => (
+            <button
+              key={s.id}
+              className={`sx-dot sv-t${i % 4} ${subject?.id === s.id ? "selected" : ""}`}
+              aria-pressed={subject?.id === s.id}
+              aria-label={s.name}
+              title={s.name}
+              onClick={() => {
+                setSelected(s.id)
+                setTab("Overview")
+              }}
+            >
+              {labels[i]}
+            </button>
+          ))}
           {!subjects.length && (
             <Empty>Add your first subject to start your semester.</Empty>
           )}
-        </div>
+        </nav>
+        {subject && (
+          <div className="sx-list">
+            <div className="sx-tile">
+              <small>Credits</small>
+              <b>{subject.creditHours ?? "—"}</b>
+            </div>
+            <div className="sx-tile">
+              <small>Classes a week</small>
+              <b>{slots.length}</b>
+            </div>
+            <div className="sx-tile">
+              <small>Open tasks</small>
+              <b>{pending.length}</b>
+            </div>
+            <div className="sx-tile">
+              <small>Requirement</small>
+              <b>{requirement === null ? "—" : `${requirement}%`}</b>
+            </div>
+          </div>
+        )}
         <div ref={details} className="sv-main">
           {subject ? (
             <div className="dw-course-details">

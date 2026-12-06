@@ -3149,3 +3149,32 @@
     margin-left: auto;
   }
 }
+
+/* Hide or show the whole sidebar (desktop). */
+.dw-nav-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+}
+.dw-nav-toggle:hover {
+  background: rgb(var(--m-line));
+}
+@media (max-width: 760px) {
+  .dw-nav-toggle {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  .dw-workspace-v3.dw-nav-hidden .dw-sidebar {
+    display: none;
+  }
+  .dw-workspace-v3.dw-nav-hidden .dw-body {
+    padding-left: 0;
+  }
+}
