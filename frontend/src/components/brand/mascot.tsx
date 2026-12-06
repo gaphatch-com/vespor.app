@@ -2,8 +2,7 @@ import { cn } from "@/lib/utils"
 
 export type MascotPose = "waving" | "thinking" | "celebrating"
 
-/** Open-book V: two angular folded pages meeting at the spine. Kept under the
- * existing export so every public brand placement shares the same mark. */
+/** The Vespor wing. Kept under the existing export so every brand placement shares one mark. */
 export function Mascot({
   size = 120,
   label,
@@ -16,18 +15,18 @@ export function Mascot({
 }) {
   return (
     <svg
-      viewBox="0 0 120 120"
+      viewBox="0 0 48 32"
       width={size}
-      height={size}
+      height={(size * 2) / 3}
       className={cn("shrink-0", className)}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <path d="M14 20 49 32 60 86 39 65z" fill="rgb(var(--m-mint))" />
-      <path d="m106 20-35 12-11 54 21-21z" fill="rgb(var(--m-mint))" />
-      <path d="m25 29 19 7 10 35-11-11z" fill="rgb(var(--m-bg))" />
-      <path d="m95 29-19 7-10 35 11-11z" fill="rgb(var(--m-bg))" />
+      <path
+        fill="rgb(var(--m-mint))"
+        d="M2 24C13 8 30 12 47 1 39 16 24 14 2 24ZM0 31c10-10 24-8 36-15C29 29 15 25 0 31Z"
+      />
     </svg>
   )
 }
@@ -57,9 +56,7 @@ export function WingBrandMark() {
           d="M2 24C13 8 30 12 47 1 39 16 24 14 2 24ZM0 31c10-10 24-8 36-15C29 29 15 25 0 31Z"
         />
       </svg>
-      <span className="vespor-wordmark text-[28px] text-m-ink">
-        Vespor
-      </span>
+      <span className="vespor-wordmark text-[28px] text-m-ink">Vespor</span>
     </span>
   )
 }
