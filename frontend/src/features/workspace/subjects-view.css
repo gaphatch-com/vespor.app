@@ -1659,3 +1659,17 @@
     padding-bottom: 84px;
   }
 }
+
+/* The page title shares its row with the fixed search pill. */
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 .dw-main:has(> .sv.sx-shell .dw-page-title) {
+    padding-top: 12px;
+  }
+  .dw-app.dw-workspace-v3 .sx-shell .dw-page-title {
+    align-items: flex-start;
+    padding-top: 0;
+  }
+  .dw-app.dw-workspace-v3 .sx-shell .dw-page-title > :not(div:first-child) {
+    margin-right: 284px;
+  }
+}
