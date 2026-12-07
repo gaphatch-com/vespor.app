@@ -1,7 +1,16 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { Plus, X } from "lucide-react"
-import { TaskRow } from "./components"
+import {
+  ChevronDown,
+  ChevronUp,
+  CircleCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Star,
+  X,
+} from "lucide-react"
+import { AddDialog, Modal, TaskRow } from "./components"
 import type { Task } from "./model"
 import {
   emptyStore,
@@ -67,6 +76,55 @@ function Remove({ label, onClick }: { label: string; onClick: () => void }) {
   )
 }
 
+/** Names a new list, or a new section inside a chosen list. */
+function NewGroup({
+  kind,
+  lists,
+  onSave,
+  onClose,
+}: {
+  kind: "list" | "section"
+  lists: Named[]
+  onSave: (name: string, list: string) => void
+  onClose: () => void
+}) {
+  return (
+    <Modal title={`New ${kind}`} onClose={onClose}>
+      <form
+        className="dw-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const form = new FormData(e.currentTarget)
+          const name = String(form.get("name")).trim()
+          if (!name) return
+          onSave(name, String(form.get("list")))
+          onClose()
+        }}
+      >
+        <label>
+          Name
+          <input name="name" required maxLength={60} autoFocus />
+        </label>
+        {kind === "section" && (
+          <label>
+            In list
+            <select name="list">
+              {lists.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <button type="submit" className="cal-today">
+          Create {kind}
+        </button>
+      </form>
+    </Modal>
+  )
+}
+
 /** Tasks inside the calendar: lists on the left, sections inside each list. */
 export function TasksBoard({ w }: { w: Workspace }) {
   const [store, setStore] = useState<ListStore>(() => {
@@ -80,6 +138,11 @@ export function TasksBoard({ w }: { w: Workspace }) {
     }
   })
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(store)), [store])
+  const [starredOnly, setStarredOnly] = useState(false)
+  const [creating, setCreating] = useState<"task" | "list" | "section" | null>(
+    null
+  )
+  const [menu, setMenu] = useState(false)
 
   // `create` returns no id, so the new task is placed once it shows up.
   const pending = useRef<{
@@ -112,8 +175,30 @@ export function TasksBoard({ w }: { w: Workspace }) {
     ...w.data.subjects,
   ]
   const inList = (id: string) =>
-    w.data.tasks.filter((t) => listOf(t, store, subjects) === id)
-  const shown = lists.filter((l) => !store.hidden.includes(l.id))
+    w.data.tasks.filter(
+      (t) =>
+        listOf(t, store, subjects) === id &&
+        (!starredOnly || store.starred.includes(t.id))
+    )
+  const shown = lists.filter(
+    (l) => !store.hidden.includes(l.id) && (!starredOnly || inList(l.id).length)
+  )
+
+  function addList(name: string) {
+    const id = crypto.randomUUID()
+    setStore((s) => ({ ...s, lists: [...s.lists, { id, name }] }))
+  }
+  function addSection(name: string, list: string) {
+    const id = crypto.randomUUID()
+    setStore((s) => ({
+      ...s,
+      hidden: s.hidden.filter((x) => x !== list),
+      sections: {
+        ...s.sections,
+        [list]: [...(s.sections[list] ?? []), { id, name }],
+      },
+    }))
+  }
 
   async function addTask(
     title: string,
@@ -142,47 +227,144 @@ export function TasksBoard({ w }: { w: Workspace }) {
   }
 
   const rows = (tasks: Task[]) =>
-    tasks.map((t) => <TaskRow key={t.id} task={t} w={w} />)
+    tasks.map((t) => {
+      const starred = store.starred.includes(t.id)
+      return (
+        <div key={t.id} className="cal-starrow">
+          <TaskRow task={t} w={w} />
+          <button
+            type="button"
+            className={`cal-star ${starred ? "active" : ""}`}
+            aria-label={`${starred ? "Unstar" : "Star"} ${t.title}`}
+            aria-pressed={starred}
+            onClick={() =>
+              setStore((s) => ({
+                ...s,
+                starred: starred
+                  ? s.starred.filter((id) => id !== t.id)
+                  : [...s.starred, t.id],
+              }))
+            }
+          >
+            <Star size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )
+    })
 
   return (
     <div className="cal-tasks">
-      <aside className="cal-lists" aria-label="Task lists">
+      {store.closed ? (
         <button
           type="button"
-          className="cal-all"
-          onClick={() => setStore((s) => ({ ...s, hidden: [] }))}
+          className="cal-remove"
+          aria-label="Show lists panel"
+          title="Show lists panel"
+          onClick={() => setStore((s) => ({ ...s, closed: false }))}
         >
-          All tasks
+          <PanelLeftOpen size={18} aria-hidden="true" />
         </button>
-        <h2>Lists</h2>
-        {lists.map((l) => (
-          <label key={l.id}>
-            <input
-              type="checkbox"
-              checked={!store.hidden.includes(l.id)}
-              onChange={(e) =>
-                setStore((s) => ({
-                  ...s,
-                  hidden: e.target.checked
-                    ? s.hidden.filter((id) => id !== l.id)
-                    : [...s.hidden, l.id],
-                }))
-              }
-            />
-            <span>{l.name}</span>
-            <small>{inList(l.id).filter((t) => !t.completed).length}</small>
-          </label>
-        ))}
-        <QuickAdd
-          label="Create new list"
-          placeholder="Create new list"
-          onAdd={(name) => {
-            const id = crypto.randomUUID()
-            setStore((s) => ({ ...s, lists: [...s.lists, { id, name }] }))
-            return true
-          }}
-        />
-      </aside>
+      ) : (
+        <aside className="cal-lists" aria-label="Task lists">
+          <div className="cal-lists-top">
+            <button
+              type="button"
+              className="cal-today"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              <Plus size={16} aria-hidden="true" />
+              Create
+            </button>
+            <button
+              type="button"
+              className="cal-remove"
+              aria-label="Hide lists panel"
+              title="Hide lists panel"
+              onClick={() => setStore((s) => ({ ...s, closed: true }))}
+            >
+              <PanelLeftClose size={18} aria-hidden="true" />
+            </button>
+          </div>
+          {menu && (
+            <div className="cal-create">
+              {(["task", "list", "section"] as const).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  onClick={() => {
+                    setMenu(false)
+                    setCreating(kind)
+                  }}
+                >
+                  New {kind}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            className={`cal-all ${starredOnly ? "" : "active"}`}
+            aria-pressed={!starredOnly}
+            onClick={() => {
+              setStarredOnly(false)
+              setStore((s) => ({ ...s, hidden: [] }))
+            }}
+          >
+            <CircleCheck size={16} aria-hidden="true" />
+            All tasks
+          </button>
+          <button
+            type="button"
+            className={`cal-all ${starredOnly ? "active" : ""}`}
+            aria-pressed={starredOnly}
+            onClick={() => setStarredOnly(true)}
+          >
+            <Star size={16} aria-hidden="true" />
+            Starred
+          </button>
+          <button
+            type="button"
+            className="cal-fold"
+            aria-expanded={!store.folded}
+            onClick={() => setStore((s) => ({ ...s, folded: !s.folded }))}
+          >
+            Lists
+            {store.folded ? (
+              <ChevronDown size={16} aria-hidden="true" />
+            ) : (
+              <ChevronUp size={16} aria-hidden="true" />
+            )}
+          </button>
+          {!store.folded &&
+            lists.map((l) => (
+              <label key={l.id}>
+                <input
+                  type="checkbox"
+                  checked={!store.hidden.includes(l.id)}
+                  onChange={(e) =>
+                    setStore((s) => ({
+                      ...s,
+                      hidden: e.target.checked
+                        ? s.hidden.filter((id) => id !== l.id)
+                        : [...s.hidden, l.id],
+                    }))
+                  }
+                />
+                <span>{l.name}</span>
+                <small>{inList(l.id).filter((t) => !t.completed).length}</small>
+              </label>
+            ))}
+          <QuickAdd
+            label="Create new list"
+            placeholder="Create new list"
+            onAdd={(name) => {
+              addList(name)
+              return true
+            }}
+          />
+        </aside>
+      )}
 
       <div className="cal-board">
         {shown.map((l) => {
@@ -257,14 +439,7 @@ export function TasksBoard({ w }: { w: Workspace }) {
                   label={`Add a section to ${l.name}`}
                   placeholder="Add section"
                   onAdd={(name) => {
-                    const id = crypto.randomUUID()
-                    setStore((s) => ({
-                      ...s,
-                      sections: {
-                        ...s.sections,
-                        [l.id]: [...sections, { id, name }],
-                      },
-                    }))
+                    addSection(name, l.id)
                     return true
                   }}
                 />
@@ -279,9 +454,24 @@ export function TasksBoard({ w }: { w: Workspace }) {
           )
         })}
         {!shown.length && (
-          <p className="cal-list-empty">Tick a list to show it.</p>
+          <p className="cal-list-empty">
+            {starredOnly ? "No starred tasks yet." : "Tick a list to show it."}
+          </p>
         )}
       </div>
+      {creating === "task" && (
+        <AddDialog kind="tasks" w={w} onClose={() => setCreating(null)} />
+      )}
+      {(creating === "list" || creating === "section") && (
+        <NewGroup
+          kind={creating}
+          lists={lists}
+          onSave={(name, list) =>
+            creating === "list" ? addList(name) : addSection(name, list)
+          }
+          onClose={() => setCreating(null)}
+        />
+      )}
     </div>
   )
 }

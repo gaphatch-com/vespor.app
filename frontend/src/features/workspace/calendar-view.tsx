@@ -366,7 +366,7 @@ export function CalendarView({
   return (
     <section className="cal" aria-label="Calendar">
       <header className="cal-bar">
-        <h1>Calendar</h1>
+        <h1>{mode === "tasks" ? "Tasks" : "Calendar"}</h1>
         {mode === "calendar" && (
           <>
             <button

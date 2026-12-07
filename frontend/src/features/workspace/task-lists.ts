@@ -8,6 +8,11 @@ export type ListStore = {
   /** Which custom list and section a task was added to. */
   place: Record<string, { list: string; section?: string }>
   hidden: string[]
+  starred: string[]
+  /** The "Lists" group is folded. */
+  folded: boolean
+  /** The whole lists panel is hidden. */
+  closed: boolean
 }
 
 export const PERSONAL = "personal"
@@ -16,6 +21,9 @@ export const emptyStore: ListStore = {
   sections: {},
   place: {},
   hidden: [],
+  starred: [],
+  folded: false,
+  closed: false,
 }
 
 /** A deleted list or subject drops its tasks back into Personal. */

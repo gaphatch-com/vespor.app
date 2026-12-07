@@ -770,7 +770,7 @@ button.cal-chip.is-holiday,
   }
 }
 @container cal-bar (max-width: 990px) {
-  .dw-app.dw-workspace-v3 .cal .cal-bar h1 {
+  .dw-app.dw-workspace-v3 .cal .cal-bar:has(.cal-range) h1 {
     display: none;
   }
   .cal .cal-bar .cal-range {
@@ -1057,20 +1057,37 @@ button.cal-chip.is-holiday,
   min-height: 0;
   overflow-y: auto;
 }
-.cal-all {
-  padding: 9px 16px;
+.cal-lists-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal-lists-top .cal-today {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cal-all,
+.cal-fold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
   border: 0;
   border-radius: 999px;
-  background: rgb(var(--m-mint) / 0.35);
+  background: transparent;
   color: rgb(var(--m-ink));
   font: inherit;
   font-weight: 600;
-  text-align: left;
   cursor: pointer;
 }
-.dw-app.dw-workspace-v3 .cal-lists h2 {
-  margin: 12px 8px 4px;
-  font-size: 14px;
+.cal-all.active {
+  background: rgb(var(--m-mint) / 0.35);
+}
+.cal-fold {
+  justify-content: space-between;
+  margin-top: 10px;
 }
 .cal-lists label {
   display: flex;
@@ -1132,4 +1149,48 @@ button.cal-chip.is-holiday,
 }
 .cal-lists input[type="checkbox"] {
   accent-color: rgb(var(--m-mint));
+}
+.cal-starrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.cal-starrow > .dw-task-row {
+  flex: 1;
+  min-width: 0;
+}
+.cal-star {
+  margin-top: 10px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+  cursor: pointer;
+}
+.cal-star.active svg {
+  fill: rgb(var(--m-butter));
+  color: rgb(var(--m-ink));
+}
+.cal-create {
+  display: grid;
+  margin-bottom: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgb(var(--m-surface));
+}
+.cal-create button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cal-create button:hover {
+  background: rgb(var(--m-mint) / 0.35);
+}
+.cal-quick input::placeholder {
+  color: rgb(var(--m-ink-muted));
 }

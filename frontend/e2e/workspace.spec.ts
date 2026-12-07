@@ -134,6 +134,7 @@ test("the side rail plus opens the apps window", async ({ page }) => {
 test("tasks view has lists and sections", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
   await page.getByRole("button", { name: "Tasks view" }).click()
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tasks")
   const create = page.getByLabel("Create new list")
   await create.fill("Coding club")
   await create.press("Enter")
@@ -145,10 +146,41 @@ test("tasks view has lists and sections", async ({ page }) => {
   await input.press("Enter")
   const list = page.getByRole("region", { name: "Coding club" })
   await expect(list.getByText("Book the lab")).toBeVisible()
+  await page.getByRole("button", { name: "Star Book the lab" }).click()
+  await page.getByRole("button", { name: "Starred" }).click()
+  await expect(page.getByRole("region", { name: "Personal" })).toHaveCount(0)
+  await page.getByRole("button", { name: "All tasks" }).click()
   await page.getByRole("checkbox", { name: /Coding club/ }).uncheck()
   await expect(list).toHaveCount(0)
+  await page.getByRole("button", { name: "Lists", exact: true }).click()
+  await expect(page.getByRole("checkbox", { name: /Coding club/ })).toHaveCount(
+    0
+  )
+  await page.getByRole("button", { name: "Hide lists panel" }).click()
+  await page.getByRole("button", { name: "Show lists panel" }).click()
   await page.getByRole("button", { name: "Calendar view" }).click()
   await expect(
     page.getByRole("button", { name: "Week", exact: true })
+  ).toBeVisible()
+})
+
+test("the Create menu makes a list and a section", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Tasks view" }).click()
+  for (const [kind, name] of [
+    ["list", "Placements"],
+    ["section", "Round one"],
+  ]) {
+    await page.getByRole("button", { name: "Create", exact: true }).click()
+    await page.getByRole("button", { name: `New ${kind}` }).click()
+    const dialog = page.getByRole("dialog")
+    await dialog.getByLabel("Name").fill(name)
+    if (kind === "section")
+      await dialog.getByLabel("In list").selectOption("Personal")
+    await dialog.getByRole("button", { name: `Create ${kind}` }).click()
+  }
+  await expect(page.getByRole("region", { name: "Placements" })).toBeVisible()
+  await expect(
+    page.getByRole("region", { name: "Personal" }).getByText("Round one")
   ).toBeVisible()
 })
