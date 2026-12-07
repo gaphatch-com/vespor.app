@@ -1674,7 +1674,10 @@
   }
 }
 
-/* The section switcher sits in a footer bar, matching the navbar. */
+/* The section switcher sits at the foot of the window, with no bar behind. */
+.dw-app .sx-dock > * {
+  pointer-events: auto;
+}
 @media (min-width: 1101px) {
   .dw-app.dw-workspace-v3 .sx-shell > .sx-dock,
   .dw-app.dw-workspace-v3 .sv .sx-dock {
@@ -1686,10 +1689,10 @@
     justify-content: center;
     margin: 0;
     padding: 8px 0;
-    border-radius: 0;
-    border-top: 1px solid rgb(var(--m-line));
-    background: rgb(var(--m-surface));
+    border: 0;
+    background: transparent;
     box-shadow: none;
+    pointer-events: none;
   }
   .dw-app.dw-workspace-v3.dw-nav-expanded .sv .sx-dock {
     left: 206px;
@@ -1703,9 +1706,25 @@
     justify-self: stretch;
     width: auto;
   }
-  /* Keep the subject switcher clear of the corner pill and its clock. */
-  .dw-app.dw-workspace-v3 .sv.sx > .sx-pill {
-    justify-self: start;
-    max-width: calc(100% - 450px);
+}
+
+/* Corner pills show the search as an icon only. */
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 :is(.sx-corner, .sx-notch-pill) .dw-topbar .dw-search {
+    flex: none;
+    justify-content: center;
+    width: 45px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .dw-app.dw-workspace-v3
+    :is(.sx-corner, .sx-notch-pill)
+    .dw-search
+    :is(.dw-search-placeholder, kbd) {
+    display: none;
+  }
+  .dw-app.dw-workspace-v3 .sx-shell .dw-page-title > :not(div:first-child) {
+    margin-right: 210px;
   }
 }
