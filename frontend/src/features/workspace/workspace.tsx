@@ -350,6 +350,7 @@ function WorkspaceScreen({
               {page === "Calendar" && (
                 <CalendarView
                   w={w}
+                  onNavigate={navigate}
                   corner={
                     <WorkspaceHeader
                       name={name}

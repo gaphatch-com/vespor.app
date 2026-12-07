@@ -767,3 +767,102 @@ button.cal-chip.is-holiday,
 .dw-app.dw-workspace-v3 .cal .cal-corner .dw-topbar {
   width: auto;
 }
+
+/* Right side rail, with a panel that opens beside the calendar. */
+.cal-rail {
+  display: none;
+}
+@media (min-width: 801px) {
+  .dw-app .cal {
+    position: relative;
+    padding-right: 52px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) {
+    padding-right: 352px;
+  }
+  .dw-app .cal > .cal-bar {
+    margin-right: -52px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) > .cal-bar {
+    margin-right: -352px;
+  }
+  .cal-rail {
+    display: flex;
+    position: absolute;
+    top: 56px;
+    right: -16px;
+    bottom: 0;
+    gap: 8px;
+  }
+  .cal-rail-icons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 52px;
+    padding-top: 8px;
+  }
+  .cal-rail-icons button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: rgb(var(--m-ink));
+    cursor: pointer;
+  }
+  .cal-rail-icons button:hover,
+  .cal-rail-icons button[aria-pressed="true"] {
+    background: rgb(var(--m-mint) / 0.3);
+  }
+  .cal-rail-icons hr {
+    width: 22px;
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid rgb(var(--m-line));
+  }
+  .cal-rail-icons .cal-rail-toggle {
+    margin-top: auto;
+  }
+  .cal-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 292px;
+    min-height: 0;
+    padding: 14px;
+    border-radius: 24px;
+    background: rgb(var(--m-surface));
+  }
+  .cal-panel header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cal-panel h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .cal-panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .cal-panel-row {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--m-line));
+    border-radius: 12px;
+    background: none;
+    color: rgb(var(--m-ink));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+}

@@ -111,3 +111,12 @@ test("a holiday can be added and shows on the calendar", async ({ page }) => {
   await expect(add).toHaveCount(0)
   await expect(page.getByRole("button", { name: /College fest/ })).toBeVisible()
 })
+
+test("the calendar side rail opens a tasks panel", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  const rail = page.getByRole("complementary", { name: "Quick panel" })
+  await rail.getByRole("button", { name: "Tasks" }).click()
+  await expect(rail.getByRole("heading", { name: "Tasks" })).toBeVisible()
+  await rail.getByRole("button", { name: "Close panel" }).click()
+  await expect(rail.getByRole("heading", { name: "Tasks" })).toHaveCount(0)
+})

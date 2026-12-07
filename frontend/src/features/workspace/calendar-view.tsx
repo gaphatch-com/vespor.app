@@ -1,7 +1,8 @@
 "use client"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
-import { dayKey } from "./model"
+import { dayKey, type Page } from "./model"
+import { SideRail } from "./side-rail"
 import type { Workspace } from "./use-workspace"
 import {
   addDays,
@@ -320,8 +321,10 @@ function DayList({
 export function CalendarView({
   w,
   corner,
+  onNavigate,
 }: {
   w: Workspace
+  onNavigate: (page: Page) => void
   /** Search and reminders, shown at the end of the calendar's own bar. */
   corner?: ReactNode
 }) {
@@ -495,6 +498,11 @@ export function CalendarView({
           })}
         </div>
       )}
+      <SideRail
+        w={w}
+        onNavigate={onNavigate}
+        onAdd={(box) => setDraft(draftAt(dayKey(anchor), 9 * 60, box))}
+      />
       {draft && (
         <AddPopover draft={draft} w={w} onClose={() => setDraft(null)} />
       )}
