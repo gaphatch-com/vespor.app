@@ -37,7 +37,7 @@ function Chip({
       onClick={onOpen && ((ev) => onOpen(ev.currentTarget as HTMLElement))}
       className={`cal-chip is-${e.kind} ${e.done ? "is-done" : ""}`}
     >
-      {e.start && <small>{e.start}</small>}
+      {(e.start || e.due) && <small>{e.start || e.due}</small>}
       <span>{e.title}</span>
     </Tag>
   )

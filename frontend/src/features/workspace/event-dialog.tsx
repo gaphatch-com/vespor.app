@@ -3,7 +3,7 @@ import { useState } from "react"
 import { BookOpen, MapPin, Pencil, Repeat, Trash2, X } from "lucide-react"
 import { DAYS, dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
-import type { CalEvent } from "./calendar"
+import { timeOf, type CalEvent } from "./calendar"
 import { usePopover } from "./use-popover"
 
 const KIND = { class: "Class", task: "Task", exam: "Assessment" }
@@ -45,6 +45,7 @@ export function EventDialog({
     }),
     event.start &&
       `${clock(event.start)}${event.end ? ` – ${clock(event.end)}` : ""}`,
+    event.due && `Due ${clock(event.due)}`,
   ]
     .filter(Boolean)
     .join(" · ")
@@ -77,15 +78,10 @@ export function EventDialog({
       })
     } else if (task) {
       const due = String(form.get("due"))
-      const was = task.dueAt ? dayKey(new Date(task.dueAt)) : ""
+      const time = String(form.get("time") || "18:00")
       ok = await w.update("tasks", id, {
         title: form.get("title"),
-        // Keep the original due time unless the day changed.
-        ...(due !== was
-          ? {
-              dueAt: due ? new Date(`${due}T18:00:00`).toISOString() : null,
-            }
-          : {}),
+        dueAt: due ? new Date(`${due}T${time}:00`).toISOString() : null,
       })
     }
     if (ok) onClose()
@@ -219,16 +215,26 @@ export function EventDialog({
                     maxLength={120}
                   />
                 </label>
-                <label>
-                  Due date
-                  <input
-                    name="due"
-                    type="date"
-                    defaultValue={
-                      task.dueAt ? dayKey(new Date(task.dueAt)) : ""
-                    }
-                  />
-                </label>
+                <div className="dw-form-grid">
+                  <label>
+                    Deadline date
+                    <input
+                      name="due"
+                      type="date"
+                      defaultValue={
+                        task.dueAt ? dayKey(new Date(task.dueAt)) : ""
+                      }
+                    />
+                  </label>
+                  <label>
+                    Deadline time
+                    <input
+                      name="time"
+                      type="time"
+                      defaultValue={task.dueAt ? timeOf(task.dueAt) : "18:00"}
+                    />
+                  </label>
+                </div>
               </>
             )}
             <button type="submit" className="cal-pop-main" disabled={w.busy}>

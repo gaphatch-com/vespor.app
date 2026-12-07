@@ -19,11 +19,13 @@ const KINDS: [Kind, string][] = [
   ["tasks", "Task"],
   ["exam", "Exam"],
 ]
-const EXAMS = [
-  ["TEST", "Test"],
-  ["MIDTERM", "Midterm"],
-  ["FINAL_EXAM", "Final exam"],
-]
+// The database has no CIE type: each choice maps to a stored type and category.
+const EXAMS = {
+  CIE: { label: "CIE", type: "TEST", category: "INTERNAL" },
+  SEM: { label: "Semester exam", type: "FINAL_EXAM", category: "EXTERNAL" },
+  CUSTOM: { label: "Custom", type: "TEST", category: "INTERNAL" },
+  OTHER: { label: "Other", type: "TEST", category: "INTERNAL" },
+} as const
 
 export function AddPopover({
   draft,
@@ -38,7 +40,8 @@ export function AddPopover({
     w.data.subjects.length ? "slots" : "tasks"
   )
   const [failure, setFailure] = useState("")
-  const ref = usePopover(draft.anchor, kind, failure)
+  const [exam, setExam] = useState<keyof typeof EXAMS>("CIE")
+  const ref = usePopover(draft.anchor, kind, exam, failure)
   // One idempotency key per kind, so a retry can't create a second row.
   const keys = useRef({
     slots: crypto.randomUUID(),
@@ -54,13 +57,20 @@ export function AddPopover({
     const form = new FormData(e.currentTarget)
     const failed = "Couldn't confirm the save. Check the workspace message."
     if (kind === "exam") {
+      const { type, category } = EXAMS[exam]
+      const custom = String(form.get("custom") ?? "").trim()
+      const name = String(form.get("title"))
       const ok = await w.addExam(
         {
           subjectId: String(form.get("subject")),
-          title: String(form.get("title")),
-          type: String(form.get("type")),
+          // A custom type has no column of its own, so it leads the title.
+          title: custom ? `${custom}: ${name}` : name,
+          type,
+          category,
           maxMarks: Number(form.get("max")),
-          when: String(form.get("due")),
+          when: new Date(
+            `${form.get("due")}T${form.get("time")}:00`
+          ).toISOString(),
         },
         keys.current.exam
       )
@@ -81,7 +91,9 @@ export function AddPopover({
             title: form.get("title"),
             subjectId: form.get("subject") || null,
             priority: "MEDIUM",
-            dueAt: new Date(`${form.get("due")}T18:00:00`).toISOString(),
+            dueAt: new Date(
+              `${form.get("due")}T${form.get("time")}:00`
+            ).toISOString(),
           }
     if (
       kind === "slots" &&
@@ -201,20 +213,47 @@ export function AddPopover({
             </>
           ) : kind === "exam" ? (
             <>
-              <label>
-                Date
-                <input
-                  name="due"
-                  type="date"
-                  defaultValue={draft.date}
-                  required
-                />
-              </label>
+              <div className="dw-form-grid">
+                <label>
+                  Date
+                  <input
+                    name="due"
+                    type="date"
+                    defaultValue={draft.date}
+                    required
+                  />
+                </label>
+                <label>
+                  Time
+                  <input
+                    name="time"
+                    type="time"
+                    defaultValue={draft.start}
+                    required
+                  />
+                </label>
+              </div>
+              {exam === "CUSTOM" && (
+                <label>
+                  Your exam type
+                  <input
+                    name="custom"
+                    required
+                    maxLength={60}
+                    placeholder="e.g. Lab viva"
+                  />
+                </label>
+              )}
               <div className="dw-form-grid">
                 <label>
                   Type
-                  <select name="type">
-                    {EXAMS.map(([value, label]) => (
+                  <select
+                    value={exam}
+                    onChange={(e) =>
+                      setExam(e.target.value as keyof typeof EXAMS)
+                    }
+                  >
+                    {Object.entries(EXAMS).map(([value, { label }]) => (
                       <option key={value} value={value}>
                         {label}
                       </option>
@@ -235,15 +274,26 @@ export function AddPopover({
               </div>
             </>
           ) : (
-            <label>
-              Due date
-              <input
-                name="due"
-                type="date"
-                defaultValue={draft.date}
-                required
-              />
-            </label>
+            <div className="dw-form-grid">
+              <label>
+                Deadline date
+                <input
+                  name="due"
+                  type="date"
+                  defaultValue={draft.date}
+                  required
+                />
+              </label>
+              <label>
+                Deadline time
+                <input
+                  name="time"
+                  type="time"
+                  defaultValue={draft.start}
+                  required
+                />
+              </label>
+            </div>
           )}
           {needsSubject && <p>Add a subject first.</p>}
           {failure && (

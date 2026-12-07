@@ -354,6 +354,7 @@ export function useWorkspace(preview: boolean) {
       subjectId: string
       title: string
       type: string
+      category: "INTERNAL" | "EXTERNAL"
       maxMarks: number
       when: string
     },
@@ -375,10 +376,10 @@ export function useWorkspace(preview: boolean) {
           id: key,
           title: values.title,
           type: values.type,
-          category: "INTERNAL",
+          category: values.category,
           maxMarks: values.maxMarks,
           marksObtained: null,
-          scheduledAt: new Date(`${values.when}T00:00:00`).toISOString(),
+          scheduledAt: values.when,
         }
         return {
           ...old,

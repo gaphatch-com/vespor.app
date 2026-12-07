@@ -10,11 +10,13 @@ export type CalEvent = {
   end?: string
   room?: string | null
   done?: boolean
+  /** Deadline time of a task, "HH:MM". Tasks stay in the Due strip. */
+  due?: string
 }
 
 export type CalView = "Day" | "Week" | "Month"
 
-function timeOf(iso: string) {
+export function timeOf(iso: string) {
   const d = new Date(iso)
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
 }
@@ -46,6 +48,7 @@ export function eventsOn(data: Data, date: Date): CalEvent[] {
       subjectId: t.subjectId,
       date: key,
       done: t.completed,
+      due: timeOf(t.dueAt),
     })
   }
   for (const g of data.grades) {
