@@ -33,7 +33,7 @@
     "danger:db:reset": "npm run danger:db:reset -w database"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.2"
   },
   "overrides": {
     "next": {
