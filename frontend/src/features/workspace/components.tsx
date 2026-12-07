@@ -132,6 +132,7 @@ export function AddDialog({
     notes: "note",
     habits: "habit",
     expenses: "expense",
+    holidays: "holiday",
   }
   const [subject, setSubject] = useState(w.data.subjects[0]?.id ?? "")
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -206,6 +207,7 @@ export function AddDialog({
                   habits: "e.g. Read for 20 minutes",
                   expenses: "e.g. Lunch at college",
                   slots: "",
+                  holidays: "e.g. Diwali",
                 }[kind]
               }
             />

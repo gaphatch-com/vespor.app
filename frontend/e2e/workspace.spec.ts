@@ -86,17 +86,28 @@ test("an exam can be added from the calendar", async ({ page }) => {
 
 test("a month view card opens its details", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("tab", { name: "Month" }).click()
+  await page.getByLabel("Calendar view").selectOption("Month")
   await page.locator(".cal-cell .cal-chip.is-class").first().click()
   await expect(page.getByRole("dialog").getByText(/Weekly on/)).toBeVisible()
 })
 
 test("month view lists a whole day from +N more", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("tab", { name: "Month" }).click()
+  await page.getByLabel("Calendar view").selectOption("Month")
   await page.locator("button.cal-more").first().click()
   await page.getByRole("dialog").locator(".cal-chip").first().click()
   await expect(
     page.getByRole("dialog").getByRole("button", { name: "Delete" })
   ).toBeVisible()
+})
+
+test("a holiday can be added and shows on the calendar", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Add", exact: true }).click()
+  const add = page.getByRole("dialog", { name: "Add to calendar" })
+  await add.getByRole("tab", { name: "Holiday" }).click()
+  await add.getByLabel("Name").fill("College fest")
+  await add.getByRole("button", { name: "Save" }).click()
+  await expect(add).toHaveCount(0)
+  await expect(page.getByRole("button", { name: /College fest/ })).toBeVisible()
 })

@@ -673,3 +673,54 @@ button.cal-more:hover {
   display: grid;
   gap: 4px;
 }
+
+/* Holidays stand apart from work: a soft red. */
+.cal-chip.is-holiday,
+button.cal-chip.is-holiday,
+.cal-pop-swatch.is-holiday {
+  background: rgb(220 90 80 / 0.28);
+}
+
+/* One-line top bar: title, Today, arrows, range, week; Add and view right. */
+.cal .cal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.cal .cal-bar h1 {
+  margin: 0 12px 0 0;
+}
+.cal-steps {
+  display: flex;
+  gap: 4px;
+}
+.cal-range {
+  margin: 0;
+  font-size: 20px;
+}
+.cal-week {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgb(var(--m-line) / 0.6);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cal .cal-bar .cal-add {
+  margin-left: auto;
+}
+.cal-view {
+  padding: 9px 16px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  font: inherit;
+  cursor: pointer;
+}
+
+.dw-app.dw-workspace-v3 .cal .cal-bar h1 {
+  font-size: 26px;
+  line-height: 1.2;
+}

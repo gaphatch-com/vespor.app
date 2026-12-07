@@ -2,7 +2,7 @@ import { DAYS, dayKey, type Data } from "./model"
 
 export type CalEvent = {
   id: string
-  kind: "class" | "task" | "exam"
+  kind: "class" | "task" | "exam" | "holiday"
   title: string
   subjectId?: string | null
   date: string
@@ -26,6 +26,16 @@ export function eventsOn(data: Data, date: Date): CalEvent[] {
   const key = dayKey(date)
   const day = DAYS[(date.getDay() + 6) % 7]
   const events: CalEvent[] = []
+  for (const h of data.holidays ?? []) {
+    // Stored as a plain date: compare the text, never through a timezone.
+    if (h.date.slice(0, 10) !== key) continue
+    events.push({
+      id: `holiday-${h.id}`,
+      kind: "holiday",
+      title: h.title,
+      date: key,
+    })
+  }
   for (const s of data.slots) {
     if (s.day !== day) continue
     events.push({
@@ -121,6 +131,16 @@ export function rangeLabel(date: Date, view: CalView) {
       ...(y ? { year: "numeric" } : {}),
     })
   return `${f(a, false)} – ${f(b, true)}`
+}
+
+/** ISO week number: weeks start Monday; week 1 holds the first Thursday. */
+export function weekNumber(date: Date) {
+  const d = new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  )
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7))
+  const jan1 = Date.UTC(d.getUTCFullYear(), 0, 1)
+  return Math.ceil(((d.getTime() - jan1) / 86400000 + 1) / 7)
 }
 
 export function minutes(t: string) {

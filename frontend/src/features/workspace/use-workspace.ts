@@ -20,6 +20,7 @@ const paths = {
   notes: "notes",
   habits: "habits",
   expenses: "expenses",
+  holidays: "holidays",
 }
 export async function api<T>(
   path: string,
@@ -95,6 +96,7 @@ export function useWorkspace(preview: boolean) {
       "files",
       "marks",
       "attendance/summary",
+      "holidays",
     ]
     const [results, [savedMarks]] = await Promise.all([
       Promise.allSettled(endpoints.map((path) => api<unknown>(path))),
@@ -140,6 +142,9 @@ export function useWorkspace(preview: boolean) {
           ...rows.find((r) => r.subjectId === s.id),
         }))
       }
+      const holidays = results[10]
+      if (holidays.status === "fulfilled" && Array.isArray(holidays.value))
+        next.holidays = holidays.value as Data["holidays"]
       return next
     })
     if (savedMarks.status === "fulfilled") {
@@ -231,7 +236,7 @@ export function useWorkspace(preview: boolean) {
       }
       await api(
         `${paths[entity]}/${id}`,
-        entity === "slots" || entity === "expenses" || entity === "habits"
+        entity !== "subjects" && entity !== "tasks" && entity !== "notes"
           ? "PATCH"
           : "PUT",
         values

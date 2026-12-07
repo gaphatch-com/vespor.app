@@ -6,7 +6,12 @@ import type { Workspace } from "./use-workspace"
 import { timeOf, type CalEvent } from "./calendar"
 import { usePopover } from "./use-popover"
 
-const KIND = { class: "Class", task: "Task", exam: "Assessment" }
+const KIND = {
+  class: "Class",
+  task: "Task",
+  exam: "Assessment",
+  holiday: "Holiday",
+}
 
 function clock(t: string) {
   const [h, m] = t.split(":").map(Number)
@@ -34,6 +39,11 @@ export function EventDialog({
     event.kind === "class" ? w.data.slots.find((s) => s.id === id) : undefined
   const task =
     event.kind === "task" ? w.data.tasks.find((t) => t.id === id) : undefined
+  const holiday =
+    event.kind === "holiday"
+      ? w.data.holidays.find((h) => h.id === id)
+      : undefined
+  const entity = slot ? "slots" : task ? "tasks" : "holidays"
   const subject = w.data.subjects.find((s) => s.id === event.subjectId)?.name
   const date = new Date(`${event.date}T00:00:00`)
   const weekday = date.toLocaleDateString("en-IN", { weekday: "long" })
@@ -53,9 +63,9 @@ export function EventDialog({
   async function destroy() {
     const message = slot
       ? "Delete this class from every week? This cannot be undone."
-      : "Delete this task? This cannot be undone."
+      : `Delete this ${task ? "task" : "holiday"}? This cannot be undone.`
     if (!window.confirm(message)) return
-    if (await w.remove(slot ? "slots" : "tasks", id)) onClose()
+    if (await w.remove(entity, id)) onClose()
     else setFailure("Couldn't delete. Check the workspace message.")
   }
 
@@ -75,6 +85,11 @@ export function EventDialog({
         startTime,
         endTime,
         room: form.get("room") || null,
+      })
+    } else if (holiday) {
+      ok = await w.update("holidays", id, {
+        title: form.get("title"),
+        date: form.get("date"),
       })
     } else if (task) {
       const due = String(form.get("due"))
@@ -101,7 +116,7 @@ export function EventDialog({
     >
       <div className="cal-pop-body">
         <div className="cal-pop-actions">
-          {(slot || task) && (
+          {(slot || task || holiday) && (
             <>
               <button
                 type="button"
@@ -235,6 +250,28 @@ export function EventDialog({
                     />
                   </label>
                 </div>
+              </>
+            )}
+            {holiday && (
+              <>
+                <label>
+                  Name
+                  <input
+                    name="title"
+                    defaultValue={holiday.title}
+                    required
+                    maxLength={120}
+                  />
+                </label>
+                <label>
+                  Date
+                  <input
+                    name="date"
+                    type="date"
+                    defaultValue={holiday.date.slice(0, 10)}
+                    required
+                  />
+                </label>
               </>
             )}
             <button type="submit" className="cal-pop-main" disabled={w.busy}>

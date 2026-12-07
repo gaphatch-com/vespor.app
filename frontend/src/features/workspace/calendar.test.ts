@@ -6,6 +6,7 @@ import {
   rangeLabel,
   startOfWeek,
   stepDate,
+  weekNumber,
 } from "./calendar"
 
 function data(): Data {
@@ -96,5 +97,13 @@ describe("time grid", () => {
     expect(p.find((e) => e.id === "a")?.lanes).toBe(2)
     expect(p.find((e) => e.id === "b")?.lane).toBe(1)
     expect(p.find((e) => e.id === "c")?.lanes).toBe(1)
+  })
+})
+
+describe("weekNumber", () => {
+  it("follows ISO weeks across a year end", () => {
+    expect(weekNumber(new Date(2026, 11, 7))).toBe(50)
+    expect(weekNumber(new Date(2027, 0, 1))).toBe(53)
+    expect(weekNumber(new Date(2027, 0, 4))).toBe(1)
   })
 })

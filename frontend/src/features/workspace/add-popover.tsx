@@ -12,12 +12,13 @@ export type Draft = {
   anchor: DOMRect
 }
 
-type Kind = "slots" | "tasks" | "exam"
+type Kind = "slots" | "tasks" | "exam" | "holidays"
 
 const KINDS: [Kind, string][] = [
   ["slots", "Class"],
   ["tasks", "Task"],
   ["exam", "Exam"],
+  ["holidays", "Holiday"],
 ]
 // The database has no CIE type: each choice maps to a stored type and category.
 const EXAMS = {
@@ -47,10 +48,12 @@ export function AddPopover({
     slots: crypto.randomUUID(),
     tasks: crypto.randomUUID(),
     exam: crypto.randomUUID(),
+    holidays: crypto.randomUUID(),
   })
   const date = new Date(`${draft.date}T00:00:00`)
   const day = DAYS[(date.getDay() + 6) % 7]
-  const needsSubject = kind !== "tasks" && !w.data.subjects.length
+  const needsSubject =
+    (kind === "slots" || kind === "exam") && !w.data.subjects.length
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -75,6 +78,12 @@ export function AddPopover({
         keys.current.exam
       )
       if (ok) onClose()
+      else setFailure(failed)
+      return
+    }
+    if (kind === "holidays") {
+      const holiday = { title: form.get("title"), date: form.get("due") }
+      if (await w.create(kind, holiday, keys.current.holidays)) onClose()
       else setFailure(failed)
       return
     }
@@ -154,24 +163,30 @@ export function AddPopover({
                 maxLength={120}
                 autoFocus
                 placeholder={
-                  kind === "exam" ? "e.g. Unit test 2" : "What needs doing?"
+                  {
+                    tasks: "What needs doing?",
+                    exam: "e.g. Unit test 2",
+                    holidays: "e.g. Diwali",
+                  }[kind]
                 }
               />
             </label>
           )}
-          <label>
-            Subject
-            <select name="subject" required={kind !== "tasks"}>
-              {kind === "tasks" && (
-                <option value="">Personal / no subject</option>
-              )}
-              {w.data.subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          {kind !== "holidays" && (
+            <label>
+              Subject
+              <select name="subject" required={kind !== "tasks"}>
+                {kind === "tasks" && (
+                  <option value="">Personal / no subject</option>
+                )}
+                {w.data.subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {kind === "slots" ? (
             <>
               <label>
@@ -211,6 +226,16 @@ export function AddPopover({
                 />
               </label>
             </>
+          ) : kind === "holidays" ? (
+            <label>
+              Date
+              <input
+                name="due"
+                type="date"
+                defaultValue={draft.date}
+                required
+              />
+            </label>
           ) : kind === "exam" ? (
             <>
               <div className="dw-form-grid">

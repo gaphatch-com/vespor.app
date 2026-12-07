@@ -12,6 +12,7 @@ import {
   rangeLabel,
   startOfWeek,
   stepDate,
+  weekNumber,
   type CalEvent,
   type CalView,
 } from "./calendar"
@@ -345,34 +346,15 @@ export function CalendarView({ w }: { w: Workspace }) {
   return (
     <section className="cal" aria-label="Calendar">
       <header className="cal-bar">
-        <div className="cal-title">
-          <h1>Calendar</h1>
-          <p aria-live="polite">{rangeLabel(anchor, view)}</p>
-        </div>
-        <div className="cal-controls">
-          <button
-            type="button"
-            className="cal-today cal-add"
-            onClick={(ev) =>
-              setDraft(
-                draftAt(
-                  dayKey(anchor),
-                  9 * 60,
-                  ev.currentTarget.getBoundingClientRect()
-                )
-              )
-            }
-          >
-            <Plus size={16} aria-hidden="true" />
-            Add
-          </button>
-          <button
-            type="button"
-            className="cal-today"
-            onClick={() => setAnchor(new Date())}
-          >
-            Today
-          </button>
+        <h1>Calendar</h1>
+        <button
+          type="button"
+          className="cal-today"
+          onClick={() => setAnchor(new Date())}
+        >
+          Today
+        </button>
+        <div className="cal-steps">
           <button
             type="button"
             className="cal-step"
@@ -389,21 +371,39 @@ export function CalendarView({ w }: { w: Workspace }) {
           >
             <ChevronRight size={18} aria-hidden="true" />
           </button>
-          <div className="cal-views" role="tablist" aria-label="Calendar view">
-            {VIEWS.map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="tab"
-                aria-selected={view === v}
-                className={view === v ? "active" : ""}
-                onClick={() => setView(v)}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
         </div>
+        <p className="cal-range" aria-live="polite">
+          {rangeLabel(anchor, view)}
+        </p>
+        {view !== "Month" && (
+          <span className="cal-week">Week {weekNumber(anchor)}</span>
+        )}
+        <button
+          type="button"
+          className="cal-today cal-add"
+          onClick={(ev) =>
+            setDraft(
+              draftAt(
+                dayKey(anchor),
+                9 * 60,
+                ev.currentTarget.getBoundingClientRect()
+              )
+            )
+          }
+        >
+          <Plus size={16} aria-hidden="true" />
+          Add
+        </button>
+        <select
+          className="cal-view"
+          aria-label="Calendar view"
+          value={view}
+          onChange={(e) => setView(e.target.value as CalView)}
+        >
+          {VIEWS.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
       </header>
 
       {view !== "Month" && (
@@ -495,10 +495,8 @@ export function CalendarView({ w }: { w: Workspace }) {
           date={more.date}
           anchor={more.anchor}
           events={eventsOn(w.data, more.date)}
-          onOpen={(e, anchor) => {
-            setMore(null)
-            setOpen({ id: e.id, date: e.date, anchor })
-          }}
+          // The list stays open; details stack beside it, as in Google.
+          onOpen={(e, anchor) => setOpen({ id: e.id, date: e.date, anchor })}
           onClose={() => setMore(null)}
         />
       )}
