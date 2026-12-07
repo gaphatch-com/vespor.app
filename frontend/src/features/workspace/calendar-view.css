@@ -1194,3 +1194,24 @@ button.cal-chip.is-holiday,
 .cal-quick input::placeholder {
   color: rgb(var(--m-ink-muted));
 }
+
+/* The lists panel is a card, like the list columns beside it. */
+.dw-app.dw-workspace-v3 .cal-lists {
+  flex-basis: 232px;
+  padding: 16px 14px;
+  border-radius: 24px;
+  background: rgb(var(--m-surface));
+}
+.cal-lists .cal-lists-top .cal-today,
+.cal-lists .cal-create {
+  border: 1px solid rgb(var(--m-line));
+}
+
+/* The icon rail is a card too, flat against the window edge. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .cal-rail-icons:not(:has(> :only-child)) {
+    padding-bottom: 8px;
+    border-radius: 24px 0 0 24px;
+    background: rgb(var(--m-surface));
+  }
+}
