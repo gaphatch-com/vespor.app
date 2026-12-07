@@ -319,7 +319,7 @@ export function SubjectsView({
                 role="tablist"
                 aria-label="Subject details"
               >
-                {["Overview", "Notes", "Grades"].map((t) => (
+                {["Overview", "Notes"].map((t) => (
                   <button
                     key={t}
                     role="tab"
@@ -440,71 +440,6 @@ export function SubjectsView({
                     )}
                   </Panel>
                 )}
-                {tab === "Grades" && (
-                  <Panel
-                    title="Published result"
-                    aside={
-                      onNavigate && (
-                        <button
-                          className="dw-link"
-                          onClick={() => onNavigate("Marks")}
-                        >
-                          Manage marks
-                        </button>
-                      )
-                    }
-                  >
-                    <dl className="dw-course-info">
-                      <div>
-                        <dt>Grade</dt>
-                        <dd>{grade?.gradeLetter || "Not recorded"}</dd>
-                      </div>
-                      <div>
-                        <dt>Grade points</dt>
-                        <dd>{grade?.gradeValue ?? "Not recorded"}</dd>
-                      </div>
-                      <div>
-                        <dt>Graded credits</dt>
-                        <dd>{grade?.creditsSnapshot ?? "Not recorded"}</dd>
-                      </div>
-                      <div>
-                        <dt>Counts toward GPA</dt>
-                        <dd>
-                          {grade
-                            ? grade.countsTowardGpa
-                              ? "Yes"
-                              : "No"
-                            : "Not recorded"}
-                        </dd>
-                      </div>
-                    </dl>
-                    <div className="dw-course-assessments">
-                      <h3>Assessments</h3>
-                      {assessments.length ? (
-                        assessments.map((a) => (
-                          <div key={a.id}>
-                            <span>
-                              <strong>{a.title}</strong>
-                              <small>
-                                {a.category.replaceAll("_", " ").toLowerCase()}{" "}
-                                · {a.type.replaceAll("_", " ").toLowerCase()}
-                              </small>
-                            </span>
-                            <b>
-                              {a.marksObtained ?? "—"} / {a.maxMarks}
-                            </b>
-                          </div>
-                        ))
-                      ) : (
-                        <p>No assessment marks recorded for this subject.</p>
-                      )}
-                    </div>
-                    <p className="dw-course-disclaimer">
-                      Only published results are shown. Manage marks to record
-                      or update a grade.
-                    </p>
-                  </Panel>
-                )}
               </div>
             </div>
           ) : (
@@ -550,6 +485,71 @@ export function SubjectsView({
               </dd>
             </div>
           </dl>
+          <section className="sx-detail-grades" aria-label="Published result">
+            <header>
+              <h3>Published result</h3>
+              {onNavigate && (
+                <button
+                  className="dw-link"
+                  onClick={() => {
+                    setShowDetails(false)
+                    onNavigate("Marks")
+                  }}
+                >
+                  Manage marks
+                </button>
+              )}
+            </header>
+            <dl className="dw-course-info">
+              <div>
+                <dt>Grade</dt>
+                <dd>{grade?.gradeLetter || "Not recorded"}</dd>
+              </div>
+              <div>
+                <dt>Grade points</dt>
+                <dd>{grade?.gradeValue ?? "Not recorded"}</dd>
+              </div>
+              <div>
+                <dt>Graded credits</dt>
+                <dd>{grade?.creditsSnapshot ?? "Not recorded"}</dd>
+              </div>
+              <div>
+                <dt>Counts toward GPA</dt>
+                <dd>
+                  {grade
+                    ? grade.countsTowardGpa
+                      ? "Yes"
+                      : "No"
+                    : "Not recorded"}
+                </dd>
+              </div>
+            </dl>
+            <div className="dw-course-assessments">
+              <h3>Assessments</h3>
+              {assessments.length ? (
+                assessments.map((a) => (
+                  <div key={a.id}>
+                    <span>
+                      <strong>{a.title}</strong>
+                      <small>
+                        {a.category.replaceAll("_", " ").toLowerCase()} ·{" "}
+                        {a.type.replaceAll("_", " ").toLowerCase()}
+                      </small>
+                    </span>
+                    <b>
+                      {a.marksObtained ?? "—"} / {a.maxMarks}
+                    </b>
+                  </div>
+                ))
+              ) : (
+                <p>No assessment marks recorded for this subject.</p>
+              )}
+            </div>
+            <p className="dw-course-disclaimer">
+              Only published results are shown. Manage marks to record or update
+              a grade.
+            </p>
+          </section>
         </Modal>
       )}
       {editing && subject && (

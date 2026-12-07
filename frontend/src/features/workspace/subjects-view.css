@@ -1634,3 +1634,20 @@
     max-height: clamp(150px, calc(100vh - 837px), 640px);
   }
 }
+
+.sx-detail-grades {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(var(--m-line));
+}
+.sx-detail-grades header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.sx-detail-grades h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
