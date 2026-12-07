@@ -264,7 +264,7 @@ function WorkspaceScreen({
         </div>
       </aside>
       <div className="dw-body">
-        {inSubjectsGroup(page) ? null : (
+        {inSubjectsGroup(page) || page === "Calendar" ? null : (
           <WorkspaceHeader
             name={name}
             showGreeting={page === "Today"}
@@ -347,7 +347,20 @@ function WorkspaceScreen({
                   }
                 />
               )}
-              {page === "Calendar" && <CalendarView w={w} />}
+              {page === "Calendar" && (
+                <CalendarView
+                  w={w}
+                  corner={
+                    <WorkspaceHeader
+                      name={name}
+                      showGreeting={false}
+                      tasks={w.data.tasks}
+                      onSearch={() => setSearchOpen(true)}
+                      onTasks={() => navigate("Tasks")}
+                    />
+                  }
+                />
+              )}
               {page === "Focus" && <FocusView w={w} />}
               {page === "Life Track" && <LifeView w={w} add={setAdd} />}
             </>

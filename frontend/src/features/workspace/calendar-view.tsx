@@ -1,5 +1,5 @@
 "use client"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
 import { dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
@@ -317,7 +317,14 @@ function DayList({
   )
 }
 
-export function CalendarView({ w }: { w: Workspace }) {
+export function CalendarView({
+  w,
+  corner,
+}: {
+  w: Workspace
+  /** Search and reminders, shown at the end of the calendar's own bar. */
+  corner?: ReactNode
+}) {
   const [view, setView] = useState<CalView>("Week")
   const [monthRef, fit] = useCardsPerCell()
   const [anchor, setAnchor] = useState(() => new Date())
@@ -376,7 +383,7 @@ export function CalendarView({ w }: { w: Workspace }) {
           {rangeLabel(anchor, view)}
         </p>
         {view !== "Month" && (
-          <span className="cal-week">Week {weekNumber(anchor)}</span>
+          <span className="cal-weekno">Week {weekNumber(anchor)}</span>
         )}
         <button
           type="button"
@@ -404,6 +411,7 @@ export function CalendarView({ w }: { w: Workspace }) {
             <option key={v}>{v}</option>
           ))}
         </select>
+        {corner && <div className="cal-corner">{corner}</div>}
       </header>
 
       {view !== "Month" && (

@@ -700,7 +700,7 @@ button.cal-chip.is-holiday,
   margin: 0;
   font-size: 20px;
 }
-.cal-week {
+.cal-weekno {
   padding: 3px 10px;
   border-radius: 8px;
   background: rgb(var(--m-line) / 0.6);
@@ -723,4 +723,47 @@ button.cal-chip.is-holiday,
 .dw-app.dw-workspace-v3 .cal .cal-bar h1 {
   font-size: 26px;
   line-height: 1.2;
+}
+
+/* The calendar bar is the page header: search and bell sit at its end. */
+.dw-app.dw-workspace-v3 .dw-main:has(> .cal) {
+  padding-top: 16px;
+}
+.cal .cal-bar .cal-weekno {
+  flex: 0 0 auto;
+}
+.cal .cal-bar .cal-corner .dw-topbar {
+  height: auto;
+  padding: 0;
+  gap: 8px;
+}
+.cal .cal-bar .cal-corner .dw-header-greeting {
+  display: none;
+}
+.cal .cal-bar .cal-corner .dw-search {
+  width: 220px;
+  margin: 0;
+}
+@media (max-width: 1300px) {
+  .cal .cal-bar .cal-corner .dw-search {
+    width: 44px;
+  }
+  .cal .cal-bar .cal-corner .dw-search-placeholder,
+  .cal .cal-bar .cal-corner .dw-search kbd {
+    display: none;
+  }
+  .cal .cal-bar h1 {
+    display: none;
+  }
+}
+
+.dw-app.dw-workspace-v3 .cal .cal-bar .cal-weekno {
+  flex: 0 0 auto;
+  width: max-content;
+}
+.dw-app.dw-workspace-v3 .cal .cal-corner {
+  flex: 0 0 auto;
+}
+.dw-app.dw-workspace-v3 .cal .cal-corner .dw-topbar {
+  width: auto;
 }
