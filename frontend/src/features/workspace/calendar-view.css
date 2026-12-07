@@ -950,3 +950,29 @@ button.cal-chip.is-holiday,
     margin-right: -348px;
   }
 }
+
+/* The panel lines up with the calendar card; task rows share one left edge. */
+@media (min-width: 801px) {
+  .dw-app .cal > .cal-rail {
+    top: 86px;
+    bottom: 8px;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel {
+    padding: 16px 18px;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel .dw-task-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 10px;
+    padding: 14px 0;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel .dw-task-row .dw-checkbox {
+    margin-top: 1px;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel .dw-task-row .dw-pill {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+  }
+}
