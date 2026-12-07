@@ -44,7 +44,7 @@ test("the header search opens a subject", async ({ page }) => {
 })
 
 test("a calendar card opens its details", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page.locator("button.cal-event").first().click()
   const details = page.getByRole("dialog")
   await expect(details.getByText(/Weekly on/)).toBeVisible()
@@ -53,7 +53,7 @@ test("a calendar card opens its details", async ({ page }) => {
 })
 
 test("clicking an empty slot adds a task", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
     .locator(".cal-lane")
     .first()
@@ -72,7 +72,7 @@ test("clicking an empty slot adds a task", async ({ page }) => {
 })
 
 test("an exam can be added from the calendar", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page.getByRole("button", { name: "Add", exact: true }).click()
   const add = page.getByRole("dialog", { name: "Add to calendar" })
   await add.getByRole("tab", { name: "Exam" }).click()
@@ -85,14 +85,14 @@ test("an exam can be added from the calendar", async ({ page }) => {
 })
 
 test("a month view card opens its details", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page.getByRole("button", { name: "Month", exact: true }).click()
   await page.locator(".cal-cell .cal-chip.is-class").first().click()
   await expect(page.getByRole("dialog").getByText(/Weekly on/)).toBeVisible()
 })
 
 test("month view lists a whole day from +N more", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page.getByRole("button", { name: "Month", exact: true }).click()
   await page.locator("button.cal-more").first().click()
   await page.getByRole("dialog").locator(".cal-chip").first().click()
@@ -102,7 +102,7 @@ test("month view lists a whole day from +N more", async ({ page }) => {
 })
 
 test("a holiday can be added and shows on the calendar", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page.getByRole("button", { name: "Add", exact: true }).click()
   const add = page.getByRole("dialog", { name: "Add to calendar" })
   await add.getByRole("tab", { name: "Holiday" }).click()
@@ -113,7 +113,7 @@ test("a holiday can be added and shows on the calendar", async ({ page }) => {
 })
 
 test("the calendar side rail opens a tasks panel", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   const rail = page.getByRole("complementary", { name: "Quick panel" })
   await rail.getByRole("button", { name: "Tasks" }).click()
   await expect(rail.getByRole("heading", { name: "Tasks" })).toBeVisible()
@@ -122,7 +122,7 @@ test("the calendar side rail opens a tasks panel", async ({ page }) => {
 })
 
 test("the side rail plus opens the apps window", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page.getByRole("button", { name: "Connect apps" }).click()
   const apps = page.getByRole("dialog")
   await expect(
@@ -132,9 +132,9 @@ test("the side rail plus opens the apps window", async ({ page }) => {
 })
 
 test("tasks view has lists and sections", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Tasks" })
     .click()
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tasks")
@@ -161,8 +161,8 @@ test("tasks view has lists and sections", async ({ page }) => {
     0
   )
   await page
-    .getByRole("group", { name: "Calendar sections" })
-    .getByRole("button", { name: "Schedule" })
+    .getByRole("group", { name: "Schedule sections" })
+    .getByRole("button", { name: "Calendar" })
     .click()
   await expect(
     page.getByRole("button", { name: "Week", exact: true })
@@ -170,9 +170,9 @@ test("tasks view has lists and sections", async ({ page }) => {
 })
 
 test("the Create menu makes a list and a section", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Tasks" })
     .click()
   for (const [kind, name] of [
@@ -194,9 +194,9 @@ test("the Create menu makes a list and a section", async ({ page }) => {
 })
 
 test("a task takes subtasks and a description", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Tasks" })
     .click()
   await page.getByRole("button", { name: "Create", exact: true }).click()
@@ -217,9 +217,9 @@ test("a task takes subtasks and a description", async ({ page }) => {
 })
 
 test("the list menu renames and moves a list", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Tasks" })
     .click()
   await page.getByRole("button", { name: "Create new list" }).click()
@@ -237,9 +237,9 @@ test("the list menu renames and moves a list", async ({ page }) => {
 })
 
 test("a list can be dragged to a new place", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Tasks" })
     .click()
   const heading = (name: string) =>
@@ -251,9 +251,9 @@ test("a list can be dragged to a new place", async ({ page }) => {
 })
 
 test("finishing a repeating task creates the next one", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Tasks" })
     .click()
   await page.getByRole("button", { name: "Create", exact: true }).click()
@@ -271,7 +271,7 @@ test("finishing a repeating task creates the next one", async ({ page }) => {
 })
 
 test("a class can be dragged to another day", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   const lanes = page.locator(".cal-lane")
   const card = lanes.nth(0).locator("button.cal-event").last()
   const title = await card.locator("strong").innerText()
@@ -289,9 +289,9 @@ test("a class can be dragged to another day", async ({ page }) => {
 })
 
 test("a timetable class can be edited and selected", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Timetable" })
     .click()
   await page.locator(".tt-class").first().click()
@@ -309,9 +309,9 @@ test("a timetable class can be edited and selected", async ({ page }) => {
 })
 
 test("a custom table can be created and filled", async ({ page }) => {
-  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Schedule" }).first().click()
   await page
-    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("group", { name: "Schedule sections" })
     .getByRole("button", { name: "Timetable" })
     .click()
   await page.getByRole("button", { name: "New table" }).click()
@@ -330,7 +330,7 @@ test("a class is lengthened by dragging its bottom edge", async ({ page }) => {
   await page.goto("/workspace/preview", { waitUntil: "networkidle" })
   await page
     .getByRole("navigation", { name: "Workspace" })
-    .getByRole("button", { name: "Calendar", exact: true })
+    .getByRole("button", { name: "Schedule", exact: true })
     .click()
   const card = page.locator(".cal-event.is-class").first()
   await card.scrollIntoViewIfNeeded()

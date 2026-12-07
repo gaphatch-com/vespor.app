@@ -38,7 +38,7 @@ const groups = [
     label: "YOUR DAY",
     items: [
       { name: "Today", label: "Home", icon: LayoutDashboard },
-      { name: "Calendar", label: "Calendar", icon: CalendarDays },
+      { name: "Calendar", label: "Schedule", icon: CalendarDays },
     ],
   },
   {

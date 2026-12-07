@@ -154,7 +154,11 @@ export function MobileNav({
                 <small>{openTasks}</small>
               )}
             </span>
-            {name === "Today" ? "Home" : name}
+            {name === "Today"
+              ? "Home"
+              : name === "Calendar"
+                ? "Schedule"
+                : name}
           </button>
         ))}
         <button

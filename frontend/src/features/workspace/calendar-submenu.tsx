@@ -5,7 +5,7 @@ import "./calendar-submenu.css"
 const ITEMS = [
   {
     mode: "calendar",
-    label: "Schedule",
+    label: "Calendar",
     hint: "Day, week & month",
     Icon: CalendarDays,
   },
@@ -32,7 +32,7 @@ export function CalendarSubmenu({
   onMode: (mode: CalendarMode) => void
 }) {
   return (
-    <div className="cal-sub" role="group" aria-label="Calendar sections">
+    <div className="cal-sub" role="group" aria-label="Schedule sections">
       {ITEMS.map(({ mode: id, label, hint, Icon }) => (
         <button
           key={id}
