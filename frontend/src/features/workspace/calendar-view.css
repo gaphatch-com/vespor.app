@@ -524,3 +524,76 @@ button.cal-chip {
   align-items: center;
   gap: 6px;
 }
+
+/* Month: the day number opens the day, each card opens its details. */
+.cal-cell {
+  cursor: pointer;
+}
+.cal-num {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Calendar has no dock under it, so it reaches the bottom of the window. */
+.dw-app.dw-workspace-v3 .dw-main:has(> .cal) {
+  padding-bottom: 12px;
+}
+/* Month fits the window: no scrolling, extra cards fold into "+N more". */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .dw-main:has(> .cal > .cal-month) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dw-main > .cal:has(> .cal-month) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .cal > .cal-month {
+    flex: 1;
+    grid-template-rows: auto repeat(6, minmax(0, 1fr));
+    min-height: 0;
+  }
+  .cal-month .cal-cell {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* Day view: date on the left, like a column label, so the hours get the room. */
+.cal-grid-head:has(> .cal-day-head:only-of-type) .cal-day-head {
+  justify-self: start;
+  padding-block: 0;
+}
+
+.dw-app.dw-workspace-v3 .cal-day-head:disabled {
+  opacity: 1;
+  color: inherit;
+}
+/* Month cards are compact so two or three fit without scrolling. */
+@media (min-width: 801px) {
+  .cal-month .cal-cell {
+    gap: 2px;
+    padding: 4px 6px;
+  }
+  .cal-month .cal-num {
+    min-height: 0;
+    height: 18px;
+  }
+  .cal-month button.cal-chip {
+    flex-shrink: 0;
+    min-height: 0;
+    height: 22px;
+    padding-block: 0;
+  }
+  .cal-month .cal-more {
+    line-height: 15px;
+  }
+}

@@ -80,3 +80,10 @@ test("an exam can be added from the calendar", async ({ page }) => {
     page.getByRole("button", { name: /Unit test two/ })
   ).toBeVisible()
 })
+
+test("a month view card opens its details", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("tab", { name: "Month" }).click()
+  await page.locator(".cal-cell .cal-chip.is-class").first().click()
+  await expect(page.getByRole("dialog").getByText(/Weekly on/)).toBeVisible()
+})

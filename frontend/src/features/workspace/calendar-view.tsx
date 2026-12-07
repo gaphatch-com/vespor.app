@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
@@ -27,19 +27,17 @@ function Chip({
   onOpen,
 }: {
   e: CalEvent
-  onOpen?: (el: HTMLElement) => void
+  onOpen: (el: HTMLElement) => void
 }) {
-  // A button on the time grid; plain inside a month cell, which is one.
-  const Tag = onOpen ? "button" : "div"
   return (
-    <Tag
-      type={onOpen ? "button" : undefined}
-      onClick={onOpen && ((ev) => onOpen(ev.currentTarget as HTMLElement))}
+    <button
+      type="button"
+      onClick={(ev) => onOpen(ev.currentTarget)}
       className={`cal-chip is-${e.kind} ${e.done ? "is-done" : ""}`}
     >
       {(e.start || e.due) && <small>{e.start || e.due}</small>}
       <span>{e.title}</span>
-    </Tag>
+    </button>
   )
 }
 
@@ -222,8 +220,29 @@ function TimeGrid({
   )
 }
 
+/** How many cards fit in one of the month's six rows. */
+function useCardsPerCell() {
+  const [fit, setFit] = useState(3)
+  const ref = useCallback((grid: HTMLDivElement | null) => {
+    if (!grid) return
+    const observer = new ResizeObserver(() => {
+      const cell = grid.querySelector(".cal-cell")
+      // 49px is the day number, "+N more" and padding; a card is 24px.
+      if (cell && window.innerWidth >= 801)
+        setFit(
+          Math.max(1, Math.min(4, Math.floor((cell.clientHeight - 49) / 24)))
+        )
+      else setFit(3)
+    })
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, fit] as const
+}
+
 export function CalendarView({ w }: { w: Workspace }) {
   const [view, setView] = useState<CalView>("Week")
+  const [monthRef, fit] = useCardsPerCell()
   const [anchor, setAnchor] = useState(() => new Date())
   const today = dayKey()
   const [open, setOpen] = useState<{
@@ -330,7 +349,7 @@ export function CalendarView({ w }: { w: Workspace }) {
       )}
 
       {view === "Month" && (
-        <div className="cal-month">
+        <div className="cal-month" ref={monthRef}>
           {WEEKDAYS.map((d) => (
             <span key={d} className="cal-dow">
               {d}
@@ -341,21 +360,40 @@ export function CalendarView({ w }: { w: Workspace }) {
             const events = eventsOn(w.data, d)
             const outside = d.getMonth() !== anchor.getMonth()
             return (
-              <button
+              <div
                 key={key}
-                type="button"
                 className={`cal-cell ${outside ? "is-outside" : ""} ${key === today ? "is-today" : ""}`}
-                onClick={() => openDay(d)}
-                aria-label={`${d.toDateString()}, ${events.length} items`}
+                onClick={(ev) => {
+                  if (!(ev.target as HTMLElement).closest("button")) openDay(d)
+                }}
               >
-                <b>{d.getDate()}</b>
-                {events.slice(0, 3).map((e) => (
-                  <Chip key={e.id} e={e} />
+                <button
+                  type="button"
+                  className="cal-num"
+                  onClick={() => openDay(d)}
+                  aria-label={`${d.toDateString()}, ${events.length} items`}
+                >
+                  <b>{d.getDate()}</b>
+                </button>
+                {events.slice(0, fit).map((e) => (
+                  <Chip
+                    key={e.id}
+                    e={e}
+                    onOpen={(el) =>
+                      setOpen({
+                        id: e.id,
+                        date: e.date,
+                        anchor: el.getBoundingClientRect(),
+                      })
+                    }
+                  />
                 ))}
-                {events.length > 3 && (
-                  <small className="cal-more">+{events.length - 3} more</small>
+                {events.length > fit && (
+                  <small className="cal-more">
+                    +{events.length - fit} more
+                  </small>
                 )}
-              </button>
+              </div>
             )
           })}
         </div>
