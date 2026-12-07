@@ -1,6 +1,6 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
 import {
@@ -75,6 +75,9 @@ function TimeGrid({
   subject: (id?: string | null) => string | undefined
 }) {
   const perDay = days.map((d) => eventsOn(w.data, d))
+  const untimed = perDay.map((evs) => evs.filter((e) => !e.start))
+  const foldable = untimed.some((evs) => evs.length > 1)
+  const [expanded, setExpanded] = useState(false)
   const from = 0
   const to = 24
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -111,20 +114,39 @@ function TimeGrid({
           )
         })}
       </div>
-      {perDay.some((evs) => evs.some((e) => !e.start)) && (
+      {untimed.some((evs) => evs.length > 0) && (
         <div className="cal-allday" style={{ gridTemplateColumns: cols }}>
-          <small>Due</small>
-          {perDay.map((evs, i) => (
+          <div className="cal-due">
+            <small>Due</small>
+            {foldable && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-label={expanded ? "Show fewer" : "Show all due items"}
+                onClick={() => setExpanded((v) => !v)}
+              >
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          {untimed.map((evs, i) => (
             <div key={i}>
-              {evs
-                .filter((e) => !e.start)
-                .map((e) => (
-                  <Chip
-                    key={e.id}
-                    e={e}
-                    onOpen={(el) => onOpen(e, el.getBoundingClientRect())}
-                  />
-                ))}
+              {(expanded ? evs : evs.slice(0, 1)).map((e) => (
+                <Chip
+                  key={e.id}
+                  e={e}
+                  onOpen={(el) => onOpen(e, el.getBoundingClientRect())}
+                />
+              ))}
+              {!expanded && evs.length > 1 && (
+                <button
+                  type="button"
+                  className="cal-fold"
+                  onClick={() => setExpanded(true)}
+                >
+                  +{evs.length - 1} more
+                </button>
+              )}
             </div>
           ))}
         </div>

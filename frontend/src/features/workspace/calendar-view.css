@@ -597,3 +597,42 @@ button.cal-chip {
     line-height: 15px;
   }
 }
+
+/* The Due strip folds to one card a day; the arrow shows them all. */
+.cal-due {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cal-due button,
+.cal-fold {
+  border: 0;
+  background: none;
+  color: rgb(var(--m-ink-muted));
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cal-due button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+}
+.cal-due button:hover {
+  background: rgb(var(--m-mint) / 0.2);
+}
+.cal-due button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.cal-fold {
+  display: block;
+  padding: 2px 8px;
+}
+.cal-allday {
+  max-height: 30vh;
+  overflow-y: auto;
+}
