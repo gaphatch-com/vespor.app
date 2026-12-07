@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import { calculateBunk } from "@/lib/attendance/bunk-calculator"
 import { SubjectTabs } from "./subject-tabs"
-import { AddButton, Empty, Modal, Panel, TaskRow } from "./components"
+import { Empty, Modal, Panel, TaskRow } from "./components"
 import { DAYS, type Entity, type Page } from "./model"
 import type { Workspace } from "./use-workspace"
 import "./subjects-view.css"
@@ -319,7 +319,7 @@ export function SubjectsView({
                 role="tablist"
                 aria-label="Subject details"
               >
-                {["Overview", "Tasks", "Notes", "Grades"].map((t) => (
+                {["Overview", "Notes", "Grades"].map((t) => (
                   <button
                     key={t}
                     role="tab"
@@ -329,7 +329,6 @@ export function SubjectsView({
                     onClick={() => setTab(t)}
                   >
                     {t}
-                    {t === "Tasks" && <span>{tasks.length}</span>}
                     {t === "Notes" && <span>{notes.length}</span>}
                   </button>
                 ))}
@@ -407,22 +406,6 @@ export function SubjectsView({
                       )}
                     </Panel>
                   </div>
-                )}
-                {tab === "Tasks" && (
-                  <Panel
-                    title="Coursework"
-                    aside={
-                      <AddButton onClick={() => add("tasks")}>
-                        Add task
-                      </AddButton>
-                    }
-                  >
-                    {tasks.length ? (
-                      tasks.map((t) => <TaskRow key={t.id} task={t} w={w} />)
-                    ) : (
-                      <Empty>No tasks for this subject yet.</Empty>
-                    )}
-                  </Panel>
                 )}
                 {tab === "Notes" && (
                   <Panel
