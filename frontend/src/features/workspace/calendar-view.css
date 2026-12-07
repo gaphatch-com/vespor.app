@@ -321,9 +321,6 @@
   position: relative;
   border-left: 1px solid rgb(var(--m-line));
 }
-.cal-lane.is-today {
-  background: rgb(var(--m-mint) / 0.12);
-}
 .cal-lane > i {
   position: absolute;
   left: 0;
@@ -372,4 +369,30 @@
 }
 .cal-body {
   padding-top: 10px;
+}
+
+/* Day and Week fill the window: only the hour grid scrolls. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .dw-main:has(> .cal > .cal-grid) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dw-main > .cal:has(> .cal-grid),
+  .cal > .cal-grid {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .cal-grid .cal-body {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
+/* A day header that can't be clicked (Day view) must not look faded. */
+.cal-day-head:disabled {
+  opacity: 1;
+  color: inherit;
 }
