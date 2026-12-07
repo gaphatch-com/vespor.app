@@ -1631,7 +1631,7 @@
    the room left under the stat tiles, so the page itself needn't scroll. */
 @media (min-width: 1101px) {
   .dw-app .sx-tasks-list {
-    max-height: clamp(150px, calc(100vh - 837px), 640px);
+    max-height: clamp(330px, calc(100vh - 640px), 640px);
   }
 }
 

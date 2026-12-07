@@ -17,12 +17,13 @@ const openSubjects = (page: Page) =>
     .first()
     .click()
 
-test("subject details switch between tabs", async ({ page }) => {
+test("subject details open from the options menu", async ({ page }) => {
   await openSubjects(page)
   await expect(
     page.getByRole("heading", { name: "Data Structures" })
   ).toBeVisible()
-  await page.getByRole("tab", { name: /Grades/ }).click()
+  await page.getByRole("button", { name: "Subject options" }).click()
+  await page.getByRole("menuitem", { name: "Details" }).click()
   await expect(
     page.getByRole("heading", { name: "Published result" })
   ).toBeVisible()
