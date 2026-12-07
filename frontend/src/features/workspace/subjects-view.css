@@ -1651,3 +1651,11 @@
   font-size: 15px;
   font-weight: 600;
 }
+
+/* Room under the last row for the dock, so the Add button is never hidden
+   behind it when the page is scrolled to the end. */
+@media (min-width: 1101px) {
+  .dw-app .dw-main:has(> .sv.sx, > .sv.sx-shell) {
+    padding-bottom: 84px;
+  }
+}
