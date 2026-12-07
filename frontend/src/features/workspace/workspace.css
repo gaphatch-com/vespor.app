@@ -3181,19 +3181,12 @@
 }
 @media (min-width: 1101px) {
   .dw-app.dw-workspace-v3 .dw-topbar .dw-header-clock {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 45px;
-    margin-left: auto;
-    padding: 0 18px;
-    border-radius: 99px;
-    background: rgb(var(--m-line) / 0.35);
-    font-weight: 600;
+    display: block;
+    margin-left: 8px;
+    font-family: var(--font-display), sans-serif;
+    font-size: 22px;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  .dw-app.dw-workspace-v3 .dw-topbar .dw-header-clock + .dw-search {
-    margin-left: 0;
   }
 }
