@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   BookOpen,
   ChevronRight,
+  CalendarDays,
   CircleHelp,
   Ellipsis,
   LayoutDashboard,
@@ -22,6 +23,7 @@ import "./mobile-nav.css"
 
 const TABS: { name: Page; icon: LucideIcon }[] = [
   { name: "Today", icon: LayoutDashboard },
+  { name: "Calendar", icon: CalendarDays },
   { name: "Subjects", icon: BookOpen },
   { name: "Focus", icon: Timer },
   { name: "Life Track", icon: Leaf },
@@ -150,7 +152,7 @@ export function MobileNav({
                 <small>{openTasks}</small>
               )}
             </span>
-            {name}
+            {name === "Today" ? "Home" : name}
           </button>
         ))}
         <button

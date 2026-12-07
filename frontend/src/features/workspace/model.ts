@@ -16,6 +16,7 @@ export function marksBySlot(records: SlotAttendance[]): Record<string, string> {
 
 export type Page =
   | "Today"
+  | "Calendar"
   | "Plan"
   | "Subjects"
   | "Tasks"

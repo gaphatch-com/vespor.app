@@ -8,6 +8,7 @@ import { useUser } from "@clerk/nextjs"
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
   GraduationCap,
   LayoutDashboard,
   Leaf,
@@ -24,6 +25,7 @@ import {
   TasksView,
 } from "./academic-views"
 import { NotesView } from "./notes-view"
+import { CalendarView } from "./calendar-view"
 import { FocusView, LifeView } from "./daily-views"
 import { SettingsDialog } from "./settings-dialog"
 import { WorkspaceSearch } from "./workspace-search"
@@ -38,7 +40,10 @@ import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
   {
     label: "YOUR DAY",
-    items: [{ name: "Today", icon: LayoutDashboard }],
+    items: [
+      { name: "Today", label: "Home", icon: LayoutDashboard },
+      { name: "Calendar", label: "Calendar", icon: CalendarDays },
+    ],
   },
   {
     label: "YOUR SEMESTER",
@@ -101,6 +106,7 @@ function AccountWorkspace() {
 }
 const PAGES: Page[] = [
   "Today",
+  "Calendar",
   "Plan",
   "Subjects",
   "Tasks",
@@ -224,22 +230,26 @@ function WorkspaceScreen({
           {groups.map((group) => (
             <div className="dw-nav-group" key={group.label}>
               <span className="dw-eyebrow">{group.label}</span>
-              {group.items.map(({ name: label, icon: Icon }) => (
-                <button
-                  key={label}
-                  aria-label={label}
-                  onClick={() => navigate(label)}
-                  className={isActive(label) ? "active" : ""}
-                  aria-current={isActive(label) ? "page" : undefined}
-                >
-                  <Icon size={18} />
-                  <span>{label}</span>
-                  {label === "Subjects" && openTasks > 0 && (
-                    <small>{openTasks}</small>
-                  )}
-                  {isActive(label) && <span className="dw-active-dot" />}
-                </button>
-              ))}
+              {group.items.map((item) => {
+                const { name: label, icon: Icon } = item
+                const shown = "label" in item ? item.label : label
+                return (
+                  <button
+                    key={label}
+                    aria-label={shown}
+                    onClick={() => navigate(label)}
+                    className={isActive(label) ? "active" : ""}
+                    aria-current={isActive(label) ? "page" : undefined}
+                  >
+                    <Icon size={18} />
+                    <span>{shown}</span>
+                    {label === "Subjects" && openTasks > 0 && (
+                      <small>{openTasks}</small>
+                    )}
+                    {isActive(label) && <span className="dw-active-dot" />}
+                  </button>
+                )
+              })}
             </div>
           ))}
         </nav>
@@ -337,6 +347,7 @@ function WorkspaceScreen({
                   }
                 />
               )}
+              {page === "Calendar" && <CalendarView w={w} />}
               {page === "Focus" && <FocusView w={w} />}
               {page === "Life Track" && <LifeView w={w} add={setAdd} />}
             </>
