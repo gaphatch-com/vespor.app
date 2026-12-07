@@ -63,6 +63,9 @@ test("clicking an empty slot adds a task", async ({ page }) => {
   await add.getByLabel("Name").fill("Read chapter four")
   await add.getByRole("button", { name: "Save" }).click()
   await expect(add).toHaveCount(0)
+  // The Due strip shows one card a day until it is unfolded.
+  const unfold = page.getByRole("button", { name: "Show all due items" })
+  if (await unfold.isVisible()) await unfold.click()
   await expect(
     page.getByRole("button", { name: "Read chapter four" })
   ).toBeVisible()
@@ -86,4 +89,14 @@ test("a month view card opens its details", async ({ page }) => {
   await page.getByRole("tab", { name: "Month" }).click()
   await page.locator(".cal-cell .cal-chip.is-class").first().click()
   await expect(page.getByRole("dialog").getByText(/Weekly on/)).toBeVisible()
+})
+
+test("month view lists a whole day from +N more", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("tab", { name: "Month" }).click()
+  await page.locator("button.cal-more").first().click()
+  await page.getByRole("dialog").locator(".cal-chip").first().click()
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: "Delete" })
+  ).toBeVisible()
 })

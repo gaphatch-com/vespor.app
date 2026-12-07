@@ -636,3 +636,40 @@ button.cal-chip {
   max-height: 30vh;
   overflow-y: auto;
 }
+
+/* "+N more" and the list of a day it opens. */
+button.cal-more {
+  align-self: flex-start;
+  min-height: 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+button.cal-more:hover {
+  color: rgb(var(--m-ink));
+}
+.dw-dialog.cal-daylist {
+  width: min(260px, calc(100vw - 32px));
+  max-height: min(520px, calc(100vh - 16px));
+  padding: 0;
+}
+.cal-daylist header {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.cal-daylist header b {
+  font-size: 24px;
+}
+.cal-daylist header button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.cal-daylist-items {
+  display: grid;
+  gap: 4px;
+}

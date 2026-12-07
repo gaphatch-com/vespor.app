@@ -1,6 +1,6 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
 import { dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
 import {
@@ -16,6 +16,7 @@ import {
   type CalView,
 } from "./calendar"
 import { AddPopover, type Draft } from "./add-popover"
+import { usePopover } from "./use-popover"
 import { EventDialog } from "./event-dialog"
 import "./calendar-view.css"
 
@@ -262,6 +263,59 @@ function useCardsPerCell() {
   return [ref, fit] as const
 }
 
+/** Every item on one day, opened from a month cell's "+N more". */
+function DayList({
+  date,
+  anchor,
+  events,
+  onOpen,
+  onClose,
+}: {
+  date: Date
+  anchor: DOMRect
+  events: CalEvent[]
+  onOpen: (e: CalEvent, anchor: DOMRect) => void
+  onClose: () => void
+}) {
+  const ref = usePopover(anchor)
+  return (
+    <dialog
+      ref={ref}
+      className="dw-dialog cal-pop cal-daylist"
+      aria-label={date.toDateString()}
+      onCancel={(ev) => {
+        ev.preventDefault()
+        onClose()
+      }}
+      onClick={(ev) => ev.target === ref.current && onClose()}
+    >
+      <div className="cal-pop-body">
+        <header>
+          <small>{WEEKDAYS[(date.getDay() + 6) % 7]}</small>
+          <b>{date.getDate()}</b>
+          <button
+            type="button"
+            className="dw-icon"
+            aria-label="Close dialog"
+            onClick={onClose}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </header>
+        <div className="cal-daylist-items">
+          {events.map((e) => (
+            <Chip
+              key={e.id}
+              e={e}
+              onOpen={(el) => onOpen(e, el.getBoundingClientRect())}
+            />
+          ))}
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
 export function CalendarView({ w }: { w: Workspace }) {
   const [view, setView] = useState<CalView>("Week")
   const [monthRef, fit] = useCardsPerCell()
@@ -279,6 +333,7 @@ export function CalendarView({ w }: { w: Workspace }) {
       (e) => e.id === open.id
     )
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [more, setMore] = useState<{ date: Date; anchor: DOMRect } | null>(null)
   const subject = (id?: string | null) =>
     w.data.subjects.find((s) => s.id === id)?.name
 
@@ -411,9 +466,21 @@ export function CalendarView({ w }: { w: Workspace }) {
                   />
                 ))}
                 {events.length > fit && (
-                  <small className="cal-more">
+                  <button
+                    type="button"
+                    className="cal-more"
+                    onClick={(ev) => {
+                      const cell = ev.currentTarget.parentElement!
+                      const box = cell.getBoundingClientRect()
+                      // Zero-width anchor, so the list opens over its day.
+                      setMore({
+                        date: d,
+                        anchor: new DOMRect(box.left - 8, box.top, 0, 0),
+                      })
+                    }}
+                  >
                     +{events.length - fit} more
-                  </small>
+                  </button>
                 )}
               </div>
             )
@@ -422,6 +489,18 @@ export function CalendarView({ w }: { w: Workspace }) {
       )}
       {draft && (
         <AddPopover draft={draft} w={w} onClose={() => setDraft(null)} />
+      )}
+      {more && (
+        <DayList
+          date={more.date}
+          anchor={more.anchor}
+          events={eventsOn(w.data, more.date)}
+          onOpen={(e, anchor) => {
+            setMore(null)
+            setOpen({ id: e.id, date: e.date, anchor })
+          }}
+          onClose={() => setMore(null)}
+        />
       )}
       {openEvent && (
         <EventDialog
