@@ -1,6 +1,25 @@
-import { Search } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Clock, Search } from "lucide-react"
 import { HeaderStatus } from "./header-status"
 import type { Task } from "./model"
+
+/** The current time, filled in after mount so server and browser agree. */
+function HeaderClock() {
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => {
+    const tick = () => setNow(new Date())
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [])
+  if (!now) return null
+  return (
+    <time className="dw-header-clock" dateTime={now.toISOString()}>
+      <Clock size={16} aria-hidden="true" />
+      {now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}
+    </time>
+  )
+}
 
 export function WorkspaceHeader({
   name,
@@ -38,6 +57,7 @@ export function WorkspaceHeader({
       ) : (
         <div className="dw-header-greeting" />
       )}
+      {showGreeting && <HeaderClock />}
       <button
         className="dw-search"
         aria-label="Search workspace"

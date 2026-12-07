@@ -3154,11 +3154,12 @@
 @media (min-width: 1101px) {
   .dw-app.dw-workspace-v3 .dw-body > .dw-topbar:has(.dw-header-greeting > *) {
     flex: none;
-    height: 118px;
+    height: 96px;
     margin: -30px -30px 0 -98px;
-    padding: 14px 62px 14px 130px;
+    padding: 12px 62px 12px 130px;
+    gap: 12px;
     background: rgb(var(--m-surface));
-    border-radius: 0 0 36px 36px;
+    border-bottom: 1px solid rgb(var(--m-line));
   }
   /* The search needs an edge of its own on the white card. */
   .dw-app.dw-workspace-v3
@@ -3172,5 +3173,27 @@
   .dw-app.dw-workspace-v3
     .dw-body:has(> .dw-topbar .dw-header-greeting > *) {
     overflow: visible;
+  }
+}
+
+.dw-header-clock {
+  display: none;
+}
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 .dw-topbar .dw-header-clock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 45px;
+    margin-left: auto;
+    padding: 0 18px;
+    border-radius: 99px;
+    background: rgb(var(--m-line) / 0.35);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dw-app.dw-workspace-v3 .dw-topbar .dw-header-clock + .dw-search {
+    margin-left: 0;
   }
 }
