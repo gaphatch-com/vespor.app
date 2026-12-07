@@ -3150,9 +3150,9 @@
   }
 }
 
-/* Home: the greeting and search sit on a card joined to the sidebar. */
+/* The navbar on pages whose header is not folded into a corner. */
 @media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3 .dw-body > .dw-topbar:has(.dw-header-greeting > *) {
+  .dw-app.dw-workspace-v3 .dw-body > .dw-topbar {
     flex: none;
     height: 96px;
     margin: -30px -30px 0 -98px;
@@ -3164,14 +3164,14 @@
   /* The search needs an edge of its own on the white card. */
   .dw-app.dw-workspace-v3
     .dw-body
-    > .dw-topbar:has(.dw-header-greeting > *)
+    > .dw-topbar
     :is(.dw-search, .dw-header-bell) {
     background: rgb(var(--m-line) / 0.35);
   }
 }
 @media (min-width: 1101px) {
   .dw-app.dw-workspace-v3
-    .dw-body:has(> .dw-topbar .dw-header-greeting > *) {
+    .dw-body:has(> .dw-topbar) {
     overflow: visible;
   }
 }
@@ -3188,5 +3188,33 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+}
+
+/* Corner pills have less room than the navbar. */
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 :is(.sx-corner, .cal-corner, .sx-notch-pill) .dw-header-clock {
+    margin: 0 6px 0 4px;
+    font-size: 15px;
+  }
+}
+
+/* Focus and Life Track name themselves in the navbar, with no subtitle. */
+.dw-body:has(.dw-header-title) .dw-page-title .dw-subtitle {
+  display: none;
+}
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 .dw-body:has(.dw-header-title) .dw-page-title {
+    justify-content: flex-end;
+    padding: 0 0 16px;
+  }
+  .dw-app.dw-workspace-v3 .dw-body:has(.dw-header-title) .dw-page-title > div,
+  .dw-app.dw-workspace-v3
+    .dw-body:has(.dw-header-title)
+    .dw-page-title:not(:has(button)) {
+    display: none;
+  }
+  .dw-app.dw-workspace-v3 .dw-topbar .dw-header-title {
+    font-size: 26px;
   }
 }

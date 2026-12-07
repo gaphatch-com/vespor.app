@@ -1670,6 +1670,42 @@
     padding-top: 0;
   }
   .dw-app.dw-workspace-v3 .sx-shell .dw-page-title > :not(div:first-child) {
-    margin-right: 284px;
+    margin-right: 364px;
+  }
+}
+
+/* The section switcher sits in a footer bar, matching the navbar. */
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 .sx-shell > .sx-dock,
+  .dw-app.dw-workspace-v3 .sv .sx-dock {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    padding: 8px 0;
+    border-radius: 0;
+    border-top: 1px solid rgb(var(--m-line));
+    background: rgb(var(--m-surface));
+    box-shadow: none;
+  }
+  .dw-app.dw-workspace-v3.dw-nav-expanded .sv .sx-dock {
+    left: 206px;
+  }
+  .dw-app.dw-workspace-v3 .dw-main:has(.sx-dock) {
+    padding-bottom: 60px;
+  }
+}
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 .sv .sx-dock {
+    justify-self: stretch;
+    width: auto;
+  }
+  /* Keep the subject switcher clear of the corner pill and its clock. */
+  .dw-app.dw-workspace-v3 .sv.sx > .sx-pill {
+    justify-self: start;
+    max-width: calc(100% - 450px);
   }
 }

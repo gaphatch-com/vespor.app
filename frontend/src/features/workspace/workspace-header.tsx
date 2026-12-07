@@ -23,12 +23,14 @@ function HeaderClock() {
 export function WorkspaceHeader({
   name,
   showGreeting,
+  title,
   tasks,
   onSearch,
   onTasks,
 }: {
   name: string
   showGreeting: boolean
+  title?: string
   tasks: Task[]
   onSearch: () => void
   onTasks: () => void
@@ -53,6 +55,10 @@ export function WorkspaceHeader({
             {name && `, ${name}`}
           </strong>
         </div>
+      ) : title ? (
+        <div className="dw-header-greeting">
+          <strong className="dw-header-title">{title}</strong>
+        </div>
       ) : (
         <div className="dw-header-greeting" />
       )}
@@ -67,7 +73,7 @@ export function WorkspaceHeader({
         <kbd>⌘ K</kbd>
       </button>
       <HeaderStatus tasks={tasks} onTasks={onTasks} />
-      {showGreeting && <HeaderClock />}
+      <HeaderClock />
     </header>
   )
 }

@@ -268,6 +268,9 @@ function WorkspaceScreen({
           <WorkspaceHeader
             name={name}
             showGreeting={page === "Today"}
+            title={
+              page === "Focus" || page === "Life Track" ? page : undefined
+            }
             tasks={w.data.tasks}
             onSearch={() => setSearchOpen(true)}
             onTasks={() => navigate("Tasks")}
