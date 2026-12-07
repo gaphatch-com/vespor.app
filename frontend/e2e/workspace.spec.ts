@@ -120,3 +120,13 @@ test("the calendar side rail opens a tasks panel", async ({ page }) => {
   await rail.getByRole("button", { name: "Close panel" }).click()
   await expect(rail.getByRole("heading", { name: "Tasks" })).toHaveCount(0)
 })
+
+test("the side rail plus opens the apps window", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Connect apps" }).click()
+  const apps = page.getByRole("dialog")
+  await expect(
+    apps.getByRole("heading", { name: "Google Calendar" })
+  ).toBeVisible()
+  await expect(apps.getByRole("button", { name: "Coming soon" })).toBeDisabled()
+})

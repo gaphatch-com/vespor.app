@@ -498,11 +498,7 @@ export function CalendarView({
           })}
         </div>
       )}
-      <SideRail
-        w={w}
-        onNavigate={onNavigate}
-        onAdd={(box) => setDraft(draftAt(dayKey(anchor), 9 * 60, box))}
-      />
+      <SideRail w={w} onNavigate={onNavigate} />
       {draft && (
         <AddPopover draft={draft} w={w} onClose={() => setDraft(null)} />
       )}

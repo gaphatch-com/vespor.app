@@ -866,3 +866,39 @@ button.cal-chip.is-holiday,
     cursor: pointer;
   }
 }
+
+/* Apps window opened from the side rail */
+.cal-apps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cal-apps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 18px;
+}
+.cal-apps li > div {
+  flex: 1 1 180px;
+}
+.cal-apps h3,
+.cal-apps p {
+  margin: 0;
+}
+.cal-apps p {
+  color: rgb(var(--m-ink-muted));
+  font-size: 13px;
+}
+.cal-apps button {
+  padding: 8px 14px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+}

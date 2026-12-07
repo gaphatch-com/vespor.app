@@ -9,6 +9,7 @@ import {
   Plus,
   X,
 } from "lucide-react"
+import { AppsDialog } from "./apps-dialog"
 import { Empty, TaskRow } from "./components"
 import type { Page } from "./model"
 import type { Workspace } from "./use-workspace"
@@ -21,17 +22,16 @@ const TOOLS = [
 
 type Tool = (typeof TOOLS)[number]["name"]
 
-/** Quick panel beside the calendar: tasks, notes and subjects. */
+/** Quick panel beside the calendar: tasks, notes, subjects and apps. */
 export function SideRail({
   w,
-  onAdd,
   onNavigate,
 }: {
   w: Workspace
-  onAdd: (anchor: DOMRect) => void
   onNavigate: (page: Page) => void
 }) {
   const [tool, setTool] = useState<Tool | null>(null)
+  const [apps, setApps] = useState(false)
   const [hidden, setHidden] = useState(
     () => localStorage.getItem("vespor-rail") === "closed"
   )
@@ -102,9 +102,9 @@ export function SideRail({
             <hr />
             <button
               type="button"
-              aria-label="Add to calendar"
-              title="Add"
-              onClick={(e) => onAdd(e.currentTarget.getBoundingClientRect())}
+              aria-label="Connect apps"
+              title="Connect apps"
+              onClick={() => setApps(true)}
             >
               <Plus size={20} aria-hidden="true" />
             </button>
@@ -123,6 +123,7 @@ export function SideRail({
           )}
         </button>
       </nav>
+      {apps && <AppsDialog onClose={() => setApps(false)} />}
     </aside>
   )
 }
