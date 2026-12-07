@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from "react"
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   CircleCheck,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Star,
   X,
@@ -262,7 +262,7 @@ export function TasksBoard({ w }: { w: Workspace }) {
           title="Show lists panel"
           onClick={() => setStore((s) => ({ ...s, closed: false }))}
         >
-          <PanelLeftOpen size={18} aria-hidden="true" />
+          <ChevronRight size={18} aria-hidden="true" />
         </button>
       ) : (
         <aside className="cal-lists" aria-label="Task lists">
@@ -283,7 +283,7 @@ export function TasksBoard({ w }: { w: Workspace }) {
               title="Hide lists panel"
               onClick={() => setStore((s) => ({ ...s, closed: true }))}
             >
-              <PanelLeftClose size={18} aria-hidden="true" />
+              <ChevronLeft size={18} aria-hidden="true" />
             </button>
           </div>
           {menu && (
