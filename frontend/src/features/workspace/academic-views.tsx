@@ -13,12 +13,12 @@ import {
   Trash2,
   Upload,
 } from "lucide-react"
-import { DAYS, subjectName, weekday, type Entity } from "./model"
+import { subjectName, type Entity } from "./model"
 import { taskCounts } from "./dashboard"
+import { TimetableGrid } from "./timetable-grid"
 import { Tiles } from "./tiles"
 import "./pages.css"
 import type { Workspace } from "./use-workspace"
-const TONES = ["td-tone-mint", "td-tone-butter", "td-tone-sky"]
 import {
   AddButton,
   Empty,
@@ -34,102 +34,15 @@ export function PlanView({
   w: Workspace
   add: (e: Entity) => void
 }) {
-  // The class being dragged and the day it is hovering over.
-  const [dragging, setDragging] = useState<string | null>(null)
-  const [over, setOver] = useState<string | null>(null)
-  function moveTo(id: string, day: string) {
-    const slot = w.data.slots.find((s) => s.id === id)
-    if (slot && slot.day !== day && !w.busy) void w.update("slots", id, { day })
-  }
   return (
     <>
       <PageTitle
         eyebrow="A little structure, a lighter week"
-        title="Weekly planner"
-        description="Your classes, with room for everything in between."
+        title="Class schedule"
         action={<AddButton onClick={() => add("slots")}>Add class</AddButton>}
       />
       <div className="pg-stack">
-        <div className="pg-week">
-          {DAYS.map((day) => {
-            const slots = w.data.slots
-              .filter((s) => s.day === day)
-              .sort((a, b) => a.startTime.localeCompare(b.startTime))
-            const label = day[0] + day.slice(1).toLowerCase()
-            return (
-              <section
-                key={day}
-                className={`pg-day ${day === weekday() ? "today" : ""} ${over === day ? "drop" : ""}`}
-                onDragOver={(e) => {
-                  if (!dragging) return
-                  e.preventDefault()
-                  setOver(day)
-                }}
-                onDragLeave={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node))
-                    setOver(null)
-                }}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  if (dragging) moveTo(dragging, day)
-                  setDragging(null)
-                  setOver(null)
-                }}
-              >
-                <h2>
-                  {label}
-                  {day === weekday() && <small>Today</small>}
-                </h2>
-                {slots.map((s, i) => (
-                  <div
-                    key={s.id}
-                    className={`pg-class ${TONES[i % 3]} ${dragging === s.id ? "dragging" : ""}`}
-                    draggable={!w.busy}
-                    tabIndex={0}
-                    aria-label={`${subjectName(w.data, s.subjectId)}, ${label} ${s.startTime}. Drag to another day, or press Alt with the left or right arrow.`}
-                    onDragStart={(e) => {
-                      e.dataTransfer.effectAllowed = "move"
-                      e.dataTransfer.setData("text/plain", s.id)
-                      setDragging(s.id)
-                    }}
-                    onDragEnd={() => {
-                      setDragging(null)
-                      setOver(null)
-                    }}
-                    onKeyDown={(e) => {
-                      if (!e.altKey) return
-                      const step =
-                        e.key === "ArrowRight"
-                          ? 1
-                          : e.key === "ArrowLeft"
-                            ? -1
-                            : 0
-                      const next = DAYS[DAYS.indexOf(day) + step]
-                      if (!step || !next) return
-                      e.preventDefault()
-                      moveTo(s.id, next)
-                    }}
-                  >
-                    <time>
-                      {s.startTime}–{s.endTime}
-                    </time>
-                    <strong>{subjectName(w.data, s.subjectId)}</strong>
-                    <span>{s.room || "No room added"}</span>
-                    <button
-                      className="dw-icon"
-                      aria-label={`Delete ${subjectName(w.data, s.subjectId)} class on ${label} at ${s.startTime}`}
-                      disabled={w.busy}
-                      onClick={() => void w.remove("slots", s.id)}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
-                {!slots.length && <p>Free day</p>}
-              </section>
-            )
-          })}
-        </div>
+        <TimetableGrid w={w} />
       </div>
     </>
   )
@@ -162,7 +75,6 @@ export function TasksView({
       <PageTitle
         eyebrow="Out of your head, onto the list"
         title="Tasks"
-        description="Small steps for assignments, deadlines and everything else."
         action={<AddButton onClick={() => add("tasks")}>Add task</AddButton>}
       />
       <div className="pg-stack">
@@ -269,7 +181,6 @@ export function FilesView({ w }: { w: Workspace }) {
       <PageTitle
         eyebrow="Everything has a place"
         title="Files"
-        description="Keep class materials close, and private."
         action={
           <AddButton onClick={() => input.current?.click()}>
             Upload file
@@ -361,7 +272,6 @@ export function MarksView({ w }: { w: Workspace }) {
       <PageTitle
         eyebrow="See the progress you've earned"
         title="Marks & grades"
-        description="Record published final grades. Unpublished results stay ungraded."
       />
       <div className="pg-grid">
         <div className="pg-stack">

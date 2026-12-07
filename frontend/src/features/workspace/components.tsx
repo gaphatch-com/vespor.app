@@ -358,12 +358,10 @@ export function AddDialog({
 export function PageTitle({
   eyebrow,
   title,
-  description,
   action,
 }: {
   eyebrow: string
   title: string
-  description: string
   action?: ReactNode
 }) {
   return (
@@ -371,7 +369,6 @@ export function PageTitle({
       <div>
         <p className="dw-eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
-        <p className="dw-subtitle">{description}</p>
       </div>
       {action}
     </header>

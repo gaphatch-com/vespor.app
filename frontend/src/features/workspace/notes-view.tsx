@@ -45,7 +45,6 @@ export function NotesView({
       <PageTitle
         eyebrow="A place for what you're learning"
         title="Notes"
-        description="Keep your ideas and course notes in one place."
         action={<AddButton onClick={() => add("notes")}>New note</AddButton>}
       />
       <div className="pg-stack">

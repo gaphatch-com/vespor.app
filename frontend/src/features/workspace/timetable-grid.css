@@ -1,0 +1,112 @@
+.tt-scroll {
+  overflow-x: auto;
+  border-radius: 22px;
+  background: rgb(var(--m-surface));
+}
+.tt {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.tt th,
+.tt td {
+  border: 1px solid rgb(var(--m-line));
+  padding: 6px;
+  text-align: center;
+  vertical-align: middle;
+}
+.tt tr:first-child > * {
+  border-top: 0;
+}
+.tt tr > :first-child {
+  width: 112px;
+  border-left: 0;
+}
+.tt tr > :last-child {
+  border-right: 0;
+}
+.tt tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.tt thead th {
+  padding: 14px 6px;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tt thead th.today {
+  background: rgb(var(--m-mint) / 0.35);
+}
+.tt tbody th {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tt td.drop {
+  background: rgb(var(--m-mint) / 0.25);
+}
+.tt-break td,
+.tt-break th {
+  color: rgb(var(--m-ink-muted));
+}
+.tt-break td {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.tt-class {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  min-height: 62px;
+  place-content: center;
+  padding: 8px 20px;
+  border-radius: 12px;
+  cursor: grab;
+}
+.tt-class.mint {
+  background: rgb(var(--m-mint) / 0.3);
+}
+.tt-class.butter {
+  background: rgb(var(--m-butter) / 0.45);
+}
+.tt-class.sky {
+  background: rgb(125 190 230 / 0.28);
+}
+.tt-class.coral {
+  background: rgb(240 140 120 / 0.25);
+}
+.tt-class span {
+  color: rgb(var(--m-ink-muted));
+  font-size: 12px;
+}
+.tt-class button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 3px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+}
+.tt-class:hover button,
+.tt-class:focus-within button {
+  opacity: 1;
+}
+@media (hover: none) {
+  .tt-class button {
+    opacity: 1;
+  }
+}
+.tt-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tt-empty {
+  color: rgb(var(--m-ink-muted));
+}

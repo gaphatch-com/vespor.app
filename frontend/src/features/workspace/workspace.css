@@ -3170,8 +3170,7 @@
   }
 }
 @media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3
-    .dw-body:has(> .dw-topbar) {
+  .dw-app.dw-workspace-v3 .dw-body:has(> .dw-topbar) {
     overflow: visible;
   }
 }
@@ -3193,7 +3192,9 @@
 
 /* Corner pills have less room than the navbar. */
 @media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3 :is(.sx-corner, .cal-corner, .sx-notch-pill) .dw-header-clock {
+  .dw-app.dw-workspace-v3
+    :is(.sx-corner, .cal-corner, .sx-notch-pill)
+    .dw-header-clock {
     margin: 0 6px 0 4px;
     font-size: 15px;
   }
@@ -3230,5 +3231,14 @@
   }
   .dw-app.dw-workspace-v3:has(> .cal-rail:not(.is-hidden)) .dw-main {
     margin-right: 32px;
+  }
+}
+@media (min-width: 801px) {
+  /* Page shells set their own width, so make room with padding as well. */
+  .dw-app.dw-workspace-v3:has(> .cal-rail:not(.is-hidden))
+    > .dw-body
+    > .dw-main:has(> *) {
+    margin-right: 0;
+    padding-right: 64px;
   }
 }

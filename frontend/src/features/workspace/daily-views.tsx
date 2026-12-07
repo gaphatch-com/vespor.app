@@ -210,7 +210,6 @@ export function LifeView({
       <PageTitle
         eyebrow="College is more than coursework"
         title="Life Track"
-        description="Small habits. Everyday expenses. More space for you."
         action={<AddButton onClick={() => add("habits")}>Add habit</AddButton>}
       />
       <div className="pg-grid pg-bento">
@@ -304,7 +303,6 @@ export function FocusView({ w }: { w: Workspace }) {
       <PageTitle
         eyebrow="A little time, well spent"
         title="Focus"
-        description="Settle into one task. Take a break. Come back a little clearer."
       />
       <div className="pg-grid pg-bento">
         <div className="pg-stack">
@@ -373,7 +371,6 @@ export function SettingsView({ w }: { w: Workspace }) {
       <PageTitle
         eyebrow="Make room for your kind of day"
         title="Settings"
-        description="A clear view of your data and this desktop build."
       />
       <Panel title="Appearance">
         <ThemeSwitch />
