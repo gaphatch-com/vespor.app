@@ -2,8 +2,6 @@
 import { useEffect, useRef, useState } from "react"
 import {
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   CircleCheck,
   ListPlus,
@@ -369,117 +367,96 @@ export function TasksBoard({ w }: { w: Workspace }) {
 
   return (
     <div className="cal-tasks">
-      {store.closed ? (
+      <aside className="cal-lists" aria-label="Task lists">
+        <div className="cal-lists-top">
+          <button
+            type="button"
+            className="cal-today"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            <Plus size={16} aria-hidden="true" />
+            Create
+          </button>
+        </div>
+        {menu && (
+          <div className="cal-create">
+            {(["task", "list", "section"] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => {
+                  setMenu(false)
+                  setCreating(kind)
+                }}
+              >
+                New {kind}
+              </button>
+            ))}
+          </div>
+        )}
         <button
           type="button"
-          className="cal-remove"
-          aria-label="Show lists panel"
-          title="Show lists panel"
-          onClick={() => setStore((s) => ({ ...s, closed: false }))}
+          className={`cal-all ${starredOnly ? "" : "active"}`}
+          aria-pressed={!starredOnly}
+          onClick={() => {
+            setStarredOnly(false)
+            setStore((s) => ({ ...s, hidden: [] }))
+          }}
         >
-          <ChevronRight size={18} aria-hidden="true" />
+          <CircleCheck size={16} aria-hidden="true" />
+          All tasks
         </button>
-      ) : (
-        <aside className="cal-lists" aria-label="Task lists">
-          <div className="cal-lists-top">
-            <button
-              type="button"
-              className="cal-today"
-              aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
-            >
-              <Plus size={16} aria-hidden="true" />
-              Create
-            </button>
-            <button
-              type="button"
-              className="cal-remove"
-              aria-label="Hide lists panel"
-              title="Hide lists panel"
-              onClick={() => setStore((s) => ({ ...s, closed: true }))}
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-          </div>
-          {menu && (
-            <div className="cal-create">
-              {(["task", "list", "section"] as const).map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  onClick={() => {
-                    setMenu(false)
-                    setCreating(kind)
-                  }}
-                >
-                  New {kind}
-                </button>
-              ))}
-            </div>
+        <button
+          type="button"
+          className={`cal-all ${starredOnly ? "active" : ""}`}
+          aria-pressed={starredOnly}
+          onClick={() => setStarredOnly(true)}
+        >
+          <Star size={16} aria-hidden="true" />
+          Starred
+        </button>
+        <button
+          type="button"
+          className="cal-group"
+          aria-expanded={!store.folded}
+          onClick={() => setStore((s) => ({ ...s, folded: !s.folded }))}
+        >
+          Lists
+          {store.folded ? (
+            <ChevronDown size={16} aria-hidden="true" />
+          ) : (
+            <ChevronUp size={16} aria-hidden="true" />
           )}
-          <button
-            type="button"
-            className={`cal-all ${starredOnly ? "" : "active"}`}
-            aria-pressed={!starredOnly}
-            onClick={() => {
-              setStarredOnly(false)
-              setStore((s) => ({ ...s, hidden: [] }))
-            }}
-          >
-            <CircleCheck size={16} aria-hidden="true" />
-            All tasks
-          </button>
-          <button
-            type="button"
-            className={`cal-all ${starredOnly ? "active" : ""}`}
-            aria-pressed={starredOnly}
-            onClick={() => setStarredOnly(true)}
-          >
-            <Star size={16} aria-hidden="true" />
-            Starred
-          </button>
-          <button
-            type="button"
-            className="cal-group"
-            aria-expanded={!store.folded}
-            onClick={() => setStore((s) => ({ ...s, folded: !s.folded }))}
-          >
-            Lists
-            {store.folded ? (
-              <ChevronDown size={16} aria-hidden="true" />
-            ) : (
-              <ChevronUp size={16} aria-hidden="true" />
-            )}
-          </button>
-          {!store.folded &&
-            lists.map((l) => (
-              <label key={l.id}>
-                <input
-                  type="checkbox"
-                  checked={!store.hidden.includes(l.id)}
-                  onChange={(e) =>
-                    setStore((s) => ({
-                      ...s,
-                      hidden: e.target.checked
-                        ? s.hidden.filter((id) => id !== l.id)
-                        : [...s.hidden, l.id],
-                    }))
-                  }
-                />
-                <span>{l.name}</span>
-                <small>{inList(l.id).filter((t) => !t.completed).length}</small>
-              </label>
-            ))}
-          <button
-            type="button"
-            className="cal-newlist"
-            onClick={() => setCreating("list")}
-          >
-            <Plus size={13} aria-hidden="true" />
-            Create new list
-          </button>
-        </aside>
-      )}
+        </button>
+        {!store.folded &&
+          lists.map((l) => (
+            <label key={l.id}>
+              <input
+                type="checkbox"
+                checked={!store.hidden.includes(l.id)}
+                onChange={(e) =>
+                  setStore((s) => ({
+                    ...s,
+                    hidden: e.target.checked
+                      ? s.hidden.filter((id) => id !== l.id)
+                      : [...s.hidden, l.id],
+                  }))
+                }
+              />
+              <span>{l.name}</span>
+              <small>{inList(l.id).filter((t) => !t.completed).length}</small>
+            </label>
+          ))}
+        <button
+          type="button"
+          className="cal-newlist"
+          onClick={() => setCreating("list")}
+        >
+          <Plus size={13} aria-hidden="true" />
+          Create new list
+        </button>
+      </aside>
 
       <div className="cal-board">
         {status === "failed" && (

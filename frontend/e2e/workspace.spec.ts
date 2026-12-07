@@ -160,8 +160,6 @@ test("tasks view has lists and sections", async ({ page }) => {
   await expect(page.getByRole("checkbox", { name: /Coding club/ })).toHaveCount(
     0
   )
-  await page.getByRole("button", { name: "Hide lists panel" }).click()
-  await page.getByRole("button", { name: "Show lists panel" }).click()
   await page
     .getByRole("group", { name: "Calendar sections" })
     .getByRole("button", { name: "Schedule" })
