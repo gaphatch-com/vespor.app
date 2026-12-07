@@ -6,17 +6,22 @@ import {
   ChevronRight,
   ChevronUp,
   CircleCheck,
+  ListPlus,
   Plus,
   Star,
   X,
 } from "lucide-react"
-import { AddDialog, Modal, TaskRow } from "./components"
+import { Modal, TaskRow } from "./components"
+import { ListMenu } from "./list-menu"
+import { TaskDialog, type NewTask } from "./task-dialog"
 import type { Task } from "./model"
 import {
   emptyStore,
   listOf,
+  parentOf,
   PERSONAL,
   sectionOf,
+  sortTasks,
   type ListStore,
   type Named,
 } from "./task-lists"
@@ -79,17 +84,20 @@ function Remove({ label, onClick }: { label: string; onClick: () => void }) {
 /** Names a new list, or a new section inside a chosen list. */
 function NewGroup({
   kind,
+  current,
   lists,
   onSave,
   onClose,
 }: {
   kind: "list" | "section"
+  /** Set when renaming. */
+  current?: string
   lists: Named[]
   onSave: (name: string, list: string) => void
   onClose: () => void
 }) {
   return (
-    <Modal title={`New ${kind}`} onClose={onClose}>
+    <Modal title={current ? `Rename ${kind}` : `New ${kind}`} onClose={onClose}>
       <form
         className="dw-form"
         onSubmit={(e) => {
@@ -103,7 +111,13 @@ function NewGroup({
       >
         <label>
           Name
-          <input name="name" required maxLength={60} autoFocus />
+          <input
+            name="name"
+            required
+            maxLength={60}
+            autoFocus
+            defaultValue={current}
+          />
         </label>
         {kind === "section" && (
           <label>
@@ -118,7 +132,7 @@ function NewGroup({
           </label>
         )}
         <button type="submit" className="cal-today">
-          Create {kind}
+          {current ? "Save" : `Create ${kind}`}
         </button>
       </form>
     </Modal>
@@ -143,6 +157,13 @@ export function TasksBoard({ w }: { w: Workspace }) {
     null
   )
   const [menu, setMenu] = useState(false)
+  const [renaming, setRenaming] = useState<Named | null>(null)
+  const [printing, setPrinting] = useState<string | null>(null)
+  useEffect(() => {
+    if (!printing) return
+    window.print()
+    setPrinting(null)
+  }, [printing])
 
   // `create` returns no id, so the new task is placed once it shows up.
   const pending = useRef<{
@@ -150,7 +171,9 @@ export function TasksBoard({ w }: { w: Workspace }) {
     known: Set<string>
     list: string
     section?: string
+    parent?: string
   } | null>(null)
+  const [subFor, setSubFor] = useState<string | null>(null)
   useEffect(() => {
     const wanted = pending.current
     if (!wanted) return
@@ -163,7 +186,11 @@ export function TasksBoard({ w }: { w: Workspace }) {
       ...s,
       place: {
         ...s.place,
-        [task.id]: { list: wanted.list, section: wanted.section },
+        [task.id]: {
+          list: wanted.list,
+          section: wanted.section,
+          parent: wanted.parent,
+        },
       },
     }))
   }, [w.data.tasks])
@@ -180,9 +207,16 @@ export function TasksBoard({ w }: { w: Workspace }) {
         listOf(t, store, subjects) === id &&
         (!starredOnly || store.starred.includes(t.id))
     )
-  const shown = lists.filter(
-    (l) => !store.hidden.includes(l.id) && (!starredOnly || inList(l.id).length)
-  )
+  const rank = (id: string) => {
+    const at = store.front.indexOf(id)
+    return at < 0 ? store.front.length : at
+  }
+  const shown = lists
+    .filter(
+      (l) =>
+        !store.hidden.includes(l.id) && (!starredOnly || inList(l.id).length)
+    )
+    .sort((a, b) => rank(a.id) - rank(b.id))
 
   function addList(name: string) {
     const id = crypto.randomUUID()
@@ -200,17 +234,28 @@ export function TasksBoard({ w }: { w: Workspace }) {
     }))
   }
 
+  async function clearCompleted(name: string, tasks: Task[]) {
+    const done = tasks.filter((t) => t.completed)
+    const what = `${done.length} completed task${done.length > 1 ? "s" : ""}`
+    if (!window.confirm(`Delete ${what} in ${name}? This cannot be undone.`))
+      return
+    for (const t of done) if (!(await w.remove("tasks", t.id))) return
+  }
+
   async function addTask(
     title: string,
     key: string,
     list: string,
-    section?: string
+    section?: string,
+    parent?: string,
+    extra: Partial<NewTask> = {}
   ) {
     pending.current = {
       title,
       known: new Set(w.data.tasks.map((t) => t.id)),
       list,
       section,
+      parent,
     }
     const saved = await w.create(
       "tasks",
@@ -218,7 +263,8 @@ export function TasksBoard({ w }: { w: Workspace }) {
         title,
         subjectId: subjects.has(list) ? list : null,
         priority: "MEDIUM",
-        dueAt: null,
+        dueAt: extra.dueAt ?? null,
+        details: extra.details ?? null,
       },
       key
     )
@@ -226,12 +272,23 @@ export function TasksBoard({ w }: { w: Workspace }) {
     return saved
   }
 
-  const rows = (tasks: Task[]) =>
-    tasks.map((t) => {
-      const starred = store.starred.includes(t.id)
-      return (
-        <div key={t.id} className="cal-starrow">
+  const row = (t: Task, list: string, children: Task[] | null) => {
+    const starred = store.starred.includes(t.id)
+    return (
+      <div key={t.id}>
+        <div className="cal-starrow">
           <TaskRow task={t} w={w} />
+          {children && !t.completed && (
+            <button
+              type="button"
+              className="cal-star"
+              aria-label={`Add subtask to ${t.title}`}
+              title="Add subtask"
+              onClick={() => setSubFor(subFor === t.id ? null : t.id)}
+            >
+              <ListPlus size={16} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             className={`cal-star ${starred ? "active" : ""}`}
@@ -249,8 +306,34 @@ export function TasksBoard({ w }: { w: Workspace }) {
             <Star size={16} aria-hidden="true" />
           </button>
         </div>
+        {t.details && <p className="cal-details">{t.details}</p>}
+        {(children?.length || subFor === t.id) && (
+          <div className="cal-subtasks">
+            {children?.map((c) => row(c, list, null))}
+            {subFor === t.id && (
+              <QuickAdd
+                label={`New subtask of ${t.title}`}
+                placeholder="Add a subtask"
+                disabled={w.busy}
+                onAdd={(title, key) =>
+                  addTask(title, key, list, undefined, t.id)
+                }
+              />
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
+  /** Top-level rows, each followed by its subtasks. */
+  const rows = (tasks: Task[], list: string, all: Task[]) =>
+    tasks.map((t) =>
+      row(
+        t,
+        list,
+        all.filter((c) => parentOf(c, store, all) === t.id)
       )
-    })
+    )
 
   return (
     <div className="cal-tasks">
@@ -355,38 +438,71 @@ export function TasksBoard({ w }: { w: Workspace }) {
                 <small>{inList(l.id).filter((t) => !t.completed).length}</small>
               </label>
             ))}
-          <QuickAdd
-            label="Create new list"
-            placeholder="Create new list"
-            onAdd={(name) => {
-              addList(name)
-              return true
-            }}
-          />
+          <button
+            type="button"
+            className="cal-newlist"
+            onClick={() => setCreating("list")}
+          >
+            <Plus size={13} aria-hidden="true" />
+            Create new list
+          </button>
         </aside>
       )}
 
       <div className="cal-board">
         {shown.map((l) => {
-          const tasks = inList(l.id)
-          const open = tasks.filter((t) => !t.completed)
-          const done = tasks.filter((t) => t.completed)
+          const sort = store.sort[l.id] ?? "order"
+          const tasks = sortTasks(inList(l.id), sort, store.starred)
+          const top = tasks.filter((t) => !parentOf(t, store, tasks))
+          const open = top.filter((t) => !t.completed)
+          const done = top.filter((t) => t.completed)
           const sections = store.sections[l.id] ?? []
           return (
-            <section key={l.id} className="cal-list" aria-label={l.name}>
+            <section
+              key={l.id}
+              className={`cal-list ${printing === l.id ? "is-printing" : ""}`}
+              aria-label={l.name}
+            >
               <header>
                 <h2>{l.name}</h2>
-                {l.custom && (
-                  <Remove
-                    label={`Delete list ${l.name}`}
-                    onClick={() =>
-                      setStore((s) => ({
-                        ...s,
-                        lists: s.lists.filter((x) => x.id !== l.id),
-                      }))
-                    }
-                  />
-                )}
+                <ListMenu
+                  name={l.name}
+                  sort={sort}
+                  completed={tasks.filter((t) => t.completed).length}
+                  onSort={(next) =>
+                    setStore((s) => ({
+                      ...s,
+                      sort: { ...s.sort, [l.id]: next },
+                    }))
+                  }
+                  onRename={l.custom ? () => setRenaming(l) : undefined}
+                  onDelete={
+                    l.custom
+                      ? () => {
+                          if (
+                            window.confirm(
+                              `Delete the list ${l.name}? Its tasks move to Personal.`
+                            )
+                          )
+                            setStore((s) => ({
+                              ...s,
+                              lists: s.lists.filter((x) => x.id !== l.id),
+                            }))
+                        }
+                      : undefined
+                  }
+                  onFirst={
+                    shown[0].id === l.id
+                      ? undefined
+                      : () =>
+                          setStore((s) => ({
+                            ...s,
+                            front: [l.id, ...s.front.filter((x) => x !== l.id)],
+                          }))
+                  }
+                  onPrint={() => setPrinting(l.id)}
+                  onClearCompleted={() => void clearCompleted(l.name, tasks)}
+                />
               </header>
               <div className="cal-list-items">
                 <QuickAdd
@@ -395,7 +511,11 @@ export function TasksBoard({ w }: { w: Workspace }) {
                   disabled={w.busy}
                   onAdd={(title, key) => addTask(title, key, l.id)}
                 />
-                {rows(open.filter((t) => !sectionOf(t, store, l.id)))}
+                {rows(
+                  open.filter((t) => !sectionOf(t, store, l.id)),
+                  l.id,
+                  tasks
+                )}
                 {!open.length && !sections.length && (
                   <p className="cal-list-empty">
                     {done.length ? "All tasks complete" : "No tasks yet"}
@@ -423,7 +543,9 @@ export function TasksBoard({ w }: { w: Workspace }) {
                     {rows(
                       open.filter(
                         (t) => sectionOf(t, store, l.id) === section.id
-                      )
+                      ),
+                      l.id,
+                      tasks
                     )}
                     <QuickAdd
                       label={`Add a task to section ${section.name}`}
@@ -446,7 +568,7 @@ export function TasksBoard({ w }: { w: Workspace }) {
                 {done.length > 0 && (
                   <details>
                     <summary>Completed ({done.length})</summary>
-                    {rows(done)}
+                    {rows(done, l.id, tasks)}
                   </details>
                 )}
               </div>
@@ -459,8 +581,30 @@ export function TasksBoard({ w }: { w: Workspace }) {
           </p>
         )}
       </div>
+      {renaming && (
+        <NewGroup
+          kind="list"
+          current={renaming.name}
+          lists={lists}
+          onSave={(name) =>
+            setStore((s) => ({
+              ...s,
+              lists: s.lists.map((x) =>
+                x.id === renaming.id ? { ...x, name } : x
+              ),
+            }))
+          }
+          onClose={() => setRenaming(null)}
+        />
+      )}
       {creating === "task" && (
-        <AddDialog kind="tasks" w={w} onClose={() => setCreating(null)} />
+        <TaskDialog
+          lists={lists}
+          onSave={(task, key) =>
+            addTask(task.title, key, task.list, undefined, undefined, task)
+          }
+          onClose={() => setCreating(null)}
+        />
       )}
       {(creating === "list" || creating === "section") && (
         <NewGroup

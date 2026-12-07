@@ -44,6 +44,7 @@ export type Task = {
   title: string
   subjectId?: string | null
   dueAt?: string | null
+  details?: string | null
   priority: "LOW" | "MEDIUM" | "HIGH"
   completed: boolean
 }
