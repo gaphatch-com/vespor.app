@@ -51,3 +51,32 @@ test("a calendar card opens its details", async ({ page }) => {
   await details.getByRole("button", { name: "Close dialog" }).click()
   await expect(details).toHaveCount(0)
 })
+
+test("clicking an empty slot adds a task", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page
+    .locator(".cal-lane")
+    .first()
+    .click({ position: { x: 20, y: 200 } })
+  const add = page.getByRole("dialog", { name: "Add to calendar" })
+  await add.getByRole("tab", { name: "Task" }).click()
+  await add.getByLabel("Name").fill("Read chapter four")
+  await add.getByRole("button", { name: "Save" }).click()
+  await expect(add).toHaveCount(0)
+  await expect(
+    page.getByRole("button", { name: "Read chapter four" })
+  ).toBeVisible()
+})
+
+test("an exam can be added from the calendar", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Add", exact: true }).click()
+  const add = page.getByRole("dialog", { name: "Add to calendar" })
+  await add.getByRole("tab", { name: "Exam" }).click()
+  await add.getByLabel("Name").fill("Unit test two")
+  await add.getByRole("button", { name: "Save" }).click()
+  await expect(add).toHaveCount(0)
+  await expect(
+    page.getByRole("button", { name: /Unit test two/ })
+  ).toBeVisible()
+})

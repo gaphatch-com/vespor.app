@@ -1,9 +1,10 @@
 "use client"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { BookOpen, MapPin, Pencil, Repeat, Trash2, X } from "lucide-react"
 import { DAYS, dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
 import type { CalEvent } from "./calendar"
+import { usePopover } from "./use-popover"
 
 const KIND = { class: "Class", task: "Task", exam: "Assessment" }
 
@@ -23,36 +24,9 @@ export function EventDialog({
   w: Workspace
   onClose: () => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const [editing, setEditing] = useState(false)
   const [failure, setFailure] = useState("")
-  useEffect(() => {
-    const dialog = ref.current
-    dialog?.showModal()
-    return () => dialog?.close()
-  }, [])
-
-  // Beside the clicked card; phones keep the centred dialog.
-  useLayoutEffect(() => {
-    const dialog = ref.current
-    if (!dialog || window.innerWidth < 801) return
-    if (!dialog.open) dialog.showModal()
-    const gap = 8
-    const { offsetWidth: width, offsetHeight: height } = dialog
-    const right = anchor.right + gap
-    const left =
-      right + width <= window.innerWidth - gap
-        ? right
-        : anchor.left - width - gap
-    const clamp = (v: number, size: number, max: number) =>
-      Math.max(gap, Math.min(v, max - size - gap))
-    Object.assign(dialog.style, {
-      position: "fixed",
-      margin: "0",
-      left: `${clamp(left, width, window.innerWidth)}px`,
-      top: `${clamp(anchor.top, height, window.innerHeight)}px`,
-    })
-  }, [anchor, editing, failure])
+  const ref = usePopover(anchor, editing, failure)
 
   // Event ids are "slot-<id>", "task-<id>" or "exam-<id>".
   const id = event.id.slice(event.id.indexOf("-") + 1)

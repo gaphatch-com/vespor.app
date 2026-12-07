@@ -484,3 +484,43 @@ button.cal-chip {
 .dw-dialog.cal-pop {
   box-shadow: 0 12px 40px rgb(0 0 0 / 0.22);
 }
+
+/* Add popover, and the slot it is filling. */
+.cal-pop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cal-pop-kinds {
+  display: flex;
+  gap: 6px;
+}
+.cal-pop-kinds button {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  cursor: pointer;
+}
+.cal-pop-kinds button[aria-selected="true"] {
+  background: rgb(var(--m-mint) / 0.35);
+  font-weight: 600;
+}
+.cal-lane {
+  cursor: pointer;
+}
+.cal-draft {
+  position: absolute;
+  left: 2px;
+  right: 3px;
+  border: 2px dashed rgb(var(--m-mint));
+  border-radius: 10px;
+  background: rgb(var(--m-mint) / 0.2);
+  pointer-events: none;
+}
+.cal-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -145,7 +145,9 @@ export function useWorkspace(preview: boolean) {
     if (savedMarks.status === "fulfilled") {
       setMarks(marksBySlot(savedMarks.value.records))
     }
-    const failed = [...results, savedMarks].filter((r) => r.status === "rejected")
+    const failed = [...results, savedMarks].filter(
+      (r) => r.status === "rejected"
+    )
     if (failed.length) {
       setError(
         `${failed.length} workspace sections couldn't load. Check your connection or sign-in, then retry.`
@@ -347,6 +349,47 @@ export function useWorkspace(preview: boolean) {
       }
     })
   }
+  async function addExam(
+    values: {
+      subjectId: string
+      title: string
+      type: string
+      maxMarks: number
+      when: string
+    },
+    key: string
+  ) {
+    return run(async () => {
+      if (!preview) {
+        await api("assessments", "POST", values, key)
+        await load()
+        return
+      }
+      setData((old) => {
+        const subject = old.subjects.find((s) => s.id === values.subjectId)!
+        const grade = old.grades.find((g) => g.subject.id === subject.id) ?? {
+          subject,
+          result: null,
+        }
+        const exam = {
+          id: key,
+          title: values.title,
+          type: values.type,
+          category: "INTERNAL",
+          maxMarks: values.maxMarks,
+          marksObtained: null,
+          scheduledAt: new Date(`${values.when}T00:00:00`).toISOString(),
+        }
+        return {
+          ...old,
+          grades: [
+            ...old.grades.filter((g) => g.subject.id !== subject.id),
+            { ...grade, assessments: [...(grade.assessments ?? []), exam] },
+          ],
+        }
+      })
+    })
+  }
   async function grade(
     subjectId: string,
     gradeLetter: string,
@@ -399,6 +442,7 @@ export function useWorkspace(preview: boolean) {
     upload,
     download,
     grade,
+    addExam,
     setError,
   }
 }

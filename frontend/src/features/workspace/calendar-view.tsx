@@ -1,11 +1,12 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
 import {
   addDays,
   eventsOn,
+  minutes,
   monthGrid,
   placeTimed,
   rangeLabel,
@@ -14,6 +15,7 @@ import {
   type CalEvent,
   type CalView,
 } from "./calendar"
+import { AddPopover, type Draft } from "./add-popover"
 import { EventDialog } from "./event-dialog"
 import "./calendar-view.css"
 
@@ -43,12 +45,26 @@ function Chip({
 
 const HOUR = 56
 
+/** A one-hour draft starting `at` minutes past midnight. */
+function draftAt(date: string, at: number, anchor: DOMRect): Draft {
+  const time = (m: number) =>
+    `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
+  return {
+    date,
+    start: time(at),
+    end: time(Math.min(at + 60, 23 * 60 + 59)),
+    anchor,
+  }
+}
+
 function TimeGrid({
   days,
   w,
   today,
   onOpenDay,
   onOpen,
+  onAdd,
+  draft,
   subject,
 }: {
   days: Date[]
@@ -56,6 +72,8 @@ function TimeGrid({
   today: string
   onOpenDay?: (d: Date) => void
   onOpen: (e: CalEvent, anchor: DOMRect) => void
+  onAdd: (draft: Draft) => void
+  draft: Draft | null
   subject: (id?: string | null) => string | undefined
 }) {
   const perDay = days.map((d) => eventsOn(w.data, d))
@@ -132,7 +150,35 @@ function TimeGrid({
               key={key}
               className={`cal-lane ${key === today ? "is-today" : ""}`}
               style={{ height: hours.length * HOUR }}
+              onClick={(ev) => {
+                // Empty space only: cards open their own details.
+                if ((ev.target as HTMLElement).closest("button")) return
+                const box = ev.currentTarget.getBoundingClientRect()
+                const half = Math.floor((ev.clientY - box.top) / (HOUR / 2))
+                const at = Math.min(Math.max(half, 0), 47) * 30
+                onAdd(
+                  draftAt(
+                    key,
+                    at,
+                    new DOMRect(
+                      box.left,
+                      box.top + (at / 60) * HOUR,
+                      box.width,
+                      HOUR
+                    )
+                  )
+                )
+              }}
             >
+              {draft?.date === key && (
+                <span
+                  className="cal-draft"
+                  style={{
+                    top: (minutes(draft.start) / 60) * HOUR,
+                    height: HOUR - 2,
+                  }}
+                />
+              )}
               {hours.map((h) => (
                 <i key={h} style={{ top: (h - from) * HOUR }} />
               ))}
@@ -191,6 +237,7 @@ export function CalendarView({ w }: { w: Workspace }) {
     eventsOn(w.data, new Date(`${open.date}T00:00:00`)).find(
       (e) => e.id === open.id
     )
+  const [draft, setDraft] = useState<Draft | null>(null)
   const subject = (id?: string | null) =>
     w.data.subjects.find((s) => s.id === id)?.name
 
@@ -207,6 +254,22 @@ export function CalendarView({ w }: { w: Workspace }) {
           <p aria-live="polite">{rangeLabel(anchor, view)}</p>
         </div>
         <div className="cal-controls">
+          <button
+            type="button"
+            className="cal-today cal-add"
+            onClick={(ev) =>
+              setDraft(
+                draftAt(
+                  dayKey(anchor),
+                  9 * 60,
+                  ev.currentTarget.getBoundingClientRect()
+                )
+              )
+            }
+          >
+            <Plus size={16} aria-hidden="true" />
+            Add
+          </button>
           <button
             type="button"
             className="cal-today"
@@ -260,6 +323,8 @@ export function CalendarView({ w }: { w: Workspace }) {
           today={today}
           onOpenDay={view === "Week" ? openDay : undefined}
           subject={subject}
+          onAdd={setDraft}
+          draft={draft}
           onOpen={(e, anchor) => setOpen({ id: e.id, date: e.date, anchor })}
         />
       )}
@@ -294,6 +359,9 @@ export function CalendarView({ w }: { w: Workspace }) {
             )
           })}
         </div>
+      )}
+      {draft && (
+        <AddPopover draft={draft} w={w} onClose={() => setDraft(null)} />
       )}
       {openEvent && (
         <EventDialog
