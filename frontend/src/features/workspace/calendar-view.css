@@ -710,16 +710,6 @@ button.cal-chip.is-holiday,
 .cal .cal-bar .cal-add {
   margin-left: auto;
 }
-.cal-view {
-  padding: 9px 16px;
-  border: 1px solid rgb(var(--m-line));
-  border-radius: 999px;
-  background: rgb(var(--m-surface));
-  color: rgb(var(--m-ink));
-  font: inherit;
-  cursor: pointer;
-}
-
 .dw-app.dw-workspace-v3 .cal .cal-bar h1 {
   font-size: 26px;
   line-height: 1.2;

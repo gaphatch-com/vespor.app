@@ -86,14 +86,14 @@ test("an exam can be added from the calendar", async ({ page }) => {
 
 test("a month view card opens its details", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByLabel("Calendar view").selectOption("Month")
+  await page.getByRole("button", { name: "Month", exact: true }).click()
   await page.locator(".cal-cell .cal-chip.is-class").first().click()
   await expect(page.getByRole("dialog").getByText(/Weekly on/)).toBeVisible()
 })
 
 test("month view lists a whole day from +N more", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByLabel("Calendar view").selectOption("Month")
+  await page.getByRole("button", { name: "Month", exact: true }).click()
   await page.locator("button.cal-more").first().click()
   await page.getByRole("dialog").locator(".cal-chip").first().click()
   await expect(

@@ -404,16 +404,19 @@ export function CalendarView({
           <Plus size={16} aria-hidden="true" />
           Add
         </button>
-        <select
-          className="cal-view"
-          aria-label="Calendar view"
-          value={view}
-          onChange={(e) => setView(e.target.value as CalView)}
-        >
+        <div className="cal-views" role="group" aria-label="Calendar view">
           {VIEWS.map((v) => (
-            <option key={v}>{v}</option>
+            <button
+              key={v}
+              type="button"
+              className={view === v ? "active" : ""}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {v}
+            </button>
           ))}
-        </select>
+        </div>
         {corner && <div className="cal-corner">{corner}</div>}
       </header>
 
