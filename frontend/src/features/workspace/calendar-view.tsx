@@ -1,8 +1,17 @@
 "use client"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Plus,
+  X,
+} from "lucide-react"
 import { dayKey, type Page } from "./model"
 import { SideRail } from "./side-rail"
+import { TasksBoard } from "./tasks-board"
 import type { Workspace } from "./use-workspace"
 import {
   addDays,
@@ -329,6 +338,7 @@ export function CalendarView({
   corner?: ReactNode
 }) {
   const [view, setView] = useState<CalView>("Week")
+  const [mode, setMode] = useState<"calendar" | "tasks">("calendar")
   const [monthRef, fit] = useCardsPerCell()
   const [anchor, setAnchor] = useState(() => new Date())
   const today = dayKey()
@@ -357,70 +367,96 @@ export function CalendarView({
     <section className="cal" aria-label="Calendar">
       <header className="cal-bar">
         <h1>Calendar</h1>
-        <button
-          type="button"
-          className="cal-today"
-          onClick={() => setAnchor(new Date())}
-        >
-          Today
-        </button>
-        <div className="cal-steps">
-          <button
-            type="button"
-            className="cal-step"
-            aria-label={`Previous ${view.toLowerCase()}`}
-            onClick={() => setAnchor((a) => stepDate(a, view, -1))}
-          >
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="cal-step"
-            aria-label={`Next ${view.toLowerCase()}`}
-            onClick={() => setAnchor((a) => stepDate(a, view, 1))}
-          >
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </div>
-        <p className="cal-range" aria-live="polite">
-          {rangeLabel(anchor, view)}
-        </p>
-        {view !== "Month" && (
-          <span className="cal-weekno">Week {weekNumber(anchor)}</span>
-        )}
-        <button
-          type="button"
-          className="cal-today cal-add"
-          onClick={(ev) =>
-            setDraft(
-              draftAt(
-                dayKey(anchor),
-                9 * 60,
-                ev.currentTarget.getBoundingClientRect()
-              )
-            )
-          }
-        >
-          <Plus size={16} aria-hidden="true" />
-          Add
-        </button>
-        <div className="cal-views" role="group" aria-label="Calendar view">
-          {VIEWS.map((v) => (
+        {mode === "calendar" && (
+          <>
             <button
-              key={v}
               type="button"
-              className={view === v ? "active" : ""}
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
+              className="cal-today"
+              onClick={() => setAnchor(new Date())}
             >
-              {v}
+              Today
+            </button>
+            <div className="cal-steps">
+              <button
+                type="button"
+                className="cal-step"
+                aria-label={`Previous ${view.toLowerCase()}`}
+                onClick={() => setAnchor((a) => stepDate(a, view, -1))}
+              >
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="cal-step"
+                aria-label={`Next ${view.toLowerCase()}`}
+                onClick={() => setAnchor((a) => stepDate(a, view, 1))}
+              >
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="cal-range" aria-live="polite">
+              {rangeLabel(anchor, view)}
+            </p>
+            {view !== "Month" && (
+              <span className="cal-weekno">Week {weekNumber(anchor)}</span>
+            )}
+            <button
+              type="button"
+              className="cal-today cal-add"
+              onClick={(ev) =>
+                setDraft(
+                  draftAt(
+                    dayKey(anchor),
+                    9 * 60,
+                    ev.currentTarget.getBoundingClientRect()
+                  )
+                )
+              }
+            >
+              <Plus size={16} aria-hidden="true" />
+              Add
+            </button>
+            <div className="cal-views" role="group" aria-label="Calendar range">
+              {VIEWS.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={view === v ? "active" : ""}
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <div className="cal-views cal-mode" role="group" aria-label="Show">
+          {(
+            [
+              ["calendar", "Calendar view", CalendarDays],
+              ["tasks", "Tasks view", CircleCheck],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={mode === id ? "active" : ""}
+              aria-label={label}
+              title={label}
+              aria-pressed={mode === id}
+              onClick={() => setMode(id)}
+            >
+              <Icon size={18} aria-hidden="true" />
             </button>
           ))}
         </div>
         {corner && <div className="cal-corner">{corner}</div>}
       </header>
 
-      {view !== "Month" && (
+      {mode === "tasks" && <TasksBoard w={w} />}
+
+      {mode === "calendar" && view !== "Month" && (
         <TimeGrid
           days={
             view === "Day"
@@ -439,7 +475,7 @@ export function CalendarView({
         />
       )}
 
-      {view === "Month" && (
+      {mode === "calendar" && view === "Month" && (
         <div className="cal-month" ref={monthRef}>
           {WEEKDAYS.map((d) => (
             <span key={d} className="cal-dow">

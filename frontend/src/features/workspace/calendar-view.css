@@ -749,7 +749,7 @@ button.cal-chip.is-holiday,
     flex-shrink: 0;
   }
 }
-@container cal-bar (max-width: 1200px) {
+@container cal-bar (max-width: 1300px) {
   .dw-app.dw-workspace-v3 .cal .cal-corner button.dw-search {
     flex: 0 0 44px;
     width: 44px;
@@ -764,9 +764,13 @@ button.cal-chip.is-holiday,
     display: none;
   }
 }
-@container cal-bar (max-width: 990px) {
-  .dw-app.dw-workspace-v3 .cal .cal-bar h1,
+@container cal-bar (max-width: 1100px) {
   .dw-app.dw-workspace-v3 .cal .cal-bar .cal-weekno {
+    display: none;
+  }
+}
+@container cal-bar (max-width: 990px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar h1 {
     display: none;
   }
   .cal .cal-bar .cal-range {
@@ -975,4 +979,157 @@ button.cal-chip.is-holiday,
     justify-self: start;
     margin: 0;
   }
+}
+
+/* Tasks view: one list per subject. */
+.cal .cal-bar .cal-mode button {
+  display: grid;
+  place-items: center;
+  padding: 6px 12px;
+}
+.cal .cal-bar h1 + .cal-mode {
+  margin-left: auto;
+}
+.cal-board {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  overflow-x: auto;
+}
+.cal-list {
+  display: flex;
+  flex: 0 0 290px;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 18px;
+  border-radius: 24px;
+  background: rgb(var(--m-surface));
+}
+.dw-app.dw-workspace-v3 .cal-list h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.cal-list-items {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dw-app.dw-workspace-v3 .cal-list .dw-task-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 10px;
+  padding: 12px 0;
+}
+.dw-app.dw-workspace-v3 .cal-list .dw-task-copy > span {
+  display: none;
+}
+.dw-app.dw-workspace-v3 .cal-list .dw-pill {
+  grid-column: 2;
+  justify-self: start;
+  margin: 0;
+}
+.cal-list-empty,
+.cal-list summary {
+  color: rgb(var(--m-ink-muted));
+}
+.cal-list summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.cal-tasks {
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+}
+@media (min-width: 801px) {
+  .cal-tasks {
+    height: calc(100dvh - 150px);
+  }
+}
+.cal-lists {
+  display: flex;
+  flex: 0 0 200px;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.cal-all {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--m-mint) / 0.35);
+  color: rgb(var(--m-ink));
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.dw-app.dw-workspace-v3 .cal-lists h2 {
+  margin: 12px 8px 4px;
+  font-size: 14px;
+}
+.cal-lists label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+.cal-lists label span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-lists small {
+  color: rgb(var(--m-ink-muted));
+}
+.cal-quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-list .cal-quick {
+  padding: 0;
+}
+.cal-quick input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font: inherit;
+}
+.cal-list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cal-section {
+  margin-top: 14px;
+}
+.dw-app.dw-workspace-v3 .cal-section h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.cal-remove {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+  cursor: pointer;
+}
+.cal-lists input[type="checkbox"] {
+  accent-color: rgb(var(--m-mint));
 }
