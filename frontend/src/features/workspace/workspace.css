@@ -3149,3 +3149,28 @@
     margin-left: auto;
   }
 }
+
+/* Home: the greeting and search sit on a card joined to the sidebar. */
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3 .dw-body > .dw-topbar:has(.dw-header-greeting > *) {
+    flex: none;
+    height: 118px;
+    margin: -30px -30px 0 -98px;
+    padding: 14px 62px 14px 130px;
+    background: rgb(var(--m-surface));
+    border-radius: 0 0 36px 36px;
+  }
+  /* The search needs an edge of its own on the white card. */
+  .dw-app.dw-workspace-v3
+    .dw-body
+    > .dw-topbar:has(.dw-header-greeting > *)
+    :is(.dw-search, .dw-header-bell) {
+    background: rgb(var(--m-line) / 0.35);
+  }
+}
+@media (min-width: 1101px) {
+  .dw-app.dw-workspace-v3
+    .dw-body:has(> .dw-topbar .dw-header-greeting > *) {
+    overflow: visible;
+  }
+}
