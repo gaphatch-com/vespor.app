@@ -1,12 +1,11 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { dayKey } from "./model"
 import type { Workspace } from "./use-workspace"
 import {
   addDays,
   eventsOn,
-  hourRange,
   monthGrid,
   placeTimed,
   rangeLabel,
@@ -45,7 +44,17 @@ function TimeGrid({
   subject: (id?: string | null) => string | undefined
 }) {
   const perDay = days.map((d) => eventsOn(w.data, d))
-  const [from, to] = hourRange(perDay.flat())
+  const from = 0
+  const to = 24
+  const bodyRef = useRef<HTMLDivElement>(null)
+  // Open at the morning (or an hour before now when today is shown).
+  useEffect(() => {
+    const t = new Date()
+    const showsToday = days.some((d) => dayKey(d) === today)
+    const hour = showsToday ? Math.max(t.getHours() - 1, 0) : 7
+    if (bodyRef.current) bodyRef.current.scrollTop = hour * HOUR
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days.length])
   const hours = Array.from({ length: to - from }, (_, i) => from + i)
   const now = new Date()
   const nowTop = ((now.getHours() * 60 + now.getMinutes()) / 60 - from) * HOUR
@@ -85,11 +94,15 @@ function TimeGrid({
           ))}
         </div>
       )}
-      <div className="cal-body" style={{ gridTemplateColumns: cols }}>
+      <div
+        className="cal-body"
+        ref={bodyRef}
+        style={{ gridTemplateColumns: cols }}
+      >
         <div className="cal-hours">
           {hours.map((h) => (
             <span key={h} style={{ height: HOUR }}>
-              {h === 0 ? "" : `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`}
+              {`${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`}
             </span>
           ))}
         </div>

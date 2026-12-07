@@ -164,14 +164,3 @@ export function placeTimed(events: CalEvent[]): Placed[] {
   flush()
   return timed
 }
-
-/** Hour range (start inclusive, end exclusive) to draw for the given events. */
-export function hourRange(events: CalEvent[]): [number, number] {
-  let lo = 8
-  let hi = 18
-  for (const e of placeTimed(events)) {
-    lo = Math.min(lo, Math.floor(e.from / 60))
-    hi = Math.max(hi, Math.ceil(e.to / 60))
-  }
-  return [Math.max(lo, 0), Math.min(Math.max(hi, lo + 1), 24)]
-}
