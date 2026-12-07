@@ -6,7 +6,6 @@ import {
   BookOpen,
   CalendarDays,
   Check,
-  ChevronLeft,
   ChevronRight,
   Clock3,
   FileText,
@@ -28,8 +27,6 @@ import {
   Panel,
   TaskRow,
 } from "./components"
-const PLAN_VIEWS = ["Day", "Week", "7 days", "Schedule"] as const
-type PlanViewMode = (typeof PLAN_VIEWS)[number]
 export function PlanView({
   w,
   add,
@@ -38,17 +35,12 @@ export function PlanView({
   add: (e: Entity) => void
 }) {
   // The class being dragged and the day it is hovering over.
-  const [view, setView] = useState<PlanViewMode>("Week")
-  const [focusDay, setFocusDay] = useState(weekday())
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<string | null>(null)
   function moveTo(id: string, day: string) {
     const slot = w.data.slots.find((s) => s.id === id)
     if (slot && slot.day !== day && !w.busy) void w.update("slots", id, { day })
   }
-  const today = DAYS.indexOf(weekday())
-  const fromToday = [...DAYS.slice(today), ...DAYS.slice(0, today)]
-  const shown = view === "Day" ? [focusDay] : view === "Week" ? DAYS : fromToday
   return (
     <>
       <PageTitle
@@ -58,42 +50,8 @@ export function PlanView({
         action={<AddButton onClick={() => add("slots")}>Add class</AddButton>}
       />
       <div className="pg-stack">
-        <div className="pg-views">
-          <div role="tablist" aria-label="Timetable view">
-            {PLAN_VIEWS.map((v) => (
-              <button
-                key={v}
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setView(v)}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-          {view === "Day" && (
-            <div className="pg-day-nav">
-              <button
-                aria-label="Previous day"
-                disabled={DAYS.indexOf(focusDay) === 0}
-                onClick={() => setFocusDay(DAYS[DAYS.indexOf(focusDay) - 1])}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                aria-label="Next day"
-                disabled={DAYS.indexOf(focusDay) === DAYS.length - 1}
-                onClick={() => setFocusDay(DAYS[DAYS.indexOf(focusDay) + 1])}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
-        </div>
-        <div
-          className={`pg-week ${view === "Day" ? "pg-view-day" : ""} ${view === "Schedule" ? "pg-view-schedule" : ""}`}
-        >
-          {shown.map((day) => {
+        <div className="pg-week">
+          {DAYS.map((day) => {
             const slots = w.data.slots
               .filter((s) => s.day === day)
               .sort((a, b) => a.startTime.localeCompare(b.startTime))

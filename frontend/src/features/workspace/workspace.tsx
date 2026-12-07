@@ -26,6 +26,7 @@ import {
 } from "./academic-views"
 import { NotesView } from "./notes-view"
 import { CalendarView } from "./calendar-view"
+import { SideRail } from "./side-rail"
 import { FocusView, LifeView } from "./daily-views"
 import { SettingsDialog } from "./settings-dialog"
 import { WorkspaceSearch } from "./workspace-search"
@@ -268,9 +269,7 @@ function WorkspaceScreen({
           <WorkspaceHeader
             name={name}
             showGreeting={page === "Today"}
-            title={
-              page === "Focus" || page === "Life Track" ? page : undefined
-            }
+            title={page === "Focus" || page === "Life Track" ? page : undefined}
             tasks={w.data.tasks}
             onSearch={() => setSearchOpen(true)}
             onTasks={() => navigate("Tasks")}
@@ -371,6 +370,7 @@ function WorkspaceScreen({
           )}
         </main>
       </div>
+      {page !== "Calendar" && <SideRail w={w} onNavigate={navigate} />}
       <MobileNav
         page={page}
         openTasks={openTasks}

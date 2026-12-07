@@ -26,6 +26,7 @@ import {
   type CalEvent,
   type CalView,
 } from "./calendar"
+import { allowDrop, dragProps, drop } from "./calendar-drag"
 import { AddPopover, type Draft } from "./add-popover"
 import { usePopover } from "./use-popover"
 import { EventDialog } from "./event-dialog"
@@ -44,6 +45,7 @@ function Chip({
   return (
     <button
       type="button"
+      {...dragProps(e)}
       onClick={(ev) => onOpen(ev.currentTarget)}
       className={`cal-chip is-${e.kind} ${e.done ? "is-done" : ""}`}
     >
@@ -142,7 +144,11 @@ function TimeGrid({
             )}
           </div>
           {untimed.map((evs, i) => (
-            <div key={i}>
+            <div
+              key={i}
+              onDragOver={allowDrop}
+              onDrop={(ev) => drop(ev, w, dayKey(days[i]))}
+            >
               {(expanded ? evs : evs.slice(0, 1)).map((e) => (
                 <Chip
                   key={e.id}
@@ -183,6 +189,17 @@ function TimeGrid({
               key={key}
               className={`cal-lane ${key === today ? "is-today" : ""}`}
               style={{ height: hours.length * HOUR }}
+              onDragOver={allowDrop}
+              onDrop={(ev) => {
+                const box = ev.currentTarget.getBoundingClientRect()
+                drop(ev, w, key, (grab) => {
+                  // Snap to the half hour nearest the card's top edge.
+                  const half = Math.round(
+                    (ev.clientY - grab - box.top) / (HOUR / 2)
+                  )
+                  return Math.min(Math.max(half, 0), 47) * 30
+                })
+              }}
               onClick={(ev) => {
                 // Empty space only: cards open their own details.
                 if ((ev.target as HTMLElement).closest("button")) return
@@ -223,6 +240,7 @@ function TimeGrid({
               {placeTimed(perDay[i]).map((e) => (
                 <button
                   type="button"
+                  {...dragProps(e)}
                   onClick={(ev) =>
                     onOpen(e, ev.currentTarget.getBoundingClientRect())
                   }
@@ -491,6 +509,8 @@ export function CalendarView({
               <div
                 key={key}
                 className={`cal-cell ${outside ? "is-outside" : ""} ${key === today ? "is-today" : ""}`}
+                onDragOver={allowDrop}
+                onDrop={(ev) => drop(ev, w, key)}
                 onClick={(ev) => {
                   if (!(ev.target as HTMLElement).closest("button")) openDay(d)
                 }}

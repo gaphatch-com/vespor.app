@@ -3218,3 +3218,17 @@
     font-size: 26px;
   }
 }
+
+/* Outside the calendar the quick rail is fixed to the window's right edge. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 > .cal-rail {
+    position: fixed;
+    top: 108px;
+    right: 0;
+    bottom: 8px;
+    z-index: 30;
+  }
+  .dw-app.dw-workspace-v3:has(> .cal-rail:not(.is-hidden)) .dw-main {
+    margin-right: 32px;
+  }
+}

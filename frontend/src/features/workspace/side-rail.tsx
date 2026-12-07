@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   BookOpen,
   ChevronLeft,
@@ -32,9 +32,11 @@ export function SideRail({
 }) {
   const [tool, setTool] = useState<Tool | null>(null)
   const [apps, setApps] = useState(false)
-  const [hidden, setHidden] = useState(
-    () => localStorage.getItem("vespor-rail") === "closed"
-  )
+  const [hidden, setHidden] = useState(false)
+  // Read after mount: the server has no localStorage.
+  useEffect(() => {
+    setHidden(localStorage.getItem("vespor-rail") === "closed")
+  }, [])
   function toggle() {
     localStorage.setItem("vespor-rail", hidden ? "open" : "closed")
     setTool(null)

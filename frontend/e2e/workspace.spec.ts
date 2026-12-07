@@ -250,3 +250,20 @@ test("finishing a repeating task creates the next one", async ({ page }) => {
   ).toBeVisible()
   await expect(list.getByText("Completed (1)")).toBeVisible()
 })
+
+test("a class can be dragged to another day", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  const lanes = page.locator(".cal-lane")
+  const card = lanes.nth(0).locator("button.cal-event").last()
+  const title = await card.locator("strong").innerText()
+  const before = await lanes.nth(5).locator("button.cal-event").count()
+  await card.scrollIntoViewIfNeeded()
+  const from = (await card.boundingBox())!
+  const to = (await lanes.nth(5).boundingBox())!
+  await card.dragTo(lanes.nth(5), {
+    sourcePosition: { x: 10, y: 5 },
+    targetPosition: { x: 10, y: from.y - to.y + 5 },
+  })
+  await expect(lanes.nth(5).locator("button.cal-event")).toHaveCount(before + 1)
+  await expect(lanes.nth(5).getByText(title)).toBeVisible()
+})
