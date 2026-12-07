@@ -14,17 +14,30 @@ import {
   type CalEvent,
   type CalView,
 } from "./calendar"
+import { EventDialog } from "./event-dialog"
 import "./calendar-view.css"
 
 const VIEWS: CalView[] = ["Day", "Week", "Month"]
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-function Chip({ e }: { e: CalEvent }) {
+function Chip({
+  e,
+  onOpen,
+}: {
+  e: CalEvent
+  onOpen?: (el: HTMLElement) => void
+}) {
+  // A button on the time grid; plain inside a month cell, which is one.
+  const Tag = onOpen ? "button" : "div"
   return (
-    <div className={`cal-chip is-${e.kind} ${e.done ? "is-done" : ""}`}>
+    <Tag
+      type={onOpen ? "button" : undefined}
+      onClick={onOpen && ((ev) => onOpen(ev.currentTarget as HTMLElement))}
+      className={`cal-chip is-${e.kind} ${e.done ? "is-done" : ""}`}
+    >
       {e.start && <small>{e.start}</small>}
       <span>{e.title}</span>
-    </div>
+    </Tag>
   )
 }
 
@@ -35,12 +48,14 @@ function TimeGrid({
   w,
   today,
   onOpenDay,
+  onOpen,
   subject,
 }: {
   days: Date[]
   w: Workspace
   today: string
   onOpenDay?: (d: Date) => void
+  onOpen: (e: CalEvent, anchor: DOMRect) => void
   subject: (id?: string | null) => string | undefined
 }) {
   const perDay = days.map((d) => eventsOn(w.data, d))
@@ -88,7 +103,11 @@ function TimeGrid({
               {evs
                 .filter((e) => !e.start)
                 .map((e) => (
-                  <Chip key={e.id} e={e} />
+                  <Chip
+                    key={e.id}
+                    e={e}
+                    onOpen={(el) => onOpen(e, el.getBoundingClientRect())}
+                  />
                 ))}
             </div>
           ))}
@@ -123,7 +142,11 @@ function TimeGrid({
                   <em className="cal-now" style={{ top: nowTop }} />
                 )}
               {placeTimed(perDay[i]).map((e) => (
-                <article
+                <button
+                  type="button"
+                  onClick={(ev) =>
+                    onOpen(e, ev.currentTarget.getBoundingClientRect())
+                  }
                   key={e.id}
                   className={`cal-event is-${e.kind}`}
                   style={{
@@ -143,7 +166,7 @@ function TimeGrid({
                       ? ` · ${subject(e.subjectId)}`
                       : ""}
                   </small>
-                </article>
+                </button>
               ))}
             </div>
           )
@@ -157,6 +180,17 @@ export function CalendarView({ w }: { w: Workspace }) {
   const [view, setView] = useState<CalView>("Week")
   const [anchor, setAnchor] = useState(() => new Date())
   const today = dayKey()
+  const [open, setOpen] = useState<{
+    id: string
+    date: string
+    anchor: DOMRect
+  } | null>(null)
+  // Read from live data so the popup follows edits and closes after delete.
+  const openEvent =
+    open &&
+    eventsOn(w.data, new Date(`${open.date}T00:00:00`)).find(
+      (e) => e.id === open.id
+    )
   const subject = (id?: string | null) =>
     w.data.subjects.find((s) => s.id === id)?.name
 
@@ -226,6 +260,7 @@ export function CalendarView({ w }: { w: Workspace }) {
           today={today}
           onOpenDay={view === "Week" ? openDay : undefined}
           subject={subject}
+          onOpen={(e, anchor) => setOpen({ id: e.id, date: e.date, anchor })}
         />
       )}
 
@@ -259,6 +294,15 @@ export function CalendarView({ w }: { w: Workspace }) {
             )
           })}
         </div>
+      )}
+      {openEvent && (
+        <EventDialog
+          key={openEvent.id}
+          anchor={open.anchor}
+          event={openEvent}
+          w={w}
+          onClose={() => setOpen(null)}
+        />
       )}
     </section>
   )

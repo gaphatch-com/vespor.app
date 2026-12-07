@@ -42,3 +42,12 @@ test("the header search opens a subject", async ({ page }) => {
     page.getByRole("heading", { name: "Computer Networks" })
   ).toBeVisible()
 })
+
+test("a calendar card opens its details", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.locator("button.cal-event").first().click()
+  const details = page.getByRole("dialog")
+  await expect(details.getByText(/Weekly on/)).toBeVisible()
+  await details.getByRole("button", { name: "Close dialog" }).click()
+  await expect(details).toHaveCount(0)
+})
