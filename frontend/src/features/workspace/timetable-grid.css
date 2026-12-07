@@ -19,8 +19,8 @@
 .tt tr:first-child > * {
   border-top: 0;
 }
-.tt tr > :first-child {
-  width: 112px;
+.tt tr > th:first-child {
+  width: 132px;
   border-left: 0;
 }
 .tt tr > :last-child {
@@ -31,28 +31,33 @@
 }
 .tt thead th {
   padding: 14px 6px;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.tt thead th.today {
-  background: rgb(var(--m-mint) / 0.35);
+  font-variant-numeric: tabular-nums;
 }
 .tt tbody th {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  height: 74px;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tt tbody th.today {
+  background: rgb(var(--m-mint) / 0.35);
 }
 .tt td.drop {
   background: rgb(var(--m-mint) / 0.25);
 }
-.tt-break td,
-.tt-break th {
+.tt thead th.tt-break {
+  width: 56px;
   color: rgb(var(--m-ink-muted));
+  font-size: 11px;
+  font-weight: 500;
 }
-.tt-break td {
+.tt td.tt-break {
+  color: rgb(var(--m-ink-muted));
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  writing-mode: vertical-rl;
+  width: 56px;
 }
 .tt-class {
   position: relative;
