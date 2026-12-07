@@ -3,6 +3,8 @@ import type { Task } from "./model"
 import {
   emptyStore,
   listOf,
+  moveBefore,
+  nextDue,
   PERSONAL,
   sectionOf,
   sortTasks,
@@ -45,5 +47,18 @@ describe("sortTasks", () => {
     expect(ids("title")).toEqual(["a", "b"])
     expect(ids("date")).toEqual(["a", "b"])
     expect(ids("starred", ["a", "b"])).toEqual(["b", "a"])
+  })
+})
+
+describe("repeat and reorder", () => {
+  it("steps the due date, clamping short months", () => {
+    const jan31 = new Date(2027, 0, 31, 18).toISOString()
+    expect(new Date(nextDue(jan31, "daily")).getDate()).toBe(1)
+    expect(new Date(nextDue(jan31, "weekly")).getDate()).toBe(7)
+    expect(new Date(nextDue(jan31, "monthly")).getDate()).toBe(28)
+  })
+  it("moves a list to where it was dropped", () => {
+    expect(moveBefore(["a", "b", "c"], "c", "a")).toEqual(["c", "a", "b"])
+    expect(moveBefore(["a", "b", "c"], "a", "c")).toEqual(["b", "c", "a"])
   })
 })

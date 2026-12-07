@@ -1069,7 +1069,7 @@ button.cal-chip.is-holiday,
   gap: 8px;
 }
 .cal-all,
-.cal-fold {
+.cal-group {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1085,7 +1085,7 @@ button.cal-chip.is-holiday,
 .cal-all.active {
   background: rgb(var(--m-mint) / 0.35);
 }
-.cal-fold {
+.cal-group {
   justify-content: space-between;
   margin-top: 10px;
 }
@@ -1310,6 +1310,58 @@ button.cal-chip.is-holiday,
   .cal-list.is-printing .cal-quick,
   .cal-list.is-printing .cal-menu,
   .cal-list.is-printing .cal-star {
+    display: none;
+  }
+}
+.cal-list header.cal-drag {
+  cursor: grab;
+}
+
+/* Phones: the lists panel stacks above the board. */
+@media (max-width: 800px) {
+  .cal-tasks {
+    flex-direction: column;
+  }
+  .dw-app.dw-workspace-v3 .cal-lists {
+    flex: 0 0 auto;
+    max-height: 45dvh;
+  }
+  .cal-board {
+    flex: none;
+    min-height: 60dvh;
+  }
+  .cal-list {
+    flex-basis: 82vw;
+  }
+}
+
+/* Phones: range on its own line, search beside the bell, tighter Due strip. */
+@media (max-width: 800px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar > .cal-range {
+    display: block;
+    order: -1;
+    width: 100%;
+  }
+  .dw-app.dw-workspace-v3 .cal .cal-corner .dw-topbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .cal-grid .cal-chip {
+    padding: 4px;
+  }
+  .cal-grid .cal-chip > :not(:last-child) {
+    display: none;
+  }
+  .cal-grid .cal-fold {
+    padding: 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 800px) {
+  .cal-word {
     display: none;
   }
 }

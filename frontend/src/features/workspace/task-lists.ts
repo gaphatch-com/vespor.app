@@ -16,9 +16,39 @@ export type ListStore = {
   sort: Record<string, Sort>
   /** Lists moved to the front, newest first. */
   front: string[]
+  /** Rule for the task that is currently open in a repeating series. */
+  repeat: Record<string, Repeat>
 }
 
 export const PERSONAL = "personal"
+export type Repeat = "daily" | "weekly" | "monthly"
+
+/** The same time on the next day, week or month; month ends are clamped. */
+export function nextDue(due: string, repeat: Repeat) {
+  const d = new Date(due)
+  if (repeat === "daily") d.setDate(d.getDate() + 1)
+  else if (repeat === "weekly") d.setDate(d.getDate() + 7)
+  else {
+    const day = d.getDate()
+    d.setDate(1)
+    d.setMonth(d.getMonth() + 1)
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+    d.setDate(Math.min(day, last))
+  }
+  return d.toISOString()
+}
+
+/** Move `id` to where `over` is. */
+export function moveBefore(order: string[], id: string, over: string) {
+  const from = order.indexOf(id)
+  const to = order.indexOf(over)
+  if (from < 0 || to < 0 || from === to) return order
+  const next = [...order]
+  next.splice(from, 1)
+  next.splice(to, 0, id)
+  return next
+}
+
 export const SORTS = [
   ["order", "My order"],
   ["date", "Date"],
@@ -47,6 +77,7 @@ export const emptyStore: ListStore = {
   closed: false,
   sort: {},
   front: [],
+  repeat: {},
 }
 
 /** A deleted list or subject drops its tasks back into Personal. */

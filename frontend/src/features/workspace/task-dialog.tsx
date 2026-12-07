@@ -2,13 +2,14 @@
 import { useRef, useState } from "react"
 import { Modal } from "./components"
 import { dayKey } from "./model"
-import type { Named } from "./task-lists"
+import type { Named, Repeat } from "./task-lists"
 
 export type NewTask = {
   title: string
   details: string | null
   dueAt: string | null
   list: string
+  repeat?: Repeat
 }
 
 /** Title, date and time, description and list, as in Google Tasks. */
@@ -39,6 +40,8 @@ export function TaskDialog({
         details: String(form.get("details")).trim() || null,
         dueAt: date ? new Date(`${date}T${time}:00`).toISOString() : null,
         list: String(form.get("list")),
+        // A repeat needs a date to count from.
+        repeat: (date && (form.get("repeat") as Repeat)) || undefined,
       },
       key.current
     )
@@ -70,6 +73,15 @@ export function TaskDialog({
             onChange={(e) => setAllDay(e.target.checked)}
           />
           All day
+        </label>
+        <label>
+          Repeat
+          <select name="repeat">
+            <option value="">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
         </label>
         <label>
           Description

@@ -156,7 +156,8 @@ function TimeGrid({
                   className="cal-fold"
                   onClick={() => setExpanded(true)}
                 >
-                  +{evs.length - 1} more
+                  +{evs.length - 1}
+                  <span className="cal-word"> more</span>
                 </button>
               )}
             </div>

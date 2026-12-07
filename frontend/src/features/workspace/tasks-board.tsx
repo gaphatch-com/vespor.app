@@ -16,18 +16,17 @@ import { ListMenu } from "./list-menu"
 import { TaskDialog, type NewTask } from "./task-dialog"
 import type { Task } from "./model"
 import {
-  emptyStore,
   listOf,
+  moveBefore,
+  nextDue,
   parentOf,
   PERSONAL,
   sectionOf,
   sortTasks,
-  type ListStore,
   type Named,
 } from "./task-lists"
+import { useTaskBoard } from "./use-task-board"
 import type { Workspace } from "./use-workspace"
-
-const KEY = "vespor-task-lists"
 
 /** One input that submits on Enter; clears only when `onAdd` succeeds. */
 function QuickAdd({
@@ -141,17 +140,7 @@ function NewGroup({
 
 /** Tasks inside the calendar: lists on the left, sections inside each list. */
 export function TasksBoard({ w }: { w: Workspace }) {
-  const [store, setStore] = useState<ListStore>(() => {
-    try {
-      return {
-        ...emptyStore,
-        ...JSON.parse(localStorage.getItem(KEY) ?? "{}"),
-      }
-    } catch {
-      return emptyStore
-    }
-  })
-  useEffect(() => localStorage.setItem(KEY, JSON.stringify(store)), [store])
+  const [store, setStore, status] = useTaskBoard(w.preview)
   const [starredOnly, setStarredOnly] = useState(false)
   const [creating, setCreating] = useState<"task" | "list" | "section" | null>(
     null
@@ -172,7 +161,9 @@ export function TasksBoard({ w }: { w: Workspace }) {
     list: string
     section?: string
     parent?: string
+    repeat?: NewTask["repeat"]
   } | null>(null)
+  const [dragging, setDragging] = useState<string | null>(null)
   const [subFor, setSubFor] = useState<string | null>(null)
   useEffect(() => {
     const wanted = pending.current
@@ -184,6 +175,9 @@ export function TasksBoard({ w }: { w: Workspace }) {
     pending.current = null
     setStore((s) => ({
       ...s,
+      repeat: wanted.repeat
+        ? { ...s.repeat, [task.id]: wanted.repeat }
+        : s.repeat,
       place: {
         ...s.place,
         [task.id]: {
@@ -193,7 +187,7 @@ export function TasksBoard({ w }: { w: Workspace }) {
         },
       },
     }))
-  }, [w.data.tasks])
+  }, [w.data.tasks, setStore])
 
   const subjects = new Set(w.data.subjects.map((s) => s.id))
   const lists: (Named & { custom?: boolean })[] = [
@@ -256,6 +250,7 @@ export function TasksBoard({ w }: { w: Workspace }) {
       list,
       section,
       parent,
+      repeat: extra.repeat,
     }
     const saved = await w.create(
       "tasks",
@@ -271,6 +266,40 @@ export function TasksBoard({ w }: { w: Workspace }) {
     if (!saved) pending.current = null
     return saved
   }
+
+  // A finished repeating task is followed by the next one in the series.
+  const rolling = useRef(false)
+  useEffect(() => {
+    if (status !== "ready" || w.busy || rolling.current) return
+    const done = w.data.tasks.find(
+      (t) => t.completed && t.dueAt && store.repeat[t.id]
+    )
+    if (!done) return
+    rolling.current = true
+    const at = store.place[done.id]
+    void addTask(
+      done.title,
+      // Fixed per task, so two open tabs cannot create it twice.
+      `repeat-${done.id}`,
+      listOf(done, store, subjects),
+      at?.section,
+      at?.parent,
+      {
+        repeat: store.repeat[done.id],
+        dueAt: nextDue(done.dueAt!, store.repeat[done.id]),
+        details: done.details,
+      }
+    ).then((saved) => {
+      rolling.current = false
+      if (saved)
+        setStore((s) => {
+          const repeat = { ...s.repeat }
+          delete repeat[done.id]
+          return { ...s, repeat }
+        })
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w.data.tasks, w.busy, status, store.repeat])
 
   const row = (t: Task, list: string, children: Task[] | null) => {
     const starred = store.starred.includes(t.id)
@@ -334,6 +363,9 @@ export function TasksBoard({ w }: { w: Workspace }) {
         all.filter((c) => parentOf(c, store, all) === t.id)
       )
     )
+
+  if (status === "loading")
+    return <p className="cal-list-empty">Loading your lists…</p>
 
   return (
     <div className="cal-tasks">
@@ -408,7 +440,7 @@ export function TasksBoard({ w }: { w: Workspace }) {
           </button>
           <button
             type="button"
-            className="cal-fold"
+            className="cal-group"
             aria-expanded={!store.folded}
             onClick={() => setStore((s) => ({ ...s, folded: !s.folded }))}
           >
@@ -450,6 +482,11 @@ export function TasksBoard({ w }: { w: Workspace }) {
       )}
 
       <div className="cal-board">
+        {status === "failed" && (
+          <p role="alert" className="cal-list-empty">
+            Your lists couldn&apos;t be saved or loaded. Reload to try again.
+          </p>
+        )}
         {shown.map((l) => {
           const sort = store.sort[l.id] ?? "order"
           const tasks = sortTasks(inList(l.id), sort, store.starred)
@@ -462,8 +499,29 @@ export function TasksBoard({ w }: { w: Workspace }) {
               key={l.id}
               className={`cal-list ${printing === l.id ? "is-printing" : ""}`}
               aria-label={l.name}
+              onDragOver={(e) => dragging && e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault()
+                if (!dragging) return
+                const order = shown.map((x) => x.id)
+                setStore((s) => ({
+                  ...s,
+                  front: moveBefore(order, dragging, l.id),
+                }))
+                setDragging(null)
+              }}
             >
-              <header>
+              <header
+                className="cal-drag"
+                draggable
+                title="Drag to move this list"
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move"
+                  e.dataTransfer.setData("text/plain", l.id)
+                  setDragging(l.id)
+                }}
+                onDragEnd={() => setDragging(null)}
+              >
                 <h2>{l.name}</h2>
                 <ListMenu
                   name={l.name}

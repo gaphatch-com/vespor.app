@@ -249,6 +249,7 @@ model User {
   resourceLinks          ResourceLink[]
   expenses               Expense[]
   holidays               Holiday[]
+  taskBoard              TaskBoard?
   groupMessages          GroupMessage[]
   votes                  Vote[]
   reportsFiled           Report[]                @relation("ReportsFiled")
@@ -2045,4 +2046,16 @@ model Holiday {
 
   @@index([userId, date])
   @@map("holidays")
+}
+
+// Task lists, sections, subtask links, stars and repeat rules from the
+// calendar's tasks view: one JSON document per student.
+model TaskBoard {
+  userId    String   @id @map("user_id")
+  data      Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("task_boards")
 }

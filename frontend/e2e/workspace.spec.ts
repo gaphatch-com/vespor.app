@@ -222,3 +222,31 @@ test("the list menu renames and moves a list", async ({ page }) => {
     .click()
   await expect(page.locator(".cal-list h2").first()).toHaveText("Robotics")
 })
+
+test("a list can be dragged to a new place", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Tasks view" }).click()
+  const heading = (name: string) =>
+    page.locator(".cal-list header.cal-drag", { hasText: name })
+  await heading("Data Structures").dragTo(heading("Personal"))
+  await expect(page.locator(".cal-list h2").first()).toHaveText(
+    "Data Structures"
+  )
+})
+
+test("finishing a repeating task creates the next one", async ({ page }) => {
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page.getByRole("button", { name: "Tasks view" }).click()
+  await page.getByRole("button", { name: "Create", exact: true }).click()
+  await page.getByRole("button", { name: "New task", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Title").fill("Water plants")
+  await dialog.getByLabel("Repeat").selectOption("daily")
+  await dialog.getByRole("button", { name: "Save" }).click()
+  const list = page.getByRole("region", { name: "Personal" })
+  await list.getByRole("button", { name: "Complete Water plants" }).click()
+  await expect(
+    list.getByRole("button", { name: "Complete Water plants" })
+  ).toBeVisible()
+  await expect(list.getByText("Completed (1)")).toBeVisible()
+})
