@@ -1,4 +1,4 @@
-import type { DragEvent } from "react"
+import type { DragEvent, PointerEvent as ReactPointerEvent } from "react"
 import { minutes, type CalEvent } from "./calendar"
 import { DAYS } from "./model"
 import type { Workspace } from "./use-workspace"
@@ -75,4 +75,55 @@ export function drop(
     if (next.day !== slot.day || next.startTime !== slot.startTime)
       void w.update("slots", key, next)
   }
+}
+
+/**
+ * Drag a class card's top or bottom edge to change when it starts or ends,
+ * in quarter hours. A class repeats weekly, so every week changes.
+ */
+export function startResize(
+  ev: ReactPointerEvent<HTMLElement>,
+  w: Workspace,
+  id: string,
+  edge: "start" | "end",
+  hourHeight: number
+) {
+  ev.preventDefault()
+  ev.stopPropagation()
+  const handle = ev.currentTarget
+  const card = handle.parentElement
+  const key = id.slice("slot-".length)
+  const slot = w.data.slots.find((s) => s.id === key)
+  if (!card || !slot || w.busy || ev.button !== 0) return
+  const from = minutes(slot.startTime)
+  const to = minutes(slot.endTime)
+  const { top, height } = card.style
+  const y = ev.clientY
+  let next = { from, to }
+  handle.setPointerCapture(ev.pointerId)
+
+  const move = (m: PointerEvent) => {
+    const delta = Math.round((((m.clientY - y) / hourHeight) * 60) / 15) * 15
+    next =
+      edge === "start"
+        ? { from: Math.min(Math.max(from + delta, 0), to - 15), to }
+        : { from, to: Math.max(Math.min(to + delta, 24 * 60 - 1), from + 15) }
+    card.style.top = `${(next.from / 60) * hourHeight}px`
+    card.style.height = `${((next.to - next.from) / 60) * hourHeight - 2}px`
+  }
+  const stop = (end: PointerEvent) => {
+    handle.removeEventListener("pointermove", move)
+    handle.removeEventListener("pointerup", stop)
+    handle.removeEventListener("pointercancel", stop)
+    Object.assign(card.style, { top, height })
+    if (end.type === "pointerup" && (next.from !== from || next.to !== to))
+      void w.update("slots", key, {
+        day: slot.day,
+        startTime: clock(next.from),
+        endTime: clock(next.to),
+      })
+  }
+  handle.addEventListener("pointermove", move)
+  handle.addEventListener("pointerup", stop)
+  handle.addEventListener("pointercancel", stop)
 }

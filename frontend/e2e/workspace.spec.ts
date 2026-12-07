@@ -282,8 +282,9 @@ test("a class can be dragged to another day", async ({ page }) => {
   const from = (await card.boundingBox())!
   const to = (await lanes.nth(5).boundingBox())!
   await card.dragTo(lanes.nth(5), {
-    sourcePosition: { x: 10, y: 5 },
-    targetPosition: { x: 10, y: from.y - to.y + 5 },
+    // Below the 8px resize strip on the card's top edge.
+    sourcePosition: { x: 10, y: 14 },
+    targetPosition: { x: 10, y: from.y - to.y + 14 },
   })
   await expect(lanes.nth(5).locator("button.cal-event")).toHaveCount(before + 1)
   await expect(lanes.nth(5).getByText(title)).toBeVisible()
@@ -325,4 +326,23 @@ test("a custom table can be created and filled", async ({ page }) => {
   await expect(page.getByLabel("Row 1, column 1", { exact: true })).toHaveValue(
     "Maths"
   )
+})
+
+test("a class is lengthened by dragging its bottom edge", async ({ page }) => {
+  await page.goto("/workspace/preview", { waitUntil: "networkidle" })
+  await page
+    .getByRole("navigation", { name: "Workspace" })
+    .getByRole("button", { name: "Calendar", exact: true })
+    .click()
+  const card = page.locator(".cal-event.is-class").first()
+  await card.scrollIntoViewIfNeeded()
+  const before = await card.getAttribute("title")
+  const edge = (await card.locator(".cal-resize.is-end").boundingBox())!
+  const x = edge.x + edge.width / 2
+  const y = edge.y + edge.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 52, { steps: 5 })
+  await page.mouse.up()
+  await expect(card).not.toHaveAttribute("title", before!)
 })

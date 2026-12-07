@@ -30,7 +30,7 @@ import {
   type CalEvent,
   type CalView,
 } from "./calendar"
-import { allowDrop, dragProps, drop } from "./calendar-drag"
+import { allowDrop, dragProps, drop, startResize } from "./calendar-drag"
 import { AddPopover, type Draft } from "./add-popover"
 import { usePopover } from "./use-popover"
 import { EventDialog } from "./event-dialog"
@@ -267,6 +267,19 @@ function TimeGrid({
                       ? ` · ${subject(e.subjectId)}`
                       : ""}
                   </small>
+                  {e.kind === "class" &&
+                    (["start", "end"] as const).map((edge) => (
+                      <span
+                        key={edge}
+                        className={`cal-resize is-${edge}`}
+                        aria-hidden="true"
+                        onPointerDown={(ev) =>
+                          startResize(ev, w, e.id, edge, HOUR)
+                        }
+                        onMouseDown={(ev) => ev.preventDefault()}
+                        onClick={(ev) => ev.stopPropagation()}
+                      />
+                    ))}
                 </button>
               ))}
             </div>
