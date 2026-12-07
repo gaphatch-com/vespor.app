@@ -267,3 +267,35 @@ test("a class can be dragged to another day", async ({ page }) => {
   await expect(lanes.nth(5).locator("button.cal-event")).toHaveCount(before + 1)
   await expect(lanes.nth(5).getByText(title)).toBeVisible()
 })
+
+test("a timetable class can be edited and selected", async ({ page }) => {
+  await openSubjects(page)
+  await page.getByRole("tab", { name: /Timetable/ }).click()
+  await page.locator(".tt-class").first().click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Room").fill("Hall 9")
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(page.locator(".tt-class").first()).toContainText("Hall 9")
+  await page.getByRole("button", { name: "Select", exact: true }).click()
+  await page.locator(".tt-class").first().click()
+  await expect(page.getByText("1 selected")).toBeVisible()
+  page.on("dialog", (d) => void d.accept())
+  const before = await page.locator(".tt-class").count()
+  await page.getByRole("button", { name: "Delete", exact: true }).click()
+  await expect(page.locator(".tt-class")).toHaveCount(before - 1)
+})
+
+test("a custom table can be created and filled", async ({ page }) => {
+  await openSubjects(page)
+  await page.getByRole("tab", { name: /Timetable/ }).click()
+  await page.getByRole("button", { name: "New table" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Name").fill("Exam plan")
+  await dialog.getByRole("button", { name: "Create table" }).click()
+  await page.getByLabel("Row 1, column 1", { exact: true }).fill("Maths")
+  await page.getByRole("button", { name: "Add column" }).click()
+  await expect(page.getByLabel("Column 5 name")).toBeVisible()
+  await expect(page.getByLabel("Row 1, column 1", { exact: true })).toHaveValue(
+    "Maths"
+  )
+})

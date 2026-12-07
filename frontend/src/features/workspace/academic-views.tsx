@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { subjectName, type Entity } from "./model"
 import { taskCounts } from "./dashboard"
+import { CustomTables } from "./custom-tables"
 import { TimetableGrid } from "./timetable-grid"
 import { Tiles } from "./tiles"
 import "./pages.css"
@@ -43,6 +44,7 @@ export function PlanView({
       />
       <div className="pg-stack">
         <TimetableGrid w={w} />
+        <CustomTables w={w} />
       </div>
     </>
   )

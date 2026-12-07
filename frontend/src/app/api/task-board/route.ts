@@ -34,6 +34,19 @@ const Board = z
     front: ids,
     folded: z.boolean(),
     closed: z.boolean(),
+    tables: z
+      .array(
+        z
+          .object({
+            id,
+            name: z.string().max(120),
+            columns: z.array(z.string().max(120)).min(1).max(12),
+            rows: z.array(z.array(z.string().max(500)).max(12)).max(60),
+          })
+          .strict()
+      )
+      .max(30)
+      .default([]),
   })
   .strict()
 

@@ -2,7 +2,16 @@ import type { Task } from "./model"
 
 export type Named = { id: string; name: string }
 /** Lists and sections have no backend yet, so they live on this device. */
+export type CustomTable = {
+  id: string
+  name: string
+  columns: string[]
+  rows: string[][]
+}
+
 export type ListStore = {
+  /** The student's own timetables: study plans, exam dates and so on. */
+  tables: CustomTable[]
   lists: Named[]
   sections: Record<string, Named[]>
   /** Which custom list and section a task was added to. */
@@ -68,6 +77,7 @@ export function sortTasks(tasks: Task[], sort: Sort, starred: string[]) {
   })
 }
 export const emptyStore: ListStore = {
+  tables: [],
   lists: [],
   sections: {},
   place: {},

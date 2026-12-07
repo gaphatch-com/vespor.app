@@ -115,3 +115,135 @@
 .tt-empty {
   color: rgb(var(--m-ink-muted));
 }
+.tt-wrap {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.tt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.tt-tools button,
+.tt-tools select {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 999px;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  font: inherit;
+  cursor: pointer;
+}
+.tt-tools :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tt-day {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.tt-class.picked {
+  outline: 2px solid rgb(var(--m-ink));
+  outline-offset: -2px;
+}
+.tt-add {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 62px;
+  border: 1px dashed rgb(var(--m-line));
+  border-radius: 12px;
+  background: none;
+  color: rgb(var(--m-ink-muted));
+  cursor: pointer;
+  opacity: 0;
+}
+.tt td:hover .tt-add,
+.tt-add:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .tt-add {
+    opacity: 1;
+  }
+}
+.tt-mine {
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.tt-mine h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.tt-mine button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tt-custom {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.tt-custom > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tt-custom header input {
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font:
+    700 16px var(--font-display),
+    sans-serif;
+}
+.tt-free th input,
+.tt-free textarea {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  resize: vertical;
+}
+.tt-free tbody td {
+  height: auto;
+}
+.tt-free th {
+  position: relative;
+}
+.tt-free th > button,
+.tt-end button {
+  border: 0;
+  background: none;
+  color: rgb(var(--m-ink-muted));
+  cursor: pointer;
+}
+.tt-free th > button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.tt-free .tt-end {
+  width: 44px;
+}
+/* The schedule and own tables sit centred in the page. */
+.tt-wrap {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+}
