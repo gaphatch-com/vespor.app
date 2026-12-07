@@ -242,6 +242,7 @@ model User {
   subjectResults         SubjectResult[]
   notificationPref       NotificationPref?
   pushTokens             PushToken[]
+  integrations           Integration[]
   pushDeliveries         PushDelivery[]
   idempotencyKeys        IdempotencyKey[]
   habits                 Habit[]
@@ -1400,6 +1401,22 @@ model PushToken {
 
   @@index([userId])
   @@map("push_tokens")
+}
+
+/// A third-party account the student connected (Google Calendar). Only the
+/// refresh token is kept, encrypted; the provider's data is never stored.
+model Integration {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  provider     String // google_calendar
+  refreshToken String   @map("refresh_token")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@map("integrations")
 }
 
 // One row per push actually sent (or claimed). The unique key is what makes
