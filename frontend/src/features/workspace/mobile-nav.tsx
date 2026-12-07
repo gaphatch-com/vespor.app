@@ -57,7 +57,9 @@ export function MobileNav({
     if (!more) setHelp(false)
   }, [more])
   const isOn = (p: Page) =>
-    p === "Subjects" ? inSubjectsGroup(page) : p === page
+    p === "Subjects"
+      ? inSubjectsGroup(page)
+      : p === page || (p === "Calendar" && page === "Plan")
   function go(p: Page) {
     if (p === "Settings") {
       setMore(false)

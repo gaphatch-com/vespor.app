@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { needsOnboarding } from "@/features/onboarding/draft"
@@ -17,15 +17,10 @@ import {
 import { useWorkspace } from "./use-workspace"
 import type { Entity, Page } from "./model"
 import { AddDialog } from "./components"
-import {
-  FilesView,
-  MarksView,
-  PlanView,
-  SubjectsView,
-  TasksView,
-} from "./academic-views"
+import { FilesView, MarksView, SubjectsView, TasksView } from "./academic-views"
 import { NotesView } from "./notes-view"
-import { CalendarView } from "./calendar-view"
+import { CalendarView, type CalendarMode } from "./calendar-view"
+import { CalendarSubmenu } from "./calendar-submenu"
 import { SideRail } from "./side-rail"
 import { FocusView, LifeView } from "./daily-views"
 import { SettingsDialog } from "./settings-dialog"
@@ -148,6 +143,9 @@ function WorkspaceScreen({
     const saved = localStorage.getItem("vespor-page") as Page | null
     if (saved && PAGES.includes(saved)) setPage(saved)
   }, [])
+  const [calendarMode, setCalendarMode] = useState<"calendar" | "tasks">(
+    "calendar"
+  )
   const [add, setAdd] = useState<Entity | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [search, setSearch] = useState("")
@@ -193,10 +191,18 @@ function WorkspaceScreen({
     window.scrollTo({ top: 0 })
     return true
   }
+  // The timetable is its own page so a refresh reopens it.
+  const shownMode: CalendarMode = page === "Plan" ? "timetable" : calendarMode
+  function showCalendar(mode: CalendarMode) {
+    if (mode === "timetable") return void navigate("Plan")
+    if (navigate("Calendar")) setCalendarMode(mode)
+  }
   const openTasks = w.data.tasks.filter((t) => !t.completed).length
   // Subjects stays lit for every page filed under it.
   const isActive = (label: string) =>
-    label === "Subjects" ? inSubjectsGroup(page) : label === page
+    label === "Subjects"
+      ? inSubjectsGroup(page)
+      : label === page || (label === "Calendar" && page === "Plan")
   return (
     <div
       className={`mint mint-auto dw-app dw-workspace-v3 ${navExpanded ? "dw-nav-expanded" : ""}`}
@@ -235,20 +241,28 @@ function WorkspaceScreen({
                 const { name: label, icon: Icon } = item
                 const shown = "label" in item ? item.label : label
                 return (
-                  <button
-                    key={label}
-                    aria-label={shown}
-                    onClick={() => navigate(label)}
-                    className={isActive(label) ? "active" : ""}
-                    aria-current={isActive(label) ? "page" : undefined}
-                  >
-                    <Icon size={18} />
-                    <span>{shown}</span>
-                    {label === "Subjects" && openTasks > 0 && (
-                      <small>{openTasks}</small>
+                  <Fragment key={label}>
+                    <button
+                      aria-label={shown}
+                      onClick={() =>
+                        label === "Calendar"
+                          ? showCalendar("calendar")
+                          : navigate(label)
+                      }
+                      className={isActive(label) ? "active" : ""}
+                      aria-current={isActive(label) ? "page" : undefined}
+                    >
+                      <Icon size={18} />
+                      <span>{shown}</span>
+                      {label === "Subjects" && openTasks > 0 && (
+                        <small>{openTasks}</small>
+                      )}
+                      {isActive(label) && <span className="dw-active-dot" />}
+                    </button>
+                    {label === "Calendar" && isActive(label) && (
+                      <CalendarSubmenu mode={shownMode} onMode={showCalendar} />
                     )}
-                    {isActive(label) && <span className="dw-active-dot" />}
-                  </button>
+                  </Fragment>
                 )
               })}
             </div>
@@ -265,7 +279,9 @@ function WorkspaceScreen({
         </div>
       </aside>
       <div className="dw-body">
-        {inSubjectsGroup(page) || page === "Calendar" ? null : (
+        {inSubjectsGroup(page) ||
+        page === "Calendar" ||
+        page === "Plan" ? null : (
           <WorkspaceHeader
             name={name}
             showGreeting={page === "Today"}
@@ -314,7 +330,6 @@ function WorkspaceScreen({
               )}
               {inSubjectsGroup(page) && page !== "Subjects" && (
                 <SubjectShell page={page} w={w} navigate={navigate}>
-                  {page === "Plan" && <PlanView w={w} add={setAdd} />}
                   {page === "Tasks" && (
                     <TasksView w={w} add={setAdd} search={search} />
                   )}
@@ -349,8 +364,10 @@ function WorkspaceScreen({
                   }
                 />
               )}
-              {page === "Calendar" && (
+              {(page === "Calendar" || page === "Plan") && (
                 <CalendarView
+                  mode={shownMode}
+                  onMode={showCalendar}
                   w={w}
                   onNavigate={navigate}
                   corner={
@@ -370,7 +387,9 @@ function WorkspaceScreen({
           )}
         </main>
       </div>
-      {page !== "Calendar" && <SideRail w={w} onNavigate={navigate} />}
+      {page !== "Calendar" && page !== "Plan" && (
+        <SideRail w={w} onNavigate={navigate} />
+      )}
       <MobileNav
         page={page}
         openTasks={openTasks}

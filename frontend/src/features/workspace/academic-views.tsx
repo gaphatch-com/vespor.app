@@ -15,8 +15,6 @@ import {
 } from "lucide-react"
 import { subjectName, type Entity } from "./model"
 import { taskCounts } from "./dashboard"
-import { CustomTables } from "./custom-tables"
-import { TimetableGrid } from "./timetable-grid"
 import { Tiles } from "./tiles"
 import "./pages.css"
 import type { Workspace } from "./use-workspace"
@@ -28,27 +26,6 @@ import {
   Panel,
   TaskRow,
 } from "./components"
-export function PlanView({
-  w,
-  add,
-}: {
-  w: Workspace
-  add: (e: Entity) => void
-}) {
-  return (
-    <>
-      <PageTitle
-        eyebrow="A little structure, a lighter week"
-        title="Class schedule"
-        action={<AddButton onClick={() => add("slots")}>Add class</AddButton>}
-      />
-      <div className="pg-stack">
-        <TimetableGrid w={w} />
-        <CustomTables w={w} />
-      </div>
-    </>
-  )
-}
 export { SubjectsView } from "./subjects-view"
 export function TasksView({
   w,

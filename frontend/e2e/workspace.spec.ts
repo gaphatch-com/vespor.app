@@ -133,7 +133,10 @@ test("the side rail plus opens the apps window", async ({ page }) => {
 
 test("tasks view has lists and sections", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("button", { name: "Tasks view" }).click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Tasks" })
+    .click()
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tasks")
   await page.getByRole("button", { name: "Create new list" }).click()
   const naming = page.getByRole("dialog")
@@ -159,7 +162,10 @@ test("tasks view has lists and sections", async ({ page }) => {
   )
   await page.getByRole("button", { name: "Hide lists panel" }).click()
   await page.getByRole("button", { name: "Show lists panel" }).click()
-  await page.getByRole("button", { name: "Calendar view" }).click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Schedule" })
+    .click()
   await expect(
     page.getByRole("button", { name: "Week", exact: true })
   ).toBeVisible()
@@ -167,7 +173,10 @@ test("tasks view has lists and sections", async ({ page }) => {
 
 test("the Create menu makes a list and a section", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("button", { name: "Tasks view" }).click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Tasks" })
+    .click()
   for (const [kind, name] of [
     ["list", "Placements"],
     ["section", "Round one"],
@@ -188,7 +197,10 @@ test("the Create menu makes a list and a section", async ({ page }) => {
 
 test("a task takes subtasks and a description", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("button", { name: "Tasks view" }).click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Tasks" })
+    .click()
   await page.getByRole("button", { name: "Create", exact: true }).click()
   await page.getByRole("button", { name: "New task", exact: true }).click()
   const dialog = page.getByRole("dialog")
@@ -208,7 +220,10 @@ test("a task takes subtasks and a description", async ({ page }) => {
 
 test("the list menu renames and moves a list", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("button", { name: "Tasks view" }).click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Tasks" })
+    .click()
   await page.getByRole("button", { name: "Create new list" }).click()
   await page.getByRole("dialog").getByLabel("Name").fill("Club")
   await page.getByRole("button", { name: "Create list" }).click()
@@ -225,7 +240,10 @@ test("the list menu renames and moves a list", async ({ page }) => {
 
 test("a list can be dragged to a new place", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("button", { name: "Tasks view" }).click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Tasks" })
+    .click()
   const heading = (name: string) =>
     page.locator(".cal-list header.cal-drag", { hasText: name })
   await heading("Data Structures").dragTo(heading("Personal"))
@@ -236,7 +254,10 @@ test("a list can be dragged to a new place", async ({ page }) => {
 
 test("finishing a repeating task creates the next one", async ({ page }) => {
   await page.getByRole("button", { name: "Calendar" }).first().click()
-  await page.getByRole("button", { name: "Tasks view" }).click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Tasks" })
+    .click()
   await page.getByRole("button", { name: "Create", exact: true }).click()
   await page.getByRole("button", { name: "New task", exact: true }).click()
   const dialog = page.getByRole("dialog")
@@ -269,8 +290,11 @@ test("a class can be dragged to another day", async ({ page }) => {
 })
 
 test("a timetable class can be edited and selected", async ({ page }) => {
-  await openSubjects(page)
-  await page.getByRole("tab", { name: /Timetable/ }).click()
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Timetable" })
+    .click()
   await page.locator(".tt-class").first().click()
   const dialog = page.getByRole("dialog")
   await dialog.getByLabel("Room").fill("Hall 9")
@@ -286,8 +310,11 @@ test("a timetable class can be edited and selected", async ({ page }) => {
 })
 
 test("a custom table can be created and filled", async ({ page }) => {
-  await openSubjects(page)
-  await page.getByRole("tab", { name: /Timetable/ }).click()
+  await page.getByRole("button", { name: "Calendar" }).first().click()
+  await page
+    .getByRole("group", { name: "Calendar sections" })
+    .getByRole("button", { name: "Timetable" })
+    .click()
   await page.getByRole("button", { name: "New table" }).click()
   const dialog = page.getByRole("dialog")
   await dialog.getByLabel("Name").fill("Exam plan")

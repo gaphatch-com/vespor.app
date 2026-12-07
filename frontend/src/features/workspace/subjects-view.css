@@ -1091,7 +1091,8 @@
     background: color-mix(in srgb, rgb(var(--m-line)) 30%, rgb(var(--m-bg)));
     isolation: isolate;
     border-radius: 0;
-    box-shadow: 0 0 0 100vmax color-mix(in srgb, rgb(var(--m-line)) 30%, rgb(var(--m-bg)));
+    box-shadow: 0 0 0 100vmax
+      color-mix(in srgb, rgb(var(--m-line)) 30%, rgb(var(--m-bg)));
     clip-path: inset(0 -100vmax);
   }
   .sx > .sx-pill::after {
@@ -1112,7 +1113,8 @@
     border-radius: 0;
     isolation: isolate;
     background: color-mix(in srgb, rgb(var(--m-line)) 30%, rgb(var(--m-bg)));
-    box-shadow: 0 0 0 100vmax color-mix(in srgb, rgb(var(--m-line)) 30%, rgb(var(--m-bg)));
+    box-shadow: 0 0 0 100vmax
+      color-mix(in srgb, rgb(var(--m-line)) 30%, rgb(var(--m-bg)));
     clip-path: inset(0 -100vmax);
   }
   .dw-app .sx-dock .dw-subtabs.stacked {
@@ -1710,7 +1712,10 @@
 
 /* Corner pills show the search as an icon only. */
 @media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3 :is(.sx-corner, .sx-notch-pill) .dw-topbar .dw-search {
+  .dw-app.dw-workspace-v3
+    :is(.sx-corner, .sx-notch-pill)
+    .dw-topbar
+    .dw-search {
     flex: none;
     justify-content: center;
     width: 45px;

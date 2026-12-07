@@ -1,12 +1,6 @@
 "use client"
 import { Fragment } from "react"
-import {
-  BookOpen,
-  CalendarDays,
-  Folder,
-  GraduationCap,
-  type LucideIcon,
-} from "lucide-react"
+import { BookOpen, Folder, GraduationCap, type LucideIcon } from "lucide-react"
 import type { Page } from "./model"
 import { attendanceBySubject } from "./dashboard"
 import type { Workspace } from "./use-workspace"
@@ -24,7 +18,6 @@ type Section = {
 }
 const SECTIONS: Section[] = [
   { label: "Subjects", page: "Subjects", icon: BookOpen, on: ["Subjects"] },
-  { label: "Timetable", page: "Plan", icon: CalendarDays, on: ["Plan"] },
   {
     label: "Study",
     page: "Tasks",
@@ -58,18 +51,13 @@ export function SubjectTabs({
   w: Workspace
   navigate: (p: Page) => unknown
 }) {
-  const { subjects, slots, tasks } = w.data
+  const { subjects, tasks } = w.data
   const open = tasks.filter((t) => !t.completed).length
   const summary: Record<string, { tone: Tone; value: string; note: string }> = {
     Subjects: {
       tone: "mint",
       value: `${subjects.length}`,
       note: subjects.length === 1 ? "subject" : "subjects",
-    },
-    Timetable: {
-      tone: "sky",
-      value: `${slots.length}`,
-      note: "classes a week",
     },
     Study: { tone: "butter", value: `${open}`, note: "open tasks" },
     Files: { tone: "sky", value: "", note: "your files" },

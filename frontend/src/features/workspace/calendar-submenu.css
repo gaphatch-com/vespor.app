@@ -1,0 +1,64 @@
+.cal-sub {
+  display: none;
+}
+@media (min-width: 801px) {
+  .dw-app.dw-nav-expanded .cal-sub {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 6px 22px;
+    padding-left: 10px;
+    border-left: 2px solid rgb(var(--m-line));
+  }
+}
+.cal-sub button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: rgb(var(--m-ink));
+  text-align: left;
+  cursor: pointer;
+}
+.cal-sub button:hover,
+.cal-sub button.active {
+  background: rgb(var(--m-mint) / 0.35);
+}
+.cal-sub svg {
+  flex: none;
+  margin-top: 1px;
+}
+.cal-sub span {
+  display: grid;
+}
+.cal-sub strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cal-sub small {
+  font-size: 11px;
+  color: rgb(var(--m-ink-muted));
+}
+
+/* Closed sidebar: icons only, so every view stays reachable. */
+@media (min-width: 801px) {
+  .dw-app:not(.dw-nav-expanded) .cal-sub {
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+  }
+  .dw-app:not(.dw-nav-expanded) .cal-sub button {
+    justify-content: center;
+    width: 36px;
+  }
+  .dw-app:not(.dw-nav-expanded) .cal-sub span {
+    display: none;
+  }
+  /* The sidebar replaces the switch in the bar; phones still need it. */
+  .dw-app.dw-workspace-v3 .cal-bar .cal-mode {
+    display: none;
+  }
+}

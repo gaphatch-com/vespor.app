@@ -1365,3 +1365,27 @@ button.cal-chip.is-holiday,
     display: none;
   }
 }
+
+.cal-timetable {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding-bottom: 24px;
+  overflow: auto;
+}
+
+/* Three view buttons and the clock: tighten the bar so nothing is cut off. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .cal > .cal-bar {
+    gap: 8px;
+  }
+  .dw-app.dw-workspace-v3 .cal .cal-corner .dw-topbar {
+    gap: 4px;
+  }
+}
+@container cal-bar (max-width: 1240px) {
+  .dw-app .cal .cal-bar .cal-weekno {
+    display: none;
+  }
+}

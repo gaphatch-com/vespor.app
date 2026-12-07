@@ -300,10 +300,7 @@ export function FocusView({ w }: { w: Workspace }) {
   const week = weekFocus(w.data.sessions)
   return (
     <>
-      <PageTitle
-        eyebrow="A little time, well spent"
-        title="Focus"
-      />
+      <PageTitle eyebrow="A little time, well spent" title="Focus" />
       <div className="pg-grid pg-bento">
         <div className="pg-stack">
           <div className="pg-timer">
@@ -368,10 +365,7 @@ export function FocusView({ w }: { w: Workspace }) {
 export function SettingsView({ w }: { w: Workspace }) {
   return (
     <>
-      <PageTitle
-        eyebrow="Make room for your kind of day"
-        title="Settings"
-      />
+      <PageTitle eyebrow="Make room for your kind of day" title="Settings" />
       <Panel title="Appearance">
         <ThemeSwitch />
       </Panel>

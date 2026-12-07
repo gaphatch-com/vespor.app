@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   CalendarDays,
+  Table2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -10,6 +11,9 @@ import {
   X,
 } from "lucide-react"
 import { dayKey, type Page } from "./model"
+import { ClassDialog } from "./class-dialog"
+import { CustomTables } from "./custom-tables"
+import { TimetableGrid } from "./timetable-grid"
 import { SideRail } from "./side-rail"
 import { TasksBoard } from "./tasks-board"
 import type { Workspace } from "./use-workspace"
@@ -239,12 +243,12 @@ function TimeGrid({
                 )}
               {placeTimed(perDay[i]).map((e) => (
                 <button
+                  key={e.id}
                   type="button"
                   {...dragProps(e)}
                   onClick={(ev) =>
                     onOpen(e, ev.currentTarget.getBoundingClientRect())
                   }
-                  key={e.id}
                   className={`cal-event is-${e.kind}`}
                   style={{
                     top: (e.from / 60 - from) * HOUR,
@@ -346,18 +350,24 @@ function DayList({
   )
 }
 
+export type CalendarMode = "calendar" | "tasks" | "timetable"
+
 export function CalendarView({
   w,
   corner,
   onNavigate,
+  mode,
+  onMode: setMode,
 }: {
+  mode: CalendarMode
+  onMode: (mode: CalendarMode) => void
   w: Workspace
   onNavigate: (page: Page) => void
   /** Search and reminders, shown at the end of the calendar's own bar. */
   corner?: ReactNode
 }) {
   const [view, setView] = useState<CalView>("Week")
-  const [mode, setMode] = useState<"calendar" | "tasks">("calendar")
+  const [addingClass, setAddingClass] = useState(false)
   const [monthRef, fit] = useCardsPerCell()
   const [anchor, setAnchor] = useState(() => new Date())
   const today = dayKey()
@@ -385,7 +395,23 @@ export function CalendarView({
   return (
     <section className="cal" aria-label="Calendar">
       <header className="cal-bar">
-        <h1>{mode === "tasks" ? "Tasks" : "Calendar"}</h1>
+        <h1>
+          {mode === "tasks"
+            ? "Tasks"
+            : mode === "timetable"
+              ? "Timetable"
+              : "Calendar"}
+        </h1>
+        {mode === "timetable" && (
+          <button
+            type="button"
+            className="cal-today cal-add"
+            onClick={() => setAddingClass(true)}
+          >
+            <Plus size={16} aria-hidden="true" />
+            Add class
+          </button>
+        )}
         {mode === "calendar" && (
           <>
             <button
@@ -455,6 +481,7 @@ export function CalendarView({
             [
               ["calendar", "Calendar view", CalendarDays],
               ["tasks", "Tasks view", CircleCheck],
+              ["timetable", "Timetable view", Table2],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -474,6 +501,20 @@ export function CalendarView({
       </header>
 
       {mode === "tasks" && <TasksBoard w={w} />}
+
+      {mode === "timetable" && (
+        <div className="cal-timetable">
+          <TimetableGrid w={w} />
+          <CustomTables w={w} />
+        </div>
+      )}
+      {addingClass && (
+        <ClassDialog
+          draft={{ day: "MON", startTime: "09:00", endTime: "10:00" }}
+          w={w}
+          onClose={() => setAddingClass(false)}
+        />
+      )}
 
       {mode === "calendar" && view !== "Month" && (
         <TimeGrid
