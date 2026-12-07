@@ -76,3 +76,31 @@ describe("calendar", () => {
     expect(rangeLabel(new Date(2026, 11, 7), "Week")).toContain("13")
   })
 })
+
+import { hourRange, placeTimed, type CalEvent } from "./calendar"
+const ev = (id: string, start: string, end: string): CalEvent => ({
+  id,
+  kind: "class",
+  title: id,
+  date: "2026-12-07",
+  start,
+  end,
+})
+describe("time grid", () => {
+  it("puts overlapping events in separate lanes", () => {
+    const p = placeTimed([
+      ev("a", "09:00", "10:00"),
+      ev("b", "09:30", "10:30"),
+      ev("c", "11:00", "12:00"),
+    ])
+    expect(p.find((e) => e.id === "a")?.lanes).toBe(2)
+    expect(p.find((e) => e.id === "b")?.lane).toBe(1)
+    expect(p.find((e) => e.id === "c")?.lanes).toBe(1)
+  })
+  it("widens the hour range around early and late events", () => {
+    expect(hourRange([])).toEqual([8, 18])
+    expect(
+      hourRange([ev("a", "06:30", "07:00"), ev("b", "19:00", "20:15")])
+    ).toEqual([6, 21])
+  })
+})

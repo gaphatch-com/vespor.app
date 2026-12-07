@@ -6,7 +6,9 @@ import type { Workspace } from "./use-workspace"
 import {
   addDays,
   eventsOn,
+  hourRange,
   monthGrid,
+  placeTimed,
   rangeLabel,
   startOfWeek,
   stepDate,
@@ -18,16 +20,122 @@ import "./calendar-view.css"
 const VIEWS: CalView[] = ["Day", "Week", "Month"]
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-function when(e: CalEvent) {
-  if (!e.start) return e.kind === "task" ? "Due" : ""
-  return e.end ? `${e.start} – ${e.end}` : e.start
-}
-
 function Chip({ e }: { e: CalEvent }) {
   return (
     <div className={`cal-chip is-${e.kind} ${e.done ? "is-done" : ""}`}>
       {e.start && <small>{e.start}</small>}
       <span>{e.title}</span>
+    </div>
+  )
+}
+
+const HOUR = 56
+
+function TimeGrid({
+  days,
+  w,
+  today,
+  onOpenDay,
+  subject,
+}: {
+  days: Date[]
+  w: Workspace
+  today: string
+  onOpenDay?: (d: Date) => void
+  subject: (id?: string | null) => string | undefined
+}) {
+  const perDay = days.map((d) => eventsOn(w.data, d))
+  const [from, to] = hourRange(perDay.flat())
+  const hours = Array.from({ length: to - from }, (_, i) => from + i)
+  const now = new Date()
+  const nowTop = ((now.getHours() * 60 + now.getMinutes()) / 60 - from) * HOUR
+  const cols = `56px repeat(${days.length}, minmax(0, 1fr))`
+  return (
+    <div className="cal-grid" role="grid" aria-label="Schedule">
+      <div className="cal-grid-head" style={{ gridTemplateColumns: cols }}>
+        <span />
+        {days.map((d) => {
+          const key = dayKey(d)
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`cal-day-head ${key === today ? "is-today" : ""}`}
+              onClick={onOpenDay ? () => onOpenDay(d) : undefined}
+              disabled={!onOpenDay}
+              aria-label={d.toDateString()}
+            >
+              <small>{WEEKDAYS[(d.getDay() + 6) % 7]}</small>
+              <b>{d.getDate()}</b>
+            </button>
+          )
+        })}
+      </div>
+      {perDay.some((evs) => evs.some((e) => !e.start)) && (
+        <div className="cal-allday" style={{ gridTemplateColumns: cols }}>
+          <small>Due</small>
+          {perDay.map((evs, i) => (
+            <div key={i}>
+              {evs
+                .filter((e) => !e.start)
+                .map((e) => (
+                  <Chip key={e.id} e={e} />
+                ))}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="cal-body" style={{ gridTemplateColumns: cols }}>
+        <div className="cal-hours">
+          {hours.map((h) => (
+            <span key={h} style={{ height: HOUR }}>
+              {h === 0 ? "" : `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`}
+            </span>
+          ))}
+        </div>
+        {days.map((d, i) => {
+          const key = dayKey(d)
+          return (
+            <div
+              key={key}
+              className={`cal-lane ${key === today ? "is-today" : ""}`}
+              style={{ height: hours.length * HOUR }}
+            >
+              {hours.map((h) => (
+                <i key={h} style={{ top: (h - from) * HOUR }} />
+              ))}
+              {key === today &&
+                nowTop >= 0 &&
+                nowTop <= hours.length * HOUR && (
+                  <em className="cal-now" style={{ top: nowTop }} />
+                )}
+              {placeTimed(perDay[i]).map((e) => (
+                <article
+                  key={e.id}
+                  className={`cal-event is-${e.kind}`}
+                  style={{
+                    top: (e.from / 60 - from) * HOUR,
+                    height: Math.max(((e.to - e.from) / 60) * HOUR - 2, 22),
+                    left: `${(e.lane / e.lanes) * 100}%`,
+                    width: `calc(${100 / e.lanes}% - 3px)`,
+                  }}
+                  title={`${e.title} ${e.start}${e.end ? ` – ${e.end}` : ""}`}
+                >
+                  <strong>{e.title}</strong>
+                  <small>
+                    {e.start}
+                    {e.end ? ` – ${e.end}` : ""}
+                    {e.room ? ` · ${e.room}` : ""}
+                    {!e.room && e.kind !== "class" && subject(e.subjectId)
+                      ? ` · ${subject(e.subjectId)}`
+                      : ""}
+                  </small>
+                </article>
+              ))}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -92,67 +200,20 @@ export function CalendarView({ w }: { w: Workspace }) {
         </div>
       </header>
 
-      {view === "Day" && (
-        <div className="cal-day">
-          {(() => {
-            const events = eventsOn(w.data, anchor)
-            if (!events.length)
-              return <p className="cal-empty">Nothing planned for this day.</p>
-            return events.map((e) => (
-              <article key={e.id} className={`cal-row is-${e.kind}`}>
-                <time>{when(e)}</time>
-                <div className={e.done ? "is-done" : ""}>
-                  <strong>{e.title}</strong>
-                  <span>
-                    {[
-                      e.kind === "class"
-                        ? "Class"
-                        : e.kind === "exam"
-                          ? "Assessment"
-                          : "Task",
-                      e.kind !== "class" ? subject(e.subjectId) : e.room,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </div>
-              </article>
-            ))
-          })()}
-        </div>
-      )}
-
-      {view === "Week" && (
-        <div className="cal-week">
-          {Array.from({ length: 7 }, (_, i) => {
-            const d = addDays(startOfWeek(anchor), i)
-            const key = dayKey(d)
-            const events = eventsOn(w.data, d)
-            return (
-              <div
-                key={key}
-                className={`cal-col ${key === today ? "is-today" : ""}`}
-              >
-                <button
-                  type="button"
-                  className="cal-col-head"
-                  onClick={() => openDay(d)}
-                  aria-label={`Open ${d.toDateString()}`}
-                >
-                  <small>{WEEKDAYS[i]}</small>
-                  <b>{d.getDate()}</b>
-                </button>
-                <div className="cal-col-body">
-                  {events.length ? (
-                    events.map((e) => <Chip key={e.id} e={e} />)
-                  ) : (
-                    <p className="cal-none">—</p>
-                  )}
-                </div>
-              </div>
-            )
-          })}
-        </div>
+      {view !== "Month" && (
+        <TimeGrid
+          days={
+            view === "Day"
+              ? [anchor]
+              : Array.from({ length: 7 }, (_, i) =>
+                  addDays(startOfWeek(anchor), i)
+                )
+          }
+          w={w}
+          today={today}
+          onOpenDay={view === "Week" ? openDay : undefined}
+          subject={subject}
+        />
       )}
 
       {view === "Month" && (

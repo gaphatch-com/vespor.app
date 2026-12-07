@@ -119,3 +119,59 @@ export function rangeLabel(date: Date, view: CalView) {
     })
   return `${f(a, false)} – ${f(b, true)}`
 }
+
+export function minutes(t: string) {
+  const [h, m] = t.split(":").map(Number)
+  return h * 60 + (m || 0)
+}
+
+export type Placed = CalEvent & {
+  from: number
+  to: number
+  lane: number
+  lanes: number
+}
+
+/** Timed events with their minute span and side-by-side lane when they overlap. */
+export function placeTimed(events: CalEvent[]): Placed[] {
+  const timed = events
+    .filter((e) => e.start)
+    .map((e) => {
+      const from = minutes(e.start as string)
+      const to = Math.max(e.end ? minutes(e.end) : from + 60, from + 30)
+      return { ...e, from, to, lane: 0, lanes: 1 }
+    })
+    .sort((a, b) => a.from - b.from || a.to - b.to)
+  // Group into clusters of mutually-chained overlaps, then assign lanes.
+  let cluster: Placed[] = []
+  let clusterEnd = -1
+  const flush = () => {
+    const laneEnds: number[] = []
+    for (const e of cluster) {
+      let l = laneEnds.findIndex((end) => end <= e.from)
+      if (l === -1) l = laneEnds.length
+      laneEnds[l] = e.to
+      e.lane = l
+    }
+    for (const e of cluster) e.lanes = Math.max(laneEnds.length, 1)
+    cluster = []
+  }
+  for (const e of timed) {
+    if (cluster.length && e.from >= clusterEnd) flush()
+    cluster.push(e)
+    clusterEnd = Math.max(clusterEnd, e.to)
+  }
+  flush()
+  return timed
+}
+
+/** Hour range (start inclusive, end exclusive) to draw for the given events. */
+export function hourRange(events: CalEvent[]): [number, number] {
+  let lo = 8
+  let hi = 18
+  for (const e of placeTimed(events)) {
+    lo = Math.min(lo, Math.floor(e.from / 60))
+    hi = Math.max(hi, Math.ceil(e.to / 60))
+  }
+  return [Math.max(lo, 0), Math.min(Math.max(hi, lo + 1), 24)]
+}

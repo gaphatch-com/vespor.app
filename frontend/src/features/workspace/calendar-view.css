@@ -240,3 +240,136 @@
 .cal-col .cal-chip span {
   white-space: normal;
 }
+
+/* Time grid (Day and Week) */
+.cal-grid {
+  border-radius: 24px;
+  background: rgb(var(--m-surface));
+  padding: 8px 12px 12px;
+}
+.cal-grid-head,
+.cal-allday,
+.cal-body {
+  display: grid;
+}
+.cal-day-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.cal-day-head:not(:disabled) {
+  cursor: pointer;
+}
+.cal-day-head small {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-day-head b {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 20px;
+}
+.cal-day-head.is-today small {
+  color: rgb(var(--m-mint-deep, var(--m-mint)));
+}
+.cal-day-head.is-today b {
+  background: rgb(var(--m-mint));
+}
+.cal-allday {
+  padding: 6px 0;
+  border-top: 1px solid rgb(var(--m-line));
+}
+.cal-allday > small {
+  align-self: start;
+  padding-top: 4px;
+  font-size: 11px;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-allday > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 3px;
+}
+.cal-body {
+  border-top: 1px solid rgb(var(--m-line));
+  max-height: calc(100dvh - 330px);
+  min-height: 320px;
+  overflow-y: auto;
+  align-items: start;
+}
+.cal-hours span {
+  display: block;
+  padding-right: 8px;
+  transform: translateY(-7px);
+  text-align: right;
+  font-size: 11px;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-lane {
+  position: relative;
+  border-left: 1px solid rgb(var(--m-line));
+}
+.cal-lane.is-today {
+  background: rgb(var(--m-mint) / 0.12);
+}
+.cal-lane > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgb(var(--m-line) / 0.7);
+}
+.cal-now {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  border-top: 2px solid #e5484d;
+}
+.cal-event {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-left: 2px;
+  padding: 4px 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgb(var(--m-mint) / 0.55);
+  color: rgb(var(--m-ink));
+  font-size: 12px;
+  line-height: 1.25;
+}
+.cal-event strong {
+  font-weight: 600;
+}
+.cal-event small {
+  opacity: 0.75;
+  font-size: 11px;
+}
+.cal-event.is-exam {
+  background: rgb(var(--m-rose, 240 190 186) / 0.85);
+}
+@media (max-width: 800px) {
+  .cal-grid {
+    padding-inline: 4px;
+  }
+  .cal-event small {
+    display: none;
+  }
+}
+.cal-body {
+  padding-top: 10px;
+}
