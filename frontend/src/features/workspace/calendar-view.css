@@ -734,15 +734,47 @@ button.cal-chip.is-holiday,
   width: 220px;
   margin: 0;
 }
-@media (max-width: 1300px) {
-  .cal .cal-bar .cal-corner .dw-search {
+/* The bar sheds detail by its own width, which the sidebar changes, so
+   search and bell stay on the first row. */
+.dw-app.dw-workspace-v3 .cal .cal-bar {
+  container: cal-bar / inline-size;
+  position: relative;
+  z-index: 20;
+}
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar {
+    flex-wrap: nowrap;
+  }
+  .cal .cal-bar > * {
+    flex-shrink: 0;
+  }
+}
+@container cal-bar (max-width: 1200px) {
+  .dw-app.dw-workspace-v3 .cal .cal-corner button.dw-search {
+    flex: 0 0 44px;
     width: 44px;
+    min-width: 0;
+    max-width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
   }
   .cal .cal-bar .cal-corner .dw-search-placeholder,
   .cal .cal-bar .cal-corner .dw-search kbd {
     display: none;
   }
-  .cal .cal-bar h1 {
+}
+@container cal-bar (max-width: 990px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar h1,
+  .dw-app.dw-workspace-v3 .cal .cal-bar .cal-weekno {
+    display: none;
+  }
+  .cal .cal-bar .cal-range {
+    font-size: 17px;
+  }
+}
+@container cal-bar (max-width: 760px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar > .cal-range {
     display: none;
   }
 }
@@ -891,4 +923,30 @@ button.cal-chip.is-holiday,
   border-radius: 999px;
   background: transparent;
   color: rgb(var(--m-ink-muted));
+}
+
+/* The rail sits on the window's right edge. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3:has(.cal-rail) {
+    padding-right: 0;
+  }
+  .dw-app.dw-workspace-v3 .dw-main:has(> .cal) {
+    max-width: none;
+    padding-right: 0;
+  }
+  .dw-app .cal > .cal-rail {
+    right: 0;
+  }
+  .dw-app .cal {
+    padding-right: 60px;
+  }
+  .dw-app .cal > .cal-bar {
+    margin-right: -48px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) {
+    padding-right: 360px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) > .cal-bar {
+    margin-right: -348px;
+  }
 }
