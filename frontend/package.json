@@ -58,7 +58,7 @@
     "recharts": "^3.11.3",
     "resend": "^6.43.2",
     "sonner": "^2.0.8",
-    "stripe": "^22.4.0",
+    "stripe": "^23.3.0",
     "svix": "^2.11.2",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7",
