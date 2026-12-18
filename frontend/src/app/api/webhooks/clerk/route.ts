@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import type { WebhookEvent } from "@clerk/nextjs/server"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { revokeGoogleCalendar } from "@/lib/integrations/google-calendar-store"
 import { verifyClerkWebhook } from "@/lib/auth/clerk-webhook"
 import { relinkUserByVerifiedEmail } from "@/lib/auth/clerk-relink"
 import { sendEmail, waitlistEmail, welcomeEmail } from "@/lib/notifications/email"
@@ -135,6 +136,7 @@ export async function POST(req: Request) {
       }
       case "user.deleted": {
         if (evt.data.id) {
+          await revokeGoogleCalendar({ clerkId: evt.data.id })
           await prisma.user.deleteMany({ where: { clerkId: evt.data.id } })
         }
         break
