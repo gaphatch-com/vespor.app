@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-12-28 — Monday
+## 2026-12-29 — Tuesday
 
 | Priority | Track | What | Why it matters |
 |---|---|---|---|
