@@ -32,6 +32,7 @@ import { SettingsMenu } from "./settings-menu"
 import { MobileNav } from "./mobile-nav"
 import { SubjectShell, inSubjectsGroup } from "./subject-tabs"
 import "./workspace.css"
+import { useGoogleCalendar } from "./use-google-calendar"
 import { filesAndAiEnabled } from "@/lib/beta-scope"
 const groups = [
   {
@@ -124,6 +125,7 @@ function WorkspaceScreen({
   email?: string
 }) {
   const w = useWorkspace(preview)
+  const google = useGoogleCalendar()
   const router = useRouter()
   // /onboarding is still retired outside development (next.config.mjs), so
   // invited users in production must stay in the workspace.
@@ -369,6 +371,7 @@ function WorkspaceScreen({
                   mode={shownMode}
                   onMode={showCalendar}
                   w={w}
+                  google={google}
                   onNavigate={navigate}
                   corner={
                     <WorkspaceHeader
@@ -388,7 +391,7 @@ function WorkspaceScreen({
         </main>
       </div>
       {page !== "Calendar" && page !== "Plan" && (
-        <SideRail w={w} onNavigate={navigate} />
+        <SideRail w={w} google={google} onNavigate={navigate} />
       )}
       <MobileNav
         page={page}

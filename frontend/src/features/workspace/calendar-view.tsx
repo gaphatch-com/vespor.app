@@ -34,6 +34,12 @@ import { allowDrop, dragProps, drop, startResize } from "./calendar-drag"
 import { AddPopover, type Draft } from "./add-popover"
 import { usePopover } from "./use-popover"
 import { EventDialog } from "./event-dialog"
+import { GoogleEventDialog } from "./google-event-dialog"
+import {
+  useGoogleEvents,
+  visibleRange,
+  type GoogleCalendar,
+} from "./use-google-calendar"
 import "./calendar-view.css"
 
 const VIEWS: CalView[] = ["Day", "Week", "Month"]
@@ -76,6 +82,7 @@ function draftAt(date: string, at: number, anchor: DOMRect): Draft {
 function TimeGrid({
   days,
   w,
+  on,
   today,
   onOpenDay,
   onOpen,
@@ -85,6 +92,8 @@ function TimeGrid({
 }: {
   days: Date[]
   w: Workspace
+  /** Everything on one day. */
+  on: (date: Date) => CalEvent[]
   today: string
   onOpenDay?: (d: Date) => void
   onOpen: (e: CalEvent, anchor: DOMRect) => void
@@ -92,7 +101,7 @@ function TimeGrid({
   draft: Draft | null
   subject: (id?: string | null) => string | undefined
 }) {
-  const perDay = days.map((d) => eventsOn(w.data, d))
+  const perDay = days.map(on)
   const untimed = perDay.map((evs) => evs.filter((e) => !e.start))
   const foldable = untimed.some((evs) => evs.length > 1)
   const [expanded, setExpanded] = useState(false)
@@ -367,6 +376,7 @@ export type CalendarMode = "calendar" | "tasks" | "timetable"
 
 export function CalendarView({
   w,
+  google,
   corner,
   onNavigate,
   mode,
@@ -375,6 +385,7 @@ export function CalendarView({
   mode: CalendarMode
   onMode: (mode: CalendarMode) => void
   w: Workspace
+  google: GoogleCalendar
   onNavigate: (page: Page) => void
   /** Search and reminders, shown at the end of the calendar's own bar. */
   corner?: ReactNode
@@ -389,12 +400,14 @@ export function CalendarView({
     date: string
     anchor: DOMRect
   } | null>(null)
+  const { events: googleEvents, error: googleError } = useGoogleEvents(
+    google,
+    mode === "calendar" ? visibleRange(anchor, view) : null
+  )
+  const on = (d: Date) => eventsOn(w.data, d, googleEvents)
   // Read from live data so the popup follows edits and closes after delete.
   const openEvent =
-    open &&
-    eventsOn(w.data, new Date(`${open.date}T00:00:00`)).find(
-      (e) => e.id === open.id
-    )
+    open && on(new Date(`${open.date}T00:00:00`)).find((e) => e.id === open.id)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [more, setMore] = useState<{ date: Date; anchor: DOMRect } | null>(null)
   const subject = (id?: string | null) =>
@@ -515,6 +528,12 @@ export function CalendarView({
 
       {mode === "tasks" && <TasksBoard w={w} />}
 
+      {mode === "calendar" && googleError && (
+        <p className="cal-google-error" role="alert">
+          {googleError}
+        </p>
+      )}
+
       {mode === "timetable" && (
         <div className="cal-timetable">
           <TimetableGrid w={w} />
@@ -539,6 +558,7 @@ export function CalendarView({
                 )
           }
           w={w}
+          on={on}
           today={today}
           onOpenDay={view === "Week" ? openDay : undefined}
           subject={subject}
@@ -557,7 +577,7 @@ export function CalendarView({
           ))}
           {monthGrid(anchor).map((d) => {
             const key = dayKey(d)
-            const events = eventsOn(w.data, d)
+            const events = on(d)
             const outside = d.getMonth() !== anchor.getMonth()
             return (
               <div
@@ -612,7 +632,7 @@ export function CalendarView({
           })}
         </div>
       )}
-      <SideRail w={w} onNavigate={onNavigate} />
+      <SideRail w={w} google={google} onNavigate={onNavigate} />
       {draft && (
         <AddPopover draft={draft} w={w} onClose={() => setDraft(null)} />
       )}
@@ -620,13 +640,21 @@ export function CalendarView({
         <DayList
           date={more.date}
           anchor={more.anchor}
-          events={eventsOn(w.data, more.date)}
+          events={on(more.date)}
           // The list stays open; details stack beside it, as in Google.
           onOpen={(e, anchor) => setOpen({ id: e.id, date: e.date, anchor })}
           onClose={() => setMore(null)}
         />
       )}
-      {openEvent && (
+      {openEvent && openEvent.kind === "google" && (
+        <GoogleEventDialog
+          key={openEvent.id}
+          anchor={open.anchor}
+          event={openEvent}
+          onClose={() => setOpen(null)}
+        />
+      )}
+      {openEvent && openEvent.kind !== "google" && (
         <EventDialog
           key={openEvent.id}
           anchor={open.anchor}

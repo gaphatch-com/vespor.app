@@ -11,6 +11,7 @@ const KIND = {
   task: "Task",
   exam: "Assessment",
   holiday: "Holiday",
+  google: "Google Calendar",
 }
 
 function clock(t: string) {

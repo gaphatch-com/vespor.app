@@ -12,6 +12,7 @@ import {
 import { AppsDialog } from "./apps-dialog"
 import { Empty, TaskRow } from "./components"
 import type { Page } from "./model"
+import type { GoogleCalendar } from "./use-google-calendar"
 import type { Workspace } from "./use-workspace"
 
 const TOOLS = [
@@ -25,9 +26,11 @@ type Tool = (typeof TOOLS)[number]["name"]
 /** Quick panel beside the calendar: tasks, notes, subjects and apps. */
 export function SideRail({
   w,
+  google,
   onNavigate,
 }: {
   w: Workspace
+  google: GoogleCalendar
   onNavigate: (page: Page) => void
 }) {
   const [tool, setTool] = useState<Tool | null>(null)
@@ -101,15 +104,19 @@ export function SideRail({
                 <Icon size={20} aria-hidden="true" />
               </button>
             ))}
-            <hr />
-            <button
-              type="button"
-              aria-label="Connect apps"
-              title="Connect apps"
-              onClick={() => setApps(true)}
-            >
-              <Plus size={20} aria-hidden="true" />
-            </button>
+            {google.enabled && (
+              <>
+                <hr />
+                <button
+                  type="button"
+                  aria-label="Connect apps"
+                  title="Connect apps"
+                  onClick={() => setApps(true)}
+                >
+                  <Plus size={20} aria-hidden="true" />
+                </button>
+              </>
+            )}
           </>
         )}
         <button
@@ -125,7 +132,16 @@ export function SideRail({
           )}
         </button>
       </nav>
-      {apps && <AppsDialog onClose={() => setApps(false)} />}
+      {(apps || google.result) && google.enabled && (
+        <AppsDialog
+          google={google}
+          failed={google.result === "failed"}
+          onClose={() => {
+            setApps(false)
+            google.clearResult()
+          }}
+        />
+      )}
     </aside>
   )
 }
