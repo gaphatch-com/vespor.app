@@ -66,8 +66,13 @@ jobs:
       - name: Type-check (frontend)
         run: cd frontend && npx tsc --noEmit
 
-      - name: Type-check (backend)
-        run: cd backend && npx tsc --noEmit
+      # The server-only project the apps will move to: same code as frontend/
+      # until the website is deleted, so a fix cannot land in only one of them.
+      - name: Backend matches frontend
+        run: npm run backend:check
+
+      - name: Lint, test and type-check (backend)
+        run: npm run lint -w backend && npm run test -w backend && cd backend && npx tsc --noEmit
 
       - name: Validate Prisma schema
         run: npx prisma validate --schema database/prisma/schema.prisma
@@ -97,6 +102,11 @@ jobs:
       # `prisma generate` against it, so a stale copy generates a wrong client.
       - name: Schema copies are in sync
         run: diff database/prisma/schema.prisma frontend/prisma/schema.prisma
+
+      - name: Build (backend)
+        run: npm run build -w backend
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
 
       - name: Build (frontend, includes type-check)
         run: npm run build

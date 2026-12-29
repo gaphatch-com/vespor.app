@@ -1,13 +1,13 @@
 # Backend proposal: what serves the apps once the website is gone
 
-VAS-137 · 29 December 2026 · **Status: waiting for your choice. Nothing here is built.**
+VAS-137 · 29 December 2026 · **Status: option A chosen and built in `backend/`, on free plans. Not deployed.**
 
 ## The short version
 
 - The website and the server share one project. Deleting all of it leaves both apps with no data.
-- The apps use 55 of its 127 API routes. Three more run in the background. The other 69 go with the website.
-- **Recommendation: option A.** Delete every web page and the 69 unused routes, and keep the 58 that remain as a server-only project. The apps need no changes to how they talk to it.
-- Expected cost at release: about **$45 a month** (Vercel Pro $20 + Supabase Pro $25), before AI usage and store fees.
+- The apps use 57 of its 127 API routes. Three more run in the background. The other 67 go with the website.
+- **Recommendation: option A.** Delete every web page and the 67 unused routes, and keep the 60 that remain as a server-only project. The apps need no changes to how they talk to it.
+- Cost now: **nothing**. Paid plans (Vercel Pro $20 + Supabase Pro $25 a month) are only needed once the app earns money or outgrows the free limits.
 
 ## What has to survive
 
@@ -16,7 +16,7 @@ VAS-137 · 29 December 2026 · **Status: waiting for your choice. Nothing here i
 | Account, setup | `user/me`, `onboarding/complete`, `grade-scales`, `notification-prefs`, `push-tokens`, `universities` | all but `universities` | `user/me`, `onboarding/complete`, `grade-scales`, `universities` |
 | Subjects, marks | `subjects`, `subjects/[id]`, `subject-results/[subjectId]`, `marks`, `assessments`, `assessments/[id]` | all | `subjects`, `marks` |
 | Attendance | `attendance`, `attendance/[id]`, `/day`, `/summary`, `/unmarked`, `/settings` | all | `attendance`, `/day`, `/summary` |
-| Planning | `class-slots`, `class-slots/[id]`, `schedule`, `schedule/[id]`, `schedule/generate`, `tasks`, `tasks/[id]`, `habits`, `habits/[id]`, `habits/[id]/log/[date]`, `study-sessions`, `widget/today`, `search`, `digest` | all but `digest` | `tasks`, `tasks/[id]`, `digest` |
+| Planning | `class-slots`, `class-slots/[id]`, `holidays`, `holidays/[id]`, `schedule`, `schedule/[id]`, `schedule/generate`, `tasks`, `tasks/[id]`, `habits`, `habits/[id]`, `habits/[id]/log/[date]`, `study-sessions`, `widget/today`, `search`, `digest` | all but `digest` | `tasks`, `tasks/[id]`, `digest` |
 | Study | `ai/explain`, `ai/flashcards/generate`, `ai/quiz/generate`, `ai/study-plan`, `ai/usage`, `flashcards`, `flashcards/[id]`, `flashcards/review`, `flashcards/[id]/review`, `quiz/[id]`, `quiz/[id]/submit`, `pyq/generate`, `pyq/papers`, `pyq/papers/[id]`, `community`, `community/[id]/download` | all | all but `ai/study-plan` and the two review routes |
 | Notes, files | `notes`, `notes/[id]`, `files`, `files/[id]`, `files/[id]/download`, `ai/ocr`, `ai/transcribe` | none | all |
 | Background | `cron/digest`, `cron/reminders`, `webhooks/clerk` | needed by both | needed by both |
@@ -42,7 +42,7 @@ Remove the pages, components and unused routes. What is left is a Next.js projec
 Fill in the empty `backend/` project and run it as one always-on server, for example on Render in Singapore.
 
 - **For:** a plain server with no web framework. One running copy, so request limits and scheduled jobs are simpler. The server itself is cheaper.
-- **Against:** all 58 routes, the sign-in layer and the tests have to be moved and checked again. Every route that misses its user check would expose one student's data to another. That work competes with the January iPhone features.
+- **Against:** all 60 routes, the sign-in layer and the tests have to be moved and checked again. Every route that misses its user check would expose one student's data to another. That work competes with the January iPhone features.
 
 ### C. Let the apps talk to Supabase directly
 
@@ -59,13 +59,14 @@ Fill in the empty `backend/` project and run it as one always-on server, for exa
 
 Prices are list prices from [Vercel](https://vercel.com/pricing), [Render](https://render.com/hosting/nodejs) and [Supabase](https://supabase.com/pricing), checked on 29 December 2026, without tax or extra usage.
 
-## Can it run free until release?
+## Running it free
 
-Yes for testing, no for release.
+There is no budget for now (29 December 2026), so this uses the free plans:
 
-- **Supabase Free pauses a project after a week without activity.** That matches what was reported in December (VAS-129). A paused database means neither app loads. Pro projects are not paused.
-- **Vercel Hobby runs scheduled jobs at most once a day.** The digest is hourly and reminders run every 10 minutes, so GitHub Actions triggers them today. Vercel Pro can run them itself.
-- Hobby is also meant for non-commercial use. Check Vercel's terms before charging for Student Pro.
+- **Supabase Free pauses a database after a week without use.** A daily job in `.github/workflows/cron.yml` reads one row to keep it awake. It cannot wake a database that is already paused: that is done in the Supabase dashboard (VAS-129).
+- **Supabase Free has no downloadable backups.** `npm run db:backup` saves a copy to `~/Vespor-backups` on the Mac. Nothing runs it for you.
+- **Vercel Hobby runs scheduled jobs once a day at most**, so GitHub Actions keeps calling the hourly digest and the reminders.
+- **Vercel Hobby is meant for non-commercial use.** Check its terms before charging for Student Pro. Student Pro stays hidden in the app until payments work.
 
 ## How sign-in and privacy carry over (option A)
 
@@ -77,15 +78,8 @@ Yes for testing, no for release.
 
 ## Steps for option A
 
-1. Decide VAS-69 and VAS-112 (AI and files).
-2. Copy the kept routes and what they need into `backend/`. Run the tests and both apps against it on this Mac.
-3. Put it on a separate Vercel test address with a test database, and use the iPhone app against it.
-4. Point `vespor.app` at it. The old project stays available for an instant switch back.
-5. Delete the website code (VAS-138, planned for 21 February), after Android has also run on the new server.
-
-Steps 3 and 4 touch Vercel and the live address, so each needs your go-ahead when we reach it.
-
-## What I need from you
-
-1. **A, B or C?** I recommend A. Moving to B later stays possible.
-2. **Is about $45 a month from release acceptable?**
+1. Done: the kept routes and what they need are in `backend/`, checked against the website copy in CI.
+2. Done: the iPhone app runs on it locally, and another student's data is refused on 26 of 26 attempts.
+3. Next, needs your go-ahead: a separate test address with a test database.
+4. Then, needs your go-ahead: point `vespor.app` at it. The old project stays for an instant switch back.
+5. 21 February (VAS-138): delete the website, after Android also runs on this server.

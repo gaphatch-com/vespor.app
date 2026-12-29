@@ -16,6 +16,7 @@ on:
   schedule:
     - cron: "0 * * * *" # digest, hourly
     - cron: "*/10 * * * *" # reminders, every 10 minutes
+    - cron: "17 3 * * *" # keep the free database awake, daily
   workflow_dispatch:
 
 permissions: {}
@@ -58,3 +59,17 @@ jobs:
           curl --fail-with-body --silent --show-error --max-time 120 \
             -H "Authorization: Bearer $CRON_SECRET" \
             "$APP_URL/api/cron/reminders"
+
+  # Supabase pauses a free database after a week without use. One small read a
+  # day prevents that, and a failed run is the warning that it is down. Needs
+  # no secret. /api/universities is the fallback until backend/ is deployed.
+  keep-alive:
+    name: Keep the database awake
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 3 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the server to read the database
+        run: |
+          curl --fail --silent --show-error --max-time 60 --retry 2 https://vespor.app/api/health \
+            || curl --fail --silent --show-error --max-time 60 --retry 2 --output /dev/null "https://vespor.app/api/universities?q=a"
