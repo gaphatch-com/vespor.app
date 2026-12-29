@@ -21,7 +21,7 @@
  * --allow-test-key (for rehearsing against a second dev instance).
  */
 
-import { PrismaClient } from "@prisma/client"
+import { createPrismaClient } from "../database/client"
 
 const EXECUTE = process.argv.includes("--execute")
 const ALLOW_TEST = process.argv.includes("--allow-test-key")
@@ -104,7 +104,7 @@ async function createClerkUser(u: {
 }
 
 async function main() {
-  const prisma = new PrismaClient()
+  const prisma = createPrismaClient()
   const tally = {
     linked: 0,
     created: 0,

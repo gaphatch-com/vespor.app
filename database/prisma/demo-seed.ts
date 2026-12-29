@@ -12,11 +12,11 @@
 // unseeded cards surface as one flat pile of new cards rather than a real queue.
 
 import {
-  PrismaClient,
   AttendanceStatus,
   CardDifficulty,
   DayOfWeek,
 } from "@prisma/client"
+import { createPrismaClient } from "../client"
 
 // Simulator fixtures only mutate the dedicated loopback development database.
 const simulator = process.argv.includes("--simulator")
@@ -34,7 +34,7 @@ if (simulator) {
   }
 }
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 
 const EMAIL = simulator ? "dev@vespor.local" : process.env.DEMO_EMAIL || "demo@vespor.app"
 const CLERK_ID = simulator ? "dev_bypass_user" : process.env.DEMO_CLERK_ID || "demo_user"
