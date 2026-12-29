@@ -114,6 +114,11 @@ final class APIClient: @unchecked Sendable {
     // its own response cache, and a URLCache hit right after a write would
     // show the student their old data, so every request goes to the network.
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+    // Reads give up after 20 s instead of URLSession's 60 s, so a stalled
+    // request (a cold server, a weak signal) doesn't hold pull-to-refresh
+    // spinning; the cached copy stays up. Writes keep the default: AI
+    // generation legitimately takes longer, and the outbox retries anyway.
+    if method == "GET" { request.timeoutInterval = 20 }
     request.httpMethod = method
     request.setValue("application/json", forHTTPHeaderField: "Accept")
     return request

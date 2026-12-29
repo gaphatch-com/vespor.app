@@ -16,6 +16,9 @@ enum APIError: Error, Equatable {
   case decoding
   /// A conditional GET whose ETag still matches (callers usually never see it).
   case notModified
+  /// The request was abandoned (a pull-to-refresh let go, a screen left).
+  /// Nothing failed, so screens keep what they show instead of an error.
+  case cancelled
 
   static func from(status: Int, body: Data, retryAfter: String?) -> APIError {
     struct Body: Decodable { let error: String? }
@@ -32,6 +35,8 @@ enum APIError: Error, Equatable {
 
   static func from(_ error: URLError) -> APIError {
     switch error.code {
+    case .cancelled:
+      return .cancelled
     case .notConnectedToInternet, .networkConnectionLost, .timedOut,
          .cannotConnectToHost, .cannotFindHost, .dataNotAllowed,
          .internationalRoamingOff:
@@ -56,6 +61,7 @@ enum APIError: Error, Equatable {
       return message ?? "Something went wrong on our side. Try again."
     case .decoding: return "Couldn't read the server's reply. Try again."
     case .notModified: return "Already up to date."
+    case .cancelled: return "Cancelled."
     }
   }
 }

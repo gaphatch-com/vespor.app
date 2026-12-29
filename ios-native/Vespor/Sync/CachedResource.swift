@@ -52,6 +52,8 @@ final class CachedResource<T: Codable> {
       error = nil
     } catch {
       let apiError = error as? APIError ?? .server(status: 0, message: nil)
+      // Abandoned, not failed: keep whatever is on screen as it was.
+      if apiError == .cancelled || error is CancellationError { return }
       if value == nil {
         self.error = apiError
       } else {

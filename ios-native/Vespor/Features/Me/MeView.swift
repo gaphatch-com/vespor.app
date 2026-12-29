@@ -19,6 +19,8 @@ final class MeModel {
   func save(_ new: NotificationPrefs, using app: AppModel) async {
     await prefs.replace(new, cache: app.cache)
     await app.enqueue(method: "PUT", path: "api/notification-prefs", body: new.write)
+    // The reminder toggle and lead apply to this phone's local reminders too.
+    await app.rescheduleReminders(prefs: new)
   }
 
   func setStream(_ stream: StudentStream, using app: AppModel) async {
@@ -37,6 +39,7 @@ struct MeView: View {
   @Environment(Clerk.self) private var clerk
   @Environment(AppModel.self) private var app
   @Environment(\.openURL) private var openURL
+  @Environment(\.scenePhase) private var scenePhase
   @State private var model = MeModel()
   @State private var showPro = false
   @State private var deleting = false
@@ -71,6 +74,18 @@ struct MeView: View {
       .refreshable {
         await app.drain()
         await model.load(using: app)
+      }
+      .onChange(of: scenePhase) { _, phase in
+        // Back from Settings: notifications may have been turned on or off.
+        guard phase == .active else { return }
+        Task {
+          let before = systemNotifications
+          systemNotifications = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+          if before != systemNotifications, systemNotifications == .authorized {
+            await PushToken.registerIfAuthorized()
+            await app.rescheduleReminders()
+          }
+        }
       }
       .sheet(isPresented: $showPro) { ProSheet().presentationDetents([.medium, .large]) }
       .sheet(isPresented: $deleting) { DeleteAccountView() }
@@ -159,6 +174,7 @@ struct MeView: View {
             _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
             systemNotifications = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
             await PushToken.registerIfAuthorized()
+            await app.rescheduleReminders()
           }
         } label: {
           Label("Allow notifications", systemImage: "bell.badge")

@@ -519,6 +519,8 @@ struct LibraryView: View {
       list = try await app.api.get("api/community", query: params)
       error = nil
     } catch {
+      // A newer search replaced this one; it isn't a failure.
+      if (error as? APIError) == .cancelled { return }
       app.handle(error)
       if list == nil { self.error = (error as? APIError)?.userMessage ?? APIError.offline.userMessage }
     }

@@ -77,6 +77,11 @@ final class TodayModel {
       showingCachedOffline = false
       if let name = await me?.name?.split(separator: " ").first { firstName = String(name) }
     } catch {
+      // Abandoned, not failed: keep whatever is on screen as it was.
+      if (error as? APIError) == .cancelled || error is CancellationError {
+        _ = await (dayLoad, unmarkedLoad)
+        return
+      }
       app.handle(error)
       let apiError = error as? APIError ?? .decoding
       if case .loaded = phase {
@@ -88,20 +93,15 @@ final class TodayModel {
     _ = await (dayLoad, unmarkedLoad)
   }
 
-  /// The timetable and tasks feed class and deadline reminders.
-  private let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
-  private let allTasks = CachedResource<[TaskItem]>(path: "api/tasks")
   /// Attendance per subject, for the attendance widgets.
   private let summary = CachedResource<[SubjectAttendance]>(path: "api/attendance/summary")
 
   private func refreshReminders(hasClasses: Bool, using app: AppModel) async {
     await LiveSurfaces.requestNotificationsIfUseful(hasClasses: hasClasses)
-    async let a: Void = slots.load(api: app.api, cache: app.cache)
-    async let b: Void = allTasks.load(api: app.api, cache: app.cache)
-    async let c: Void = summary.load(api: app.api, cache: app.cache)
-    _ = await (a, b, c)
+    async let reminders: Void = app.rescheduleReminders()
+    await summary.load(api: app.api, cache: app.cache)
     if let subjects = summary.value { LiveSurfaces.publishSubjects(subjects.map(WidgetSubject.init)) }
-    await LiveSurfaces.scheduleReminders(slots: slots.value ?? [], tasks: allTasks.value ?? [])
+    await reminders
   }
 
   func toggle(_ task: WidgetToday.TaskItem, using app: AppModel) async {

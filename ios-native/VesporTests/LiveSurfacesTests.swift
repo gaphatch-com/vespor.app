@@ -127,6 +127,19 @@ final class ReminderPlannerTests: XCTestCase {
     XCTAssertEqual(reminders[0].link, "vespor://task/t1")
   }
 
+  func testUsesTheLeadTheStudentPicked() {
+    let reminders = ReminderPlanner.plan(
+      slots: [slot("b", .thu, "12:00", "13:00")], tasks: [task("t1", due: at(1, 17))],
+      now: at(1, 10, 45), calendar: ist, days: 1, classLead: 60, taskLead: 60
+    )
+    XCTAssertEqual(reminders.map(\.fireDate), [at(1, 11), at(1, 16)])
+    XCTAssertEqual(reminders[0].title, "Subject b in 1 hour")
+    XCTAssertEqual(reminders[1].title, "Due in 1 hour: Task t1")
+    XCTAssertEqual(ReminderPlanner.leadPhrase(1440), "a day")
+    XCTAssertEqual(ReminderPlanner.leadPhrase(15), "15 minutes")
+    XCTAssertEqual(ReminderPlanner.effectiveLead(5), 10)
+  }
+
   func testKeepsWithinTheSystemLimitSoonestFirst() {
     let slots = Weekday.allCases.flatMap { d in (8..<18).map { h in slot("\(d.rawValue)\(h)", d, String(format: "%02d:00", h), String(format: "%02d:50", h)) } }
     let reminders = ReminderPlanner.plan(slots: slots, tasks: [], now: at(1, 7), calendar: ist, days: 7)

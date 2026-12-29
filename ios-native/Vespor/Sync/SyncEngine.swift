@@ -73,7 +73,7 @@ actor SyncEngine {
   /// Worth retrying later, as opposed to a request the server will never accept.
   static func isTransient(_ error: APIError) -> Bool {
     switch error {
-    case .offline, .unauthorized, .launchGate, .rateLimited, .notConfigured, .notModified:
+    case .offline, .unauthorized, .launchGate, .rateLimited, .notConfigured, .notModified, .cancelled:
       return true
     case let .server(status, _):
       return status == 0 || status == 408 || status >= 500

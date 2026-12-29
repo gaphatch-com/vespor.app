@@ -69,8 +69,12 @@ enum LiveSurfaces {
     await PushToken.registerIfAuthorized()
   }
 
-  /// Replace Vespor's pending reminders with a fresh plan.
-  static func scheduleReminders(slots: [ClassSlot], tasks: [TaskItem], now: Date = Date()) async {
+  /// Replace Vespor's pending reminders with a fresh plan. `prefs` are the
+  /// student's notification settings: reminders off clears the plan, and the
+  /// chosen lead replaces the defaults. `nil` (not loaded yet) keeps defaults.
+  static func scheduleReminders(
+    slots: [ClassSlot], tasks: [TaskItem], prefs: NotificationPrefs?, now: Date = Date()
+  ) async {
     let center = UNUserNotificationCenter.current()
     let settings = await center.notificationSettings()
     guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
@@ -79,7 +83,14 @@ enum LiveSurfaces {
     let ours = pending.map(\.identifier).filter { $0.hasPrefix(ReminderPlanner.idPrefix) }
     center.removePendingNotificationRequests(withIdentifiers: ours)
 
-    for reminder in ReminderPlanner.plan(slots: slots, tasks: tasks, now: now) {
+    if let prefs, !prefs.taskReminders { return }
+    let lead = prefs.map { ReminderPlanner.effectiveLead($0.reminderLeadMinutes) }
+    let plan = ReminderPlanner.plan(
+      slots: slots, tasks: tasks, now: now,
+      classLead: lead ?? ReminderPlanner.classLeadMinutes,
+      taskLead: lead ?? ReminderPlanner.taskLeadMinutes
+    )
+    for reminder in plan {
       let content = UNMutableNotificationContent()
       content.title = reminder.title
       content.body = reminder.body
@@ -106,6 +117,26 @@ enum LiveSurfaces {
       let ours = requests.map(\.identifier).filter { $0.hasPrefix(ReminderPlanner.idPrefix) }
       center.removePendingNotificationRequests(withIdentifiers: ours)
     }
+  }
+}
+
+extension AppModel {
+  /// Rebuild local reminders from the timetable, tasks and notification
+  /// settings. Called when Today refreshes, when settings change, and once
+  /// notifications are allowed, so none of those waits for the others.
+  /// Pass `prefs` right after a local edit: the server may not have the
+  /// queued write yet, and fetching would bring back the old settings.
+  func rescheduleReminders(prefs edited: NotificationPrefs? = nil) async {
+    let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
+    let tasks = CachedResource<[TaskItem]>(path: "api/tasks")
+    let prefs = CachedResource<NotificationPrefs>(path: "api/notification-prefs")
+    async let a: Void = slots.load(api: api, cache: cache)
+    async let b: Void = tasks.load(api: api, cache: cache)
+    if edited == nil { await prefs.load(api: api, cache: cache) }
+    _ = await (a, b)
+    await LiveSurfaces.scheduleReminders(
+      slots: slots.value ?? [], tasks: tasks.value ?? [], prefs: edited ?? prefs.value
+    )
   }
 }
 
