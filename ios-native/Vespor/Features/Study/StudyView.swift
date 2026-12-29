@@ -303,7 +303,6 @@ struct ProSheet: View {
   var body: some View {
     NavigationStack {
       VStack(spacing: VesporSpace.xl) {
-        Mascot(pose: .celebrating, size: 96)
         Text("Student Pro").vesporFont(.title).foregroundStyle(VesporColor.ink)
         VStack(alignment: .leading, spacing: VesporSpace.md) {
           ForEach(["Unlimited AI flashcards, quizzes and explanations", "Exam study plans in your Plan tab", "Share notes to the community library", "More storage for files"], id: \.self) { line in

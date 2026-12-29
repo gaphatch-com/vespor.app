@@ -225,7 +225,7 @@ struct PlanView: View {
   @ViewBuilder private var weekContent: some View {
     if model.subjectList.isEmpty, model.subjects.value != nil {
       EmptyState(
-        pose: .thinking, title: "Add a subject first",
+        title: "Add a subject first",
         message: "Classes belong to a subject. Add your subjects, then build your timetable here."
       )
       .listRowBackground(Color.clear)
@@ -279,7 +279,7 @@ struct PlanView: View {
       LoadingView(label: "Loading habits").listRowBackground(Color.clear)
     } else if habits.isEmpty {
       EmptyState(
-        pose: .waving, title: "No habits yet",
+        title: "No habits yet",
         message: "Small things you want to do often: revise for 20 minutes, read a chapter, go for a walk.",
         actionTitle: "Add a habit"
       ) { addingHabit = true }

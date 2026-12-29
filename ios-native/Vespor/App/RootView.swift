@@ -111,11 +111,8 @@ private struct AccountGate: View {
 
 private struct SplashView: View {
   var body: some View {
-    VStack(spacing: VesporSpace.lg) {
-      Mascot(pose: .waving, size: 96)
-      ProgressView().tint(VesporColor.inkMuted)
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .accessibilityLabel("Loading Vespor")
+    ProgressView().tint(VesporColor.inkMuted)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .accessibilityLabel("Loading Vespor")
   }
 }

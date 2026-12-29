@@ -58,7 +58,7 @@ struct ComponentGallery: View {
           Banner(tone: .danger, message: "Couldn't save that.", actionTitle: "Try again") {}
         }
         group("Empty state") {
-          Card { EmptyState(pose: .celebrating, title: "Nothing on today", message: "No classes and nothing due.") }
+          Card { EmptyState(title: "Nothing on today", message: "No classes and nothing due.") }
         }
       }
       .padding(VesporSpace.gutter)

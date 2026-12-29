@@ -7,7 +7,6 @@ struct SignedOutView: View {
   var body: some View {
     VStack(spacing: VesporSpace.xxl) {
       Spacer()
-      Mascot(pose: .waving, size: 140)
       VStack(spacing: VesporSpace.sm) {
         Text("Vespor").vesporFont(.display).foregroundStyle(VesporColor.ink)
         Text("Your whole semester, on one calm screen.")
@@ -48,7 +47,6 @@ struct LaunchGateView: View {
     VStack(spacing: VesporSpace.xl) {
       Spacer()
       EmptyState(
-        pose: .thinking,
         title: "Vespor isn't open yet",
         message: "We're letting people in a few at a time. You're on the list, and we'll let you know when it's your turn."
       )
@@ -71,7 +69,6 @@ struct LaunchGateView: View {
 struct SetupView: View {
   var body: some View {
     EmptyState(
-      pose: .thinking,
       title: "Almost ready",
       message: "This build has no sign-in key. Set CLERK_PUBLISHABLE_KEY in project.yml, or run a Debug build against `npm run dev:local`."
     )

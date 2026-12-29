@@ -160,7 +160,6 @@ struct QuizView: View {
     let score = quiz.score ?? 0
     let ratio = quiz.total == 0 ? 0 : Double(score) / Double(quiz.total)
     VStack(spacing: VesporSpace.md) {
-      Mascot(pose: ratio >= 0.6 ? .celebrating : .thinking, size: 80)
       Text("\(score) of \(quiz.total)").vesporFont(.display).foregroundStyle(VesporColor.ink)
       Text(ratio >= 0.8 ? "Excellent. You know this." : ratio >= 0.6 ? "Good. A couple to look at again." : "Worth another pass. Read the explanations below.")
         .vesporFont(.body).foregroundStyle(VesporColor.inkMuted).multilineTextAlignment(.center)
@@ -458,7 +457,7 @@ struct LibraryView: View {
       }
       if let list {
         if list.files.isEmpty {
-          EmptyState(pose: .thinking, title: "Nothing here yet", message: query.isEmpty ? "Shared notes and papers will show up here." : "No files match \u{201C}\(query)\u{201D}.")
+          EmptyState(title: "Nothing here yet", message: query.isEmpty ? "Shared notes and papers will show up here." : "No files match \u{201C}\(query)\u{201D}.")
             .listRowBackground(Color.clear)
         }
         ForEach(list.files) { file in

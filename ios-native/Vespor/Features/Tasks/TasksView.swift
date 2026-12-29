@@ -136,7 +136,6 @@ struct TasksView: View {
     if model.tasks.value != nil {
       if model.open.isEmpty && model.done.isEmpty {
         EmptyState(
-          pose: .celebrating,
           title: "No tasks yet",
           message: "Add assignments, readings and anything else you need to get done.",
           actionTitle: "Add a task"

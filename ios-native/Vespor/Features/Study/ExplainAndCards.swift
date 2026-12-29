@@ -112,22 +112,15 @@ private struct ExplanationCard: View {
 /// A calm "working on it" card while the AI runs.
 struct ThinkingCard: View {
   let text: String
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var pulse = false
 
   var body: some View {
     HStack(spacing: VesporSpace.md) {
-      Mascot(pose: .thinking, size: 44)
-        .scaleEffect(pulse ? 1.06 : 1)
+      ProgressView().tint(VesporColor.inkMuted)
       Text(text).vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
       Spacer(minLength: 0)
     }
     .padding(VesporSpace.lg)
     .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-    .onAppear {
-      guard !reduceMotion else { return }
-      withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
-    }
     .accessibilityElement(children: .combine)
   }
 }
@@ -350,7 +343,6 @@ struct ReviewView: View {
         } else {
           Spacer()
           EmptyState(
-            pose: .celebrating,
             title: queue.reviewed == 0 ? "Nothing to review" : "All done",
             message: queue.reviewed == 0
               ? "You're up to date. New cards show up here when they're due."

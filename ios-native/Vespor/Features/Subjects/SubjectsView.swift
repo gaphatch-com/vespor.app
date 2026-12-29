@@ -44,7 +44,6 @@ struct SubjectsView: View {
     if let subjects = model.summary.value {
       if subjects.isEmpty {
         EmptyState(
-          pose: .thinking,
           title: "No subjects yet",
           message: "Subjects you add during setup show up here with their attendance."
         )

@@ -457,7 +457,7 @@ struct CatchUpSheet: View {
       ScrollView {
         VStack(spacing: VesporSpace.md) {
           if model.catchUp.isEmpty {
-            EmptyState(pose: .celebrating, title: "All caught up", message: "Every past class is marked.")
+            EmptyState(title: "All caught up", message: "Every past class is marked.")
               .padding(.top, VesporSpace.xl)
           }
           ForEach(model.catchUp) { session in

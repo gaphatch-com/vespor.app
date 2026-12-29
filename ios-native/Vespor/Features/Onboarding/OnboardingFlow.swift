@@ -148,9 +148,6 @@ struct OnboardingFlow: View {
   private var welcome: some View {
     VStack(spacing: VesporSpace.xl) {
       Spacer(minLength: VesporSpace.xxl * 2)
-      Mascot(pose: .waving, size: 132)
-        .frame(maxWidth: .infinity, minHeight: 176)
-        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card))
       VStack(spacing: VesporSpace.sm) {
         Text("Set up your semester")
           .vesporFont(.display)

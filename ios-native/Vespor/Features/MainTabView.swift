@@ -35,7 +35,7 @@ struct ComingSoonView: View {
   var body: some View {
     NavigationStack {
       ScrollView {
-        EmptyState(pose: .thinking, title: heading, message: message)
+        EmptyState(title: heading, message: message)
           .padding(.top, VesporSpace.xxl)
       }
       .background(VesporColor.bg)

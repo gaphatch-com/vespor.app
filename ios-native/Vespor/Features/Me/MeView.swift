@@ -87,19 +87,16 @@ struct MeView: View {
 
   private var profileSection: some View {
     Section {
-      HStack(spacing: VesporSpace.md) {
-        Mascot(pose: .waving, size: 60)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(displayName).vesporFont(.heading).foregroundStyle(VesporColor.ink)
-          if let email = model.me.value?.email {
-            Text(email).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-          }
-          HStack(spacing: VesporSpace.xs) {
-            Chip(text: model.me.value?.isPro == true ? "Student Pro" : "Free", systemImage: model.me.value?.isPro == true ? "sparkles" : nil, tone: model.me.value?.isPro == true ? .selected : .neutral)
-            if Config.devSkipAuth { Chip(text: "Local dev", systemImage: "hammer", tone: .neutral) }
-          }
-          .padding(.top, VesporSpace.xs)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(displayName).vesporFont(.heading).foregroundStyle(VesporColor.ink)
+        if let email = model.me.value?.email {
+          Text(email).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
         }
+        HStack(spacing: VesporSpace.xs) {
+          Chip(text: model.me.value?.isPro == true ? "Student Pro" : "Free", systemImage: model.me.value?.isPro == true ? "sparkles" : nil, tone: model.me.value?.isPro == true ? .selected : .neutral)
+          if Config.devSkipAuth { Chip(text: "Local dev", systemImage: "hammer", tone: .neutral) }
+        }
+        .padding(.top, VesporSpace.xs)
       }
       .padding(.vertical, VesporSpace.xs)
       .listRowBackground(VesporColor.surface)
