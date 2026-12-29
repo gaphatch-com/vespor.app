@@ -143,14 +143,7 @@ struct MeView: View {
     _ = await (a, b)
   }
 
-  /// Every counted class across subjects, not an average of percentages:
-  /// a lab with three classes must not weigh as much as a lecture with forty.
-  private var overallAttendance: Double? {
-    let subjects = attendance.summary.value ?? []
-    let total = subjects.reduce(0) { $0 + $1.total }
-    guard total > 0 else { return nil }
-    return Double(subjects.reduce(0) { $0 + $1.attended }) / Double(total) * 100
-  }
+  private var overallAttendance: Double? { SubjectAttendance.overall(attendance.summary.value ?? []) }
 
   private var settings: some View {
     VStack(alignment: .leading, spacing: VesporSpace.lg) {

@@ -75,6 +75,30 @@ enum Exams {
   }
 }
 
+/// When a subject meets next, holidays skipped.
+enum NextClass {
+  static func text(
+    subjectId: String, slots: [ClassSlot], daysOff: Set<String>, now: Date = AppClock.now, calendar: Calendar = .current
+  ) -> String? {
+    let mine = slots.filter { $0.subjectId == subjectId }
+    guard !mine.isEmpty else { return nil }
+    let today = DayKey.key(of: now, calendar: calendar)
+    for offset in 0..<7 {
+      let day = DayKey.adding(offset, to: today)
+      if daysOff.contains(day) { continue }
+      for slot in Timetable.slots(on: day, from: mine) {
+        if offset == 0, ClassClock.hasStarted(slot.startTime, now: now, calendar: calendar) {
+          if ClassClock.hasStarted(slot.endTime, now: now, calendar: calendar) { continue }
+          return "now, until \(slot.endTime)"
+        }
+        let when = offset == 0 ? "today" : offset == 1 ? "tomorrow" : slot.day.short
+        return "\(when) \(slot.startTime)"
+      }
+    }
+    return nil
+  }
+}
+
 /// The weeks of a month, Monday first, with the days around it filled in.
 enum MonthGrid {
   static func days(year: Int, month: Int) -> [String] {

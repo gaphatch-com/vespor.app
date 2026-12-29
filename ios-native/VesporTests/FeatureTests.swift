@@ -134,3 +134,44 @@ final class NoteTextTests: XCTestCase {
     XCTAssertTrue(NoteText.losesFormatting(doc))
   }
 }
+
+final class SubjectCardTests: XCTestCase {
+  private func subject(_ attended: Int, _ total: Int, rule: Double? = 75) -> SubjectAttendance {
+    let s = Attendance.summarize(attended: attended, total: total, requiredPct: rule)
+    return SubjectAttendance(
+      subjectId: "s", subjectName: "Maths", subjectCode: nil, percentage: s.percentage, threshold: rule, total: total,
+      attended: attended, state: s.state, canBunk: s.canBunk, mustAttend: s.mustAttend,
+      margin: Attendance.marginSentence(s), carriedAttended: 0, carriedTotal: 0
+    )
+  }
+
+  func testTheCardLeadsWithTheAnswer() {
+    XCTAssertEqual(SubjectAnswer(subject(19, 21)).figure, "4")
+    XCTAssertEqual(SubjectAnswer(subject(15, 22)).caption, "classes in a row to recover")
+    XCTAssertEqual(SubjectAnswer(subject(3, 4)).figure, "0")
+    XCTAssertEqual(SubjectAnswer(subject(3, 4, rule: nil)).caption, "attended, no rule set")
+    XCTAssertEqual(SubjectAnswer(subject(0, 0)).caption, "nothing counted yet")
+  }
+
+  func testOverallCountsClassesNotAverages() {
+    XCTAssertEqual(SubjectAttendance.overall([subject(0, 1), subject(9, 9)]), 90)
+    XCTAssertNil(SubjectAttendance.overall([subject(0, 0)]))
+  }
+
+  func testNextClassSkipsHolidaysAndFinishedClasses() {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "UTC")!
+    let slots = [Weekday.tue, .thu, .fri].map {
+      ClassSlot(id: $0.rawValue, subjectId: "s", day: $0, startTime: "12:00", endTime: "13:00", room: nil, effectiveFrom: nil, effectiveTo: nil, subject: nil)
+    }
+    func at(_ iso: String, off: Set<String> = []) -> String? {
+      NextClass.text(subjectId: "s", slots: slots, daysOff: off, now: ISO8601DateFormatter().date(from: iso)!, calendar: cal)
+    }
+    XCTAssertEqual(at("2026-12-29T09:00:00Z"), "today 12:00") // Tuesday
+    XCTAssertEqual(at("2026-12-29T12:30:00Z"), "now, until 13:00")
+    XCTAssertEqual(at("2026-12-29T14:00:00Z"), "Thu 12:00")
+    XCTAssertEqual(at("2026-12-30T14:00:00Z"), "tomorrow 12:00")
+    XCTAssertEqual(at("2026-12-29T14:00:00Z", off: ["2026-12-31"]), "Fri 12:00")
+    XCTAssertNil(NextClass.text(subjectId: "other", slots: slots, daysOff: []))
+  }
+}

@@ -61,7 +61,7 @@ struct StudyView: View {
   @Environment(AppModel.self) private var app
   @State private var model = StudyModel()
   @State private var plan = PlanModel()
-  @State private var path: [StudyRoute] = []
+  @State private var path: [StudyRoute] = DebugStart.studyPath
   @State private var showFocus = false
 
   var body: some View {

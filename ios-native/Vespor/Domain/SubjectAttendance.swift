@@ -21,6 +21,14 @@ struct SubjectAttendance: Codable, Equatable, Identifiable {
 
   var id: String { subjectId }
 
+  /// Every counted class across subjects, not an average of percentages:
+  /// a lab with three classes must not weigh as much as a lecture with forty.
+  static func overall(_ subjects: [SubjectAttendance]) -> Double? {
+    let total = subjects.reduce(0) { $0 + $1.total }
+    guard total > 0 else { return nil }
+    return Double(subjects.reduce(0) { $0 + $1.attended }) / Double(total) * 100
+  }
+
   /// The same subject recounted from its sessions, for an optimistic update
   /// after a local mark. Uses the server's rules and words.
   func recounted(with sessions: [SessionRecord]) -> SubjectAttendance {

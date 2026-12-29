@@ -30,7 +30,7 @@ struct PlanView: View {
   @State private var dates = DatesModel()
   @State private var examTarget: ExamTarget?
   @State private var addingHoliday = false
-  @State private var mode: Mode = .day
+  @State private var mode: Mode = DebugStart.value("PlanMode").flatMap(Mode.init(rawValue:)) ?? .day
   @State private var showFocus = false
   @State private var newBlock: BlockTarget?
   @State private var addingHabit = false
@@ -243,9 +243,10 @@ struct PlanView: View {
   private func block(_ block: ScheduleBlock) -> some View {
     let local = PlanModel.isLocal(block.id)
     let suggested = block.source == "GENERATED" || block.source == "AI_PLAN"
+    let subject = block.subject?.name ?? model.subjectName(block.subjectId)
     let detail = [
-      local ? "Waiting to sync" : block.subject?.name ?? model.subjectName(block.subjectId),
-      suggested ? "suggested by Vespor" : nil,
+      local ? "Waiting to sync" : subject.flatMap { block.label.localizedCaseInsensitiveContains($0) ? nil : $0 },
+      suggested ? "Suggested by Vespor" : nil,
     ].compactMap { $0 }.joined(separator: ", ")
     return HStack(alignment: .top, spacing: VesporSpace.md) {
       VStack(alignment: .leading, spacing: 2) {

@@ -8,6 +8,21 @@ import SwiftUI
 @Observable
 final class SubjectsModel {
   let summary = CachedResource<[SubjectAttendance]>(path: "api/attendance/summary")
+  let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
+  let holidays = CachedResource<[Holiday]>(path: "api/holidays")
+
+  /// The timetable behind "next class" on the cards.
+  func loadTimetable(using app: AppModel) async {
+    async let a: Void = slots.load(api: app.api, cache: app.cache)
+    await holidays.load(api: app.api, cache: app.cache)
+    await a
+  }
+
+  func nextClass(_ subjectId: String) -> String? {
+    NextClass.text(
+      subjectId: subjectId, slots: slots.value ?? [], daysOff: Set((holidays.value ?? []).map(\.dayKey))
+    )
+  }
 
   func load(using app: AppModel) async {
     await summary.load(api: app.api, cache: app.cache)

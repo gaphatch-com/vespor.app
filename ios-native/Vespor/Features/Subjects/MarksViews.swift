@@ -153,35 +153,6 @@ enum MarksFormat {
 
 // MARK: - Card on the Subjects list
 
-/// The CGPA above the subjects, or how to get one.
-struct MarksSummary: View {
-  let overview: MarksOverview?
-
-  var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: VesporSpace.md) {
-      if let cgpa = overview?.cgpa {
-        Text(MarksFormat.cgpa(cgpa)).vesporFont(.number).foregroundStyle(VesporColor.ink)
-      }
-      VStack(alignment: .leading, spacing: 2) {
-        Text(overview?.cgpa == nil ? "Marks and grades" : "CGPA").vesporFont(.heading).foregroundStyle(VesporColor.ink)
-        Text(detail).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-      }
-      .multilineTextAlignment(.leading)
-      Spacer(minLength: 0)
-      Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VesporColor.inkMuted)
-        .accessibilityHidden(true)
-    }
-    .padding(VesporSpace.xl)
-    .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-    .accessibilityElement(children: .combine)
-  }
-
-  private var detail: String {
-    guard let overview, overview.cgpa != nil else { return "Add a final grade to start your CGPA" }
-    return "over \(MarksFormat.number(overview.gradedCredits)) graded credits"
-  }
-}
-
 // MARK: - All subjects
 
 struct MarksListView: View {

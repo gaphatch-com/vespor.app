@@ -231,6 +231,8 @@ struct Page<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     .scrollDismissesKeyboard(.interactively)
+    // Pages without a bar would otherwise scroll their text under the clock.
+    .overlay(alignment: .top) { VesporColor.bg.frame(height: 0).background(VesporColor.bg.ignoresSafeArea(edges: .top)) }
     .background(VesporColor.bg)
   }
 }

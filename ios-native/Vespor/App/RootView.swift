@@ -22,6 +22,10 @@ struct RootView: View {
         #if DEBUG
         WidgetGalleryView()
         #endif
+      } else if DebugStart.value("Screen") == "signedOut" {
+        SignedOutView {}
+      } else if DebugStart.value("Screen") == "onboarding" {
+        OnboardingFlow(account: "debug-preview") {}
       } else if model.launchGateClosed {
         LaunchGateView()
       } else if Config.devSkipAuth {

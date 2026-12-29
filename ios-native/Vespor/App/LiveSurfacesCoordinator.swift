@@ -59,16 +59,6 @@ enum LiveSurfaces {
 
   // MARK: Reminders
 
-  /// Ask once there is a timetable to remind about, not at first launch.
-  static func requestNotificationsIfUseful(hasClasses: Bool) async {
-    guard hasClasses else { return }
-    let center = UNUserNotificationCenter.current()
-    let settings = await center.notificationSettings()
-    guard settings.authorizationStatus == .notDetermined else { return }
-    _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
-    await PushToken.registerIfAuthorized()
-  }
-
   /// Replace Vespor's pending reminders with a fresh plan. `prefs` are the
   /// student's notification settings: reminders off clears the plan, and the
   /// chosen lead replaces the defaults. `nil` (not loaded yet) keeps defaults.

@@ -11,7 +11,7 @@ final class AppModel {
   let api: APIClient
   let sync: SyncEngine
   let cache: ResponseCache
-  var selectedTab: AppTab = .today
+  var selectedTab: AppTab = DebugStart.tab
   /// A subject a deep link asked for; the Subjects tab opens it and clears it.
   var openSubjectId: String?
   /// A task reminder was tapped; Today opens the task list and clears it.

@@ -96,7 +96,7 @@ final class TodayModel {
       }
       if case let .loaded(widget) = phase {
         LiveSurfaces.publish(widget)
-        Task { await refreshReminders(hasClasses: !widget.classes.isEmpty, using: app) }
+        Task { await refreshReminders(using: app) }
       }
       showingCachedOffline = false
       if let name = await me?.name?.split(separator: " ").first { firstName = String(name) }
@@ -127,8 +127,7 @@ final class TodayModel {
     return matches.count == 1 ? matches[0] : nil
   }
 
-  private func refreshReminders(hasClasses: Bool, using app: AppModel) async {
-    await LiveSurfaces.requestNotificationsIfUseful(hasClasses: hasClasses)
+  private func refreshReminders(using app: AppModel) async {
     async let reminders: Void = app.rescheduleReminders()
     await summary.load(api: app.api, cache: app.cache)
     if let subjects = summary.value { LiveSurfaces.publishSubjects(subjects.map(WidgetSubject.init)) }
@@ -216,7 +215,7 @@ struct TodayView: View {
   @AppStorage(checklistHiddenKey) private var checklistHidden = false
   @State private var showFocus = false
   @State private var showingCatchUp = false
-  @State private var path: [TasksRoute] = []
+  @State private var path: [TasksRoute] = DebugStart.todayPath
 
   var body: some View {
     NavigationStack(path: $path) {

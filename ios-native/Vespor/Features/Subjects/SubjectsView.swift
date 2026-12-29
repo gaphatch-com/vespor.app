@@ -7,6 +7,7 @@ struct SubjectsView: View {
   @State private var path: [String] = []
   @State private var marks = MarksModel()
   @State private var adding = false
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -36,8 +37,11 @@ struct SubjectsView: View {
       .refreshable { await reload() }
       .task {
         Task { await marks.load(using: app) }
+        Task { await model.loadTimetable(using: app) }
         await model.load(using: app)
         openRequestedSubject()
+        if let name = DebugStart.value("Subject"), path.isEmpty,
+           let match = model.summary.value?.first(where: { $0.subjectName == name }) { path = [match.id] }
       }
       .onChange(of: app.openSubjectId) { _, _ in openRequestedSubject() }
       .navigationDestination(for: String.self) { id in
@@ -56,18 +60,39 @@ struct SubjectsView: View {
         ) { adding = true }
         .padding(.top, VesporSpace.xxl)
       } else {
-        NavigationLink { MarksListView() } label: { MarksSummary(overview: marks.overview.value) }
-          .buttonStyle(PressScale())
-        VStack(alignment: .leading, spacing: VesporSpace.xs) {
-          SectionHeader(title: headline(subjects))
-          Rows(data: ranked(subjects)) { subject in
-            NavigationLink(value: subject.id) {
-              AttendanceLine(
-                name: subject.subjectName, percentage: subject.percentage, required: subject.threshold,
-                state: subject.state, sentence: subject.margin
-              )
+        TermSummary(subjects: subjects, overview: marks.overview.value)
+        let low = subjects.filter { $0.state == .critical }
+        let rest = ranked(subjects.filter { $0.state != .critical })
+        if !low.isEmpty {
+          VStack(alignment: .leading, spacing: VesporSpace.md) {
+            SectionHeader(title: "Don't miss these")
+            ForEach(low) { subject in
+              NavigationLink(value: subject.id) { SubjectAlertCard(subject: subject, nextClass: model.nextClass(subject.id)) }
+                .buttonStyle(PressScale())
             }
-            .buttonStyle(PressScale())
+          }
+        }
+        if !rest.isEmpty {
+          VStack(alignment: .leading, spacing: VesporSpace.md) {
+            SectionHeader(title: low.isEmpty ? "Your subjects" : "Other subjects")
+            // Two across, until very large text needs the whole width.
+            LazyVGrid(
+              columns: Array(
+                repeating: GridItem(.flexible(), spacing: VesporSpace.md, alignment: .top),
+                count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+              ),
+              spacing: VesporSpace.md
+            ) {
+              ForEach(rest) { subject in
+                NavigationLink(value: subject.id) {
+                  SubjectTile(
+                    subject: subject, nextClass: model.nextClass(subject.id),
+                    grade: marks.subject(subject.id)?.result?.gradeLetter
+                  )
+                }
+                .buttonStyle(PressScale())
+              }
+            }
           }
         }
       }
@@ -82,23 +107,18 @@ struct SubjectsView: View {
 
   private func reload() async {
     async let m: Void = marks.load(using: app)
+    async let t: Void = model.loadTimetable(using: app)
     await model.load(using: app)
-    await m
+    _ = await (m, t)
   }
 
-  /// The subjects that need the student come first.
+  /// Fewest classes to spare first: the closer to the limit, the higher up.
   private func ranked(_ subjects: [SubjectAttendance]) -> [SubjectAttendance] {
-    let order: [Attendance.State: Int] = [.critical: 0, .caution: 1, .safe: 2, .neutral: 3]
-    return subjects.enumerated()
-      .sorted { (order[$0.element.state] ?? 3, $0.offset) < (order[$1.element.state] ?? 3, $1.offset) }
-      .map(\.element)
-  }
-
-  private func headline(_ subjects: [SubjectAttendance]) -> String {
-    let low = subjects.filter { $0.state == .critical }.count
-    if low > 0 { return "\(low) of \(subjects.count) below the limit" }
-    let close = subjects.filter { $0.state == .caution }.count
-    return close > 0 ? "\(close) of \(subjects.count) close to the limit" : "Attendance"
+    subjects.enumerated().sorted {
+      ($0.element.state == .neutral ? .max : $0.element.canBunk ?? .max, $0.offset)
+        < ($1.element.state == .neutral ? .max : $1.element.canBunk ?? .max, $1.offset)
+    }
+    .map(\.element)
   }
 
   private func openRequestedSubject() {
