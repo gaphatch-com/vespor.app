@@ -24,12 +24,10 @@ struct ComponentGallery: View {
           PillButton(title: "Learn more", style: .ghost) {}
           PillButton(title: "Saving", isLoading: true) {}
         }
-        group("Rings") {
-          HStack(spacing: VesporSpace.lg) {
-            RingStat(progress: 0.9, value: "90%", caption: "DSA", state: .safe)
-            RingStat(progress: 0.78, value: "78%", caption: "DBMS", state: .caution)
-            RingStat(progress: 0.6, value: "60%", caption: "OS", state: .critical)
-          }
+        group("Attendance bar") {
+          AttendanceLine(name: "Data Structures", percentage: 90, required: 75, state: .safe, sentence: "3 classes to spare")
+          AttendanceLine(name: "DBMS", percentage: 78, required: 75, state: .caution, sentence: "1 class to spare")
+          AttendanceLine(name: "Maths", percentage: 60, required: 75, state: .critical, sentence: "Below requirement")
         }
         group("Attendance") {
           MarginRow(subject: "Data Structures", sentence: "2 classes to spare", state: .safe)

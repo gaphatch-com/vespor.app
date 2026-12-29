@@ -25,21 +25,3 @@ struct MainTabView: View {
     }
   }
 }
-
-/// A tab that is not built yet: an honest empty state, not a dead end.
-struct ComingSoonView: View {
-  let title: String
-  let heading: String
-  let message: String
-
-  var body: some View {
-    NavigationStack {
-      ScrollView {
-        EmptyState(title: heading, message: message)
-          .padding(.top, VesporSpace.xxl)
-      }
-      .background(VesporColor.bg)
-      .navigationTitle(title)
-    }
-  }
-}

@@ -7,7 +7,11 @@ import {
   serviceConfigured,
 } from "@/lib/auth/api-auth"
 import { canCreateSubject, limitsFor } from "@/lib/auth/plan-gate"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 // GET /api/subjects — list the current user's subjects (newest first).
 export async function GET() {
@@ -34,7 +38,9 @@ export async function GET() {
     orderBy: { createdAt: "desc" },
   })
   return NextResponse.json(subjects, {
-    headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
+    headers: {
+      "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+    },
   })
 }
 

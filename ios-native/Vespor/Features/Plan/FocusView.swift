@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 /// A focus countdown. The timer lives on wall-clock time and is saved, so it
 /// keeps going while the app is in the background or the sheet is closed.
@@ -8,10 +9,9 @@ struct FocusView: View {
   let sessions: [StudySessionEntry]
   let onLog: (Int, String?) -> Void
 
-  @AppStorage("focus.timer") private var saved = Data()
-  @AppStorage("focus.subjectId") private var savedSubjectId = ""
+  @AppStorage(FocusTimerStore.timerKey) private var saved = Data()
+  @AppStorage(FocusTimerStore.subjectKey) private var savedSubjectId = ""
   @State private var minutes = 25
-  @State private var loggedNow = 0
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -21,6 +21,7 @@ struct FocusView: View {
 
   private func store(_ timer: FocusTimer?) {
     saved = timer.flatMap { try? JSONEncoder().encode($0) } ?? Data()
+    FocusTimerStore.scheduleEnd(of: timer)
   }
 
   private var subjectId: String? { savedSubjectId.isEmpty ? nil : savedSubjectId }
@@ -131,7 +132,6 @@ struct FocusView: View {
   private func finish(minutes done: Int) {
     if done >= 1 {
       onLog(done, subjectId)
-      loggedNow += done
     }
     store(nil)
   }
@@ -144,8 +144,8 @@ struct FocusView: View {
   // MARK: Stats
 
   private var stats: some View {
-    let today = StudyStats.minutes(on: .now, in: sessions, calendar: StudyStats.calendar) + loggedNow
-    let week = StudyStats.minutesInWeek(of: .now, in: sessions, calendar: StudyStats.calendar) + loggedNow
+    let today = StudyStats.minutes(on: .now, in: sessions, calendar: StudyStats.calendar)
+    let week = StudyStats.minutesInWeek(of: .now, in: sessions, calendar: StudyStats.calendar)
     return HStack(spacing: VesporSpace.md) {
       stat(StudyStats.text(today), "Today")
       stat(StudyStats.text(week), "This week")
@@ -160,5 +160,52 @@ struct FocusView: View {
       }
     }
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// Where the running timer is kept, and the notification for when it ends:
+/// a countdown nobody hears finish is not much use with the phone face down.
+enum FocusTimerStore {
+  static let timerKey = "focus.timer"
+  static let subjectKey = "focus.subjectId"
+  private static let notificationId = "focus.end"
+
+  static func scheduleEnd(of timer: FocusTimer?, now: Date = .now) {
+    let center = UNUserNotificationCenter.current()
+    center.removePendingNotificationRequests(withIdentifiers: [notificationId])
+    guard let timer, timer.isRunning else { return }
+    let remaining = timer.remaining(at: now)
+    guard remaining >= 1 else { return }
+    let content = UNMutableNotificationContent()
+    content.title = "Focus session done"
+    content.body = "\(StudyStats.text(Int(timer.duration / 60))) finished. Open Vespor to log it."
+    content.sound = .default
+    content.userInfo = ["link": "vespor://plan"]
+    let trigger = UNTimeIntervalNotificationTrigger(timeInterval: remaining, repeats: false)
+    center.add(UNNotificationRequest(identifier: notificationId, content: content, trigger: trigger))
+  }
+
+  /// Another account must not inherit a running timer.
+  static func clear() {
+    UserDefaults.standard.removeObject(forKey: timerKey)
+    UserDefaults.standard.removeObject(forKey: subjectKey)
+    scheduleEnd(of: nil)
+  }
+}
+
+/// The focus timer with its own data, for screens that aren't Plan.
+struct FocusSheet: View {
+  @Environment(AppModel.self) private var app
+  @State private var plan = PlanModel()
+
+  var body: some View {
+    FocusView(subjects: plan.subjectList, sessions: plan.sessions.value ?? []) { minutes, subjectId in
+      Task { await plan.logFocus(minutes: minutes, subjectId: subjectId, using: app) }
+    }
+    .task {
+      async let s: Void = plan.subjects.load(api: app.api, cache: app.cache)
+      await plan.sessions.load(api: app.api, cache: app.cache)
+      await s
+    }
   }
 }

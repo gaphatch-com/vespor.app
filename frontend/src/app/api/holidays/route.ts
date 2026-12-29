@@ -41,8 +41,14 @@ const HolidayBody = z
   .object({
     title: z.string().trim().min(1).max(120),
     date: z.string().date(), // yyyy-mm-dd
+    // Last day of a longer break, inclusive. Each day is stored on its own.
+    until: z.string().date().optional(),
   })
   .strict()
+  .refine((b) => !b.until || b.until >= b.date, "Ends before it starts")
+
+const DAY_MS = 86_400_000
+const MAX_DAYS = 90
 
 // POST /api/holidays — mark a day off.
 export async function POST(req: Request) {
@@ -69,11 +75,31 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid body" }, { status: 400 })
     }
+    const { title, date, until } = parsed.data
+    const first = new Date(`${date}T00:00:00.000Z`)
+    if (until) {
+      const last = new Date(`${until}T00:00:00.000Z`)
+      const days = Math.round((last.getTime() - first.getTime()) / DAY_MS) + 1
+      if (days > MAX_DAYS) {
+        return NextResponse.json(
+          { error: `A break can be up to ${MAX_DAYS} days` },
+          { status: 400 }
+        )
+      }
+      await prisma.holiday.createMany({
+        data: Array.from({ length: days }, (_, i) => ({
+          userId,
+          title,
+          date: new Date(first.getTime() + i * DAY_MS),
+        })),
+      })
+      return NextResponse.json({ ok: true, days }, { status: 201 })
+    }
     const holiday = await prisma.holiday.create({
       data: {
         userId,
-        title: parsed.data.title,
-        date: new Date(`${parsed.data.date}T00:00:00.000Z`),
+        title,
+        date: first,
       },
     })
     return NextResponse.json(holiday, { status: 201 })

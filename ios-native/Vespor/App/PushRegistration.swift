@@ -45,9 +45,26 @@ extension AppModel {
 
   struct PushRemoval: Encodable { let token: String }
 
-  /// Queued so a token arriving offline still reaches the server.
-  func registerPush(token: String) async {
-    await enqueue(method: "POST", path: "api/push-tokens", body: PushBody(token: token, platform: "ios"))
+  /// Tie this phone's token to the signed-in account. Sent directly on every
+  /// launch and sign-in rather than queued: a token is only worth sending for
+  /// whoever is signed in now, and the next launch sends it again anyway.
+  func registerPush() async {
+    guard account != nil, let token = PushToken.current else { return }
+    struct Ok: Decodable {}
+    _ = try? await api.send("POST", "api/push-tokens", body: PushBody(token: token, platform: "ios")) as Ok
+  }
+
+  /// The server works out "today" and the morning briefing in the student's
+  /// own time zone, so tell it when this phone's zone is new to it.
+  func sendTimeZone() async {
+    let key = "vespor.timezoneSent"
+    let zone = TimeZone.current.identifier
+    guard let account, UserDefaults.standard.string(forKey: key) != "\(account)|\(zone)" else { return }
+    struct Body: Encodable { let timezone: String }
+    struct Ok: Decodable {}
+    if (try? await api.send("PUT", "api/notification-prefs", body: Body(timezone: zone)) as Ok) != nil {
+      UserDefaults.standard.set("\(account)|\(zone)", forKey: key)
+    }
   }
 
   /// Before signing out: this phone should stop getting this account's pushes.

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { dateKey, holidayDays } from "@/lib/attendance/holidays"
 import type { DayOfWeek } from "@prisma/client"
 
 // Class sessions are materialised from the user's weekly ClassSlots rather than
@@ -62,6 +63,7 @@ export async function generateSessions(
   })
   if (slots.length === 0) return 0
 
+  const off = await holidayDays(userId)
   const start = utcDay(from)
   const end = utcDay(to)
 
@@ -75,6 +77,7 @@ export async function generateSessions(
   }[] = []
 
   for (let d = start; d <= end; d = addDays(d, 1)) {
+    if (off.has(dateKey(d))) continue
     const day = DAY_BY_INDEX[d.getUTCDay()]
     for (const slot of slots) {
       if (slot.day !== day) continue

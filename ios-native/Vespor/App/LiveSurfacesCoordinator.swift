@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import UserNotifications
+@preconcurrency import UserNotifications
 import WidgetKit
 
 /// Keeps everything outside the app in step with today's data: the widget
@@ -69,8 +69,12 @@ enum LiveSurfaces {
     await PushToken.registerIfAuthorized()
   }
 
-  /// Replace Vespor's pending reminders with a fresh plan.
-  static func scheduleReminders(slots: [ClassSlot], tasks: [TaskItem], now: Date = Date()) async {
+  /// Replace Vespor's pending reminders with a fresh plan. `prefs` are the
+  /// student's notification settings: reminders off clears the plan, and the
+  /// chosen lead replaces the defaults. `nil` (not loaded yet) keeps defaults.
+  static func scheduleReminders(
+    slots: [ClassSlot], tasks: [TaskItem], daysOff: Set<String> = [], prefs: NotificationPrefs?, now: Date = Date()
+  ) async {
     let center = UNUserNotificationCenter.current()
     let settings = await center.notificationSettings()
     guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
@@ -79,7 +83,14 @@ enum LiveSurfaces {
     let ours = pending.map(\.identifier).filter { $0.hasPrefix(ReminderPlanner.idPrefix) }
     center.removePendingNotificationRequests(withIdentifiers: ours)
 
-    for reminder in ReminderPlanner.plan(slots: slots, tasks: tasks, now: now) {
+    if let prefs, !prefs.taskReminders { return }
+    let lead = prefs.map { ReminderPlanner.effectiveLead($0.reminderLeadMinutes) }
+    let plan = ReminderPlanner.plan(
+      slots: slots, tasks: tasks, daysOff: daysOff, now: now,
+      classLead: lead ?? ReminderPlanner.classLeadMinutes,
+      taskLead: lead ?? ReminderPlanner.taskLeadMinutes
+    )
+    for reminder in plan {
       let content = UNMutableNotificationContent()
       content.title = reminder.title
       content.body = reminder.body
@@ -106,6 +117,41 @@ enum LiveSurfaces {
       let ours = requests.map(\.identifier).filter { $0.hasPrefix(ReminderPlanner.idPrefix) }
       center.removePendingNotificationRequests(withIdentifiers: ours)
     }
+  }
+}
+
+extension AppModel {
+  /// After a task or timetable edit. Several quick edits rebuild once.
+  func remindersChanged() {
+    remindersTask?.cancel()
+    remindersTask = Task { [weak self] in
+      try? await Task.sleep(for: .seconds(1))
+      guard !Task.isCancelled else { return }
+      await self?.rescheduleReminders()
+    }
+  }
+
+  /// Rebuild local reminders from the timetable, tasks and notification
+  /// settings. Called when Today refreshes, when settings change, and once
+  /// notifications are allowed, so none of those waits for the others.
+  /// Pass `prefs` right after a local edit: the server may not have the
+  /// queued write yet, and fetching would bring back the old settings.
+  func rescheduleReminders(prefs edited: NotificationPrefs? = nil) async {
+    let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
+    let tasks = CachedResource<[TaskItem]>(path: "api/tasks")
+    let holidays = CachedResource<[Holiday]>(path: "api/holidays")
+    let prefs = CachedResource<NotificationPrefs>(path: "api/notification-prefs")
+    async let a: Void = slots.load(api: api, cache: cache)
+    async let b: Void = tasks.load(api: api, cache: cache)
+    async let c: Void = holidays.load(api: api, cache: cache)
+    if edited == nil { await prefs.load(api: api, cache: cache) }
+    _ = await (a, b, c)
+    // Nothing loaded at all: keep the reminders already planned.
+    guard slots.value != nil || tasks.value != nil else { return }
+    await LiveSurfaces.scheduleReminders(
+      slots: slots.value ?? [], tasks: tasks.value ?? [],
+      daysOff: Set((holidays.value ?? []).map(\.dayKey)), prefs: edited ?? prefs.value
+    )
   }
 }
 

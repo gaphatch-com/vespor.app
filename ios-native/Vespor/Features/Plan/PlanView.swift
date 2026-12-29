@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The Plan tab: the day (classes, study blocks, what to work on), the
-/// weekly timetable, habits, and a focus timer. Writes go through the outbox.
+/// The Plan tab: a day on a timeline, the week as a timetable, and habits.
+/// Writes go through the outbox.
 struct PlanView: View {
   enum Mode: String, CaseIterable, Identifiable {
-    case day = "Day", week = "Week", habits = "Habits"
+    case day = "Day", week = "Week", month = "Month", habits = "Habits"
     var id: Self { self }
   }
 
@@ -19,63 +19,66 @@ struct PlanView: View {
     }
   }
 
+  struct BlockTarget: Identifiable {
+    let id = UUID()
+    var start = "16:00"
+    var end = "17:00"
+  }
+
   @Environment(AppModel.self) private var app
   @State private var model = PlanModel()
+  @State private var dates = DatesModel()
+  @State private var examTarget: ExamTarget?
+  @State private var addingHoliday = false
   @State private var mode: Mode = .day
   @State private var showFocus = false
-  @State private var addingBlock = false
+  @State private var newBlock: BlockTarget?
   @State private var addingHabit = false
   @State private var slotTarget: SlotTarget?
 
   var body: some View {
     NavigationStack {
-      List {
-        Section {
-          WorkspaceHeading(title: "Plan", subtitle: "Timetable, study blocks and habits")
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: VesporSpace.lg, leading: VesporSpace.xs, bottom: 0, trailing: 0))
-            .listRowSeparator(.hidden)
-          Picker("View", selection: $mode) {
-            ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
-          }
-          .pickerStyle(.segmented)
-          .listRowBackground(Color.clear)
-          .listRowInsets(EdgeInsets())
+      Page(spacing: VesporSpace.xl) {
+        HStack(alignment: .top, spacing: VesporSpace.sm) {
+          WorkspaceHeading(title: "Plan")
+          Button { showFocus = true } label: { round("timer") }.accessibilityLabel("Focus timer")
+          addButton
         }
-        if model.slots.isStale, model.slots.value != nil {
-          Banner(tone: .warning, message: "You're offline. Changes will sync when you're back.")
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+        Picker("View", selection: $mode) {
+          ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
         }
+        .pickerStyle(.segmented)
+        if model.slots.isStale, model.slots.value != nil { StaleBanner(error: model.slots.refreshError) }
         switch mode {
         case .day: dayContent
         case .week: weekContent
+        case .month: MonthView(plan: model, dates: dates) { exam in
+          if !DatesModel.isLocal(exam.id) { examTarget = .edit(exam) }
+        }
         case .habits: habitsContent
         }
       }
-      .listStyle(.insetGrouped)
-      .scrollContentBackground(.hidden)
-      .background(VesporColor.bg)
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .topBarLeading) {
-          Button { showFocus = true } label: { Label("Focus", systemImage: "timer") }
-        }
-        ToolbarItem(placement: .primaryAction) { addButton }
-      }
-      .refreshable { await model.load(using: app) }
-      .task { await model.load(using: app) }
+      .toolbar(.hidden, for: .navigationBar)
+      .refreshable { await load() }
+      .task { await load() }
       .onChange(of: app.syncStatus.pending) { old, new in
-        if old > 0, new == 0 { Task { await model.load(using: app) } }
+        if old > 0, new == 0 { Task { await load() } }
+      }
+      .examEditor($examTarget, model: dates)
+      .sheet(isPresented: $addingHoliday) {
+        HolidayEditor(day: DayKey.today()) { title, from, to in
+          addingHoliday = false
+          Task { await dates.addHoliday(title, from: from, to: to, using: app) }
+        }
       }
       .sheet(isPresented: $showFocus) {
         FocusView(subjects: model.subjectList, sessions: model.sessions.value ?? []) { minutes, subjectId in
           Task { await model.logFocus(minutes: minutes, subjectId: subjectId, using: app) }
         }
       }
-      .sheet(isPresented: $addingBlock) {
-        BlockEditor(subjects: model.subjectList) { label, start, end, subjectId in
-          addingBlock = false
+      .sheet(item: $newBlock) { target in
+        BlockEditor(subjects: model.subjectList, start: target.start, end: target.end) { label, start, end, subjectId in
+          newBlock = nil
           Task { await model.addBlock(label: label, start: start, end: end, subjectId: subjectId, using: app) }
         }
       }
@@ -86,25 +89,48 @@ struct PlanView: View {
         }
       }
       .sheet(item: $slotTarget) { target in
-        TimetableSlotEditor(slot: slot(for: target), subjects: model.subjectList, isNew: isNew(target)) { saved in
+        TimetableSlotEditor(
+          slot: slot(for: target), subjects: model.subjectList, isNew: isNew(target),
+          onDelete: isNew(target) ? nil : {
+            slotTarget = nil
+            Task { await model.deleteSlot(slot(for: target), using: app) }
+          }
+        ) { saved in
           slotTarget = nil
-          Task { await model.saveSlot(saved, isNew: isNew(target), using: app) }
+          Task { for slot in saved { await model.saveSlot(slot, isNew: isNew(target), using: app) } }
         }
       }
     }
   }
 
+  private func load() async {
+    async let d: Void = dates.load(using: app)
+    await model.load(using: app)
+    await d
+  }
+
+  private func round(_ icon: String) -> some View {
+    Image(systemName: icon).frame(width: 44, height: 44)
+      .foregroundStyle(VesporColor.ink)
+      .background(VesporColor.raised, in: Circle())
+  }
+
   @ViewBuilder private var addButton: some View {
     switch mode {
     case .day:
-      Button { addingBlock = true } label: { Label("Add study block", systemImage: "plus") }
+      Button { newBlock = BlockTarget() } label: { round("plus") }.accessibilityLabel("Add study block")
     case .week:
-      Button { slotTarget = .new(Weekday.of(dayKey: DayKey.today()) ?? .mon) } label: {
-        Label("Add class", systemImage: "plus")
-      }
-      .disabled(model.subjectList.isEmpty)
+      Button { slotTarget = .new(Weekday.of(dayKey: DayKey.today()) ?? .mon) } label: { round("plus") }
+        .accessibilityLabel("Add class")
+        .disabled(model.subjectList.isEmpty)
+    case .month:
+      Menu {
+        Button("Exam", systemImage: "graduationcap") { examTarget = .new }.disabled(model.subjectList.isEmpty)
+        Button("Holiday or break", systemImage: "sun.max") { addingHoliday = true }
+      } label: { round("plus") }
+      .accessibilityLabel("Add to the calendar")
     case .habits:
-      Button { addingHabit = true } label: { Label("Add habit", systemImage: "plus") }
+      Button { addingHabit = true } label: { round("plus") }.accessibilityLabel("Add habit")
     }
   }
 
@@ -125,99 +151,145 @@ struct PlanView: View {
     }
   }
 
+  private func failed(_ error: APIError) -> some View {
+    Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+      Task { await model.load(using: app) }
+    }
+  }
+
   // MARK: Day
 
   @ViewBuilder private var dayContent: some View {
-    Section {
-      DayStrip(selected: model.selectedDay) { day in
-        Task { await model.select(day: day, using: app) }
-      }
-      .listRowBackground(Color.clear)
-      .listRowInsets(EdgeInsets())
+    DayStrip(selected: model.selectedDay) { day in
+      Task { await model.select(day: day, using: app) }
     }
-
-    Section {
-      let classes = model.classesForSelectedDay
-      if model.slots.value == nil, model.slots.error == nil {
-        LoadingView(label: "Loading timetable").listRowBackground(Color.clear)
-      } else if classes.isEmpty {
-        Text("No classes on this day.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).listRowBackground(VesporColor.surface)
-      } else {
-        ForEach(classes) { slot in
-          ClassRow(
-            startTime: slot.startTime, endTime: slot.endTime,
-            subject: slot.subject?.name ?? model.subjectName(slot.subjectId) ?? "Class", room: slot.room
-          )
-          .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-          .listRowBackground(Color.clear)
-          .listRowSeparator(.hidden)
+    if model.slots.value == nil {
+      if let error = model.slots.error { failed(error) } else { LoadingView(label: "Loading your day") }
+    } else {
+      let off = dates.holidays.value?.first { $0.dayKey == model.selectedDay }
+      if let off {
+        Label("\(off.title), no classes", systemImage: "sun.max").vesporFont(.heading).foregroundStyle(VesporColor.ink)
+      }
+      let items = DayTimeline.items(slots: off == nil ? model.classesForSelectedDay : [], blocks: model.blocks.value ?? [])
+      if items.isEmpty {
+        VStack(alignment: .leading, spacing: VesporSpace.xs) {
+          Text("Nothing planned").vesporFont(.title).foregroundStyle(VesporColor.ink)
+          Text(off == nil ? "No classes on this day. Add a study block, or let Vespor place some." : "A free day. Add a study block if you want one.")
+            .vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
         }
-      }
-    } header: {
-      SectionHeader(title: "Classes")
-    }
-
-    Section {
-      let blocks = model.blocks.value ?? []
-      if blocks.isEmpty {
-        Text("No study blocks yet. Add one, or let Vespor fill the free gaps.")
-          .vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-          .listRowBackground(VesporColor.surface)
-      }
-      ForEach(blocks) { block in
-        let local = PlanModel.isLocal(block.id)
-        TaskRow(
-          title: block.label,
-          detail: local ? "Waiting to sync" : blockDetail(block),
-          isDone: block.completed,
-          onToggle: local ? nil : { Task { await model.toggleBlock(block, using: app) } }
-        )
-        .listRowBackground(VesporColor.surface)
-        .swipeActions(edge: .trailing) {
-          if !local {
-            Button(role: .destructive) { Task { await model.deleteBlock(block, using: app) } } label: {
-              Label("Delete", systemImage: "trash")
-            }
+      } else {
+        VStack(spacing: 0) {
+          ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+            stop(item, isFirst: i == 0, isLast: i == items.count - 1)
           }
         }
       }
+      if model.blocks.value == nil, let error = model.blocks.error { failed(error) }
       VStack(alignment: .leading, spacing: VesporSpace.sm) {
         PillButton(
-          title: "Fill my day", systemImage: "wand.and.stars", style: .secondary,
+          title: "Fill my free time", systemImage: "wand.and.stars", style: .secondary,
           isLoading: model.generating, fullWidth: true
         ) { Task { await model.generateBlocks(using: app) } }
           .disabled(!app.isOnline)
         if !app.isOnline {
-          Text("Filling your day needs a connection.").vesporFont(.caption).foregroundStyle(VesporColor.inkMuted)
+          Text("This needs a connection.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
         } else if let error = model.generateError {
-          Text(error).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted)
+          Text(error).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
         }
       }
-      .listRowBackground(Color.clear)
-      .listRowSeparator(.hidden)
-      .listRowInsets(EdgeInsets(top: VesporSpace.sm, leading: 0, bottom: VesporSpace.sm, trailing: 0))
-    } header: {
-      SectionHeader(title: "Study blocks")
     }
+    worklist
+  }
 
-    Section {
-      let items = model.worklist
-      if items.isEmpty {
-        Text("Nothing due. You're ahead.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).listRowBackground(VesporColor.surface)
+  private func stop(_ item: DayTimeline.Item, isFirst: Bool, isLast: Bool) -> some View {
+    let isToday = model.selectedDay == DayKey.today()
+    let isGap: Bool = { if case .gap = item { return true } else { return false } }()
+    return TimelineStop(
+      start: item.start, end: item.end,
+      moment: isGap ? .gap : DayMoment.of(start: item.start, end: item.end, isToday: isToday),
+      isFirst: isFirst, isLast: isLast
+    ) {
+      switch item {
+      case let .lesson(slot):
+        VStack(alignment: .leading, spacing: 2) {
+          Text(slot.subject?.name ?? model.subjectName(slot.subjectId) ?? "Class").vesporFont(.heading).foregroundStyle(VesporColor.ink)
+          if let room = slot.room { Text(room).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted) }
+        }
+        .accessibilityElement(children: .combine)
+      case let .gap(start, end):
+        Button { newBlock = suggestion(start, end) } label: {
+          HStack(spacing: VesporSpace.sm) {
+            Text("Free for \(DayTimeline.length(start, end))").vesporFont(.callout)
+            Image(systemName: "plus.circle").imageScale(.medium)
+          }
+          .foregroundStyle(VesporColor.inkMuted)
+          .frame(minHeight: 44, alignment: .top)
+          .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Free from \(start) to \(end). Add a study block.")
+      case let .block(block):
+        self.block(block)
       }
-      ForEach(items) { item in
-        WorkRow(item: item).listRowBackground(VesporColor.surface)
-      }
-    } header: {
-      SectionHeader(title: "Work on")
     }
   }
 
-  private func blockDetail(_ block: ScheduleBlock) -> String {
-    var parts = ["\(block.startTime)–\(block.endTime)"]
-    if let name = block.subject?.name ?? model.subjectName(block.subjectId) { parts.append(name) }
-    if block.source == "GENERATED" || block.source == "AI_PLAN" { parts.append("Suggested") }
-    return parts.joined(separator: " · ")
+  /// An hour at the start of the gap, or the whole gap when it is shorter.
+  private func suggestion(_ start: String, _ end: String) -> BlockTarget {
+    let from = ClassClock.minutes(start) ?? 0
+    let to = min(from + 60, ClassClock.minutes(end) ?? from + 60)
+    return BlockTarget(start: start, end: String(format: "%02d:%02d", to / 60, to % 60))
+  }
+
+  private func block(_ block: ScheduleBlock) -> some View {
+    let local = PlanModel.isLocal(block.id)
+    let suggested = block.source == "GENERATED" || block.source == "AI_PLAN"
+    let detail = [
+      local ? "Waiting to sync" : block.subject?.name ?? model.subjectName(block.subjectId),
+      suggested ? "suggested by Vespor" : nil,
+    ].compactMap { $0 }.joined(separator: ", ")
+    return HStack(alignment: .top, spacing: VesporSpace.md) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(block.label).vesporFont(.heading).strikethrough(block.completed)
+          .foregroundStyle(block.completed ? VesporColor.inkMuted : VesporColor.ink)
+        if !detail.isEmpty { Text(detail).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted) }
+      }
+      .accessibilityElement(children: .combine)
+      Spacer(minLength: 0)
+      if !local {
+        Button { Task { await model.toggleBlock(block, using: app) } } label: {
+          Image(systemName: block.completed ? "checkmark.circle.fill" : "circle").font(.title2)
+            .foregroundStyle(block.completed ? VesporColor.ink : VesporColor.controlBorder)
+            .frame(width: 44, height: 44)
+        }
+        .accessibilityLabel(block.completed ? "Mark \(block.label) not done" : "Mark \(block.label) done")
+        Menu {
+          Button("Delete", systemImage: "trash", role: .destructive) {
+            Task { await model.deleteBlock(block, using: app) }
+          }
+        } label: {
+          Image(systemName: "ellipsis").foregroundStyle(VesporColor.inkMuted).frame(width: 32, height: 44)
+        }
+        .accessibilityLabel("More for \(block.label)")
+      }
+    }
+    .padding(.leading, VesporSpace.lg)
+    .padding(.vertical, VesporSpace.md)
+    .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
+  }
+
+  @ViewBuilder private var worklist: some View {
+    let items = model.worklist
+    VStack(alignment: .leading, spacing: VesporSpace.xs) {
+      SectionHeader(title: "Work on")
+      if model.tasks.value == nil, let error = model.tasks.error {
+        failed(error)
+      } else if items.isEmpty {
+        Text("Nothing due. You're ahead.").vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
+      } else {
+        Rows(data: items, spacing: VesporSpace.md) { WorkRow(item: $0) }
+      }
+    }
+    .padding(.top, VesporSpace.md)
   }
 
   // MARK: Week
@@ -226,47 +298,25 @@ struct PlanView: View {
     if model.subjectList.isEmpty, model.subjects.value != nil {
       EmptyState(
         title: "Add a subject first",
-        message: "Classes belong to a subject. Add your subjects, then build your timetable here."
-      )
-      .listRowBackground(Color.clear)
-    }
-    ForEach(Timetable.byWeekday(model.slots.value ?? []), id: \.day) { entry in
-      Section {
-        if entry.slots.isEmpty {
-          Text("No classes").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).listRowBackground(VesporColor.surface)
-        }
-        ForEach(entry.slots) { slot in
-          let local = PlanModel.isLocal(slot.id)
-          ClassRow(
-            startTime: slot.startTime, endTime: slot.endTime,
-            subject: slot.subject?.name ?? model.subjectName(slot.subjectId) ?? "Class",
-            room: local ? "Waiting to sync" : slot.room
-          )
-          .contentShape(Rectangle())
-          .onTapGesture { if !local { slotTarget = .edit(slot) } }
-          .accessibilityAction(named: "Edit") { if !local { slotTarget = .edit(slot) } }
-          .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-          .listRowBackground(Color.clear)
-          .listRowSeparator(.hidden)
-          .swipeActions(edge: .trailing) {
-            if !local {
-              Button(role: .destructive) { Task { await model.deleteSlot(slot, using: app) } } label: {
-                Label("Delete", systemImage: "trash")
-              }
-            }
-          }
-        }
-      } header: {
-        HStack {
-          SectionHeader(title: entry.day.name)
-          if !model.subjectList.isEmpty {
-            Button { slotTarget = .new(entry.day) } label: {
-              Image(systemName: "plus.circle").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Add a class on \(entry.day.name)")
-          }
+        message: "Classes belong to a subject. Add yours, then build the timetable here.",
+        actionTitle: "Go to Subjects"
+      ) { app.selectedTab = .subjects }
+    } else if let slots = model.slots.value {
+      if slots.isEmpty {
+        EmptyState(
+          title: "No timetable yet",
+          message: "Add each class once. It repeats every week, and attendance builds from it.",
+          actionTitle: "Add a class"
+        ) { slotTarget = .new(.mon) }
+      } else {
+        WeekTimetable(slots: slots, name: { $0.subject?.name ?? model.subjectName($0.subjectId) ?? "Class" }) { slot in
+          if !PlanModel.isLocal(slot.id) { slotTarget = .edit(slot) }
         }
       }
+    } else if let error = model.slots.error {
+      failed(error)
+    } else {
+      LoadingView(label: "Loading timetable")
     }
   }
 
@@ -274,41 +324,185 @@ struct PlanView: View {
 
   @ViewBuilder private var habitsContent: some View {
     let today = DayKey.today()
-    let habits = model.habits.value ?? []
-    if model.habits.value == nil, model.habits.error == nil {
-      LoadingView(label: "Loading habits").listRowBackground(Color.clear)
-    } else if habits.isEmpty {
-      EmptyState(
-        title: "No habits yet",
-        message: "Small things you want to do often: revise for 20 minutes, read a chapter, go for a walk.",
-        actionTitle: "Add a habit"
-      ) { addingHabit = true }
-        .listRowBackground(Color.clear)
-    } else {
-      Section {
-        ForEach(habits) { habit in
-          let local = PlanModel.isLocal(habit.id)
-          let scheduled = HabitProgress.isScheduled(habit, on: today)
-          TaskRow(
-            title: habit.title,
-            detail: local ? "Waiting to sync" : scheduled
-              ? HabitProgress.summary(habit, today: today)
-              : "Not scheduled today · \(HabitProgress.summary(habit, today: today))",
-            isDone: HabitProgress.isDone(habit, on: today),
-            onToggle: local ? nil : { Task { await model.toggleHabit(habit, on: today, using: app) } }
+    if let habits = model.habits.value {
+      if habits.isEmpty {
+        EmptyState(
+          title: "No habits yet",
+          message: "Small things you want to do often: revise for 20 minutes, read a chapter, go for a walk.",
+          actionTitle: "Add a habit"
+        ) { addingHabit = true }
+      } else {
+        Rows(data: habits) { habit in
+          HabitRow(
+            habit: habit, today: today, isLocal: PlanModel.isLocal(habit.id),
+            onToggle: { Task { await model.toggleHabit(habit, on: today, using: app) } },
+            onArchive: { Task { await model.archiveHabit(habit, using: app) } }
           )
-          .listRowBackground(VesporColor.surface)
-          .swipeActions(edge: .trailing) {
-            if !local {
-              Button { Task { await model.archiveHabit(habit, using: app) } } label: {
-                Label("Archive", systemImage: "archivebox")
-              }
-              .tint(VesporColor.inkMuted)
-            }
+        }
+      }
+    } else if let error = model.habits.error {
+      failed(error)
+    } else {
+      LoadingView(label: "Loading habits")
+    }
+  }
+}
+
+/// A habit with this week as seven marks, so a gap is seen, not counted.
+private struct HabitRow: View {
+  let habit: Habit
+  let today: String
+  let isLocal: Bool
+  let onToggle: () -> Void
+  let onArchive: () -> Void
+
+  private var done: Bool { HabitProgress.isDone(habit, on: today) }
+
+  var body: some View {
+    HStack(spacing: VesporSpace.md) {
+      VStack(alignment: .leading, spacing: VesporSpace.md) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(habit.title).vesporFont(.heading).foregroundStyle(VesporColor.ink)
+          Text(isLocal ? "Waiting to sync" : HabitProgress.summary(habit, today: today))
+            .vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+        }
+        week
+      }
+      .accessibilityElement(children: .combine)
+      Spacer(minLength: 0)
+      if !isLocal {
+        Button(action: onToggle) {
+          Image(systemName: done ? "checkmark" : "circle.dotted")
+            .font(.title2.weight(.semibold))
+            .foregroundStyle(done ? VesporColor.bg : VesporColor.inkMuted)
+            .frame(width: 56, height: 56)
+            .background(done ? VesporColor.ink : VesporColor.raised, in: Circle())
+        }
+        .buttonStyle(PressScale())
+        .sensoryFeedback(.success, trigger: done) { _, now in now }
+        .accessibilityLabel(done ? "Undo \(habit.title) for today" : "Do \(habit.title) today")
+      }
+    }
+    .contentShape(Rectangle())
+    .contextMenu {
+      if !isLocal { Button("Archive habit", systemImage: "archivebox", action: onArchive) }
+    }
+    .accessibilityAction(named: "Archive") { if !isLocal { onArchive() } }
+  }
+
+  private var week: some View {
+    HStack(spacing: VesporSpace.sm) {
+      ForEach(HabitProgress.weekDays(of: today), id: \.self) { day in
+        let logged = HabitProgress.isDone(habit, on: day)
+        let due = HabitProgress.isScheduled(habit, on: day)
+        VStack(spacing: VesporSpace.xs) {
+          Circle()
+            .fill(logged ? VesporColor.ink : due ? VesporColor.raised : .clear)
+            .overlay(Circle().strokeBorder(day == today ? VesporColor.accent : .clear, lineWidth: 2))
+            .frame(width: 18, height: 18)
+          Text(String((Weekday.of(dayKey: day)?.short ?? "").prefix(1)))
+            .font(.caption2).foregroundStyle(VesporColor.inkMuted)
+        }
+      }
+    }
+    .accessibilityHidden(true)
+  }
+}
+
+/// The week as a college timetable: days across, hours down. At very large
+/// text sizes the grid can't hold words, so it becomes a list by day.
+private struct WeekTimetable: View {
+  let slots: [ClassSlot]
+  let name: (ClassSlot) -> String
+  let onTap: (ClassSlot) -> Void
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  private let hour: CGFloat = 60
+  private let gutter: CGFloat = 26
+
+  var body: some View {
+    if dynamicTypeSize >= .xxxLarge { list } else { grid }
+  }
+
+  private var grid: some View {
+    let layout = WeekGridLayout(slots)
+    let today = Weekday.of(dayKey: DayKey.today())
+    let height = CGFloat(layout.lastHour - layout.firstHour) * hour
+    return VStack(alignment: .leading, spacing: VesporSpace.sm) {
+      HStack(spacing: 4) {
+        Color.clear.frame(width: gutter, height: 1)
+        ForEach(layout.days) { day in
+          Text(day.short)
+            .vesporFont(.caption, weight: .bold)
+            .foregroundStyle(day == today ? VesporColor.accent : VesporColor.inkMuted)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(day.name)
+        }
+      }
+      HStack(alignment: .top, spacing: 4) {
+        ZStack(alignment: .topTrailing) {
+          ForEach(layout.firstHour..<layout.lastHour, id: \.self) { h in
+            Text("\(h)").font(.caption2).monospacedDigit().foregroundStyle(VesporColor.inkMuted)
+              .offset(y: CGFloat(h - layout.firstHour) * hour)
           }
         }
-      } header: {
-        SectionHeader(title: "Today")
+        .frame(width: gutter, height: height, alignment: .topTrailing)
+        .accessibilityHidden(true)
+        ForEach(layout.days) { day in
+          GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+              ForEach(layout.firstHour..<layout.lastHour, id: \.self) { h in
+                Rectangle().fill(VesporColor.line).frame(height: 1).offset(y: CGFloat(h - layout.firstHour) * hour)
+              }
+              ForEach(layout.columns[day] ?? []) { placed in
+                let width = geo.size.width / CGFloat(placed.lanes)
+                cell(placed.slot, isToday: day == today, height: CGFloat(placed.minutes) / 60 * hour - 3)
+                  .frame(width: width - (placed.lanes > 1 ? 2 : 0))
+                  .offset(x: CGFloat(placed.lane) * width, y: CGFloat(placed.top) / 60 * hour + 2)
+              }
+            }
+          }
+          .frame(height: height)
+        }
+      }
+    }
+  }
+
+  private func cell(_ slot: ClassSlot, isToday: Bool, height: CGFloat) -> some View {
+    Button { onTap(slot) } label: {
+      VStack(alignment: .leading, spacing: 1) {
+        Text(name(slot)).font(.caption2.weight(.semibold)).foregroundStyle(VesporColor.ink)
+          .lineLimit(height > 80 ? 4 : 2).minimumScaleFactor(0.85)
+        if let room = slot.room, height >= 50 {
+          Text(room).font(.caption2).foregroundStyle(VesporColor.inkMuted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+      }
+      .multilineTextAlignment(.leading)
+      .padding(5)
+      .frame(maxWidth: .infinity, alignment: .topLeading)
+      .frame(height: max(height, 24), alignment: .topLeading)
+      .background(isToday ? VesporColor.raised : VesporColor.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+      .clipped()
+    }
+    .buttonStyle(PressScale())
+    .accessibilityLabel("\(slot.day.name), \(name(slot)), \(slot.startTime) to \(slot.endTime)\(slot.room.map { ", \($0)" } ?? "")")
+    .accessibilityHint("Edit this class")
+  }
+
+  private var list: some View {
+    ForEach(Timetable.byWeekday(slots).filter { !$0.slots.isEmpty }, id: \.day) { entry in
+      VStack(alignment: .leading, spacing: VesporSpace.xs) {
+        SectionHeader(title: entry.day.name)
+        Rows(data: entry.slots, spacing: VesporSpace.md) { slot in
+          Button { onTap(slot) } label: {
+            VStack(alignment: .leading) {
+              Text(name(slot)).vesporFont(.heading).foregroundStyle(VesporColor.ink)
+              Text(["\(slot.startTime) to \(slot.endTime)", slot.room].compactMap { $0 }.joined(separator: ", "))
+                .vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+            }
+            .multilineTextAlignment(.leading)
+          }
+        }
       }
     }
   }
@@ -318,35 +512,34 @@ struct PlanView: View {
 private struct DayStrip: View {
   let selected: String
   let onSelect: (String) -> Void
-  @ScaledMetric(relativeTo: .caption) private var chipWidth: CGFloat = 52
 
   var body: some View {
     let today = DayKey.today()
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: VesporSpace.sm) {
-        ForEach(0..<7, id: \.self) { offset in
-          let day = DayKey.adding(offset, to: today)
-          let isSelected = day == selected
-          Button { onSelect(day) } label: {
-            VStack(spacing: 2) {
-              Text(offset == 0 ? "Today" : (Weekday.of(dayKey: day)?.short ?? ""))
-                .vesporFont(.caption, weight: .bold)
-              Text(String(Int(day.suffix(2)) ?? 0)).vesporFont(.heading)
-            }
-            .padding(.horizontal, VesporSpace.sm)
-            .frame(minWidth: chipWidth, minHeight: 60)
-            .foregroundStyle(isSelected ? VesporColor.bg : VesporColor.ink)
-            .background(
-              isSelected ? VesporColor.ink : VesporColor.surface,
-              in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous)
-            )
+    HStack(spacing: 0) {
+      ForEach(0..<7, id: \.self) { offset in
+        let day = DayKey.adding(offset, to: today)
+        let isSelected = day == selected
+        Button { onSelect(day) } label: {
+          VStack(spacing: VesporSpace.sm) {
+            Text(Weekday.of(dayKey: day)?.short ?? "")
+              .vesporFont(.caption)
+              .foregroundStyle(offset == 0 ? VesporColor.accent : VesporColor.inkMuted)
+              .lineLimit(1).minimumScaleFactor(0.6)
+            Text(String(Int(day.suffix(2)) ?? 0))
+              .vesporFont(.heading)
+              .monospacedDigit()
+              .lineLimit(1).minimumScaleFactor(0.6)
+              .foregroundStyle(isSelected ? VesporColor.bg : VesporColor.ink)
+              .frame(width: 44, height: 44)
+              .background(isSelected ? VesporColor.ink : .clear, in: Circle())
           }
-          .buttonStyle(PressScale())
-          .accessibilityLabel(Weekday.of(dayKey: day)?.name ?? day)
-          .accessibilityAddTraits(isSelected ? .isSelected : [])
+          .frame(maxWidth: .infinity)
+          .contentShape(Rectangle())
         }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(offset == 0 ? "Today" : "\(Weekday.of(dayKey: day)?.name ?? "") \(Int(day.suffix(2)) ?? 0)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
       }
-      .padding(.vertical, VesporSpace.xs)
     }
   }
 }
@@ -364,7 +557,7 @@ private struct WorkRow: View {
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         Text(item.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-        Text([item.reason, item.subjectName].compactMap { $0 }.joined(separator: " · "))
+        Text([item.reason, item.subjectName].compactMap { $0 }.joined(separator: ", "))
           .vesporFont(.callout)
           .foregroundStyle(item.isOverdue ? VesporColor.critical : VesporColor.inkMuted)
       }
@@ -388,12 +581,17 @@ private struct WorkRow: View {
 struct TimetableSlotEditor: View {
   let subjects: [SubjectRef]
   let isNew: Bool
-  let onSave: (ClassSlot) -> Void
+  var onDelete: (() -> Void)?
+  /// One class, or for a new one a class for each chosen day.
+  let onSave: ([ClassSlot]) -> Void
 
   @State private var slot: ClassSlot
+  @State private var days: Set<Weekday>
   @Environment(\.dismiss) private var dismiss
 
-  init(slot: ClassSlot, subjects: [SubjectRef], isNew: Bool, onSave: @escaping (ClassSlot) -> Void) {
+  init(slot: ClassSlot, subjects: [SubjectRef], isNew: Bool, onDelete: (() -> Void)? = nil, onSave: @escaping ([ClassSlot]) -> Void) {
+    _days = State(initialValue: [slot.day])
+    self.onDelete = onDelete
     self.subjects = subjects
     self.isNew = isNew
     self.onSave = onSave
@@ -410,8 +608,29 @@ struct TimetableSlotEditor: View {
             Picker("Subject", selection: $slot.subjectId) {
               ForEach(subjects) { Text($0.name).tag($0.id) }
             }
-            Picker("Day", selection: $slot.day) {
-              ForEach(Weekday.allCases) { Text($0.name).tag($0) }
+            if isNew {
+              VStack(alignment: .leading, spacing: VesporSpace.sm) {
+                Text("Repeats every")
+                HStack(spacing: VesporSpace.xs) {
+                  ForEach(Weekday.allCases) { day in
+                    let on = days.contains(day)
+                    Button { if on { days.remove(day) } else { days.insert(day) } } label: {
+                      Text(String(day.short.prefix(1)))
+                        .vesporFont(.callout, weight: .bold)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(on ? VesporColor.bg : VesporColor.ink)
+                        .background(on ? VesporColor.ink : VesporColor.raised, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(day.name)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                  }
+                }
+              }
+            } else {
+              Picker("Day", selection: $slot.day) {
+                ForEach(Weekday.allCases) { Text($0.name).tag($0) }
+              }
             }
           }
           Section {
@@ -427,6 +646,13 @@ struct TimetableSlotEditor: View {
               set: { slot.room = $0.isEmpty ? nil : $0 }
             ))
           }
+          if let onDelete {
+            Section {
+              Button("Delete class", role: .destructive, action: onDelete).foregroundStyle(VesporColor.critical)
+            } footer: {
+              Text("Removes it from every week.")
+            }
+          }
         }
         .listRowBackground(VesporColor.surface)
       }
@@ -437,8 +663,14 @@ struct TimetableSlotEditor: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button(isNew ? "Add" : "Save") { onSave(slot) }
-            .disabled(!timesValid || slot.subjectId.isEmpty)
+          Button(isNew ? "Add" : "Save") {
+            onSave(isNew ? Weekday.allCases.filter(days.contains).map { day in
+              var copy = slot
+              copy.day = day
+              return copy
+            } : [slot])
+          }
+          .disabled(!timesValid || slot.subjectId.isEmpty || days.isEmpty)
         }
       }
     }
@@ -455,10 +687,20 @@ struct BlockEditor: View {
   let onSave: (String, String, String, String?) -> Void
 
   @State private var label = ""
-  @State private var start = "16:00"
-  @State private var end = "17:00"
+  @State private var start: String
+  @State private var end: String
   @State private var subjectId: String?
   @Environment(\.dismiss) private var dismiss
+
+  init(
+    subjects: [SubjectRef], start: String, end: String,
+    onSave: @escaping (String, String, String, String?) -> Void
+  ) {
+    self.subjects = subjects
+    self.onSave = onSave
+    _start = State(initialValue: start)
+    _end = State(initialValue: end)
+  }
 
   private var trimmed: String { label.trimmingCharacters(in: .whitespacesAndNewlines) }
 

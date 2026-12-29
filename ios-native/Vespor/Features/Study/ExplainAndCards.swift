@@ -35,8 +35,8 @@ struct ExplainView: View {
           .pickerStyle(.segmented)
           PillButton(title: "Explain", systemImage: "sparkles", isLoading: loading, fullWidth: true) { Task { await run() } }
             .disabled(trimmed.isEmpty || !app.isOnline || !model.canGenerate)
-          if !model.canGenerate {
-            Text(AIErrorText.message(APIError.rateLimited(retryAfter: nil))).vesporFont(.callout).foregroundStyle(VesporColor.critical)
+          if let reason = model.blockedReason {
+            Text(reason).vesporFont(.callout).foregroundStyle(VesporColor.critical)
           }
         }
         if let error { Banner(tone: .danger, message: error) }
@@ -168,6 +168,8 @@ struct MakeFlashcardsView: View {
           .listRowInsets(EdgeInsets())
           if let error {
             Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
+          } else if let reason = model.blockedReason {
+            Text(reason).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
           } else if let usage = model.usage.value {
             Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
           }
@@ -199,8 +201,8 @@ struct MakeFlashcardsView: View {
         body: Body(sourceText: source, deckTitle: name.isEmpty ? nil : name, cardCount: count, subjectId: subjectId)
       )
       await model.refreshAfterGenerating(using: app)
-      path.removeLast()
-      path.append(.deck(created.deckId))
+      // Still here: open the deck. Went back meanwhile: it is in their list.
+      if path.last == .makeCards { path[path.count - 1] = .deck(created.deckId) }
     } catch {
       app.handle(error)
       self.error = AIErrorText.message(error)
@@ -230,12 +232,12 @@ struct DeckView: View {
     List {
       if let d = deck.value {
         Section {
-          PillButton(title: "Practise all \(d.flashcards.count)", systemImage: "play.fill", fullWidth: true) { reviewing = true }
+          PillButton(title: d.flashcards.count == 1 ? "Practise 1 card" : "Practise \(d.flashcards.count) cards", systemImage: "play.fill", fullWidth: true) { reviewing = true }
             .disabled(d.flashcards.isEmpty)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         }
-        Section("Cards") {
+        Section {
           ForEach(d.flashcards) { card in
             VStack(alignment: .leading, spacing: VesporSpace.xs) {
               Text(card.front).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
@@ -245,14 +247,18 @@ struct DeckView: View {
             .accessibilityElement(children: .combine)
           }
         }
-        .listRowBackground(VesporColor.surface)
+        .listRowBackground(Color.clear)
+        .listRowSeparatorTint(VesporColor.line)
       } else if let error = deck.error {
-        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage).listRowBackground(Color.clear)
+        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+          Task { await deck.load(api: app.api, cache: app.cache) }
+        }
+        .listRowBackground(Color.clear)
       } else {
         LoadingView(label: "Loading deck").listRowBackground(Color.clear)
       }
     }
-    .listStyle(.insetGrouped)
+    .listStyle(.plain)
     .scrollContentBackground(.hidden)
     .background(VesporColor.bg)
     .navigationTitle(deck.value?.title ?? "Deck")
@@ -288,12 +294,12 @@ struct DeckView: View {
 
   private func delete() async {
     struct Empty: Codable {}
-    await app.enqueue(method: "DELETE", path: "api/flashcards/\(deckId)", body: Empty())
     if var decks = model.decks.value {
       decks.removeAll { $0.id == deckId }
       await model.decks.replace(decks, cache: app.cache)
     }
-    path.removeLast()
+    if path.last == .deck(deckId) { path.removeLast() }
+    await app.enqueue(method: "DELETE", path: "api/flashcards/\(deckId)", body: Empty())
   }
 }
 
@@ -311,6 +317,7 @@ struct ReviewView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var queue: ReviewQueue?
   @State private var flipped = false
+  @State private var failure: APIError?
 
   var body: some View {
     VStack(spacing: VesporSpace.xl) {
@@ -350,6 +357,10 @@ struct ReviewView: View {
           )
           Spacer()
         }
+      } else if let failure {
+        Banner(tone: failure == .offline ? .warning : .danger, message: failure.userMessage, actionTitle: "Try again") {
+          Task { await start() }
+        }
       } else {
         LoadingView(label: "Getting your cards")
       }
@@ -360,17 +371,25 @@ struct ReviewView: View {
     .navigationTitle("Review")
     .navigationBarTitleDisplayMode(.inline)
     .sensoryFeedback(.selection, trigger: queue?.reviewed ?? 0)
-    .task {
-      guard queue == nil else { return }
-      switch source {
-      case let .cards(cards):
-        queue = ReviewQueue(cards.shuffled())
-      case .due:
-        await model.due.load(api: app.api, cache: app.cache)
-        queue = ReviewQueue((model.due.value ?? []).map {
-          ReviewCard(id: $0.id, front: $0.front, back: $0.back, deckTitle: $0.deckTitle)
-        })
+    .task { await start() }
+  }
+
+  private func start() async {
+    guard queue == nil else { return }
+    switch source {
+    case let .cards(cards):
+      queue = ReviewQueue(cards.shuffled())
+    case .due:
+      failure = nil
+      await model.due.load(api: app.api, cache: app.cache)
+      // "Nothing to review" would be wrong when the list never arrived.
+      guard let due = model.due.value else {
+        failure = model.due.error
+        return
       }
+      queue = ReviewQueue(due.map {
+        ReviewCard(id: $0.id, front: $0.front, back: $0.back, deckTitle: $0.deckTitle)
+      })
     }
   }
 
@@ -399,6 +418,10 @@ struct ReviewView: View {
       return queue?.grade(grade) ?? grade.rawValue
     }
     Task {
+      // Off the due list at once, so leaving halfway (or offline) keeps count.
+      if grade != .again, let due = model.due.value, due.contains(where: { $0.id == card.id }) {
+        await model.due.replace(due.filter { $0.id != card.id }, cache: app.cache)
+      }
       await app.enqueue(method: "POST", path: "api/flashcards/\(card.id)/review", body: Body(grade: value))
       if queue?.isDone == true { await model.due.load(api: app.api, cache: app.cache) }
     }
@@ -421,7 +444,7 @@ struct FlipCard: View {
         .opacity(flipped ? 1 : 0)
     }
     .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-    .frame(maxWidth: .infinity, minHeight: 280)
+    .frame(maxWidth: .infinity, minHeight: 340)
     .contentShape(Rectangle())
     .onTapGesture { withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { flipped.toggle() } }
     .accessibilityElement(children: .ignore)
@@ -432,12 +455,12 @@ struct FlipCard: View {
 
   private func face(label: String, text: String, tint: Color, labelColor: Color) -> some View {
     VStack(spacing: VesporSpace.md) {
-      Text(label.uppercased()).vesporFont(.caption, weight: .bold).foregroundStyle(labelColor)
-      Text(text).vesporFont(.heading).foregroundStyle(VesporColor.ink).multilineTextAlignment(.center)
+      Text(label).vesporFont(.callout).foregroundStyle(labelColor)
+      Text(text).vesporFont(.title).foregroundStyle(VesporColor.ink).multilineTextAlignment(.center)
       if let deck { Text(deck).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted) }
     }
     .padding(VesporSpace.xl)
-    .frame(maxWidth: .infinity, minHeight: 280)
+    .frame(maxWidth: .infinity, minHeight: 340)
     .background(tint, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
   }
 }

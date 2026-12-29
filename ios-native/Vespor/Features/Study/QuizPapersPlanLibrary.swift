@@ -22,6 +22,8 @@ struct MakeQuizView: View {
             .listRowInsets(EdgeInsets(top: VesporSpace.md, leading: VesporSpace.md, bottom: VesporSpace.md, trailing: VesporSpace.md))
         } header: {
           Text("Quiz me on")
+        } footer: {
+          if !source.isEmpty && !ready { Text("A little more text makes a better quiz (at least a short paragraph).") }
         }
         Section {
           Picker("Subject", selection: $subjectId) {
@@ -37,6 +39,8 @@ struct MakeQuizView: View {
             .listRowInsets(EdgeInsets())
           if let error {
             Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
+          } else if let reason = model.blockedReason {
+            Text(reason).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
           } else if let usage = model.usage.value {
             Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
           }
@@ -61,8 +65,7 @@ struct MakeQuizView: View {
         "POST", "api/ai/quiz/generate", body: Body(sourceText: source, questionCount: count, subjectId: subjectId)
       )
       await model.refreshAfterGenerating(using: app)
-      path.removeLast()
-      path.append(.quiz(created.sessionId))
+      if path.last == .makeQuiz { path[path.count - 1] = .quiz(created.sessionId) }
     } catch {
       app.handle(error)
       self.error = AIErrorText.message(error)
@@ -87,7 +90,13 @@ struct QuizView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: VesporSpace.xl) {
         if let quiz {
-          if quiz.completed { results(quiz) } else { question(quiz) }
+          if quiz.questions.isEmpty {
+            EmptyState(title: "No questions", message: "This quiz came back empty. Go back and make another.")
+          } else if quiz.completed {
+            results(quiz)
+          } else {
+            question(quiz)
+          }
         } else if let error {
           Banner(tone: .danger, message: error, actionTitle: "Try again") { Task { await load() } }
         } else {
@@ -234,7 +243,7 @@ struct PastPapersView: View {
             .disabled(subjectId == nil || !app.isOnline || !model.canGenerate)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: VesporSpace.sm, leading: 0, bottom: VesporSpace.sm, trailing: 0))
-          if let error { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical) }
+          if let error = error ?? model.blockedReason { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical) }
         } header: {
           Text("Likely exam questions")
         } footer: {
@@ -255,6 +264,8 @@ struct PastPapersView: View {
                 }
               }
             }
+          } else if model.papers.value == nil, let error = model.papers.error {
+            Text(error.userMessage).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           } else {
             Text("Nothing yet.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           }
@@ -281,7 +292,7 @@ struct PastPapersView: View {
         "POST", "api/pyq/generate", body: Body(subjectId: subjectId, syllabus: text.isEmpty ? nil : text, count: count)
       )
       await model.refreshAfterGenerating(using: app)
-      path.append(.paper(created.paperId))
+      if path.last == .papers { path.append(.paper(created.paperId)) }
     } catch {
       app.handle(error)
       self.error = AIErrorText.message(error)
@@ -315,7 +326,10 @@ struct PaperView: View {
           .listRowBackground(VesporColor.surface)
         }
       } else if let error = paper.error {
-        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage).listRowBackground(Color.clear)
+        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+          Task { await paper.load(api: app.api, cache: app.cache) }
+        }
+        .listRowBackground(Color.clear)
       } else {
         LoadingView(label: "Loading paper").listRowBackground(Color.clear)
       }
@@ -358,6 +372,9 @@ struct StudyPlanView: View {
           }
         }
         Section {
+          if model.subjectList.isEmpty {
+            Text("Add your subjects in the Subjects tab first.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          }
           ForEach(model.subjectList) { subject in
             let on = picked[subject.id] != nil
             Toggle(subject.name, isOn: Binding(
@@ -440,6 +457,7 @@ struct LibraryView: View {
   @State private var loading = false
   @State private var error: String?
   @State private var opening: String?
+  @State private var openError: String?
 
   private let streams = [("ENGINEERING", "Engineering"), ("MEDICAL", "Medical"), ("OTHER", "Other")]
 
@@ -483,6 +501,11 @@ struct LibraryView: View {
       await load()
     }
     .refreshable { await load() }
+    .alert("Couldn't open the file", isPresented: Binding(get: { openError != nil }, set: { if !$0 { openError = nil } })) {
+      Button("OK") {}
+    } message: {
+      Text(openError ?? "")
+    }
   }
 
   private func filter(_ value: String?, _ label: String) -> some View {
@@ -527,6 +550,8 @@ struct LibraryView: View {
       list = try await app.api.get("api/community", query: params)
       error = nil
     } catch {
+      // A newer search replaced this one; it isn't a failure.
+      if (error as? APIError) == .cancelled { return }
       app.handle(error)
       if list == nil { self.error = (error as? APIError)?.userMessage ?? APIError.offline.userMessage }
     }
@@ -540,7 +565,7 @@ struct LibraryView: View {
       let link: Link = try await app.api.get("api/community/\(file.id)/download")
       openURL(link.url)
     } catch {
-      self.error = (error as? APIError)?.userMessage
+      openError = (error as? APIError)?.userMessage ?? APIError.offline.userMessage
     }
   }
 }

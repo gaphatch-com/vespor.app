@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
+import { cancelOnHolidays, holidayDays } from "@/lib/attendance/holidays"
 import { withIdempotency } from "@/lib/idempotency"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
@@ -43,7 +44,10 @@ export async function GET(req: Request) {
   ])
 
   return NextResponse.json(
-    { records, threshold: setting?.minThreshold ?? 75 },
+    {
+      records: cancelOnHolidays(records, await holidayDays(userId)),
+      threshold: setting?.minThreshold ?? 75,
+    },
     {
       headers: {
         "Cache-Control": "private, max-age=30, stale-while-revalidate=60",

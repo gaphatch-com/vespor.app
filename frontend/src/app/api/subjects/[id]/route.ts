@@ -2,7 +2,11 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -84,9 +88,10 @@ export async function PUT(req: Request, { params: routeParams }: Params) {
     where: { id: params.id, userId },
     data: {
       name: body.name?.trim() || undefined,
-      code: body.code?.trim() ?? undefined,
-      color: body.color ?? undefined,
-      creditHours: body.creditHours ?? undefined,
+      // null clears the value; undefined (not sent) leaves it alone.
+      code: body.code === undefined ? undefined : body.code?.trim() || null,
+      color: body.color === undefined ? undefined : body.color || null,
+      creditHours: body.creditHours,
     },
   })
   if (count === 0) {

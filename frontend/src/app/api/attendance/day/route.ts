@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { cancelOnHolidays, holidayDays } from "@/lib/attendance/holidays"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
@@ -71,7 +72,7 @@ export async function GET(req: Request) {
   })
 
   return NextResponse.json(
-    { records },
+    { records: cancelOnHolidays(records, await holidayDays(userId)) },
     { headers: { "Cache-Control": "private, max-age=15" } }
   )
 }

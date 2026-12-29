@@ -14,17 +14,19 @@ struct Card<Content: View>: View {
 
 struct WorkspaceHeading: View {
   let title: String
-  let subtitle: String
+  var subtitle: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: VesporSpace.xs) {
       Text(title)
-        .vesporFont(.display)
+        .vesporFont(.number)
         .foregroundStyle(VesporColor.ink)
         .accessibilityAddTraits(.isHeader)
-      Text(subtitle)
-        .vesporFont(.callout)
-        .foregroundStyle(VesporColor.inkMuted)
+      if let subtitle {
+        Text(subtitle)
+          .vesporFont(.body)
+          .foregroundStyle(VesporColor.inkMuted)
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.bottom, VesporSpace.xs)
@@ -141,6 +143,20 @@ struct Banner: View {
     case .warning: return VesporColor.caution
     case .danger: return VesporColor.critical
     }
+  }
+}
+
+/// Older data is on screen because the last refresh failed; says which.
+struct StaleBanner: View {
+  let error: APIError?
+
+  var body: some View {
+    Banner(
+      tone: .warning,
+      message: error == .offline || error == nil
+        ? "You're offline. Changes will sync when you're back."
+        : "Couldn't refresh just now. This is your last update."
+    )
   }
 }
 

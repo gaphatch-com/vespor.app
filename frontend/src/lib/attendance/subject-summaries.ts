@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { cancelOnHolidays, holidayDays } from "@/lib/attendance/holidays"
 import {
   countSessions,
   marginSentence,
@@ -34,7 +35,10 @@ export function requiredPctFor(
   profileMin: number | null
 ): number | null {
   return (
-    s.attendanceSetting?.minThreshold ?? s.minAttendancePct ?? profileMin ?? null
+    s.attendanceSetting?.minThreshold ??
+    s.minAttendancePct ??
+    profileMin ??
+    null
   )
 }
 
@@ -79,10 +83,19 @@ export async function loadSubjectSummaries(
   ])
   if (subjects.length === 0) return []
 
-  const records = await prisma.attendanceRecord.findMany({
-    where: { userId, subjectId: { in: subjects.map((s) => s.id) } },
-    select: { subjectId: true, status: true, sessionStatus: true },
-  })
+  const [rows, off] = await Promise.all([
+    prisma.attendanceRecord.findMany({
+      where: { userId, subjectId: { in: subjects.map((s) => s.id) } },
+      select: {
+        subjectId: true,
+        status: true,
+        sessionStatus: true,
+        date: true,
+      },
+    }),
+    holidayDays(userId),
+  ])
+  const records = cancelOnHolidays(rows, off)
   const bySubject = new Map<string, CountableSession[]>()
   for (const r of records) {
     const list = bySubject.get(r.subjectId) ?? []

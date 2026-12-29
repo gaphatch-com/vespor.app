@@ -31,178 +31,167 @@ final class StudyModel {
   }
 
   var subjectList: [SubjectRef] { subjects.value ?? [] }
-  var canGenerate: Bool { usage.value.map { $0.pro || ($0.remaining ?? 1) > 0 } ?? true }
+  var canGenerate: Bool { blockedReason == nil }
+
+  /// AI is switched off on the server for now; its tools appear when it says
+  /// they work, never before.
+  var aiAvailable: Bool { usage.value?.aiReady == true && usage.refreshError != .notConfigured }
+
+  /// Why nothing can be generated right now, or nil when it can.
+  var blockedReason: String? {
+    guard let usage = usage.value else { return nil }
+    if !usage.aiReady { return AIErrorText.message(APIError.notConfigured) }
+    if !usage.pro, usage.remaining == 0 { return AIErrorText.message(APIError.rateLimited(retryAfter: nil)) }
+    return nil
+  }
 }
 
 /// Routes inside the Study tab.
 enum StudyRoute: Hashable {
-  case explain, makeCards, makeQuiz, papers, studyPlan, library
+  case notes, exams, newDeck, explain, makeCards, makeQuiz, papers, studyPlan, library
   case deck(String)
   case review
   case quiz(String)
   case paper(String)
 }
 
+/// The Study tab opens on the next card to answer; everything else is a way
+/// to make or find more.
 struct StudyView: View {
   @Environment(AppModel.self) private var app
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @ScaledMetric(relativeTo: .title2) private var iconBox: CGFloat = 44
   @State private var model = StudyModel()
+  @State private var plan = PlanModel()
   @State private var path: [StudyRoute] = []
+  @State private var showFocus = false
 
   var body: some View {
     NavigationStack(path: $path) {
-      ScrollView {
-        VStack(alignment: .leading, spacing: VesporSpace.xxl) {
-          WorkspaceHeading(title: "Study", subtitle: "Review notes, practice and prepare")
-          usageSummary
-          if !app.isOnline {
-            Banner(tone: .warning, message: "You're offline. Your decks and papers are here; making new ones needs a connection.")
-          }
-          reviewCard
-          tools
-          decksSection
-          papersSection
-          libraryCard
-        }
-        .padding(.horizontal, VesporSpace.gutter)
-        .padding(.vertical, VesporSpace.lg)
+      Page {
+        WorkspaceHeading(title: "Study")
+        if model.decks.isStale, model.decks.value != nil { StaleBanner(error: model.decks.refreshError) }
+        review
+        decks
+        if model.aiAvailable { tools }
+        more
       }
-      .background(VesporColor.bg)
-      .toolbar(path.isEmpty ? .hidden : .visible, for: .navigationBar)
-      .refreshable { await model.load(using: app) }
-      .task { await model.load(using: app) }
+      .toolbar(.hidden, for: .navigationBar)
+      .refreshable { await load() }
+      .task { await load() }
+      .onChange(of: app.syncStatus.pending) { old, new in
+        if old > 0, new == 0 { Task { await model.due.load(api: app.api, cache: app.cache) } }
+      }
       .navigationDestination(for: StudyRoute.self) { route in
-        switch route {
-        case .explain: ExplainView(model: model)
-        case .makeCards: MakeFlashcardsView(model: model, path: $path)
-        case .makeQuiz: MakeQuizView(model: model, path: $path)
-        case .papers: PastPapersView(model: model, path: $path)
-        case .studyPlan: StudyPlanView(model: model)
-        case .library: LibraryView()
-        case let .deck(id): DeckView(deckId: id, model: model, path: $path)
-        case .review: ReviewView(source: .due, model: model)
-        case let .quiz(id): QuizView(quizId: id, model: model)
-        case let .paper(id): PaperView(paperId: id)
-        }
+        destination(route).toolbar(.visible, for: .navigationBar)
       }
+      .sheet(isPresented: $showFocus, onDismiss: { Task { await load() } }) { FocusSheet() }
     }
   }
 
-  // MARK: Sections
+  private func load() async {
+    async let s: Void = plan.sessions.load(api: app.api, cache: app.cache)
+    await model.load(using: app)
+    await s
+  }
 
-  @ViewBuilder private var usageSummary: some View {
-    if let usage = model.usage.value {
-      Card {
-        VStack(alignment: .leading, spacing: VesporSpace.xs) {
-          Label(usage.summary, systemImage: usage.pro ? "sparkles" : "bolt")
-            .vesporFont(.callout, weight: .bold)
-            .foregroundStyle(usage.remaining == 0 ? VesporColor.critical : VesporColor.ink)
-          if !usage.aiReady {
-            Text("AI generation is currently unavailable.")
-              .vesporFont(.caption)
-              .foregroundStyle(VesporColor.inkMuted)
-          }
-        }
-      }
+  @ViewBuilder private func destination(_ route: StudyRoute) -> some View {
+    switch route {
+    case .notes: NotesView()
+    case .exams: ExamsView()
+    case .newDeck: NewDeckView(model: model, path: $path)
+    case .explain: ExplainView(model: model)
+    case .makeCards: MakeFlashcardsView(model: model, path: $path)
+    case .makeQuiz: MakeQuizView(model: model, path: $path)
+    case .papers: PastPapersView(model: model, path: $path)
+    case .studyPlan: StudyPlanView(model: model)
+    case .library: LibraryView()
+    case let .deck(id): DeckView(deckId: id, model: model, path: $path)
+    case .review: ReviewView(source: .due, model: model)
+    case let .quiz(id): QuizView(quizId: id, model: model)
+    case let .paper(id): PaperView(paperId: id)
     }
   }
 
-  @ViewBuilder private var reviewCard: some View {
-    let count = model.due.value?.count ?? 0
-    if count > 0 {
+  // MARK: Review
+
+  @ViewBuilder private var review: some View {
+    if let due = model.due.value, let first = due.first {
       Button { path.append(.review) } label: {
-        // Side by side normally; stacked at accessibility sizes so the
-        // words get the full width.
-        let layout = dynamicTypeSize.isAccessibilitySize
-          ? AnyLayout(VStackLayout(alignment: .leading, spacing: VesporSpace.sm))
-          : AnyLayout(HStackLayout(spacing: VesporSpace.md))
-        layout {
-          Image(systemName: "rectangle.on.rectangle.angled")
-            .font(.title2)
-            .foregroundStyle(VesporColor.accent)
-            .frame(width: iconBox, height: iconBox)
-            .background(VesporColor.raised, in: Circle())
-            .accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: 2) {
-            Text("\(count) \(count == 1 ? "card" : "cards") to review")
-              .vesporFont(.body, weight: .bold)
-            Text("A few minutes now keeps them from slipping.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+        VStack(alignment: .leading, spacing: VesporSpace.lg) {
+          Text(first.deckTitle ?? "Review").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          Text(first.front)
+            .vesporFont(.title)
+            .foregroundStyle(VesporColor.ink)
+            .multilineTextAlignment(.leading)
+            .lineLimit(4)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
+          HStack(spacing: VesporSpace.sm) {
+            Image(systemName: "play.fill").imageScale(.small)
+            Text("Review \(due.count) \(due.count == 1 ? "card" : "cards")").vesporFont(.body, weight: .bold)
           }
-          if !dynamicTypeSize.isAccessibilitySize {
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
-          }
+          .foregroundStyle(VesporColor.bg)
+          .padding(.horizontal, VesporSpace.xl)
+          .frame(minHeight: 48)
+          .background(VesporColor.ink, in: Capsule())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(VesporSpace.xl)
+        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
+        .background(alignment: .bottom) { stack(due.count) }
+      }
+      .buttonStyle(PressScale())
+      .padding(.bottom, due.count > 2 ? 16 : due.count > 1 ? 8 : 0)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("Review \(due.count) \(due.count == 1 ? "card" : "cards"). First: \(first.front)")
+      .accessibilityAddTraits(.isButton)
+    } else if model.due.value != nil, model.decks.value?.isEmpty == false {
+      VStack(alignment: .leading, spacing: VesporSpace.xs) {
+        Text("Nothing to review").vesporFont(.title).foregroundStyle(VesporColor.ink)
+        Text("Cards come back here just before you'd forget them.").vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
+      }
+    }
+  }
+
+  /// The cards underneath: one edge for two cards, two for more.
+  private func stack(_ count: Int) -> some View {
+    ZStack(alignment: .bottom) {
+      if count > 2 {
+        RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous).fill(VesporColor.line)
+          .frame(height: 60).padding(.horizontal, 28).offset(y: 16)
+      }
+      if count > 1 {
+        RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous).fill(VesporColor.raised)
+          .frame(height: 60).padding(.horizontal, 14).offset(y: 8)
+      }
+    }
+  }
+
+  // MARK: Decks
+
+  private var decks: some View {
+    VStack(alignment: .leading, spacing: VesporSpace.xs) {
+      HStack {
+        SectionHeader(title: "Decks")
+        Button { path.append(.newDeck) } label: {
+          Label("New deck", systemImage: "plus").vesporFont(.callout, weight: .bold).frame(minHeight: 44)
+        }
         .foregroundStyle(VesporColor.ink)
-        .padding(VesporSpace.lg)
-        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
       }
-      .buttonStyle(PressScale())
-    }
-  }
-
-  private var tools: some View {
-    VStack(alignment: .leading, spacing: VesporSpace.md) {
-      SectionHeader(title: "Study tools")
-      // Two across reads well until text is very large; then one per row so
-      // the names don't break mid-word.
-      LazyVGrid(
-        columns: Array(repeating: GridItem(.flexible(), spacing: VesporSpace.md), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2),
-        spacing: VesporSpace.md
-      ) {
-        ToolTile(title: "Explain", detail: "A concept, simply", systemImage: "lightbulb") { path.append(.explain) }
-        ToolTile(title: "Flashcards", detail: "From your notes", systemImage: "rectangle.stack") { path.append(.makeCards) }
-        ToolTile(title: "Quiz", detail: "Test yourself", systemImage: "checklist") { path.append(.makeQuiz) }
-        ToolTile(title: "Past papers", detail: "Likely questions", systemImage: "doc.text.magnifyingglass") { path.append(.papers) }
-      }
-      Button { path.append(.studyPlan) } label: {
-        HStack(spacing: VesporSpace.md) {
-          Image(systemName: "calendar.badge.clock").font(.title3).foregroundStyle(VesporColor.ink).accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: VesporSpace.sm) {
-              Text("Exam study plan").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-              Chip(text: "Pro")
-            }
-            Text("A day-by-day plan for exam week, in your Plan tab.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-          }
-          Spacer(minLength: 0)
-          Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
-        }
-        .padding(VesporSpace.lg)
-        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-      }
-      .buttonStyle(PressScale())
-    }
-  }
-
-  @ViewBuilder private var decksSection: some View {
-    VStack(alignment: .leading, spacing: VesporSpace.md) {
-      SectionHeader(title: "Your decks", trailing: model.decks.value.map { "\($0.count)" })
       if let decks = model.decks.value {
         if decks.isEmpty {
-          Text("Make your first deck from a page of notes.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          Text("Write a few questions and answers. Vespor brings each one back when it's worth seeing again.")
+            .vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
         }
-        ForEach(decks) { deck in
+        Rows(data: decks, spacing: VesporSpace.md) { deck in
           Button { path.append(.deck(deck.id)) } label: {
-            Card {
-              HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(deck.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink).multilineTextAlignment(.leading)
-                  Text("\(deck.cardCount) cards · \(deck.createdAt.formatted(.dateTime.day().month(.abbreviated)))")
-                    .vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
-              }
-            }
+            NavRow(
+              title: deck.title, systemImage: "rectangle.stack",
+              value: "\(deck.cardCount) \(deck.cardCount == 1 ? "card" : "cards")"
+            )
           }
           .buttonStyle(PressScale())
         }
       } else if let error = model.decks.error {
         Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
-          Task { await model.load(using: app) }
+          Task { await load() }
         }
       } else {
         LoadingView(label: "Loading decks")
@@ -210,73 +199,63 @@ struct StudyView: View {
     }
   }
 
-  @ViewBuilder private var papersSection: some View {
-    if let papers = model.papers.value, !papers.isEmpty {
-      VStack(alignment: .leading, spacing: VesporSpace.md) {
-        SectionHeader(title: "Your papers", trailing: "\(papers.count)")
-        ForEach(papers.prefix(3)) { paper in
-          Button { path.append(.paper(paper.id)) } label: {
-            Card {
-              HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(paper.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink).multilineTextAlignment(.leading)
-                  Text("\(paper.questionCount) questions").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
-              }
-            }
-          }
-          .buttonStyle(PressScale())
+  // MARK: Tools
+
+  private struct Tool: Identifiable {
+    let route: StudyRoute
+    let title: String
+    let detail: String
+    let icon: String
+    var id: String { title }
+  }
+
+  private var tools: some View {
+    VStack(alignment: .leading, spacing: VesporSpace.xs) {
+      SectionHeader(title: "Make with AI")
+      if let usage = model.usage.value {
+        Text(usage.summary).vesporFont(.callout)
+          .foregroundStyle(usage.remaining == 0 ? VesporColor.critical : VesporColor.inkMuted)
+      }
+      Rows(data: [
+        Tool(route: .explain, title: "Explain a topic", detail: "In simple words, or in depth", icon: "lightbulb"),
+        Tool(route: .makeCards, title: "Flashcards from notes", detail: "Paste, photograph or scan a page", icon: "rectangle.stack.badge.plus"),
+        Tool(route: .makeQuiz, title: "Quiz me", detail: "Questions from your notes", icon: "checklist"),
+        Tool(route: .papers, title: "Likely exam questions", detail: "In the style of past papers", icon: "doc.text.magnifyingglass"),
+        Tool(route: .studyPlan, title: "Exam study plan", detail: "Day by day, in your Plan tab", icon: "calendar.badge.clock"),
+      ], spacing: VesporSpace.md) { tool in
+        Button { path.append(tool.route) } label: {
+          NavRow(title: tool.title, systemImage: tool.icon, detail: tool.detail)
         }
+        .buttonStyle(PressScale())
       }
     }
   }
 
-  private var libraryCard: some View {
-    Button { path.append(.library) } label: {
-      HStack(spacing: VesporSpace.md) {
-        Image(systemName: "books.vertical.fill").font(.title2).foregroundStyle(VesporColor.ink)
-          .frame(width: iconBox, height: iconBox).background(VesporColor.raised, in: Circle()).accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 2) {
-          Text("Community library").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-          Text("Notes and papers shared by students.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-        }
-        Spacer(minLength: 0)
-        Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
+  private var more: some View {
+    VStack(alignment: .leading, spacing: VesporSpace.lg) {
+      SectionHeader(title: "More")
+      Button { path.append(.notes) } label: {
+        NavRow(title: "Notes", systemImage: "note.text", detail: "By subject, kept on this phone too")
       }
-      .padding(VesporSpace.lg)
-      .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
+      .buttonStyle(PressScale())
+      Button { path.append(.exams) } label: {
+        NavRow(title: "Exams", systemImage: "graduationcap", detail: "Dates, rooms and days left")
+      }
+      .buttonStyle(PressScale())
+      Button { showFocus = true } label: {
+        NavRow(title: "Focus timer", systemImage: "timer", detail: focusDetail)
+      }
+      .buttonStyle(PressScale())
+      Button { path.append(.library) } label: {
+        NavRow(title: "Community library", systemImage: "books.vertical", detail: "Notes and papers shared by students")
+      }
+      .buttonStyle(PressScale())
     }
-    .buttonStyle(PressScale())
   }
-}
 
-private struct ToolTile: View {
-  let title: String
-  let detail: String
-  let systemImage: String
-  let action: () -> Void
-  @ScaledMetric(relativeTo: .title3) private var box: CGFloat = 40
-
-  var body: some View {
-    Button(action: action) {
-      VStack(alignment: .leading, spacing: VesporSpace.sm) {
-        Image(systemName: systemImage)
-          .font(.title3)
-          .foregroundStyle(VesporColor.ink)
-          .frame(width: box, height: box)
-          .background(VesporColor.raised, in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
-          .accessibilityHidden(true)
-        Text(title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-        Text(detail).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted)
-      }
-      .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-      .padding(VesporSpace.lg)
-      .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-    }
-    .buttonStyle(PressScale())
-    .accessibilityElement(children: .combine)
+  private var focusDetail: String {
+    let week = StudyStats.minutesInWeek(of: .now, in: plan.sessions.value ?? [], calendar: StudyStats.calendar)
+    return week == 0 ? "Study without your phone pulling at you" : "\(StudyStats.text(week)) this week"
   }
 }
 
@@ -287,8 +266,9 @@ enum AIErrorText {
   static func message(_ error: Error) -> String {
     guard let api = error as? APIError else { return APIError.offline.userMessage }
     switch api {
-    case .rateLimited: return "You've used today's AI generations. They come back tomorrow, or go unlimited with Student Pro."
-    case .notConfigured: return "AI isn't switched on for this server yet."
+    // The daily allowance; a burst limit says how long to wait instead.
+    case .rateLimited(retryAfter: nil): return "You've used today's AI generations. They come back tomorrow, or go unlimited with Student Pro."
+    case .notConfigured: return "AI isn't available right now. Try again later."
     case .proRequired: return "This is part of Student Pro."
     case .offline: return "Making this needs a connection."
     default: return api.userMessage
@@ -312,7 +292,7 @@ struct ProSheet: View {
               .symbolRenderingMode(.multicolor)
           }
         }
-        Text("₹99 a month. Upgrading opens soon; we'll tell you in the app when it does.")
+        Text("₹99 a month.")
           .vesporFont(.callout)
           .foregroundStyle(VesporColor.inkMuted)
           .multilineTextAlignment(.center)

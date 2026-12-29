@@ -14,6 +14,8 @@ final class AppModel {
   var selectedTab: AppTab = .today
   /// A subject a deep link asked for; the Subjects tab opens it and clears it.
   var openSubjectId: String?
+  /// A task reminder was tapped; Today opens the task list and clears it.
+  var openTasks = false
   /// Set when any request comes back `launch_gate`; the root swaps to the
   /// "not open yet" screen instead of showing a broken app.
   var launchGateClosed = false
@@ -22,6 +24,10 @@ final class AppModel {
   private(set) var failedWrites: [OutboxSnapshot] = []
 
   @ObservationIgnored private let monitor = NWPathMonitor()
+  @ObservationIgnored private var retryTask: Task<Void, Never>?
+  @ObservationIgnored var remindersTask: Task<Void, Never>?
+  /// The signed-in account; nil until it is known.
+  private(set) var account: String?
 
   init(api: APIClient, container: ModelContainer) {
     self.api = api
@@ -30,6 +36,7 @@ final class AppModel {
       store: SwiftDataOutboxStore(modelContainer: container),
       transport: APIOutboxTransport(api: api)
     )
+    api.beforeRead = { [weak self] in await self?.sendQueuedWrites() }
   }
 
   static func live() -> AppModel {
@@ -54,7 +61,11 @@ final class AppModel {
 
   func open(_ link: DeepLink) {
     selectedTab = link.tab
-    if case let .subject(id) = link { openSubjectId = id }
+    switch link {
+    case let .subject(id): openSubjectId = id
+    case .task: openTasks = true
+    case .today, .plan: break
+    }
   }
 
   // MARK: Account
@@ -63,11 +74,19 @@ final class AppModel {
   /// none is), the cache and the outbox are wiped so nothing leaks across.
   func accountChanged(to key: String?) async {
     let storedKey = "vespor.account"
+    account = key
     let previous = UserDefaults.standard.string(forKey: storedKey)
     guard previous != key else { return }
     await cache.wipe()
     await sync.wipe()
     LiveSurfaces.clear()
+    FocusTimerStore.clear()
+    DeckDraft.clear()
+    UserDefaults.standard.removeObject(forKey: TodayView.checklistHiddenKey)
+    launchGateClosed = false
+    openSubjectId = nil
+    openTasks = false
+    selectedTab = .today
     UserDefaults.standard.set(key, forKey: storedKey)
     await refreshSync()
   }
@@ -82,14 +101,36 @@ final class AppModel {
     await refreshSync()
   }
 
-  func drain() async {
-    let summary = await sync.drain()
-    if summary.sent > 0 || summary.failed > 0 || summary.stopped { await refreshSync() }
+  /// `now`: skip the wait left by an earlier failure (back online, reopened).
+  func drain(now: Bool = false) async {
+    await sync.drain(ignoringBackoff: now)
+    await refreshSync()
+  }
+
+  private func sendQueuedWrites() async {
+    if syncStatus.pending > 0, isOnline { await drain() }
   }
 
   func refreshSync() async {
-    syncStatus = await sync.status()
-    failedWrites = await sync.failedItems()
+    let status = await sync.status()
+    if status != syncStatus { syncStatus = status }
+    let failed = await sync.failedItems()
+    if failed != failedWrites { failedWrites = failed }
+    await scheduleRetry()
+  }
+
+  /// Without this, a write that failed once waited until the app was reopened.
+  private func scheduleRetry() async {
+    retryTask?.cancel()
+    retryTask = nil
+    guard isOnline, let next = await sync.nextAttempt() else { return }
+    let wait = max(1, next.timeIntervalSinceNow)
+    retryTask = Task { [weak self] in
+      try? await Task.sleep(for: .seconds(wait))
+      guard !Task.isCancelled else { return }
+      // Its own task: refreshSync cancels `retryTask`, which is this one.
+      Task { await self?.drain() }
+    }
   }
 
   func retry(_ item: OutboxSnapshot) async {
@@ -109,7 +150,7 @@ final class AppModel {
         guard let self else { return }
         let cameBack = online && !self.isOnline
         self.isOnline = online
-        if cameBack { await self.drain() }
+        if cameBack { await self.drain(now: true) }
       }
     }
     monitor.start(queue: DispatchQueue(label: "vespor.network"))
@@ -119,7 +160,7 @@ final class AppModel {
 extension OutboxSnapshot {
   /// A human description for the sync list in Me.
   var summary: String {
-    if path.hasPrefix("api/tasks/") { return "Task update" }
+    if path.hasPrefix("api/tasks") { return "Task update" }
     if path.hasPrefix("api/attendance") { return "Attendance mark" }
     if path.hasPrefix("api/notes") { return "Note" }
     if path.hasPrefix("api/flashcards") { return path.hasSuffix("/review") ? "Flashcard review" : "Flashcard deck" }
@@ -129,6 +170,8 @@ extension OutboxSnapshot {
     if path.hasPrefix("api/study-sessions") { return "Focus session" }
     if path.hasPrefix("api/assessments") { return "Marks" }
     if path.hasPrefix("api/subject-results") || path.hasPrefix("api/subjects") { return "Grade or credits" }
+    if path.hasPrefix("api/holidays") { return "Holiday" }
+    if path.hasPrefix("api/user/me") { return "Your details" }
     if path.hasPrefix("api/notification-prefs") { return "Notification setting" }
     return "Change"
   }

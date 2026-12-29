@@ -46,7 +46,7 @@ private struct ClerkGate: View {
       if !clerk.isLoaded && !splashTimedOut {
         SplashView()
       } else if let user = clerk.user {
-        AccountGate(account: user.id)
+        AccountGate(account: user.id).id(user.id)
       } else {
         SignedOutView { authPresented = true }
       }
@@ -70,6 +70,7 @@ private struct AccountGate: View {
   let account: String
   @Environment(AppModel.self) private var model
   @State private var needsOnboarding: Bool?
+  @State private var failure: APIError?
 
   private var doneKey: String { "vespor.onboarded.\(account)" }
 
@@ -77,7 +78,16 @@ private struct AccountGate: View {
     Group {
       switch needsOnboarding {
       case .none:
-        SplashView()
+        if let failure {
+          VStack {
+            EmptyState(title: "Can't load your account", message: failure.userMessage, actionTitle: "Try again") {
+              Task { await decide() }
+            }
+          }
+          .frame(maxHeight: .infinity)
+        } else {
+          SplashView()
+        }
       case .some(true):
         OnboardingFlow(account: account) {
           UserDefaults.standard.set(true, forKey: doneKey)
@@ -89,22 +99,30 @@ private struct AccountGate: View {
     }
     .task(id: account) {
       await model.accountChanged(to: account)
-      await model.drain()
-      if UserDefaults.standard.bool(forKey: doneKey) {
-        needsOnboarding = false
-        return
-      }
-      // The API has no "onboarded" flag; an account with subjects is set up.
-      struct IdOnly: Decodable { let id: String }
-      do {
-        let subjects: [IdOnly] = try await model.api.get("api/subjects")
-        needsOnboarding = subjects.isEmpty
-        if !subjects.isEmpty { UserDefaults.standard.set(true, forKey: doneKey) }
-      } catch {
-        model.handle(error)
-        // Offline or server trouble: open the app; Today explains the problem.
-        needsOnboarding = false
-      }
+      await decide()
+      // After the screen is up: none of these should hold the app back.
+      await model.registerPush()
+      await model.sendTimeZone()
+      await model.drain(now: true)
+    }
+  }
+
+  private func decide() async {
+    if UserDefaults.standard.bool(forKey: doneKey) {
+      needsOnboarding = false
+      return
+    }
+    // The API has no "onboarded" flag; an account with subjects is set up.
+    struct IdOnly: Decodable { let id: String }
+    failure = nil
+    do {
+      let subjects: [IdOnly] = try await model.api.get("api/subjects")
+      if !subjects.isEmpty { UserDefaults.standard.set(true, forKey: doneKey) }
+      needsOnboarding = subjects.isEmpty
+    } catch {
+      model.handle(error)
+      // Opening an empty app here would skip a new student's setup.
+      failure = error as? APIError ?? .server(status: 0, message: nil)
     }
   }
 }

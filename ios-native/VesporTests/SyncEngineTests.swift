@@ -156,3 +156,126 @@ final class SyncEngineTests: XCTestCase {
     XCTAssertTrue(items.isEmpty)
   }
 }
+
+// MARK: - Audit fixes (December 2026)
+
+/// Holds the first send open until released, to test writes that arrive while
+/// another is on its way.
+private actor GateTransport: OutboxTransport {
+  private(set) var sent: [String] = []
+  private var gate: CheckedContinuation<Void, Never>?
+  private var opened = false
+
+  func send(_ item: OutboxSnapshot) async throws {
+    sent.append(item.path)
+    if !opened { await withCheckedContinuation { gate = $0 } }
+  }
+
+  func open() {
+    opened = true
+    gate?.resume()
+    gate = nil
+  }
+}
+
+extension SyncEngineTests {
+  func testWritesQueuedDuringADrainAreSentBeforeItsCallerReturns() async {
+    let store = InMemoryOutboxStore()
+    let transport = GateTransport()
+    let engine = SyncEngine(store: store, transport: transport)
+    await engine.enqueue(method: "PUT", path: "a", body: Data(), drain: false)
+    let first = Task { await engine.drain() }
+    while await transport.sent.isEmpty { await Task.yield() }
+    let second = Task { await engine.enqueue(method: "PUT", path: "b", body: Data()) }
+    while await store.all().count < 2 { await Task.yield() }
+    await transport.open()
+    _ = await first.value
+    await second.value
+    let sent = await transport.sent
+    XCTAssertEqual(sent, ["a", "b"])
+    let left = await store.all()
+    XCTAssertTrue(left.isEmpty)
+  }
+
+  func testReconnectingSkipsTheBackoff() async {
+    let store = InMemoryOutboxStore()
+    let transport = FakeTransport()
+    transport.results["a"] = [.failure(.offline)]
+    let engine = SyncEngine(store: store, transport: transport)
+    await engine.enqueue(method: "PUT", path: "a", body: Data())
+    let waiting = await engine.nextAttempt()
+    XCTAssertNotNil(waiting)
+    let summary = await engine.drain(ignoringBackoff: true)
+    XCTAssertEqual(summary.sent, 1)
+    let next = await engine.nextAttempt()
+    XCTAssertNil(next)
+  }
+
+  func testAWriteTheServerKeepsFailingOnStopsBlockingTheRest() async {
+    let store = InMemoryOutboxStore()
+    let transport = FakeTransport()
+    transport.results["bad"] = Array(repeating: .failure(.server(status: 500, message: nil)), count: 20)
+    let engine = SyncEngine(store: store, transport: transport)
+    await engine.enqueue(method: "PUT", path: "bad", body: Data(), drain: false)
+    await engine.enqueue(method: "PUT", path: "good", body: Data(), drain: false)
+    for _ in 0..<SyncEngine.maxServerAttempts { await engine.drain(ignoringBackoff: true) }
+    let left = await store.all()
+    XCTAssertEqual(left.map(\.path), ["bad"])
+    XCTAssertEqual(left.first?.state, .failed)
+  }
+
+  func testBeingOfflineNeverParksAWrite() async {
+    let store = InMemoryOutboxStore()
+    let transport = FakeTransport()
+    transport.results["a"] = Array(repeating: .failure(.offline), count: 30)
+    let engine = SyncEngine(store: store, transport: transport)
+    await engine.enqueue(method: "PUT", path: "a", body: Data(), drain: false)
+    for _ in 0..<30 { await engine.drain(ignoringBackoff: true) }
+    let item = await store.all().first
+    XCTAssertEqual(item?.state, .pending)
+  }
+
+  func testDeletingSomethingAlreadyGoneCountsAsDone() async {
+    let store = InMemoryOutboxStore()
+    let transport = FakeTransport()
+    transport.results["x"] = [.failure(.server(status: 404, message: "Not found"))]
+    let engine = SyncEngine(store: store, transport: transport)
+    await engine.enqueue(method: "DELETE", path: "x", body: Data())
+    let left = await store.all()
+    XCTAssertTrue(left.isEmpty)
+  }
+
+  func testAFirstTryStillInProgressIsRetriedNotFailed() {
+    XCTAssertTrue(SyncEngine.isTransient(.server(status: 409, message: "request_in_progress")))
+    XCTAssertFalse(SyncEngine.isTransient(.server(status: 409, message: "conflict")))
+  }
+}
+
+final class AuditFixTests: XCTestCase {
+  func testMarksKeepTwoDecimalPlaces() {
+    XCTAssertEqual(MarksFormat.number(7.25), "7.25")
+    XCTAssertEqual(MarksFormat.number(7.5), "7.5")
+    XCTAssertEqual(MarksFormat.number(40), "40")
+    XCTAssertEqual(MarksFormat.number(1500), "1500")
+  }
+
+  func testEarlierClassesValidation() {
+    XCTAssertTrue(EarlierClasses(attended: "", held: "").isValid)
+    XCTAssertTrue(EarlierClasses(attended: "12", held: "15").isValid)
+    XCTAssertFalse(EarlierClasses(attended: "16", held: "15").isValid)
+    XCTAssertFalse(EarlierClasses(attended: "a", held: "15").isValid)
+    XCTAssertFalse(EarlierClasses(attended: "1", held: "1001").isValid)
+  }
+
+  func testPickersIncludeASavedValueOutsideTheUsualChoices() {
+    XCTAssertEqual(NotificationPrefs.leadChoices(including: 45), [15, 30, 45, 60, 120, 1440])
+    XCTAssertEqual(NotificationPrefs.briefingTimes(including: "07:30").filter { $0.hasPrefix("07") }, ["07:00", "07:30"])
+    XCTAssertEqual(NotificationPrefs.leadLabel(90), "90 minutes before")
+  }
+
+  func testTwoSubjectsWithOneNameStaySeparateInWidgets() {
+    let a = WidgetSubject(subjectId: "1", name: "Maths", percentage: nil, state: .neutral, margin: "")
+    let b = WidgetSubject(subjectId: "2", name: "Maths", percentage: nil, state: .neutral, margin: "")
+    XCTAssertNotEqual(a.id, b.id)
+  }
+}

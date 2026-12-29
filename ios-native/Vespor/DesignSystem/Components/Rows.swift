@@ -62,8 +62,6 @@ struct TaskRow: View {
   var isDone = false
   var onToggle: (() -> Void)?
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
   var body: some View {
     HStack(spacing: VesporSpace.md) {
       if let onToggle {
@@ -94,11 +92,6 @@ struct TaskRow: View {
         }
       }
       Spacer(minLength: 0)
-      // The overdue detail line already says so in words; the chip is extra
-      // and is dropped when there is no room for it at large text sizes.
-      if isOverdue && !dynamicTypeSize.isAccessibilitySize {
-        Chip(text: "Overdue", systemImage: "clock.badge.exclamationmark", tone: .critical)
-      }
     }
     .frame(minHeight: 44)
     .accessibilityElement(children: .combine)

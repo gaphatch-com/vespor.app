@@ -15,10 +15,12 @@ struct Assessment: Codable, Equatable, Identifiable {
   /// Exams are scheduled; everything else is due.
   var scheduledAt: Date?
   var dueAt: Date?
+  /// Exams use it for the room, the syllabus, anything to remember.
+  var syllabus: String?
 
   var isExam: Bool { scheduledAt != nil }
   /// The stored calendar day of the exam or deadline.
-  var dayKey: String? { (scheduledAt ?? dueAt).map(DayKey.string(from:)) }
+  var dayKey: String? { (scheduledAt ?? dueAt).map { Self.day(of: $0) } }
 
   static func typeLabel(_ type: String) -> String {
     type.replacingOccurrences(of: "_", with: " ").capitalized

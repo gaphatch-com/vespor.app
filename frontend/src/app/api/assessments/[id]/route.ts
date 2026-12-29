@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
+import { isExamType } from "@/features/marks/import-marks"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
@@ -19,6 +20,7 @@ const PatchBody = z
     maxMarks: z.number().positive().max(100000).optional(),
     marksObtained: z.number().min(0).max(100000).nullable().optional(),
     syllabus: z.string().trim().max(5000).nullable().optional(),
+    when: z.string().trim().max(30).nullable().optional(), // ISO date or time
   })
   .strict()
 
@@ -59,7 +61,7 @@ export async function PATCH(req: Request, { params: routeParams }: Params) {
   // which the ceiling check needs whenever the patch omits one of them.
   const existing = await prisma.assessment.findFirst({
     where: { id: params.id, userId },
-    select: { id: true, maxMarks: true, marksObtained: true },
+    select: { id: true, type: true, maxMarks: true, marksObtained: true },
   })
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
@@ -89,6 +91,18 @@ export async function PATCH(req: Request, { params: routeParams }: Params) {
     )
   }
 
+  // One date field per kind, as on create: exams are scheduled, work is due.
+  const when = body.when ? new Date(body.when) : null
+  if (when && Number.isNaN(when.getTime())) {
+    return NextResponse.json({ error: "Invalid date" }, { status: 400 })
+  }
+  const dated =
+    body.when === undefined
+      ? {}
+      : isExamType(existing.type)
+        ? { scheduledAt: when }
+        : { dueAt: when }
+
   const updated = await prisma.assessment.update({
     where: { id: existing.id },
     data: {
@@ -99,6 +113,7 @@ export async function PATCH(req: Request, { params: routeParams }: Params) {
         ? { marksObtained: body.marksObtained }
         : {}),
       ...(body.syllabus !== undefined ? { syllabus: body.syllabus } : {}),
+      ...dated,
     },
   })
 

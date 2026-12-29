@@ -6,6 +6,7 @@ struct SearchSheet: View {
   @Environment(AppModel.self) private var app
   @Environment(\.dismiss) private var dismiss
   @State private var query = ""
+  @State private var notes = NotesModel()
   @State private var isPresented = true
   @State private var hits: [SearchHit] = []
   @State private var loading = false
@@ -67,6 +68,8 @@ struct SearchSheet: View {
       } label: { SearchRow(hit: hit, tappable: true) }
     case .task:
       NavigationLink { TasksView() } label: { SearchRow(hit: hit, tappable: false) }
+    case .note:
+      NavigationLink { NoteEditor(id: hit.id, model: notes) } label: { SearchRow(hit: hit, tappable: false) }
     default:
       SearchRow(hit: hit, tappable: false)
     }

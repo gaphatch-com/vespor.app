@@ -70,14 +70,14 @@ struct VesporApp: App {
         .preferredColorScheme(appearance.colorScheme)
         .onChange(of: scenePhase) { _, phase in
           // Coming back to the app is a good moment to send queued writes.
-          if phase == .active { Task { await model.drain() } }
+          if phase == .active { Task { await model.drain(now: true) } }
         }
         .onOpenURL { url in
           if let link = DeepLink(url: url) { model.open(link) }
         }
         .task {
           Self.notifications.open = { model.open($0) }
-          PushAppDelegate.onToken = { token in Task { await model.registerPush(token: token) } }
+          PushAppDelegate.onToken = { _ in Task { await model.registerPush() } }
           await PushToken.registerIfAuthorized()
         }
     }

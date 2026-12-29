@@ -71,6 +71,6 @@ enum BunkWhatIf {
 
 extension WidgetSubject {
   init(_ subject: SubjectAttendance) {
-    self.init(name: subject.subjectName, percentage: subject.percentage, state: subject.state, margin: subject.margin)
+    self.init(subjectId: subject.subjectId, name: subject.subjectName, percentage: subject.percentage, state: subject.state, margin: subject.margin)
   }
 }

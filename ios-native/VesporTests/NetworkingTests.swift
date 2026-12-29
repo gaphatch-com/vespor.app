@@ -36,6 +36,10 @@ final class APIErrorTests: XCTestCase {
     XCTAssertEqual(APIError.server(status: 404, message: "Subject not found").userMessage, "Subject not found")
   }
 
+  func testCancelledRequestsAreNotFailures() {
+    XCTAssertEqual(APIError.from(URLError(.cancelled)), .cancelled)
+  }
+
   func testOfflineURLErrorsMapToOffline() {
     XCTAssertEqual(APIError.from(URLError(.notConnectedToInternet)), .offline)
     XCTAssertEqual(APIError.from(URLError(.timedOut)), .offline)

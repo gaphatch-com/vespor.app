@@ -27,6 +27,12 @@ struct Habit: Codable, Equatable, Identifiable {
 
 /// Done-today, streaks and weekly progress, all on calendar-day strings.
 enum HabitProgress {
+  /// Monday to Sunday of the week `day` is in.
+  static func weekDays(of day: String) -> [String] {
+    guard let weekday = Weekday.of(dayKey: day), let offset = Weekday.allCases.firstIndex(of: weekday) else { return [] }
+    return (0..<7).map { DayKey.adding($0 - offset, to: day) }
+  }
+
   static func isDone(_ habit: Habit, on day: String) -> Bool {
     habit.logDates.contains(day)
   }

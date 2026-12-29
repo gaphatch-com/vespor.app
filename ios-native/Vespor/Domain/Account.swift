@@ -3,16 +3,22 @@ import Foundation
 /// GET /api/user/me (the fields the app uses).
 struct UserMe: Codable, Equatable {
   struct Profile: Codable, Equatable {
+    struct University: Codable, Equatable { var name: String }
+
     var stream: StudentStream?
-    let branch: String?
-    let year: Int?
+    var branch: String?
+    var year: Int?
+    var rollNumber: String?
+    var university: University?
   }
 
-  let name: String?
+  var name: String?
   let email: String
   let plan: String
   let storageUsed: Int
   var studentProfile: Profile?
+  /// False until payments are connected: Student Pro is not offered before.
+  var paymentsAvailable: Bool?
 
   var isPro: Bool { plan != "FREE" }
 
@@ -78,12 +84,19 @@ struct NotificationPrefs: Codable, Equatable {
     )
   }
 
-  static let leadChoices = [15, 30, 60, 120, 1440]
+  /// The usual choices plus whatever is saved, so the picker is never blank.
+  static func leadChoices(including saved: Int) -> [Int] {
+    Set([15, 30, 60, 120, 1440, saved]).sorted()
+  }
+
+  static func briefingTimes(including saved: String) -> [String] {
+    Set((5..<12).map { String(format: "%02d:00", $0) } + [saved]).sorted()
+  }
 
   static func leadLabel(_ minutes: Int) -> String {
     switch minutes {
     case 1440: return "A day before"
-    case let m where m >= 60: return "\(m / 60) \(m == 60 ? "hour" : "hours") before"
+    case let m where m >= 60 && m % 60 == 0: return "\(m / 60) \(m == 60 ? "hour" : "hours") before"
     default: return "\(minutes) minutes before"
     }
   }

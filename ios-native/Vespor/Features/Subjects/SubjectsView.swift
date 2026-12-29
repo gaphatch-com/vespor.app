@@ -6,28 +6,34 @@ struct SubjectsView: View {
   @State private var model = SubjectsModel()
   @State private var path: [String] = []
   @State private var marks = MarksModel()
+  @State private var adding = false
 
   var body: some View {
     NavigationStack(path: $path) {
-      ScrollView {
-        VStack(alignment: .leading, spacing: VesporSpace.lg) {
-          WorkspaceHeading(title: "Subjects", subtitle: "Attendance, marks and CGPA")
-          if model.summary.isStale, model.summary.value != nil {
-            Banner(tone: .warning, message: "You're offline. Showing your last update.")
+      Page {
+        HStack(alignment: .top, spacing: VesporSpace.sm) {
+          WorkspaceHeading(title: "Subjects")
+          SearchButton()
+            .foregroundStyle(VesporColor.ink)
+            .background(VesporColor.raised, in: Circle())
+          Button { adding = true } label: {
+            Image(systemName: "plus").frame(width: 44, height: 44)
+              .foregroundStyle(VesporColor.ink)
+              .background(VesporColor.raised, in: Circle())
           }
-          content
+          .accessibilityLabel("Add subject")
         }
-        .padding(.horizontal, VesporSpace.gutter)
-        .padding(.vertical, VesporSpace.lg)
+        if model.summary.isStale, model.summary.value != nil { StaleBanner(error: model.summary.refreshError) }
+        content
       }
-      .background(VesporColor.bg)
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .primaryAction) { SearchButton() } }
-      .refreshable {
-        async let m: Void = marks.load(using: app)
-        await model.load(using: app)
-        await m
+      .toolbar(.hidden, for: .navigationBar)
+      .sheet(isPresented: $adding) {
+        SubjectEditor(subject: nil) { await reload() }
       }
+      .onChange(of: app.syncStatus.pending) { old, new in
+        if old > 0, new == 0 { Task { await reload() } }
+      }
+      .refreshable { await reload() }
       .task {
         Task { await marks.load(using: app) }
         await model.load(using: app)
@@ -45,24 +51,24 @@ struct SubjectsView: View {
       if subjects.isEmpty {
         EmptyState(
           title: "No subjects yet",
-          message: "Subjects you add during setup show up here with their attendance."
-        )
+          message: "Add the subjects you're taking to track attendance and marks.",
+          actionTitle: "Add a subject"
+        ) { adding = true }
         .padding(.top, VesporSpace.xxl)
       } else {
-        NavigationLink {
-          MarksListView()
-        } label: {
-          MarksSummaryCard(overview: marks.overview.value)
-        }
-        .buttonStyle(PressScale())
-        SectionHeader(title: "Attendance", trailing: "\(subjects.count) subjects")
-        ForEach(subjects.filter { $0.state == .critical }
-          + subjects.filter { $0.state == .caution }
-          + subjects.filter { $0.state != .critical && $0.state != .caution }) { subject in
-          NavigationLink(value: subject.id) {
-            SubjectCard(subject: subject)
-          }
+        NavigationLink { MarksListView() } label: { MarksSummary(overview: marks.overview.value) }
           .buttonStyle(PressScale())
+        VStack(alignment: .leading, spacing: VesporSpace.xs) {
+          SectionHeader(title: headline(subjects))
+          Rows(data: ranked(subjects)) { subject in
+            NavigationLink(value: subject.id) {
+              AttendanceLine(
+                name: subject.subjectName, percentage: subject.percentage, required: subject.threshold,
+                state: subject.state, sentence: subject.margin
+              )
+            }
+            .buttonStyle(PressScale())
+          }
         }
       }
     } else if let error = model.summary.error {
@@ -74,6 +80,27 @@ struct SubjectsView: View {
     }
   }
 
+  private func reload() async {
+    async let m: Void = marks.load(using: app)
+    await model.load(using: app)
+    await m
+  }
+
+  /// The subjects that need the student come first.
+  private func ranked(_ subjects: [SubjectAttendance]) -> [SubjectAttendance] {
+    let order: [Attendance.State: Int] = [.critical: 0, .caution: 1, .safe: 2, .neutral: 3]
+    return subjects.enumerated()
+      .sorted { (order[$0.element.state] ?? 3, $0.offset) < (order[$1.element.state] ?? 3, $1.offset) }
+      .map(\.element)
+  }
+
+  private func headline(_ subjects: [SubjectAttendance]) -> String {
+    let low = subjects.filter { $0.state == .critical }.count
+    if low > 0 { return "\(low) of \(subjects.count) below the limit" }
+    let close = subjects.filter { $0.state == .caution }.count
+    return close > 0 ? "\(close) of \(subjects.count) close to the limit" : "Attendance"
+  }
+
   private func openRequestedSubject() {
     guard let id = app.openSubjectId, model.summary.value != nil else { return }
     app.openSubjectId = nil
@@ -81,43 +108,3 @@ struct SubjectsView: View {
   }
 }
 
-/// One subject in the list: ring, name and the margin sentence.
-struct SubjectCard: View {
-  let subject: SubjectAttendance
-
-  var body: some View {
-    Card {
-      HStack(spacing: VesporSpace.lg) {
-        RingStat(
-          progress: subject.percentage.map { $0 / 100 },
-          value: BunkWhatIf.percentText(subject.percentage),
-          caption: "",
-          state: subject.state,
-          size: 64
-        )
-        VStack(alignment: .leading, spacing: VesporSpace.xs) {
-          Text(subject.subjectName)
-            .vesporFont(.body, weight: .bold)
-            .foregroundStyle(VesporColor.ink)
-            .multilineTextAlignment(.leading)
-          Label(subject.state.label, systemImage: subject.state.systemImage)
-            .vesporFont(.caption, weight: .bold)
-            .foregroundStyle(subject.state.color)
-          Text(subject.margin)
-            .vesporFont(.callout)
-            .foregroundStyle(VesporColor.inkMuted)
-            .multilineTextAlignment(.leading)
-        }
-        Spacer(minLength: 0)
-        Image(systemName: "chevron.right")
-          .foregroundStyle(VesporColor.inkMuted)
-          .accessibilityHidden(true)
-      }
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      "\(subject.subjectName). \(BunkWhatIf.percentText(subject.percentage)) attendance. \(subject.state.label). \(subject.margin)"
-    )
-    .accessibilityAddTraits(.isButton)
-  }
-}
