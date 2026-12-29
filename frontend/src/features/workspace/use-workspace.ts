@@ -20,7 +20,6 @@ const paths = {
   notes: "notes",
   habits: "habits",
   expenses: "expenses",
-  holidays: "holidays",
 }
 export async function api<T>(
   path: string,
@@ -96,7 +95,6 @@ export function useWorkspace(preview: boolean) {
       "files",
       "marks",
       "attendance/summary",
-      "holidays",
     ]
     const [results, [savedMarks]] = await Promise.all([
       Promise.allSettled(endpoints.map((path) => api<unknown>(path))),
@@ -142,17 +140,12 @@ export function useWorkspace(preview: boolean) {
           ...rows.find((r) => r.subjectId === s.id),
         }))
       }
-      const holidays = results[10]
-      if (holidays.status === "fulfilled" && Array.isArray(holidays.value))
-        next.holidays = holidays.value as Data["holidays"]
       return next
     })
     if (savedMarks.status === "fulfilled") {
       setMarks(marksBySlot(savedMarks.value.records))
     }
-    const failed = [...results, savedMarks].filter(
-      (r) => r.status === "rejected"
-    )
+    const failed = [...results, savedMarks].filter((r) => r.status === "rejected")
     if (failed.length) {
       setError(
         `${failed.length} workspace sections couldn't load. Check your connection or sign-in, then retry.`
@@ -236,7 +229,7 @@ export function useWorkspace(preview: boolean) {
       }
       await api(
         `${paths[entity]}/${id}`,
-        entity !== "subjects" && entity !== "tasks" && entity !== "notes"
+        entity === "slots" || entity === "expenses" || entity === "habits"
           ? "PATCH"
           : "PUT",
         values
@@ -354,48 +347,6 @@ export function useWorkspace(preview: boolean) {
       }
     })
   }
-  async function addExam(
-    values: {
-      subjectId: string
-      title: string
-      type: string
-      category: "INTERNAL" | "EXTERNAL"
-      maxMarks: number
-      when: string
-    },
-    key: string
-  ) {
-    return run(async () => {
-      if (!preview) {
-        await api("assessments", "POST", values, key)
-        await load()
-        return
-      }
-      setData((old) => {
-        const subject = old.subjects.find((s) => s.id === values.subjectId)!
-        const grade = old.grades.find((g) => g.subject.id === subject.id) ?? {
-          subject,
-          result: null,
-        }
-        const exam = {
-          id: key,
-          title: values.title,
-          type: values.type,
-          category: values.category,
-          maxMarks: values.maxMarks,
-          marksObtained: null,
-          scheduledAt: values.when,
-        }
-        return {
-          ...old,
-          grades: [
-            ...old.grades.filter((g) => g.subject.id !== subject.id),
-            { ...grade, assessments: [...(grade.assessments ?? []), exam] },
-          ],
-        }
-      })
-    })
-  }
   async function grade(
     subjectId: string,
     gradeLetter: string,
@@ -448,7 +399,6 @@ export function useWorkspace(preview: boolean) {
     upload,
     download,
     grade,
-    addExam,
     setError,
   }
 }

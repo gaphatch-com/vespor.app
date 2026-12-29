@@ -90,13 +90,15 @@ jobs:
       - name: Prisma migrations cover the schema (drift gate)
         run: |
           npx prisma migrate diff \
+            --config database/prisma.config.ts \
             --from-migrations database/prisma/migrations \
-            --to-schema-datamodel database/prisma/schema.prisma \
-            --shadow-database-url "postgresql://postgres:shadow@localhost:5432/shadow" \
+            --to-schema database/prisma/schema.prisma \
             --exit-code
         env:
           DATABASE_URL: postgresql://user:pass@localhost:5432/vespor
           DIRECT_URL: postgresql://user:pass@localhost:5432/vespor
+          # Prisma 7 reads the shadow database from the config file, not a flag.
+          SHADOW_DATABASE_URL: postgresql://postgres:shadow@localhost:5432/shadow
 
       # The frontend copy must match the canonical schema — the build runs
       # `prisma generate` against it, so a stale copy generates a wrong client.

@@ -2953,20 +2953,8 @@
   background: transparent;
   color: rgb(var(--m-ink-muted));
 }
-.dw-workspace-v3 .dw-settings-trigger > span:not(.dw-avatar) {
+.dw-workspace-v3 .dw-settings-trigger > span {
   display: none;
-}
-.dw-workspace-v3 .dw-settings-trigger > .dw-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgb(var(--m-mint));
-  color: rgb(var(--m-on-mint));
-  font-size: 13px;
-}
-.dw-workspace-v3 .dw-settings-trigger.active > .dw-avatar {
-  background: rgb(var(--m-on-mint));
-  color: rgb(var(--m-mint));
 }
 .dw-workspace-v3 .dw-settings-trigger:hover {
   background: rgb(var(--m-mint) / 0.16);
@@ -2978,18 +2966,10 @@
 .dw-workspace-v3.dw-nav-expanded .dw-settings-trigger {
   justify-content: flex-start;
   width: 100%;
-  padding-inline: 8px 14px;
-  gap: 10px;
+  padding-inline: 16px;
 }
-.dw-workspace-v3.dw-nav-expanded .dw-settings-trigger > span:not(.dw-avatar) {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 600;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.dw-workspace-v3.dw-nav-expanded .dw-settings-trigger > span {
+  display: inline;
 }
 .dw-settings-popup {
   position: fixed;
@@ -3005,10 +2985,7 @@
   background: rgb(var(--m-surface));
   box-shadow: 0 12px 32px rgb(var(--m-ink) / 0.14);
 }
-.dw-workspace-v3 .dw-settings-popup > :is(button, a),
-.dw-workspace-v3 .dw-settings-popup > span > button,
-.dw-workspace-v3 .dw-popup-help > button,
-.dw-workspace-v3 .dw-popup-sub a {
+.dw-workspace-v3 .dw-settings-popup > :is(button, a) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -3021,10 +2998,7 @@
   font-size: 13px;
   text-align: left;
 }
-.dw-workspace-v3 .dw-settings-popup > :is(button, a):hover,
-.dw-workspace-v3 .dw-settings-popup > span > button:hover,
-.dw-workspace-v3 .dw-popup-help > button:hover,
-.dw-workspace-v3 .dw-popup-sub a:hover {
+.dw-workspace-v3 .dw-settings-popup > :is(button, a):hover {
   background: rgb(var(--m-mint) / 0.16);
 }
 .dw-workspace-v3.dw-nav-expanded .dw-brand .vespor-wordmark {
@@ -3043,50 +3017,48 @@
 }
 
 .dw-settings-popup {
-  width: var(--popup-width, 220px);
+  width: 220px;
 }
-.dw-popup-head {
-  padding: 8px 12px 10px;
+.dw-workspace-v3 .dw-settings-popup > .dw-popup-profile {
+  padding: 8px 10px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgb(var(--m-line));
+  border-radius: 10px 10px 0 0;
+  text-align: left;
+}
+.dw-popup-profile > span:last-child {
+  min-width: 0;
+}
+.dw-popup-profile strong,
+.dw-popup-profile small {
+  display: block;
   overflow: hidden;
-  color: rgb(var(--m-ink-muted));
-  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dw-popup-sep {
-  height: 1px;
-  margin: 4px 6px;
-  border: 0;
-  background: rgb(var(--m-line));
-}
-.dw-popup-end {
-  margin-left: auto;
+.dw-popup-profile small {
+  font-size: 11px;
   color: rgb(var(--m-ink-muted));
 }
-.dw-workspace-v3 .dw-settings-popup > :is(button, a),
-.dw-workspace-v3 .dw-settings-popup > span > button {
-  font-size: 14px;
-}
-.dw-theme-switch {
+.dw-settings-popup > .dw-theme-switch {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
-  max-width: 260px;
   padding: 4px;
+  margin: 4px 0;
   border-radius: 12px;
   background: rgb(var(--m-bg));
 }
-.dw-settings-popup > .dw-theme-switch {
-  margin: 4px 0;
-}
 .dw-workspace-v3 .dw-theme-switch > button {
   display: grid;
-  place-items: center;
-  padding: 8px 2px;
+  justify-items: center;
+  gap: 3px;
+  padding: 7px 2px;
   border: 0;
   border-radius: 9px;
   background: transparent;
   color: rgb(var(--m-ink-muted));
+  font-size: 11px;
 }
 .dw-workspace-v3 .dw-theme-switch > button[aria-pressed="true"] {
   background: rgb(var(--m-mint));
@@ -3101,144 +3073,4 @@
   --m-ink: 28 33 30;
   --m-surface: 240 244 241;
   border: 1px solid rgb(240 244 241 / 0.16);
-}
-
-.dw-popup-help {
-  position: relative;
-}
-.dw-popup-help > button {
-  width: 100%;
-}
-.dw-popup-sub {
-  position: absolute;
-  left: calc(100% + 14px);
-  bottom: -8px;
-  z-index: 61;
-  display: grid;
-  gap: 2px;
-  width: 200px;
-  padding: 8px;
-  border: 1px solid rgb(var(--m-line));
-  border-radius: 16px;
-  background: rgb(var(--m-surface));
-  box-shadow: 0 12px 32px rgb(var(--m-ink) / 0.14);
-}
-.dw-popup-group {
-  display: grid;
-  gap: 2px;
-}
-@media (max-width: 760px) {
-  .dw-popup-sub {
-    left: 0;
-    right: 0;
-    bottom: calc(100% + 8px);
-    width: auto;
-  }
-}
-
-/* Bento header: search and the bell sit in a pill that is exactly as wide as
-   the card column below, so they line up with it on every page. */
-@media (min-width: 1101px) {
-  .dw-workspace-v3 .dw-topbar {
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .dw-workspace-v3 .dw-topbar .dw-search {
-    flex: none;
-    width: 288px;
-    margin-left: auto;
-  }
-}
-
-/* The navbar on pages whose header is not folded into a corner. */
-@media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3 .dw-body > .dw-topbar {
-    flex: none;
-    height: 96px;
-    margin: -30px -30px 0 -98px;
-    padding: 12px 62px 12px 130px;
-    gap: 12px;
-    background: rgb(var(--m-surface));
-    border-bottom: 1px solid rgb(var(--m-line));
-  }
-  /* The search needs an edge of its own on the white card. */
-  .dw-app.dw-workspace-v3
-    .dw-body
-    > .dw-topbar
-    :is(.dw-search, .dw-header-bell) {
-    background: rgb(var(--m-line) / 0.35);
-  }
-}
-@media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3 .dw-body:has(> .dw-topbar) {
-    overflow: visible;
-  }
-}
-
-.dw-header-clock {
-  display: none;
-}
-@media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3 .dw-topbar .dw-header-clock {
-    display: block;
-    margin-left: 8px;
-    font-family: var(--font-display), sans-serif;
-    font-size: 22px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-}
-
-/* Corner pills have less room than the navbar. */
-@media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3
-    :is(.sx-corner, .cal-corner, .sx-notch-pill)
-    .dw-header-clock {
-    margin: 0 6px 0 4px;
-    font-size: 15px;
-  }
-}
-
-/* Focus and Life Track name themselves in the navbar, with no subtitle. */
-.dw-body:has(.dw-header-title) .dw-page-title .dw-subtitle {
-  display: none;
-}
-@media (min-width: 1101px) {
-  .dw-app.dw-workspace-v3 .dw-body:has(.dw-header-title) .dw-page-title {
-    justify-content: flex-end;
-    padding: 0 0 16px;
-  }
-  .dw-app.dw-workspace-v3 .dw-body:has(.dw-header-title) .dw-page-title > div,
-  .dw-app.dw-workspace-v3
-    .dw-body:has(.dw-header-title)
-    .dw-page-title:not(:has(button)) {
-    display: none;
-  }
-  .dw-app.dw-workspace-v3 .dw-topbar .dw-header-title {
-    font-size: 26px;
-  }
-}
-
-/* Outside the calendar the quick rail is fixed to the window's right edge. */
-@media (min-width: 801px) {
-  .dw-app.dw-workspace-v3 > .cal-rail {
-    position: fixed;
-    top: 108px;
-    right: 0;
-    bottom: 8px;
-    z-index: 30;
-  }
-  .dw-app.dw-workspace-v3:has(> .cal-rail:not(.is-hidden)) .dw-main {
-    margin-right: 32px;
-  }
-}
-@media (min-width: 801px) {
-  /* Page shells set their own width, so make room with padding as well. */
-  .dw-app.dw-workspace-v3:has(> .cal-rail:not(.is-hidden))
-    > .dw-body
-    > .dw-main:has(> *) {
-    margin-right: 0;
-    padding-right: 64px;
-  }
 }

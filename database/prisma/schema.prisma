@@ -10,15 +10,11 @@ generator client {
 }
 
 datasource db {
-  provider          = "postgresql"
-  url               = env("DATABASE_URL")
-  directUrl         = env("DIRECT_URL")
-  // Local-only. `prisma migrate dev` needs a scratch database it can drop and
-  // recreate to detect drift, and the Supabase `postgres` role cannot CREATE
-  // DATABASE. Never set this in Vercel or CI-prod — `migrate deploy` (what
-  // production runs) does not use it. Setup: docs/MIGRATION_ADOPTION_PLAN.md §4.2.
-  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
-  extensions        = [vector]
+  provider   = "postgresql"
+  // Prisma 7: connection strings no longer live here. The CLI reads them from
+  // database/prisma.config.ts (DIRECT_URL, plus SHADOW_DATABASE_URL for local
+  // `migrate dev`); the app connects through a driver adapter (database/index.ts).
+  extensions = [vector]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -249,7 +245,6 @@ model User {
   resourceLinks          ResourceLink[]
   expenses               Expense[]
   holidays               Holiday[]
-  taskBoard              TaskBoard?
   groupMessages          GroupMessage[]
   votes                  Vote[]
   reportsFiled           Report[]                @relation("ReportsFiled")
@@ -2046,16 +2041,4 @@ model Holiday {
 
   @@index([userId, date])
   @@map("holidays")
-}
-
-// Task lists, sections, subtask links, stars and repeat rules from the
-// calendar's tasks view: one JSON document per student.
-model TaskBoard {
-  userId    String   @id @map("user_id")
-  data      Json
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("task_boards")
 }

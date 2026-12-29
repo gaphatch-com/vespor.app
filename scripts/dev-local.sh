@@ -44,7 +44,7 @@ export DIRECT_URL="$PG/$DB_NAME"
 export SHADOW_DATABASE_URL="$PG/vespor_shadow"
 
 echo "Applying migrations to $DB_NAME ..."
-npx prisma migrate deploy --schema "$ROOT/database/prisma/schema.prisma" >/dev/null
+(cd "$ROOT/database" && npx prisma migrate deploy) >/dev/null
 
 echo "Seeding grade scales ..."
 (cd "$ROOT/database" && npx tsx prisma/seed.ts) >/dev/null

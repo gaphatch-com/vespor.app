@@ -132,7 +132,6 @@ export function AddDialog({
     notes: "note",
     habits: "habit",
     expenses: "expense",
-    holidays: "holiday",
   }
   const [subject, setSubject] = useState(w.data.subjects[0]?.id ?? "")
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -207,7 +206,6 @@ export function AddDialog({
                   habits: "e.g. Read for 20 minutes",
                   expenses: "e.g. Lunch at college",
                   slots: "",
-                  holidays: "e.g. Diwali",
                 }[kind]
               }
             />
@@ -358,10 +356,12 @@ export function AddDialog({
 export function PageTitle({
   eyebrow,
   title,
+  description,
   action,
 }: {
   eyebrow: string
   title: string
+  description: string
   action?: ReactNode
 }) {
   return (
@@ -369,6 +369,7 @@ export function PageTitle({
       <div>
         <p className="dw-eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
+        <p className="dw-subtitle">{description}</p>
       </div>
       {action}
     </header>

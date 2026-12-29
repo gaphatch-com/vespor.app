@@ -35,7 +35,7 @@
     "danger:db:reset": "npm run danger:db:reset -w database"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.2"
   },
   "overrides": {
     "next": {
@@ -50,7 +50,8 @@
     "react-dom": "^19.2.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@grpc/grpc-js": "^1.14.7"
+    "@grpc/grpc-js": "^1.14.7",
+    "mysql2": "^3.27.0"
   },
   "engines": {
     "node": ">=22"

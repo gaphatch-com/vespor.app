@@ -1,6 +1,6 @@
-import { PrismaClient } from "@prisma/client"
+import { createPrismaClient } from "../client"
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 
 // Colleges are deliberately NOT seeded. Vespor is for students at any college,
 // and a curated list of 65 Indian universities quietly told everyone else the

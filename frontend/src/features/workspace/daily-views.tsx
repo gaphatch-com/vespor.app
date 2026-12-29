@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import {
   Check,
   Clock3,
@@ -21,7 +21,6 @@ import { StudyCalendar } from "./study-calendar"
 import { monthSpend, weekFocus } from "./dashboard"
 import { FocusWeek } from "./today-cards"
 import { Tiles } from "./tiles"
-import { ThemeSwitch } from "./settings-menu"
 import "./pages.css"
 import type { Workspace } from "./use-workspace"
 import { AddButton, Empty, Panel, PageTitle } from "./components"
@@ -210,71 +209,72 @@ export function LifeView({
       <PageTitle
         eyebrow="College is more than coursework"
         title="Life Track"
+        description="Small habits. Everyday expenses. More space for you."
         action={<AddButton onClick={() => add("habits")}>Add habit</AddButton>}
       />
-      <div className="pg-grid pg-bento">
-        <div className="pg-stack">
-          <Tiles
-            items={[
-              {
-                label: "Habits today",
-                value: `${habitsDone} / ${w.data.habits.length}`,
-                icon: Leaf,
-                tone: "mint",
-                fill: w.data.habits.length
-                  ? (habitsDone / w.data.habits.length) * 100
-                  : 0,
-              },
-              {
-                label: "Spent this month",
-                value: rupees(spend.total),
-                icon: Wallet,
-                tone: "butter",
-              },
-              {
-                label: "Expenses this month",
-                value: `${spend.count}`,
-                icon: ReceiptText,
-                tone: "sky",
-              },
-            ]}
-          />
-          <Panel title="Daily rituals" aside={<Leaf size={18} />}>
-            <HabitList w={w} />
-          </Panel>
-          <Panel
-            title="Your expense journal"
-            aside={
-              <button className="dw-link" onClick={() => add("expenses")}>
-                Log an expense +
-              </button>
-            }
-          >
-            {w.data.expenses.length ? (
-              w.data.expenses.map((e) => (
-                <div className="dw-expense-row" key={e.id}>
-                  <span className="dw-class-icon">
-                    <Wallet size={17} />
-                  </span>
-                  <div>
-                    <strong>{e.note || categoryName(e.category)}</strong>
-                    <small>
-                      {categoryName(e.category)} ·{" "}
-                      {new Date(e.date).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </small>
+      <div className="pg-stack">
+        <Tiles
+          items={[
+            {
+              label: "Habits today",
+              value: `${habitsDone} / ${w.data.habits.length}`,
+              icon: Leaf,
+              tone: "mint",
+              fill: w.data.habits.length
+                ? (habitsDone / w.data.habits.length) * 100
+                : 0,
+            },
+            {
+              label: "Spent this month",
+              value: rupees(spend.total),
+              icon: Wallet,
+              tone: "butter",
+            },
+            {
+              label: "Expenses this month",
+              value: `${spend.count}`,
+              icon: ReceiptText,
+              tone: "sky",
+            },
+          ]}
+        />
+        <div className="pg-grid">
+          <div className="pg-stack">
+            <Panel title="Daily rituals" aside={<Leaf size={18} />}>
+              <HabitList w={w} />
+            </Panel>
+            <Panel
+              title="Your expense journal"
+              aside={
+                <button className="dw-link" onClick={() => add("expenses")}>
+                  Log an expense +
+                </button>
+              }
+            >
+              {w.data.expenses.length ? (
+                w.data.expenses.map((e) => (
+                  <div className="dw-expense-row" key={e.id}>
+                    <span className="dw-class-icon">
+                      <Wallet size={17} />
+                    </span>
+                    <div>
+                      <strong>{e.note || categoryName(e.category)}</strong>
+                      <small>
+                        {categoryName(e.category)} ·{" "}
+                        {new Date(e.date).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </small>
+                    </div>
+                    <strong className="dw-push">{rupees(e.amount)}</strong>
                   </div>
-                  <strong className="dw-push">{rupees(e.amount)}</strong>
-                </div>
-              ))
-            ) : (
-              <Empty>Your expenses will appear here when you log one.</Empty>
-            )}
-          </Panel>
-        </div>
-        <div className="pg-stack pg-rail">
+                ))
+              ) : (
+                <Empty>Your expenses will appear here when you log one.</Empty>
+              )}
+            </Panel>
+          </div>
           <Panel title="Spending this month">
             {spend.categories.length ? (
               spend.categories.map((c) => (
@@ -300,8 +300,12 @@ export function FocusView({ w }: { w: Workspace }) {
   const week = weekFocus(w.data.sessions)
   return (
     <>
-      <PageTitle eyebrow="A little time, well spent" title="Focus" />
-      <div className="pg-grid pg-bento">
+      <PageTitle
+        eyebrow="A little time, well spent"
+        title="Focus"
+        description="Settle into one task. Take a break. Come back a little clearer."
+      />
+      <div className="pg-grid">
         <div className="pg-stack">
           <div className="pg-timer">
             <FocusCard w={w} expanded />
@@ -330,7 +334,7 @@ export function FocusView({ w }: { w: Workspace }) {
           />
           <FocusWeek w={w} />
         </div>
-        <div className="pg-stack pg-rail">
+        <div className="pg-stack">
           <StudyCalendar w={w} />
           <Panel title="Recent sessions">
             {w.data.sessions
@@ -362,13 +366,21 @@ export function FocusView({ w }: { w: Workspace }) {
     </>
   )
 }
-export function SettingsView({ w }: { w: Workspace }) {
+export function SettingsView({
+  w,
+  appearance,
+}: {
+  w: Workspace
+  appearance?: ReactNode
+}) {
   return (
     <>
-      <PageTitle eyebrow="Make room for your kind of day" title="Settings" />
-      <Panel title="Appearance">
-        <ThemeSwitch />
-      </Panel>
+      <PageTitle
+        eyebrow="Make room for your kind of day"
+        title="Settings"
+        description="A clear view of your data and this desktop build."
+      />
+      {appearance && <Panel title="Appearance">{appearance}</Panel>}
       <Panel title="Data & account">
         <div className="dw-settings-row">
           <div>

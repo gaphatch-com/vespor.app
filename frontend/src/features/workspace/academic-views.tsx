@@ -13,11 +13,13 @@ import {
   Trash2,
   Upload,
 } from "lucide-react"
-import { subjectName, type Entity } from "./model"
+import { DAYS, subjectName, weekday, type Entity, type Page } from "./model"
 import { taskCounts } from "./dashboard"
+import { NextClassCard } from "./next-class-card"
 import { Tiles } from "./tiles"
 import "./pages.css"
 import type { Workspace } from "./use-workspace"
+const TONES = ["td-tone-mint", "td-tone-butter", "td-tone-sky"]
 import {
   AddButton,
   Empty,
@@ -26,6 +28,66 @@ import {
   Panel,
   TaskRow,
 } from "./components"
+export function PlanView({
+  w,
+  add,
+  navigate,
+}: {
+  w: Workspace
+  add: (e: Entity) => void
+  navigate: (p: Page) => void
+}) {
+  return (
+    <>
+      <PageTitle
+        eyebrow="A little structure, a lighter week"
+        title="Weekly planner"
+        description="Your classes, with room for everything in between."
+        action={<AddButton onClick={() => add("slots")}>Add class</AddButton>}
+      />
+      <div className="pg-stack">
+        <NextClassCard w={w} navigate={navigate} add={add} onPlan />
+        <div className="pg-week">
+          {DAYS.map((day) => {
+            const slots = w.data.slots
+              .filter((s) => s.day === day)
+              .sort((a, b) => a.startTime.localeCompare(b.startTime))
+            const label = day[0] + day.slice(1).toLowerCase()
+            return (
+              <section
+                key={day}
+                className={`pg-day ${day === weekday() ? "today" : ""}`}
+              >
+                <h2>
+                  {label}
+                  {day === weekday() && <small>Today</small>}
+                </h2>
+                {slots.map((s, i) => (
+                  <div key={s.id} className={`pg-class ${TONES[i % 3]}`}>
+                    <time>
+                      {s.startTime}–{s.endTime}
+                    </time>
+                    <strong>{subjectName(w.data, s.subjectId)}</strong>
+                    <span>{s.room || "No room added"}</span>
+                    <button
+                      className="dw-icon"
+                      aria-label={`Delete ${subjectName(w.data, s.subjectId)} class on ${label} at ${s.startTime}`}
+                      disabled={w.busy}
+                      onClick={() => void w.remove("slots", s.id)}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+                {!slots.length && <p>Free day</p>}
+              </section>
+            )
+          })}
+        </div>
+      </div>
+    </>
+  )
+}
 export { SubjectsView } from "./subjects-view"
 export function TasksView({
   w,
@@ -54,6 +116,7 @@ export function TasksView({
       <PageTitle
         eyebrow="Out of your head, onto the list"
         title="Tasks"
+        description="Small steps for assignments, deadlines and everything else."
         action={<AddButton onClick={() => add("tasks")}>Add task</AddButton>}
       />
       <div className="pg-stack">
@@ -160,6 +223,7 @@ export function FilesView({ w }: { w: Workspace }) {
       <PageTitle
         eyebrow="Everything has a place"
         title="Files"
+        description="Keep class materials close, and private."
         action={
           <AddButton onClick={() => input.current?.click()}>
             Upload file
@@ -251,6 +315,7 @@ export function MarksView({ w }: { w: Workspace }) {
       <PageTitle
         eyebrow="See the progress you've earned"
         title="Marks & grades"
+        description="Record published final grades. Unpublished results stay ungraded."
       />
       <div className="pg-grid">
         <div className="pg-stack">

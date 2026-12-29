@@ -14,7 +14,6 @@ _Last updated: 2026-12-05._
 
 | ID | Sev | Found | Bug | Where | Notes / workaround |
 |---|---|---|---|---|---|
-| BUG-083 | 🔴 | 2026-12-05 | CI on `main` fails the frontend type-check at `1cb9a41`: `route.ts(51,11)` TS2352, after the svix 1.99.1 to 2.10.0 bump (PR #222). svix 2 `verify()` returns nothing, so a deploy of `1cb9a41` would also fail every verified Clerk webhook. Jira VAS-78. | `frontend/src/app/api/webhooks/clerk/route.ts` | Fix on branch `fix/ci-svix-webhook`, not merged. Production (`19db590`) does not include the bump. |
 | BUG-007 | 🟡 | 2026-07-04 | `npm run build` corrupts a running dev server's `.next` (unstyled pages, "Cannot find module './NNN.js'") | local dev | Not a product bug — tooling. Workaround: kill dev, `rm -rf frontend/.next`, restart. See master-overview §12. |
 | BUG-017 | 🟡 | 2026-07-10 | CodeQL "Analyze" check fails red on every PR/push — "Code scanning is not enabled for this repository" | CI (`.github/workflows/codeql.yml`) | Not a code bug — private repos need paid **GitHub Advanced Security** for code scanning; confirmed 403 on `code-scanning/default-setup`, not available on the current plan. `main` also has no branch protection (same plan tier), so red checks don't block merges. Won't-fix without upgrading the plan or making the repo public. |
 
@@ -22,6 +21,7 @@ _Last updated: 2026-12-05._
 
 | ID | Sev | Found | Fixed | Bug | Fix |
 |---|---|---|---|---|---|
+| BUG-083 | 🔴 | 2026-12-05 | 2026-12-05 | CI on `main` failed the frontend type-check at `1cb9a41` after the svix 1.99.1 to 2.10.0 bump (PR #222). svix 2 `verify()` returns nothing, so a deploy would also have failed every verified Clerk webhook. Jira VAS-78. | Verify, then parse the verified body (PR #259, `1518092`). Not deployed; no real Clerk delivery tried. |
 | BUG-084 | 🟠 | 2026-12-05 | 2026-12-05 | Sign-in CSP blocked Clerk's abuse and fraud protection scripts from `*.protect.clerk.com`. Jira VAS-79. | Hosts added to `script-src`, `connect-src` and `frame-src` (PR #258, `19db590`). Deployed; scripts load on `/sign-in`. An actual sign-in was not tested. |
 | BUG-085 | 🟠 | 2026-12-05 | 2026-12-05 | Server errors were not reported to Sentry; only browser errors were. Jira VAS-15. | Server and edge capture added (PR #257, `c049aa5`). Deployed. A browser test error arrived in Sentry; arrival of a production server error was not checked. |
 | BUG-031 | 🟡 | 2026-07-27 | 2026-09-08 | `buildDigest` treated the user's local date as UTC midnight, so `Assessment.scheduledAt` comparisons drifted by the zone offset | Split clocks: `@db.Date` stays on UTC midnight of the civil day; DateTime uses new `zonedMidnight()` Instant in the user's timezone |
