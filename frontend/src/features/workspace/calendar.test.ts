@@ -107,3 +107,37 @@ describe("weekNumber", () => {
     expect(weekNumber(new Date(2027, 0, 4))).toBe(1)
   })
 })
+
+describe("Google events on the calendar", () => {
+  const empty = {
+    subjects: [],
+    slots: [],
+    tasks: [],
+    grades: [],
+    holidays: [],
+    notes: [],
+  } as unknown as Parameters<typeof eventsOn>[0]
+  const base = { title: "Trip", location: null, description: null, url: null }
+  const on = (day: number, event: object) =>
+    eventsOn(empty, new Date(2027, 0, day), [
+      { ...base, id: "a", ...event } as never,
+    ])
+
+  it("keeps an all-day event off its exclusive end date", () => {
+    const event = { allDay: true, start: "2027-01-02", end: "2027-01-04" }
+    expect(on(2, event)).toHaveLength(1)
+    expect(on(3, event)).toHaveLength(1)
+    expect(on(4, event)).toHaveLength(0)
+  })
+
+  it("splits an event that crosses midnight", () => {
+    const event = {
+      allDay: false,
+      start: new Date(2027, 0, 2, 22).toISOString(),
+      end: new Date(2027, 0, 3, 2).toISOString(),
+    }
+    expect(on(2, event)[0]).toMatchObject({ start: "22:00", end: "23:59" })
+    expect(on(3, event)[0]).toMatchObject({ start: "00:00", end: "02:00" })
+    expect(on(4, event)).toHaveLength(0)
+  })
+})

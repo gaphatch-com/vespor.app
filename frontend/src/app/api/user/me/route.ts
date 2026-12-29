@@ -14,6 +14,7 @@ import {
   removeUserObjects,
   STORAGE_BUCKET,
 } from "@/lib/account-deletion"
+import { revokeGoogleCalendar } from "@/lib/integrations/google-calendar-store"
 import {
   checkRateLimit,
   rateLimitResponse,
@@ -264,6 +265,10 @@ export async function DELETE(req: Request) {
       )
     }
   }
+
+  // Best effort, and not behind the feature flag: a stored token is revoked
+  // even if the connection has since been switched off.
+  await revokeGoogleCalendar({ id: user.id })
 
   await prisma.user.deleteMany({ where: { id: user.id } })
   // The cache is keyed by Clerk id, or by the fixed dev id under the bypass.

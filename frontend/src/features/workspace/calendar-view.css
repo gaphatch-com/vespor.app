@@ -1420,3 +1420,24 @@ button.cal-chip.is-holiday,
 .cal-event:hover .cal-resize::after {
   opacity: 1;
 }
+
+/* Google Calendar events: their own colour, read-only. */
+.cal-chip.is-google,
+button.cal-chip.is-google,
+.cal-event.is-google,
+.cal-pop-swatch.is-google {
+  background: rgb(86 130 230 / 0.32);
+}
+.cal-google-error {
+  margin: 0;
+  color: rgb(var(--m-ink-muted));
+  font-size: 13px;
+}
+.cal-google-note {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.cal-apps a {
+  color: rgb(var(--m-ink));
+}

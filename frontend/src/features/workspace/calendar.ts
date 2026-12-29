@@ -1,8 +1,9 @@
 import { DAYS, dayKey, type Data } from "./model"
+import type { GoogleEvent } from "@/lib/integrations/google-calendar"
 
 export type CalEvent = {
   id: string
-  kind: "class" | "task" | "exam" | "holiday"
+  kind: "class" | "task" | "exam" | "holiday" | "google"
   title: string
   subjectId?: string | null
   date: string
@@ -12,6 +13,35 @@ export type CalEvent = {
   done?: boolean
   /** Deadline time of a task, "HH:MM". Tasks stay in the Due strip. */
   due?: string
+  /** Google events only. */
+  description?: string | null
+  url?: string | null
+}
+
+/** One Google event as it shows on `key`, or null if it is not on that day. */
+function googleOn(g: GoogleEvent, key: string): CalEvent | null {
+  const base = {
+    id: `google-${g.id}`,
+    kind: "google" as const,
+    title: g.title,
+    date: key,
+    room: g.location,
+    description: g.description,
+    url: g.url,
+  }
+  // All-day dates are plain text with an exclusive end.
+  if (g.allDay) return g.start <= key && key < g.end ? base : null
+  const from = new Date(g.start)
+  const to = new Date(g.end)
+  const first = dayKey(from)
+  // An event ending at midnight does not spill into the next day.
+  const last = dayKey(new Date(Math.max(to.getTime() - 1, from.getTime())))
+  if (key < first || key > last) return null
+  return {
+    ...base,
+    start: key === first ? timeOf(g.start) : "00:00",
+    end: key === dayKey(to) ? timeOf(g.end) : "23:59",
+  }
 }
 
 export type CalView = "Day" | "Week" | "Month"
@@ -22,7 +52,11 @@ export function timeOf(iso: string) {
 }
 
 /** Everything happening on one calendar day, timed events first. */
-export function eventsOn(data: Data, date: Date): CalEvent[] {
+export function eventsOn(
+  data: Data,
+  date: Date,
+  google: GoogleEvent[] = []
+): CalEvent[] {
   const key = dayKey(date)
   const day = DAYS[(date.getDay() + 6) % 7]
   const events: CalEvent[] = []
@@ -74,6 +108,10 @@ export function eventsOn(data: Data, date: Date): CalEvent[] {
         start: a.scheduledAt ? timeOf(a.scheduledAt) : undefined,
       })
     }
+  }
+  for (const g of google) {
+    const event = googleOn(g, key)
+    if (event) events.push(event)
   }
   return events.sort((a, b) =>
     a.start && b.start

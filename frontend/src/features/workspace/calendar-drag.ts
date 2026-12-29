@@ -8,8 +8,8 @@ const TYPE = "text/x-vespor-event"
 const clock = (m: number) =>
   `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
 
-/** Exams have no update path yet, so they stay put. */
-export const movable = (e: CalEvent) => e.kind !== "exam"
+/** Exams have no update path yet, and Google events are read-only. */
+export const movable = (e: CalEvent) => e.kind !== "exam" && e.kind !== "google"
 
 export function dragProps(e: CalEvent) {
   if (!movable(e)) return {}
