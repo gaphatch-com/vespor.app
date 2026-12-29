@@ -40,17 +40,6 @@ export function SideRail({
   useEffect(() => {
     setHidden(localStorage.getItem("vespor-rail") === "closed")
   }, [])
-  // Back from Google's consent screen: show how it went.
-  const [result, setResult] = useState<string | null>(null)
-  useEffect(() => {
-    const url = new URL(window.location.href)
-    const value = url.searchParams.get("google")
-    if (!value) return
-    url.searchParams.delete("google")
-    window.history.replaceState(null, "", url)
-    setResult(value)
-    setApps(true)
-  }, [])
   function toggle() {
     localStorage.setItem("vespor-rail", hidden ? "open" : "closed")
     setTool(null)
@@ -143,13 +132,13 @@ export function SideRail({
           )}
         </button>
       </nav>
-      {apps && google.enabled && (
+      {(apps || google.result) && google.enabled && (
         <AppsDialog
           google={google}
-          failed={result === "failed"}
+          failed={google.result === "failed"}
           onClose={() => {
             setApps(false)
-            setResult(null)
+            google.clearResult()
           }}
         />
       )}

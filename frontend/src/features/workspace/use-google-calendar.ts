@@ -28,6 +28,18 @@ export function visibleRange(anchor: Date, view: CalView) {
 export function useGoogleCalendar() {
   const [enabled, setEnabled] = useState(false)
   const [connected, setConnected] = useState(false)
+  // How the trip to Google's consent screen ended. Held here, not in the side
+  // rail, which remounts when the saved page is restored.
+  const [result, setResult] = useState<string | null>(null)
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const value = url.searchParams.get("google")
+    if (!value) return
+    url.searchParams.delete("google")
+    window.history.replaceState(window.history.state, "", url)
+    setResult(value)
+  }, [])
 
   useEffect(() => {
     let live = true
@@ -52,7 +64,16 @@ export function useGoogleCalendar() {
     return true
   }, [])
 
-  return { enabled, connected, setConnected, disconnect }
+  const clearResult = useCallback(() => setResult(null), [])
+
+  return {
+    enabled,
+    connected,
+    setConnected,
+    disconnect,
+    result,
+    clearResult,
+  }
 }
 
 export type GoogleCalendar = ReturnType<typeof useGoogleCalendar>
