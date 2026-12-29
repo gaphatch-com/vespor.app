@@ -16,12 +16,12 @@
  * on prod.
  */
 
-import { PrismaClient } from "@prisma/client"
+import { createPrismaClient } from "../database/client"
 
 const EXECUTE = process.argv.includes("--execute")
 
 async function main() {
-  const prisma = new PrismaClient()
+  const prisma = createPrismaClient()
   try {
     const candidates = await prisma.university.findMany({
       where: {
