@@ -1,0 +1,1422 @@
+.cal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+.cal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cal-title h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.cal-title p {
+  margin: 2px 0 0;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cal-today,
+.cal-step,
+.cal-views {
+  border: 0;
+  background: rgb(var(--m-surface));
+  color: rgb(var(--m-ink));
+  font: inherit;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.08);
+}
+.cal-today {
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cal-step {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cal-views {
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+}
+.cal-views button {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cal-views button.active {
+  background: rgb(var(--m-mint));
+  color: rgb(var(--m-ink));
+}
+.cal-chip {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  text-align: left;
+  background: rgb(var(--m-mint) / 0.35);
+  color: rgb(var(--m-ink));
+}
+.cal-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-chip small {
+  flex: none;
+  opacity: 0.7;
+}
+.cal-chip.is-task,
+.cal-row.is-task time {
+  background: rgb(var(--m-butter) / 0.7);
+}
+.cal-chip.is-exam,
+.cal-row.is-exam time {
+  background: rgb(var(--m-rose, 240 190 186) / 0.8);
+}
+.cal-chip.is-done span,
+.is-done strong {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Day */
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cal-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  padding: 10px;
+  border-radius: 22px;
+  background: rgb(var(--m-surface));
+}
+.cal-row time {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgb(var(--m-mint) / 0.35);
+  font-weight: 600;
+  font-size: 13px;
+}
+.cal-row strong {
+  display: block;
+}
+.cal-row span {
+  color: rgb(var(--m-ink-muted));
+  font-size: 13px;
+}
+.cal-empty {
+  padding: 40px;
+  text-align: center;
+  color: rgb(var(--m-ink-muted));
+  border-radius: 22px;
+  background: rgb(var(--m-surface));
+}
+
+/* Week */
+.cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+.cal-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 320px;
+  padding: 10px;
+  border-radius: 22px;
+  background: rgb(var(--m-surface));
+}
+.cal-col.is-today {
+  outline: 2px solid rgb(var(--m-mint));
+}
+.cal-col-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cal-col-head b {
+  font-size: 20px;
+}
+.cal-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cal-none {
+  margin: 0;
+  color: rgb(var(--m-ink-muted));
+}
+
+/* Month */
+.cal-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.cal-dow {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 108px;
+  padding: 8px;
+  border: 0;
+  border-radius: 18px;
+  background: rgb(var(--m-surface));
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cal-cell.is-outside {
+  opacity: 0.45;
+}
+.cal-cell.is-today {
+  outline: 2px solid rgb(var(--m-mint));
+}
+.cal-more {
+  color: rgb(var(--m-ink-muted));
+}
+@media (max-width: 800px) {
+  .cal-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cal-col {
+    min-height: 0;
+  }
+  .cal-row {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .cal-cell {
+    min-height: 64px;
+  }
+  .cal-cell .cal-chip {
+    display: none;
+  }
+}
+.cal-col .cal-chip {
+  flex-direction: column;
+  gap: 0;
+}
+.cal-col .cal-chip span {
+  white-space: normal;
+}
+
+/* Time grid (Day and Week) */
+.cal-grid {
+  border-radius: 24px;
+  background: rgb(var(--m-surface));
+  padding: 8px 12px 12px;
+}
+.cal-grid-head,
+.cal-allday,
+.cal-body {
+  display: grid;
+}
+.cal-day-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.cal-day-head:not(:disabled) {
+  cursor: pointer;
+}
+.cal-day-head small {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-day-head b {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 20px;
+}
+.cal-day-head.is-today small {
+  color: rgb(var(--m-mint-deep, var(--m-mint)));
+}
+.cal-day-head.is-today b {
+  background: rgb(var(--m-mint));
+}
+.cal-allday {
+  padding: 6px 0;
+  border-top: 1px solid rgb(var(--m-line));
+}
+.cal-allday > small {
+  align-self: start;
+  padding-top: 4px;
+  font-size: 11px;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-allday > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 3px;
+}
+.cal-body {
+  border-top: 1px solid rgb(var(--m-line));
+  max-height: calc(100dvh - 330px);
+  min-height: 320px;
+  overflow-y: auto;
+  align-items: start;
+}
+.cal-hours span {
+  display: block;
+  padding-right: 8px;
+  transform: translateY(-7px);
+  text-align: right;
+  font-size: 11px;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-lane {
+  position: relative;
+  border-left: 1px solid rgb(var(--m-line));
+}
+.cal-lane > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgb(var(--m-line) / 0.7);
+}
+.cal-now {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  border-top: 2px solid #e5484d;
+}
+.cal-event {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-left: 2px;
+  padding: 4px 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgb(var(--m-mint) / 0.55);
+  color: rgb(var(--m-ink));
+  font-size: 12px;
+  line-height: 1.25;
+}
+.cal-event strong {
+  font-weight: 600;
+}
+.cal-event small {
+  opacity: 0.75;
+  font-size: 11px;
+}
+.cal-event.is-exam {
+  background: rgb(var(--m-rose, 240 190 186) / 0.85);
+}
+@media (max-width: 800px) {
+  .cal-grid {
+    padding-inline: 4px;
+  }
+  .cal-event small {
+    display: none;
+  }
+}
+.cal-body {
+  padding-top: 10px;
+}
+
+/* Day and Week fill the window: only the hour grid scrolls. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .dw-main:has(> .cal > .cal-grid) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dw-main > .cal:has(> .cal-grid),
+  .cal > .cal-grid {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .cal-grid .cal-body {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
+/* A day header that can't be clicked (Day view) must not look faded. */
+.cal-day-head:disabled {
+  opacity: 1;
+  color: inherit;
+}
+
+/* Cards are buttons that open the details popup. */
+button.cal-event,
+button.cal-chip {
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.cal-event:hover,
+button.cal-chip:hover {
+  filter: brightness(0.95);
+}
+button.cal-event:focus-visible,
+button.cal-chip:focus-visible {
+  outline: 2px solid rgb(var(--m-ink));
+  outline-offset: 1px;
+}
+button.cal-chip {
+  width: 100%;
+}
+.dw-dialog.cal-pop {
+  width: min(420px, calc(100vw - 32px));
+}
+.cal-pop-body {
+  display: grid;
+  gap: 16px;
+  padding: 16px 20px 20px;
+}
+.cal-pop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.cal-pop-head {
+  display: flex;
+  gap: 14px;
+}
+.cal-pop-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.cal-pop-head p {
+  margin: 0;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-pop-swatch {
+  flex: 0 0 16px;
+  height: 16px;
+  margin-top: 5px;
+  border-radius: 5px;
+  background: rgb(var(--m-mint));
+}
+.cal-pop-swatch.is-task,
+.cal-pop-swatch.is-exam {
+  background: rgb(var(--m-butter));
+}
+.cal-pop-meta {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cal-pop-meta li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cal-pop-main {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--m-mint));
+  color: rgb(var(--m-ink));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Like a popover: sits beside its card and leaves the calendar visible. */
+.dw-app .dw-dialog.cal-pop::backdrop,
+.dw-dialog.cal-pop::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.dw-dialog.cal-pop {
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.22);
+}
+
+/* Add popover, and the slot it is filling. */
+.cal-pop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cal-pop-kinds {
+  display: flex;
+  gap: 6px;
+}
+.cal-pop-kinds button {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  cursor: pointer;
+}
+.cal-pop-kinds button[aria-selected="true"] {
+  background: rgb(var(--m-mint) / 0.35);
+  font-weight: 600;
+}
+.cal-lane {
+  cursor: pointer;
+}
+.cal-draft {
+  position: absolute;
+  left: 2px;
+  right: 3px;
+  border: 2px dashed rgb(var(--m-mint));
+  border-radius: 10px;
+  background: rgb(var(--m-mint) / 0.2);
+  pointer-events: none;
+}
+.cal-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Month: the day number opens the day, each card opens its details. */
+.cal-cell {
+  cursor: pointer;
+}
+.cal-num {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Calendar has no dock under it, so it reaches the bottom of the window. */
+.dw-app.dw-workspace-v3 .dw-main:has(> .cal) {
+  padding-bottom: 12px;
+}
+/* Month fits the window: no scrolling, extra cards fold into "+N more". */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .dw-main:has(> .cal > .cal-month) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dw-main > .cal:has(> .cal-month) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .cal > .cal-month {
+    flex: 1;
+    grid-template-rows: auto repeat(6, minmax(0, 1fr));
+    min-height: 0;
+  }
+  .cal-month .cal-cell {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* Day view: date on the left, like a column label, so the hours get the room. */
+.cal-grid-head:has(> .cal-day-head:only-of-type) .cal-day-head {
+  justify-self: start;
+  padding-block: 0;
+}
+
+.dw-app.dw-workspace-v3 .cal-day-head:disabled {
+  opacity: 1;
+  color: inherit;
+}
+/* Month cards are compact so two or three fit without scrolling. */
+@media (min-width: 801px) {
+  .cal-month .cal-cell {
+    gap: 2px;
+    padding: 4px 6px;
+  }
+  .cal-month .cal-num {
+    min-height: 0;
+    height: 18px;
+  }
+  .cal-month button.cal-chip {
+    flex-shrink: 0;
+    min-height: 0;
+    height: 22px;
+    padding-block: 0;
+  }
+  .cal-month .cal-more {
+    line-height: 15px;
+  }
+}
+
+/* The Due strip folds to one card a day; the arrow shows them all. */
+.cal-due {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cal-due button,
+.cal-fold {
+  border: 0;
+  background: none;
+  color: rgb(var(--m-ink-muted));
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cal-due button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+}
+.cal-due button:hover {
+  background: rgb(var(--m-mint) / 0.2);
+}
+.cal-due button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.cal-fold {
+  display: block;
+  padding: 2px 8px;
+}
+.cal-allday {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+/* "+N more" and the list of a day it opens. */
+button.cal-more {
+  align-self: flex-start;
+  min-height: 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+button.cal-more:hover {
+  color: rgb(var(--m-ink));
+}
+.dw-dialog.cal-daylist {
+  width: min(260px, calc(100vw - 32px));
+  max-height: min(520px, calc(100vh - 16px));
+  padding: 0;
+}
+.cal-daylist header {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.cal-daylist header b {
+  font-size: 24px;
+}
+.cal-daylist header button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.cal-daylist-items {
+  display: grid;
+  gap: 4px;
+}
+
+/* Holidays stand apart from work: a soft red. */
+.cal-chip.is-holiday,
+button.cal-chip.is-holiday,
+.cal-pop-swatch.is-holiday {
+  background: rgb(220 90 80 / 0.28);
+}
+
+/* One-line top bar: title, Today, arrows, range, week; Add and view right. */
+.cal .cal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.cal .cal-bar h1 {
+  margin: 0 12px 0 0;
+}
+.cal-steps {
+  display: flex;
+  gap: 4px;
+}
+.cal-range {
+  margin: 0;
+  font-size: 20px;
+}
+.cal-weekno {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgb(var(--m-line) / 0.6);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cal .cal-bar .cal-add {
+  margin-left: auto;
+}
+.dw-app.dw-workspace-v3 .cal .cal-bar h1 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+/* The calendar bar is the page header: search and bell sit at its end. */
+.dw-app.dw-workspace-v3 .dw-main:has(> .cal) {
+  padding-top: 16px;
+}
+.cal .cal-bar .cal-weekno {
+  flex: 0 0 auto;
+}
+.cal .cal-bar .cal-corner .dw-topbar {
+  height: auto;
+  padding: 0;
+  gap: 8px;
+}
+.cal .cal-bar .cal-corner .dw-header-greeting {
+  display: none;
+}
+.cal .cal-bar .cal-corner .dw-search {
+  width: 220px;
+  margin: 0;
+}
+/* The bar sheds detail by its own width, which the sidebar changes, so
+   search and bell stay on the first row. */
+.dw-app.dw-workspace-v3 .cal .cal-bar {
+  container: cal-bar / inline-size;
+  position: relative;
+  z-index: 20;
+}
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar {
+    flex-wrap: nowrap;
+  }
+  .cal .cal-bar > * {
+    flex-shrink: 0;
+  }
+}
+@container cal-bar (max-width: 1300px) {
+  .dw-app.dw-workspace-v3 .cal .cal-corner button.dw-search {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 0;
+    max-width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cal .cal-bar .cal-corner .dw-search-placeholder,
+  .cal .cal-bar .cal-corner .dw-search kbd {
+    display: none;
+  }
+}
+@container cal-bar (max-width: 1100px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar .cal-weekno {
+    display: none;
+  }
+}
+@container cal-bar (max-width: 990px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar:has(.cal-range) h1 {
+    display: none;
+  }
+  .cal .cal-bar .cal-range {
+    font-size: 17px;
+  }
+}
+@container cal-bar (max-width: 760px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar > .cal-range {
+    display: none;
+  }
+}
+
+.dw-app.dw-workspace-v3 .cal .cal-bar .cal-weekno {
+  flex: 0 0 auto;
+  width: max-content;
+}
+.dw-app.dw-workspace-v3 .cal .cal-corner {
+  flex: 0 0 auto;
+}
+.dw-app.dw-workspace-v3 .cal .cal-corner .dw-topbar {
+  width: auto;
+}
+
+/* Right side rail, with a panel that opens beside the calendar. */
+.cal-rail {
+  display: none;
+}
+@media (min-width: 801px) {
+  .dw-app .cal {
+    position: relative;
+    padding-right: 52px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) {
+    padding-right: 352px;
+  }
+  .dw-app .cal > .cal-bar {
+    margin-right: -52px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) > .cal-bar {
+    margin-right: -352px;
+  }
+  .cal-rail {
+    display: flex;
+    position: absolute;
+    top: 56px;
+    right: -16px;
+    bottom: 0;
+    gap: 8px;
+  }
+  .cal-rail-icons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 52px;
+    padding-top: 8px;
+  }
+  .cal-rail-icons button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: rgb(var(--m-ink));
+    cursor: pointer;
+  }
+  .cal-rail-icons button:hover,
+  .cal-rail-icons button[aria-pressed="true"] {
+    background: rgb(var(--m-mint) / 0.3);
+  }
+  .cal-rail-icons hr {
+    width: 22px;
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid rgb(var(--m-line));
+  }
+  .cal-rail-icons .cal-rail-toggle {
+    margin-top: auto;
+  }
+  .cal-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 292px;
+    min-height: 0;
+    padding: 14px;
+    border-radius: 24px;
+    background: rgb(var(--m-surface));
+  }
+  .cal-panel header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cal-panel h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .cal-panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .cal-panel-row {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--m-line));
+    border-radius: 12px;
+    background: none;
+    color: rgb(var(--m-ink));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+}
+
+/* Apps window opened from the side rail */
+.cal-apps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cal-apps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 18px;
+}
+.cal-apps li > div {
+  flex: 1 1 180px;
+}
+.cal-apps h3,
+.cal-apps p {
+  margin: 0;
+}
+.cal-apps p {
+  color: rgb(var(--m-ink-muted));
+  font-size: 13px;
+}
+.cal-apps button {
+  padding: 8px 14px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+}
+
+/* The rail sits on the window's right edge. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3:has(.cal-rail) {
+    padding-right: 0;
+  }
+  .dw-app.dw-workspace-v3 .dw-main:has(> .cal) {
+    max-width: none;
+    padding-right: 0;
+  }
+  .dw-app .cal > .cal-rail {
+    right: 0;
+  }
+  .dw-app .cal {
+    padding-right: 60px;
+  }
+  .dw-app .cal > .cal-bar {
+    margin-right: -48px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) {
+    padding-right: 360px;
+  }
+  .dw-app .cal:has(> .cal-rail.has-panel) > .cal-bar {
+    margin-right: -348px;
+  }
+}
+
+/* The panel lines up with the calendar card; task rows share one left edge. */
+@media (min-width: 801px) {
+  .dw-app .cal > .cal-rail {
+    top: 86px;
+    bottom: 8px;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel {
+    padding: 16px 18px;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel .dw-task-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 10px;
+    padding: 14px 0;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel .dw-task-row .dw-checkbox {
+    margin-top: 1px;
+  }
+  .dw-app.dw-workspace-v3 .cal-panel .dw-task-row .dw-pill {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+  }
+}
+
+/* Tasks view: one list per subject. */
+.cal .cal-bar .cal-mode button {
+  display: grid;
+  place-items: center;
+  padding: 6px 12px;
+}
+.cal .cal-bar h1 + .cal-mode {
+  margin-left: auto;
+}
+.cal-board {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  overflow-x: auto;
+}
+.cal-list {
+  display: flex;
+  flex: 0 0 290px;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 18px;
+  border-radius: 24px;
+  background: rgb(var(--m-surface));
+}
+.dw-app.dw-workspace-v3 .cal-list h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.cal-list-items {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dw-app.dw-workspace-v3 .cal-list .dw-task-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 10px;
+  padding: 12px 0;
+}
+.dw-app.dw-workspace-v3 .cal-list .dw-task-copy > span {
+  display: none;
+}
+.dw-app.dw-workspace-v3 .cal-list .dw-pill {
+  grid-column: 2;
+  justify-self: start;
+  margin: 0;
+}
+.cal-list-empty,
+.cal-list summary {
+  color: rgb(var(--m-ink-muted));
+}
+.cal-list summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.cal-tasks {
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+}
+@media (min-width: 801px) {
+  .cal-tasks {
+    height: calc(100dvh - 150px);
+  }
+}
+.cal-lists {
+  display: flex;
+  flex: 0 0 200px;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.cal-lists-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal-lists-top .cal-today {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cal-all,
+.cal-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cal-all.active {
+  background: rgb(var(--m-mint) / 0.35);
+}
+.cal-group {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.cal-lists label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+.cal-lists label span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-lists small {
+  color: rgb(var(--m-ink-muted));
+}
+.cal-quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  color: rgb(var(--m-ink-muted));
+}
+.cal-list .cal-quick {
+  padding: 0;
+}
+.cal-quick input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font: inherit;
+}
+.cal-list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cal-section {
+  margin-top: 14px;
+}
+.dw-app.dw-workspace-v3 .cal-section h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.cal-remove {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+  cursor: pointer;
+}
+.cal-lists input[type="checkbox"] {
+  accent-color: rgb(var(--m-mint));
+}
+.cal-starrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.cal-starrow > .dw-task-row {
+  flex: 1;
+  min-width: 0;
+}
+.cal-star {
+  margin-top: 10px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+  cursor: pointer;
+}
+.cal-star.active svg {
+  fill: rgb(var(--m-butter));
+  color: rgb(var(--m-ink));
+}
+.cal-create {
+  display: grid;
+  margin-bottom: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgb(var(--m-surface));
+}
+.cal-create button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cal-create button:hover {
+  background: rgb(var(--m-mint) / 0.35);
+}
+.cal-quick input::placeholder {
+  color: rgb(var(--m-ink-muted));
+}
+
+/* The lists panel is a card, like the list columns beside it. */
+.dw-app.dw-workspace-v3 .cal-lists {
+  flex-basis: 232px;
+  padding: 16px 14px;
+  border-radius: 24px;
+  background: rgb(var(--m-surface));
+}
+.cal-lists .cal-lists-top .cal-today,
+.cal-lists .cal-create {
+  border: 1px solid rgb(var(--m-line));
+}
+
+/* The icon rail is a card too, flat against the window edge. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .cal-rail-icons:not(:has(> :only-child)) {
+    padding-bottom: 8px;
+    border-radius: 24px 0 0 24px;
+    background: rgb(var(--m-surface));
+  }
+}
+.cal-newlist {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(var(--m-ink-muted));
+  font: inherit;
+  cursor: pointer;
+}
+.cal-newlist:hover {
+  background: rgb(var(--m-mint) / 0.35);
+  color: rgb(var(--m-ink));
+}
+.cal-subtasks {
+  margin-left: 28px;
+}
+.cal-details {
+  margin: -6px 0 8px 29px;
+  color: rgb(var(--m-ink-muted));
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.dw-app.dw-workspace-v3 .dw-form .cal-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dw-app.dw-workspace-v3 .dw-form .cal-check input {
+  width: auto;
+}
+.cal-menu {
+  position: relative;
+}
+.cal-menu-items {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 15;
+  display: grid;
+  width: 230px;
+  padding: 6px;
+  border: 1px solid rgb(var(--m-line));
+  border-radius: 16px;
+  background: rgb(var(--m-surface));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+.cal-menu-items p {
+  margin: 4px 10px;
+  color: rgb(var(--m-ink-muted));
+  font-size: 12px;
+}
+.cal-menu-items button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(var(--m-ink));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cal-menu-items button:hover:enabled {
+  background: rgb(var(--m-mint) / 0.35);
+}
+.cal-menu-items button:disabled {
+  color: rgb(var(--m-ink-muted));
+  opacity: 0.6;
+  cursor: default;
+}
+.cal-menu-items hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid rgb(var(--m-line));
+}
+@media print {
+  body:has(.cal-list.is-printing) * {
+    visibility: hidden;
+  }
+  body:has(.cal-list.is-printing) .cal-list.is-printing,
+  body:has(.cal-list.is-printing) .cal-list.is-printing * {
+    visibility: visible;
+  }
+  .cal-list.is-printing {
+    position: fixed;
+    inset: 0;
+  }
+  .cal-list.is-printing .cal-quick,
+  .cal-list.is-printing .cal-menu,
+  .cal-list.is-printing .cal-star {
+    display: none;
+  }
+}
+.cal-list header.cal-drag {
+  cursor: grab;
+}
+
+/* Phones: the lists panel stacks above the board. */
+@media (max-width: 800px) {
+  .cal-tasks {
+    flex-direction: column;
+  }
+  .dw-app.dw-workspace-v3 .cal-lists {
+    flex: 0 0 auto;
+    max-height: 45dvh;
+  }
+  .cal-board {
+    flex: none;
+    min-height: 60dvh;
+  }
+  .cal-list {
+    flex-basis: 82vw;
+  }
+}
+
+/* Phones: range on its own line, search beside the bell, tighter Due strip. */
+@media (max-width: 800px) {
+  .dw-app.dw-workspace-v3 .cal .cal-bar > .cal-range {
+    display: block;
+    order: -1;
+    width: 100%;
+  }
+  .dw-app.dw-workspace-v3 .cal .cal-corner .dw-topbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .cal-grid .cal-chip {
+    padding: 4px;
+  }
+  .cal-grid .cal-chip > :not(:last-child) {
+    display: none;
+  }
+  .cal-grid .cal-fold {
+    padding: 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 800px) {
+  .cal-word {
+    display: none;
+  }
+}
+
+.cal-timetable {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding-bottom: 24px;
+  overflow: auto;
+}
+
+/* Three view buttons and the clock: tighten the bar so nothing is cut off. */
+@media (min-width: 801px) {
+  .dw-app.dw-workspace-v3 .cal > .cal-bar {
+    gap: 8px;
+  }
+  .dw-app.dw-workspace-v3 .cal .cal-corner .dw-topbar {
+    gap: 4px;
+  }
+}
+@container cal-bar (max-width: 1240px) {
+  .dw-app .cal .cal-bar .cal-weekno {
+    display: none;
+  }
+}
+
+/* Grab strips on a class card's top and bottom edges. */
+.cal-resize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.cal-resize.is-start {
+  top: 0;
+}
+.cal-resize.is-end {
+  bottom: 0;
+}
+.cal-resize::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 28px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgb(var(--m-ink) / 0.45);
+  transform: translateX(-50%);
+  opacity: 0;
+}
+.cal-event:hover .cal-resize::after {
+  opacity: 1;
+}

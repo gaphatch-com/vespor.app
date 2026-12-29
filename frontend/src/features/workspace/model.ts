@@ -16,6 +16,7 @@ export function marksBySlot(records: SlotAttendance[]): Record<string, string> {
 
 export type Page =
   | "Today"
+  | "Calendar"
   | "Plan"
   | "Subjects"
   | "Tasks"
@@ -43,6 +44,7 @@ export type Task = {
   title: string
   subjectId?: string | null
   dueAt?: string | null
+  details?: string | null
   priority: "LOW" | "MEDIUM" | "HIGH"
   completed: boolean
 }
@@ -105,9 +107,16 @@ export type Data = {
   sessions: Session[]
   files: FileItem[]
   grades: Grade[]
+  holidays: Holiday[]
+}
+export type Holiday = {
+  id: string
+  title: string
+  /** "YYYY-MM-DD" (the API may append a midnight-UTC time). */
+  date: string
 }
 export type Entity =
-  "subjects" | "tasks" | "slots" | "notes" | "habits" | "expenses"
+  "subjects" | "tasks" | "slots" | "notes" | "habits" | "expenses" | "holidays"
 export const STORAGE_KEY = "vespor.daily-workspace.preview.semester-v2"
 export const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 export function dayKey(date = new Date()) {
@@ -132,6 +141,7 @@ export function emptyData(): Data {
     sessions: [],
     files: [],
     grades: [],
+    holidays: [],
   }
 }
 export const SAMPLE_FILE = {
@@ -381,6 +391,7 @@ export function sampleData(): Data {
         mimeType: "text/plain",
       },
     ],
+    holidays: [],
     grades: subjects.map((subject, i) => ({
       subject,
       result:
