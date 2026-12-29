@@ -7,20 +7,17 @@ final class AccountTests: XCTestCase {
   }
 
   /// Shape copied from the local server (2026-10-02), trimmed.
-  func testDecodesMeWithProfileAndStorage() throws {
+  func testDecodesMeWithProfile() throws {
     let me = try decode(UserMe.self, #"{"id":"u","clerkId":"c","email":"dev@vespor.local","name":"Arsheya","avatarUrl":null,"mode":"STUDENT","plan":"FREE","streak":0,"storageUsed":536870912,"createdAt":"2026-10-01T06:08:05.505Z","studentProfile":{"id":"p","stream":"ENGINEERING","branch":"Computer Engineering","year":2}}"#)
     XCTAssertEqual(me.name, "Arsheya")
     XCTAssertFalse(me.isPro)
     XCTAssertEqual(me.studentProfile?.stream, .engineering)
-    XCTAssertEqual(me.storageFraction, 0.5)
-    XCTAssertEqual(me.storageText, "512 MB of 1 GB")
   }
 
   func testAProfileWithNoStreamYetDecodes() throws {
     let me = try decode(UserMe.self, #"{"email":"a@b.c","name":null,"plan":"PRO","storageUsed":0,"studentProfile":{"stream":null,"branch":null,"year":null}}"#)
     XCTAssertTrue(me.isPro)
     XCTAssertNil(me.studentProfile?.stream)
-    XCTAssertEqual(me.storageText, "0 KB of 10 GB", "zero is a number, not a word")
   }
 
   func testDecodesPrefsAndWritesOnlyAcceptedFields() throws {

@@ -48,7 +48,7 @@ enum APIError: Error, Equatable {
     }
   }
 
-  /// Short, human, never "Error: …" (Phase 1 voice rules).
+  /// Short, human, never "Error: …" (docs/design/DESIGN.md).
   var userMessage: String {
     switch self {
     case .unauthorized: return "You've been signed out. Sign in again to continue."

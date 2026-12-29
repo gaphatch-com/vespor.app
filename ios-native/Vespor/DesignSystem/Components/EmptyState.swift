@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// An empty state is an invitation, not an apology (Phase 1 voice rules).
+/// An empty state is an invitation, not an apology (docs/design/DESIGN.md).
 struct EmptyState: View {
   let title: String
   let message: String

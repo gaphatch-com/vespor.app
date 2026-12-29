@@ -15,26 +15,11 @@ struct UserMe: Codable, Equatable {
   var name: String?
   let email: String
   let plan: String
-  let storageUsed: Int
   var studentProfile: Profile?
   /// False until payments are connected: Student Pro is not offered before.
   var paymentsAvailable: Bool?
 
   var isPro: Bool { plan != "FREE" }
-
-  /// 1 GB on Free, 10 GB on Pro (lib/auth/plan-gate.ts).
-  var storageLimit: Int { isPro ? 10 * 1024 * 1024 * 1024 : 1024 * 1024 * 1024 }
-
-  var storageFraction: Double { min(1, Double(storageUsed) / Double(storageLimit)) }
-
-  var storageText: String {
-    let fmt = ByteCountFormatter()
-    fmt.countStyle = .binary
-    fmt.allowsNonnumericFormatting = false
-    fmt.allowedUnits = [.useKB, .useMB, .useGB]
-    return "\(fmt.string(fromByteCount: Int64(storageUsed))) of \(fmt.string(fromByteCount: Int64(storageLimit)))"
-      .replacingOccurrences(of: "iB", with: "B")
-  }
 }
 
 /// What a student studies; it tunes the AI's examples and the library.

@@ -1,59 +1,5 @@
 import SwiftUI
 
-/// One class in a timetable list. The next class sits on the raised
-/// surface and says so.
-struct ClassRow: View {
-  let startTime: String
-  let endTime: String
-  let subject: String
-  var room: String?
-  var isNext = false
-
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-  var body: some View {
-    // At accessibility text sizes the side-by-side layout squeezes the time
-    // and subject into broken words, so the row stacks vertically instead.
-    let layout = dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: VesporSpace.sm))
-      : AnyLayout(HStackLayout(spacing: VesporSpace.lg))
-    layout {
-      HStack(alignment: .firstTextBaseline, spacing: VesporSpace.sm) {
-        if dynamicTypeSize.isAccessibilitySize {
-          Text("\(startTime)–\(endTime)").vesporFont(.body, weight: .heavy).monospacedDigit()
-        } else {
-          VStack(alignment: .leading, spacing: 2) {
-            Text(startTime).vesporFont(.body, weight: .heavy).monospacedDigit()
-            Text(endTime).vesporFont(.caption).monospacedDigit().foregroundStyle(VesporColor.inkMuted)
-          }
-          .frame(minWidth: 52, alignment: .leading)
-        }
-      }
-      VStack(alignment: .leading, spacing: 2) {
-        Text(subject).vesporFont(.body, weight: .bold)
-        if let room { Text(room).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted) }
-      }
-      if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-      if isNext {
-        Text("Next").vesporFont(.caption, weight: .bold)
-          .padding(.horizontal, VesporSpace.sm).padding(.vertical, 2)
-          .overlay(Capsule().strokeBorder(VesporColor.controlBorder, lineWidth: 1))
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .foregroundStyle(VesporColor.ink)
-    .padding(VesporSpace.lg)
-    .background(
-      isNext ? VesporColor.raised : VesporColor.surface,
-      in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous)
-    )
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(
-      "\(isNext ? "Next class. " : "")\(subject), \(startTime) to \(endTime)\(room.map { ", \($0)" } ?? "")"
-    )
-  }
-}
-
 /// A task with an optional completion checkbox.
 struct TaskRow: View {
   let title: String

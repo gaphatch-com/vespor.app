@@ -3,26 +3,20 @@
 **Native apps, no WebView.** The Capacitor `mobile/` wrapper was removed (Jul 9) — native SwiftUI (iOS) and Kotlin/Compose (Android) are the path forward. Both talk directly to the Vespor API using Clerk native SDKs; same backend auth + Supabase RLS as the web app.
 
 **Two native codebases, same `vespor-in.vercel.app` backend:**
-1. `mobile-native/` — **native SwiftUI iOS** app (Clerk iOS SDK, full MD3 design).
+1. `ios-native/` — **native SwiftUI iOS** app (Clerk iOS SDK, gold on black design).
 2. `android-native/` — **native Kotlin/Compose Android** app (Clerk Android SDK, Material 3).
 
 _Last updated: 2026-07-10._
 
 ---
 
-## Native iOS app (`mobile-native/`)
+## Native iOS app (`ios-native/`)
 
-Ground-up **native SwiftUI** app, no WebView. Uses the official **Clerk iOS SDK** for auth (session JWT → `Authorization: Bearer` on every API call). Performance-optimized with URLCache, in-memory response cache, and batched API endpoints.
-
-- **Core surface:** Dashboard, Subjects (+detail), Attendance + **bunk calculator** ⭐, Tasks, Notes, Settings.
-- **Auth = Clerk iOS SDK** → same server-side auth + Supabase RLS, no backend change.
-- **Performance:** URLCache (10MB disk), memory cache (30s TTL), token cache (45s), batch `/api/attendance/summary` endpoint.
-- **Build:** `xcodebuild -project Vespor.xcodeproj -scheme Vespor` → Release config.
-- **Watch-outs:** Clerk publishable key in `project.yml`; `CLAUDE.md` for full setup. SourceKit errors ("No such module 'ClerkKit'") are pre-build noise — clear after project generation + build.
+SwiftUI, iOS 17+, Clerk iOS SDK. Works offline: reads are cached and writes are queued. Home-screen widgets and a Live Activity. Design: `docs/design/DESIGN.md`. Commands and structure: `ios-native/README.md`.
 
 ## Native Android app (`android-native/`)
 
-Ground-up **native Kotlin + Jetpack Compose (Material 3)** app, the Android counterpart to `mobile-native/` (SwiftUI).
+Ground-up **native Kotlin + Jetpack Compose (Material 3)** app, the Android counterpart to `ios-native/` (SwiftUI).
 
 - **Core surface at parity with iOS:** Dashboard, Subjects (+detail), Attendance + **bunk calculator** ⭐, Tasks, Notes, Settings.
 - **Auth = official Clerk Android SDK** (`com.clerk:clerk-android-ui:1.0.32`) → same backend auth model.
@@ -39,7 +33,7 @@ The Capacitor WebView wrapper was removed on Jul 9. It served its purpose during
 - **Cross-checked every mobile request body against the new `.strict()` Zod schemas** (subjects create, tasks create/toggle, notes create, attendance mark — the only mutating endpoints either app calls today) — field names and enum casing (`LOW`/`MEDIUM`/`HIGH`, `PRESENT`/`ABSENT`/`LATE`) match exactly on both platforms. Neither app sends a field the new backend validation would now reject. Both also send `null`s as omitted keys (`explicitNulls = false` on Android, standard `Encodable` behavior on iOS), which the schemas' `.nullable().optional()` fields accept either way.
 - **Found and fixed one real (if harmless) issue**: the clean Android rebuild surfaced a Kotlin compiler warning at `core/ApiClient.kt:86` — `resp.body?.string().orEmpty()` was an unnecessary safe-call, since OkHttp's `Response.body` is non-null on any response from `Call.execute()`. The warning had been silently masked in every prior build check because Gradle was returning cached `UP-TO-DATE` results instead of actually recompiling. Fixed to `resp.body.string()`; rebuilt clean with zero warnings.
 - **Security spot-check**: no ATS exceptions in iOS `Info.plist` (HTTPS enforced by default); no `usesCleartextTraffic`/custom network security config on Android (secure default, `targetSdk` 35 blocks cleartext).
-- Confirmed still true, not yet acted on: `counfsAsAttended` typo in iOS `Models.swift` (cosmetic, documented in `mobile-native/HANDOFF.md`); `DataStore.swift` still unwired dead code.
+- Confirmed still true, not yet acted on: `counfsAsAttended` typo in iOS `Models.swift` (cosmetic, documented in `ios-native/HANDOFF.md`); `DataStore.swift` still unwired dead code.
 
 ## To-do
 

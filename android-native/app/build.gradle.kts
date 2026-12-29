@@ -6,7 +6,7 @@ plugins {
 }
 
 // Read app config from gradle.properties (overridable via -P or local.properties),
-// mirroring mobile-native's Info.plist-driven Config. Publishable keys are safe
+// mirroring ios-native's Info.plist-driven Config. Publishable keys are safe
 // to embed in a client, so shipping the dev key here is fine — it already ships
 // in the web bundle. Empty key ⇒ the app shows the setup screen (guard convention).
 fun prop(name: String, default: String): String =

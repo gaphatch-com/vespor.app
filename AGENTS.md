@@ -37,16 +37,15 @@ npm run db:studio  # Prisma Studio
 
 ```
 frontend/         🎨 Next.js app — src/app (routes + api), src/components, hooks, lib, store, types, middleware
-backend/          🔌 Express API server (scaffold) — routes migrate here from frontend/src/app/api incrementally
+backend/          🔌 The server without the website: the API routes the apps use, synced from frontend/ (backend/README.md)
 database/         🗄️ Prisma — prisma/schema.prisma (44 models) + seed + rls.sql + storage.sql; exports @vespor/database
-ai/               🤖 Shared AI logic — @vespor/ai (Claude/OpenAI)
-mobile-native/    📱 Native SwiftUI iOS app (Xcode/XcodeGen project, not an npm workspace)
+ios-native/       📱 Native SwiftUI iOS app (Xcode/XcodeGen project, not an npm workspace)
 android-native/   🤖 Native Kotlin/Compose Android app (Gradle project, not an npm workspace)
 cloud/            ☁️ Infra notes (Supabase/Vercel/env)
 docs/             PRDs, plans, business docs, team folders, toolkits
 ```
 
-> **Mobile is native-only.** The original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `mobile-native/` and `android-native/` — both talk directly to the `frontend/` API with native Clerk SDKs, no backend changes needed. See `docs/PLATFORMS.md`.
+> **Mobile is native-only.** The original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `ios-native/` and `android-native/` — both talk directly to the `frontend/` API with native Clerk SDKs, no backend changes needed. See `docs/PLATFORMS.md`.
 
 One `npm install` at the root installs all workspaces. Full map: `CODEBASE_MAP.md` (repo root).
 
@@ -57,8 +56,8 @@ Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/integrations/
 ## Conventions
 
 - **Prettier:** no semicolons, double quotes, 2-space indent, `trailingComma: es5`. Match this in all code.
-- **Design tokens (MD3):** use semantic Tailwind classes mapped to CSS vars — `bg-primary` `#3525cd`, `bg-secondary` `#9d4300`, `bg-tertiary` `#005338`, `bg-surface`, `text-muted-foreground`, `border-border`. **Never hardcode hex.** Light + dark vars live in `src/app/globals.css`.
-- **Fonts:** `font-display` = Manrope (headings/numbers), `font-sans` = Inter (body), via `next/font`.
+- **Phone app design:** `docs/design/DESIGN.md`; colours come only from `design/tokens.json`.
+- **Website styling:** semantic Tailwind classes from `frontend/src/app/globals.css`. Never hardcode hex.
 - **shadcn:** add with `npx shadcn@2 add <name>` (v2, not v3 — v3 assumes Tailwind 4). Components live in `src/components/ui` and are themed via CSS vars — don't edit them to restyle; change the tokens.
 - **Env:** secrets in `.env.local` (gitignored); template in `.env.example`. Providers/clients are written to **no-op or guard until keys exist**, so the app builds before services are connected. Keep new integrations guarded the same way.
 

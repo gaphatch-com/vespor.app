@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Motion (Phase 1 spec §4): quick taps, a little overshoot on fills and
+/// Motion (docs/design/DESIGN.md): quick taps, a little overshoot on fills and
 /// check-offs, and nothing decorative when the user asks for reduced motion.
 enum VesporMotion {
   static let tap = Animation.easeOut(duration: 0.18)

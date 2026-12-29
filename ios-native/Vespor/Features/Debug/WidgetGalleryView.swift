@@ -27,7 +27,7 @@ struct WidgetGalleryView: View {
         tile(small) { DueSoonView(entry: entry, familyOverride: .systemSmall) }
         tile(medium) { DueSoonView(entry: entry, familyOverride: .systemMedium) }
         section("My day")
-        tile(large) { DayView(entry: entry, staticRender: true) }
+        tile(large) { DayView(entry: entry) }
         section("Lock screen")
         lockScreen
       }
@@ -58,7 +58,7 @@ struct WidgetGalleryView: View {
     save("attendance-medium", tile(medium) { AttendanceView(entry: entry, familyOverride: .systemMedium) })
     save("due-small", tile(small) { DueSoonView(entry: entry, familyOverride: .systemSmall) })
     save("due-medium", tile(medium) { DueSoonView(entry: entry, familyOverride: .systemMedium) })
-    save("day-large", tile(large) { DayView(entry: entry, staticRender: true) })
+    save("day-large", tile(large) { DayView(entry: entry) })
     save("lock-widgets", lockScreen.frame(width: 364))
   }
 

@@ -2,7 +2,7 @@
 
 A ground-up **native Android** app for Vespor, built with **Kotlin + Jetpack
 Compose (Material 3)**. It's the Android counterpart to the native SwiftUI iOS app
-in [`../mobile-native/`](../mobile-native), and is separate from the Capacitor
+in [`../ios-native/`](../ios-native), and is separate from the Capacitor
 WebView wrapper in [`../mobile/`](../mobile) (the shipped MVP mobile app).
 
 It reuses the **same Next.js backend** as the web and iOS apps

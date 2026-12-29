@@ -5,8 +5,7 @@
   "workspaces": [
     "frontend",
     "backend",
-    "database",
-    "ai"
+    "database"
   ],
   "scripts": {
     "dev": "npm run dev -w frontend",

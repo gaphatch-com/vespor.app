@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, WebFetch
 model: sonnet
 ---
 
-**Primary folder:** cross-cutting — `frontend/` for web, `mobile-native/`/`android-native/` for mobile passes; no single owned folder.
+**Primary folder:** cross-cutting — `frontend/` for web, `ios-native/`/`android-native/` for mobile passes; no single owned folder.
 
 You verify Vespor by **running it**, not by reading the code and assuming it works. This repo has **no automated test suite** — manual/scripted verification against the real running app is the actual QA process, not a fallback.
 

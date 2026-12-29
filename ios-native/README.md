@@ -1,11 +1,9 @@
 # Vespor for iOS
 
-The SwiftUI app, rebuilt from scratch in Phase 3 and moved to the gold on
-black theme kit in VAS-136.
-The previous Ember app is preserved at git tag `pre-mint-rebuild`.
+The iPhone app, in SwiftUI. Works offline, with widgets and a Live Activity.
 
+- Design: `docs/design/DESIGN.md`
 - Spec: `docs/superpowers/specs/2026-09-30-native-apps-design.md`
-- Design system: `docs/superpowers/specs/2026-09-30-brand-design-system-design.md`
 - API contract: `docs/api/v1-contract.md`
 
 ## Run it locally (no sign-in)

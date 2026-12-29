@@ -87,7 +87,7 @@ See [PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the current scope, checks, a
 >
 > Setting up a fresh machine? [`START_HERE.md`](./START_HERE.md) → [`docs/ONBOARDING.md`](./docs/archive/ONBOARDING.md) has the install-to-first-PR path.
 
-> 🧱 **This is a monorepo** (npm workspaces): `frontend/` (Next.js app), `backend/` (API), `database/` (Prisma), `ai/` (AI logic). One `npm install` at the root sets up all of them. See [`docs/CODEBASE_MAP.md`](./docs/CODEBASE_MAP.md).
+> 🧱 **This is a monorepo** (npm workspaces): `frontend/` (Next.js app), `backend/` (API), `database/` (Prisma). One `npm install` at the root sets up all of them. See [`docs/CODEBASE_MAP.md`](./docs/CODEBASE_MAP.md).
 
 ### Prerequisites
 
@@ -138,26 +138,21 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 frontend/       Next.js app — src/app (routes + api), src/components, hooks, lib, store, types
-backend/        Express API server (scaffold; routes migrate here over time)
+backend/        The server without the website: API routes for the apps
 database/       Prisma — prisma/schema.prisma (82 models) + migrations + seed + rls.sql + storage.sql
-ai/             Shared AI logic (@vespor/ai)
-mobile-native/  Native SwiftUI iOS app
+ios-native/     Native SwiftUI iOS app
 android-native/ Native Kotlin/Compose Android app
 cloud/          Infra notes (Supabase/Vercel)
 docs/           PRDs, plans, business docs, team folders + toolkits
 ```
 
-> Mobile is native-only — the original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `mobile-native/` (iOS) and `android-native/` (Android), both built and shipped. See [`docs/PLATFORMS.md`](./docs/PLATFORMS.md).
+> Mobile is native-only — the original Capacitor WebView app (`mobile/`) was removed 2026-07-09 in favor of `ios-native/` (iOS) and `android-native/` (Android), both built and shipped. See [`docs/PLATFORMS.md`](./docs/PLATFORMS.md).
 
 ## Conventions
 
 - **Prettier** — no semicolons, double quotes, 2-space indent, `trailingComma: es5`
-- **Design tokens** — semantic Tailwind classes mapped to CSS vars
-  (`bg-primary`, `bg-surface`, `text-muted-foreground`, …); never hardcode hex.
-  `frontend/src/app/globals.css` is the only source of truth for the palette — a warm
-  burnt-orange identity ("Ember", evolved into "v2")
-- **Fonts** — `font-display` (Bricolage Grotesque) for headings/numbers, `font-sans`
-  (Hanken Grotesk) for body, Instrument Serif for italic accent words
+- **Phone app design**: [`docs/design/DESIGN.md`](./docs/design/DESIGN.md); colours come only from `design/tokens.json`
+- **Website styling**: semantic Tailwind classes from `frontend/src/app/globals.css`; never hardcode hex
 - **shadcn** — add components with `npx shadcn@2 add <name>`; theme via tokens, not edits
 - **Schema changes go through Prisma Migrate** — edit `database/prisma/schema.prisma`,
   run `npm run db:migrate`, then `npm run sync:schema`. `db push` is retired; the

@@ -1,9 +1,9 @@
 import SwiftUI
 import WidgetKit
 
-// Widgets use the app's tokens and follow the system's light and dark modes:
-// quiet surfaces, with gold on the one thing that matters. Each status also
-// has an icon and label.
+// The app's design at widget size (docs/design/DESIGN.md): the same tokens in
+// light and dark, attendance as a bar with a notch at the requirement, and
+// gold only on what is happening now.
 
 enum WTheme {
   static func font(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
@@ -16,21 +16,13 @@ struct CardBackground: View {
   var body: some View { VesporColor.surface }
 }
 
-/// A small capsule label: "IN CLASS", "NEXT UP · 12:00".
-struct Pill: View {
+/// The quiet line above a widget's content.
+struct Heading: View {
   let text: String
-  var systemImage: String?
-  var tint: Color = VesporColor.ink
+  var tint: Color = VesporColor.inkMuted
 
   var body: some View {
-    HStack(spacing: 4) {
-      if let systemImage { Image(systemName: systemImage).font(.system(size: 9, weight: .black)) }
-      Text(text).font(WTheme.font(10, .heavy)).textCase(.uppercase).lineLimit(1)
-    }
-    .foregroundStyle(tint)
-    .padding(.horizontal, 7)
-    .padding(.vertical, 3)
-    .background(VesporColor.raised, in: Capsule())
+    Text(text).font(WTheme.font(12, .semibold)).foregroundStyle(tint).lineLimit(1)
   }
 }
 
@@ -52,38 +44,61 @@ extension Attendance.State {
     case .neutral: return VesporColor.inkMuted
     }
   }
+}
 
-  var widgetLabel: String {
-    switch self {
-    case .safe: return "On track"
-    case .caution: return "Close to the limit"
-    case .critical: return "Below requirement"
-    case .neutral: return "Nothing counted yet"
+/// The app's attendance bar: filled to the percentage, notched at the
+/// requirement.
+struct Bar: View {
+  let subject: WidgetSubject
+  var height: CGFloat = 8
+
+  var body: some View {
+    GeometryReader { geo in
+      ZStack(alignment: .leading) {
+        Capsule().fill(VesporColor.raised)
+        if let p = subject.percentage, p > 0 {
+          Capsule().fill(subject.state.widgetColor).frame(width: max(height, geo.size.width * min(p, 100) / 100))
+        }
+        if let required = subject.required, required > 0 {
+          RoundedRectangle(cornerRadius: 1).fill(VesporColor.ink)
+            .frame(width: 2.5, height: height + 5)
+            .overlay(RoundedRectangle(cornerRadius: 1).stroke(VesporColor.surface, lineWidth: 1))
+            .offset(x: min(max(geo.size.width * required / 100 - 1.25, 0), geo.size.width - 2.5))
+        }
+      }
+      .frame(maxHeight: .infinity)
     }
+    .frame(height: height + 5)
+    .accessibilityHidden(true)
   }
 }
 
-/// An attendance ring with the percentage inside.
-struct Ring: View {
-  let percentage: Double?
-  let state: Attendance.State
-  var lineWidth: CGFloat = 7
-  var fontSize: CGFloat = 15
+/// Name, percentage and bar on two lines.
+struct SubjectLine: View {
+  let subject: WidgetSubject
 
   var body: some View {
-    ZStack {
-      Circle().stroke(VesporColor.line, lineWidth: lineWidth)
-      Circle()
-        .trim(from: 0, to: CGFloat(min(max((percentage ?? 0) / 100, 0), 1)))
-        .stroke(state.widgetColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-        .rotationEffect(.degrees(-90))
-      Text(percentage.map { "\(Int($0.rounded()))%" } ?? "—")
-        .font(WTheme.font(fontSize, .heavy))
-        .monospacedDigit()
-        .contentTransition(.numericText(value: percentage ?? 0))
-        .foregroundStyle(VesporColor.ink)
+    VStack(spacing: 3) {
+      HStack(spacing: 4) {
+        if subject.state == .critical || subject.state == .caution {
+          Image(systemName: subject.state.widgetIcon).font(.system(size: 10, weight: .bold)).foregroundStyle(subject.state.widgetColor)
+        }
+        Text(subject.name).lineLimit(1)
+        Spacer(minLength: 4)
+        Text(subject.percentText).monospacedDigit()
+      }
+      .font(WTheme.font(13, .semibold))
+      .foregroundStyle(VesporColor.ink)
+      Bar(subject: subject, height: 6)
     }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("\(subject.name), \(subject.percentText), \(subject.margin)")
   }
+}
+
+extension WidgetSubject {
+  /// Rounded down, as in the app: 74.9% is not 75%.
+  var percentText: String { percentage.map { "\(Int($0.rounded(.down)))%" } ?? "—" }
 }
 
 /// "Open Vespor to load today": shown before the first sync of the day.
@@ -97,7 +112,7 @@ struct StaleView: View {
         .foregroundStyle(VesporColor.inkMuted)
       Spacer(minLength: 0)
       Text("Open Vespor")
-        .font(WTheme.font(compact ? 14 : 17, .heavy)).foregroundStyle(VesporColor.ink)
+        .font(WTheme.font(compact ? 14 : 17, .bold)).foregroundStyle(VesporColor.ink)
       Text("to load today")
         .font(WTheme.font(12, .semibold)).foregroundStyle(VesporColor.inkMuted)
     }

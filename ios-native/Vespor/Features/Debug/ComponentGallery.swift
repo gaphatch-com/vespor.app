@@ -36,8 +36,6 @@ struct ComponentGallery: View {
           MarginRow(subject: "Workshop", sentence: "No attendance requirement set", state: .neutral)
         }
         group("Rows") {
-          ClassRow(startTime: "10:00", endTime: "11:00", subject: "Algorithms", room: "B204", isNext: true)
-          ClassRow(startTime: "11:15", endTime: "12:15", subject: "DBMS Lab", room: "Lab 3")
           TaskRow(title: "Lab record", detail: "Due today, 5:00 PM", isDone: done) { done.toggle() }
           TaskRow(title: "Assignment 2", detail: "Was due yesterday", isOverdue: true)
         }

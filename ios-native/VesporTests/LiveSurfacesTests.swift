@@ -151,19 +151,6 @@ final class ReminderPlannerTests: XCTestCase {
 // MARK: - Up next on Today
 
 final class UpNextTests: XCTestCase {
-  func testHighlightsTheClassInProgressThenTheNextOne() {
-    let today = WidgetToday(
-      date: "2026-10-01", nextClass: nil,
-      classes: [cls("a", "09:00", "10:00"), cls("b", "12:00", "13:00")], margins: [], tasks: []
-    )
-    XCTAssertEqual(today.upNext(at: at(1, 9, 30), calendar: ist)?.id, "a")
-    XCTAssertEqual(today.upNext(at: at(1, 10, 15), calendar: ist)?.id, "b")
-    XCTAssertEqual(today.upNext(at: at(1, 12, 20), calendar: ist)?.id, "b")
-    XCTAssertNil(today.upNext(at: at(1, 13, 5), calendar: ist))
-    // Another day's payload highlights nothing.
-    XCTAssertNil(today.upNext(at: at(2, 9), calendar: ist))
-  }
-
   func testScreenshotClockReadsTheLaunchArgument() {
     #if DEBUG
     AppClock.configureFromLaunchArguments(["Vespor", "-VesporScreenshotTime", "12:20"])
@@ -196,6 +183,9 @@ final class WidgetSubjectTests: XCTestCase {
       total: 4, attended: 3, state: .caution, canBunk: 0, mustAttend: 0,
       margin: "0 classes to spare", carriedAttended: 0, carriedTotal: 0
     )
-    XCTAssertEqual(WidgetSubject(subject), WidgetSubject(subjectId: "s", name: "DBMS", percentage: 75, state: .caution, margin: "0 classes to spare"))
+    XCTAssertEqual(WidgetSubject(subject), WidgetSubject(
+      subjectId: "s", name: "DBMS", percentage: 75, state: .caution, margin: "0 classes to spare",
+      required: 75, figure: "0", caption: "to skip, the next one costs you"
+    ))
   }
 }

@@ -152,17 +152,6 @@ enum LiveClassPlanner {
   }
 }
 
-extension WidgetToday {
-  /// The class in progress, else the next to start, by the phone's clock (the
-  /// payload's own `nextClass` was computed by the server when it was sent).
-  func upNext(at now: Date, calendar: Calendar = .current) -> ClassItem? {
-    guard date == ClassTime.dayKey(now, calendar: calendar) else { return nil }
-    return classes.first { c in
-      ClassTime.date(day: date, hm: c.endTime, calendar: calendar).map { $0 > now } ?? false
-    }
-  }
-}
-
 /// One subject's attendance, as the attendance widget shows it.
 struct WidgetSubject: Codable, Equatable, Identifiable {
   /// Two subjects can share a name, so identity is the server id when the
@@ -172,6 +161,11 @@ struct WidgetSubject: Codable, Equatable, Identifiable {
   let percentage: Double?
   let state: Attendance.State
   let margin: String
+  /// The requirement, and the number the card leads with ("2", "classes you
+  /// can skip"). Nil in snapshots saved by an older version.
+  var required: Double?
+  var figure: String?
+  var caption: String?
 
   var id: String { subjectId ?? name }
 
