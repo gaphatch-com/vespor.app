@@ -27,7 +27,7 @@ struct SourceTextField: View {
           .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
           .overlay(
             RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous)
-              .strokeBorder(VesporColor.line, lineWidth: 1)
+              .strokeBorder(VesporColor.controlBorder, lineWidth: 1)
           )
           .accessibilityLabel("Notes")
           .onChange(of: text) { _, new in
@@ -60,7 +60,7 @@ struct SourceTextField: View {
           .monospacedDigit()
           .foregroundStyle(VesporColor.inkMuted)
       }
-      .tint(VesporColor.mintDeep)
+      .tint(VesporColor.ink)
       if reading {
         HStack(spacing: VesporSpace.sm) {
           ProgressView()

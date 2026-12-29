@@ -229,38 +229,41 @@ struct TaskEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          TextField("What needs doing?", text: $task.title, axis: .vertical)
-            .vesporFont(.body)
-          TextField("Details (optional)", text: Binding(
-            get: { task.details ?? "" },
-            set: { task.details = $0.isEmpty ? nil : $0 }
-          ), axis: .vertical)
-            .vesporFont(.callout)
-            .lineLimit(2...5)
-        }
-        Section {
-          Toggle("Due date", isOn: $hasDue.animation())
-            .onChange(of: hasDue) { _, on in
-              task.dueAt = on ? (task.dueAt ?? Self.defaultDue()) : nil
+        Group {
+          Section {
+            TextField("What needs doing?", text: $task.title, axis: .vertical)
+              .vesporFont(.body)
+            TextField("Details (optional)", text: Binding(
+              get: { task.details ?? "" },
+              set: { task.details = $0.isEmpty ? nil : $0 }
+            ), axis: .vertical)
+              .vesporFont(.callout)
+              .lineLimit(2...5)
+          }
+          Section {
+            Toggle("Due date", isOn: $hasDue.animation())
+              .onChange(of: hasDue) { _, on in
+                task.dueAt = on ? (task.dueAt ?? Self.defaultDue()) : nil
+              }
+            if hasDue {
+              DatePicker("Due", selection: Binding(
+                get: { task.dueAt ?? Self.defaultDue() },
+                set: { task.dueAt = $0 }
+              ))
             }
-          if hasDue {
-            DatePicker("Due", selection: Binding(
-              get: { task.dueAt ?? Self.defaultDue() },
-              set: { task.dueAt = $0 }
-            ))
+          }
+          Section {
+            Picker("Subject", selection: $task.subjectId) {
+              Text("None").tag(String?.none)
+              ForEach(subjects) { Text($0.name).tag(String?.some($0.id)) }
+            }
+            Picker("Priority", selection: $task.priority) {
+              ForEach(TaskItem.Priority.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
           }
         }
-        Section {
-          Picker("Subject", selection: $task.subjectId) {
-            Text("None").tag(String?.none)
-            ForEach(subjects) { Text($0.name).tag(String?.some($0.id)) }
-          }
-          Picker("Priority", selection: $task.priority) {
-            ForEach(TaskItem.Priority.allCases, id: \.self) { Text($0.label).tag($0) }
-          }
-          .pickerStyle(.segmented)
-        }
+        .listRowBackground(VesporColor.surface)
       }
       .scrollContentBackground(.hidden)
       .background(VesporColor.bg)

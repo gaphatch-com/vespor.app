@@ -1,6 +1,7 @@
-# Vespor for iOS (Mint)
+# Vespor for iOS
 
-The SwiftUI app, rebuilt from scratch on the Mint design system (Phase 3).
+The SwiftUI app, rebuilt from scratch in Phase 3 and moved to the gold on
+black theme kit in VAS-136.
 The previous Ember app is preserved at git tag `pre-mint-rebuild`.
 
 - Spec: `docs/superpowers/specs/2026-09-30-native-apps-design.md`
@@ -52,7 +53,10 @@ xcodebuild test -project Vespor.xcodeproj -scheme Vespor \
 - Colors come from `VesporColor` only. Change them in `design/tokens.json`, then run
   `npm run tokens` from the repo root (CI fails if the generated file is stale or a
   declared color pair falls below WCAG AA).
-- Text on `mint` uses `onMint`, never white or `ink` (both fail contrast).
+- Colors are named by role. `accent` (gold) marks the single most important thing on a
+  screen, never a button or a filled card. Primary buttons are `ink` with a `bg` label,
+  secondary ones are `raised`; at most one primary per screen.
+- `safe`, `caution` and `critical` (each with a `…Tint`) are only for status.
 - Use `.vesporFont(style, weight:)` for text. SwiftUI's `.fontWeight()` has no effect
   on these fonts.
 - Attendance state is always shown with an icon shape and words, never color alone.

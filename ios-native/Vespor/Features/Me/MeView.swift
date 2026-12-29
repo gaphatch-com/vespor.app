@@ -48,7 +48,7 @@ struct MeView: View {
       List {
         WorkspaceHeading(title: "Me", subtitle: "Profile and preferences")
           .listRowBackground(Color.clear)
-          .listRowInsets(EdgeInsets())
+          .listRowInsets(EdgeInsets(top: VesporSpace.lg, leading: VesporSpace.xs, bottom: 0, trailing: 0))
           .listRowSeparator(.hidden)
         profileSection
         planSection
@@ -95,7 +95,7 @@ struct MeView: View {
             Text(email).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           }
           HStack(spacing: VesporSpace.xs) {
-            Chip(text: model.me.value?.isPro == true ? "Student Pro" : "Free", systemImage: model.me.value?.isPro == true ? "sparkles" : nil, tone: model.me.value?.isPro == true ? .butter : .neutral)
+            Chip(text: model.me.value?.isPro == true ? "Student Pro" : "Free", systemImage: model.me.value?.isPro == true ? "sparkles" : nil, tone: model.me.value?.isPro == true ? .selected : .neutral)
             if Config.devSkipAuth { Chip(text: "Local dev", systemImage: "hammer", tone: .neutral) }
           }
           .padding(.top, VesporSpace.xs)
@@ -138,7 +138,7 @@ struct MeView: View {
             Spacer()
             Text(me.storageText).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           }
-          ProgressView(value: me.storageFraction).tint(me.storageFraction > 0.9 ? VesporColor.coral : VesporColor.mint)
+          ProgressView(value: me.storageFraction).tint(me.storageFraction > 0.9 ? VesporColor.critical : VesporColor.ink)
         }
         .padding(.vertical, VesporSpace.xs)
         .accessibilityElement(children: .combine)
@@ -168,7 +168,7 @@ struct MeView: View {
         } label: {
           Label("Notifications are off for Vespor. Turn them on in Settings.", systemImage: "bell.slash")
             .vesporFont(.callout)
-            .foregroundStyle(VesporColor.coral)
+            .foregroundStyle(VesporColor.critical)
         }
       } else if systemNotifications == .notDetermined {
         Button {
@@ -233,12 +233,12 @@ struct MeView: View {
         VStack(alignment: .leading, spacing: VesporSpace.sm) {
           Label(item.summary, systemImage: "exclamationmark.octagon.fill")
             .vesporFont(.body, weight: .bold)
-            .foregroundStyle(VesporColor.coral)
+            .foregroundStyle(VesporColor.critical)
           if let error = item.lastError {
             Text(error).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           }
           HStack {
-            PillButton(title: "Retry", style: .outline) { Task { await app.retry(item) } }
+            PillButton(title: "Retry", style: .secondary) { Task { await app.retry(item) } }
             PillButton(title: "Discard", style: .ghost) { Task { await app.discard(item) } }
           }
         }
@@ -253,7 +253,7 @@ struct MeView: View {
     if status.pending == 0 && status.failed == 0 {
       Label("All changes saved", systemImage: "checkmark.circle.fill")
         .vesporFont(.body)
-        .foregroundStyle(VesporColor.mintDeep)
+        .foregroundStyle(VesporColor.safe)
     } else if status.pending > 0 {
       Label(
         "\(status.pending) \(status.pending == 1 ? "change" : "changes") waiting to sync\(app.isOnline ? "" : " (offline)")",
@@ -334,42 +334,45 @@ struct DeleteAccountView: View {
   var body: some View {
     NavigationStack {
       Form {
-        if let activeSubscription = done {
-          Section {
-            Label("Your account has been deleted.", systemImage: "checkmark.circle.fill")
-              .foregroundStyle(VesporColor.mintDeep)
-            if activeSubscription {
-              Text("You had an active Student Pro subscription. Cancel it in the App Store or with your payment provider so you aren't charged again.")
-                .vesporFont(.callout)
-            }
-            PillButton(title: "Close", fullWidth: true) { Task { await finish() } }
-              .listRowBackground(Color.clear)
-          }
-        } else {
-          Section {
-            Text("This deletes your account and everything in it: subjects, attendance, marks, timetable, tasks, notes, files, flashcards and settings. It can't be undone.")
-              .vesporFont(.body)
-          }
-          Section {
-            TextField("Type \(AccountDeletion.phrase) to confirm", text: $typed)
-              .textInputAutocapitalization(.characters)
-              .autocorrectionDisabled()
-          } footer: {
-            if let error { Text(error).foregroundStyle(VesporColor.coral) }
-          }
-          Section {
-            Button(role: .destructive) { Task { await delete() } } label: {
-              HStack {
-                Spacer()
-                if working { ProgressView() } else { Text("Delete my account").bold() }
-                Spacer()
+        Group {
+          if let activeSubscription = done {
+            Section {
+              Label("Your account has been deleted.", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(VesporColor.safe)
+              if activeSubscription {
+                Text("You had an active Student Pro subscription. Cancel it in the App Store or with your payment provider so you aren't charged again.")
+                  .vesporFont(.callout)
               }
+              PillButton(title: "Close", fullWidth: true) { Task { await finish() } }
+                .listRowBackground(Color.clear)
             }
-            .disabled(!AccountDeletion.isConfirmed(typed) || working || !app.isOnline)
-          } footer: {
-            if !app.isOnline { Text("Deleting needs a connection.") }
+          } else {
+            Section {
+              Text("This deletes your account and everything in it: subjects, attendance, marks, timetable, tasks, notes, files, flashcards and settings. It can't be undone.")
+                .vesporFont(.body)
+            }
+            Section {
+              TextField("Type \(AccountDeletion.phrase) to confirm", text: $typed)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+            } footer: {
+              if let error { Text(error).foregroundStyle(VesporColor.critical) }
+            }
+            Section {
+              Button(role: .destructive) { Task { await delete() } } label: {
+                HStack {
+                  Spacer()
+                  if working { ProgressView() } else { Text("Delete my account").bold() }
+                  Spacer()
+                }
+              }
+              .disabled(!AccountDeletion.isConfirmed(typed) || working || !app.isOnline)
+            } footer: {
+              if !app.isOnline { Text("Deleting needs a connection.") }
+            }
           }
         }
+        .listRowBackground(VesporColor.surface)
       }
       .navigationTitle("Delete account")
       .navigationBarTitleDisplayMode(.inline)

@@ -27,7 +27,7 @@ struct ExplainView: View {
             .onSubmit { if !trimmed.isEmpty && app.isOnline && model.canGenerate { Task { await run() } } }
             .padding(VesporSpace.md)
             .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous).strokeBorder(VesporColor.line, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous).strokeBorder(VesporColor.controlBorder, lineWidth: 1))
           Picker("Level", selection: $advanced) {
             Text("Simple").tag(false)
             Text("In depth").tag(true)
@@ -36,7 +36,7 @@ struct ExplainView: View {
           PillButton(title: "Explain", systemImage: "sparkles", isLoading: loading, fullWidth: true) { Task { await run() } }
             .disabled(trimmed.isEmpty || !app.isOnline || !model.canGenerate)
           if !model.canGenerate {
-            Text(AIErrorText.message(APIError.rateLimited(retryAfter: nil))).vesporFont(.callout).foregroundStyle(VesporColor.coral)
+            Text(AIErrorText.message(APIError.rateLimited(retryAfter: nil))).vesporFont(.callout).foregroundStyle(VesporColor.critical)
           }
         }
         if let error { Banner(tone: .danger, message: error) }
@@ -78,10 +78,10 @@ private struct ExplanationCard: View {
       Text(explanation.title).vesporFont(.title).foregroundStyle(VesporColor.ink)
       Text(explanation.summary)
         .vesporFont(.body, weight: .bold)
-        .foregroundStyle(VesporColor.onMint)
-        .padding(VesporSpace.lg)
+        .foregroundStyle(VesporColor.ink)
+        .padding(VesporSpace.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(VesporColor.mint.opacity(0.35), in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
+        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
       ForEach(explanation.sections, id: \.self) { section in
         VStack(alignment: .leading, spacing: VesporSpace.xs) {
           Text(section.heading).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink).accessibilityAddTraits(.isHeader)
@@ -89,9 +89,9 @@ private struct ExplanationCard: View {
         }
       }
       if !explanation.analogy.isEmpty {
-        Card(tint: VesporColor.butter.opacity(0.35), bordered: false) {
-          Label { Text(explanation.analogy).vesporFont(.body) } icon: { Image(systemName: "lightbulb.fill") }
-            .foregroundStyle(VesporColor.onButter)
+        Card {
+          Label { Text(explanation.analogy).vesporFont(.body) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(VesporColor.accent) }
+            .foregroundStyle(VesporColor.ink)
         }
       }
       if !explanation.keyTerms.isEmpty {
@@ -149,35 +149,38 @@ struct MakeFlashcardsView: View {
 
   var body: some View {
     Form {
-      Section {
-        SourceTextField(text: $source)
-          .listRowInsets(EdgeInsets(top: VesporSpace.md, leading: VesporSpace.md, bottom: VesporSpace.md, trailing: VesporSpace.md))
-      } header: {
-        Text("Your notes")
-      } footer: {
-        if !source.isEmpty && !ready { Text("A little more text makes better cards (at least a short paragraph).") }
-      }
-      Section {
-        TextField("Deck name (optional)", text: $title)
-        Picker("Subject", selection: $subjectId) {
-          Text("None").tag(String?.none)
-          ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+      Group {
+        Section {
+          SourceTextField(text: $source)
+            .listRowInsets(EdgeInsets(top: VesporSpace.md, leading: VesporSpace.md, bottom: VesporSpace.md, trailing: VesporSpace.md))
+        } header: {
+          Text("Your notes")
+        } footer: {
+          if !source.isEmpty && !ready { Text("A little more text makes better cards (at least a short paragraph).") }
         }
-        Stepper("\(count) cards", value: $count, in: 5...30, step: 5)
-      }
-      Section {
-        PillButton(title: "Make flashcards", systemImage: "sparkles", isLoading: loading, fullWidth: true) {
-          Task { await run() }
+        Section {
+          TextField("Deck name (optional)", text: $title)
+          Picker("Subject", selection: $subjectId) {
+            Text("None").tag(String?.none)
+            ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+          }
+          Stepper("\(count) cards", value: $count, in: 5...30, step: 5)
         }
-        .disabled(!ready || !app.isOnline || !model.canGenerate)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        if let error {
-          Text(error).vesporFont(.callout).foregroundStyle(VesporColor.coral).listRowBackground(Color.clear)
-        } else if let usage = model.usage.value {
-          Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
+        Section {
+          PillButton(title: "Make flashcards", systemImage: "sparkles", isLoading: loading, fullWidth: true) {
+            Task { await run() }
+          }
+          .disabled(!ready || !app.isOnline || !model.canGenerate)
+          .listRowBackground(Color.clear)
+          .listRowInsets(EdgeInsets())
+          if let error {
+            Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
+          } else if let usage = model.usage.value {
+            Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
+          }
         }
       }
+      .listRowBackground(VesporColor.surface)
     }
     .scrollContentBackground(.hidden)
     .background(VesporColor.bg)
@@ -321,7 +324,7 @@ struct ReviewView: View {
       if let queue {
         if let card = queue.current {
           ProgressView(value: queue.progress)
-            .tint(VesporColor.mint)
+            .tint(VesporColor.accent)
             .accessibilityLabel("\(Int(queue.progress * 100)) percent done")
           Text("\(queue.remaining) left").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           FlipCard(front: card.front, back: card.back, deck: card.deckTitle, flipped: $flipped)
@@ -334,8 +337,8 @@ struct ReviewView: View {
                   Text(grade.label)
                     .vesporFont(.callout, weight: .bold)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .foregroundStyle(grade == .again ? VesporColor.coral : grade == .hard ? VesporColor.ink : VesporColor.onMint)
-                    .background(background(grade), in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
+                    .foregroundStyle(foreground(grade))
+                    .background(background(grade), in: Capsule())
                 }
                 .buttonStyle(PressScale())
               }
@@ -379,12 +382,21 @@ struct ReviewView: View {
     }
   }
 
+  private func foreground(_ grade: RecallGrade) -> Color {
+    switch grade {
+    case .again: return VesporColor.critical
+    case .hard: return VesporColor.caution
+    case .good: return VesporColor.ink
+    case .easy: return VesporColor.safe
+    }
+  }
+
   private func background(_ grade: RecallGrade) -> Color {
     switch grade {
-    case .again: return VesporColor.coralTint
-    case .hard: return VesporColor.surface
-    case .good: return VesporColor.mint.opacity(0.6)
-    case .easy: return VesporColor.mint
+    case .again: return VesporColor.criticalTint
+    case .hard: return VesporColor.cautionTint
+    case .good: return VesporColor.raised
+    case .easy: return VesporColor.safeTint
     }
   }
 
@@ -410,9 +422,9 @@ struct FlipCard: View {
 
   var body: some View {
     ZStack {
-      face(label: "Question", text: front, tint: VesporColor.surface, ink: VesporColor.ink)
+      face(label: "Question", text: front, tint: VesporColor.surface, labelColor: VesporColor.inkMuted)
         .opacity(flipped ? 0 : 1)
-      face(label: "Answer", text: back, tint: VesporColor.mint, ink: VesporColor.onMint)
+      face(label: "Answer", text: back, tint: VesporColor.raised, labelColor: VesporColor.ink)
         .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
         .opacity(flipped ? 1 : 0)
     }
@@ -426,16 +438,14 @@ struct FlipCard: View {
     .accessibilityAddTraits(.isButton)
   }
 
-  private func face(label: String, text: String, tint: Color, ink: Color) -> some View {
+  private func face(label: String, text: String, tint: Color, labelColor: Color) -> some View {
     VStack(spacing: VesporSpace.md) {
-      Text(label.uppercased()).vesporFont(.caption, weight: .bold).foregroundStyle(ink.opacity(0.7))
-      Text(text).vesporFont(.heading).foregroundStyle(ink).multilineTextAlignment(.center)
-      if let deck { Text(deck).vesporFont(.caption).foregroundStyle(ink.opacity(0.6)) }
+      Text(label.uppercased()).vesporFont(.caption, weight: .bold).foregroundStyle(labelColor)
+      Text(text).vesporFont(.heading).foregroundStyle(VesporColor.ink).multilineTextAlignment(.center)
+      if let deck { Text(deck).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted) }
     }
     .padding(VesporSpace.xl)
     .frame(maxWidth: .infinity, minHeight: 280)
-    .background(tint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(VesporColor.line, lineWidth: 1))
-    .shadow(color: .black.opacity(0.08), radius: 16, y: 8)
+    .background(tint, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
   }
 }

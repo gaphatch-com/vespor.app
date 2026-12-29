@@ -153,9 +153,9 @@ struct MarksSummaryCard: View {
       HStack(spacing: VesporSpace.lg) {
         Image(systemName: "graduationcap.fill")
           .font(.title2)
-          .foregroundStyle(VesporColor.mintDeep)
+          .foregroundStyle(VesporColor.accent)
           .frame(width: 48, height: 48)
-          .background(VesporColor.mint.opacity(0.18), in: Circle())
+          .background(VesporColor.raised, in: Circle())
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
           Text("Marks and GPA").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
@@ -244,7 +244,7 @@ private struct MarksSubjectRow: View {
         }
         Spacer(minLength: 0)
         if let letter = marks.result?.gradeLetter {
-          Chip(text: letter, tone: .mint)
+          Chip(text: letter)
         }
         Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
       }
@@ -399,18 +399,21 @@ private struct MarksEntrySheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          HStack {
-            TextField("Marks", text: $text).keyboardType(.decimalPad)
-            Text("out of \(MarksFormat.number(assessment.maxMarks))").foregroundStyle(VesporColor.inkMuted)
+        Group {
+          Section {
+            HStack {
+              TextField("Marks", text: $text).keyboardType(.decimalPad)
+              Text("out of \(MarksFormat.number(assessment.maxMarks))").foregroundStyle(VesporColor.inkMuted)
+            }
+            if !valid {
+              Text("Enter a number from 0 to \(MarksFormat.number(assessment.maxMarks)).")
+                .vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
+          } footer: {
+            Text("Leave it empty to mark it not graded.")
           }
-          if !valid {
-            Text("Enter a number from 0 to \(MarksFormat.number(assessment.maxMarks)).")
-              .vesporFont(.caption).foregroundStyle(VesporColor.coral)
-          }
-        } footer: {
-          Text("Leave it empty to mark it not graded.")
         }
+        .listRowBackground(VesporColor.surface)
       }
       .navigationTitle(assessment.title)
       .navigationBarTitleDisplayMode(.inline)
@@ -440,14 +443,17 @@ private struct CreditsSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          TextField("Credits", text: $text).keyboardType(.decimalPad)
-          if !valid {
-            Text("Enter a number from 0 to 30.").vesporFont(.caption).foregroundStyle(VesporColor.coral)
+        Group {
+          Section {
+            TextField("Credits", text: $text).keyboardType(.decimalPad)
+            if !valid {
+              Text("Enter a number from 0 to 30.").vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
+          } footer: {
+            Text("Changing credits doesn't rewrite a grade already entered; that keeps the credits it had.")
           }
-        } footer: {
-          Text("Changing credits doesn't rewrite a grade already entered; that keeps the credits it had.")
         }
+        .listRowBackground(VesporColor.surface)
       }
       .navigationTitle("Credits")
       .navigationBarTitleDisplayMode(.inline)
@@ -484,30 +490,33 @@ private struct AssessmentEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          TextField("Title, for example Quiz 2", text: $title)
-          Picker("Type", selection: $type) {
-            ForEach(Assessment.types, id: \.self) { Text(Assessment.typeLabel($0)).tag($0) }
+        Group {
+          Section {
+            TextField("Title, for example Quiz 2", text: $title)
+            Picker("Type", selection: $type) {
+              ForEach(Assessment.types, id: \.self) { Text(Assessment.typeLabel($0)).tag($0) }
+            }
+            Picker("Counts toward", selection: $category) {
+              Text("Internal").tag("INTERNAL")
+              Text("External").tag("EXTERNAL")
+            }
+            .pickerStyle(.segmented)
           }
-          Picker("Counts toward", selection: $category) {
-            Text("Internal").tag("INTERNAL")
-            Text("External").tag("EXTERNAL")
+          Section {
+            LabeledContent("Out of") { TextField("10", text: $maxText).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+            LabeledContent("Marks (optional)") {
+              TextField("—", text: $marksText).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+            }
+            if !marksValid {
+              Text("Marks have to be between 0 and the total.").vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
           }
-          .pickerStyle(.segmented)
+          Section {
+            Toggle("Date", isOn: $hasDate.animation())
+            if hasDate { DatePicker("On", selection: $date, displayedComponents: .date) }
+          }
         }
-        Section {
-          LabeledContent("Out of") { TextField("10", text: $maxText).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
-          LabeledContent("Marks (optional)") {
-            TextField("—", text: $marksText).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-          }
-          if !marksValid {
-            Text("Marks have to be between 0 and the total.").vesporFont(.caption).foregroundStyle(VesporColor.coral)
-          }
-        }
-        Section {
-          Toggle("Date", isOn: $hasDate.animation())
-          if hasDate { DatePicker("On", selection: $date, displayedComponents: .date) }
-        }
+        .listRowBackground(VesporColor.surface)
       }
       .navigationTitle("New assessment")
       .navigationBarTitleDisplayMode(.inline)

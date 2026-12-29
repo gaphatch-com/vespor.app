@@ -5,10 +5,20 @@ import SwiftUI
 extension Attendance.State {
   var color: Color {
     switch self {
-    case .safe: return VesporColor.mint
-    case .caution: return VesporColor.butter
-    case .critical: return VesporColor.coral
+    case .safe: return VesporColor.safe
+    case .caution: return VesporColor.caution
+    case .critical: return VesporColor.critical
     case .neutral: return VesporColor.inkMuted
+    }
+  }
+
+  /// The quiet fill behind a state's icon.
+  var tint: Color {
+    switch self {
+    case .safe: return VesporColor.safeTint
+    case .caution: return VesporColor.cautionTint
+    case .critical: return VesporColor.criticalTint
+    case .neutral: return VesporColor.raised
     }
   }
 
@@ -90,12 +100,9 @@ struct MarginRow: View {
     HStack(spacing: VesporSpace.md) {
       Image(systemName: state.systemImage)
         .font(.title3)
-        .foregroundStyle(state == .caution ? VesporColor.onButter : state.color)
+        .foregroundStyle(state.color)
         .frame(width: 36, height: 36)
-        .background(
-          state == .caution ? VesporColor.butter : state.color.opacity(0.15),
-          in: Circle()
-        )
+        .background(state.tint, in: Circle())
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         Text(subject).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)

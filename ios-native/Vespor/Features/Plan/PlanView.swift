@@ -33,7 +33,7 @@ struct PlanView: View {
         Section {
           WorkspaceHeading(title: "Plan", subtitle: "Timetable, study blocks and habits")
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .listRowInsets(EdgeInsets(top: VesporSpace.lg, leading: VesporSpace.xs, bottom: 0, trailing: 0))
             .listRowSeparator(.hidden)
           Picker("View", selection: $mode) {
             ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
@@ -141,7 +141,7 @@ struct PlanView: View {
       if model.slots.value == nil, model.slots.error == nil {
         LoadingView(label: "Loading timetable").listRowBackground(Color.clear)
       } else if classes.isEmpty {
-        Text("No classes on this day.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+        Text("No classes on this day.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).listRowBackground(VesporColor.surface)
       } else {
         ForEach(classes) { slot in
           ClassRow(
@@ -162,6 +162,7 @@ struct PlanView: View {
       if blocks.isEmpty {
         Text("No study blocks yet. Add one, or let Vespor fill the free gaps.")
           .vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          .listRowBackground(VesporColor.surface)
       }
       ForEach(blocks) { block in
         let local = PlanModel.isLocal(block.id)
@@ -182,7 +183,7 @@ struct PlanView: View {
       }
       VStack(alignment: .leading, spacing: VesporSpace.sm) {
         PillButton(
-          title: "Fill my day", systemImage: "wand.and.stars", style: .outline,
+          title: "Fill my day", systemImage: "wand.and.stars", style: .secondary,
           isLoading: model.generating, fullWidth: true
         ) { Task { await model.generateBlocks(using: app) } }
           .disabled(!app.isOnline)
@@ -202,7 +203,7 @@ struct PlanView: View {
     Section {
       let items = model.worklist
       if items.isEmpty {
-        Text("Nothing due. You're ahead.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+        Text("Nothing due. You're ahead.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).listRowBackground(VesporColor.surface)
       }
       ForEach(items) { item in
         WorkRow(item: item).listRowBackground(VesporColor.surface)
@@ -232,7 +233,7 @@ struct PlanView: View {
     ForEach(Timetable.byWeekday(model.slots.value ?? []), id: \.day) { entry in
       Section {
         if entry.slots.isEmpty {
-          Text("No classes").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          Text("No classes").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).listRowBackground(VesporColor.surface)
         }
         ForEach(entry.slots) { slot in
           let local = PlanModel.isLocal(slot.id)
@@ -313,7 +314,7 @@ struct PlanView: View {
   }
 }
 
-/// Seven days from today; the selected one is filled mint.
+/// Seven days from today; the selected one is filled with the text colour.
 private struct DayStrip: View {
   let selected: String
   let onSelect: (String) -> Void
@@ -334,14 +335,10 @@ private struct DayStrip: View {
             }
             .padding(.horizontal, VesporSpace.sm)
             .frame(minWidth: chipWidth, minHeight: 60)
-            .foregroundStyle(isSelected ? VesporColor.onMint : VesporColor.ink)
+            .foregroundStyle(isSelected ? VesporColor.bg : VesporColor.ink)
             .background(
-              isSelected ? VesporColor.mint : VesporColor.surface,
+              isSelected ? VesporColor.ink : VesporColor.surface,
               in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous)
-            )
-            .overlay(
-              RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous)
-                .strokeBorder(isSelected ? .clear : VesporColor.line, lineWidth: 1)
             )
           }
           .buttonStyle(PressScale())
@@ -362,14 +359,14 @@ private struct WorkRow: View {
     HStack(spacing: VesporSpace.md) {
       Image(systemName: icon)
         .font(.title3)
-        .foregroundStyle(item.isOverdue ? VesporColor.coral : VesporColor.mintDeep)
+        .foregroundStyle(item.isOverdue ? VesporColor.critical : VesporColor.inkMuted)
         .frame(width: 36, height: 36)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         Text(item.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
         Text([item.reason, item.subjectName].compactMap { $0 }.joined(separator: " · "))
           .vesporFont(.callout)
-          .foregroundStyle(item.isOverdue ? VesporColor.coral : VesporColor.inkMuted)
+          .foregroundStyle(item.isOverdue ? VesporColor.critical : VesporColor.inkMuted)
       }
       Spacer(minLength: 0)
     }
@@ -408,27 +405,30 @@ struct TimetableSlotEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          Picker("Subject", selection: $slot.subjectId) {
-            ForEach(subjects) { Text($0.name).tag($0.id) }
+        Group {
+          Section {
+            Picker("Subject", selection: $slot.subjectId) {
+              ForEach(subjects) { Text($0.name).tag($0.id) }
+            }
+            Picker("Day", selection: $slot.day) {
+              ForEach(Weekday.allCases) { Text($0.name).tag($0) }
+            }
           }
-          Picker("Day", selection: $slot.day) {
-            ForEach(Weekday.allCases) { Text($0.name).tag($0) }
+          Section {
+            DatePicker("Starts", selection: time(\.startTime), displayedComponents: .hourAndMinute)
+            DatePicker("Ends", selection: time(\.endTime), displayedComponents: .hourAndMinute)
+            if !timesValid {
+              Text("The class has to end after it starts.").vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
+          }
+          Section {
+            TextField("Room (optional)", text: Binding(
+              get: { slot.room ?? "" },
+              set: { slot.room = $0.isEmpty ? nil : $0 }
+            ))
           }
         }
-        Section {
-          DatePicker("Starts", selection: time(\.startTime), displayedComponents: .hourAndMinute)
-          DatePicker("Ends", selection: time(\.endTime), displayedComponents: .hourAndMinute)
-          if !timesValid {
-            Text("The class has to end after it starts.").vesporFont(.caption).foregroundStyle(VesporColor.coral)
-          }
-        }
-        Section {
-          TextField("Room (optional)", text: Binding(
-            get: { slot.room ?? "" },
-            set: { slot.room = $0.isEmpty ? nil : $0 }
-          ))
-        }
+        .listRowBackground(VesporColor.surface)
       }
       .scrollContentBackground(.hidden)
       .background(VesporColor.bg)
@@ -465,20 +465,23 @@ struct BlockEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          TextField("What will you study?", text: $label)
-          Picker("Subject", selection: $subjectId) {
-            Text("None").tag(String?.none)
-            ForEach(subjects) { Text($0.name).tag(String?.some($0.id)) }
+        Group {
+          Section {
+            TextField("What will you study?", text: $label)
+            Picker("Subject", selection: $subjectId) {
+              Text("None").tag(String?.none)
+              ForEach(subjects) { Text($0.name).tag(String?.some($0.id)) }
+            }
+          }
+          Section {
+            DatePicker("Starts", selection: binding($start), displayedComponents: .hourAndMinute)
+            DatePicker("Ends", selection: binding($end), displayedComponents: .hourAndMinute)
+            if start >= end {
+              Text("The block has to end after it starts.").vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
           }
         }
-        Section {
-          DatePicker("Starts", selection: binding($start), displayedComponents: .hourAndMinute)
-          DatePicker("Ends", selection: binding($end), displayedComponents: .hourAndMinute)
-          if start >= end {
-            Text("The block has to end after it starts.").vesporFont(.caption).foregroundStyle(VesporColor.coral)
-          }
-        }
+        .listRowBackground(VesporColor.surface)
       }
       .scrollContentBackground(.hidden)
       .background(VesporColor.bg)
@@ -517,31 +520,34 @@ struct HabitEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          TextField("For example, revise for 20 minutes", text: $habit.title)
-        }
-        Section {
-          Picker("How often", selection: $habit.frequencyType) {
-            ForEach(Habit.Frequency.allCases, id: \.self) { Text($0.label).tag($0) }
+        Group {
+          Section {
+            TextField("For example, revise for 20 minutes", text: $habit.title)
           }
-          if habit.frequencyType == .weekdays {
-            ForEach(Weekday.allCases) { day in
-              Toggle(day.name, isOn: Binding(
-                get: { habit.daysOfWeek.contains(day) },
-                set: { on in
-                  if on { habit.daysOfWeek.append(day) } else { habit.daysOfWeek.removeAll { $0 == day } }
-                }
-              ))
+          Section {
+            Picker("How often", selection: $habit.frequencyType) {
+              ForEach(Habit.Frequency.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            if habit.frequencyType == .weekdays {
+              ForEach(Weekday.allCases) { day in
+                Toggle(day.name, isOn: Binding(
+                  get: { habit.daysOfWeek.contains(day) },
+                  set: { on in
+                    if on { habit.daysOfWeek.append(day) } else { habit.daysOfWeek.removeAll { $0 == day } }
+                  }
+                ))
+              }
+            }
+            if habit.frequencyType == .timesPerWeek {
+              Stepper(
+                "\(habit.timesPerWeek ?? 3) times a week",
+                value: Binding(get: { habit.timesPerWeek ?? 3 }, set: { habit.timesPerWeek = $0 }),
+                in: 1...7
+              )
             }
           }
-          if habit.frequencyType == .timesPerWeek {
-            Stepper(
-              "\(habit.timesPerWeek ?? 3) times a week",
-              value: Binding(get: { habit.timesPerWeek ?? 3 }, set: { habit.timesPerWeek = $0 }),
-              in: 1...7
-            )
-          }
         }
+        .listRowBackground(VesporColor.surface)
       }
       .scrollContentBackground(.hidden)
       .background(VesporColor.bg)

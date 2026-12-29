@@ -97,7 +97,7 @@ struct StudyView: View {
         VStack(alignment: .leading, spacing: VesporSpace.xs) {
           Label(usage.summary, systemImage: usage.pro ? "sparkles" : "bolt")
             .vesporFont(.callout, weight: .bold)
-            .foregroundStyle(usage.remaining == 0 ? VesporColor.coral : VesporColor.ink)
+            .foregroundStyle(usage.remaining == 0 ? VesporColor.critical : VesporColor.ink)
           if !usage.aiReady {
             Text("AI generation is currently unavailable.")
               .vesporFont(.caption)
@@ -120,23 +120,24 @@ struct StudyView: View {
         layout {
           Image(systemName: "rectangle.on.rectangle.angled")
             .font(.title2)
+            .foregroundStyle(VesporColor.accent)
             .frame(width: iconBox, height: iconBox)
-            .background(VesporColor.onButter.opacity(0.1), in: Circle())
+            .background(VesporColor.raised, in: Circle())
             .accessibilityHidden(true)
           VStack(alignment: .leading, spacing: 2) {
             Text("\(count) \(count == 1 ? "card" : "cards") to review")
               .vesporFont(.body, weight: .bold)
-            Text("A few minutes now keeps them from slipping.").vesporFont(.callout).opacity(0.8)
+            Text("A few minutes now keeps them from slipping.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           }
           if !dynamicTypeSize.isAccessibilitySize {
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").accessibilityHidden(true)
+            Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(VesporColor.onButter)
+        .foregroundStyle(VesporColor.ink)
         .padding(VesporSpace.lg)
-        .background(VesporColor.butter, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
+        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
       }
       .buttonStyle(PressScale())
     }
@@ -151,18 +152,18 @@ struct StudyView: View {
         columns: Array(repeating: GridItem(.flexible(), spacing: VesporSpace.md), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2),
         spacing: VesporSpace.md
       ) {
-        ToolTile(title: "Explain", detail: "A concept, simply", systemImage: "lightbulb", tint: VesporColor.butter) { path.append(.explain) }
-        ToolTile(title: "Flashcards", detail: "From your notes", systemImage: "rectangle.stack", tint: VesporColor.mint) { path.append(.makeCards) }
-        ToolTile(title: "Quiz", detail: "Test yourself", systemImage: "checklist", tint: VesporColor.sky) { path.append(.makeQuiz) }
-        ToolTile(title: "Past papers", detail: "Likely questions", systemImage: "doc.text.magnifyingglass", tint: VesporColor.coralTint) { path.append(.papers) }
+        ToolTile(title: "Explain", detail: "A concept, simply", systemImage: "lightbulb") { path.append(.explain) }
+        ToolTile(title: "Flashcards", detail: "From your notes", systemImage: "rectangle.stack") { path.append(.makeCards) }
+        ToolTile(title: "Quiz", detail: "Test yourself", systemImage: "checklist") { path.append(.makeQuiz) }
+        ToolTile(title: "Past papers", detail: "Likely questions", systemImage: "doc.text.magnifyingglass") { path.append(.papers) }
       }
       Button { path.append(.studyPlan) } label: {
         HStack(spacing: VesporSpace.md) {
-          Image(systemName: "calendar.badge.clock").font(.title3).foregroundStyle(VesporColor.mintDeep).accessibilityHidden(true)
+          Image(systemName: "calendar.badge.clock").font(.title3).foregroundStyle(VesporColor.ink).accessibilityHidden(true)
           VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: VesporSpace.sm) {
               Text("Exam study plan").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-              Chip(text: "Pro", tone: .butter)
+              Chip(text: "Pro")
             }
             Text("A day-by-day plan for exam week, in your Plan tab.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           }
@@ -171,7 +172,6 @@ struct StudyView: View {
         }
         .padding(VesporSpace.lg)
         .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous).strokeBorder(VesporColor.line, lineWidth: 1))
       }
       .buttonStyle(PressScale())
     }
@@ -236,8 +236,8 @@ struct StudyView: View {
   private var libraryCard: some View {
     Button { path.append(.library) } label: {
       HStack(spacing: VesporSpace.md) {
-        Image(systemName: "books.vertical.fill").font(.title2).foregroundStyle(VesporColor.onMint)
-          .frame(width: iconBox, height: iconBox).background(VesporColor.mint, in: Circle()).accessibilityHidden(true)
+        Image(systemName: "books.vertical.fill").font(.title2).foregroundStyle(VesporColor.ink)
+          .frame(width: iconBox, height: iconBox).background(VesporColor.raised, in: Circle()).accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
           Text("Community library").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
           Text("Notes and papers shared by students.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
@@ -247,7 +247,6 @@ struct StudyView: View {
       }
       .padding(VesporSpace.lg)
       .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-      .overlay(RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous).strokeBorder(VesporColor.line, lineWidth: 1))
     }
     .buttonStyle(PressScale())
   }
@@ -257,7 +256,6 @@ private struct ToolTile: View {
   let title: String
   let detail: String
   let systemImage: String
-  let tint: Color
   let action: () -> Void
   @ScaledMetric(relativeTo: .title3) private var box: CGFloat = 40
 
@@ -268,7 +266,7 @@ private struct ToolTile: View {
           .font(.title3)
           .foregroundStyle(VesporColor.ink)
           .frame(width: box, height: box)
-          .background(tint.opacity(0.45), in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
+          .background(VesporColor.raised, in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
           .accessibilityHidden(true)
         Text(title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
         Text(detail).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted)
@@ -276,7 +274,6 @@ private struct ToolTile: View {
       .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
       .padding(VesporSpace.lg)
       .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-      .overlay(RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous).strokeBorder(VesporColor.line, lineWidth: 1))
     }
     .buttonStyle(PressScale())
     .accessibilityElement(children: .combine)

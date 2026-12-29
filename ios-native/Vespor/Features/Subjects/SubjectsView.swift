@@ -103,7 +103,7 @@ struct SubjectCard: View {
             .multilineTextAlignment(.leading)
           Label(subject.state.label, systemImage: subject.state.systemImage)
             .vesporFont(.caption, weight: .bold)
-            .foregroundStyle(subject.state == .caution ? VesporColor.ink : subject.state.textColor)
+            .foregroundStyle(subject.state.color)
           Text(subject.margin)
             .vesporFont(.callout)
             .foregroundStyle(VesporColor.inkMuted)
@@ -120,17 +120,5 @@ struct SubjectCard: View {
       "\(subject.subjectName). \(BunkWhatIf.percentText(subject.percentage)) attendance. \(subject.state.label). \(subject.margin)"
     )
     .accessibilityAddTraits(.isButton)
-  }
-}
-
-extension Attendance.State {
-  /// For text: mint is too light to read as text, so safe uses mintDeep.
-  var textColor: Color {
-    switch self {
-    case .safe: return VesporColor.mintDeep
-    case .caution: return VesporColor.ink
-    case .critical: return VesporColor.coral
-    case .neutral: return VesporColor.inkMuted
-    }
   }
 }

@@ -55,7 +55,7 @@ struct FocusView: View {
       HStack(spacing: VesporSpace.sm) {
         ForEach([25, 50], id: \.self) { preset in
           Button { minutes = preset } label: {
-            Chip(text: "\(preset) min", tone: minutes == preset ? .mint : .neutral)
+            Chip(text: "\(preset) min", tone: minutes == preset ? .selected : .neutral)
               .frame(minHeight: 44)
           }
           .accessibilityAddTraits(minutes == preset ? .isSelected : [])
@@ -86,7 +86,7 @@ struct FocusView: View {
           Circle().stroke(VesporColor.line, lineWidth: 14)
           Circle()
             .trim(from: 0, to: progress)
-            .stroke(VesporColor.mint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+            .stroke(VesporColor.accent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
             .rotationEffect(.degrees(-90))
             .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
           VStack(spacing: VesporSpace.xs) {
@@ -117,7 +117,7 @@ struct FocusView: View {
               if t.isRunning { t.pause(at: .now) } else { t.resume(at: .now) }
               store(t)
             }
-            PillButton(title: "Stop", systemImage: "stop.fill", style: .outline, fullWidth: true) {
+            PillButton(title: "Stop", systemImage: "stop.fill", style: .secondary, fullWidth: true) {
               finish(minutes: timer.elapsedMinutes(at: .now))
             }
           }

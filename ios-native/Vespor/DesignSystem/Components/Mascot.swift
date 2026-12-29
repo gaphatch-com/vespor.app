@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// "Vesper", the placeholder mascot: a soft round sprout-moth in mint and
-/// butter. Used only in onboarding, empty states and milestone moments —
+/// "Vesper", the placeholder mascot: a soft round sprout-moth in quiet
+/// grey with gold leaves. Used only in onboarding, empty states and milestone moments —
 /// never on dense data screens (Phase 1 spec §5). Final art comes later.
 struct Mascot: View {
   enum Pose { case waving, thinking, celebrating }
@@ -19,7 +19,7 @@ struct Mascot: View {
 
       // Body.
       Ellipse()
-        .fill(VesporColor.mint)
+        .fill(VesporColor.line)
         .frame(width: size * 0.82, height: size * 0.74)
         .offset(y: size * 0.04)
 
@@ -36,8 +36,8 @@ struct Mascot: View {
 
       // Cheeks.
       HStack(spacing: size * 0.4) {
-        Circle().fill(VesporColor.butter).frame(width: size * 0.1)
-        Circle().fill(VesporColor.butter).frame(width: size * 0.1)
+        Circle().fill(VesporColor.accent).frame(width: size * 0.1)
+        Circle().fill(VesporColor.accent).frame(width: size * 0.1)
       }
       .offset(y: size * 0.12)
 
@@ -49,22 +49,22 @@ struct Mascot: View {
 
   private var leaf: some View {
     Capsule()
-      .fill(VesporColor.butter)
+      .fill(VesporColor.accent)
       .frame(width: size * 0.12, height: size * 0.26)
   }
 
   private var eye: some View {
-    Circle().fill(VesporColor.onMint).frame(width: size * 0.09)
+    Circle().fill(VesporColor.ink).frame(width: size * 0.09)
   }
 
   @ViewBuilder private var mouth: some View {
     switch pose {
     case .thinking:
-      Capsule().fill(VesporColor.onMint).frame(width: size * 0.1, height: size * 0.025)
+      Capsule().fill(VesporColor.ink).frame(width: size * 0.1, height: size * 0.025)
     case .waving, .celebrating:
       Circle()
         .trim(from: 0.05, to: 0.45)
-        .stroke(VesporColor.onMint, style: StrokeStyle(lineWidth: size * 0.025, lineCap: .round))
+        .stroke(VesporColor.ink, style: StrokeStyle(lineWidth: size * 0.025, lineCap: .round))
         .frame(width: size * 0.2)
         .offset(y: -size * 0.06)
     }
@@ -74,7 +74,7 @@ struct Mascot: View {
     switch pose {
     case .waving:
       Capsule()
-        .fill(VesporColor.mint)
+        .fill(VesporColor.line)
         .frame(width: size * 0.1, height: size * 0.28)
         .rotationEffect(.degrees(35))
         .offset(x: size * 0.44, y: -size * 0.04)
@@ -89,7 +89,7 @@ struct Mascot: View {
       ForEach(0..<3, id: \.self) { i in
         Image(systemName: "sparkle")
           .font(.system(size: size * 0.14))
-          .foregroundStyle(VesporColor.butter)
+          .foregroundStyle(VesporColor.accent)
           .offset(
             x: [-0.46, 0.46, 0.38][i] * size,
             y: [-0.3, -0.34, 0.2][i] * size

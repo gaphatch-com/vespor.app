@@ -103,7 +103,7 @@ private struct SearchRow: View {
   var body: some View {
     HStack(spacing: VesporSpace.md) {
       Image(systemName: hit.kind.systemImage)
-        .foregroundStyle(VesporColor.mintDeep)
+        .foregroundStyle(VesporColor.inkMuted)
         .frame(width: 32, height: 32)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {

@@ -19,27 +19,23 @@ final class DesignSystemTests: XCTestCase {
     XCTAssertEqual(rgb(c, .dark), [0x4F, 0xD9, 0xA3])
   }
 
-  func testGeneratedTokensMatchSpec() {
-    XCTAssertEqual(rgb(VesporColor.mint, .light), [0x36, 0xBF, 0x8A])
-    XCTAssertEqual(rgb(VesporColor.onMint, .dark), [0x11, 0x14, 0x12])
-    XCTAssertEqual(VesporRadius.card, 22)
+  func testGeneratedTokensMatchTheThemeKit() {
+    XCTAssertEqual(rgb(VesporColor.accent, .light), [0x8A, 0x64, 0x20])
+    XCTAssertEqual(rgb(VesporColor.accent, .dark), [0xD4, 0xAF, 0x6A])
+    XCTAssertEqual(rgb(VesporColor.bg, .dark), [0x00, 0x00, 0x00])
+    XCTAssertEqual(rgb(VesporColor.surface, .dark), [0x0F, 0x0F, 0x10])
+    XCTAssertEqual(rgb(VesporColor.raised, .light), [0xE9, 0xE9, 0xED])
+    XCTAssertEqual(VesporRadius.control, 22)
+    XCTAssertEqual(VesporRadius.card, 28)
   }
 
-  func testNunitoIsRegistered() {
-    let font = VesporTypography.uiFont(.body, sizeCategory: .large)
-    XCTAssertEqual(font.familyName, "Nunito")
-  }
-
-  func testWeightsActuallyDiffer() {
-    // A variable font silently ignoring the weight axis would render every
-    // style identically; a heavier weight is measurably wider.
-    let text = "Attendance 82%"
-    func width(_ style: VesporTextStyle) -> CGFloat {
-      let font = VesporTypography.uiFont(style, sizeCategory: .large)
-      let sized = font.withSize(20)
-      return (text as NSString).size(withAttributes: [.font: sized]).width
+  func testAttendanceStatesNeverUseTheAccent() {
+    for style in [UIUserInterfaceStyle.light, .dark] {
+      let states: [Attendance.State] = [.safe, .caution, .critical, .neutral]
+      let colors = states.map { rgb($0.color, style) }
+      XCTAssertEqual(Set(colors).count, states.count)
+      XCTAssertFalse(colors.contains(rgb(VesporColor.accent, style)))
     }
-    XCTAssertGreaterThan(width(.display), width(.body))
   }
 
   func testExplicitWeightOverridesTheStyleWeight() {
@@ -60,19 +56,20 @@ final class DesignSystemTests: XCTestCase {
       .body,
       sizeCategory: .accessibilityExtraExtraExtraLarge
     )
-    XCTAssertEqual(normal.pointSize, 16, accuracy: 0.5)
+    XCTAssertEqual(normal.pointSize, 15, accuracy: 0.5)
     XCTAssertGreaterThan(huge.pointSize, normal.pointSize * 2)
   }
 
-  func testEveryStyleHasASpecSize() {
-    let expected: [VesporTextStyle: CGFloat] = [
-      .display: 34, .title: 26, .heading: 20, .body: 16, .callout: 14,
-      .caption: 12, .number: 34,
+  func testEveryStyleUsesItsSystemTextStyle() {
+    let expected: [VesporTextStyle: UIFont.TextStyle] = [
+      .display: .title1, .title: .title3, .heading: .headline, .body: .subheadline,
+      .callout: .subheadline, .caption: .footnote, .number: .largeTitle,
     ]
-    for (style, size) in expected {
+    let large = UITraitCollection(preferredContentSizeCategory: .large)
+    for style in VesporTextStyle.allCases {
       XCTAssertEqual(
         VesporTypography.uiFont(style, sizeCategory: .large).pointSize,
-        size,
+        UIFont.preferredFont(forTextStyle: expected[style]!, compatibleWith: large).pointSize,
         accuracy: 0.5,
         "\(style)"
       )

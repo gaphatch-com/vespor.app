@@ -1,70 +1,26 @@
 import SwiftUI
 import WidgetKit
 
-// Static widget backgrounds keep text legible in the system's light and dark
-// modes. Each status also has an icon and label.
+// Widgets use the app's tokens and follow the system's light and dark modes:
+// quiet surfaces, with gold on the one thing that matters. Each status also
+// has an icon and label.
 
 enum WTheme {
-  static let mintTop = Color(hex: 0x63DDB0)
-  static let mintBottom = Color(hex: 0x36BF8A)
-  static let butterTop = Color(hex: 0xFFE89A)
-  static let butterBottom = Color(hex: 0xFFDA79)
-  static let skyTop = Color(hex: 0xE4F5FD)
-  static let paper = Color(hex: 0xF6F7F6)
-  static let ink = Color(hex: 0x18201C)
-  static let inkSoft = Color(hex: 0x18201C).opacity(0.68)
-
   static func font(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
-    .system(size: size, weight: weight, design: .rounded)
+    .system(size: size, weight: weight)
   }
 }
 
-private extension Color {
-  init(hex: UInt32) {
-    self.init(
-      red: Double((hex >> 16) & 0xFF) / 255,
-      green: Double((hex >> 8) & 0xFF) / 255,
-      blue: Double(hex & 0xFF) / 255
-    )
-  }
-}
-
-/// A restrained gradient with an accent strip along the leading edge.
+/// The plain card behind every home-screen widget.
 struct CardBackground: View {
-  enum Style { case mint, butter, paper, sky }
-  let style: Style
-
-  var body: some View {
-    LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-      .overlay(alignment: .leading) {
-        Rectangle().fill(accent).frame(width: 4)
-      }
-  }
-
-  private var colors: [Color] {
-    switch style {
-    case .mint: return [WTheme.mintTop, WTheme.mintBottom]
-    case .butter: return [WTheme.butterTop, WTheme.butterBottom]
-    case .paper: return [.white, WTheme.paper]
-    case .sky: return [.white, WTheme.skyTop]
-    }
-  }
-
-  private var accent: Color {
-    switch style {
-    case .mint: return WTheme.ink.opacity(0.20)
-    case .butter: return WTheme.ink.opacity(0.20)
-    case .paper: return VesporColor.mint
-    case .sky: return VesporColor.sky
-    }
-  }
+  var body: some View { VesporColor.surface }
 }
 
 /// A small capsule label: "IN CLASS", "NEXT UP · 12:00".
 struct Pill: View {
   let text: String
   var systemImage: String?
-  var tint: Color = WTheme.ink
+  var tint: Color = VesporColor.ink
 
   var body: some View {
     HStack(spacing: 4) {
@@ -74,7 +30,7 @@ struct Pill: View {
     .foregroundStyle(tint)
     .padding(.horizontal, 7)
     .padding(.vertical, 3)
-    .background(.white.opacity(0.62), in: Capsule())
+    .background(VesporColor.raised, in: Capsule())
   }
 }
 
@@ -90,9 +46,9 @@ extension Attendance.State {
 
   var widgetColor: Color {
     switch self {
-    case .safe: return VesporColor.mint
-    case .caution: return Color(red: 0.95, green: 0.68, blue: 0.1)
-    case .critical: return VesporColor.coral
+    case .safe: return VesporColor.safe
+    case .caution: return VesporColor.caution
+    case .critical: return VesporColor.critical
     case .neutral: return VesporColor.inkMuted
     }
   }
@@ -116,7 +72,7 @@ struct Ring: View {
 
   var body: some View {
     ZStack {
-      Circle().stroke(state.widgetColor.opacity(0.18), lineWidth: lineWidth)
+      Circle().stroke(VesporColor.line, lineWidth: lineWidth)
       Circle()
         .trim(from: 0, to: CGFloat(min(max((percentage ?? 0) / 100, 0), 1)))
         .stroke(state.widgetColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -125,7 +81,7 @@ struct Ring: View {
         .font(WTheme.font(fontSize, .heavy))
         .monospacedDigit()
         .contentTransition(.numericText(value: percentage ?? 0))
-        .foregroundStyle(WTheme.ink)
+        .foregroundStyle(VesporColor.ink)
     }
   }
 }
@@ -138,12 +94,12 @@ struct StaleView: View {
     VStack(alignment: .leading, spacing: 6) {
       Image(systemName: "arrow.clockwise.circle.fill")
         .font(.system(size: compact ? 20 : 26, weight: .bold))
-        .foregroundStyle(VesporColor.mintDeep)
+        .foregroundStyle(VesporColor.inkMuted)
       Spacer(minLength: 0)
       Text("Open Vespor")
-        .font(WTheme.font(compact ? 14 : 17, .heavy)).foregroundStyle(WTheme.ink)
+        .font(WTheme.font(compact ? 14 : 17, .heavy)).foregroundStyle(VesporColor.ink)
       Text("to load today")
-        .font(WTheme.font(12, .semibold)).foregroundStyle(WTheme.inkSoft)
+        .font(WTheme.font(12, .semibold)).foregroundStyle(VesporColor.inkMuted)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
   }
@@ -182,7 +138,7 @@ struct ClassBar: View {
   let start: Date
   let end: Date
   var staticRender = false
-  var tint: Color = WTheme.ink
+  var tint: Color = VesporColor.ink
 
   var body: some View {
     if staticRender {

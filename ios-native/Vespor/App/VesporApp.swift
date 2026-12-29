@@ -47,7 +47,7 @@ struct VesporApp: App {
     Self.styleNavigationBars()
   }
 
-  /// Navigation titles are UIKit-drawn, so they need Nunito set explicitly.
+  /// Navigation titles are UIKit-drawn, so they need the type scale set explicitly.
   private static func styleNavigationBars() {
     let appearance = UINavigationBar.appearance()
     appearance.largeTitleTextAttributes = [
@@ -65,7 +65,8 @@ struct VesporApp: App {
       RootView()
         .environment(model)
         .environment(Self.usesClerk ? Clerk.shared : nil)
-        .tint(VesporColor.mintDeep)
+        .tint(VesporColor.ink)
+        .toggleStyle(VesporToggleStyle())
         .preferredColorScheme(appearance.colorScheme)
         .onChange(of: scenePhase) { _, phase in
           // Coming back to the app is a good moment to send queued writes.

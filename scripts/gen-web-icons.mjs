@@ -1,7 +1,9 @@
 // Export the shared wing mark using Vespor's authoritative design tokens.
 import fs from "node:fs/promises"
 import sharp from "sharp"
-const { color } = JSON.parse(
+const {
+  web: { color },
+} = JSON.parse(
   await fs.readFile(new URL("../design/tokens.json", import.meta.url), "utf8")
 )
 const path =

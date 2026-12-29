@@ -204,8 +204,7 @@ struct TodayView: View {
       )
       SearchButton()
         .foregroundStyle(VesporColor.ink)
-        .background(VesporColor.surface, in: Circle())
-        .overlay(Circle().strokeBorder(VesporColor.line))
+        .background(VesporColor.raised, in: Circle())
     }
     .padding(.top, VesporSpace.lg)
   }
@@ -234,8 +233,7 @@ struct TodayView: View {
           .vesporFont(.body, weight: .bold)
           .foregroundStyle(VesporColor.ink)
           .frame(maxWidth: .infinity, minHeight: 48)
-          .background(VesporColor.surface, in: Capsule())
-          .overlay(Capsule().strokeBorder(VesporColor.line))
+          .background(VesporColor.raised, in: Capsule())
       }
       .buttonStyle(PressScale())
       if today.isEmpty {
@@ -248,10 +246,10 @@ struct TodayView: View {
   }
 
   @ViewBuilder private var quickLinks: some View {
-    PillButton(title: "Timetable", systemImage: "calendar", style: .outline, fullWidth: true) {
+    PillButton(title: "Timetable", systemImage: "calendar", style: .secondary, fullWidth: true) {
       app.selectedTab = .plan
     }
-    PillButton(title: "Study tools", systemImage: "sparkles", style: .outline, fullWidth: true) {
+    PillButton(title: "Study tools", systemImage: "sparkles", style: .secondary, fullWidth: true) {
       app.selectedTab = .study
     }
   }
@@ -262,33 +260,35 @@ struct TodayView: View {
       model.session(for: item)?.sessionStatus != .cancelled &&
         (ClassTime.date(day: today.date, hm: item.endTime, calendar: .current).map { $0 > now } ?? false)
     } : nil
-    return Card(tint: VesporColor.mint, bordered: false) {
+    return Card {
       VStack(alignment: .leading, spacing: VesporSpace.md) {
         Text(greeting)
           .vesporFont(.callout, weight: .bold)
+          .foregroundStyle(VesporColor.inkMuted)
         if let next {
           VStack(alignment: .leading, spacing: VesporSpace.xs) {
             Text(ClassClock.hasStarted(next.startTime, now: now) ? "In class now" : "Up next")
               .vesporFont(.caption, weight: .bold)
-            Text(next.subject).vesporFont(.title, weight: .heavy)
+              .foregroundStyle(VesporColor.accent)
+            Text(next.subject).vesporFont(.display)
             Label(
               [next.startTime, next.room].compactMap { $0 }.joined(separator: " · "),
               systemImage: "clock"
             )
             .vesporFont(.callout)
+            .foregroundStyle(VesporColor.inkMuted)
           }
         } else {
           Text(today.isEmpty ? "A clear day" : "Your day at a glance")
             .vesporFont(.title, weight: .heavy)
         }
-        Divider().overlay(VesporColor.onMint.opacity(0.18))
+        Divider().overlay(VesporColor.line)
         ViewThatFits(in: .horizontal) {
           HStack(spacing: VesporSpace.xl) { agendaCounts(today) }
           VStack(alignment: .leading, spacing: VesporSpace.sm) { agendaCounts(today) }
         }
       }
-      .foregroundStyle(VesporColor.onMint)
-      .padding(VesporSpace.xs)
+      .foregroundStyle(VesporColor.ink)
     }
     .accessibilityElement(children: .combine)
   }
@@ -306,7 +306,7 @@ struct TodayView: View {
     let count = model.catchUp.count
     if count > 0 {
       Button { showingCatchUp = true } label: {
-        Card(tint: VesporColor.butter, bordered: false) {
+        Card {
           HStack(spacing: VesporSpace.md) {
             Image(systemName: "tray.full")
               .font(.title3)
@@ -316,11 +316,12 @@ struct TodayView: View {
                 .vesporFont(.body, weight: .bold)
               Text("Catch up so your attendance stays accurate.")
                 .vesporFont(.callout)
+                .foregroundStyle(VesporColor.inkMuted)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").accessibilityHidden(true)
+            Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
           }
-          .foregroundStyle(VesporColor.onButter)
+          .foregroundStyle(VesporColor.ink)
         }
       }
       .buttonStyle(PressScale())
@@ -428,7 +429,6 @@ struct AttendanceToggle: View {
         .frame(maxWidth: .infinity, minHeight: 44)
         .foregroundStyle(foreground(mark, selected))
         .background(background(mark, selected), in: Capsule())
-        .overlay(Capsule().strokeBorder(selected ? .clear : VesporColor.line, lineWidth: 1.5))
     }
     .buttonStyle(PressScale())
     .accessibilityLabel("\(subject): \(mark.label)")
@@ -437,12 +437,12 @@ struct AttendanceToggle: View {
 
   private func foreground(_ mark: SessionRecord.Mark, _ selected: Bool) -> Color {
     guard selected else { return VesporColor.ink }
-    return mark == .absent ? VesporColor.coral : VesporColor.onMint
+    return mark == .absent ? VesporColor.critical : VesporColor.safe
   }
 
   private func background(_ mark: SessionRecord.Mark, _ selected: Bool) -> Color {
-    guard selected else { return VesporColor.surface }
-    return mark == .absent ? VesporColor.coralTint : VesporColor.mint
+    guard selected else { return VesporColor.raised }
+    return mark == .absent ? VesporColor.criticalTint : VesporColor.safeTint
   }
 }
 
@@ -504,7 +504,7 @@ struct CatchUpSheet: View {
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, minHeight: 44)
         .foregroundStyle(VesporColor.ink)
-        .overlay(Capsule().strokeBorder(VesporColor.line, lineWidth: 1.5))
+        .background(VesporColor.raised, in: Capsule())
     }
     .buttonStyle(PressScale())
     .accessibilityLabel("\(session.subjectName), \(detail(session)): \(title)")

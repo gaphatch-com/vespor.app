@@ -79,7 +79,7 @@ struct SubjectDetailView: View {
         )
         Label(subject.state.label, systemImage: subject.state.systemImage)
           .vesporFont(.body, weight: .bold)
-          .foregroundStyle(subject.state.textColor)
+          .foregroundStyle(subject.state.color)
         Text(subject.margin)
           .vesporFont(.body)
           .foregroundStyle(VesporColor.ink)
@@ -131,12 +131,9 @@ struct SubjectDetailView: View {
           }
           HStack(spacing: VesporSpace.md) {
             Image(systemName: projected.state.systemImage)
-              .foregroundStyle(projected.state == .caution ? VesporColor.onButter : projected.state.color)
+              .foregroundStyle(projected.state.color)
               .frame(width: 32, height: 32)
-              .background(
-                projected.state == .caution ? VesporColor.butter : projected.state.color.opacity(0.15),
-                in: Circle()
-              )
+              .background(projected.state.tint, in: Circle())
               .accessibilityHidden(true)
             Text(BunkWhatIf.sentence(skips: skips, projected: projected))
               .vesporFont(.callout)

@@ -50,8 +50,8 @@ extension SessionRecord.Mark {
 
   var chipTone: Chip.Tone {
     switch self {
-    case .present, .late, .excused: return .mint
-    case .absent: return .coral
+    case .present, .late, .excused: return .safe
+    case .absent: return .critical
     }
   }
 
@@ -69,7 +69,7 @@ extension SessionRecord {
   /// The session's state as a short phrase with an icon, never colour alone.
   var statusLabel: (text: String, systemImage: String, tone: Chip.Tone) {
     if sessionStatus == .cancelled { return ("Cancelled", "slash.circle", .neutral) }
-    guard let status else { return ("Not marked", "questionmark", .butter) }
+    guard let status else { return ("Not marked", "questionmark", .neutral) }
     return (status.label, status.systemImage, status.chipTone)
   }
 }

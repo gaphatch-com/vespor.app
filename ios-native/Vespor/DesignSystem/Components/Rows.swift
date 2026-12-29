@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One class in a timetable list. The next class is highlighted in butter.
+/// One class in a timetable list. The next class sits on the raised
+/// surface and says so.
 struct ClassRow: View {
   let startTime: String
   let endTime: String
@@ -23,32 +24,28 @@ struct ClassRow: View {
         } else {
           VStack(alignment: .leading, spacing: 2) {
             Text(startTime).vesporFont(.body, weight: .heavy).monospacedDigit()
-            Text(endTime).vesporFont(.caption).monospacedDigit().opacity(0.8)
+            Text(endTime).vesporFont(.caption).monospacedDigit().foregroundStyle(VesporColor.inkMuted)
           }
           .frame(minWidth: 52, alignment: .leading)
         }
       }
       VStack(alignment: .leading, spacing: 2) {
         Text(subject).vesporFont(.body, weight: .bold)
-        if let room { Text(room).vesporFont(.callout).opacity(0.8) }
+        if let room { Text(room).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted) }
       }
       if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
       if isNext {
         Text("Next").vesporFont(.caption, weight: .bold)
           .padding(.horizontal, VesporSpace.sm).padding(.vertical, 2)
-          .overlay(Capsule().strokeBorder(VesporColor.onButter, lineWidth: 1))
+          .overlay(Capsule().strokeBorder(VesporColor.controlBorder, lineWidth: 1))
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .foregroundStyle(isNext ? VesporColor.onButter : VesporColor.ink)
+    .foregroundStyle(VesporColor.ink)
     .padding(VesporSpace.lg)
     .background(
-      isNext ? VesporColor.butter : VesporColor.surface,
+      isNext ? VesporColor.raised : VesporColor.surface,
       in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous)
-    )
-    .overlay(
-      RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous)
-        .strokeBorder(isNext ? .clear : VesporColor.line, lineWidth: 1)
     )
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
@@ -73,7 +70,7 @@ struct TaskRow: View {
         Button(action: onToggle) {
           Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
             .font(.title2)
-            .foregroundStyle(isDone ? VesporColor.mintDeep : VesporColor.inkMuted)
+            .foregroundStyle(isDone ? VesporColor.ink : VesporColor.controlBorder)
             .frame(width: 44, height: 44)
         }
         .buttonStyle(PressScale())
@@ -93,14 +90,14 @@ struct TaskRow: View {
         if let detail {
           Text(detail)
             .vesporFont(.callout)
-            .foregroundStyle(isOverdue ? VesporColor.coral : VesporColor.inkMuted)
+            .foregroundStyle(isOverdue ? VesporColor.critical : VesporColor.inkMuted)
         }
       }
       Spacer(minLength: 0)
       // The overdue detail line already says so in words; the chip is extra
       // and is dropped when there is no room for it at large text sizes.
       if isOverdue && !dynamicTypeSize.isAccessibilitySize {
-        Chip(text: "Overdue", systemImage: "clock.badge.exclamationmark", tone: .coral)
+        Chip(text: "Overdue", systemImage: "clock.badge.exclamationmark", tone: .critical)
       }
     }
     .frame(minHeight: 44)

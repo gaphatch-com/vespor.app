@@ -1,7 +1,7 @@
 #if DEBUG
 import SwiftUI
 
-/// Every Mint component in one scroll, for checking light, dark and large text
+/// Every component in one scroll, for checking light, dark and large text
 /// quickly. Reached from Me › Developer in Debug builds only.
 struct ComponentGallery: View {
   @State private var done = false
@@ -10,17 +10,17 @@ struct ComponentGallery: View {
     ScrollView {
       VStack(alignment: .leading, spacing: VesporSpace.xxl) {
         group("Type") {
-          Text("Display 34").vesporFont(.display)
-          Text("Title 26").vesporFont(.title)
-          Text("Heading 20").vesporFont(.heading)
-          Text("Body 16 — the quick brown fox").vesporFont(.body)
-          Text("Callout 14").vesporFont(.callout)
-          Text("Caption 12").vesporFont(.caption)
+          Text("Display").vesporFont(.display)
+          Text("Title").vesporFont(.title)
+          Text("Heading").vesporFont(.heading)
+          Text("Body — the quick brown fox").vesporFont(.body)
+          Text("Callout").vesporFont(.callout)
+          Text("Caption").vesporFont(.caption)
           Text("82.50%").vesporFont(.number)
         }
         group("Buttons") {
           PillButton(title: "Add a subject", systemImage: "plus") {}
-          PillButton(title: "Not now", style: .outline) {}
+          PillButton(title: "Not now", style: .secondary) {}
           PillButton(title: "Learn more", style: .ghost) {}
           PillButton(title: "Saving", isLoading: true) {}
         }
@@ -46,9 +46,10 @@ struct ComponentGallery: View {
         group("Chips") {
           HStack {
             Chip(text: "Neutral")
-            Chip(text: "Mint", tone: .mint)
-            Chip(text: "Butter", tone: .butter)
-            Chip(text: "Coral", tone: .coral)
+            Chip(text: "Selected", tone: .selected)
+            Chip(text: "Safe", tone: .safe)
+            Chip(text: "Caution", tone: .caution)
+            Chip(text: "Critical", tone: .critical)
           }
         }
         group("Banners") {

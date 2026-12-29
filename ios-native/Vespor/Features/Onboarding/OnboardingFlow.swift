@@ -86,7 +86,7 @@ struct OnboardingFlow: View {
           .foregroundStyle(VesporColor.inkMuted)
       }
       ProgressView(value: Double(index), total: Double(steps.count - 1))
-        .tint(VesporColor.mintDeep)
+        .tint(VesporColor.accent)
         .accessibilityHidden(true)
     }
     .padding(.horizontal, VesporSpace.gutter)
@@ -150,7 +150,7 @@ struct OnboardingFlow: View {
       Spacer(minLength: VesporSpace.xxl * 2)
       Mascot(pose: .waving, size: 132)
         .frame(maxWidth: .infinity, minHeight: 176)
-        .background(VesporColor.mint.opacity(0.16), in: RoundedRectangle(cornerRadius: VesporRadius.card))
+        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card))
       VStack(spacing: VesporSpace.sm) {
         Text("Set up your semester")
           .vesporFont(.display)
@@ -188,7 +188,7 @@ struct OnboardingFlow: View {
           ForEach(1...6, id: \.self) { Text("Year \($0)").tag(Int?.some($0)) }
         }
         .pickerStyle(.menu)
-        .tint(VesporColor.mintDeep)
+        .tint(VesporColor.ink)
       }
     }
   }
@@ -209,7 +209,6 @@ struct OnboardingFlow: View {
         Text("My college has an attendance rule").vesporFont(.body, weight: .bold)
           .foregroundStyle(VesporColor.ink)
       }
-      .tint(VesporColor.mint)
       if draft.hasAttendanceRule {
         Stepper(value: $draft.minAttendancePct, in: 50...100, step: 5) {
           Text("Minimum \(Int(draft.minAttendancePct))%").vesporFont(.body).foregroundStyle(VesporColor.ink)
@@ -229,7 +228,7 @@ struct OnboardingFlow: View {
       DatePicker("Ends", selection: $draft.termEnd, in: draft.termStart..., displayedComponents: .date)
         .vesporFont(.body)
     }
-    .tint(VesporColor.mintDeep)
+    .tint(VesporColor.ink)
   }
 
   private var subjectsStep: some View {
@@ -244,11 +243,11 @@ struct OnboardingFlow: View {
           } label: {
             Image(systemName: "minus.circle.fill").font(.title2).frame(width: 44, height: 50)
           }
-          .foregroundStyle(VesporColor.coral)
+          .foregroundStyle(VesporColor.critical)
           .accessibilityLabel("Remove \(subject.name.isEmpty ? "subject" : subject.name)")
         }
       }
-      PillButton(title: "Add a subject", systemImage: "plus", style: .outline) {
+      PillButton(title: "Add a subject", systemImage: "plus", style: .secondary) {
         draft.subjects.append(.init(name: ""))
       }
     }
@@ -347,7 +346,7 @@ private struct SlotEditor: View {
         Button(action: onRemove) {
           Image(systemName: "trash").frame(width: 44, height: 44)
         }
-        .foregroundStyle(VesporColor.coral)
+        .foregroundStyle(VesporColor.critical)
         .accessibilityLabel("Remove class")
       }
       DatePicker("Starts", selection: time($slot.start), displayedComponents: .hourAndMinute)
@@ -356,11 +355,11 @@ private struct SlotEditor: View {
       if slot.start >= slot.end {
         Text("The class has to end after it starts.")
           .vesporFont(.callout)
-          .foregroundStyle(VesporColor.coral)
+          .foregroundStyle(VesporColor.critical)
       }
     }
     .vesporFont(.body)
-    .tint(VesporColor.mintDeep)
+    .tint(VesporColor.ink)
     .padding(.vertical, VesporSpace.xs)
   }
 

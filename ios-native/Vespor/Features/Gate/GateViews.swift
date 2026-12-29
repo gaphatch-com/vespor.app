@@ -32,7 +32,7 @@ struct SignedOutView: View {
 
   private func feature(_ icon: String, _ text: String) -> some View {
     HStack(spacing: VesporSpace.md) {
-      Image(systemName: icon).foregroundStyle(VesporColor.mintDeep).frame(width: 24)
+      Image(systemName: icon).foregroundStyle(VesporColor.inkMuted).frame(width: 24)
         .accessibilityHidden(true)
       Text(text).vesporFont(.body).foregroundStyle(VesporColor.ink)
     }
@@ -52,7 +52,7 @@ struct LaunchGateView: View {
         title: "Vespor isn't open yet",
         message: "We're letting people in a few at a time. You're on the list, and we'll let you know when it's your turn."
       )
-      PillButton(title: "Check again", style: .outline) {
+      PillButton(title: "Check again", style: .secondary) {
         model.launchGateClosed = false
       }
       if Config.clerkConfigured && !Config.devSkipAuth {
