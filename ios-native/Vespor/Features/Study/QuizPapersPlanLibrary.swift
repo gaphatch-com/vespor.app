@@ -16,30 +16,37 @@ struct MakeQuizView: View {
 
   var body: some View {
     Form {
-      Section {
-        SourceTextField(text: $source)
-          .listRowInsets(EdgeInsets(top: VesporSpace.md, leading: VesporSpace.md, bottom: VesporSpace.md, trailing: VesporSpace.md))
-      } header: {
-        Text("Quiz me on")
-      }
-      Section {
-        Picker("Subject", selection: $subjectId) {
-          Text("None").tag(String?.none)
-          ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+      Group {
+        Section {
+          SourceTextField(text: $source)
+            .listRowInsets(EdgeInsets(top: VesporSpace.md, leading: VesporSpace.md, bottom: VesporSpace.md, trailing: VesporSpace.md))
+        } header: {
+          Text("Quiz me on")
+        } footer: {
+          if !source.isEmpty && !ready { Text("A little more text makes a better quiz (at least a short paragraph).") }
         }
-        Stepper("\(count) questions", value: $count, in: 3...15)
-      }
-      Section {
-        PillButton(title: "Make quiz", systemImage: "sparkles", isLoading: loading, fullWidth: true) { Task { await run() } }
-          .disabled(!ready || !app.isOnline || !model.canGenerate)
-          .listRowBackground(Color.clear)
-          .listRowInsets(EdgeInsets())
-        if let error {
-          Text(error).vesporFont(.callout).foregroundStyle(VesporColor.coral).listRowBackground(Color.clear)
-        } else if let usage = model.usage.value {
-          Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
+        Section {
+          Picker("Subject", selection: $subjectId) {
+            Text("None").tag(String?.none)
+            ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+          }
+          Stepper("\(count) questions", value: $count, in: 3...15)
+        }
+        Section {
+          PillButton(title: "Make quiz", systemImage: "sparkles", isLoading: loading, fullWidth: true) { Task { await run() } }
+            .disabled(!ready || !app.isOnline || !model.canGenerate)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+          if let error {
+            Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
+          } else if let reason = model.blockedReason {
+            Text(reason).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
+          } else if let usage = model.usage.value {
+            Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
+          }
         }
       }
+      .listRowBackground(VesporColor.surface)
     }
     .scrollContentBackground(.hidden)
     .background(VesporColor.bg)
@@ -58,8 +65,7 @@ struct MakeQuizView: View {
         "POST", "api/ai/quiz/generate", body: Body(sourceText: source, questionCount: count, subjectId: subjectId)
       )
       await model.refreshAfterGenerating(using: app)
-      path.removeLast()
-      path.append(.quiz(created.sessionId))
+      if path.last == .makeQuiz { path[path.count - 1] = .quiz(created.sessionId) }
     } catch {
       app.handle(error)
       self.error = AIErrorText.message(error)
@@ -84,7 +90,13 @@ struct QuizView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: VesporSpace.xl) {
         if let quiz {
-          if quiz.completed { results(quiz) } else { question(quiz) }
+          if quiz.questions.isEmpty {
+            EmptyState(title: "No questions", message: "This quiz came back empty. Go back and make another.")
+          } else if quiz.completed {
+            results(quiz)
+          } else {
+            question(quiz)
+          }
         } else if let error {
           Banner(tone: .danger, message: error, actionTitle: "Try again") { Task { await load() } }
         } else {
@@ -110,7 +122,7 @@ struct QuizView: View {
 
   @ViewBuilder private func question(_ quiz: QuizSession) -> some View {
     let q = quiz.questions[index]
-    ProgressView(value: Double(index + 1), total: Double(quiz.questions.count)).tint(VesporColor.mint)
+    ProgressView(value: Double(index + 1), total: Double(quiz.questions.count)).tint(VesporColor.accent)
     Text("Question \(index + 1) of \(quiz.questions.count)").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
     Text(q.question).vesporFont(.heading).foregroundStyle(VesporColor.ink)
       .id(q.id)
@@ -123,16 +135,16 @@ struct QuizView: View {
             Text(String(UnicodeScalar(65 + i)!))
               .vesporFont(.callout, weight: .heavy)
               .frame(width: 30, height: 30)
-              .background(picked ? VesporColor.onMint.opacity(0.15) : VesporColor.line, in: Circle())
+              .background(VesporColor.raised, in: Circle())
             Text(option).vesporFont(.body).multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             if picked { Image(systemName: "checkmark.circle.fill").accessibilityHidden(true) }
           }
-          .foregroundStyle(picked ? VesporColor.onMint : VesporColor.ink)
+          .foregroundStyle(VesporColor.ink)
           .padding(VesporSpace.md)
           .frame(minHeight: 52)
-          .background(picked ? VesporColor.mint : VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-          .overlay(RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous).strokeBorder(picked ? .clear : VesporColor.line, lineWidth: 1))
+          .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
+          .overlay(RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous).strokeBorder(picked ? VesporColor.ink : .clear, lineWidth: 2))
         }
         .buttonStyle(PressScale())
         .accessibilityAddTraits(picked ? .isSelected : [])
@@ -140,7 +152,7 @@ struct QuizView: View {
     }
     HStack(spacing: VesporSpace.md) {
       if index > 0 {
-        PillButton(title: "Back", style: .outline) { withAnimation { index -= 1 } }
+        PillButton(title: "Back", style: .secondary) { withAnimation { index -= 1 } }
       }
       if index < quiz.questions.count - 1 {
         PillButton(title: "Next", fullWidth: true) { withAnimation { index += 1 } }
@@ -150,14 +162,13 @@ struct QuizView: View {
           .disabled(choices.count < quiz.questions.count || !app.isOnline)
       }
     }
-    if let error { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.coral) }
+    if let error { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical) }
   }
 
   @ViewBuilder private func results(_ quiz: QuizSession) -> some View {
     let score = quiz.score ?? 0
     let ratio = quiz.total == 0 ? 0 : Double(score) / Double(quiz.total)
     VStack(spacing: VesporSpace.md) {
-      Mascot(pose: ratio >= 0.6 ? .celebrating : .thinking, size: 80)
       Text("\(score) of \(quiz.total)").vesporFont(.display).foregroundStyle(VesporColor.ink)
       Text(ratio >= 0.8 ? "Excellent. You know this." : ratio >= 0.6 ? "Good. A couple to look at again." : "Worth another pass. Read the explanations below.")
         .vesporFont(.body).foregroundStyle(VesporColor.inkMuted).multilineTextAlignment(.center)
@@ -168,7 +179,7 @@ struct QuizView: View {
         VStack(alignment: .leading, spacing: VesporSpace.sm) {
           Label(q.isCorrect == true ? "Correct" : "Not quite", systemImage: q.isCorrect == true ? "checkmark.circle.fill" : "xmark.circle.fill")
             .vesporFont(.callout, weight: .bold)
-            .foregroundStyle(q.isCorrect == true ? VesporColor.mintDeep : VesporColor.coral)
+            .foregroundStyle(q.isCorrect == true ? VesporColor.safe : VesporColor.critical)
           Text("\(i + 1). \(q.question)").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
           if let correct = q.correctIndex, q.options.indices.contains(correct) {
             Text("Answer: \(q.options[correct])").vesporFont(.callout).foregroundStyle(VesporColor.ink)
@@ -220,42 +231,47 @@ struct PastPapersView: View {
 
   var body: some View {
     Form {
-      Section {
-        Picker("Subject", selection: $subjectId) {
-          Text("Choose a subject").tag(String?.none)
-          ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+      Group {
+        Section {
+          Picker("Subject", selection: $subjectId) {
+            Text("Choose a subject").tag(String?.none)
+            ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+          }
+          TextField("Syllabus or topics (optional)", text: $syllabus, axis: .vertical).lineLimit(2...6)
+          Stepper("\(count) questions", value: $count, in: 5...30, step: 5)
+          PillButton(title: "Predict questions", systemImage: "sparkles", isLoading: loading, fullWidth: true) { Task { await run() } }
+            .disabled(subjectId == nil || !app.isOnline || !model.canGenerate)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: VesporSpace.sm, leading: 0, bottom: VesporSpace.sm, trailing: 0))
+          if let error = error ?? model.blockedReason { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical) }
+        } header: {
+          Text("Likely exam questions")
+        } footer: {
+          Text("Written in the style of your subject's past papers, with the topics that come up most.")
         }
-        TextField("Syllabus or topics (optional)", text: $syllabus, axis: .vertical).lineLimit(2...6)
-        Stepper("\(count) questions", value: $count, in: 5...30, step: 5)
-        PillButton(title: "Predict questions", systemImage: "sparkles", isLoading: loading, fullWidth: true) { Task { await run() } }
-          .disabled(subjectId == nil || !app.isOnline || !model.canGenerate)
-          .listRowBackground(Color.clear)
-          .listRowInsets(EdgeInsets(top: VesporSpace.sm, leading: 0, bottom: VesporSpace.sm, trailing: 0))
-        if let error { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.coral) }
-      } header: {
-        Text("Likely exam questions")
-      } footer: {
-        Text("Written in the style of your subject's past papers, with the topics that come up most.")
-      }
-      Section("Your papers") {
-        if let papers = model.papers.value, !papers.isEmpty {
-          ForEach(papers) { paper in
-            Button { path.append(.paper(paper.id)) } label: {
-              HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(paper.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-                  Text("\(paper.questionCount) questions · \(paper.createdAt.formatted(.dateTime.day().month(.abbreviated)))")
-                    .vesporFont(.caption).foregroundStyle(VesporColor.inkMuted)
+        Section("Your papers") {
+          if let papers = model.papers.value, !papers.isEmpty {
+            ForEach(papers) { paper in
+              Button { path.append(.paper(paper.id)) } label: {
+                HStack {
+                  VStack(alignment: .leading, spacing: 2) {
+                    Text(paper.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
+                    Text("\(paper.questionCount) questions · \(paper.createdAt.formatted(.dateTime.day().month(.abbreviated)))")
+                      .vesporFont(.caption).foregroundStyle(VesporColor.inkMuted)
+                  }
+                  Spacer()
+                  Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
                 }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
               }
             }
+          } else if model.papers.value == nil, let error = model.papers.error {
+            Text(error.userMessage).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          } else {
+            Text("Nothing yet.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           }
-        } else {
-          Text("Nothing yet.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
         }
       }
+      .listRowBackground(VesporColor.surface)
     }
     .scrollContentBackground(.hidden)
     .background(VesporColor.bg)
@@ -276,7 +292,7 @@ struct PastPapersView: View {
         "POST", "api/pyq/generate", body: Body(subjectId: subjectId, syllabus: text.isEmpty ? nil : text, count: count)
       )
       await model.refreshAfterGenerating(using: app)
-      path.append(.paper(created.paperId))
+      if path.last == .papers { path.append(.paper(created.paperId)) }
     } catch {
       app.handle(error)
       self.error = AIErrorText.message(error)
@@ -302,15 +318,18 @@ struct PaperView: View {
             Text("\(i + 1). \(q.question)").vesporFont(.body).foregroundStyle(VesporColor.ink)
             HStack(spacing: VesporSpace.sm) {
               if let topic = q.topic, !topic.isEmpty { Chip(text: topic) }
-              if q.predicted { Chip(text: "Predicted", systemImage: "sparkles", tone: .butter) }
-              if q.frequency > 1 { Chip(text: "Asked \(q.frequency)×", tone: .mint) }
+              if q.predicted { Chip(text: "Predicted", systemImage: "sparkles") }
+              if q.frequency > 1 { Chip(text: "Asked \(q.frequency)×") }
             }
           }
           .padding(.vertical, VesporSpace.xs)
           .listRowBackground(VesporColor.surface)
         }
       } else if let error = paper.error {
-        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage).listRowBackground(Color.clear)
+        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+          Task { await paper.load(api: app.api, cache: app.cache) }
+        }
+        .listRowBackground(Color.clear)
       } else {
         LoadingView(label: "Loading paper").listRowBackground(Color.clear)
       }
@@ -341,55 +360,61 @@ struct StudyPlanView: View {
 
   var body: some View {
     Form {
-      if !isPro {
+      Group {
+        if !isPro {
+          Section {
+            Button { showPro = true } label: {
+              Label("Exam study plans are part of Student Pro.", systemImage: "sparkles")
+                .vesporFont(.callout, weight: .bold)
+                .foregroundStyle(VesporColor.ink)
+            }
+            .listRowBackground(VesporColor.surface)
+          }
+        }
         Section {
-          Button { showPro = true } label: {
-            Label("Exam study plans are part of Student Pro.", systemImage: "sparkles")
+          if model.subjectList.isEmpty {
+            Text("Add your subjects in the Subjects tab first.").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+          }
+          ForEach(model.subjectList) { subject in
+            let on = picked[subject.id] != nil
+            Toggle(subject.name, isOn: Binding(
+              get: { on },
+              set: { picked[subject.id] = $0 ? Calendar.current.date(byAdding: .day, value: 14, to: .now) : nil }
+            ))
+            if let date = picked[subject.id] {
+              DatePicker(
+                "Exam", selection: Binding(get: { date }, set: { picked[subject.id] = $0 }),
+                in: Date.now...(Calendar.current.date(byAdding: .day, value: Self.window, to: .now) ?? .now),
+                displayedComponents: .date
+              )
+              .padding(.leading, VesporSpace.lg)
+            }
+          }
+        } header: {
+          Text("Which exams?")
+        } footer: {
+          Text("Exams in the next four weeks.")
+        }
+        Section {
+          Stepper("\(hours) hours a day", value: $hours, in: 1...12)
+        }
+        Section {
+          PillButton(title: "Make my plan", systemImage: "calendar.badge.plus", isLoading: loading, fullWidth: true) {
+            if isPro { Task { await run() } } else { showPro = true }
+          }
+          .disabled(picked.isEmpty || !app.isOnline)
+          .listRowBackground(Color.clear)
+          .listRowInsets(EdgeInsets())
+          if let error { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear) }
+          if let done {
+            Label(done, systemImage: "checkmark.circle.fill")
               .vesporFont(.callout, weight: .bold)
-              .foregroundStyle(VesporColor.onButter)
-          }
-          .listRowBackground(VesporColor.butter)
-        }
-      }
-      Section {
-        ForEach(model.subjectList) { subject in
-          let on = picked[subject.id] != nil
-          Toggle(subject.name, isOn: Binding(
-            get: { on },
-            set: { picked[subject.id] = $0 ? Calendar.current.date(byAdding: .day, value: 14, to: .now) : nil }
-          ))
-          if let date = picked[subject.id] {
-            DatePicker(
-              "Exam", selection: Binding(get: { date }, set: { picked[subject.id] = $0 }),
-              in: Date.now...(Calendar.current.date(byAdding: .day, value: Self.window, to: .now) ?? .now),
-              displayedComponents: .date
-            )
-            .padding(.leading, VesporSpace.lg)
+              .foregroundStyle(VesporColor.safe)
+              .listRowBackground(Color.clear)
           }
         }
-      } header: {
-        Text("Which exams?")
-      } footer: {
-        Text("Exams in the next four weeks.")
       }
-      Section {
-        Stepper("\(hours) hours a day", value: $hours, in: 1...12)
-      }
-      Section {
-        PillButton(title: "Make my plan", systemImage: "calendar.badge.plus", isLoading: loading, fullWidth: true) {
-          if isPro { Task { await run() } } else { showPro = true }
-        }
-        .disabled(picked.isEmpty || !app.isOnline)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        if let error { Text(error).vesporFont(.callout).foregroundStyle(VesporColor.coral).listRowBackground(Color.clear) }
-        if let done {
-          Label(done, systemImage: "checkmark.circle.fill")
-            .vesporFont(.callout, weight: .bold)
-            .foregroundStyle(VesporColor.mintDeep)
-            .listRowBackground(Color.clear)
-        }
-      }
+      .listRowBackground(VesporColor.surface)
     }
     .scrollContentBackground(.hidden)
     .background(VesporColor.bg)
@@ -432,6 +457,7 @@ struct LibraryView: View {
   @State private var loading = false
   @State private var error: String?
   @State private var opening: String?
+  @State private var openError: String?
 
   private let streams = [("ENGINEERING", "Engineering"), ("MEDICAL", "Medical"), ("OTHER", "Other")]
 
@@ -449,7 +475,7 @@ struct LibraryView: View {
       }
       if let list {
         if list.files.isEmpty {
-          EmptyState(pose: .thinking, title: "Nothing here yet", message: query.isEmpty ? "Shared notes and papers will show up here." : "No files match \u{201C}\(query)\u{201D}.")
+          EmptyState(title: "Nothing here yet", message: query.isEmpty ? "Shared notes and papers will show up here." : "No files match \u{201C}\(query)\u{201D}.")
             .listRowBackground(Color.clear)
         }
         ForEach(list.files) { file in
@@ -475,11 +501,16 @@ struct LibraryView: View {
       await load()
     }
     .refreshable { await load() }
+    .alert("Couldn't open the file", isPresented: Binding(get: { openError != nil }, set: { if !$0 { openError = nil } })) {
+      Button("OK") {}
+    } message: {
+      Text(openError ?? "")
+    }
   }
 
   private func filter(_ value: String?, _ label: String) -> some View {
     Button { stream = value } label: {
-      Chip(text: label, tone: stream == value ? .mint : .neutral).frame(minHeight: 44)
+      Chip(text: label, tone: stream == value ? .selected : .neutral).frame(minHeight: 44)
     }
     .accessibilityAddTraits(stream == value ? .isSelected : [])
   }
@@ -487,12 +518,12 @@ struct LibraryView: View {
   private func row(_ file: CommunityFile) -> some View {
     HStack(spacing: VesporSpace.md) {
       Image(systemName: file.mimeType == "application/pdf" ? "doc.richtext" : file.mimeType.hasPrefix("image/") ? "photo" : "doc")
-        .font(.title2).foregroundStyle(VesporColor.mintDeep).frame(width: 40).accessibilityHidden(true)
+        .font(.title2).foregroundStyle(VesporColor.inkMuted).frame(width: 40).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         HStack(spacing: VesporSpace.xs) {
           Text(file.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink).multilineTextAlignment(.leading)
           if file.verified {
-            Image(systemName: "checkmark.seal.fill").foregroundStyle(VesporColor.mintDeep).accessibilityLabel("Verified")
+            Image(systemName: "checkmark.seal.fill").foregroundStyle(VesporColor.safe).accessibilityLabel("Verified")
           }
         }
         Text([file.kindLabel, file.sizeText, file.university, "\(file.downloads) downloads"].compactMap { $0 }.joined(separator: " · "))
@@ -501,7 +532,7 @@ struct LibraryView: View {
       }
       Spacer(minLength: 0)
       if opening == file.id { ProgressView() } else {
-        Image(systemName: "arrow.down.circle").foregroundStyle(VesporColor.mintDeep).accessibilityHidden(true)
+        Image(systemName: "arrow.down.circle").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
       }
     }
     .padding(.vertical, VesporSpace.xs)
@@ -519,6 +550,8 @@ struct LibraryView: View {
       list = try await app.api.get("api/community", query: params)
       error = nil
     } catch {
+      // A newer search replaced this one; it isn't a failure.
+      if (error as? APIError) == .cancelled { return }
       app.handle(error)
       if list == nil { self.error = (error as? APIError)?.userMessage ?? APIError.offline.userMessage }
     }
@@ -532,7 +565,7 @@ struct LibraryView: View {
       let link: Link = try await app.api.get("api/community/\(file.id)/download")
       openURL(link.url)
     } catch {
-      self.error = (error as? APIError)?.userMessage
+      openError = (error as? APIError)?.userMessage ?? APIError.offline.userMessage
     }
   }
 }

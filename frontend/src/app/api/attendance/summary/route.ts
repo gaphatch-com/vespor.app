@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { cancelOnHolidays, holidayDays } from "@/lib/attendance/holidays"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/auth/rate-limit"
-import { countSessions, marginSentence, summarize } from "@/lib/attendance/bunk-calculator"
+import {
+  countSessions,
+  marginSentence,
+  summarize,
+} from "@/lib/attendance/bunk-calculator"
 import { generateRecentSessions } from "@/lib/attendance/sessions"
 
 // GET /api/attendance/summary — attendance % + bunk stats for ALL of the
@@ -58,11 +63,17 @@ export async function GET() {
       manualTotalAdjust: true,
     },
   })
-  const [records, allSettings, profile] = await Promise.all([
+  const [rows, off, allSettings, profile] = await Promise.all([
     prisma.attendanceRecord.findMany({
       where: { userId },
-      select: { subjectId: true, status: true, sessionStatus: true },
+      select: {
+        subjectId: true,
+        status: true,
+        sessionStatus: true,
+        date: true,
+      },
     }),
+    holidayDays(userId),
     prisma.attendanceSetting.findMany({
       where: { subjectId: { in: subjects.map((s) => s.id) } },
     }),
@@ -71,6 +82,7 @@ export async function GET() {
       select: { minAttendancePct: true },
     }),
   ])
+  const records = cancelOnHolidays(rows, off)
   const thresholdMap: Record<string, number> = {}
   for (const s of allSettings) {
     thresholdMap[s.subjectId] = s.minThreshold

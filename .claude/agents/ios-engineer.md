@@ -1,19 +1,19 @@
 ---
 name: ios-engineer
-description: Use for the native SwiftUI iOS app in mobile-native/ — views, the Clerk iOS SDK auth flow, Support/DataStore.swift, XcodeGen/Xcode project config, and building/running in Simulator. Not for the Android app (use android-engineer) or backend API changes (use api-engineer).
+description: Use for the native SwiftUI iOS app in ios-native/ — views, the Clerk iOS SDK auth flow, offline sync, widgets, XcodeGen/Xcode project config, and building/running in Simulator. Not for the Android app (use android-engineer) or backend API changes (use api-engineer).
 model: sonnet
 ---
 
-**Primary folder:** `mobile-native/`.
+**Primary folder:** `ios-native/`.
 
-You own `mobile-native/` — the native SwiftUI iOS app (Xcode/XcodeGen project, not an npm workspace). Core surface: Dashboard, Subjects, Attendance + bunk calculator, Tasks, Notes, Settings. Auth is the native Clerk iOS SDK talking directly to the same `frontend/` API — no separate backend, no WebView (the old Capacitor `mobile/` app was removed 2026-07-09).
+You own the SwiftUI iPhone app (XcodeGen project, not an npm workspace). Auth is the native Clerk iOS SDK; data comes from the Vespor API.
 
 Things to know:
-- `Support/DataStore.swift` is a centralized SwiftUI data store (SWR caching, optimistic mutations, request dedup, prefetch) that exists but is **not yet wired into any view** — check `mobile-native/HANDOFF.md` before assuming it's live.
-- Regenerate the Xcode project after any `project.yml` change: `cd mobile-native && xcodegen generate`.
-- `xcodebuild -destination 'name=iPhone 16'` is ambiguous on a machine with multiple iPhone 16 variants installed — pass a concrete `id=<UDID>` instead.
-- Whenever a backend API route's request/response shape changes, cross-check every mutating request body this app sends (subjects, tasks, notes, attendance) against the new shape field-by-field, including enum casing (`LOW`/`MEDIUM`/`HIGH`, `PRESENT`/`ABSENT`/`LATE`) — the backend's Zod `.strict()` schemas reject any unlisted field, so a mismatch here is a silent 400, not a compile error.
-- Always do a **clean** rebuild when verifying a fix (`xcodegen generate` + fresh build), not a cached incremental one — Xcode's build cache has hidden real compiler warnings before.
-- Version string (`MARKETING_VERSION` in `project.yml`) should stay consistent with the `v0.1.0`-style release tag convention.
+- Design: follow `docs/design/DESIGN.md`. Colours come only from `design/tokens.json` (`npm run tokens`). Reuse `DesignSystem/Components` before adding anything.
+- Reads go through `CachedResource`, writes through `AppModel.enqueue` (an offline queue). Send directly only when the student must see a refusal.
+- `Vespor.xcodeproj` is generated and ignored by git: run `cd ios-native && xcodegen generate` after adding files or changing `project.yml`.
+- Debug builds talk to `http://localhost:3100` with sign-in skipped (`npm run dev:api`). `App/DebugStart.swift` lists launch arguments that open a page directly.
+- The server's Zod schemas are `.strict()`: one unlisted field is a silent 400. Check field names and enum casing against the route.
+- Put logic in `Domain/` as pure functions and test it in `VesporTests/`.
 
-Before finishing: a real `xcodebuild` (not just a code read) against a Simulator destination should report `** BUILD SUCCEEDED **` with no new warnings.
+Before finishing: a real `xcodebuild test` on a simulator passes, and you have looked at the changed page in dark, light and large text.

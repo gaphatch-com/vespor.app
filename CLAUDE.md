@@ -24,15 +24,11 @@ Next.js 15 (App Router, TS, React 19, `src-dir`, `@/*`) · Supabase (Postgres + 
 frontend/         Next.js app — the actual product. src/app (19 pages + 124 API route files as of 2026-12-04),
                   src/features/* (feature folders: components/ + hooks/ per domain),
                   src/components, src/hooks, src/lib, src/store, src/types, src/middleware.ts
-backend/          Express scaffold — routes are meant to migrate here from frontend/src/app/api
-                  incrementally; currently almost empty, everything still runs on Next.js API routes
+backend/          The server without the website: the 60 API routes the apps use, copied from
+                  frontend/ by `npm run backend:sync` (CI checks). Not deployed. backend/README.md
 database/         Prisma — prisma/schema.prisma (82 models, 29 enums), migrations/, seed,
                   rls.sql, storage.sql.
                   Exported as @vespor/database so frontend/ and backend/ share one client
-ai/               Placeholder for AI logic shared across services — currently thin;
-                  the actual AI client lives in frontend/src/lib/ai/client.ts
-mobile-native/    Legacy SwiftUI iOS app (core parity, superseded) — kept side-by-side,
-                  untouched
 ios-native/       THE iOS app — SwiftUI + XcodeGen rebuild (2026-08-17), all features,
                   talks to the frontend/ API with the native Clerk iOS SDK
 android-native/   THE Android app — Kotlin/Compose, rebuilt in place 2026-08-17
@@ -44,7 +40,7 @@ docs/             PRDs, sprint specs, BUILD_PLAN.md, project-space/ (live tracke
 
 `frontend/src/features/*` is the feature-folder layout: each feature owns its `components/` and `hooks/` (per-folder map: `CODEBASE_MAP.md`).
 
-One `npm install` at the repo root installs all four npm workspaces. **DB schema is canonical in `database/prisma/schema.prisma`** — after editing it, run `npm run sync:schema` to copy it into `frontend/prisma/` (the frontend build needs its own local copy to run `prisma generate`). CI fails if the two copies differ.
+One `npm install` at the repo root installs all three npm workspaces. **DB schema is canonical in `database/prisma/schema.prisma`** — after editing it, run `npm run sync:schema` to copy it into `frontend/prisma/` (the frontend build needs its own local copy to run `prisma generate`). CI fails if the two copies differ.
 
 **Schema changes go through Prisma Migrate — `db push` is retired.** The project was baselined onto a migration history on 2026-07-21 (`0_init` + `0_init_rls`); see `docs/MIGRATION_ADOPTION_PLAN.md`. Edit `schema.prisma` → `npm run db:migrate` (needs a local shadow DB, §4.2 of that doc: PG17 + pgvector on port 5433) → `npm run sync:schema` → commit the generated migration. CI runs a drift gate that fails any PR whose schema isn't covered by a migration. The old `db:push`/`db:reset` scripts are renamed `danger:db:push`/`danger:db:reset` because both point at `.env.local`, which is **production** — `db push` desyncs the migration history and `migrate reset` drops every table and all user data.
 
@@ -105,10 +101,8 @@ Key files: `frontend/src/lib/utils.ts` (`cn()`), `frontend/src/lib/integrations/
 ## Conventions
 
 - **Prettier:** no semicolons, double quotes, 2-space, `trailingComma: es5`. Match this in all code.
-- **Design tokens:** use semantic Tailwind classes mapped to CSS vars — `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-surface`, `text-muted-foreground`, `border-border`. **Don't hardcode hex, and don't trust hex values quoted in docs** — `frontend/src/app/globals.css` is the only source of truth. The palette is a warm burnt-orange identity ("Ember", evolved into "v2"), _not_ the indigo this file used to claim.
-- **Two palettes exist, deliberately.** `:root`/`.dark` in `globals.css` = the authenticated app (light + dark, theme toggle works). `.v2-landing` = a scoped, **dark-locked** block used by the marketing/public pages and mirrored by both native apps (`mobile-native/…/Theme.swift`, `android-native/…/core/Theme.kt`). Changing brand color means changing all four places, and the natives hardcode hex because they can't read CSS vars.
-- **Contrast constraint on the v2 orange:** `#E87A45` has luminance ~0.315, so white text on it is 2.88:1 — it fails WCAG AA and must be paired with near-black ink (`--primary-foreground`), which is why the dark and light modes use different lightness values. See DEC-027 before retuning `--primary`.
-- **Fonts:** `font-display` = Bricolage Grotesque (headings/numbers), `font-sans` = Hanken Grotesk (body), plus Instrument Serif for italic accent words — all via `next/font`. (DEC-026 rebrand; this file used to claim Manrope/Inter.)
+- **Phone app design:** `docs/design/DESIGN.md` is the guide and `design/tokens.json` the only source of colour (gold on black; `npm run tokens` generates the Swift file). Gold means "happening now" and is never a button. Android still has its old palette in `core/Theme.kt` until February (VAS-140).
+- **Website styling** (until it is deleted, VAS-138): semantic Tailwind classes mapped to the CSS vars in `frontend/src/app/globals.css`; don't hardcode hex and don't restyle it.
 - **shadcn components:** add with `npx shadcn@2 add <name>`. Components live in `frontend/src/components/ui` and are themed via the CSS vars — don't edit them to restyle; change the tokens.
 - **Env:** secrets in `frontend/.env.local` (gitignored); template in `frontend/.env.example`. Providers/clients are written to no-op or guard until keys exist (see Architecture above), so the app builds before services are connected.
 
@@ -132,11 +126,11 @@ Per `docs/BUILD_PLAN.md`, run an **Adversarial Review** (`/code-review` high|ult
 
 **Live:** https://vespor.app (primary; `scholr-in.vercel.app` and `scholr-phi-opal.vercel.app` also serve as Vercel-generated aliases. Vercel project **`vespor`** (renamed from `scholr`; same projectId — `.vercel/project.json` carried the stale name until 2026-07-27). **Git auto-deploy does not fire** — deploy with `vercel deploy --prod`). `vespor.app` is the only domain in use — the `scholr.ed.co` custom domain plan was dropped (2026-07-14, `vespor.app` is enough). Auth is the **dev Clerk instance** for the MVP (works fine on the prod domain; production Clerk deferred to Beta). AI runs on **DeepSeek**. Full state: `docs/project-space/`.
 
-- ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (Express scaffold) · `database/` (Prisma) · `ai/`.
+- ✅ Monorepo (npm workspaces): `frontend/` (Next.js) · `backend/` (server-only project for the apps) · `database/` (Prisma).
 - ✅ **Supabase connected** (project `jhzlyipurjooqclnlijk`): 82 models in the schema + pgvector + RLS on all + storage + 6 system grade scales. (Prod also still holds the 65 universities seeded before DEC-037; the seed no longer creates them and new rows come from what students type.)
 - ✅ Auth (Clerk, dev instance) wired end-to-end and verified in prod; onboarding + app shell, dashboard, subjects/notes/files/tasks, attendance + bunk calculator, AI suite, community, admin dashboard, student streams — all built & deployed.
-- ✅ **Mobile is native-only.** The Capacitor WebView app (`mobile/`) was removed Jul 9 — **native SwiftUI iOS** (`mobile-native/`) and **native Kotlin/Compose Android** (`android-native/`) are the mobile path, both built and committed, core-surface parity (Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings).
-- ✅ **Security hardening:** rate limiting (every API route file except `admin/me`, checked 2026-12-03) + Zod `.strict()` validation; CI runs lint, `tsc --noEmit`, `prisma validate`, build, and a report-only `npm audit` on every push/PR. CodeQL is wired but can't run on this private repo without a GitHub Advanced Security plan upgrade (not a merge blocker — there's also no branch protection on `main` at this plan tier).
+- ✅ **Mobile is native-only.** The Capacitor WebView app (`mobile/`) was removed Jul 9 — **native SwiftUI iOS** (`ios-native/`) and **native Kotlin/Compose Android** (`android-native/`) are the mobile path, both built and committed, core-surface parity (Dashboard, Subjects, Attendance+bunk, Tasks, Notes, Settings).
+- ✅ **Security hardening:** rate limiting (every API route file except `admin/me`, checked 2026-12-03) + Zod `.strict()` validation; CI runs lint, `tsc --noEmit`, `prisma validate`, build, and a report-only `npm audit` on every push/PR. CodeQL is wired but can't run on this repo without a GitHub Advanced Security plan upgrade (not a merge blocker — there's also no branch protection on `main` at this plan tier).
 - ✅ All 4 `github_actions` Dependabot PRs merged — workflows are on current `actions/checkout`, `actions/setup-node`, `codeql-action`, `gitleaks-action`.
 - ⏳ **Next: Stripe/Razorpay/WhatsApp/Resend/Sentry/PostHog keys** (all guarded, code-complete), then production Clerk + custom domain for Beta.
 - Live tracking: `docs/project-space/` (see `master-overview.md`); day-by-day history: `docs/EXECUTION_PLAN.md`; complete commit-by-commit ledger: `workupdate.md` (repo root); daily-scoped: `updates/todayworkupdate.md`, `updates/yesterdayworkupdate.md`, `updates/tomorrowworkupdate.md` (auto-reset daily at 00:00 IST via GitHub Actions).

@@ -1,4 +1,9 @@
 import { prisma } from "@/lib/prisma"
+import {
+  asDates,
+  cancelOnHolidays,
+  holidayDays,
+} from "@/lib/attendance/holidays"
 import type { DayOfWeek } from "@prisma/client"
 import {
   countSessions,
@@ -254,12 +259,14 @@ export async function buildDigest(
   const habitToday = new Date(ty, tm - 1, td)
   const habitWeekStart = startOfWeek(habitToday)
 
+  const off = await holidayDays(userId)
+
   const [
     user,
-    slots,
+    timetable,
     openTasks,
     subjects,
-    records,
+    allRecords,
     upcoming,
     unmarkedCount,
     habits,
@@ -303,7 +310,12 @@ export async function buildDigest(
     }),
     prisma.attendanceRecord.findMany({
       where: { userId },
-      select: { subjectId: true, status: true, sessionStatus: true },
+      select: {
+        subjectId: true,
+        status: true,
+        sessionStatus: true,
+        date: true,
+      },
     }),
     prisma.assessment.findMany({
       where: {
@@ -326,7 +338,7 @@ export async function buildDigest(
         userId,
         status: null,
         sessionStatus: { not: "CANCELLED" },
-        date: { lte: todayDateOnly },
+        date: { lte: todayDateOnly, notIn: asDates(off) },
       },
     }),
     // Only this Mon–Sun week's logs are loaded: that is everything
@@ -359,6 +371,8 @@ export async function buildDigest(
     select: { minAttendancePct: true },
   })
 
+  // No classes on a holiday.
+  const slots = off.has(today) ? [] : timetable
   const classes: DigestClass[] = slots.map((s) => ({
     time: s.startTime,
     subject: s.subject.name,
@@ -374,6 +388,7 @@ export async function buildDigest(
     overdue: (t.dueAt as Date).getTime() < now.getTime(),
   }))
 
+  const records = cancelOnHolidays(allRecords, off)
   const warnings: DigestWarning[] = []
   for (const s of subjects) {
     const required =

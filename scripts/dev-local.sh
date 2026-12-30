@@ -65,4 +65,5 @@ echo "  sign-in  : skipped, acting as $DEV_AUTH_EMAIL ($DEV_AUTH_PLAN)"
 echo
 
 cd "$ROOT"
-exec npm run dev -w frontend -- -p "$PORT"
+# VESPOR_WORKSPACE=backend runs the server-only project (npm run dev:api).
+exec npm run dev -w "${VESPOR_WORKSPACE:-frontend}" -- -p "$PORT"

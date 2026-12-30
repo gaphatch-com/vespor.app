@@ -10,6 +10,9 @@
 - `project-space/DECISIONS.md` — every decision + why
 - `project-space/RISKS.md`, `project-space/BUGS.md`, `project-space/FEATURES.md` — live trackers
 
+## How does it look?
+- `design/DESIGN.md` — the design of the phone apps, with pictures
+
 ## How do we build it?
 - `BUILD_PLAN.md` — roadmap, agents, skills, service setup, risks
 - `MIGRATION_ADOPTION_PLAN.md` — Prisma migrations are the only schema path

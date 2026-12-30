@@ -56,6 +56,36 @@ enum TaskList {
     }
   }
 
+  enum Group: Int, CaseIterable {
+    case overdue, today, week, later, undated
+
+    var title: String {
+      switch self {
+      case .overdue: return "Overdue"
+      case .today: return "Today"
+      case .week: return "Next 7 days"
+      case .later: return "Later"
+      case .undated: return "No date"
+      }
+    }
+  }
+
+  static func group(_ task: TaskItem, now: Date = .now, calendar: Calendar = .current) -> Group {
+    guard let due = task.dueAt else { return .undated }
+    if due < now { return .overdue }
+    if calendar.isDate(due, inSameDayAs: now) { return .today }
+    let week = calendar.date(byAdding: .day, value: 8, to: calendar.startOfDay(for: now)) ?? now
+    return due < week ? .week : .later
+  }
+
+  /// Open tasks by when they need doing; empty groups are left out.
+  static func grouped(
+    _ tasks: [TaskItem], now: Date = .now, calendar: Calendar = .current
+  ) -> [(group: Group, tasks: [TaskItem])] {
+    let groups = Dictionary(grouping: sorted(tasks)) { group($0, now: now, calendar: calendar) }
+    return Group.allCases.compactMap { g in groups[g].map { (g, $0) } }
+  }
+
   static func apply(_ op: Operation, to tasks: [TaskItem]) -> [TaskItem] {
     var list = tasks
     switch op {

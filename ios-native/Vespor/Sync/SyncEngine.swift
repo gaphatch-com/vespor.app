@@ -41,7 +41,8 @@ protocol OutboxTransport: Sendable {
 /// Rules: strictly FIFO. A transient failure stops the drain (later writes
 /// must not overtake an earlier one) and schedules a retry with exponential
 /// backoff. A permanent failure parks the item as failed for the user to
-/// retry or discard, and the drain moves on.
+/// retry or discard, and the drain moves on. A write the server keeps
+/// erroring on is parked too, so it cannot hold up everything behind it.
 actor SyncEngine {
   struct Summary: Equatable {
     var sent = 0
@@ -57,7 +58,7 @@ actor SyncEngine {
   private let store: OutboxStore
   private let transport: OutboxTransport
   private let clock: () -> Date
-  private var draining = false
+  private var running: Task<Summary, Never>?
 
   init(store: OutboxStore, transport: OutboxTransport, clock: @escaping () -> Date = Date.init) {
     self.store = store
@@ -70,11 +71,18 @@ actor SyncEngine {
     min(pow(2, Double(min(attempts, 20))), 300)
   }
 
+  /// Server errors in a row before a write is parked as failed.
+  static let maxServerAttempts = 8
+  /// Being offline is not the write's fault, so it never uses up its attempts.
+  private static let offlineAttemptsCap = 5
+
   /// Worth retrying later, as opposed to a request the server will never accept.
   static func isTransient(_ error: APIError) -> Bool {
     switch error {
-    case .offline, .unauthorized, .launchGate, .rateLimited, .notConfigured, .notModified:
+    case .offline, .unauthorized, .launchGate, .rateLimited, .notConfigured, .notModified, .cancelled:
       return true
+    case .server(409, "request_in_progress"):
+      return true // the first try is still being handled; ask again shortly
     case let .server(status, _):
       return status == 0 || status == 408 || status >= 500
     case .proRequired, .decoding:
@@ -94,17 +102,27 @@ actor SyncEngine {
     if shouldDrain { _ = await drain() }
   }
 
+  /// Send everything that is due. Callers that arrive while a drain is running
+  /// wait for it, then send whatever was queued meanwhile, so `drain()` then
+  /// reload always reads the server's state after the write.
+  ///
+  /// `ignoringBackoff`: the network just came back or the app was reopened, so
+  /// waiting out an earlier failure's delay would only show old data.
   @discardableResult
-  func drain() async -> Summary {
-    // Actor methods can re-enter at each await; one drain at a time.
-    guard !draining else { return Summary() }
-    draining = true
-    defer { draining = false }
+  func drain(ignoringBackoff: Bool = false) async -> Summary {
+    while let running { _ = await running.value }
+    let task = Task { await run(ignoringBackoff: ignoringBackoff) }
+    running = task
+    return await task.value
+  }
 
+  private func run(ignoringBackoff: Bool) async -> Summary {
+    defer { running = nil }
     var summary = Summary()
-    for var item in await store.all() where item.state == .pending {
+    // Read the queue again each time: writes are added while others are sent.
+    while var item = await store.all().first(where: { $0.state == .pending }) {
       let now = clock()
-      if item.nextAttemptAt > now {
+      if item.nextAttemptAt > now, !ignoringBackoff {
         summary.stopped = true
         break
       }
@@ -114,9 +132,27 @@ actor SyncEngine {
         summary.sent += 1
       } catch {
         let apiError = error as? APIError ?? .server(status: 0, message: nil)
+        if item.method == "DELETE", case .server(404, _) = apiError {
+          // Already gone, which is what was asked for.
+          await store.delete(id: item.id)
+          summary.sent += 1
+          continue
+        }
         item.lastError = apiError.userMessage
         if Self.isTransient(apiError) {
-          item.attempts += 1
+          if apiError == .cancelled {
+            summary.stopped = true
+            break
+          }
+          item.attempts = Self.countsAsServerFailure(apiError)
+            ? item.attempts + 1
+            : max(item.attempts, min(item.attempts + 1, Self.offlineAttemptsCap))
+          if item.attempts >= Self.maxServerAttempts {
+            item.state = .failed
+            await store.update(item)
+            summary.failed += 1
+            continue
+          }
           var wait = Self.backoff(attempts: item.attempts)
           if case let .rateLimited(retryAfter?) = apiError { wait = TimeInterval(retryAfter) }
           item.nextAttemptAt = now.addingTimeInterval(wait)
@@ -131,6 +167,18 @@ actor SyncEngine {
       }
     }
     return summary
+  }
+
+  private static func countsAsServerFailure(_ error: APIError) -> Bool {
+    switch error {
+    case .server, .notConfigured: return true
+    default: return false
+    }
+  }
+
+  /// When the next waiting write may be tried, or nil when nothing is waiting.
+  func nextAttempt() async -> Date? {
+    await store.all().first { $0.state == .pending }?.nextAttemptAt
   }
 
   func retry(id: UUID) async {

@@ -3,7 +3,7 @@
 Last updated: 2026-07-09
 
 Engineer's handoff for the **native Kotlin / Jetpack Compose** Android app — the
-Android counterpart to the native SwiftUI iOS app in [`../mobile-native/`](../mobile-native).
+Android counterpart to the native SwiftUI iOS app in [`../ios-native/`](../ios-native).
 For user-facing docs see [`README.md`](./README.md).
 
 ---
@@ -76,7 +76,7 @@ adb shell am start -n com.vespor.android/.MainActivity
 
 The Clerk **dev publishable key** ships in `gradle.properties`
 (`VESPOR_CLERK_PUBLISHABLE_KEY`). Publishable keys are safe to embed in a client
-(they already ship in the web bundle and in `mobile-native`). To gate auth behind
+(they already ship in the web bundle and in `ios-native`). To gate auth behind
 the setup screen instead, blank that value (or pass `-PVESPOR_CLERK_PUBLISHABLE_KEY=`);
 `Clerk` is never initialized while the key is absent (same "guard until keys
 exist" convention as the web + iOS apps).
@@ -155,7 +155,7 @@ android-native/
   models loading/loaded/failed.
 - **`SessionStore`** loads `/api/user/me` once and is provided via `LocalSession`
   for the greeting / settings / plan.
-- **Design tokens** mirror `frontend/src/app/globals.css` + `mobile-native`'s
+- **Design tokens** mirror `frontend/src/app/globals.css` + `ios-native`'s
   `Theme.swift` — change tokens in `core/Theme.kt`, not individual screens.
 - **`SubjectCache`** lets detail screens (opened by id from the nav graph) render a
   subject without re-fetching the list.
@@ -203,7 +203,7 @@ android-native/
 ## 9. Quick reference
 
 - User docs: [`README.md`](./README.md)
-- iOS counterpart (native SwiftUI): [`../mobile-native/`](../mobile-native)
+- iOS counterpart (native SwiftUI): [`../ios-native/`](../ios-native)
 - Capacitor app (shipped MVP mobile): [`../mobile/`](../mobile)
 - Web/backend source of truth: repo root `CLAUDE.md`, `docs/project-space/`
 - Live backend: https://vespor.app (dev Clerk instance)

@@ -27,7 +27,7 @@ _Started: 2026-07-04 · Keep this updated as work happens._
 | [`DECISIONS.md`](./DECISIONS.md) | Decision log (ADR) — key choices + the **why** | A notable product/tech decision is made |
 | [`RISKS.md`](./RISKS.md) | Risk register — likelihood, impact, mitigation | A risk appears or its status changes |
 | [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) | Go/no-go gates for MVP + Beta | Approaching a milestone |
-| [`WIREFRAMES.md`](./WIREFRAMES.md) | Text/ASCII layouts + screen inventory of the app | A screen's layout changes |
+| [`../design/DESIGN.md`](../design/DESIGN.md) | The design of the phone apps | The look or a page's layout changes |
 | [`FEEDBACK.md`](./FEEDBACK.md) | User/tester feedback: source, type, theme, action | Any feedback comes in |
 | [`GLOSSARY.md`](./GLOSSARY.md) | Shared vocabulary (stream, mode, bunk calc, guarded…) | A new term needs defining |
 | [`areas/frontend.md`](./areas/frontend.md) | Frontend: built / changed / to-do | Frontend work happens |

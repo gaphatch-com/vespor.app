@@ -18,6 +18,9 @@ final class APIClient: @unchecked Sendable {
   let baseURL: URL
   private let tokenProvider: TokenProvider
   private let session: URLSession
+  /// Runs before each cached read. The app sends its queued writes here, so a
+  /// refresh never brings back the state from before them.
+  var beforeRead: (@Sendable () async -> Void)?
 
   init(baseURL: URL, tokenProvider: TokenProvider, session: URLSession = .shared) {
     self.baseURL = baseURL
@@ -66,6 +69,7 @@ final class APIClient: @unchecked Sendable {
   func getConditionalRaw(
     _ path: String, query: [String: String] = [:], etag: String?
   ) async throws -> Conditional<Data> {
+    await beforeRead?()
     var request = try makeRequest("GET", path, query: query)
     if let etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
     do {
@@ -114,6 +118,11 @@ final class APIClient: @unchecked Sendable {
     // its own response cache, and a URLCache hit right after a write would
     // show the student their old data, so every request goes to the network.
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+    // Reads give up after 20 s instead of URLSession's 60 s, so a stalled
+    // request (a cold server, a weak signal) doesn't hold pull-to-refresh
+    // spinning; the cached copy stays up. Writes keep the default: AI
+    // generation legitimately takes longer, and the outbox retries anyway.
+    if method == "GET" { request.timeoutInterval = 20 }
     request.httpMethod = method
     request.setValue("application/json", forHTTPHeaderField: "Accept")
     return request

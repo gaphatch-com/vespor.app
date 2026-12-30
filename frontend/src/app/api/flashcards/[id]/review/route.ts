@@ -2,7 +2,12 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/auth/rate-limit"
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/auth/rate-limit"
+import { withIdempotency } from "@/lib/idempotency"
 import { scheduleSm2 } from "@/features/ai/srs"
 
 type Params = { params: Promise<{ id: string }> }
@@ -36,6 +41,13 @@ export async function POST(req: Request, { params: routeParams }: Params) {
   )
   if (!limit.allowed) return rateLimitResponse(limit)
 
+  // A retry after a dropped connection must not grade the same card twice.
+  return withIdempotency(req, userId, "flashcards:review", () =>
+    reviewCard(req, userId, params.id)
+  )
+}
+
+async function reviewCard(req: Request, userId: string, cardId: string) {
   let raw: unknown
   try {
     raw = await req.json()
@@ -50,7 +62,7 @@ export async function POST(req: Request, { params: routeParams }: Params) {
 
   // Flashcard has no direct userId — verify ownership via its deck.
   const card = await prisma.flashcard.findFirst({
-    where: { id: params.id, deck: { userId } },
+    where: { id: cardId, deck: { userId } },
     select: { id: true, intervalDays: true, ease: true, reps: true },
   })
   if (!card) {

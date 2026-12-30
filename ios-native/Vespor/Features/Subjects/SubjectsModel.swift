@@ -8,6 +8,21 @@ import SwiftUI
 @Observable
 final class SubjectsModel {
   let summary = CachedResource<[SubjectAttendance]>(path: "api/attendance/summary")
+  let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
+  let holidays = CachedResource<[Holiday]>(path: "api/holidays")
+
+  /// The timetable behind "next class" on the cards.
+  func loadTimetable(using app: AppModel) async {
+    async let a: Void = slots.load(api: app.api, cache: app.cache)
+    await holidays.load(api: app.api, cache: app.cache)
+    await a
+  }
+
+  func nextClass(_ subjectId: String) -> String? {
+    NextClass.text(
+      subjectId: subjectId, slots: slots.value ?? [], daysOff: Set((holidays.value ?? []).map(\.dayKey))
+    )
+  }
 
   func load(using app: AppModel) async {
     await summary.load(api: app.api, cache: app.cache)
@@ -50,8 +65,8 @@ extension SessionRecord.Mark {
 
   var chipTone: Chip.Tone {
     switch self {
-    case .present, .late, .excused: return .mint
-    case .absent: return .coral
+    case .present, .late, .excused: return .safe
+    case .absent: return .critical
     }
   }
 
@@ -69,7 +84,7 @@ extension SessionRecord {
   /// The session's state as a short phrase with an icon, never colour alone.
   var statusLabel: (text: String, systemImage: String, tone: Chip.Tone) {
     if sessionStatus == .cancelled { return ("Cancelled", "slash.circle", .neutral) }
-    guard let status else { return ("Not marked", "questionmark", .butter) }
+    guard let status else { return ("Not marked", "questionmark", .neutral) }
     return (status.label, status.systemImage, status.chipTone)
   }
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { asDates, holidayDays } from "@/lib/attendance/holidays"
 import { getCurrentUserId, serviceConfigured } from "@/lib/auth/api-auth"
 import {
   checkRateLimit,
@@ -45,12 +46,13 @@ export async function GET() {
   const today = new Date()
   today.setUTCHours(0, 0, 0, 0)
 
+  const off = await holidayDays(userId)
   const sessions = await prisma.attendanceRecord.findMany({
     where: {
       userId,
       status: null,
       sessionStatus: { not: "CANCELLED" },
-      date: { lte: today },
+      date: { lte: today, notIn: asDates(off) },
     },
     orderBy: [{ date: "desc" }, { startTime: "asc" }],
     take: MAX_ROWS,

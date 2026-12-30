@@ -78,6 +78,14 @@ final class MarksModel {
     await reloadIfSynced(using: app)
   }
 
+  func delete(_ assessment: Assessment, subjectId: String, using app: AppModel) async {
+    guard !Self.isLocal(assessment.id) else { return }
+    await update(subjectId, cache: app.cache) { $0.assessments.removeAll { $0.id == assessment.id } }
+    struct Empty: Encodable {}
+    await app.enqueue(method: "DELETE", path: "api/assessments/\(assessment.id)", body: Empty())
+    await reloadIfSynced(using: app)
+  }
+
   func setCredits(_ credits: Double?, subjectId: String, using app: AppModel) async {
     await update(subjectId, cache: app.cache) { $0.subject.creditHours = credits }
     struct Body: Encodable {
@@ -133,7 +141,8 @@ enum MarksFormat {
   }
 
   static func number(_ value: Double) -> String {
-    value.rounded() == value ? "\(Int(value))" : String(format: "%.1f", value)
+    // Two places: rounding 7.25 to 7.3 here would save 7.3 on the next edit.
+    value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
   }
 
   static func cgpa(_ value: Double?) -> String {
@@ -144,42 +153,6 @@ enum MarksFormat {
 
 // MARK: - Card on the Subjects list
 
-/// "Marks and GPA" at the top of Subjects: the CGPA, or how to get one.
-struct MarksSummaryCard: View {
-  let overview: MarksOverview?
-
-  var body: some View {
-    Card {
-      HStack(spacing: VesporSpace.lg) {
-        Image(systemName: "graduationcap.fill")
-          .font(.title2)
-          .foregroundStyle(VesporColor.mintDeep)
-          .frame(width: 48, height: 48)
-          .background(VesporColor.mint.opacity(0.18), in: Circle())
-          .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 2) {
-          Text("Marks and GPA").vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-          Text(detail).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).multilineTextAlignment(.leading)
-        }
-        Spacer(minLength: 0)
-        if let cgpa = overview?.cgpa {
-          Text(MarksFormat.cgpa(cgpa)).vesporFont(.title).monospacedDigit().foregroundStyle(VesporColor.ink)
-        }
-        Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
-      }
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Marks and GPA. \(overview?.cgpa.map { "CGPA \(MarksFormat.cgpa($0)). " } ?? "")\(detail)")
-    .accessibilityAddTraits(.isButton)
-  }
-
-  private var detail: String {
-    guard let overview else { return "Your assessments and grades" }
-    if overview.cgpa == nil { return "Add results to see your CGPA" }
-    return "CGPA over \(MarksFormat.number(overview.gradedCredits)) graded credits"
-  }
-}
-
 // MARK: - All subjects
 
 struct MarksListView: View {
@@ -187,28 +160,23 @@ struct MarksListView: View {
   @State private var model = MarksModel()
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: VesporSpace.md) {
+    Page {
+      Group {
         if model.overview.isStale, model.overview.value != nil {
-          Banner(tone: .warning, message: "You're offline. Changes will sync when you're back.")
+          StaleBanner(error: model.overview.refreshError)
         }
         if let overview = model.overview.value {
-          Card {
-            VStack(alignment: .leading, spacing: VesporSpace.xs) {
-              Text(MarksFormat.cgpa(overview.cgpa)).vesporFont(.number).foregroundStyle(VesporColor.ink)
-              Text(overview.cgpa == nil
-                ? "No CGPA yet. Enter a subject's final grade to start it."
-                : "CGPA over \(MarksFormat.number(overview.gradedCredits)) graded credits")
-                .vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
-            }
+          VStack(alignment: .leading, spacing: VesporSpace.xs) {
+            Text(MarksFormat.cgpa(overview.cgpa)).vesporFont(.number).foregroundStyle(VesporColor.ink)
+            Text(overview.cgpa == nil
+              ? "No CGPA yet. Open a subject and enter its final grade to start it."
+              : "CGPA over \(MarksFormat.number(overview.gradedCredits)) graded credits")
+              .vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
           }
-          ForEach(overview.subjects) { s in
-            NavigationLink {
-              SubjectMarksView(model: model, subjectId: s.id)
-            } label: {
-              MarksSubjectRow(marks: s)
-            }
-            .buttonStyle(PressScale())
+          .accessibilityElement(children: .combine)
+          Rows(data: overview.subjects) { s in
+            NavigationLink { SubjectMarksView(model: model, subjectId: s.id) } label: { MarksSubjectRow(marks: s) }
+              .buttonStyle(PressScale())
           }
         } else if let error = model.overview.error {
           Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
@@ -218,11 +186,9 @@ struct MarksListView: View {
           LoadingView(label: "Loading marks")
         }
       }
-      .padding(.horizontal, VesporSpace.gutter)
-      .padding(.vertical, VesporSpace.lg)
     }
-    .background(VesporColor.bg)
-    .navigationTitle("Marks and GPA")
+    .navigationTitle("Marks")
+    .navigationBarTitleDisplayMode(.inline)
     .refreshable { await model.load(using: app) }
     .task { await model.load(using: app) }
     .onChange(of: app.syncStatus.pending) { old, new in
@@ -235,28 +201,34 @@ private struct MarksSubjectRow: View {
   let marks: MarksOverview.SubjectMarks
 
   var body: some View {
-    Card {
-      HStack(spacing: VesporSpace.md) {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(marks.subject.name).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
-            .multilineTextAlignment(.leading)
-          Text(summary).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted).multilineTextAlignment(.leading)
-        }
-        Spacer(minLength: 0)
-        if let letter = marks.result?.gradeLetter {
-          Chip(text: letter, tone: .mint)
-        }
-        Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
+    HStack(spacing: VesporSpace.md) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(marks.subject.name).vesporFont(.heading).foregroundStyle(VesporColor.ink)
+        Text(summary).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
       }
+      .multilineTextAlignment(.leading)
+      Spacer(minLength: 0)
+      if let letter = marks.result?.gradeLetter {
+        Text(letter).vesporFont(.title, weight: .heavy).foregroundStyle(VesporColor.ink)
+          .accessibilityLabel("Grade \(letter)")
+      }
+      Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VesporColor.inkMuted)
+        .accessibilityHidden(true)
     }
+    .frame(minHeight: 44)
+    .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
   }
 
   private var summary: String {
+    guard !marks.assessments.isEmpty else { return "No assessments yet" }
     let graded = marks.assessments.filter { $0.marksObtained != nil }.count
-    var parts = ["Internal \(MarksFormat.percent(marks.internal.percent))", "External \(MarksFormat.percent(marks.external.percent))"]
-    if marks.assessments.isEmpty { parts = ["No assessments yet"] } else { parts.append("\(graded) of \(marks.assessments.count) graded") }
-    return parts.joined(separator: " · ")
+    guard graded > 0 else { return "None of \(marks.assessments.count) graded yet" }
+    let parts = [
+      marks.internal.percent.map { "Internal \(MarksFormat.percent($0))" },
+      marks.external.percent.map { "External \(MarksFormat.percent($0))" },
+    ].compactMap { $0 }
+    return (parts + ["\(graded) of \(marks.assessments.count) graded"]).joined(separator: ", ")
   }
 }
 
@@ -305,6 +277,13 @@ struct SubjectMarksView: View {
               .frame(minHeight: 44)
             }
             .accessibilityHint(local ? "" : "Enter marks")
+            .swipeActions(edge: .trailing) {
+              if !local {
+                Button(role: .destructive) {
+                  Task { await model.delete(a, subjectId: subjectId, using: app) }
+                } label: { Label("Delete", systemImage: "trash") }
+              }
+            }
           }
           Button { adding = true } label: { Label("Add assessment", systemImage: "plus") }
             .frame(minHeight: 44)
@@ -330,6 +309,13 @@ struct SubjectMarksView: View {
             .vesporFont(.caption)
         }
         .listRowBackground(VesporColor.surface)
+      } else if model.overview.value != nil {
+        EmptyState(title: "Subject not found", message: "It may have been deleted.").listRowBackground(Color.clear)
+      } else if let error = model.overview.error {
+        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+          Task { await model.load(using: app) }
+        }
+        .listRowBackground(Color.clear)
       } else {
         LoadingView(label: "Loading marks").listRowBackground(Color.clear)
       }
@@ -340,6 +326,7 @@ struct SubjectMarksView: View {
     .navigationTitle(model.subject(subjectId)?.subject.name ?? "Marks")
     .navigationBarTitleDisplayMode(.inline)
     .task { if model.overview.value == nil { await model.load(using: app) } }
+    .refreshable { await model.load(using: app) }
     .sheet(item: $entering) { a in
       MarksEntrySheet(assessment: a) { marks in
         entering = nil
@@ -399,19 +386,24 @@ private struct MarksEntrySheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          HStack {
-            TextField("Marks", text: $text).keyboardType(.decimalPad)
-            Text("out of \(MarksFormat.number(assessment.maxMarks))").foregroundStyle(VesporColor.inkMuted)
+        Group {
+          Section {
+            HStack {
+              TextField("Marks", text: $text).keyboardType(.decimalPad)
+              Text("out of \(MarksFormat.number(assessment.maxMarks))").foregroundStyle(VesporColor.inkMuted)
+            }
+            if !valid {
+              Text("Enter a number from 0 to \(MarksFormat.number(assessment.maxMarks)).")
+                .vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
+          } footer: {
+            Text("Leave it empty to mark it not graded.")
           }
-          if !valid {
-            Text("Enter a number from 0 to \(MarksFormat.number(assessment.maxMarks)).")
-              .vesporFont(.caption).foregroundStyle(VesporColor.coral)
-          }
-        } footer: {
-          Text("Leave it empty to mark it not graded.")
         }
+        .listRowBackground(VesporColor.surface)
       }
+      .scrollContentBackground(.hidden)
+      .background(VesporColor.bg)
       .navigationTitle(assessment.title)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -440,15 +432,20 @@ private struct CreditsSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          TextField("Credits", text: $text).keyboardType(.decimalPad)
-          if !valid {
-            Text("Enter a number from 0 to 30.").vesporFont(.caption).foregroundStyle(VesporColor.coral)
+        Group {
+          Section {
+            TextField("Credits", text: $text).keyboardType(.decimalPad)
+            if !valid {
+              Text("Enter a number from 0 to 30.").vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
+          } footer: {
+            Text("Changing credits doesn't rewrite a grade already entered; that keeps the credits it had.")
           }
-        } footer: {
-          Text("Changing credits doesn't rewrite a grade already entered; that keeps the credits it had.")
         }
+        .listRowBackground(VesporColor.surface)
       }
+      .scrollContentBackground(.hidden)
+      .background(VesporColor.bg)
       .navigationTitle("Credits")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -484,31 +481,36 @@ private struct AssessmentEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section {
-          TextField("Title, for example Quiz 2", text: $title)
-          Picker("Type", selection: $type) {
-            ForEach(Assessment.types, id: \.self) { Text(Assessment.typeLabel($0)).tag($0) }
+        Group {
+          Section {
+            TextField("Title, for example Quiz 2", text: $title)
+            Picker("Type", selection: $type) {
+              ForEach(Assessment.types, id: \.self) { Text(Assessment.typeLabel($0)).tag($0) }
+            }
+            Picker("Counts toward", selection: $category) {
+              Text("Internal").tag("INTERNAL")
+              Text("External").tag("EXTERNAL")
+            }
+            .pickerStyle(.segmented)
           }
-          Picker("Counts toward", selection: $category) {
-            Text("Internal").tag("INTERNAL")
-            Text("External").tag("EXTERNAL")
+          Section {
+            LabeledContent("Out of") { TextField("10", text: $maxText).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+            LabeledContent("Marks (optional)") {
+              TextField("—", text: $marksText).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+            }
+            if !marksValid {
+              Text("Marks have to be between 0 and the total.").vesporFont(.caption).foregroundStyle(VesporColor.critical)
+            }
           }
-          .pickerStyle(.segmented)
+          Section {
+            Toggle("Date", isOn: $hasDate.animation())
+            if hasDate { DatePicker("On", selection: $date, displayedComponents: .date) }
+          }
         }
-        Section {
-          LabeledContent("Out of") { TextField("10", text: $maxText).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
-          LabeledContent("Marks (optional)") {
-            TextField("—", text: $marksText).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-          }
-          if !marksValid {
-            Text("Marks have to be between 0 and the total.").vesporFont(.caption).foregroundStyle(VesporColor.coral)
-          }
-        }
-        Section {
-          Toggle("Date", isOn: $hasDate.animation())
-          if hasDate { DatePicker("On", selection: $date, displayedComponents: .date) }
-        }
+        .listRowBackground(VesporColor.surface)
       }
+      .scrollContentBackground(.hidden)
+      .background(VesporColor.bg)
       .navigationTitle("New assessment")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {

@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The Mint button. One `.primary` per screen; siblings are `.outline` or
-/// `.ghost` (Phase 1 spec §2). Primary text is `onMint`, never white.
+/// The capsule button. At most one `.primary` per screen: the text colour with a
+/// background-coloured label. Siblings are `.secondary` (the raised surface) or
+/// `.ghost` (words only). Buttons are never gold.
 struct PillButton: View {
-  enum Style { case primary, outline, ghost }
+  enum Style { case primary, secondary, ghost }
 
   let title: String
   var systemImage: String?
@@ -22,18 +23,15 @@ struct PillButton: View {
         } else if let systemImage {
           Image(systemName: systemImage).imageScale(.medium)
         }
-        Text(title).vesporFont(.heading)
+        Text(title).vesporFont(.body, weight: .bold)
       }
       .foregroundStyle(foreground)
       .padding(.horizontal, VesporSpace.xl)
-      .frame(minHeight: 50)
+      .frame(minHeight: 48)
       .frame(maxWidth: fullWidth ? .infinity : nil)
       .background(background)
-      .overlay(
-        Capsule().strokeBorder(style == .outline ? VesporColor.line : .clear, lineWidth: 1.5)
-      )
       .clipShape(Capsule())
-      .opacity(isEnabled ? 1 : 0.5)
+      .opacity(isEnabled ? 1 : 0.4)
       .contentShape(Capsule())
     }
     .buttonStyle(PressScale())
@@ -43,16 +41,16 @@ struct PillButton: View {
 
   private var foreground: Color {
     switch style {
-    case .primary: return VesporColor.onMint
-    case .outline: return VesporColor.ink
-    case .ghost: return VesporColor.mintDeep
+    case .primary: return VesporColor.bg
+    case .secondary, .ghost: return VesporColor.ink
     }
   }
 
   @ViewBuilder private var background: some View {
     switch style {
-    case .primary: VesporColor.mint
-    case .outline, .ghost: Color.clear
+    case .primary: VesporColor.ink
+    case .secondary: VesporColor.raised
+    case .ghost: Color.clear
     }
   }
 }
@@ -71,7 +69,7 @@ struct PressScale: ButtonStyle {
 #Preview {
   VStack(spacing: 16) {
     PillButton(title: "Add a subject", systemImage: "plus") {}
-    PillButton(title: "Not now", style: .outline) {}
+    PillButton(title: "Not now", style: .secondary) {}
     PillButton(title: "Learn more", style: .ghost) {}
     PillButton(title: "Saving", isLoading: true, fullWidth: true) {}
   }

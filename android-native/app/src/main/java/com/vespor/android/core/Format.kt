@@ -7,7 +7,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Date / percent / byte formatting — mirrors mobile-native's Formatters.swift. */
+/** Date / percent / byte formatting — mirrors ios-native's Formatters.swift. */
 object Fmt {
   private val monthDay = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
   private val monthDayYear = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault())

@@ -6,13 +6,15 @@ import Foundation
 /// spec §10: the Android Clerk SDK is young; iOS mirrors the seam).
 struct ClerkTokenProvider: TokenProvider {
   func token(forceRefresh: Bool) async throws -> String? {
-    try await Self.fetch()
+    try await Self.fetch(skipCache: forceRefresh)
   }
 
+  /// `skipCache` on the retry after a 401: the cached JWT was rejected, so
+  /// handing the same one back would fail again.
   @MainActor
-  private static func fetch() async throws -> String? {
+  private static func fetch(skipCache: Bool) async throws -> String? {
     guard let session = Clerk.shared.session else { return nil }
-    return try await session.getToken()
+    return try await session.getToken(.init(skipCache: skipCache))
   }
 }
 

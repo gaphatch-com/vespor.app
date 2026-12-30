@@ -13,9 +13,12 @@ struct VesporWidgetsBundle: WidgetBundle {
   }
 }
 
-private let rounded = Font.Design.rounded
-
 // MARK: - Live Activity
+
+/// The Dynamic Island is black in light mode too, so it always takes the dark gold.
+private let islandGold = Color(
+  uiColor: UIColor(VesporColor.accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+)
 
 struct ClassLiveActivity: Widget {
   var body: some WidgetConfiguration {
@@ -28,35 +31,35 @@ struct ClassLiveActivity: Widget {
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           VStack(alignment: .leading, spacing: 2) {
-            Text(context.state.phase == .live ? "IN CLASS" : "NEXT CLASS")
-              .font(.system(size: 11, weight: .heavy, design: rounded)).foregroundStyle(VesporColor.mint)
-            Text(context.attributes.subject).font(.system(size: 16, weight: .heavy, design: rounded)).lineLimit(1)
+            Text(context.state.phase == .live ? "On now" : "Next class")
+              .font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text(context.attributes.subject).font(.system(size: 16, weight: .bold)).lineLimit(1)
           }
         }
         DynamicIslandExpandedRegion(.trailing) {
           VStack(alignment: .trailing, spacing: 2) {
             Text(context.state.phase == .live ? "Ends in" : "Starts in")
-              .font(.system(size: 11, weight: .bold, design: rounded)).foregroundStyle(.secondary)
-            ClassTimer(state: context.state).font(.system(size: 16, weight: .heavy, design: rounded))
+              .font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            ClassTimer(state: context.state).font(.system(size: 16, weight: .bold))
           }
         }
         DynamicIslandExpandedRegion(.bottom) {
           VStack(alignment: .leading, spacing: 6) {
             if let room = context.attributes.room {
-              Label(room, systemImage: "mappin.and.ellipse").font(.system(size: 13, weight: .semibold, design: rounded))
+              Text(room).font(.system(size: 13, weight: .medium))
             }
-            ClassProgress(state: context.state)
+            ClassProgress(state: context.state, tint: islandGold)
           }
         }
       } compactLeading: {
-        Image(systemName: context.state.phase == .live ? "book.fill" : "clock.fill").foregroundStyle(VesporColor.mint)
+        Image(systemName: context.state.phase == .live ? "book.fill" : "clock.fill").foregroundStyle(islandGold)
       } compactTrailing: {
-        ClassTimer(state: context.state).font(.system(size: 14, weight: .heavy, design: rounded)).frame(maxWidth: 52)
+        ClassTimer(state: context.state).font(.system(size: 14, weight: .bold)).frame(maxWidth: 52)
       } minimal: {
-        Image(systemName: "book.fill").foregroundStyle(VesporColor.mint)
+        Image(systemName: "book.fill").foregroundStyle(islandGold)
       }
       .widgetURL(URL(string: "vespor://subject/\(context.attributes.subjectId)"))
-      .keylineTint(VesporColor.mint)
+      .keylineTint(islandGold)
     }
   }
 }
@@ -74,13 +77,14 @@ private struct ClassTimer: View {
 
 private struct ClassProgress: View {
   let state: ClassActivityAttributes.ContentState
+  var tint = VesporColor.accent
 
   var body: some View {
     if state.phase == .live {
       ProgressView(timerInterval: state.start...state.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-        .tint(VesporColor.mint)
+        .tint(tint)
     } else {
-      ProgressView(value: 0).tint(VesporColor.mint)
+      ProgressView(value: 0).tint(tint)
     }
   }
 }
@@ -91,27 +95,27 @@ private struct LockScreenClassView: View {
   var body: some View {
     HStack(alignment: .center, spacing: 14) {
       ZStack {
-        Circle().fill(VesporColor.mint.opacity(0.18))
+        Circle().fill(VesporColor.raised)
         Image(systemName: context.state.phase == .live ? "book.fill" : "clock.fill")
-          .font(.system(size: 20, weight: .bold)).foregroundStyle(VesporColor.mintDeep)
+          .font(.system(size: 20, weight: .bold)).foregroundStyle(VesporColor.accent)
       }
       .frame(width: 46, height: 46)
 
       VStack(alignment: .leading, spacing: 3) {
-        Text(context.state.phase == .live ? "IN CLASS NOW" : "NEXT CLASS")
-          .font(.system(size: 11, weight: .heavy, design: rounded)).foregroundStyle(VesporColor.mintDeep)
+        Text(context.state.phase == .live ? "On now" : "Next class")
+          .font(.system(size: 12, weight: .medium)).foregroundStyle(VesporColor.inkMuted)
         Text(context.attributes.subject)
-          .font(.system(size: 18, weight: .heavy, design: rounded)).foregroundStyle(VesporColor.ink).lineLimit(1)
-        Text(times + (context.attributes.room.map { " · \($0)" } ?? ""))
-          .font(.system(size: 13, weight: .semibold, design: rounded)).foregroundStyle(VesporColor.inkMuted)
+          .font(.system(size: 18, weight: .bold)).foregroundStyle(VesporColor.ink).lineLimit(1)
+        Text(times + (context.attributes.room.map { ", \($0)" } ?? ""))
+          .font(.system(size: 13, weight: .semibold)).foregroundStyle(VesporColor.inkMuted)
         ClassProgress(state: context.state).padding(.top, 2)
       }
 
       VStack(alignment: .trailing, spacing: 2) {
         Text(context.state.phase == .live ? "Ends in" : "Starts in")
-          .font(.system(size: 11, weight: .bold, design: rounded)).foregroundStyle(VesporColor.inkMuted)
+          .font(.system(size: 12, weight: .medium)).foregroundStyle(VesporColor.inkMuted)
         ClassTimer(state: context.state)
-          .font(.system(size: 22, weight: .heavy, design: rounded)).foregroundStyle(VesporColor.ink)
+          .font(.system(size: 22, weight: .bold)).foregroundStyle(VesporColor.ink)
           .frame(width: 84, alignment: .trailing)
       }
     }
@@ -119,6 +123,6 @@ private struct LockScreenClassView: View {
   }
 
   private var times: String {
-    "\(context.attributes.startTime)–\(context.attributes.endTime)"
+    "\(context.attributes.startTime) to \(context.attributes.endTime)"
   }
 }

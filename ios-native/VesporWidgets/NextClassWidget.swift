@@ -45,29 +45,19 @@ struct NextClassView: View {
 
   private var phase: Phase { Phase(entry.model) }
 
-  private var cardStyle: CardBackground.Style {
-    switch phase {
-    case .live: return .mint
-    case .upcoming: return .butter
-    case .done, .stale: return .paper
-    }
-  }
-
   // MARK: Home screen
 
   private var small: some View {
     Hero(entry: entry, phase: phase, staticRender: familyOverride != nil)
-      .containerBackground(for: .widget) { CardBackground(style: cardStyle) }
+      .containerBackground(for: .widget) { CardBackground() }
   }
 
   private var medium: some View {
     HStack(spacing: 14) {
       Hero(entry: entry, phase: phase, staticRender: familyOverride != nil)
       DayRail(entry: entry)
-        .padding(10)
-        .background(.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
-    .containerBackground(for: .widget) { CardBackground(style: cardStyle) }
+    .containerBackground(for: .widget) { CardBackground() }
   }
 
   // MARK: Lock screen
@@ -76,7 +66,7 @@ struct NextClassView: View {
     switch phase {
     case let .live(c):
       VStack(alignment: .leading, spacing: 2) {
-        Text("NOW · \(c.subject)").font(WTheme.font(14, .heavy)).lineLimit(1)
+        Text("Now: \(c.subject)").font(WTheme.font(14, .bold)).lineLimit(1)
         if let start = entry.realDate(c.startTime), let end = entry.realDate(c.endTime) {
           HStack(spacing: 4) {
             Text(timerInterval: Date.now...max(end, .now), countsDown: true).monospacedDigit()
@@ -89,21 +79,21 @@ struct NextClassView: View {
       .widgetAccentable()
     case let .upcoming(c):
       VStack(alignment: .leading, spacing: 2) {
-        Text("\(c.startTime) · \(c.subject)").font(WTheme.font(14, .heavy)).lineLimit(1)
+        Text("\(c.startTime) \(c.subject)").font(WTheme.font(14, .bold)).lineLimit(1)
         if let start = entry.realDate(c.startTime) {
           HStack(spacing: 4) {
             Text("in")
             Text(timerInterval: Date.now...max(start, .now), countsDown: true).monospacedDigit()
-            if let room = c.room { Text("· \(room)") }
+            if let room = c.room { Text("in \(room)") }
           }
           .font(WTheme.font(12, .semibold))
         }
-        Text("\(entry.model.total - entry.model.done) classes left today").font(WTheme.font(11, .medium))
+        Text("\(entry.model.total - entry.model.done) left today").font(WTheme.font(11, .medium))
       }
       .widgetAccentable()
     case .done:
       VStack(alignment: .leading, spacing: 2) {
-        Label("Classes done", systemImage: "sparkles").font(WTheme.font(14, .heavy))
+        Label("Classes done", systemImage: "checkmark").font(WTheme.font(14, .bold))
         Text(entry.model.total == 0 ? "No classes today" : "\(entry.model.total) of \(entry.model.total) finished").font(WTheme.font(12, .semibold))
       }
     case .stale:
@@ -128,7 +118,7 @@ struct NextClassView: View {
         AccessoryWidgetBackground()
         VStack(spacing: 0) {
           Image(systemName: "clock.fill").font(.system(size: 11, weight: .bold))
-          Text(c.startTime).font(WTheme.font(13, .heavy)).minimumScaleFactor(0.7)
+          Text(c.startTime).font(WTheme.font(13, .bold)).minimumScaleFactor(0.7)
         }
       }
       .widgetAccentable()
@@ -144,8 +134,8 @@ struct NextClassView: View {
 
   @ViewBuilder private var inline: some View {
     switch phase {
-    case let .live(c): Text("Now · \(c.subject) until \(c.endTime)")
-    case let .upcoming(c): Text("\(c.startTime) · \(c.subject)")
+    case let .live(c): Text("\(c.subject) until \(c.endTime)")
+    case let .upcoming(c): Text("\(c.startTime) \(c.subject)")
     case .done: Text("No more classes today")
     case .stale: Text("Open Vespor")
     }
@@ -162,36 +152,35 @@ private struct Hero: View {
     VStack(alignment: .leading, spacing: 4) {
       switch phase {
       case let .live(c):
-        Pill(text: "In class", systemImage: "circle.fill", tint: VesporColor.mintDeep)
+        Heading(text: "On now", tint: VesporColor.accent)
         title(c)
         Spacer(minLength: 2)
         if let start = entry.realDate(c.startTime), let end = entry.realDate(c.endTime) {
           Text(timerInterval: Date.now...max(end, .now), countsDown: true)
-            .font(WTheme.font(24, .heavy)).monospacedDigit().foregroundStyle(WTheme.ink)
-          ClassBar(start: start, end: end, staticRender: staticRender)
+            .font(WTheme.font(24, .bold)).monospacedDigit().foregroundStyle(VesporColor.accent)
+          ClassBar(start: start, end: end, staticRender: staticRender, tint: VesporColor.accent)
         }
       case let .upcoming(c):
-        Pill(text: "Next · \(c.startTime)", systemImage: "clock.fill")
+        Heading(text: "Next at \(c.startTime)")
         title(c)
         Spacer(minLength: 2)
         if let start = entry.realDate(c.startTime) {
           HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text("in").font(WTheme.font(13, .bold)).foregroundStyle(WTheme.inkSoft)
+            Text("in").font(WTheme.font(13, .bold)).foregroundStyle(VesporColor.inkMuted)
             Text(timerInterval: Date.now...max(start, .now), countsDown: true)
-              .font(WTheme.font(24, .heavy)).monospacedDigit().foregroundStyle(WTheme.ink)
+              .font(WTheme.font(24)).monospacedDigit().foregroundStyle(VesporColor.ink)
           }
         }
         Text("\(entry.model.done) of \(entry.model.total) done today")
-          .font(WTheme.font(11, .bold)).foregroundStyle(WTheme.inkSoft)
+          .font(WTheme.font(11, .bold)).foregroundStyle(VesporColor.inkMuted)
           .contentTransition(.numericText(value: Double(entry.model.done)))
       case .done:
-        Pill(text: "Today", systemImage: "sparkles", tint: VesporColor.mintDeep)
+        Heading(text: "Today")
         Spacer(minLength: 0)
-        Image(systemName: "checkmark.seal.fill").font(.system(size: 30, weight: .bold)).foregroundStyle(VesporColor.mint)
-        Text(entry.model.total == 0 ? "No classes today" : "Classes done.")
-          .font(WTheme.font(17, .heavy)).foregroundStyle(WTheme.ink)
-        Text(entry.model.total == 0 ? "Enjoy the free day." : "Nice work.")
-          .font(WTheme.font(12, .semibold)).foregroundStyle(WTheme.inkSoft)
+        Text(entry.model.total == 0 ? "No classes" : "Classes done")
+          .font(WTheme.font(22)).foregroundStyle(VesporColor.ink)
+        Text(entry.model.total == 0 ? "A free day." : "\(entry.model.total) today.")
+          .font(WTheme.font(13, .medium)).foregroundStyle(VesporColor.inkMuted)
       case .stale:
         StaleView()
       }
@@ -202,13 +191,13 @@ private struct Hero: View {
   private func title(_ c: WidgetToday.ClassItem) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       Text(c.subject)
-        .font(WTheme.font(19, .heavy)).foregroundStyle(WTheme.ink)
+        .font(WTheme.font(19, .bold)).foregroundStyle(VesporColor.ink)
         .lineLimit(2).minimumScaleFactor(0.8)
         .id(c.id)
         .transition(.push(from: .bottom))
       if let room = c.room {
-        Label(room, systemImage: "mappin.and.ellipse")
-          .font(WTheme.font(12, .bold)).foregroundStyle(WTheme.inkSoft)
+        Text(room)
+          .font(WTheme.font(13, .medium)).foregroundStyle(VesporColor.inkMuted)
       }
     }
   }
@@ -222,22 +211,22 @@ private struct DayRail: View {
     let classes = classesForRail
     VStack(alignment: .leading, spacing: 7) {
       HStack {
-        Text("TODAY").font(WTheme.font(10, .heavy)).foregroundStyle(VesporColor.mintDeep)
+        Heading(text: "Today")
         Spacer()
-        Text("\(entry.model.done)/\(entry.model.total)")
-          .font(WTheme.font(10, .heavy)).foregroundStyle(WTheme.inkSoft)
+        Text("\(entry.model.done) of \(entry.model.total)")
+          .font(WTheme.font(12, .medium)).foregroundStyle(VesporColor.inkMuted)
           .contentTransition(.numericText(value: Double(entry.model.done)))
       }
       ForEach(classes, id: \.item.id) { row in
         HStack(spacing: 7) {
           Circle()
-            .fill(row.isDone ? VesporColor.mint : row.isNow ? WTheme.ink : Color.clear)
-            .overlay(Circle().stroke(row.isDone ? VesporColor.mint : WTheme.ink.opacity(0.35), lineWidth: 1.5))
+            .fill(row.isNow ? VesporColor.accent : row.isDone ? VesporColor.controlBorder : Color.clear)
+            .overlay(Circle().stroke(row.isNow ? VesporColor.accent : VesporColor.controlBorder, lineWidth: 1.5))
             .frame(width: 8, height: 8)
-          Text(row.item.startTime).font(WTheme.font(11, .heavy)).monospacedDigit()
-            .foregroundStyle(row.isDone ? WTheme.inkSoft : WTheme.ink)
-          Text(row.item.subject).font(WTheme.font(11, row.isNow ? .heavy : .semibold)).lineLimit(1)
-            .foregroundStyle(row.isDone ? WTheme.inkSoft : WTheme.ink)
+          Text(row.item.startTime).font(WTheme.font(11, .bold)).monospacedDigit()
+            .foregroundStyle(row.isDone ? VesporColor.inkMuted : VesporColor.ink)
+          Text(row.item.subject).font(WTheme.font(12, row.isNow ? .bold : .medium)).lineLimit(1)
+            .foregroundStyle(row.isDone ? VesporColor.inkMuted : VesporColor.ink)
         }
       }
       Spacer(minLength: 0)

@@ -31,4 +31,3 @@ It was never a shippable app. Next 16, no Prisma, in-memory store, fake cookie a
 
 **`docs/Vespor_PRD_BetaV1.md` and the sprint PRDs remain the scope authority.** The documents in this folder are the reasoning behind a set of specific decisions, preserved verbatim as they were written. They are *not* a competing roadmap, and where they disagree with the PRD, the PRD wins.
 
-`design-preview.html` is a standalone reference mockup of v1's own visual language. It is **not** wired to the app and does not reflect Vespor's actual tokens — open it for the ideas, not the colours.

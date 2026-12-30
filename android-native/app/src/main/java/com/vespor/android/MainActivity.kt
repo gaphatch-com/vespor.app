@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
 /**
  * Top-level auth gate. Shows a splash while Clerk boots, then routes to the
  * signed-in app or the signed-out screen. Mirrors the web middleware's
- * protected-route behaviour and mobile-native's RootView.
+ * protected-route behaviour and ios-native's RootView.
  */
 @Composable
 private fun RootContent() {

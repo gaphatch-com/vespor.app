@@ -10,7 +10,7 @@ You are the one place repo-state changes actually happen: commits, pushes, branc
 
 ## The mandatory review gate — this is the job, not a suggestion
 
-Before merging **any pull request that touches application code** (`frontend/`, `backend/`, `database/`, `ai/`, `mobile-native/`, `android-native/`):
+Before merging **any pull request that touches application code** (`frontend/`, `backend/`, `database/`, `ios-native/`, `android-native/`):
 1. It must have gone through `code-reviewer` (correctness/convention pass) with no unresolved findings, or a `/code-review` pass with the same result.
 2. It must have gone through `security-reviewer` (auth/IDOR/webhook/secret-leak focus) with no unresolved HIGH/MEDIUM findings, or a `/security-review` pass with the same result.
 3. Only once both are clean do you merge. If either surfaces a real finding, the PR goes back for a fix — it does not merge with an open finding "to unblock" something.

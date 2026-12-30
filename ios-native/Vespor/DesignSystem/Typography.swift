@@ -1,98 +1,64 @@
 import SwiftUI
 import UIKit
 
-/// The Mint type scale (Phase 1 spec §3). One family, Nunito, used as a
-/// variable font: weight comes from the `wght` axis, size scales with Dynamic
-/// Type through UIFontMetrics.
+/// The type scale. Every style is a system Dynamic Type style, as the theme kit
+/// asks, so sizes and line heights are Apple's and grow with the person's text
+/// size.
 enum VesporTextStyle: CaseIterable {
   case display, title, heading, body, callout, caption
   /// Big tabular numerals: attendance percentages, GPA, countdowns.
   case number
 
-  fileprivate var size: CGFloat {
+  /// The system style behind each one, with the kit's name for it.
+  fileprivate var systemStyle: UIFont.TextStyle {
     switch self {
-    case .display, .number: return 34
-    case .title: return 26
-    case .heading: return 20
-    case .body: return 16
-    case .callout: return 14
-    case .caption: return 12
+    case .number: return .largeTitle
+    case .display: return .title1 // screenTitle
+    case .title: return .title3 // cardTitle
+    case .heading: return .headline // headline
+    case .body, .callout: return .subheadline // body
+    case .caption: return .footnote // caption
     }
   }
 
-  /// Nunito weight axis value (500 body, 700 headings/labels, 800 display).
-  fileprivate var weight: CGFloat {
+  fileprivate var weight: UIFont.Weight {
     switch self {
-    case .display, .number: return 800
-    case .title, .heading: return 700
-    case .body, .callout, .caption: return 500
-    }
-  }
-
-  /// Which system text style this scales like under Dynamic Type.
-  fileprivate var metricsStyle: UIFont.TextStyle {
-    switch self {
-    case .display, .number: return .largeTitle
-    case .title: return .title1
-    case .heading: return .title3
-    case .body: return .body
-    case .callout: return .callout
-    case .caption: return .caption1
+    case .display, .number: return .bold
+    case .title, .heading: return .semibold
+    case .body, .callout, .caption: return .regular
     }
   }
 
   fileprivate var tabular: Bool { self == .number }
 }
 
-/// Weight overrides for a style (Nunito wght axis). Use these instead of
-/// SwiftUI's `.fontWeight()`, which has no effect on fonts built from a UIFont.
-enum VesporWeight: CGFloat {
-  case medium = 500
-  case bold = 700
-  case heavy = 800
+/// Weight overrides for a style. Use these instead of SwiftUI's
+/// `.fontWeight()`, which has no effect on fonts built from a UIFont.
+enum VesporWeight {
+  case medium, bold, heavy
+
+  fileprivate var uiWeight: UIFont.Weight {
+    switch self {
+    case .medium: return .medium
+    case .bold: return .semibold
+    case .heavy: return .bold
+    }
+  }
 }
 
 enum VesporTypography {
-  /// 'wght' as a four-char code.
-  private static let weightAxis = 0x7767_6874
-
-  /// The font for a style at a given content size category. Falls back to the
-  /// system rounded design if Nunito failed to register, so text never
-  /// disappears.
+  /// The font for a style at a given content size category.
   static func uiFont(
     _ style: VesporTextStyle,
     weight: VesporWeight? = nil,
     sizeCategory: UIContentSizeCategory
   ) -> UIFont {
-    let w = weight?.rawValue ?? style.weight
-    let base = nunito(size: style.size, weight: w, tabular: style.tabular)
-      ?? roundedSystem(size: style.size, weight: w)
     let traits = UITraitCollection(preferredContentSizeCategory: sizeCategory)
-    return UIFontMetrics(forTextStyle: style.metricsStyle)
-      .scaledFont(for: base, compatibleWith: traits)
-  }
-
-  private static func nunito(size: CGFloat, weight: CGFloat, tabular: Bool) -> UIFont? {
-    var attributes: [UIFontDescriptor.AttributeName: Any] = [
-      .family: "Nunito",
-      UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String):
-        [weightAxis: weight],
-    ]
-    if tabular {
-      attributes[.featureSettings] = [[
-        UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
-        UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
-      ]]
-    }
-    let font = UIFont(descriptor: UIFontDescriptor(fontAttributes: attributes), size: size)
-    return font.familyName == "Nunito" ? font : nil
-  }
-
-  private static func roundedSystem(size: CGFloat, weight: CGFloat) -> UIFont {
-    let uiWeight: UIFont.Weight = weight >= 800 ? .heavy : weight >= 700 ? .bold : .medium
-    let system = UIFont.systemFont(ofSize: size, weight: uiWeight)
-    guard let rounded = system.fontDescriptor.withDesign(.rounded) else { return system }
-    return UIFont(descriptor: rounded, size: size)
+    let size = UIFont.preferredFont(forTextStyle: style.systemStyle, compatibleWith: traits).pointSize
+    let uiWeight = weight?.uiWeight ?? style.weight
+    return style.tabular
+      ? .monospacedDigitSystemFont(ofSize: size, weight: uiWeight)
+      : .systemFont(ofSize: size, weight: uiWeight)
   }
 }
 
@@ -129,7 +95,7 @@ private struct VesporFontModifier: ViewModifier {
 }
 
 extension View {
-  /// Apply a Mint text style, optionally at a different weight. Re-renders
+  /// Apply a text style, optionally at a different weight. Re-renders
   /// when the user changes text size.
   func vesporFont(_ style: VesporTextStyle, weight: VesporWeight? = nil) -> some View {
     modifier(VesporFontModifier(style: style, weight: weight))

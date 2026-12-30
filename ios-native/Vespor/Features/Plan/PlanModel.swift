@@ -27,6 +27,8 @@ final class PlanModel {
   // MARK: Loading
 
   func load(using app: AppModel) async {
+    // Left open overnight: the day strip starts at today, so follow it.
+    if selectedDay < DayKey.today() { selectedDay = DayKey.today() }
     ensureBlocks(for: selectedDay)
     async let a: Void = slots.load(api: app.api, cache: app.cache)
     async let b: Void = tasks.load(api: app.api, cache: app.cache)
@@ -131,6 +133,7 @@ final class PlanModel {
       await slots.replace(list, cache: app.cache)
       await app.enqueue(method: "PATCH", path: "api/class-slots/\(slot.id)", body: body)
     }
+    app.remindersChanged()
     await reloadIfSynced(slots, using: app)
   }
 
@@ -138,6 +141,7 @@ final class PlanModel {
     guard !Self.isLocal(slot.id) else { return }
     await slots.replace((slots.value ?? []).filter { $0.id != slot.id }, cache: app.cache)
     await app.enqueue(method: "DELETE", path: "api/class-slots/\(slot.id)", body: Empty())
+    app.remindersChanged()
   }
 
   // MARK: Study blocks

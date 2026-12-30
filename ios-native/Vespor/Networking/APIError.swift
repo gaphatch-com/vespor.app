@@ -16,6 +16,9 @@ enum APIError: Error, Equatable {
   case decoding
   /// A conditional GET whose ETag still matches (callers usually never see it).
   case notModified
+  /// The request was abandoned (a pull-to-refresh let go, a screen left).
+  /// Nothing failed, so screens keep what they show instead of an error.
+  case cancelled
 
   static func from(status: Int, body: Data, retryAfter: String?) -> APIError {
     struct Body: Decodable { let error: String? }
@@ -23,6 +26,8 @@ enum APIError: Error, Equatable {
     switch (status, error) {
     case (401, _): return .unauthorized
     case (403, "launch_gate"): return .launchGate
+    // Switched off on the server for now (AI, sharing files).
+    case (403, "not_in_beta"): return .notConfigured
     case (403, "pro_required"): return .proRequired
     case (429, _): return .rateLimited(retryAfter: retryAfter.flatMap(Int.init))
     case (503, _): return .notConfigured
@@ -32,6 +37,8 @@ enum APIError: Error, Equatable {
 
   static func from(_ error: URLError) -> APIError {
     switch error.code {
+    case .cancelled:
+      return .cancelled
     case .notConnectedToInternet, .networkConnectionLost, .timedOut,
          .cannotConnectToHost, .cannotFindHost, .dataNotAllowed,
          .internationalRoamingOff:
@@ -41,7 +48,7 @@ enum APIError: Error, Equatable {
     }
   }
 
-  /// Short, human, never "Error: …" (Phase 1 voice rules).
+  /// Short, human, never "Error: …" (docs/design/DESIGN.md).
   var userMessage: String {
     switch self {
     case .unauthorized: return "You've been signed out. Sign in again to continue."
@@ -56,6 +63,7 @@ enum APIError: Error, Equatable {
       return message ?? "Something went wrong on our side. Try again."
     case .decoding: return "Couldn't read the server's reply. Try again."
     case .notModified: return "Already up to date."
+    case .cancelled: return "Cancelled."
     }
   }
 }

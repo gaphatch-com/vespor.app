@@ -18,16 +18,16 @@ struct WidgetGalleryView: View {
       VStack(alignment: .leading, spacing: 18) {
         section("Next class")
         HStack(spacing: 18) {
-          tile(small, nextStyle) { NextClassView(entry: entry, familyOverride: .systemSmall) }
-          tile(small, .sky) { AttendanceView(entry: entry, familyOverride: .systemSmall) }
+          tile(small) { NextClassView(entry: entry, familyOverride: .systemSmall) }
+          tile(small) { AttendanceView(entry: entry, familyOverride: .systemSmall) }
         }
-        tile(medium, nextStyle) { NextClassView(entry: entry, familyOverride: .systemMedium) }
+        tile(medium) { NextClassView(entry: entry, familyOverride: .systemMedium) }
         section("Attendance and deadlines")
-        tile(medium, .sky) { AttendanceView(entry: entry, familyOverride: .systemMedium) }
-        tile(small, .paper) { DueSoonView(entry: entry, familyOverride: .systemSmall) }
-        tile(medium, .paper) { DueSoonView(entry: entry, familyOverride: .systemMedium) }
+        tile(medium) { AttendanceView(entry: entry, familyOverride: .systemMedium) }
+        tile(small) { DueSoonView(entry: entry, familyOverride: .systemSmall) }
+        tile(medium) { DueSoonView(entry: entry, familyOverride: .systemMedium) }
         section("My day")
-        tile(large, .paper) { DayView(entry: entry, staticRender: true) }
+        tile(large) { DayView(entry: entry) }
         section("Lock screen")
         lockScreen
       }
@@ -35,8 +35,7 @@ struct WidgetGalleryView: View {
     }
     .task { exportImages() }
     .background(
-      LinearGradient(colors: [Color(red: 0.86, green: 0.95, blue: 0.99), Color(red: 0.9, green: 0.97, blue: 0.93)], startPoint: .top, endPoint: .bottom)
-        .ignoresSafeArea()
+      VesporColor.bg.ignoresSafeArea()
     )
   }
 
@@ -53,29 +52,25 @@ struct WidgetGalleryView: View {
         try? data.write(to: folder.appending(path: "\(name).png"))
       }
     }
-    save("next-small", tile(small, nextStyle) { NextClassView(entry: entry, familyOverride: .systemSmall) })
-    save("next-medium", tile(medium, nextStyle) { NextClassView(entry: entry, familyOverride: .systemMedium) })
-    save("attendance-small", tile(small, .sky) { AttendanceView(entry: entry, familyOverride: .systemSmall) })
-    save("attendance-medium", tile(medium, .sky) { AttendanceView(entry: entry, familyOverride: .systemMedium) })
-    save("due-small", tile(small, .paper) { DueSoonView(entry: entry, familyOverride: .systemSmall) })
-    save("due-medium", tile(medium, .paper) { DueSoonView(entry: entry, familyOverride: .systemMedium) })
-    save("day-large", tile(large, .paper) { DayView(entry: entry, staticRender: true) })
+    save("next-small", tile(small) { NextClassView(entry: entry, familyOverride: .systemSmall) })
+    save("next-medium", tile(medium) { NextClassView(entry: entry, familyOverride: .systemMedium) })
+    save("attendance-small", tile(small) { AttendanceView(entry: entry, familyOverride: .systemSmall) })
+    save("attendance-medium", tile(medium) { AttendanceView(entry: entry, familyOverride: .systemMedium) })
+    save("due-small", tile(small) { DueSoonView(entry: entry, familyOverride: .systemSmall) })
+    save("due-medium", tile(medium) { DueSoonView(entry: entry, familyOverride: .systemMedium) })
+    save("day-large", tile(large) { DayView(entry: entry) })
     save("lock-widgets", lockScreen.frame(width: 364))
   }
 
-  private var nextStyle: CardBackground.Style {
-    entry.model.isStale ? .paper : entry.model.current != nil ? .mint : entry.model.next != nil ? .butter : .paper
-  }
-
   private func section(_ title: String) -> some View {
-    Text(title).font(.system(size: 13, weight: .heavy, design: .rounded)).foregroundStyle(.secondary).textCase(.uppercase)
+    Text(title).font(.system(size: 13, weight: .heavy)).foregroundStyle(.secondary).textCase(.uppercase)
   }
 
-  private func tile<V: View>(_ size: CGSize, _ style: CardBackground.Style, @ViewBuilder content: () -> V) -> some View {
+  private func tile<V: View>(_ size: CGSize, @ViewBuilder content: () -> V) -> some View {
     content()
       .padding(16)
       .frame(width: size.width, height: size.height)
-      .background(CardBackground(style: style))
+      .background(CardBackground())
       .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
   }
 
@@ -89,14 +84,14 @@ struct WidgetGalleryView: View {
           .frame(width: 172, height: 72, alignment: .leading)
       }
       NextClassView(entry: entry, familyOverride: .accessoryInline)
-        .font(.system(size: 15, weight: .semibold, design: .rounded))
+        .font(.system(size: 15, weight: .semibold))
     }
     .foregroundStyle(.white)
     .tint(.white)
     .padding(20)
     .frame(maxWidth: .infinity)
     .background(
-      LinearGradient(colors: [Color(red: 0.12, green: 0.2, blue: 0.35), Color(red: 0.2, green: 0.45, blue: 0.5)], startPoint: .topLeading, endPoint: .bottomTrailing),
+      Color(white: 0.2),
       in: RoundedRectangle(cornerRadius: 28, style: .continuous)
     )
   }

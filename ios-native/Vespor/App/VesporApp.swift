@@ -47,7 +47,7 @@ struct VesporApp: App {
     Self.styleNavigationBars()
   }
 
-  /// Navigation titles are UIKit-drawn, so they need Nunito set explicitly.
+  /// Navigation titles are UIKit-drawn, so they need the type scale set explicitly.
   private static func styleNavigationBars() {
     let appearance = UINavigationBar.appearance()
     appearance.largeTitleTextAttributes = [
@@ -65,18 +65,19 @@ struct VesporApp: App {
       RootView()
         .environment(model)
         .environment(Self.usesClerk ? Clerk.shared : nil)
-        .tint(VesporColor.mintDeep)
+        .tint(VesporColor.ink)
+        .toggleStyle(VesporToggleStyle())
         .preferredColorScheme(appearance.colorScheme)
         .onChange(of: scenePhase) { _, phase in
           // Coming back to the app is a good moment to send queued writes.
-          if phase == .active { Task { await model.drain() } }
+          if phase == .active { Task { await model.drain(now: true) } }
         }
         .onOpenURL { url in
           if let link = DeepLink(url: url) { model.open(link) }
         }
         .task {
           Self.notifications.open = { model.open($0) }
-          PushAppDelegate.onToken = { token in Task { await model.registerPush(token: token) } }
+          PushAppDelegate.onToken = { _ in Task { await model.registerPush() } }
           await PushToken.registerIfAuthorized()
         }
     }

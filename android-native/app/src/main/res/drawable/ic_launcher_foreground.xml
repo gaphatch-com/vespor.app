@@ -3,9 +3,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <!-- Placeholder brand mark: a bold white "S"-ish stroke on the primary tile.
-       Replace with real brand art before store submission. -->
-  <path
-      android:fillColor="#FFFFFF"
-      android:pathData="M66,42 C66,37 61,34 54,34 C46,34 41,38 41,44 C41,50 46,52 54,54 C64,56 68,59 68,66 C68,72 62,76 54,76 C46,76 40,72 40,66 L47,66 C47,69 50,71 54,71 C58,71 61,69 61,66 C61,62 57,61 51,59 C43,57 34,55 34,45 C34,36 43,29 54,29 C65,29 73,35 73,42 Z" />
+  <!-- Vespor wing mark (48x32), scaled into the adaptive-icon safe zone. -->
+  <group android:translateX="24" android:translateY="34" android:scaleX="1.25" android:scaleY="1.25">
+    <path
+        android:fillColor="#36BF8A"
+        android:pathData="M2,24C13,8 30,12 47,1 39,16 24,14 2,24ZM0,31c10,-10 24,-8 36,-15C29,29 15,25 0,31Z" />
+  </group>
 </vector>

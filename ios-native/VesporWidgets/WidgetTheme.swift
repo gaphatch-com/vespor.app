@@ -1,80 +1,28 @@
 import SwiftUI
 import WidgetKit
 
-// Static widget backgrounds keep text legible in the system's light and dark
-// modes. Each status also has an icon and label.
+// The app's design at widget size (docs/design/DESIGN.md): the same tokens in
+// light and dark, attendance as a bar with a notch at the requirement, and
+// gold only on what is happening now.
 
 enum WTheme {
-  static let mintTop = Color(hex: 0x63DDB0)
-  static let mintBottom = Color(hex: 0x36BF8A)
-  static let butterTop = Color(hex: 0xFFE89A)
-  static let butterBottom = Color(hex: 0xFFDA79)
-  static let skyTop = Color(hex: 0xE4F5FD)
-  static let paper = Color(hex: 0xF6F7F6)
-  static let ink = Color(hex: 0x18201C)
-  static let inkSoft = Color(hex: 0x18201C).opacity(0.68)
-
   static func font(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
-    .system(size: size, weight: weight, design: .rounded)
+    .system(size: size, weight: weight)
   }
 }
 
-private extension Color {
-  init(hex: UInt32) {
-    self.init(
-      red: Double((hex >> 16) & 0xFF) / 255,
-      green: Double((hex >> 8) & 0xFF) / 255,
-      blue: Double(hex & 0xFF) / 255
-    )
-  }
-}
-
-/// A restrained gradient with an accent strip along the leading edge.
+/// The plain card behind every home-screen widget.
 struct CardBackground: View {
-  enum Style { case mint, butter, paper, sky }
-  let style: Style
-
-  var body: some View {
-    LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-      .overlay(alignment: .leading) {
-        Rectangle().fill(accent).frame(width: 4)
-      }
-  }
-
-  private var colors: [Color] {
-    switch style {
-    case .mint: return [WTheme.mintTop, WTheme.mintBottom]
-    case .butter: return [WTheme.butterTop, WTheme.butterBottom]
-    case .paper: return [.white, WTheme.paper]
-    case .sky: return [.white, WTheme.skyTop]
-    }
-  }
-
-  private var accent: Color {
-    switch style {
-    case .mint: return WTheme.ink.opacity(0.20)
-    case .butter: return WTheme.ink.opacity(0.20)
-    case .paper: return VesporColor.mint
-    case .sky: return VesporColor.sky
-    }
-  }
+  var body: some View { VesporColor.surface }
 }
 
-/// A small capsule label: "IN CLASS", "NEXT UP · 12:00".
-struct Pill: View {
+/// The quiet line above a widget's content.
+struct Heading: View {
   let text: String
-  var systemImage: String?
-  var tint: Color = WTheme.ink
+  var tint: Color = VesporColor.inkMuted
 
   var body: some View {
-    HStack(spacing: 4) {
-      if let systemImage { Image(systemName: systemImage).font(.system(size: 9, weight: .black)) }
-      Text(text).font(WTheme.font(10, .heavy)).textCase(.uppercase).lineLimit(1)
-    }
-    .foregroundStyle(tint)
-    .padding(.horizontal, 7)
-    .padding(.vertical, 3)
-    .background(.white.opacity(0.62), in: Capsule())
+    Text(text).font(WTheme.font(12, .semibold)).foregroundStyle(tint).lineLimit(1)
   }
 }
 
@@ -90,44 +38,67 @@ extension Attendance.State {
 
   var widgetColor: Color {
     switch self {
-    case .safe: return VesporColor.mint
-    case .caution: return Color(red: 0.95, green: 0.68, blue: 0.1)
-    case .critical: return VesporColor.coral
+    case .safe: return VesporColor.safe
+    case .caution: return VesporColor.caution
+    case .critical: return VesporColor.critical
     case .neutral: return VesporColor.inkMuted
-    }
-  }
-
-  var widgetLabel: String {
-    switch self {
-    case .safe: return "On track"
-    case .caution: return "Close to the limit"
-    case .critical: return "Below requirement"
-    case .neutral: return "Nothing counted yet"
     }
   }
 }
 
-/// An attendance ring with the percentage inside.
-struct Ring: View {
-  let percentage: Double?
-  let state: Attendance.State
-  var lineWidth: CGFloat = 7
-  var fontSize: CGFloat = 15
+/// The app's attendance bar: filled to the percentage, notched at the
+/// requirement.
+struct Bar: View {
+  let subject: WidgetSubject
+  var height: CGFloat = 8
 
   var body: some View {
-    ZStack {
-      Circle().stroke(state.widgetColor.opacity(0.18), lineWidth: lineWidth)
-      Circle()
-        .trim(from: 0, to: CGFloat(min(max((percentage ?? 0) / 100, 0), 1)))
-        .stroke(state.widgetColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-        .rotationEffect(.degrees(-90))
-      Text(percentage.map { "\(Int($0.rounded()))%" } ?? "—")
-        .font(WTheme.font(fontSize, .heavy))
-        .monospacedDigit()
-        .contentTransition(.numericText(value: percentage ?? 0))
-        .foregroundStyle(WTheme.ink)
+    GeometryReader { geo in
+      ZStack(alignment: .leading) {
+        Capsule().fill(VesporColor.raised)
+        if let p = subject.percentage, p > 0 {
+          Capsule().fill(subject.state.widgetColor).frame(width: max(height, geo.size.width * min(p, 100) / 100))
+        }
+        if let required = subject.required, required > 0 {
+          RoundedRectangle(cornerRadius: 1).fill(VesporColor.ink)
+            .frame(width: 2.5, height: height + 5)
+            .overlay(RoundedRectangle(cornerRadius: 1).stroke(VesporColor.surface, lineWidth: 1))
+            .offset(x: min(max(geo.size.width * required / 100 - 1.25, 0), geo.size.width - 2.5))
+        }
+      }
+      .frame(maxHeight: .infinity)
     }
+    .frame(height: height + 5)
+    .accessibilityHidden(true)
   }
+}
+
+/// Name, percentage and bar on two lines.
+struct SubjectLine: View {
+  let subject: WidgetSubject
+
+  var body: some View {
+    VStack(spacing: 3) {
+      HStack(spacing: 4) {
+        if subject.state == .critical || subject.state == .caution {
+          Image(systemName: subject.state.widgetIcon).font(.system(size: 10, weight: .bold)).foregroundStyle(subject.state.widgetColor)
+        }
+        Text(subject.name).lineLimit(1)
+        Spacer(minLength: 4)
+        Text(subject.percentText).monospacedDigit()
+      }
+      .font(WTheme.font(13, .semibold))
+      .foregroundStyle(VesporColor.ink)
+      Bar(subject: subject, height: 6)
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("\(subject.name), \(subject.percentText), \(subject.margin)")
+  }
+}
+
+extension WidgetSubject {
+  /// Rounded down, as in the app: 74.9% is not 75%.
+  var percentText: String { percentage.map { "\(Int($0.rounded(.down)))%" } ?? "—" }
 }
 
 /// "Open Vespor to load today": shown before the first sync of the day.
@@ -138,12 +109,12 @@ struct StaleView: View {
     VStack(alignment: .leading, spacing: 6) {
       Image(systemName: "arrow.clockwise.circle.fill")
         .font(.system(size: compact ? 20 : 26, weight: .bold))
-        .foregroundStyle(VesporColor.mintDeep)
+        .foregroundStyle(VesporColor.inkMuted)
       Spacer(minLength: 0)
       Text("Open Vespor")
-        .font(WTheme.font(compact ? 14 : 17, .heavy)).foregroundStyle(WTheme.ink)
+        .font(WTheme.font(compact ? 14 : 17, .bold)).foregroundStyle(VesporColor.ink)
       Text("to load today")
-        .font(WTheme.font(12, .semibold)).foregroundStyle(WTheme.inkSoft)
+        .font(WTheme.font(12, .semibold)).foregroundStyle(VesporColor.inkMuted)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
   }
@@ -182,7 +153,7 @@ struct ClassBar: View {
   let start: Date
   let end: Date
   var staticRender = false
-  var tint: Color = WTheme.ink
+  var tint: Color = VesporColor.ink
 
   var body: some View {
     if staticRender {

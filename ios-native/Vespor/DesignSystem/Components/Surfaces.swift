@@ -1,36 +1,32 @@
 import SwiftUI
 
-/// A shared surface for grouped content, with an optional outline.
+/// A card: the surface colour, large corners, room inside, no outline.
 struct Card<Content: View>: View {
-  var tint: Color = VesporColor.surface
-  var bordered = true
   @ViewBuilder let content: Content
 
   var body: some View {
     content
-      .padding(VesporSpace.lg)
+      .padding(VesporSpace.xl)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(tint, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-      .overlay(
-        RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous)
-          .strokeBorder(bordered ? VesporColor.line : .clear, lineWidth: 1)
-      )
+      .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
   }
 }
 
 struct WorkspaceHeading: View {
   let title: String
-  let subtitle: String
+  var subtitle: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: VesporSpace.xs) {
       Text(title)
-        .vesporFont(.display)
+        .vesporFont(.number)
         .foregroundStyle(VesporColor.ink)
         .accessibilityAddTraits(.isHeader)
-      Text(subtitle)
-        .vesporFont(.callout)
-        .foregroundStyle(VesporColor.inkMuted)
+      if let subtitle {
+        Text(subtitle)
+          .vesporFont(.body)
+          .foregroundStyle(VesporColor.inkMuted)
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.bottom, VesporSpace.xs)
@@ -55,9 +51,10 @@ struct SectionHeader: View {
   }
 }
 
-/// A small label. Tones pair a tinted fill with readable ink.
+/// A small label. Status tones pair a quiet tint with readable text; everything
+/// else is neutral. `selected` is for chips that act as a choice.
 struct Chip: View {
-  enum Tone { case neutral, mint, butter, coral }
+  enum Tone { case neutral, selected, safe, caution, critical }
   let text: String
   var systemImage: String?
   var tone: Tone = .neutral
@@ -71,24 +68,25 @@ struct Chip: View {
     .padding(.vertical, VesporSpace.xs + 2)
     .foregroundStyle(foreground)
     .background(background, in: Capsule())
-    .overlay(Capsule().strokeBorder(tone == .neutral ? VesporColor.line : .clear, lineWidth: 1))
   }
 
   private var foreground: Color {
     switch tone {
     case .neutral: return VesporColor.inkMuted
-    case .mint: return VesporColor.onMint
-    case .butter: return VesporColor.onButter
-    case .coral: return VesporColor.coral
+    case .selected: return VesporColor.bg
+    case .safe: return VesporColor.safe
+    case .caution: return VesporColor.caution
+    case .critical: return VesporColor.critical
     }
   }
 
   private var background: Color {
     switch tone {
-    case .neutral: return VesporColor.surface
-    case .mint: return VesporColor.mint
-    case .butter: return VesporColor.butter
-    case .coral: return VesporColor.coralTint
+    case .neutral: return VesporColor.raised
+    case .selected: return VesporColor.ink
+    case .safe: return VesporColor.safeTint
+    case .caution: return VesporColor.cautionTint
+    case .critical: return VesporColor.criticalTint
     }
   }
 }
@@ -105,7 +103,7 @@ struct Banner: View {
   var body: some View {
     HStack(alignment: .top, spacing: VesporSpace.md) {
       Image(systemName: icon)
-        .foregroundStyle(iconColor)
+        .foregroundStyle(textColor)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: VesporSpace.sm) {
         Text(message).vesporFont(.callout).foregroundStyle(textColor)
@@ -134,21 +132,31 @@ struct Banner: View {
   private var fill: Color {
     switch tone {
     case .info: return VesporColor.surface
-    case .warning: return VesporColor.butter
-    case .danger: return VesporColor.coralTint
+    case .warning: return VesporColor.cautionTint
+    case .danger: return VesporColor.criticalTint
     }
   }
 
   private var textColor: Color {
     switch tone {
     case .info: return VesporColor.ink
-    case .warning: return VesporColor.onButter
-    case .danger: return VesporColor.coral
+    case .warning: return VesporColor.caution
+    case .danger: return VesporColor.critical
     }
   }
+}
 
-  private var iconColor: Color {
-    tone == .info ? VesporColor.mintDeep : textColor
+/// Older data is on screen because the last refresh failed; says which.
+struct StaleBanner: View {
+  let error: APIError?
+
+  var body: some View {
+    Banner(
+      tone: .warning,
+      message: error == .offline || error == nil
+        ? "You're offline. Changes will sync when you're back."
+        : "Couldn't refresh just now. This is your last update."
+    )
   }
 }
 
@@ -157,7 +165,7 @@ struct LoadingView: View {
 
   var body: some View {
     VStack(spacing: VesporSpace.md) {
-      ProgressView().tint(VesporColor.mintDeep)
+      ProgressView().tint(VesporColor.inkMuted)
       Text(label).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
     }
     .frame(maxWidth: .infinity, minHeight: 200)

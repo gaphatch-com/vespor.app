@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import UserNotifications
 
 /// Minimal profile fields the Today header needs.
 struct MeSummary: Decodable {
@@ -31,6 +32,12 @@ final class TodayModel {
   /// Marks made on this screen, by class slot, shown before the server confirms.
   private(set) var marks: [String: SessionRecord.Mark] = [:]
   private var etag: String?
+  private var lastLoaded: Date?
+  /// Counts edits made here, so a refresh that started before one keeps it.
+  private var edits = 0
+  /// The saved day on screen is not today: its classes must not be shown as
+  /// today's or marked, only its tasks still make sense.
+  private(set) var isOldDay = false
   private var dayKey = DayKey.today()
 
   init() {
@@ -41,6 +48,12 @@ final class TodayModel {
     CachedResource(path: "api/attendance/day", query: ["date": key])
   }
 
+  /// Back in the foreground: refresh unless that just happened.
+  func refreshIfNeeded(using app: AppModel) async {
+    if let lastLoaded, Date.now.timeIntervalSince(lastLoaded) < 30, dayKey == DayKey.today() { return }
+    await load(using: app)
+  }
+
   func load(using app: AppModel) async {
     // A new day: yesterday's marks and sessions no longer apply.
     let today = DayKey.today()
@@ -48,12 +61,15 @@ final class TodayModel {
       dayKey = today
       day = Self.dayResource(today)
       marks = [:]
+      if case let .loaded(old) = phase { isOldDay = old.date != today }
     }
+    let editsAtStart = edits
 
     // Cache first: the screen is never blank if we have ever loaded it.
     if case .loading = phase, let cached = await app.cache.get(Self.path),
        let widget = try? APIClient.decoder.decode(WidgetToday.self, from: cached.data) {
       etag = cached.etag
+      isOldDay = widget.date != today
       phase = .loaded(widget)
     }
 
@@ -70,13 +86,26 @@ final class TodayModel {
       case .notModified:
         break
       }
+      isOldDay = false
+      lastLoaded = .now
+      if edits == editsAtStart, app.syncStatus.pending == 0 {
+        // The server has everything, so its answer replaces the local marks;
+        // otherwise a change made on another screen would never show here.
+        completed = []
+        marks = [:]
+      }
       if case let .loaded(widget) = phase {
         LiveSurfaces.publish(widget)
-        Task { await refreshReminders(hasClasses: !widget.classes.isEmpty, using: app) }
+        Task { await refreshReminders(using: app) }
       }
       showingCachedOffline = false
       if let name = await me?.name?.split(separator: " ").first { firstName = String(name) }
     } catch {
+      // Abandoned, not failed: keep whatever is on screen as it was.
+      if (error as? APIError) == .cancelled || error is CancellationError {
+        _ = await (dayLoad, unmarkedLoad)
+        return
+      }
       app.handle(error)
       let apiError = error as? APIError ?? .decoding
       if case .loaded = phase {
@@ -88,27 +117,36 @@ final class TodayModel {
     _ = await (dayLoad, unmarkedLoad)
   }
 
-  /// The timetable and tasks feed class and deadline reminders.
-  private let slots = CachedResource<[ClassSlot]>(path: "api/class-slots")
-  private let allTasks = CachedResource<[TaskItem]>(path: "api/tasks")
   /// Attendance per subject, for the attendance widgets.
   private let summary = CachedResource<[SubjectAttendance]>(path: "api/attendance/summary")
 
-  private func refreshReminders(hasClasses: Bool, using app: AppModel) async {
-    await LiveSurfaces.requestNotificationsIfUseful(hasClasses: hasClasses)
-    async let a: Void = slots.load(api: app.api, cache: app.cache)
-    async let b: Void = allTasks.load(api: app.api, cache: app.cache)
-    async let c: Void = summary.load(api: app.api, cache: app.cache)
-    _ = await (a, b, c)
+  /// The full figures for a margin. The payload names subjects without an id,
+  /// so a name two subjects share gets the plain row instead of a guess.
+  func attendance(named name: String) -> SubjectAttendance? {
+    let matches = (summary.value ?? []).filter { $0.subjectName == name }
+    return matches.count == 1 ? matches[0] : nil
+  }
+
+  private func refreshReminders(using app: AppModel) async {
+    async let reminders: Void = app.rescheduleReminders()
+    await summary.load(api: app.api, cache: app.cache)
     if let subjects = summary.value { LiveSurfaces.publishSubjects(subjects.map(WidgetSubject.init)) }
-    await LiveSurfaces.scheduleReminders(slots: slots.value ?? [], tasks: allTasks.value ?? [])
+    await reminders
   }
 
   func toggle(_ task: WidgetToday.TaskItem, using app: AppModel) async {
+    edits += 1
     let done = !completed.contains(task.id)
     if done { completed.insert(task.id) } else { completed.remove(task.id) }
     struct Body: Encodable { let completed: Bool }
     await app.enqueue(method: "PUT", path: "api/tasks/\(task.id)", body: Body(completed: done))
+    app.remindersChanged()
+  }
+
+  /// The day the server says the classes on screen belong to.
+  private var loadedDate: String? {
+    if case let .loaded(widget) = phase { return widget.date }
+    return nil
   }
 
   // MARK: Attendance
@@ -123,6 +161,7 @@ final class TodayModel {
   }
 
   func markClass(_ item: WidgetToday.ClassItem, as status: SessionRecord.Mark, using app: AppModel) async {
+    edits += 1
     marks[item.id] = status
     if var list = day.value, let i = list.records.firstIndex(where: { $0.slotId == item.id }) {
       list.records[i] = MarkChoice.from(status).applied(to: list.records[i])
@@ -130,7 +169,7 @@ final class TodayModel {
     }
     await app.enqueue(
       method: "POST", path: "api/attendance",
-      body: TodayMarkBody(subjectId: item.subjectId, slotId: item.id, status: status, date: dayKey)
+      body: TodayMarkBody(subjectId: item.subjectId, slotId: item.id, status: status, date: loadedDate ?? dayKey)
     )
     await refreshIfSynced(using: app)
   }
@@ -164,57 +203,77 @@ extension MarkChoice {
   }
 }
 
+/// The day as a line through time: what is on now, what is left, what to
+/// hand in, and where that leaves attendance.
 struct TodayView: View {
   @Environment(AppModel.self) private var app
+  @Environment(\.scenePhase) private var scenePhase
+  static let checklistHiddenKey = "vespor.checklistHidden"
+
   @State private var model = TodayModel()
+  @State private var cards = TodayCardsModel()
+  @AppStorage(checklistHiddenKey) private var checklistHidden = false
+  @State private var showFocus = false
   @State private var showingCatchUp = false
+  @State private var path: [TasksRoute] = DebugStart.todayPath
 
   var body: some View {
-    NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: VesporSpace.xxl) {
-          header
-          if model.showingCachedOffline {
-            Banner(tone: .warning, message: "You're offline. This is your last update, and changes will sync when you're back.")
-          }
-          content
+    NavigationStack(path: $path) {
+      Page {
+        header
+        if model.showingCachedOffline { StaleBanner(error: .offline) }
+        // Redraw each minute, so "now" moves along the line by itself.
+        TimelineView(.everyMinute) { _ in
+          VStack(alignment: .leading, spacing: VesporSpace.xxl) { content }
         }
-        .padding(.horizontal, VesporSpace.gutter)
-        .padding(.bottom, VesporSpace.xxl)
       }
-      .background(VesporColor.bg)
-      .refreshable { await model.load(using: app) }
-      .task { await model.load(using: app) }
+      .refreshable {
+        async let c: Void = cards.load(using: app)
+        await model.load(using: app)
+        await c
+      }
+      .task {
+        openRequestedTasks()
+        await model.load(using: app)
+        await cards.load(using: app)
+      }
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .active { Task { await model.refreshIfNeeded(using: app) } }
+      }
+      .onChange(of: app.openTasks) { _, _ in openRequestedTasks() }
       .toolbar(.hidden, for: .navigationBar)
-      .navigationDestination(for: TasksRoute.self) { _ in
-        TasksView().toolbar(.visible, for: .navigationBar)
+      .navigationDestination(for: TasksRoute.self) { route in
+        Group {
+          switch route {
+          case .all: TasksView()
+          case .exams: ExamsView()
+          }
+        }
+        .toolbar(.visible, for: .navigationBar)
       }
+      .sheet(isPresented: $showFocus, onDismiss: { Task { await cards.load(using: app) } }) { FocusSheet() }
       .sheet(isPresented: $showingCatchUp) {
-        CatchUpSheet(model: model)
-          .presentationDetents([.medium, .large])
+        CatchUpSheet(model: model).presentationDetents([.medium, .large])
       }
     }
+  }
+
+  private func openRequestedTasks() {
+    guard app.openTasks else { return }
+    app.openTasks = false
+    path = [.all]
   }
 
   private var header: some View {
     HStack(alignment: .top, spacing: VesporSpace.md) {
       WorkspaceHeading(
-        title: "Today",
-        subtitle: AppClock.now.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        title: AppClock.now.formatted(.dateTime.weekday(.wide)),
+        subtitle: AppClock.now.formatted(.dateTime.day().month(.wide))
       )
       SearchButton()
         .foregroundStyle(VesporColor.ink)
-        .background(VesporColor.surface, in: Circle())
-        .overlay(Circle().strokeBorder(VesporColor.line))
+        .background(VesporColor.raised, in: Circle())
     }
-    .padding(.top, VesporSpace.lg)
-  }
-
-  private var greeting: String {
-    let hour = Calendar.current.component(.hour, from: AppClock.now)
-    let part = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
-    if let name = model.firstName { return "\(part), \(name)" }
-    return part
   }
 
   @ViewBuilder private var content: some View {
@@ -225,167 +284,208 @@ struct TodayView: View {
       Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
         Task { await model.load(using: app) }
       }
-    case let .loaded(today):
-      agendaCard(today)
-      catchUpCard
-      loaded(today)
-      NavigationLink(value: TasksRoute.all) {
-        Label("All tasks", systemImage: "checklist")
-          .vesporFont(.body, weight: .bold)
-          .foregroundStyle(VesporColor.ink)
-          .frame(maxWidth: .infinity, minHeight: 48)
-          .background(VesporColor.surface, in: Capsule())
-          .overlay(Capsule().strokeBorder(VesporColor.line))
+    case let .loaded(saved):
+      let today = model.isOldDay ? saved.withoutClasses : saved
+      if model.isOldDay {
+        Banner(tone: .info, message: "Today's classes appear once Vespor has refreshed.")
       }
-      .buttonStyle(PressScale())
-      if today.isEmpty {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: VesporSpace.sm) { quickLinks }
-          VStack(spacing: VesporSpace.sm) { quickLinks }
+      summary(today)
+      checklist
+      catchUp
+      if !today.classes.isEmpty { classes(today) }
+      if let exam = cards.nextExam {
+        NavigationLink(value: TasksRoute.exams) {
+          ExamCard(exam: exam, subject: cards.dates.subjectName(exam.subjectId))
         }
+        .buttonStyle(PressScale())
+        .accessibilityHint("Opens your exams")
+      }
+      due(today)
+      if !today.margins.isEmpty { attendance(today) }
+      glance
+    }
+  }
+
+  @ViewBuilder private var checklist: some View {
+    if !checklistHidden, let list = cards.checklist, !list.isComplete {
+      ChecklistCard(list: list, onStep: open) { withAnimation(VesporMotion.tap) { checklistHidden = true } }
+    }
+  }
+
+  private func open(_ step: SetupChecklist.Step) {
+    switch step {
+    case .subjects: app.selectedTab = .subjects
+    case .timetable: app.selectedTab = .plan
+    case .task: path = [.all]
+    case .exam: path = [.exams]
+    case .reminders:
+      Task {
+        let granted = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+        // Already refused once: iOS won't ask again, so go where it can be changed.
+        if granted != true { app.selectedTab = .me }
+        await PushToken.registerIfAuthorized()
+        await app.rescheduleReminders()
+        await cards.load(using: app)
       }
     }
   }
 
-  @ViewBuilder private var quickLinks: some View {
-    PillButton(title: "Timetable", systemImage: "calendar", style: .outline, fullWidth: true) {
-      app.selectedTab = .plan
-    }
-    PillButton(title: "Study tools", systemImage: "sparkles", style: .outline, fullWidth: true) {
-      app.selectedTab = .study
-    }
-  }
-
-  private func agendaCard(_ today: WidgetToday) -> some View {
-    let now = AppClock.now
-    let next = today.date == ClassTime.dayKey(now, calendar: .current) ? today.classes.first { item in
-      model.session(for: item)?.sessionStatus != .cancelled &&
-        (ClassTime.date(day: today.date, hm: item.endTime, calendar: .current).map { $0 > now } ?? false)
-    } : nil
-    return Card(tint: VesporColor.mint, bordered: false) {
-      VStack(alignment: .leading, spacing: VesporSpace.md) {
-        Text(greeting)
-          .vesporFont(.callout, weight: .bold)
-        if let next {
-          VStack(alignment: .leading, spacing: VesporSpace.xs) {
-            Text(ClassClock.hasStarted(next.startTime, now: now) ? "In class now" : "Up next")
-              .vesporFont(.caption, weight: .bold)
-            Text(next.subject).vesporFont(.title, weight: .heavy)
-            Label(
-              [next.startTime, next.room].compactMap { $0 }.joined(separator: " · "),
-              systemImage: "clock"
+  /// Two small figures: habits today and focus this week.
+  @ViewBuilder private var glance: some View {
+    VStack(alignment: .leading, spacing: VesporSpace.md) {
+      SectionHeader(title: "Keeping up")
+      HStack(spacing: VesporSpace.md) {
+        Button { app.selectedTab = .plan } label: {
+          if let habits = cards.habitsToday {
+            GlanceTile(
+              value: "\(habits.done) of \(habits.planned)", caption: habits.planned == 1 ? "habit today" : "habits today",
+              systemImage: "repeat", progress: Double(habits.done) / Double(habits.planned)
             )
-            .vesporFont(.callout)
+          } else {
+            GlanceTile(value: "None", caption: "habits yet", systemImage: "repeat")
           }
-        } else {
-          Text(today.isEmpty ? "A clear day" : "Your day at a glance")
-            .vesporFont(.title, weight: .heavy)
         }
-        Divider().overlay(VesporColor.onMint.opacity(0.18))
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: VesporSpace.xl) { agendaCounts(today) }
-          VStack(alignment: .leading, spacing: VesporSpace.sm) { agendaCounts(today) }
+        Button { showFocus = true } label: {
+          GlanceTile(value: StudyStats.text(cards.focusThisWeek), caption: "focus this week", systemImage: "timer")
         }
+        .accessibilityHint("Opens the focus timer")
       }
-      .foregroundStyle(VesporColor.onMint)
-      .padding(VesporSpace.xs)
+      .fixedSize(horizontal: false, vertical: true)
+      .buttonStyle(PressScale())
     }
-    .accessibilityElement(children: .combine)
   }
 
-  @ViewBuilder private func agendaCounts(_ today: WidgetToday) -> some View {
-    let classes = today.classes.count
-    let tasks = today.tasks.filter { !model.completed.contains($0.id) }.count
-    Label("\(classes) \(classes == 1 ? "class" : "classes")", systemImage: "calendar")
-      .vesporFont(.callout, weight: .bold)
-    Label("\(tasks) \(tasks == 1 ? "task" : "tasks") due soon", systemImage: "checklist")
-      .vesporFont(.callout, weight: .bold)
+  // MARK: Summary
+
+  /// One sentence for the whole day, in place of a card of counters.
+  private func summary(_ today: WidgetToday) -> some View {
+    Text(DaySentence.text(
+      classes: today.classes.filter { model.session(for: $0)?.sessionStatus != .cancelled },
+      tasksDue: today.tasks.filter { !model.completed.contains($0.id) && !$0.overdue }.count,
+      overdue: today.tasks.filter { !model.completed.contains($0.id) && $0.overdue }.count,
+      firstName: model.firstName, now: AppClock.now
+    ))
+    .vesporFont(.title)
+    .foregroundStyle(VesporColor.ink)
+    .fixedSize(horizontal: false, vertical: true)
+    .opacity(model.isOldDay ? 0 : 1)
+    .frame(height: model.isOldDay ? 0 : nil)
+    .accessibilityHidden(model.isOldDay)
   }
 
-  @ViewBuilder private var catchUpCard: some View {
+  @ViewBuilder private var catchUp: some View {
     let count = model.catchUp.count
     if count > 0 {
       Button { showingCatchUp = true } label: {
-        Card(tint: VesporColor.butter, bordered: false) {
-          HStack(spacing: VesporSpace.md) {
-            Image(systemName: "tray.full")
-              .font(.title3)
-              .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-              Text("\(count) \(count == 1 ? "class" : "classes") to mark")
-                .vesporFont(.body, weight: .bold)
-              Text("Catch up so your attendance stays accurate.")
-                .vesporFont(.callout)
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").accessibilityHidden(true)
-          }
-          .foregroundStyle(VesporColor.onButter)
-        }
+        NavRow(
+          title: "\(count) past \(count == 1 ? "class" : "classes") to mark", systemImage: "tray.full",
+          detail: "Your percentage leaves them out until you do."
+        )
+        .padding(VesporSpace.lg)
+        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
       }
       .buttonStyle(PressScale())
       .accessibilityHint("Opens the list of unmarked classes")
     }
   }
 
-  @ViewBuilder private func loaded(_ today: WidgetToday) -> some View {
-    if !today.classes.isEmpty {
-      VStack(alignment: .leading, spacing: VesporSpace.md) {
-        SectionHeader(title: "Classes", trailing: "\(today.classes.count) today")
-        ForEach(today.classes) { item in
-          VStack(spacing: VesporSpace.sm) {
-            ClassRow(
-              startTime: item.startTime,
-              endTime: item.endTime,
-              subject: item.subject,
-              room: item.room,
-              isNext: item.id == today.upNext(at: AppClock.now)?.id
+  // MARK: Classes
+
+  private func classes(_ today: WidgetToday) -> some View {
+    VStack(alignment: .leading, spacing: VesporSpace.xl) {
+      SectionHeader(title: "Classes")
+      VStack(spacing: 0) {
+        ForEach(Array(today.classes.enumerated()), id: \.element.id) { i, item in
+          let cancelled = model.session(for: item)?.sessionStatus == .cancelled
+          let moment = DayMoment.of(start: item.startTime, end: item.endTime)
+          TimelineStop(
+            start: item.startTime, end: item.endTime, moment: cancelled && moment == .now ? .past : moment,
+            isFirst: i == 0, isLast: i == today.classes.count - 1
+          ) {
+            VStack(alignment: .leading, spacing: VesporSpace.md) {
+              VStack(alignment: .leading, spacing: 2) {
+                Text(item.subject)
+                  .vesporFont(moment == .now ? .title : .heading)
+                  .strikethrough(cancelled)
+                  .foregroundStyle(cancelled ? VesporColor.inkMuted : VesporColor.ink)
+                if cancelled {
+                  Text("Cancelled").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+                } else if moment == .now {
+                  Text([item.room, "until \(item.endTime)"].compactMap { $0 }.joined(separator: ", "))
+                    .vesporFont(.callout).foregroundStyle(VesporColor.accent)
+                } else if let room = item.room {
+                  Text(room).vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+                }
+              }
+              .accessibilityElement(children: .combine)
+              .accessibilityLabel(
+                "\(moment == .now ? "Now. " : "")\(item.subject), \(item.startTime) to \(item.endTime)\(item.room.map { ", \($0)" } ?? "")\(cancelled ? ", cancelled" : "")"
+              )
+              if !cancelled, moment == .now || moment == .past {
+                AttendanceToggle(subject: item.subject, current: model.mark(for: item)) { status in
+                  Task { await model.markClass(item, as: status, using: app) }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // MARK: Due
+
+  private func due(_ today: WidgetToday) -> some View {
+    VStack(alignment: .leading, spacing: VesporSpace.xs) {
+      NavigationLink(value: TasksRoute.all) {
+        HStack {
+          SectionHeader(title: "Due")
+          Text("All tasks").vesporFont(.callout, weight: .bold)
+          Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+        }
+        .foregroundStyle(VesporColor.inkMuted)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(PressScale())
+      if today.tasks.isEmpty {
+        Text("Nothing due in the next day.").vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
+      } else {
+        Rows(data: today.tasks, spacing: VesporSpace.sm) { task in
+          let done = model.completed.contains(task.id)
+          TaskRow(title: task.title, detail: dueText(task), isOverdue: task.overdue && !done, isDone: done) {
+            Task { await model.toggle(task, using: app) }
+          }
+        }
+      }
+    }
+  }
+
+  // MARK: Attendance
+
+  private func attendance(_ today: WidgetToday) -> some View {
+    VStack(alignment: .leading, spacing: VesporSpace.xs) {
+      SectionHeader(title: "Can you skip?")
+      let margins = today.margins.enumerated().map { IndexedMargin(id: $0.offset, margin: $0.element) }
+      Rows(data: margins, spacing: VesporSpace.md) { item in
+        if let subject = model.attendance(named: item.margin.subject) {
+          Button { app.open(.subject(subject.id)) } label: {
+            AttendanceLine(
+              name: subject.subjectName, percentage: subject.percentage, required: subject.threshold,
+              state: subject.state, sentence: subject.margin
             )
-            if model.session(for: item)?.sessionStatus == .cancelled {
-              Chip(text: "Cancelled", systemImage: "slash.circle")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else if ClassClock.hasStarted(item.startTime, now: AppClock.now) {
-              AttendanceToggle(subject: item.subject, current: model.mark(for: item)) { status in
-                Task { await model.markClass(item, as: status, using: app) }
-              }
-            }
           }
+          .buttonStyle(PressScale())
+        } else {
+          MarginRow(subject: item.margin.subject, sentence: item.margin.sentence, state: item.margin.state)
         }
       }
     }
+  }
 
-    if !today.margins.isEmpty {
-      VStack(alignment: .leading, spacing: VesporSpace.md) {
-        SectionHeader(title: "Attendance")
-        Card {
-          VStack(alignment: .leading, spacing: VesporSpace.md) {
-            ForEach(today.margins) { margin in
-              MarginRow(subject: margin.subject, sentence: margin.sentence, state: margin.state)
-            }
-          }
-        }
-      }
-    }
-
-    if !today.tasks.isEmpty {
-      VStack(alignment: .leading, spacing: VesporSpace.md) {
-        SectionHeader(title: "Due soon")
-        Card {
-          VStack(alignment: .leading, spacing: VesporSpace.sm) {
-            ForEach(today.tasks) { task in
-              TaskRow(
-                title: task.title,
-                detail: dueText(task),
-                isOverdue: task.overdue && !model.completed.contains(task.id),
-                isDone: model.completed.contains(task.id)
-              ) {
-                Task { await model.toggle(task, using: app) }
-              }
-            }
-          }
-        }
-      }
-    }
+  private struct IndexedMargin: Identifiable {
+    let id: Int
+    let margin: WidgetToday.Margin
   }
 
   private func dueText(_ task: WidgetToday.TaskItem) -> String {
@@ -396,53 +496,81 @@ struct TodayView: View {
   }
 }
 
-/// Navigation value for the all-tasks screen.
-enum TasksRoute: Hashable { case all }
+/// The day in one sentence, pure so its wording is tested.
+enum DaySentence {
+  static func text(classes: [WidgetToday.ClassItem], tasksDue: Int, overdue: Int = 0, firstName: String?, now: Date) -> String {
+    let left = classes.filter { !ClassClock.hasStarted($0.endTime, now: now) }
+    let who = firstName.map { ", \($0)" } ?? ""
+    var due = tasksDue == 0 ? "" : tasksDue == 1 ? " One task is due." : " \(tasksDue) tasks are due."
+    if overdue > 0 { due += overdue == 1 ? " One task is overdue." : " \(overdue) tasks are overdue." }
+    if classes.isEmpty { return "No classes today\(who)." + due }
+    guard let next = left.first else { return "That's all your classes\(who)." + due }
+    if ClassClock.hasStarted(next.startTime, now: now) {
+      return left.count == 1
+        ? "\(next.subject) is your last class today." + due
+        : "\(next.subject) now, then \(left.count - 1) more." + due
+    }
+    let count = left.count == 1 ? "One class" : "\(left.count) classes"
+    return "\(count) \(left.count == classes.count ? "today" : "left"), next at \(next.startTime)." + due
+  }
+}
 
-/// Present / Absent for a class that has started. The chosen one is filled
-/// and labelled, so the state reads without colour.
+/// Navigation value for the all-tasks screen.
+enum TasksRoute: Hashable { case all, exams }
+
+/// Present or absent for a class that has started. Once marked it folds to
+/// one line, so a finished class stops asking.
 struct AttendanceToggle: View {
   let subject: String
   let current: SessionRecord.Mark?
   let onMark: (SessionRecord.Mark) -> Void
+  @State private var changing = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: VesporSpace.xs) {
+    if let current, !changing {
+      Button { changing = true } label: {
+        HStack(spacing: VesporSpace.sm) {
+          Image(systemName: current == .absent ? "xmark.circle.fill" : "checkmark.circle.fill")
+          Text(current.label).vesporFont(.callout, weight: .bold)
+          Text("Change").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
+        }
+        .foregroundStyle(current == .absent ? VesporColor.critical : VesporColor.safe)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(PressScale())
+      .accessibilityLabel("\(subject): marked \(current.label)")
+      .accessibilityHint("Changes the mark")
+    } else {
       HStack(spacing: VesporSpace.sm) {
         button(.present)
         button(.absent)
       }
-      if let current, current == .late || current == .excused {
-        Text("Marked \(current.label.lowercased())")
-          .vesporFont(.caption)
-          .foregroundStyle(VesporColor.inkMuted)
-      }
+      .sensoryFeedback(.success, trigger: current)
     }
   }
 
   private func button(_ mark: SessionRecord.Mark) -> some View {
-    let selected = current == mark
-    return Button { onMark(mark) } label: {
-      Label(mark.label, systemImage: selected ? "checkmark.circle.fill" : mark.systemImage)
+    Button {
+      withAnimation(VesporMotion.tap) { changing = false }
+      onMark(mark)
+    } label: {
+      Label(mark.label, systemImage: mark.systemImage)
         .vesporFont(.callout, weight: .bold)
         .frame(maxWidth: .infinity, minHeight: 44)
-        .foregroundStyle(foreground(mark, selected))
-        .background(background(mark, selected), in: Capsule())
-        .overlay(Capsule().strokeBorder(selected ? .clear : VesporColor.line, lineWidth: 1.5))
+        .foregroundStyle(VesporColor.ink)
+        .background(VesporColor.raised, in: Capsule())
     }
     .buttonStyle(PressScale())
     .accessibilityLabel("\(subject): \(mark.label)")
-    .accessibilityAddTraits(selected ? .isSelected : [])
+    .accessibilityAddTraits(current == mark ? .isSelected : [])
   }
+}
 
-  private func foreground(_ mark: SessionRecord.Mark, _ selected: Bool) -> Color {
-    guard selected else { return VesporColor.ink }
-    return mark == .absent ? VesporColor.coral : VesporColor.onMint
-  }
-
-  private func background(_ mark: SessionRecord.Mark, _ selected: Bool) -> Color {
-    guard selected else { return VesporColor.surface }
-    return mark == .absent ? VesporColor.coralTint : VesporColor.mint
+private extension WidgetToday {
+  /// A saved payload from another day: that day's classes don't apply.
+  var withoutClasses: WidgetToday {
+    WidgetToday(date: date, nextClass: nil, classes: [], margins: margins, tasks: tasks)
   }
 }
 
@@ -457,11 +585,11 @@ struct CatchUpSheet: View {
       ScrollView {
         VStack(spacing: VesporSpace.md) {
           if model.catchUp.isEmpty {
-            EmptyState(pose: .celebrating, title: "All caught up", message: "Every past class is marked.")
+            EmptyState(title: "All caught up", message: "Every past class is marked.")
               .padding(.top, VesporSpace.xl)
           }
-          ForEach(model.catchUp) { session in
-            Card {
+          Rows(data: model.catchUp) { session in
+            Group {
               VStack(alignment: .leading, spacing: VesporSpace.md) {
                 VStack(alignment: .leading, spacing: 2) {
                   Text(session.subjectName).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
@@ -504,7 +632,7 @@ struct CatchUpSheet: View {
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, minHeight: 44)
         .foregroundStyle(VesporColor.ink)
-        .overlay(Capsule().strokeBorder(VesporColor.line, lineWidth: 1.5))
+        .background(VesporColor.raised, in: Capsule())
     }
     .buttonStyle(PressScale())
     .accessibilityLabel("\(session.subjectName), \(detail(session)): \(title)")

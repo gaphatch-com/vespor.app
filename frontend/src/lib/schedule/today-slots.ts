@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { holidayDays } from "@/lib/attendance/holidays"
 import { localDate } from "@/lib/notifications/digest"
 import { dayOfWeekFor } from "@/lib/time/day-of-week"
 
@@ -52,6 +53,7 @@ export async function loadTodaySlots(
   })
   const applicable = rows.filter((r) => slotAppliesOn(r, date))
   if (applicable.length === 0) return { date, slots: [] }
+  if ((await holidayDays(userId)).has(date)) return { date, slots: [] }
 
   const cancelledRows = await prisma.attendanceRecord.findMany({
     where: {

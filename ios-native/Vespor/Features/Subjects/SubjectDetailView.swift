@@ -10,6 +10,11 @@ struct SubjectDetailView: View {
   @State private var sessions: CachedResource<SessionRecordList>
   @State private var skips = 1
   @State private var marking: SessionRecord?
+  @State private var editing = false
+  @State private var related = TodayCardsModel()
+  @State private var confirmDelete = false
+  @State private var deleteError: String?
+  @Environment(\.dismiss) private var dismiss
 
   init(model: SubjectsModel, subjectId: String) {
     self.model = model
@@ -18,37 +23,57 @@ struct SubjectDetailView: View {
   }
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: VesporSpace.xxl) {
+    Page {
+      Group {
         if let subject = model.subject(subjectId) {
           overview(subject)
-          if subject.threshold != nil { whatIf(subject) }
-          NavigationLink {
-            SubjectMarksScreen(subjectId: subjectId)
-          } label: {
-            Card {
-              HStack {
-                Label("Marks and grade", systemImage: "graduationcap")
-                  .vesporFont(.body, weight: .bold)
-                  .foregroundStyle(VesporColor.ink)
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(VesporColor.inkMuted).accessibilityHidden(true)
-              }
-            }
+          if subject.threshold != nil, subject.total > 0 { whatIf(subject) }
+          NavigationLink { SubjectMarksScreen(subjectId: subjectId) } label: {
+            NavRow(title: "Marks and grade", systemImage: "graduationcap")
           }
           .buttonStyle(PressScale())
+          thisSubject
           history
+        } else if model.summary.value != nil {
+          EmptyState(title: "Subject not found", message: "It may have been deleted.")
+        } else if let error = model.summary.error {
+          Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+            Task { await reload() }
+          }
         } else {
           LoadingView(label: "Loading subject")
         }
       }
-      .padding(.horizontal, VesporSpace.gutter)
-      .padding(.vertical, VesporSpace.lg)
     }
-    .background(VesporColor.bg)
     .navigationTitle(model.subject(subjectId)?.subjectName ?? "Subject")
     .navigationBarTitleDisplayMode(.inline)
     .refreshable { await reload() }
+    .toolbar {
+      if model.subject(subjectId) != nil {
+        ToolbarItem(placement: .primaryAction) {
+          Menu {
+            Button("Edit subject", systemImage: "pencil") { editing = true }
+            Button("Delete subject", systemImage: "trash", role: .destructive) { confirmDelete = true }
+              .disabled(!app.isOnline)
+          } label: {
+            Label("More", systemImage: "ellipsis.circle")
+          }
+        }
+      }
+    }
+    .sheet(isPresented: $editing) {
+      SubjectEditor(subject: model.subject(subjectId)) { await reload() }
+    }
+    .confirmationDialog("Delete this subject?", isPresented: $confirmDelete, titleVisibility: .visible) {
+      Button("Delete subject", role: .destructive) { Task { await delete() } }
+    } message: {
+      Text("Its classes, attendance and marks are deleted too. This can't be undone.")
+    }
+    .alert("Couldn't delete", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
+      Button("OK") {}
+    } message: {
+      Text(deleteError ?? "")
+    }
     .task { await reload() }
     .sheet(item: $marking) { record in
       MarkSheet(record: record, subjectName: model.subject(subjectId)?.subjectName ?? "") { choice in
@@ -59,90 +84,102 @@ struct SubjectDetailView: View {
     }
   }
 
+  private func delete() async {
+    struct Empty: Codable {}
+    do {
+      let _: Empty = try await app.api.send("DELETE", "api/subjects/\(subjectId)", body: Empty())
+      dismiss()
+      await model.load(using: app)
+      app.remindersChanged()
+    } catch {
+      app.handle(error)
+      deleteError = (error as? APIError)?.userMessage ?? APIError.offline.userMessage
+    }
+  }
+
   private func reload() async {
     async let summary: Void = model.load(using: app)
     await sessions.load(api: app.api, cache: app.cache)
     await summary
+    await related.load(using: app)
   }
 
   // MARK: Overview
 
   private func overview(_ subject: SubjectAttendance) -> some View {
-    Card {
-      VStack(spacing: VesporSpace.lg) {
-        RingStat(
-          progress: subject.percentage.map { $0 / 100 },
-          value: BunkWhatIf.percentText(subject.percentage),
-          caption: "attendance",
-          state: subject.state,
-          size: 150
-        )
-        Label(subject.state.label, systemImage: subject.state.systemImage)
-          .vesporFont(.body, weight: .bold)
-          .foregroundStyle(subject.state.textColor)
-        Text(subject.margin)
-          .vesporFont(.body)
-          .foregroundStyle(VesporColor.ink)
-          .multilineTextAlignment(.center)
-
-        HStack(spacing: VesporSpace.md) {
-          stat(value: "\(subject.attended)/\(subject.total)", label: "classes attended")
-          if let threshold = subject.threshold {
-            stat(value: BunkWhatIf.percentText(threshold), label: "required")
-          }
-          if subject.state == .critical, let must = subject.mustAttend {
-            stat(value: "\(must)", label: must == 1 ? "class to recover" : "classes to recover")
-          } else if let spare = subject.canBunk, subject.threshold != nil {
-            stat(value: "\(spare)", label: spare == 1 ? "class to spare" : "classes to spare")
-          }
-        }
-        if subject.carriedTotal > 0 {
-          Text("Includes \(subject.carriedAttended) of \(subject.carriedTotal) classes from before you joined Vespor.")
-            .vesporFont(.caption)
-            .foregroundStyle(VesporColor.inkMuted)
-            .multilineTextAlignment(.center)
-        }
+    VStack(alignment: .leading, spacing: VesporSpace.lg) {
+      VStack(alignment: .leading, spacing: VesporSpace.xs) {
+        Text(BunkWhatIf.percentText(subject.percentage))
+          .vesporFont(.number).foregroundStyle(VesporColor.ink)
+          .contentTransition(.numericText())
+        StateLabel(state: subject.state, text: subject.margin)
       }
-      .frame(maxWidth: .infinity)
+      AttendanceBar(percentage: subject.percentage, required: subject.threshold, state: subject.state, height: 16)
+      Text(facts(subject)).vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
     }
+    .accessibilityElement(children: .combine)
   }
 
-  private func stat(value: String, label: String) -> some View {
-    VStack(spacing: 2) {
-      Text(value).vesporFont(.heading).monospacedDigit().foregroundStyle(VesporColor.ink)
-      Text(label).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).multilineTextAlignment(.center)
+  private func facts(_ subject: SubjectAttendance) -> String {
+    var text = subject.total == 0
+      ? "No classes counted yet."
+      : "You attended \(subject.attended) of \(subject.total) \(subject.total == 1 ? "class" : "classes")."
+    if let threshold = subject.threshold { text += " Your college needs \(BunkWhatIf.percentText(threshold))." }
+    if subject.carriedTotal > 0 {
+      text += " That includes \(subject.carriedAttended) of \(subject.carriedTotal) from before Vespor."
     }
-    .frame(maxWidth: .infinity)
-    .accessibilityElement(children: .combine)
+    return text
   }
 
   // MARK: What if
 
   private func whatIf(_ subject: SubjectAttendance) -> some View {
     let projected = BunkWhatIf.project(subject, skips: skips)
-    return VStack(alignment: .leading, spacing: VesporSpace.md) {
-      SectionHeader(title: "What if I skip?")
-      Card {
-        VStack(alignment: .leading, spacing: VesporSpace.md) {
-          Stepper(value: $skips, in: 1...30) {
-            Text("Skip \(skips) more \(skips == 1 ? "class" : "classes")")
-              .vesporFont(.body, weight: .bold)
-              .foregroundStyle(VesporColor.ink)
-          }
-          HStack(spacing: VesporSpace.md) {
-            Image(systemName: projected.state.systemImage)
-              .foregroundStyle(projected.state == .caution ? VesporColor.onButter : projected.state.color)
-              .frame(width: 32, height: 32)
-              .background(
-                projected.state == .caution ? VesporColor.butter : projected.state.color.opacity(0.15),
-                in: Circle()
-              )
-              .accessibilityHidden(true)
-            Text(BunkWhatIf.sentence(skips: skips, projected: projected))
-              .vesporFont(.callout)
-              .foregroundStyle(VesporColor.ink)
-          }
-          .accessibilityElement(children: .combine)
+    return VStack(alignment: .leading, spacing: VesporSpace.lg) {
+      Stepper(value: $skips, in: 1...30) {
+        Text("If I skip \(skips) more").vesporFont(.heading).foregroundStyle(VesporColor.ink)
+      }
+      AttendanceBar(
+        percentage: subject.percentage, required: subject.threshold, state: projected.state,
+        projected: projected.percentage
+      )
+      StateLabel(state: projected.state, text: BunkWhatIf.sentence(skips: skips, projected: projected))
+    }
+    .padding(VesporSpace.xl)
+    .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
+    .sensoryFeedback(.selection, trigger: skips)
+  }
+
+  // MARK: This subject
+
+  /// When it meets, its next exam, and what is still to hand in.
+  @ViewBuilder private var thisSubject: some View {
+    let today = DayKey.today()
+    let slots = Timetable.byWeekday((related.slots.value ?? []).filter {
+      $0.subjectId == subjectId && ($0.effectiveTo.map { DayKey.string(from: $0) >= today } ?? true)
+    }).flatMap { entry in entry.slots }
+    let exams = Exams.upcoming((related.dates.assessments.value ?? []).filter { $0.subjectId == subjectId }, today: today)
+    let tasks = TaskList.sorted((related.tasks.value ?? []).filter { $0.subjectId == subjectId && !$0.completed })
+    if !slots.isEmpty || !exams.isEmpty || !tasks.isEmpty {
+      VStack(alignment: .leading, spacing: VesporSpace.lg) {
+        SectionHeader(title: "Coming up")
+        ForEach(exams) { ExamRow(exam: $0, subject: nil) }
+        ForEach(tasks) { task in
+          Label {
+            VStack(alignment: .leading, spacing: 2) {
+              Text(task.title).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
+              if let due = task.dueAt {
+                Text("\(task.isOverdue() ? "Was due" : "Due") \(due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))")
+                  .vesporFont(.callout).foregroundStyle(task.isOverdue() ? VesporColor.critical : VesporColor.inkMuted)
+              }
+            }
+          } icon: { Image(systemName: "checklist").foregroundStyle(VesporColor.inkMuted) }
+        }
+        if !slots.isEmpty {
+          Label {
+            Text(slots.map { "\($0.day.short) \($0.startTime)\($0.room.map { " in \($0)" } ?? "")" }.joined(separator: ", "))
+              .vesporFont(.body).foregroundStyle(VesporColor.ink)
+          } icon: { Image(systemName: "clock").foregroundStyle(VesporColor.inkMuted) }
         }
       }
     }
@@ -157,23 +194,17 @@ struct SubjectDetailView: View {
         let today = DayKey.today()
         let past = list.records.filter { $0.dayKey <= today }
         if past.isEmpty {
-          Card {
-            Text("No classes held yet this term. They show up here as they happen.")
-              .vesporFont(.callout)
-              .foregroundStyle(VesporColor.inkMuted)
-          }
+          Text("No classes held yet this term. They show up here as they happen.")
+            .vesporFont(.body)
+            .foregroundStyle(VesporColor.inkMuted)
         } else {
-          Card {
-            VStack(spacing: 0) {
-              ForEach(past) { record in
-                if record.hasStarted() {
-                  Button { marking = record } label: { SessionRow(record: record) }
-                    .buttonStyle(.plain)
-                } else {
-                  SessionRow(record: record, upcoming: true)
-                }
-                if record.id != past.last?.id { Divider().overlay(VesporColor.line) }
-              }
+          TickStrip(records: past.filter { $0.hasStarted() })
+          Rows(data: past, spacing: 0) { record in
+            if record.hasStarted() {
+              Button { marking = record } label: { SessionRow(record: record) }
+                .buttonStyle(.plain)
+            } else {
+              SessionRow(record: record, upcoming: true)
             }
           }
         }
@@ -184,6 +215,36 @@ struct SubjectDetailView: View {
       } else {
         LoadingView(label: "Loading classes")
       }
+    }
+  }
+}
+
+/// The term at a glance: one mark per class, oldest first. Height carries the
+/// meaning as well as colour, so an absence is a visible dip.
+struct TickStrip: View {
+  let records: [SessionRecord]
+
+  var body: some View {
+    let shown = records.sorted { ($0.dayKey, $0.startTime ?? "") < ($1.dayKey, $1.startTime ?? "") }.suffix(40)
+    HStack(alignment: .bottom, spacing: 3) {
+      ForEach(Array(shown)) { record in
+        let style = style(record)
+        RoundedRectangle(cornerRadius: 2)
+          .fill(style.color)
+          .frame(maxWidth: 12)
+          .frame(height: style.height)
+      }
+    }
+    .frame(height: 32, alignment: .bottom)
+    .accessibilityHidden(true) // every class is in the list below
+  }
+
+  private func style(_ record: SessionRecord) -> (color: Color, height: CGFloat) {
+    if record.sessionStatus == .cancelled { return (VesporColor.line, 6) }
+    switch record.status {
+    case .absent: return (VesporColor.critical, 12)
+    case .present, .late, .excused: return (VesporColor.safe, 32)
+    case nil: return (VesporColor.controlBorder, 6)
     }
   }
 }
@@ -203,7 +264,7 @@ struct SessionRow: View {
           .vesporFont(.body, weight: .bold)
           .foregroundStyle(VesporColor.ink)
         if let start = record.startTime, let end = record.endTime {
-          Text("\(start)–\(end)").vesporFont(.caption).monospacedDigit().foregroundStyle(VesporColor.inkMuted)
+          Text("\(start) to \(end)").vesporFont(.caption).monospacedDigit().foregroundStyle(VesporColor.inkMuted)
         }
       }
       Spacer(minLength: VesporSpace.sm)

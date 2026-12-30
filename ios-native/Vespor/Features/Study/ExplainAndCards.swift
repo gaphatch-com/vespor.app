@@ -27,7 +27,7 @@ struct ExplainView: View {
             .onSubmit { if !trimmed.isEmpty && app.isOnline && model.canGenerate { Task { await run() } } }
             .padding(VesporSpace.md)
             .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous).strokeBorder(VesporColor.line, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous).strokeBorder(VesporColor.controlBorder, lineWidth: 1))
           Picker("Level", selection: $advanced) {
             Text("Simple").tag(false)
             Text("In depth").tag(true)
@@ -35,8 +35,8 @@ struct ExplainView: View {
           .pickerStyle(.segmented)
           PillButton(title: "Explain", systemImage: "sparkles", isLoading: loading, fullWidth: true) { Task { await run() } }
             .disabled(trimmed.isEmpty || !app.isOnline || !model.canGenerate)
-          if !model.canGenerate {
-            Text(AIErrorText.message(APIError.rateLimited(retryAfter: nil))).vesporFont(.callout).foregroundStyle(VesporColor.coral)
+          if let reason = model.blockedReason {
+            Text(reason).vesporFont(.callout).foregroundStyle(VesporColor.critical)
           }
         }
         if let error { Banner(tone: .danger, message: error) }
@@ -78,10 +78,10 @@ private struct ExplanationCard: View {
       Text(explanation.title).vesporFont(.title).foregroundStyle(VesporColor.ink)
       Text(explanation.summary)
         .vesporFont(.body, weight: .bold)
-        .foregroundStyle(VesporColor.onMint)
-        .padding(VesporSpace.lg)
+        .foregroundStyle(VesporColor.ink)
+        .padding(VesporSpace.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(VesporColor.mint.opacity(0.35), in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
+        .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
       ForEach(explanation.sections, id: \.self) { section in
         VStack(alignment: .leading, spacing: VesporSpace.xs) {
           Text(section.heading).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink).accessibilityAddTraits(.isHeader)
@@ -89,9 +89,9 @@ private struct ExplanationCard: View {
         }
       }
       if !explanation.analogy.isEmpty {
-        Card(tint: VesporColor.butter.opacity(0.35), bordered: false) {
-          Label { Text(explanation.analogy).vesporFont(.body) } icon: { Image(systemName: "lightbulb.fill") }
-            .foregroundStyle(VesporColor.onButter)
+        Card {
+          Label { Text(explanation.analogy).vesporFont(.body) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(VesporColor.accent) }
+            .foregroundStyle(VesporColor.ink)
         }
       }
       if !explanation.keyTerms.isEmpty {
@@ -112,22 +112,15 @@ private struct ExplanationCard: View {
 /// A calm "working on it" card while the AI runs.
 struct ThinkingCard: View {
   let text: String
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var pulse = false
 
   var body: some View {
     HStack(spacing: VesporSpace.md) {
-      Mascot(pose: .thinking, size: 44)
-        .scaleEffect(pulse ? 1.06 : 1)
+      ProgressView().tint(VesporColor.inkMuted)
       Text(text).vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
       Spacer(minLength: 0)
     }
     .padding(VesporSpace.lg)
     .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
-    .onAppear {
-      guard !reduceMotion else { return }
-      withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
-    }
     .accessibilityElement(children: .combine)
   }
 }
@@ -149,35 +142,40 @@ struct MakeFlashcardsView: View {
 
   var body: some View {
     Form {
-      Section {
-        SourceTextField(text: $source)
-          .listRowInsets(EdgeInsets(top: VesporSpace.md, leading: VesporSpace.md, bottom: VesporSpace.md, trailing: VesporSpace.md))
-      } header: {
-        Text("Your notes")
-      } footer: {
-        if !source.isEmpty && !ready { Text("A little more text makes better cards (at least a short paragraph).") }
-      }
-      Section {
-        TextField("Deck name (optional)", text: $title)
-        Picker("Subject", selection: $subjectId) {
-          Text("None").tag(String?.none)
-          ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+      Group {
+        Section {
+          SourceTextField(text: $source)
+            .listRowInsets(EdgeInsets(top: VesporSpace.md, leading: VesporSpace.md, bottom: VesporSpace.md, trailing: VesporSpace.md))
+        } header: {
+          Text("Your notes")
+        } footer: {
+          if !source.isEmpty && !ready { Text("A little more text makes better cards (at least a short paragraph).") }
         }
-        Stepper("\(count) cards", value: $count, in: 5...30, step: 5)
-      }
-      Section {
-        PillButton(title: "Make flashcards", systemImage: "sparkles", isLoading: loading, fullWidth: true) {
-          Task { await run() }
+        Section {
+          TextField("Deck name (optional)", text: $title)
+          Picker("Subject", selection: $subjectId) {
+            Text("None").tag(String?.none)
+            ForEach(model.subjectList) { Text($0.name).tag(String?.some($0.id)) }
+          }
+          Stepper("\(count) cards", value: $count, in: 5...30, step: 5)
         }
-        .disabled(!ready || !app.isOnline || !model.canGenerate)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        if let error {
-          Text(error).vesporFont(.callout).foregroundStyle(VesporColor.coral).listRowBackground(Color.clear)
-        } else if let usage = model.usage.value {
-          Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
+        Section {
+          PillButton(title: "Make flashcards", systemImage: "sparkles", isLoading: loading, fullWidth: true) {
+            Task { await run() }
+          }
+          .disabled(!ready || !app.isOnline || !model.canGenerate)
+          .listRowBackground(Color.clear)
+          .listRowInsets(EdgeInsets())
+          if let error {
+            Text(error).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
+          } else if let reason = model.blockedReason {
+            Text(reason).vesporFont(.callout).foregroundStyle(VesporColor.critical).listRowBackground(Color.clear)
+          } else if let usage = model.usage.value {
+            Text(usage.summary).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted).listRowBackground(Color.clear)
+          }
         }
       }
+      .listRowBackground(VesporColor.surface)
     }
     .scrollContentBackground(.hidden)
     .background(VesporColor.bg)
@@ -203,8 +201,8 @@ struct MakeFlashcardsView: View {
         body: Body(sourceText: source, deckTitle: name.isEmpty ? nil : name, cardCount: count, subjectId: subjectId)
       )
       await model.refreshAfterGenerating(using: app)
-      path.removeLast()
-      path.append(.deck(created.deckId))
+      // Still here: open the deck. Went back meanwhile: it is in their list.
+      if path.last == .makeCards { path[path.count - 1] = .deck(created.deckId) }
     } catch {
       app.handle(error)
       self.error = AIErrorText.message(error)
@@ -234,12 +232,12 @@ struct DeckView: View {
     List {
       if let d = deck.value {
         Section {
-          PillButton(title: "Practise all \(d.flashcards.count)", systemImage: "play.fill", fullWidth: true) { reviewing = true }
+          PillButton(title: d.flashcards.count == 1 ? "Practise 1 card" : "Practise \(d.flashcards.count) cards", systemImage: "play.fill", fullWidth: true) { reviewing = true }
             .disabled(d.flashcards.isEmpty)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         }
-        Section("Cards") {
+        Section {
           ForEach(d.flashcards) { card in
             VStack(alignment: .leading, spacing: VesporSpace.xs) {
               Text(card.front).vesporFont(.body, weight: .bold).foregroundStyle(VesporColor.ink)
@@ -249,14 +247,18 @@ struct DeckView: View {
             .accessibilityElement(children: .combine)
           }
         }
-        .listRowBackground(VesporColor.surface)
+        .listRowBackground(Color.clear)
+        .listRowSeparatorTint(VesporColor.line)
       } else if let error = deck.error {
-        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage).listRowBackground(Color.clear)
+        Banner(tone: error == .offline ? .warning : .danger, message: error.userMessage, actionTitle: "Try again") {
+          Task { await deck.load(api: app.api, cache: app.cache) }
+        }
+        .listRowBackground(Color.clear)
       } else {
         LoadingView(label: "Loading deck").listRowBackground(Color.clear)
       }
     }
-    .listStyle(.insetGrouped)
+    .listStyle(.plain)
     .scrollContentBackground(.hidden)
     .background(VesporColor.bg)
     .navigationTitle(deck.value?.title ?? "Deck")
@@ -292,12 +294,12 @@ struct DeckView: View {
 
   private func delete() async {
     struct Empty: Codable {}
-    await app.enqueue(method: "DELETE", path: "api/flashcards/\(deckId)", body: Empty())
     if var decks = model.decks.value {
       decks.removeAll { $0.id == deckId }
       await model.decks.replace(decks, cache: app.cache)
     }
-    path.removeLast()
+    if path.last == .deck(deckId) { path.removeLast() }
+    await app.enqueue(method: "DELETE", path: "api/flashcards/\(deckId)", body: Empty())
   }
 }
 
@@ -315,13 +317,14 @@ struct ReviewView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var queue: ReviewQueue?
   @State private var flipped = false
+  @State private var failure: APIError?
 
   var body: some View {
     VStack(spacing: VesporSpace.xl) {
       if let queue {
         if let card = queue.current {
           ProgressView(value: queue.progress)
-            .tint(VesporColor.mint)
+            .tint(VesporColor.accent)
             .accessibilityLabel("\(Int(queue.progress * 100)) percent done")
           Text("\(queue.remaining) left").vesporFont(.callout).foregroundStyle(VesporColor.inkMuted)
           FlipCard(front: card.front, back: card.back, deck: card.deckTitle, flipped: $flipped)
@@ -334,8 +337,8 @@ struct ReviewView: View {
                   Text(grade.label)
                     .vesporFont(.callout, weight: .bold)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .foregroundStyle(grade == .again ? VesporColor.coral : grade == .hard ? VesporColor.ink : VesporColor.onMint)
-                    .background(background(grade), in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
+                    .foregroundStyle(foreground(grade))
+                    .background(background(grade), in: Capsule())
                 }
                 .buttonStyle(PressScale())
               }
@@ -347,13 +350,16 @@ struct ReviewView: View {
         } else {
           Spacer()
           EmptyState(
-            pose: .celebrating,
             title: queue.reviewed == 0 ? "Nothing to review" : "All done",
             message: queue.reviewed == 0
               ? "You're up to date. New cards show up here when they're due."
               : "You remembered \(queue.remembered) of \(queue.reviewed) answers. Cards come back when it's time to see them again."
           )
           Spacer()
+        }
+      } else if let failure {
+        Banner(tone: failure == .offline ? .warning : .danger, message: failure.userMessage, actionTitle: "Try again") {
+          Task { await start() }
         }
       } else {
         LoadingView(label: "Getting your cards")
@@ -365,26 +371,43 @@ struct ReviewView: View {
     .navigationTitle("Review")
     .navigationBarTitleDisplayMode(.inline)
     .sensoryFeedback(.selection, trigger: queue?.reviewed ?? 0)
-    .task {
-      guard queue == nil else { return }
-      switch source {
-      case let .cards(cards):
-        queue = ReviewQueue(cards.shuffled())
-      case .due:
-        await model.due.load(api: app.api, cache: app.cache)
-        queue = ReviewQueue((model.due.value ?? []).map {
-          ReviewCard(id: $0.id, front: $0.front, back: $0.back, deckTitle: $0.deckTitle)
-        })
+    .task { await start() }
+  }
+
+  private func start() async {
+    guard queue == nil else { return }
+    switch source {
+    case let .cards(cards):
+      queue = ReviewQueue(cards.shuffled())
+    case .due:
+      failure = nil
+      await model.due.load(api: app.api, cache: app.cache)
+      // "Nothing to review" would be wrong when the list never arrived.
+      guard let due = model.due.value else {
+        failure = model.due.error
+        return
       }
+      queue = ReviewQueue(due.map {
+        ReviewCard(id: $0.id, front: $0.front, back: $0.back, deckTitle: $0.deckTitle)
+      })
+    }
+  }
+
+  private func foreground(_ grade: RecallGrade) -> Color {
+    switch grade {
+    case .again: return VesporColor.critical
+    case .hard: return VesporColor.caution
+    case .good: return VesporColor.ink
+    case .easy: return VesporColor.safe
     }
   }
 
   private func background(_ grade: RecallGrade) -> Color {
     switch grade {
-    case .again: return VesporColor.coralTint
-    case .hard: return VesporColor.surface
-    case .good: return VesporColor.mint.opacity(0.6)
-    case .easy: return VesporColor.mint
+    case .again: return VesporColor.criticalTint
+    case .hard: return VesporColor.cautionTint
+    case .good: return VesporColor.raised
+    case .easy: return VesporColor.safeTint
     }
   }
 
@@ -395,6 +418,10 @@ struct ReviewView: View {
       return queue?.grade(grade) ?? grade.rawValue
     }
     Task {
+      // Off the due list at once, so leaving halfway (or offline) keeps count.
+      if grade != .again, let due = model.due.value, due.contains(where: { $0.id == card.id }) {
+        await model.due.replace(due.filter { $0.id != card.id }, cache: app.cache)
+      }
       await app.enqueue(method: "POST", path: "api/flashcards/\(card.id)/review", body: Body(grade: value))
       if queue?.isDone == true { await model.due.load(api: app.api, cache: app.cache) }
     }
@@ -410,14 +437,14 @@ struct FlipCard: View {
 
   var body: some View {
     ZStack {
-      face(label: "Question", text: front, tint: VesporColor.surface, ink: VesporColor.ink)
+      face(label: "Question", text: front, tint: VesporColor.surface, labelColor: VesporColor.inkMuted)
         .opacity(flipped ? 0 : 1)
-      face(label: "Answer", text: back, tint: VesporColor.mint, ink: VesporColor.onMint)
+      face(label: "Answer", text: back, tint: VesporColor.raised, labelColor: VesporColor.ink)
         .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
         .opacity(flipped ? 1 : 0)
     }
     .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-    .frame(maxWidth: .infinity, minHeight: 280)
+    .frame(maxWidth: .infinity, minHeight: 340)
     .contentShape(Rectangle())
     .onTapGesture { withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { flipped.toggle() } }
     .accessibilityElement(children: .ignore)
@@ -426,16 +453,14 @@ struct FlipCard: View {
     .accessibilityAddTraits(.isButton)
   }
 
-  private func face(label: String, text: String, tint: Color, ink: Color) -> some View {
+  private func face(label: String, text: String, tint: Color, labelColor: Color) -> some View {
     VStack(spacing: VesporSpace.md) {
-      Text(label.uppercased()).vesporFont(.caption, weight: .bold).foregroundStyle(ink.opacity(0.7))
-      Text(text).vesporFont(.heading).foregroundStyle(ink).multilineTextAlignment(.center)
-      if let deck { Text(deck).vesporFont(.caption).foregroundStyle(ink.opacity(0.6)) }
+      Text(label).vesporFont(.callout).foregroundStyle(labelColor)
+      Text(text).vesporFont(.title).foregroundStyle(VesporColor.ink).multilineTextAlignment(.center)
+      if let deck { Text(deck).vesporFont(.caption).foregroundStyle(VesporColor.inkMuted) }
     }
     .padding(VesporSpace.xl)
-    .frame(maxWidth: .infinity, minHeight: 280)
-    .background(tint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(VesporColor.line, lineWidth: 1))
-    .shadow(color: .black.opacity(0.08), radius: 16, y: 8)
+    .frame(maxWidth: .infinity, minHeight: 340)
+    .background(tint, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
   }
 }

@@ -15,6 +15,11 @@ final class CachedResource<T: Codable> {
   private(set) var isStale = false
   private(set) var isLoading = false
   private(set) var error: APIError?
+  /// Why the last refresh failed while older data stays on screen.
+  private(set) var refreshError: APIError?
+  /// Counts local edits, so a response that was already on its way when the
+  /// student changed something does not undo the change on screen.
+  @ObservationIgnored private var edits = 0
 
   init(path: String, query: [String: String] = [:]) {
     self.path = path
@@ -34,8 +39,8 @@ final class CachedResource<T: Codable> {
     let cached = await cache.get(key)
     if value == nil, let cached, let decoded = try? APIClient.decoder.decode(T.self, from: cached.data) {
       value = decoded
-      isStale = true
     }
+    let editsAtStart = edits
 
     do {
       switch try await api.getConditionalRaw(path, query: query, etag: value == nil ? nil : cached?.etag) {
@@ -43,6 +48,7 @@ final class CachedResource<T: Codable> {
         guard let decoded = try? APIClient.decoder.decode(T.self, from: data) else {
           throw APIError.decoding
         }
+        guard edits == editsAtStart else { return }
         value = decoded
         await cache.put(key, data: data, etag: etag)
       case .notModified:
@@ -50,12 +56,16 @@ final class CachedResource<T: Codable> {
       }
       isStale = false
       error = nil
+      refreshError = nil
     } catch {
       let apiError = error as? APIError ?? .server(status: 0, message: nil)
+      // Abandoned, not failed: keep whatever is on screen as it was.
+      if apiError == .cancelled || error is CancellationError { return }
       if value == nil {
         self.error = apiError
       } else {
         isStale = true
+        refreshError = apiError
       }
     }
   }
@@ -63,6 +73,7 @@ final class CachedResource<T: Codable> {
   /// A local edit: shown at once and written through to the cache, so it
   /// survives a relaunch before the outbox has synced.
   func replace(_ newValue: T, cache: ResponseCache) async {
+    edits += 1
     value = newValue
     if let data = try? APIClient.encoder.encode(newValue) {
       await cache.put(key, data: data, etag: nil)

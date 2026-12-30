@@ -24,7 +24,6 @@ npm run dev                         # → http://localhost:3000
 | [`frontend/`](./frontend/README.md) | 🎨 Next.js app (UI) | Affan |
 | [`backend/`](./backend/README.md) | 🔌 API server | Nisham |
 | [`database/`](./database/README.md) | 🗄️ Prisma + schema | Nisham |
-| [`ai/`](./ai/README.md) | 🤖 AI logic | Nisham |
 | [`cloud/`](./cloud/README.md) | ☁️ Infra/deploy | Nisham |
 | [`docs/`](./docs/README.md) | 📚 All documentation | everyone |
 

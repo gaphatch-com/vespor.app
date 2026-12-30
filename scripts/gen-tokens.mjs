@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // design/tokens.json → ios-native/Vespor/DesignSystem/Tokens.generated.swift
-//                    → frontend/src/app/mint.generated.css (the web .mint scope)
+//                    → frontend/src/app/mint.generated.css (the web .mint scope,
+//                      from the frozen `web` palette until the web app is deleted)
 //
 //   node scripts/gen-tokens.mjs          write the Swift file
 //   node scripts/gen-tokens.mjs --check  exit 1 if the file on disk is stale (CI)
@@ -90,13 +91,14 @@ const SHADCN = {
 }
 
 export function renderCss(tokens) {
+  const color = tokens.web?.color ?? tokens.color
   const block = (selector, mode) => {
     const lines = [`${selector} {`, `  color-scheme: ${mode};`]
-    for (const [name, v] of Object.entries(tokens.color)) {
+    for (const [name, v] of Object.entries(color)) {
       lines.push(`  --m-${kebab(name)}: ${hexToRgb(v[mode]).join(" ")};`)
     }
     for (const [variable, token] of Object.entries(SHADCN)) {
-      const v = tokens.color[token]
+      const v = color[token]
       if (v) lines.push(`  --${variable}: ${hexToHsl(v[mode])};`)
     }
     lines.push("}")

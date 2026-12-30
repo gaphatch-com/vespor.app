@@ -14,6 +14,9 @@ struct OnboardingDraft: Codable, Equatable {
     case medical = "MEDICAL"
     case commerce = "COMMERCE"
     case other = "OTHER"
+
+    /// Commerce is reserved on the server and not offered yet.
+    static let offered: [Stream] = [.engineering, .medical, .other]
   }
 
   enum Weekday: String, Codable, CaseIterable {
@@ -34,6 +37,10 @@ struct OnboardingDraft: Codable, Equatable {
     var end: String
     var room: String = ""
   }
+
+  /// The server's limits for one setup request.
+  static let maxSubjects = 30
+  static let maxSlots = 80
 
   var step: Step = .welcome
   var stream: Stream?

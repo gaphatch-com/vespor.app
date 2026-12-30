@@ -3,14 +3,14 @@ import WidgetKit
 
 // MARK: - Attendance
 
-/// Rings for the subjects that need attention, tightest first.
+/// How many classes can be skipped, tightest subject first.
 struct AttendanceWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "VesporAttendance", provider: DayProvider()) { entry in
       AttendanceView(entry: entry).widgetURL(URL(string: "vespor://today"))
     }
     .configurationDisplayName("Attendance")
-    .description("Your attendance rings and how many classes you can spare.")
+    .description("How many classes you can skip, subject by subject.")
     .supportedFamilies([.systemSmall, .systemMedium])
   }
 }
@@ -26,13 +26,11 @@ struct AttendanceView: View {
   var body: some View {
     Group {
       if entry.subjects.isEmpty {
-        VStack(alignment: .leading, spacing: 6) {
-          Pill(text: "Attendance", systemImage: "chart.pie.fill", tint: VesporColor.mintDeep)
+        VStack(alignment: .leading, spacing: 4) {
+          Heading(text: "Attendance")
           Spacer(minLength: 0)
-          Text("Mark a few classes")
-            .font(WTheme.font(15, .heavy)).foregroundStyle(WTheme.ink)
-          Text("Your rings show up here.")
-            .font(WTheme.font(12, .semibold)).foregroundStyle(WTheme.inkSoft)
+          Text("Mark a few classes").font(WTheme.font(17)).foregroundStyle(VesporColor.ink)
+          Text("Your subjects show up here.").font(WTheme.font(12, .medium)).foregroundStyle(VesporColor.inkMuted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       } else if family == .systemMedium {
@@ -41,49 +39,34 @@ struct AttendanceView: View {
         small
       }
     }
-    .containerBackground(for: .widget) { CardBackground(style: .sky) }
+    .containerBackground(for: .widget) { CardBackground() }
   }
 
   private var small: some View {
     let s = entry.subjects[0]
-    return VStack(alignment: .leading, spacing: 6) {
-      HStack(alignment: .top) {
-        Ring(percentage: s.percentage, state: s.state, lineWidth: 8, fontSize: 16)
-          .frame(width: 64, height: 64)
-        Spacer(minLength: 0)
-        Image(systemName: s.state.widgetIcon).font(.system(size: 16, weight: .bold)).foregroundStyle(s.state.widgetColor)
-      }
+    return VStack(alignment: .leading, spacing: 0) {
+      Text(s.name).font(WTheme.font(14, .semibold)).foregroundStyle(VesporColor.ink).lineLimit(1)
       Spacer(minLength: 0)
-      Text(s.name).font(WTheme.font(15, .heavy)).foregroundStyle(WTheme.ink).lineLimit(1)
-      Text(s.margin).font(WTheme.font(11, .semibold)).foregroundStyle(WTheme.inkSoft).lineLimit(2)
+      Text(s.figure ?? s.percentText)
+        .font(WTheme.font(44)).monospacedDigit().foregroundStyle(VesporColor.ink)
+        .contentTransition(.numericText())
+      Text(s.caption ?? s.margin)
+        .font(WTheme.font(12, .medium)).lineLimit(2)
+        .foregroundStyle(s.state == .critical || s.state == .caution ? s.state.widgetColor : VesporColor.inkMuted)
+      Bar(subject: s).padding(.top, 8)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("\(s.name), \(s.percentText), \(s.margin)")
   }
 
   private var medium: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack {
-        Pill(text: "Attendance", systemImage: "chart.pie.fill", tint: VesporColor.mintDeep)
-        Spacer()
-        if let worst = entry.subjects.first, worst.state == .critical {
-          Label("Needs you", systemImage: "exclamationmark.octagon.fill")
-            .font(WTheme.font(11, .heavy)).foregroundStyle(VesporColor.coral)
-        }
-      }
-      HStack(alignment: .top, spacing: 10) {
-        ForEach(entry.subjects.prefix(3)) { s in
-          VStack(spacing: 5) {
-            Ring(percentage: s.percentage, state: s.state, lineWidth: 6, fontSize: 13)
-              .frame(width: 54, height: 54)
-            Text(s.name).font(WTheme.font(11, .heavy)).foregroundStyle(WTheme.ink).lineLimit(1)
-            Label(s.state.widgetLabel, systemImage: s.state.widgetIcon)
-              .labelStyle(.titleAndIcon)
-              .font(WTheme.font(9, .bold)).foregroundStyle(s.state.widgetColor).lineLimit(1)
-          }
-          .frame(maxWidth: .infinity)
-        }
-      }
+    VStack(alignment: .leading, spacing: 0) {
+      Heading(text: "Attendance")
+      Spacer(minLength: 4)
+      VStack(spacing: 9) { ForEach(entry.subjects.prefix(3)) { SubjectLine(subject: $0) } }
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 }
 
@@ -114,16 +97,16 @@ struct DueSoonView: View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline) {
         Text("\(tasks.count)")
-          .font(WTheme.font(34, .black)).foregroundStyle(WTheme.ink)
+          .font(WTheme.font(34)).foregroundStyle(VesporColor.ink)
           .contentTransition(.numericText(value: Double(tasks.count)))
-        Text(tasks.count == 1 ? "due soon" : "due soon")
-          .font(WTheme.font(13, .heavy)).foregroundStyle(WTheme.inkSoft)
+        Text("due soon")
+          .font(WTheme.font(13, .semibold)).foregroundStyle(VesporColor.inkMuted)
         Spacer()
-        Image(systemName: "checklist").font(.system(size: 18, weight: .bold)).foregroundStyle(VesporColor.coral)
+        Image(systemName: "checklist").font(.system(size: 18, weight: .bold)).foregroundStyle(VesporColor.inkMuted)
       }
       if tasks.isEmpty {
         Spacer(minLength: 0)
-        Text("Nothing due in the next day.").font(WTheme.font(13, .bold)).foregroundStyle(WTheme.ink)
+        Text("Nothing due in the next day.").font(WTheme.font(13, .bold)).foregroundStyle(VesporColor.ink)
       } else {
         ForEach(tasks.prefix(family == .systemMedium ? 3 : 2)) { t in
           // Judge overdue by this entry's time, not the server's flag from
@@ -131,15 +114,15 @@ struct DueSoonView: View {
           let overdue = t.dueAt < entry.date.addingTimeInterval(-entry.shift)
           HStack(spacing: 8) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
-              .fill(overdue ? VesporColor.coral : Color(red: 0.95, green: 0.68, blue: 0.1))
+              .fill(overdue ? VesporColor.critical : VesporColor.controlBorder)
               .frame(width: 4)
             VStack(alignment: .leading, spacing: 1) {
-              Text(t.title).font(WTheme.font(12, .heavy)).foregroundStyle(WTheme.ink).lineLimit(1)
+              Text(t.title).font(WTheme.font(12, .semibold)).foregroundStyle(VesporColor.ink).lineLimit(1)
               if overdue {
-                Text("Overdue").font(WTheme.font(11, .bold)).foregroundStyle(VesporColor.coral)
+                Text("Overdue").font(WTheme.font(11, .bold)).foregroundStyle(VesporColor.critical)
               } else {
                 (Text("Due in ") + Text(t.dueAt.addingTimeInterval(entry.shift), style: .relative))
-                  .font(WTheme.font(11, .semibold)).foregroundStyle(WTheme.inkSoft).lineLimit(1)
+                  .font(WTheme.font(11, .semibold)).foregroundStyle(VesporColor.inkMuted).lineLimit(1)
               }
             }
           }
@@ -149,7 +132,7 @@ struct DueSoonView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .containerBackground(for: .widget) { CardBackground(style: .paper) }
+    .containerBackground(for: .widget) { CardBackground() }
   }
 }
 
@@ -170,9 +153,6 @@ struct DayWidget: Widget {
 
 struct DayView: View {
   let entry: DayEntry
-  /// True in the Debug gallery, where live progress views can't animate.
-  var staticRender = false
-
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       if entry.model.isStale {
@@ -185,7 +165,7 @@ struct DayView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .containerBackground(for: .widget) { CardBackground(style: .paper) }
+    .containerBackground(for: .widget) { CardBackground() }
   }
 
   private var classes: [WidgetToday.ClassItem] {
@@ -194,90 +174,68 @@ struct DayView: View {
 
   private var header: some View {
     HStack(alignment: .firstTextBaseline) {
-      VStack(alignment: .leading, spacing: 0) {
-        Text(entry.date.addingTimeInterval(-entry.shift).formatted(.dateTime.weekday(.wide)))
-          .font(WTheme.font(22, .black)).foregroundStyle(WTheme.ink)
-        Text("\(entry.model.total) classes · \(entry.model.total - entry.model.done) left")
-          .font(WTheme.font(12, .bold)).foregroundStyle(WTheme.inkSoft)
-          .contentTransition(.numericText(value: Double(entry.model.done)))
-      }
+      Text(entry.date.addingTimeInterval(-entry.shift).formatted(.dateTime.weekday(.wide)))
+        .font(WTheme.font(24)).foregroundStyle(VesporColor.ink)
       Spacer()
-      Pill(text: "Vespor", systemImage: "leaf.fill", tint: VesporColor.mintDeep)
+      let left = entry.model.total - entry.model.done
+      Text(entry.model.total == 0 ? "No classes" : left == 0 ? "Classes done" : "\(left) \(left == 1 ? "class" : "classes") left")
+        .font(WTheme.font(13, .medium)).foregroundStyle(VesporColor.inkMuted)
+        .contentTransition(.numericText(value: Double(entry.model.done)))
     }
   }
 
+  /// The app's timeline: times, a line, and gold on the class that is on.
   private var timeline: some View {
-    VStack(spacing: 6) {
-      ForEach(classes.prefix(5)) { c in
+    let shown = Array(classes.prefix(5))
+    return VStack(spacing: 0) {
+      ForEach(Array(shown.enumerated()), id: \.element.id) { i, c in
         let isNow = c.id == entry.model.current?.id
         let isDone = !entry.model.remaining.contains { $0.id == c.id }
-        HStack(spacing: 10) {
-          VStack(alignment: .trailing, spacing: 0) {
-            Text(c.startTime).font(WTheme.font(13, .heavy)).monospacedDigit()
-            Text(c.endTime).font(WTheme.font(10, .semibold)).monospacedDigit().foregroundStyle(WTheme.inkSoft)
+        HStack(alignment: .top, spacing: 10) {
+          Text(c.startTime).font(WTheme.font(13, .semibold)).monospacedDigit()
+            .foregroundStyle(isNow ? VesporColor.accent : isDone ? VesporColor.inkMuted : VesporColor.ink)
+            .frame(width: 42, alignment: .trailing)
+          VStack(spacing: 0) {
+            Rectangle().fill(VesporColor.line).frame(width: 2, height: 4).opacity(i == 0 ? 0 : 1)
+            Circle()
+              .fill(isNow ? VesporColor.accent : isDone ? VesporColor.controlBorder : .clear)
+              .overlay(Circle().strokeBorder(isNow || isDone ? .clear : VesporColor.controlBorder, lineWidth: 1.5))
+              .frame(width: isNow ? 10 : 8, height: isNow ? 10 : 8)
+            Rectangle().fill(VesporColor.line).frame(width: 2).frame(maxHeight: .infinity).opacity(i == shown.count - 1 ? 0 : 1)
           }
-          .frame(width: 44, alignment: .trailing)
-          .foregroundStyle(WTheme.ink)
-
-          HStack(spacing: 8) {
-            // A finished class is just over: no tick, which would read as attended.
-            Image(systemName: isDone ? "circle.fill" : isNow ? "book.fill" : "circle")
-              .font(.system(size: isDone ? 9 : 14, weight: .bold))
-              .frame(width: 14)
-              .foregroundStyle(isDone ? WTheme.inkSoft : WTheme.ink)
-            VStack(alignment: .leading, spacing: 1) {
-              Text(c.subject).font(WTheme.font(14, .heavy)).lineLimit(1)
-              if let room = c.room {
-                Text(isNow ? "Now · \(room)" : room).font(WTheme.font(11, .semibold)).foregroundStyle(WTheme.inkSoft)
-              }
-            }
-            Spacer(minLength: 0)
-            if isNow, let start = entry.realDate(c.startTime), let end = entry.realDate(c.endTime) {
-              ClassRing(start: start, end: end, staticRender: staticRender)
-                .foregroundStyle(WTheme.ink)
-                .tint(WTheme.ink)
-                .frame(width: 22, height: 22)
+          .frame(width: 10)
+          VStack(alignment: .leading, spacing: 0) {
+            Text(c.subject).font(WTheme.font(15, .semibold)).lineLimit(1)
+              .foregroundStyle(isDone ? VesporColor.inkMuted : VesporColor.ink)
+            if isNow || c.room != nil {
+              Text(isNow ? [c.room, "until \(c.endTime)"].compactMap { $0 }.joined(separator: ", ") : c.room ?? "")
+                .font(WTheme.font(12, .medium)).lineLimit(1)
+                .foregroundStyle(isNow ? VesporColor.accent : VesporColor.inkMuted)
             }
           }
-          .foregroundStyle(WTheme.ink)
-          .padding(.horizontal, 10)
-          .padding(.vertical, 7)
-          .background(
-            isNow
-              ? AnyShapeStyle(LinearGradient(colors: [WTheme.mintTop, WTheme.mintBottom], startPoint: .leading, endPoint: .trailing))
-              : AnyShapeStyle(isDone ? Color.white.opacity(0.55) : WTheme.butterTop.opacity(0.55)),
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-          )
-          .opacity(isDone ? 0.75 : 1)
+          Spacer(minLength: 0)
         }
+        .frame(height: 40, alignment: .top)
+        .accessibilityElement(children: .combine)
       }
     }
   }
 
   private var footer: some View {
-    HStack(spacing: 10) {
-      if let s = entry.subjects.first {
-        HStack(spacing: 8) {
-          Ring(percentage: s.percentage, state: s.state, lineWidth: 4, fontSize: 10).frame(width: 38, height: 38)
-          VStack(alignment: .leading, spacing: 1) {
-            Text(s.name).font(WTheme.font(12, .heavy)).lineLimit(1)
-            Text(s.margin).font(WTheme.font(10, .semibold)).foregroundStyle(WTheme.inkSoft).lineLimit(2)
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
+    VStack(alignment: .leading, spacing: 8) {
+      Rectangle().fill(VesporColor.line).frame(height: 1)
       if let t = entry.model.tasks.first {
         let overdue = t.dueAt < entry.date.addingTimeInterval(-entry.shift)
-        VStack(alignment: .leading, spacing: 1) {
-          Label(overdue ? "Overdue" : "Due soon", systemImage: "checklist")
-            .font(WTheme.font(10, .heavy)).foregroundStyle(overdue ? VesporColor.coral : VesporColor.mintDeep)
-          Text(t.title).font(WTheme.font(12, .heavy)).lineLimit(2)
+        HStack(spacing: 6) {
+          Image(systemName: overdue ? "exclamationmark.circle" : "checklist")
+          Text(t.title).lineLimit(1)
+          Spacer(minLength: 4)
+          Text(overdue ? "Overdue" : "Due soon")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(WTheme.font(13, .semibold))
+        .foregroundStyle(overdue ? VesporColor.critical : VesporColor.ink)
       }
+      if let s = entry.subjects.first { SubjectLine(subject: s) }
     }
-    .foregroundStyle(WTheme.ink)
-    .padding(10)
-    .background(.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
   }
 }

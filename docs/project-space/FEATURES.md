@@ -37,7 +37,7 @@ _Last updated: 2026-08-02._
 | FEAT-009 | ⭐ AI study tools — flashcards, quiz, explainer, mindmap, chat | frontend/backend/ai | 🚀 Shipped | Sprint 3 | 2026-07-04 | provider now DeepSeek (#43) |
 | FEAT-010 | Stripe billing (checkout, portal, webhook, plan-gate) | backend | ✅ Done (guarded) | Sprint 4 | — | needs live keys |
 | FEAT-011 | Landing + pricing + contact + settings pages | frontend | 🚀 Shipped | Sprint 5 | — | |
-| FEAT-012 | Native mobile apps (SwiftUI iOS + Kotlin/Compose Android) | mobile-native | ✅ Done | Sprint 5 | — | Capacitor removed Jul 9 |
+| FEAT-012 | Native mobile apps (SwiftUI iOS + Kotlin/Compose Android) | ios-native | ✅ Done | Sprint 5 | — | Capacitor removed Jul 9 |
 
 ## Beta feature set (target 2026-08-01)
 
@@ -101,7 +101,7 @@ Source and provenance: `docs/v1-rethink/README.md`. Built and green on lint + bu
 | FEAT-021 | Admin → Clerk email allowlist (dropped shared password) | backend | 🚀 Shipped | 2026-07-04 | 2026-07-04 | #39 |
 | FEAT-022 | AI provider swap NVIDIA → DeepSeek (+ 45s timeout guard, logging) | ai | 🚀 Shipped | 2026-07-04 | 2026-07-04 | #43 · #42 · #41 |
 | FEAT-023 | Native Android app (Kotlin/Compose, core-surface parity with iOS) | android-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `ef55ea0` |
-| FEAT-024 | Perf pass: API cache headers, auth cache, batch attendance endpoint, composite DB indexes, iOS response cache | frontend/backend/mobile-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `6d8ef9a` |
+| FEAT-024 | Perf pass: API cache headers, auth cache, batch attendance endpoint, composite DB indexes, iOS response cache | frontend/backend/ios-native | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `6d8ef9a` |
 | FEAT-025 | Public About page content + cross-platform design brief | docs | ✅ Done | 2026-07-09 | 2026-07-09 | `66f30a2` |
 | FEAT-026 | Capacitor `mobile/` app removed (superseded by native iOS + Android) | mobile | 🚀 Shipped | 2026-07-09 | 2026-07-09 | `8e983e7` |
 | FEAT-027 | **Vespor rebrand — all 7 phases** (web UI, email/WhatsApp, domain strings, npm packages, docs sweep, mobile rename iOS+Android, final sweep) | repo-wide | 🚀 Shipped | 2026-07-10 | 2026-07-10 | `548fe0f`–`f9068b6` |

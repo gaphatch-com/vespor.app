@@ -1,37 +1,38 @@
-# 🔌 backend/ — API Server (Express)
+# backend: the server for the phone apps
 
-**Owner:** Nisham · **Workspace:** `backend` · its own `package.json`.
+The API routes the iPhone and Android apps use, with no website around them. Option A of `docs/BACKEND_PROPOSAL.md` (VAS-137).
 
-A standalone backend API server. **Scaffolded and ready to grow into.**
+**Not deployed yet.** vespor.app still runs `frontend/`.
 
-> ⚠️ **Important during the migration:** the existing API routes still live in **`../frontend/src/app/api/`** (so the app keeps working). New/migrated backend endpoints go **here**. Move routes over **incrementally** — don't rip them out of the frontend all at once.
+## Where to make changes
 
-## Structure
+Until the website is deleted (VAS-138), the same code lives in `frontend/src` and `backend/src`. Edit `frontend/`, then:
+
+```bash
+npm run backend:sync
 ```
-backend/
-├── package.json          (express, @vespor/database, tsx, typescript)
-├── tsconfig.json
-└── src/
-    └── index.ts          health check + where your routes go
-```
+
+CI runs `npm run backend:check` and fails if the two differ. The list of routes is in `scripts/sync-backend.mjs`.
+
+Only these belong to `backend/`: `middleware.ts`, `app/api/health`, `app/(pages)`, `app/layout.tsx`, `app/globals.css`.
 
 ## Commands
+
 ```bash
-# from the repo root:
-npm run dev:api          # start the backend (http://localhost:4000)
-# or:  npm run dev -w backend
+npm run dev:api                 # local server on :3100, local database, no sign-in
+npm run test -w backend
 npm run build -w backend
+npm run db:backup               # copy of the database to ~/Vespor-backups
 ```
 
-## How to add an endpoint
-Import the shared DB client and add a route in `src/`:
-```ts
-import { prisma } from "@vespor/database"
-app.get("/api/subjects", async (_req, res) => {
-  const subjects = await prisma.subject.findMany()
-  res.json(subjects)
-})
-```
-Every route: authenticate → validate → query **scoped to the current user** (no data leaks) → JSON.
+## Rules
 
-📋 Playbook: [`../docs/team/nisham/`](../docs/team/nisham/README.md) · map: [`../docs/CODEBASE_MAP.md`](../docs/CODEBASE_MAP.md)
+- Everything needs a signed-in student unless `middleware.ts` lists it as public.
+- Every query filters by the signed-in student's id. That filter is the protection; the database connection bypasses row-level security.
+- The database schema is `database/prisma/schema.prisma`. There is no second copy here.
+
+## Deploying (needs the founder's go-ahead)
+
+1. New Vercel project, root directory `backend`, "include files outside the root directory" on.
+2. Same environment variables as the current project, against a **test** database first.
+3. Try the iPhone app on the test address, then move vespor.app over. The old project stays for an instant switch back.

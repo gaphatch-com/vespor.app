@@ -4,9 +4,8 @@
 # and native sources are what blow past Vercel's 15000-file limit
 # (missing_archive) when left in.
 .claude/
-mobile-native/
-android-native/
 ios-native/
+android-native/
 docs/
 updates/
 node_modules/

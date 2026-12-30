@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A labelled Mint text field. The label stays visible (never placeholder-only)
+/// A labelled text field. The label stays visible (never placeholder-only)
 /// so it is still readable once text is entered and for VoiceOver.
 struct VesporTextField: View {
   let label: String
@@ -20,7 +20,7 @@ struct VesporTextField: View {
         .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous))
         .overlay(
           RoundedRectangle(cornerRadius: VesporRadius.control, style: .continuous)
-            .strokeBorder(VesporColor.line, lineWidth: 1)
+            .strokeBorder(VesporColor.controlBorder, lineWidth: 1)
         )
         .foregroundStyle(VesporColor.ink)
         .accessibilityLabel(label)
@@ -42,7 +42,7 @@ struct ChoiceCard: View {
         if let systemImage {
           Image(systemName: systemImage)
             .font(.title3)
-            .foregroundStyle(VesporColor.mintDeep)
+            .foregroundStyle(VesporColor.inkMuted)
             .frame(width: 32)
             .accessibilityHidden(true)
         }
@@ -55,7 +55,7 @@ struct ChoiceCard: View {
         Spacer(minLength: 0)
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
           .font(.title3)
-          .foregroundStyle(isSelected ? VesporColor.mintDeep : VesporColor.line)
+          .foregroundStyle(isSelected ? VesporColor.ink : VesporColor.controlBorder)
           .accessibilityHidden(true)
       }
       .padding(VesporSpace.lg)
@@ -63,10 +63,52 @@ struct ChoiceCard: View {
       .background(VesporColor.surface, in: RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous))
       .overlay(
         RoundedRectangle(cornerRadius: VesporRadius.card, style: .continuous)
-          .strokeBorder(isSelected ? VesporColor.mintDeep : VesporColor.line, lineWidth: isSelected ? 2 : 1)
+          .strokeBorder(isSelected ? VesporColor.ink : .clear, lineWidth: 2)
       )
     }
     .buttonStyle(PressScale())
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+  }
+}
+
+/// The text colour with a background-coloured knob when on, so gold stays free
+/// for what matters and the knob never disappears into a white track.
+struct VesporToggleStyle: ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Track(configuration: configuration)
+      .accessibilityRepresentation {
+        Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+      }
+  }
+
+  private struct Track: View {
+    let configuration: Configuration
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+      Button { configuration.isOn.toggle() } label: {
+        HStack(spacing: VesporSpace.md) {
+          configuration.label.frame(maxWidth: .infinity, alignment: .leading)
+          Capsule()
+            .fill(configuration.isOn ? VesporColor.ink : VesporColor.raised)
+            .overlay(
+              Capsule().strokeBorder(configuration.isOn ? VesporColor.ink : VesporColor.controlBorder, lineWidth: 1)
+            )
+            .frame(width: 51, height: 31)
+            .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+              Circle()
+                .fill(configuration.isOn ? VesporColor.bg : VesporColor.inkMuted)
+                .frame(width: 25, height: 25)
+                .padding(3)
+            }
+        }
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .animation(
+        VesporMotion.decorative(VesporMotion.tap, reduceMotion: reduceMotion),
+        value: configuration.isOn
+      )
+    }
   }
 }

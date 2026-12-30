@@ -4,7 +4,7 @@ import com.vespor.android.BuildConfig
 
 /**
  * App configuration, injected at build time from gradle.properties via
- * [BuildConfig] (see app/build.gradle.kts). Mirrors mobile-native's Config +
+ * [BuildConfig] (see app/build.gradle.kts). Mirrors ios-native's Config +
  * the web app's "guard until keys exist" convention: the app builds and runs
  * before Clerk is wired up, showing a setup screen instead of crashing.
  */

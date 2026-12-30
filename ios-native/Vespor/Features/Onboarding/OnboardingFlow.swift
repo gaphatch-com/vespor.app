@@ -38,6 +38,7 @@ struct OnboardingFlow: View {
   @Environment(AppModel.self) private var app
   @State private var draft: OnboardingDraft
   @State private var scales: [GradeScaleSummary] = []
+  @State private var scalesFailed = false
   @State private var submitting = false
   @State private var error: APIError?
 
@@ -85,9 +86,14 @@ struct OnboardingFlow: View {
           .vesporFont(.callout)
           .foregroundStyle(VesporColor.inkMuted)
       }
-      ProgressView(value: Double(index), total: Double(steps.count - 1))
-        .tint(VesporColor.mintDeep)
-        .accessibilityHidden(true)
+      // One segment per step: how many are left is seen, not worked out.
+      HStack(spacing: VesporSpace.xs) {
+        ForEach(1..<steps.count, id: \.self) { step in
+          Capsule().fill(step < index ? VesporColor.ink : step == index ? VesporColor.accent : VesporColor.raised)
+            .frame(height: 5)
+        }
+      }
+      .accessibilityHidden(true)
     }
     .padding(.horizontal, VesporSpace.gutter)
     .padding(.top, VesporSpace.sm)
@@ -140,35 +146,34 @@ struct OnboardingFlow: View {
 
   private func title(_ text: String, _ detail: String) -> some View {
     VStack(alignment: .leading, spacing: VesporSpace.sm) {
-      Text(text).vesporFont(.title).foregroundStyle(VesporColor.ink).accessibilityAddTraits(.isHeader)
+      Text(text).vesporFont(.number).foregroundStyle(VesporColor.ink).accessibilityAddTraits(.isHeader)
       Text(detail).vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
     }
   }
 
   private var welcome: some View {
-    VStack(spacing: VesporSpace.xl) {
-      Spacer(minLength: VesporSpace.xxl * 2)
-      Mascot(pose: .waving, size: 132)
-        .frame(maxWidth: .infinity, minHeight: 176)
-        .background(VesporColor.mint.opacity(0.16), in: RoundedRectangle(cornerRadius: VesporRadius.card))
-      VStack(spacing: VesporSpace.sm) {
-        Text("Set up your semester")
-          .vesporFont(.display)
-          .multilineTextAlignment(.center)
-          .foregroundStyle(VesporColor.ink)
-        Text("Add your subjects and timetable so Vespor can organize your classes, attendance and marks.")
-          .vesporFont(.body)
-          .multilineTextAlignment(.center)
-          .foregroundStyle(VesporColor.inkMuted)
+    VStack(alignment: .leading, spacing: VesporSpace.xxl) {
+      Text("Set up your semester")
+        .font(.system(.largeTitle, weight: .bold))
+        .foregroundStyle(VesporColor.ink)
+        .accessibilityAddTraits(.isHeader)
+        .padding(.top, VesporSpace.xxxl)
+      Text("Four things, once. Vespor does the counting after that.")
+        .vesporFont(.body).foregroundStyle(VesporColor.inkMuted)
+      VStack(alignment: .leading, spacing: VesporSpace.lg) {
+        NavRow(title: "Your college", systemImage: "building.columns", detail: "And its attendance rule", chevron: false)
+        NavRow(title: "This semester", systemImage: "calendar", detail: "When it starts and ends", chevron: false)
+        NavRow(title: "Your subjects", systemImage: "books.vertical", detail: "Just the names", chevron: false)
+        NavRow(title: "Your timetable", systemImage: "clock", detail: "You can leave this for later", chevron: false)
       }
     }
-    .frame(maxWidth: .infinity)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private var streamStep: some View {
     VStack(alignment: .leading, spacing: VesporSpace.md) {
       title("What are you studying?", "This tunes your study tools and the community library.")
-      ForEach(OnboardingDraft.Stream.allCases, id: \.self) { stream in
+      ForEach(OnboardingDraft.Stream.offered, id: \.self) { stream in
         ChoiceCard(
           title: stream.title, systemImage: stream.icon, isSelected: draft.stream == stream
         ) { draft.stream = stream }
@@ -188,7 +193,7 @@ struct OnboardingFlow: View {
           ForEach(1...6, id: \.self) { Text("Year \($0)").tag(Int?.some($0)) }
         }
         .pickerStyle(.menu)
-        .tint(VesporColor.mintDeep)
+        .tint(VesporColor.ink)
       }
     }
   }
@@ -196,7 +201,12 @@ struct OnboardingFlow: View {
   private var gradingStep: some View {
     VStack(alignment: .leading, spacing: VesporSpace.lg) {
       title("How are you graded?", "Used for your GPA. You can change it later.")
-      if scales.isEmpty {
+      if scales.isEmpty, scalesFailed {
+        Banner(
+          tone: .warning, message: "Couldn't load the grading scales. You can continue without one.",
+          actionTitle: "Try again"
+        ) { Task { await loadScales() } }
+      } else if scales.isEmpty {
         LoadingView(label: "Loading grading scales")
       }
       ForEach(scales) { scale in
@@ -209,7 +219,6 @@ struct OnboardingFlow: View {
         Text("My college has an attendance rule").vesporFont(.body, weight: .bold)
           .foregroundStyle(VesporColor.ink)
       }
-      .tint(VesporColor.mint)
       if draft.hasAttendanceRule {
         Stepper(value: $draft.minAttendancePct, in: 50...100, step: 5) {
           Text("Minimum \(Int(draft.minAttendancePct))%").vesporFont(.body).foregroundStyle(VesporColor.ink)
@@ -226,10 +235,16 @@ struct OnboardingFlow: View {
       }
       DatePicker("Starts", selection: $draft.termStart, displayedComponents: .date)
         .vesporFont(.body)
-      DatePicker("Ends", selection: $draft.termEnd, in: draft.termStart..., displayedComponents: .date)
+        .onChange(of: draft.termStart) { _, start in
+          // Keep the end after the start, or Continue greys out unexplained.
+          if draft.termEnd <= start {
+            draft.termEnd = Calendar.current.date(byAdding: .day, value: 120, to: start) ?? start
+          }
+        }
+      DatePicker("Ends", selection: $draft.termEnd, in: (Calendar.current.date(byAdding: .day, value: 1, to: draft.termStart) ?? draft.termStart)..., displayedComponents: .date)
         .vesporFont(.body)
     }
-    .tint(VesporColor.mintDeep)
+    .tint(VesporColor.ink)
   }
 
   private var subjectsStep: some View {
@@ -244,13 +259,14 @@ struct OnboardingFlow: View {
           } label: {
             Image(systemName: "minus.circle.fill").font(.title2).frame(width: 44, height: 50)
           }
-          .foregroundStyle(VesporColor.coral)
+          .foregroundStyle(VesporColor.critical)
           .accessibilityLabel("Remove \(subject.name.isEmpty ? "subject" : subject.name)")
         }
       }
-      PillButton(title: "Add a subject", systemImage: "plus", style: .outline) {
+      PillButton(title: "Add a subject", systemImage: "plus", style: .secondary) {
         draft.subjects.append(.init(name: ""))
       }
+      .disabled(draft.subjects.count >= OnboardingDraft.maxSubjects)
     }
     .onAppear { if draft.subjects.isEmpty { draft.subjects.append(.init(name: "")) } }
   }
@@ -270,6 +286,7 @@ struct OnboardingFlow: View {
             PillButton(title: "Add a class", systemImage: "plus", style: .ghost) {
               draft.slots.append(.init(subjectID: subject.id, day: .mon, start: "09:00", end: "10:00"))
             }
+            .disabled(draft.slots.count >= OnboardingDraft.maxSlots)
           }
         }
       }
@@ -279,8 +296,8 @@ struct OnboardingFlow: View {
   private var reviewStep: some View {
     VStack(alignment: .leading, spacing: VesporSpace.lg) {
       title("Looks good?", "You can change any of this later.")
-      Card {
-        VStack(alignment: .leading, spacing: VesporSpace.sm) {
+      Group {
+        VStack(alignment: .leading, spacing: VesporSpace.lg) {
           reviewRow("College", draft.college.trimmed)
           reviewRow("Semester", "Semester \(draft.termNumber)")
           reviewRow(
@@ -307,11 +324,14 @@ struct OnboardingFlow: View {
 
   private func loadScales() async {
     guard scales.isEmpty else { return }
+    scalesFailed = false
     if let list: [GradeScaleSummary] = try? await app.api.get("api/grade-scales") {
       scales = list
       if draft.gradeScaleId == nil {
         draft.gradeScaleId = (list.first { $0.key == "10-point" } ?? list.first)?.id
       }
+    } else {
+      scalesFailed = true
     }
   }
 
@@ -347,7 +367,7 @@ private struct SlotEditor: View {
         Button(action: onRemove) {
           Image(systemName: "trash").frame(width: 44, height: 44)
         }
-        .foregroundStyle(VesporColor.coral)
+        .foregroundStyle(VesporColor.critical)
         .accessibilityLabel("Remove class")
       }
       DatePicker("Starts", selection: time($slot.start), displayedComponents: .hourAndMinute)
@@ -356,11 +376,11 @@ private struct SlotEditor: View {
       if slot.start >= slot.end {
         Text("The class has to end after it starts.")
           .vesporFont(.callout)
-          .foregroundStyle(VesporColor.coral)
+          .foregroundStyle(VesporColor.critical)
       }
     }
     .vesporFont(.body)
-    .tint(VesporColor.mintDeep)
+    .tint(VesporColor.ink)
     .padding(.vertical, VesporSpace.xs)
   }
 
