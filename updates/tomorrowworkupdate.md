@@ -4,7 +4,7 @@
 
 ---
 
-## 2027-01-02 — Saturday
+## 2027-01-03 — Sunday
 
 | Priority | Track | What | Why it matters |
 |---|---|---|---|
